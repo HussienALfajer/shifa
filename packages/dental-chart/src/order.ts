@@ -8,13 +8,34 @@ export type Order = ReadonlyMap<string, number>;
 export const orderOf = (events: readonly ToothEvent[]): Order =>
   new Map(events.map((e, i) => [e.id, i]));
 
-/** The ends of some of a record's surfaces that a change of the record itself took back. */
-export const retaken = (events: readonly ToothEvent[], change: ToothEvent): EndedEvent[] =>
-  events.flatMap((e) => {
-    if (e.kind !== 'undone' || e.recordId !== change.recordId) return [];
-    if (e.commandId !== change.commandId) return [];
-    return events.filter((t): t is EndedEvent => t.kind === 'ended' && t.id === e.undoes);
-  });
+/** The ends of some of a record's surfaces that these changes of the record itself took back. */
+export function retaken(
+  events: readonly ToothEvent[],
+  changes: readonly ToothEvent[],
+): EndedEvent[] {
+  const written = new Set(changes.map((e) => `${e.commandId} ${e.recordId}`));
+  if (written.size === 0) return [];
+  const back = new Set(
+    events.flatMap((e) =>
+      e.kind === 'undone' && written.has(`${e.commandId} ${e.recordId}`) ? [e.undoes] : [],
+    ),
+  );
+  return events.filter((e): e is EndedEvent => e.kind === 'ended' && back.has(e.id));
+}
+
+/** The surfaces a record has again by each command that wrote on it. */
+function regainedBy(events: readonly ToothEvent[]): ReadonlyMap<string, readonly Surface[]> {
+  const ends = new Map(events.flatMap((e) => (e.kind === 'ended' ? [[e.id, e] as const] : [])));
+  const taken = Map.groupBy(ends.values(), (e) => e.commandId);
+  const undone = events.filter((e) => e.kind === 'undone');
+  return new Map(
+    [...Map.groupBy(undone, (e) => e.commandId)].map(([command, own]) => {
+      const back = own.flatMap((e) => ends.get(e.undoes)?.end.surfaces ?? []);
+      const still = (taken.get(command) ?? []).flatMap((e) => e.end.surfaces ?? []);
+      return [command, left(back, still)] as const;
+    }),
+  );
+}
 
 /**
  * Since when a record is what it is, as a place in the order of writing: the whole of it (null), or
@@ -22,6 +43,7 @@ export const retaken = (events: readonly ToothEvent[], change: ToothEvent): Ende
  */
 export function startOf(order: Order, record: Held): (surface: Surface | null) => number {
   const kept = inForce(record.events);
+  const regained = regainedBy(record.events);
   let whole = -1;
   let surfaces = new Map<Surface, number>();
   for (const e of record.events) {
@@ -29,10 +51,7 @@ export function startOf(order: Order, record: Held): (surface: Surface | null) =
     const at = order.get(e.id) ?? -1;
     const before = e.kind === 'changed' ? surfaces : new Map<Surface, number>();
     if (e.kind !== 'changed') whole = at;
-    const still = record.events.flatMap((t) =>
-      t.kind === 'ended' && t.commandId === e.commandId ? (t.end.surfaces ?? []) : [],
-    );
-    const again = new Set(retaken(record.events, e).flatMap((t) => left(t.end.surfaces, still)));
+    const again = new Set(regained.get(e.commandId));
     surfaces = new Map(
       e.values.surfaces.map((s) => [s, again.has(s) ? at : (before.get(s) ?? at)] as const),
     );
@@ -64,15 +83,19 @@ export function afterIn(
   now: (id: string, surface: Surface | null) => boolean = () => false,
 ): After {
   const byId = new Map(records.map((r) => [r.id, r]));
-  const known = new Map<ToothHeld, ReturnType<typeof startOf>>();
-  const since = (r: ToothHeld) => {
-    const start = known.get(r) ?? thereSince(order, r);
-    known.set(r, start);
-    return start;
+  // Each record's events are walked once, however many are asked about.
+  const once = (walk: typeof startOf) => {
+    const known = new Map<ToothHeld, ReturnType<typeof startOf>>();
+    return (r: ToothHeld) => {
+      const start = known.get(r) ?? walk(order, r);
+      known.set(r, start);
+      return start;
+    };
   };
+  const [starts, since] = [once(startOf), once(thereSince)];
   return (id, record, surface) => {
     if (now(id, surface)) return true;
     const unit = byId.get(id);
-    return !unit || startOf(order, unit)(surface) > since(record)(surface);
+    return !unit || starts(unit)(surface) > since(record)(surface);
   };
 }

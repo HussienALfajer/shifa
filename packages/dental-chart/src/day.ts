@@ -18,7 +18,7 @@ export function mouthOn<E extends ToothEvent>(
   );
   // What a later change of a plan took back was still so.
   const later = mouth.events.filter((e) => kept.has(e.id) && e.kind === 'changed' && e.day > day);
-  const still = new Set(later.flatMap((e) => retaken(mouth.events, e)).map((e) => e.id));
+  const still = new Set(retaken(mouth.events, later).map((e) => e.id));
   const known = mouth.events.filter(
     (e) => (kept.has(e.id) || still.has(e.id)) && e.kind !== 'undone' && !wrong.has(e.recordId),
   );

@@ -27,8 +27,21 @@ export type Decision =
       /** The version keys they touch. */
       readonly teeth: readonly number[];
     };
-/** Far above what a mouth collects in a life; past it the chart would be slow for everyone. */
-export const EVENTS_MAX = 5000;
+/**
+ * The most events of a visit and of a chart, far above what a mouth collects: more would hold up
+ * every clinic. What only corrects goes on past the first of each, so that a chart somebody filled
+ * can still be put right.
+ */
+export const EVENTS_MAX = { visit: [1000, 1200], chart: [5000, 10_000] } as const;
+const CORRECTS: readonly Command['kind'][] = ['remove', 'undo', 'mark_wrong'];
+function isFull(mouth: Mouth, { kind }: Command, visitId: string, added: number): boolean {
+  const limit = CORRECTS.includes(kind) ? 1 : 0;
+  const ofVisit = mouth.events.filter((e) => e.visitId === visitId).length;
+  return (
+    ofVisit + added > EVENTS_MAX.visit[limit] ||
+    mouth.events.length + added > EVENTS_MAX.chart[limit]
+  );
+}
 export type Outcome = { readonly refused: Refusal } | { readonly events: readonly ToothEvent[] };
 
 const refused = (refusal: Refusal) => ({ refused: refusal });
@@ -275,7 +288,9 @@ export function decide(mouth: Mouth, command: Command, context: Context): Decisi
   const decided = outcome(mouth, command, context);
   if ('refused' in decided) return decided;
   const { events } = decided;
-  if (mouth.events.length + events.length > EVENTS_MAX) return refused(impossible('chart_full'));
+  if (isFull(mouth, command, context.visit.id, events.length)) {
+    return refused(impossible('chart_full'));
+  }
   const all = byId([...mouth.events, ...events]);
   if (context.by === 'assistant' && events.some((e) => isDentists(e, all))) {
     return refused({ code: 'forbidden' });

@@ -135,13 +135,12 @@ function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth 
     // Asked of each only for this record: a mouth can hold thousands of treatments of one area.
     const at = live.filter(near(back));
     const beside = back.tooth === null ? [] : at.filter((r) => r.id !== id);
+    const after = afterIn(order, at);
     let left: ToothHeld = back;
     for (const x of at) {
       if (x.id === id || left.ended || records.get(x.id)?.ended) continue;
       const units = unitsWith(at, x).map(asUnit);
-      const found = endsOf([left, ...beside], units, afterIn(order, [x, ...at])).find(
-        (end) => end.record.id === id,
-      );
+      const found = endsOf([left, ...beside], units, after).find((end) => end.record.id === id);
       if (!found) continue;
       const count = w.events.length;
       w.ended(found.record, endOf(found), x.since);
@@ -288,7 +287,8 @@ export function takeBack(
     ? endsBy(mouth, new Set(wrong.held.map((r) => r.id)))
     : endsLost(mouth, events, context);
   // A surface that a change took back is treated again by what stands there now, if anything does.
-  const regained = events.flatMap((e) => (e.kind === 'changed' ? retaken(mouth.events, e) : []));
+  const changes = events.filter((e) => e.kind === 'changed');
+  const regained = retaken(mouth.events, changes);
   const left = new Set(regained.map((e) => e.id));
   const isLeft = (e: ToothEvent) => e.kind === 'undone' && left.has(e.undoes);
   for (const e of [...events, ...old].filter((e) => !isLeft(e)).toReversed()) w.undone(e);

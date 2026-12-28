@@ -1,6 +1,6 @@
 # B-01-02 API: the chart core
 
-Status: Building · Tier: T0 (clinical records, RLS, migration, permission key) · PR: waits for the owner (a new permission key) · Branch: the thread's
+Status: In review · Tier: T0 (clinical records, RLS, migration, permission key) · PR: waits for the owner (a new permission key) · Branch: the thread's
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), criteria 1, 3–7, 10–18 on the server, Permissions · [contract](../specs/dental/B-01-screen-contract.md), rows owned by B-01-02 · Requirements: DEN-01 to DEN-11, DEN-15, DEN-24, CLN-33 to CLN-36
 Needs: B-01-01 merged. Decisions: ADR-0009, ADR-0047, OD-330 to OD-333.
 
@@ -19,35 +19,8 @@ Tests written first: tables of the package for criteria 5–7 and 11–16, the 1
 Estimated hand-written lines: ~7,000. Parts for review: the package; database and API.
 Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan before the first line.
 
-## Design (before the first line)
-
-**One append-only table, `tooth_event`.** Every write is an event on a *record* (`record_id`, made by the client). A record is a `tooth` record, a `note`, a `diagnosis` or a `dentition`. The present state, the versions of the teeth, the mouth on a day and whether a visit is empty are all computed from the events by the package; nothing derived is stored.
-- Columns: `id`, `written_at` and `position` (the order of writing: always after the chart's last event, whatever the clock says; a repository test allows no sequence), `visit_id`, `command_id`, `command`, `subject`, `record_id`, `version` (1, 2, … per record; unique with it), `kind` (`added`, `changed`, `marked_done`, `ended`, `undone`), `tooth`/`beside`/`area`, `group_id` and `role` of a bridge's unit, the full values after `added`/`changed`/`marked_done`, for `ended` its `how`, reason, the surfaces it took and `ended_by_record_id`, for `undone` the event it takes back (`undoes`), `day` (the day it counts from), `written_by`. The keys of items, details and reasons are the package's; the database checks their shape only, so a new one needs no migration.
-- It hangs off the visit and holds no patient id, so a merge that moves visits moves the mouth. `visit_content_guard` (A-07-07) refuses an insert into a signed or deleted visit; a new statement trigger refuses UPDATE and DELETE to everyone; `shifa_app` has SELECT and INSERT.
-- A tooth's version is the number of events on it, those of discarded visits too; `0` is the whole mouth, the areas and the dentition.
-- `dental_favourite`: one row per member, `adult[]`, `child[]`.
-
-**What is in force.** An `undone` event takes back one earlier event; an `undone` that is itself taken back does nothing. A record whose `added` is taken back reads `ended.how = undone`. An `ended` may take only some surfaces (a filling on O of caries on M and O).
-
-**One way to write.** `decide(mouth, command, context)` in the package answers a refusal or the new events; screen and server call it. Adding, changing, marking done, removing, ending as wrong and undoing are all: take the record and what it had ended out of the mouth, ask `whyNot`, compute what the new state ends, and write only the difference. What is given back but was treated meanwhile by a later record is ended again by that one. After it, no place may hold a conflict it did not hold before (a planned implant with a tooth there, a bridge without its hold): otherwise `impossible`.
-- `add` carries `parts[]`: one record id for each tooth or area (a bridge's units share a `groupId`). One command is written whole or not at all, and is one undo.
-- A record ends only what came before it in the order of writing, surface by surface: correcting a detail or a day never ends what was recorded after it; a surface gained later is treated then.
-- What a treatment took of a record is kept by surface, so each comes back when what took it is taken back.
-- A treatment ends caries only up to the day it was done: what was found later stays (the critic's 4). What a visit writes counts from the visit's day, also when its draft is finished on the next one. Its plans, and everything on a tooth that is gone, end whatever their day.
-- Existing over existing: a treatment done now (`done_here`, or a plan marked done) replaces the old one of its kind (`replaced`); one only found where the same is already recorded is `already_recorded`; a finding with another detail (mobility 1 → 2; for caries, on the same surfaces only) replaces the old finding.
-- An older treatment told now does not replace a newer one of ours (`already_recorded`).
-- A bridge is named by its id or by any of its units, and always as a whole.
-- A chart holds at most 5,000 events (`chart_full`): a real mouth stays far below, and one write on a fuller one would hold up every clinic.
-- `ends[]` must name every record the command ends, else `would_end`; the package also says which of them the screen has to ask about (the trial's rule: not caries under its filling or crown, not the item's own plan).
-- `remove` takes back what this visit wrote on the record; `undo` takes back the last command on it in this visit that still stands, so a second press goes one step further back; an undo is not undone. From another visit, signed or not (its dentist may have left), a plan can be changed, marked done or ended as wrong, and anything else only ended as wrong, also when something had already replaced it.
-
-**The write route.** In one transaction: the command ids' locks (sorted), the visit's lock, an advisory lock on the chart, the commands answered before (read only now, so one still on its way when it was named in `after[]` is seen), the mouth read once, the commands decided one after the other in memory, the events, `clinical_command` rows, visit version, audit rows and signal written at the end. A base is right when the tooth stands at `baseVersions`, or its last event came from a command named in `after[]` (a list: a bridge follows several teeth). A refusal about the mouth is kept too, so that a repeat answers the same; one about the person or the visit (`forbidden`, `visit_signed`, `command_id_taken`) is not. Known commands are answered before the visit's state is asked, so a repeat after signing says «saved». The answer names the visit version it was written on: a client that read another one reads again before it signs. A record id is looked up in this chart alone; one it does not hold is `unknown_record`, and an `add` with an id the clinic already has is `id_taken`.
-
-**Access.** Read: `clinical.notes.view` and the chart visible, as visits. Write: own draft visit with `clinical.notes.write`; or the key `dental.chart.assist` with `clinical.notes.view` in the visit's branch. In both the visit's doctor is verified with specialty `dental` and the clinic holds `pack.dental`; never in a support session. The assistant cannot write or take back notes, diagnoses and «سُجّل خطأً» (`forbidden` in `refused[]`), whatever command would do it. A write asks for the chart by the rule of a read («مرضاي فقط» counts every role). An answer that says more than the request wrote (others' records, a repeat, any refusal) writes a `dental.chart_viewed` row; audit rows hold ids and counts, never a tooth.
-
-**Emptiness.** `visitsWithTeeth(tx, ids)` (an event in force other than `undone`) is asked by `draftsWhere` (`ready`, `empty`), signing, `visitView.empty` and `isWritten` (which also decides whether a moved appointment takes its visit along).
-
-**Dentition.** By age until the dentist says otherwise; a tooth with a standing record keeps its place until then, so no plan disappears on a birthday. When the dentist lets a milk tooth go, its plans end and its findings stay with it. A change that would leave a recorded tooth without a place, or change one in a bridge, is refused. `Mouth` carries the dentition's events, and notes and diagnoses carry theirs, for `mouthOn`.
+## Design
+[Dental chart](../architecture/dental-chart.md): the events, the one way to write, the write route, access. Written before the first line, and kept true by the later slices of B-01.
 
 ## Decisions
 - **The plan's critique** (a fresh agent, before the first line): 15 findings, 13 taken into the design above. Not taken: a `settled` event kind now (B-01-03 widens the check when it writes the first one), and leaving `after[]` to B-01-03 (its row is this slice's).
@@ -73,4 +46,11 @@ Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan bef
 None.
 
 ## Stopped at
-Not started.
+Built. Its pull request waits for the owner's click. B-01-03 and B-01-04 start when he says so.
+
+## Evidence
+- `verify`: VERIFYLINE
+- Reviewed at `78f7741a` (package; database and API; security), fixes at `6aa30743`. Fixed, each with a test: corrections that ended later records, surfaces lost by an undo, a bridge taken apart by one unit, a draft finished on the next day, two notes on one tooth, an older day drawn with later words, a wrong mark that an undo hid, a command refused while the one it follows was being written, refusals that left no trace of the read, one rule for whose chart is read and written, a leak test that did not see queries, and presses that could hold up every clinic (hence the limits). The second look's last findings are fixed and tested, without a third look.
+- 3,000 mouths pressed at random, 40 presses each: no conflict, and all taken back leaves the mouth as it was.
+- Left: [backlog](../backlog/from-B-01-02.md).
+- Not checked: no screen exists yet; the member's new switch and the entitlement were not looked at in the browser, only their lists' tests; no dentist has tried the rules (OD-330).

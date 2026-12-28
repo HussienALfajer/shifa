@@ -97,8 +97,14 @@ describe('what is recorded', () => {
 
   it('a day no living person had is a wrong body', async () => {
     const { visitId } = await draftOf(w, doctor);
-    for (const doneOn of ['0000-02-01', '0202-03-04', '2026-02-30']) {
-      const sent = add('crown', 11, 0, { status: 'elsewhere', doneOn }).sent;
+    const { sent: plain } = add('crown', 11, 0, { status: 'elsewhere' });
+    for (const wrong of [
+      { doneOn: '0000-02-01' },
+      { doneOn: '0202-03-04' },
+      { doneOn: '2026-02-30' },
+      { deviceTime: '0000-01-01T00:00:00Z' },
+    ]) {
+      const sent = { ...plain, ...wrong };
       const res = await writeOf(w, doctor.cookie, visitId, [sent]);
       expect([res.statusCode, errorOf(res).code]).toEqual([400, 'validation_failed']);
     }

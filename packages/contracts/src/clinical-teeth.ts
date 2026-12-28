@@ -175,7 +175,7 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
 export const ToothCommand = z
   .strictObject({
     commandId: z.uuid(),
-    deviceTime: Stamp,
+    deviceTime: Stamp.refine((at) => at >= '1900'),
     kind: ToothCommandKind,
     /** Of the teeth it touches, as they were when it was made. */
     baseVersions: z

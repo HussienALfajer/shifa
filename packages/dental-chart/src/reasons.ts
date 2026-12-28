@@ -43,7 +43,7 @@ export const IMPOSSIBLE = [
   'changed_elsewhere',
   // the dentition
   'recorded_tooth_lost',
-  // the whole chart: more events than a mouth collects in a life
+  // the visit or the whole chart holds more events than a mouth collects
   'chart_full',
 ] as const;
 export type Impossible = (typeof IMPOSSIBLE)[number];
