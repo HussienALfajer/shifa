@@ -25,7 +25,7 @@ import {
   whyNotExtra,
   withChart,
 } from './mouth.ts';
-import type { PanelParts } from './parts.ts';
+import type { Opens, PanelParts } from './parts.ts';
 import type { VisitState } from './use-visit.ts';
 import { WholeMouth } from './whole-mouth.tsx';
 
@@ -52,7 +52,15 @@ const canSwap = (chart: Chart, n: number) =>
     : chart.dentition === 'permanent' &&
       (n > 50 || (n % 10 <= 5 && has(record(chart, n).existing, 'missing')));
 
-export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitState }) {
+export function VisitPanel({
+  parts,
+  visit,
+  opens,
+}: {
+  parts: PanelParts;
+  visit: VisitState;
+  opens: Opens;
+}) {
   const { teeth, lens, phone, takeTool } = parts;
   const { mouth, readOnly, fact, save, many } = visit;
   const { n, layer } = teeth;
@@ -186,7 +194,7 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
       const next = takeOff(mouth, l, visit.me);
       if (next === mouth) teeth.say('لم يُحذف شيء. ما فوقه يعتمد عليه، احذفه أولًا.');
       else {
-        save(next);
+        save(next, true);
         teeth.did(`حُذف من السن ${String(n)}: ${l.name}`);
       }
     },
@@ -274,6 +282,9 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
           phone={phone}
           taken={teeth.bridging ? 'bridge' : asked}
           visit={visit}
+          whose={
+            (n ?? many?.[0] ?? (chart.dentition === 'primary' ? 51 : 11)) > 50 ? 'child' : 'adult'
+          }
           onTake={take}
         />
       )}
@@ -305,6 +316,7 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
         <Lines
           key={n}
           n={n}
+          opens={opens}
           drafts={visit.drafts}
           onDraft={visit.draft}
           lines={lines}

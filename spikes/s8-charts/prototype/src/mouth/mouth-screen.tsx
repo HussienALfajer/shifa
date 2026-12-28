@@ -1,11 +1,10 @@
 // The screen of teeth and gums: recorded in the clinic's light, explained in a dark room.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { archTeeth } from '../dental/model.ts';
-import { faceOf } from '../jaw/lens.ts';
-import type { Content, View } from '../jaw/stage.ts';
 import { better, keyOf, sitesOf, worse } from '../perio/model.ts';
 import { useEntry } from '../perio/use-entry.ts';
 import { FlatMouth } from '../visit/flat-mouth.tsx';
+import { FlatTold } from '../visit/flat-told.tsx';
 import { surfaceName } from '../words.ts';
 import { Bar, Line, teethLine } from './bar.tsx';
 import { Beside } from './beside.tsx';
@@ -14,8 +13,8 @@ import { GumCard } from './gum-card.tsx';
 import { gumLine } from './gum-line.ts';
 import { gumNews } from './gum-today.tsx';
 import { Names, Twin } from './overlay.tsx';
-import { GAP, type MouthProps, NO_TEETH, NONE, same } from './props.ts';
-import { marks, measuredSites, only, type Shown, treated } from './records.ts';
+import { type MouthProps, NONE } from './props.ts';
+import { measuredSites, type Shown, treated } from './records.ts';
 import { StageView } from './stage-view.tsx';
 import { stories } from './stories.ts';
 import { GumStrip, TeethStrip } from './strip.tsx';
@@ -32,6 +31,7 @@ import {
   useRoom,
   useTyped,
 } from './use-page.ts';
+import { useStage } from './use-stage.ts';
 import { useTeeth } from './use-teeth.ts';
 
 export function MouthScreen({
@@ -59,6 +59,7 @@ export function MouthScreen({
   const [gums, setGums] = useState(opens === 'gums');
   const [shown, setShown] = useState<Shown>('all');
   const [compare, setCompare] = useState(true);
+  const [ended, setEnded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [tour, setTour] = useState(false);
   const [told, setTold] = useState<string | undefined>(undefined);
@@ -87,67 +88,37 @@ export function MouthScreen({
   const deeper = useMemo(() => worse(exam, old, whole), [exam, old, whole]);
   const lighter = useMemo(() => better(exam, old, whole).length, [exam, old, whole]);
   const list = useMemo(() => {
+    if (visit) return visit.told;
     const all = stories(chart, exam, before, skipped);
     // From the gum, the gum is told first.
     return gums ? [...all.filter((s) => s.gum), ...all.filter((s) => !s.gum)] : all;
-  }, [chart, exam, before, skipped, gums]);
+  }, [chart, exam, before, skipped, gums, visit?.told]);
   const story = explain ? list.find((s) => s.id === told) : undefined;
 
-  const paint = visit?.paint ?? same;
-  const content = useMemo<Content>(
-    () => ({
-      // To the patient the mouth is as it is today; the plan is the other picture.
-      rec: marks(only(paint(chart), explain ? 'existing' : shown)),
-      ...(visit ? { signs: visit.signs } : {}),
-      after: marks(treated(paint(chart))),
-      exam,
-      old: before,
-      worse: new Set(deeper.map(keyOf)),
-      skipped,
-    }),
-    [chart, exam, before, deeper, skipped, shown, explain, paint, visit?.signs],
-  );
-  const face = faceOf(n, teeth.surfaces.at(-1), gums ? (entry.at?.side ?? 'buccal') : undefined);
-  const foot = explain && room === 'wide' ? dockHeight + GAP : 0;
-  const view = useMemo<View>(
-    () => ({
-      mode: explain ? 'explain' : 'record',
-      gums: explain ? look.pockets && !story : gums,
-      // Of several teeth only those of the list are lit.
-      chosen: visit?.many ? undefined : n,
-      picked: teeth.surfaces,
-      also: gums ? NO_TEETH : (visit?.many ?? teeth.span),
-      site: entry.at,
-      story,
-      clear: explain && !story && look.clear,
-      open: story !== undefined && look.open,
-      time: look.time,
-      lens,
-      face,
-      foot,
-      turn: look.turn,
-      zoom: look.zoom,
-      spin: look.spin,
-    }),
-    [
-      explain,
-      look,
-      gums,
-      n,
-      teeth.surfaces,
-      teeth.span,
-      visit?.many,
-      entry.at,
-      story,
-      lens,
-      face,
-      foot,
-    ],
-  );
+  const { content, view, foot } = useStage({
+    chart,
+    exam,
+    before,
+    deeper,
+    skipped,
+    shown,
+    visit,
+    explain,
+    look,
+    gums,
+    n,
+    teeth,
+    site: entry.at,
+    story,
+    lens,
+    room,
+    dockHeight,
+  });
 
   useDark(explain);
 
-  const tell = (id: string | undefined) => {
+  const tell = (id: string | undefined, end = false) => {
+    setEnded(end);
     setTold(id);
     setLook(lookAt(list, id, gums, look.pockets));
   };
@@ -334,11 +305,23 @@ export function MouthScreen({
     >
       <Bar
         explain={explain}
-        bare={visit !== undefined}
+        tell={
+          visit && {
+            now: () => {
+              // The chosen tooth is told at once; of the whole mouth it is first chosen what is told.
+              if (tale) enter(true, tale.id);
+              else
+                visit.onTell(() => {
+                  enter(true);
+                });
+            },
+          }
+        }
         gums={visit || chart.dentition === 'primary' ? undefined : gums}
         line={phone && sheet ? null : line}
         canUndo={visit?.readOnly ? undefined : gums ? entry.canUndo : canUndo}
         tour={tour}
+        hint={visit?.flat ? 'اضغط «التالي» لتنتقل بين الأسنان.' : undefined}
         onExplain={enter}
         onGums={toGums}
         onUndo={undo}
@@ -349,11 +332,18 @@ export function MouthScreen({
         }}
       />
       <div className="main">
-        {visit?.flat ? (
+        {visit?.flat && story ? (
+          <FlatTold
+            now={visit.paint(chart, 'existing')}
+            after={treated(visit.paint(chart, 'all'))}
+            n={story.n}
+            time={look.time}
+          />
+        ) : visit?.flat ? (
           <FlatMouth
-            chart={paint(only(chart, shown))}
+            chart={visit.paint(chart, explain ? 'existing' : shown)}
             view={view}
-            signs={visit.signs}
+            signs={explain ? NONE : visit.signs(shown)}
             press={hands.press}
           />
         ) : (
@@ -362,7 +352,7 @@ export function MouthScreen({
             {split ? <Twin foot={foot} was={story.was} now={story.gum?.depth} /> : null}
           </StageView>
         )}
-        {explain && !(split && room === 'wide') ? (
+        {explain && !visit?.flat && !(split && room === 'wide') ? (
           <Turner
             look={look}
             onLook={(change) => {
@@ -388,8 +378,10 @@ export function MouthScreen({
             story={story}
             look={look}
             news={gumNews(exam, before, beforeDate, whole)}
-            onStory={(s) => {
-              tell(s?.id);
+            ended={ended}
+            plain={visit?.flat === true}
+            onStory={(s, end) => {
+              tell(s?.id, end && visit !== undefined);
             }}
             onLook={(change) => {
               setLook({ ...look, ...change });

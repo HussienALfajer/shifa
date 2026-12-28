@@ -2,13 +2,16 @@
 import { Button, Callout, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useEffect, useState } from 'react';
 import { MouthScreen } from '../mouth/mouth-screen.tsx';
-import { drawn, signsOf } from './drawn.ts';
-import { ASSISTANT, DOCTOR } from './examples.ts';
+import { ASSISTANT, DOCTOR, newPhoto, sentBefore } from './examples.ts';
 import { Head, Mark, type Patient, patientName } from './head.tsx';
 import { VisitStrip } from './legend.tsx';
 import { type Mouth, withChart } from './mouth.ts';
+import { NoteTab } from './note-tab.tsx';
 import { VisitPanel } from './panel.tsx';
 import { Compare, SignQuestion } from './questions.tsx';
+import { ReadingDialogs } from './reading-dialogs.tsx';
+import { listenerOf } from './tell.ts';
+import { useReading } from './use-reading.ts';
 import { useVisit } from './use-visit.ts';
 import { WholeMouth } from './whole-mouth.tsx';
 
@@ -18,6 +21,7 @@ export interface Case {
   start: () => Mouth;
   patient?: Patient;
 }
+const SIGNED = ['signed', 'sent', 'changed', 'no-account', 'withdrawn'];
 const NOTHING = {} as const;
 const none = () => undefined;
 const GOOD = 'text-status-success-fg';
@@ -35,7 +39,7 @@ export function Visit({
   compact: boolean;
 }) {
   const { id } = found;
-  const [signed, setSigned] = useState(id === 'signed');
+  const [signed, setSigned] = useState(SIGNED.includes(id));
   const [signing, setSigning] = useState(false);
   const [clash, setClash] = useState(id === 'conflict');
   const [comparing, setComparing] = useState(false);
@@ -57,8 +61,13 @@ export function Visit({
       if (!online) setWaits((w) => w + 1);
     },
   });
-  const { mouth } = visit;
   const patient = found.patient ?? 'adult';
+  const [release] = useState(() => sentBefore(id, start));
+  const reading = useReading(visit, listenerOf(patient), release);
+  const { day, mouth, show } = reading;
+  /** Another day is only read. */
+  const shown = day ? { ...visit, mouth, readOnly: true, many: undefined } : visit;
+  const account = id !== 'no-account';
   const name = patientName(patient);
   // Back on the network, what waited is sent by itself.
   useEffect(() => {
@@ -112,9 +121,9 @@ export function Visit({
     ) : (
       <MouthScreen
         chart={mouth.chart}
-        canUndo={visit.canUndo}
+        canUndo={visit.canUndo && !day}
         onChart={(chart) => {
-          visit.save(withChart(mouth, chart, visit.fact()));
+          visit.save(withChart(visit.mouth, chart, visit.fact()));
         }}
         onUndo={visit.undo}
         exam={NOTHING}
@@ -127,19 +136,50 @@ export function Visit({
         onSkip={none}
         onUnsaved={setChosen}
         visit={{
-          panel: (parts) => <VisitPanel parts={parts} visit={visit} />,
-          strip: (shown, onShown, { teeth, phone }) => (
+          panel: (parts) => (
+            <VisitPanel
+              parts={parts}
+              visit={shown}
+              opens={{
+                onHistory: (n) => {
+                  show({ what: 'history', n });
+                },
+                onPhoto: (photo) => {
+                  show({ what: 'photo', photo, fresh: false });
+                },
+                onAddPhoto: (n) => {
+                  show({ what: 'photo', photo: newPhoto(visit.mouth, n, visit.me), fresh: true });
+                },
+              }}
+            />
+          ),
+          strip: (filter, onShown, { teeth, phone }) => (
             <>
-              <VisitStrip mouth={mouth} shown={shown} onShown={onShown} />
-              {phone ? <WholeMouth visit={visit} teeth={teeth} /> : null}
+              <VisitStrip
+                mouth={mouth}
+                shown={filter}
+                onShown={onShown}
+                day={day}
+                onDay={() => {
+                  show({ what: 'day' });
+                }}
+                onPrint={() => {
+                  show({ what: 'print' });
+                }}
+              />
+              {phone ? <WholeMouth visit={shown} teeth={teeth} /> : null}
             </>
           ),
-          paint: (chart) => drawn({ ...mouth, chart }),
-          signs: signsOf(mouth),
-          many: visit.many,
+          paint: reading.paint,
+          signs: reading.signs,
+          told: reading.told,
+          onTell: (go) => {
+            show({ what: 'told', start: go });
+          },
+          many: shown.many,
           onMany: visit.toggleMany,
           flat,
-          readOnly,
+          readOnly: shown.readOnly,
         }}
       />
     );
@@ -209,6 +249,13 @@ export function Visit({
           يسجّل عليه طبيب الأسنان وحده، ومن يأذن له صاحب العيادة من المساعدين.
         </Callout>
       ) : null}
+      {day ? (
+        <Callout title={`الفم كما كان مسجّلًا في ${day}`}>
+          {mouth.chart.bridges.length + Object.keys(mouth.chart.teeth).length === 0
+            ? 'لم يكن شيء مسجّلًا على الأسنان قبل هذا اليوم.'
+            : 'للقراءة فقط. ما سُجّل بعده لا يظهر هنا.'}
+        </Callout>
+      ) : null}
       <Tabs value={tab} onValueChange={setTab}>
         <div className="v-tabs">
           <TabList aria-label={inFile ? 'أقسام الملف' : 'أقسام الزيارة'}>
@@ -218,16 +265,40 @@ export function Visit({
           {inFile ? null : mark}
         </div>
         <TabPanel value="note" className="pt-0">
-          <Callout title="هذه الشاشة موجودة اليوم ولا تتغير">
-            {inFile
-              ? 'هنا ملخص الملف والزيارات السابقة كما هي في النظام الآن.'
-              : 'هنا الشكوى والفحص والتشخيص والوصفة والخدمات كما هي في النظام الآن.'}
-          </Callout>
+          {inFile ? (
+            <Callout title="هذه الشاشة موجودة اليوم ولا تتغير">
+              هنا ملخص الملف والزيارات السابقة كما هي في النظام الآن.
+            </Callout>
+          ) : (
+            <NoteTab
+              reading={reading}
+              mouth={visit.mouth}
+              readOnly={readOnly}
+              signed={signed}
+              mine={id !== 'other'}
+              account={account}
+            />
+          )}
         </TabPanel>
       </Tabs>
       {/* It stays while the note is read: the chosen tooth and the words begun are not lost. */}
       <div hidden={tab !== 'teeth'}>{body}</div>
-      {inFile ? null : (
+      {day && tab === 'teeth' ? (
+        <section
+          aria-label="يوم سابق"
+          className="v-bar border-border-default bg-bg-surface text-caption text-text-muted"
+        >
+          <Button
+            size="lg"
+            onClick={() => {
+              reading.setDay(undefined);
+            }}
+          >
+            عد إلى اليوم
+          </Button>
+          {`ترى الفم كما كان مسجّلًا في ${day}، للقراءة فقط.`}
+        </section>
+      ) : inFile ? null : (
         <section
           aria-label="إنهاء الزيارة"
           className="v-bar border-border-default bg-bg-surface text-caption text-text-muted"
@@ -245,26 +316,60 @@ export function Visit({
               توقيع
             </Button>
           )}
+          {!readOnly && reading.fresh.length > 0 ? (
+            <Button
+              size="lg"
+              onClick={() => {
+                show({ what: 'note' });
+              }}
+            >
+              {`أضف إلى الملاحظة (${String(reading.fresh.length)})`}
+            </Button>
+          ) : null}
+          {signed && (reading.release.state !== 'sent' || reading.changed) ? (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                show({ what: 'send' });
+              }}
+            >
+              {reading.release.state === 'none' ? 'أرسل المخطط إلى المريض' : 'أرسل المخطط من جديد'}
+            </Button>
+          ) : null}
           <span>
-            {signed
-              ? 'وُقّعت الزيارة، فلا يتغير ما سُجّل فيها. ما يستجد يُسجَّل في الزيارة القادمة.'
-              : readOnly
-                ? `زيارة ${DOCTOR}`
-                : assisting
-                  ? `ما تسجّلينه يحمل اسمك، وتؤكده ${DOCTOR} حين توقّع الزيارة.`
-                  : !online || waits > 0
-                    ? 'التوقيع ينتظر وصول ما سجّلته.'
-                    : clash
-                      ? 'اختر أولًا ما يبقى على السن 47.'
-                      : 'راجع ما سجّلته ثم وقّع. بعد التوقيع لا يُعدَّل.'}
+            {signed && reading.changed
+              ? 'تغيّر الفم بعد الإرسال، وعند المريض النسخة القديمة.'
+              : signed && reading.release.state === 'sent'
+                ? 'أُرسل المخطط إلى المريض. تفاصيله في «ما يراه المريض» في الملاحظة.'
+                : signed
+                  ? 'وُقّعت الزيارة، فلا يتغير ما سُجّل فيها. ما يستجد يُسجَّل في الزيارة القادمة.'
+                  : readOnly
+                    ? `زيارة ${DOCTOR}`
+                    : assisting
+                      ? `ما تسجّلينه يحمل اسمك، وتؤكده ${DOCTOR} حين توقّع الزيارة.`
+                      : !online || waits > 0
+                        ? 'التوقيع ينتظر وصول ما سجّلته.'
+                        : clash
+                          ? 'اختر أولًا ما يبقى على السن 47.'
+                          : 'راجع ما سجّلته ثم وقّع. بعد التوقيع لا يُعدَّل.'}
           </span>
         </section>
       )}
+      <ReadingDialogs
+        reading={reading}
+        live={visit.mouth}
+        patient={patient}
+        readOnly={readOnly}
+        online={online && waits === 0}
+        account={account}
+        onSave={visit.save}
+      />
       {signing ? (
         <SignQuestion
           name={name}
           from={start}
-          mouth={mouth}
+          mouth={visit.mouth}
           drafts={visit.drafts}
           waits={chosen}
           onClose={() => {
@@ -278,7 +383,7 @@ export function Visit({
       ) : null}
       {comparing ? (
         <Compare
-          mouth={mouth}
+          mouth={visit.mouth}
           onClose={() => {
             setComparing(false);
           }}

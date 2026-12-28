@@ -82,7 +82,8 @@ function Told({
   time: Time;
   /** Of the last gum exam. */
   date: string | undefined;
-  open: boolean;
+  /** Undefined where the drawing cannot be opened. */
+  open: boolean | undefined;
   onTime: (t: Time) => void;
   onOpen: () => void;
 }) {
@@ -117,9 +118,11 @@ function Told({
             ))}
           </fieldset>
         ) : null}
-        <button type="button" className="pill" aria-pressed={open} onClick={onOpen}>
-          {story.gum || story.roots ? 'الجذور والعظم' : 'داخل السن'}
-        </button>
+        {open === undefined ? null : (
+          <button type="button" className="pill" aria-pressed={open} onClick={onOpen}>
+            {story.gum || story.roots ? 'الجذور والعظم' : 'داخل السن'}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -128,11 +131,14 @@ function Told({
 function Play({
   list,
   story,
+  ended,
   onStory,
 }: {
   list: readonly Story[];
   story: Story | undefined;
-  onStory: (s: Story | undefined) => void;
+  ended: boolean;
+  /** `end`: past the last one. */
+  onStory: (s: Story | undefined, end?: boolean) => void;
 }) {
   if (list.length === 0) {
     return <p className="told-none">لا شيء مسجّل يحتاج شرحًا. اسحب الفم لتديره.</p>;
@@ -171,10 +177,16 @@ function Play({
         type="button"
         className="pill go"
         onClick={() => {
-          onStory(list[i + 1]);
+          onStory(list[i + 1], i === list.length - 1);
         }}
       >
-        {story === undefined ? 'ابدأ الشرح' : i === list.length - 1 ? 'انتهى' : 'التالي'}
+        {story === undefined
+          ? ended
+            ? 'أعد الشرح'
+            : 'ابدأ الشرح'
+          : i === list.length - 1
+            ? 'انتهى'
+            : 'التالي'}
       </button>
       {story ? (
         <button
@@ -295,6 +307,23 @@ export function Turner({ look, onLook }: { look: Look; onLook: (change: Partial<
   );
 }
 
+/** What was told, once more in short: what is found, and what is done about it. */
+function Summary({ list }: { list: readonly Story[] }) {
+  return (
+    <div className="told-all" aria-live="polite">
+      <h2>الخلاصة</h2>
+      <ul>
+        {list.map((s) => (
+          <li key={s.id} data-tone={s.tone}>
+            <b>{s.name}</b>
+            <span>{s.after ?? s.now}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** What lies over the dark stage. */
 export function Dock({
   dock,
@@ -302,6 +331,8 @@ export function Dock({
   story,
   look,
   news,
+  ended = false,
+  plain = false,
   onStory,
   onLook,
 }: {
@@ -311,7 +342,11 @@ export function Dock({
   look: Look;
   /** What the gum exam says; undefined without one. */
   news: GumNews | undefined;
-  onStory: (s: Story | undefined) => void;
+  /** Everything was told: what was said, in one list. */
+  ended?: boolean;
+  /** The flat drawing: nothing to turn or to open. */
+  plain?: boolean;
+  onStory: (s: Story | undefined, end?: boolean) => void;
   onLook: (change: Partial<Look>) => void;
 }) {
   return (
@@ -320,7 +355,7 @@ export function Dock({
         <Told
           story={story}
           time={look.time}
-          open={look.open}
+          open={plain ? undefined : look.open}
           date={news?.since?.date}
           onTime={(time) => {
             onLook(time !== 'now' && deepIn(story) ? { time, open: true } : { time });
@@ -329,7 +364,9 @@ export function Dock({
             onLook({ open: !look.open });
           }}
         />
-      ) : (
+      ) : ended ? (
+        <Summary list={list} />
+      ) : plain ? null : (
         <>
           {news && look.pockets ? <GumToday news={news} /> : null}
           <Views
@@ -348,7 +385,7 @@ export function Dock({
           />
         </>
       )}
-      <Play list={list} story={story} onStory={onStory} />
+      <Play list={list} story={story} ended={ended} onStory={onStory} />
     </div>
   );
 }

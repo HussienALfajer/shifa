@@ -10,6 +10,7 @@ const SHOWN: readonly { value: Shown; name: string }[] = [
   { value: 'all', name: 'الكل' },
   { value: 'existing', name: 'الموجود' },
   { value: 'planned', name: 'الخطة' },
+  { value: 'here', name: 'عُمل عندنا' },
 ];
 const TONES = [
   ['caries', 'نخر'],
@@ -33,10 +34,16 @@ export function VisitStrip({
   mouth,
   shown,
   onShown,
+  day,
+  onDay,
+  onPrint,
 }: {
   mouth: Mouth;
   shown: Shown;
   onShown: (s: Shown) => void;
+  day: string | undefined;
+  onDay: () => void;
+  onPrint: () => void;
 }) {
   const there = new Set<string>();
   for (const n of allTeeth(mouth.chart))
@@ -68,6 +75,12 @@ export function VisitStrip({
           </button>
         ))}
       </fieldset>
+      <button type="button" className="pill" onClick={onDay}>
+        {day ? `الفم في ${day}` : 'المخطط في تاريخ سابق'}
+      </button>
+      <button type="button" className="pill" onClick={onPrint}>
+        طباعة
+      </button>
       {tones.length + signs.length > 0 ? (
         <ul className="legend" aria-label="معنى العلامات">
           {tones.map(([tone, text]) => (

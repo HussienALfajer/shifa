@@ -1,8 +1,10 @@
 // The state of the mouth in one visit: its records, its steps back, and who is writing.
 import { useState } from 'react';
-import { type AnyItem, FAVOURITES } from './catalogue.ts';
+import { type AnyItem, CHILD_FAVOURITES, FAVOURITES } from './catalogue.ts';
 import { type Fact, type Mouth, TODAY } from './mouth.ts';
+import { follow } from './past.ts';
 
+export type Whose = 'adult' | 'child';
 export function useVisit(
   start: Mouth,
   {
@@ -23,7 +25,11 @@ export function useVisit(
 ) {
   const [steps, setSteps] = useState<readonly Mouth[]>([start]);
   const [many, setMany] = useState<readonly number[] | undefined>(undefined);
-  const [favourites, setFavourites] = useState<readonly AnyItem[]>(FAVOURITES);
+  /** A milk tooth has a list of its own. */
+  const [favourites, setFavourites] = useState<Readonly<Record<Whose, readonly AnyItem[]>>>({
+    adult: FAVOURITES,
+    child: CHILD_FAVOURITES,
+  });
   /** Words begun and not saved, each under its own tooth: they never move to another. */
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   const mouth = steps.at(-1) ?? start;
@@ -37,9 +43,10 @@ export function useVisit(
     /** A medicine against clotting, said again before a tooth is pulled. */
     thins,
     fact,
-    save: (next: Mouth) => {
+    /** `off`: something was taken off, so nothing of it stays in the history. */
+    save: (next: Mouth, off = false) => {
       if (next === mouth) return;
-      setSteps([...steps, next]);
+      setSteps([...steps, follow(mouth, next, off)]);
       onStep();
     },
     drafts,
@@ -64,10 +71,12 @@ export function useVisit(
       if (many) setMany(many.includes(n) ? many.filter((x) => x !== n) : [...many, n]);
     },
     favourites,
-    toggleFavourite: (item: AnyItem) => {
-      setFavourites(
-        favourites.includes(item) ? favourites.filter((x) => x !== item) : [...favourites, item],
-      );
+    toggleFavourite: (whose: Whose, item: AnyItem) => {
+      const mine = favourites[whose];
+      setFavourites({
+        ...favourites,
+        [whose]: mine.includes(item) ? mine.filter((x) => x !== item) : [...mine, item],
+      });
     },
   };
 }

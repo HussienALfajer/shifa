@@ -19,7 +19,7 @@ export function FlatMouth({
   press,
 }: {
   chart: Chart;
-  view: View;
+  view: Pick<View, 'chosen' | 'also' | 'picked'>;
   signs: SignsOf;
   press: (n: number, s?: Surface) => void;
 }) {

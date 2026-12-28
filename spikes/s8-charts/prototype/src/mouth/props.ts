@@ -9,7 +9,6 @@ import type { VisitParts } from '../visit/parts.ts';
 export const GAP = 24;
 export const NONE = {};
 export const NO_TEETH: readonly number[] = [];
-export const same = (chart: Chart) => chart;
 
 export interface MouthProps {
   chart: Chart;

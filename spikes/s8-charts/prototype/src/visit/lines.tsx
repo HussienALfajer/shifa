@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { entries, record, sharesPlace } from '../dental/model.ts';
 import { DETAIL, nameOf } from './catalogue.ts';
+import { filmOf } from './film.tsx';
 import { isTreatment, type Line, type Mouth, statusOf, surfacesWords } from './mouth.ts';
+import type { Opens } from './parts.ts';
 
 const toneOf = (l: Line) => {
   if (l.layer === 'planned') return l.item === 'extracted' ? 'out' : 'planned';
@@ -178,8 +180,10 @@ export function Lines({
   onDraft,
   onNote,
   onDiagnosis,
+  opens,
 }: {
   n: number;
+  opens: Opens;
   lines: readonly Line[];
   mouth: Mouth;
   readOnly: boolean;
@@ -208,6 +212,7 @@ export function Lines({
   const own = drafts[ownKey] ?? '';
   const diagnoses = mouth.diagnoses[n] ?? [];
   const ended = mouth.ended.filter((e) => e.n === n);
+  const films = mouth.photos.filter((p) => p.teeth.includes(n));
   const other = sharesPlace(n);
   const kept =
     mouth.chart.dentition !== 'primary' && n % 10 <= 5 ? entries(record(mouth.chart, other)) : [];
@@ -238,6 +243,45 @@ export function Lines({
           {`محفوظ من السن ${n > 50 ? 'الدائم' : 'اللبني'} ${String(other)}: ${kept.map((e) => nameOf(e.item, e.layer)).join('، ')}.`}
         </p>
       ) : null}
+      {films.length > 0 ? (
+        <div className="films">
+          {films.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-label={`${p.name} ${p.date}`}
+              onClick={() => {
+                opens.onPhoto(p);
+              }}
+            >
+              <img src={filmOf(p)} alt="" />
+              <small>{p.date}</small>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="acts">
+        <button
+          type="button"
+          className="pill"
+          onClick={() => {
+            opens.onHistory(n);
+          }}
+        >
+          تاريخ السن
+        </button>
+        {readOnly ? null : (
+          <button
+            type="button"
+            className="pill"
+            onClick={() => {
+              opens.onAddPhoto(n);
+            }}
+          >
+            أضف صورة
+          </button>
+        )}
+      </div>
       {readOnly ? null : (
         <div className="acts">
           {(['diagnosis', 'note'] as const).map((k) => (

@@ -142,6 +142,17 @@ export const FAVOURITES: readonly AnyItem[] = [
   'extracted',
   'missing',
 ];
+/** What a dentist needs on a milk tooth comes first there: no implant, no bridge. */
+export const CHILD_FAVOURITES: readonly AnyItem[] = [
+  'caries',
+  'filling',
+  'pulpotomy',
+  'steel',
+  'extracted',
+  'missing',
+  'keeper',
+  'varnish',
+];
 /** What stands under a group. In the plan only what can be done is offered; nothing is greyed out. */
 export function itemsOf(group: Group['id'], layer: Layer, mine: readonly AnyItem[]): AnyItem[] {
   const all = { mine, found: SEEN, repair: REPAIR, child: CHILD }[group];

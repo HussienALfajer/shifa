@@ -98,7 +98,7 @@ describe('nothing changes silently', () => {
     const done = doneToday(plan, line(plan, 11, '11:planned-crown'), DOCTOR);
     if (typeof done === 'string') throw new Error(done);
     expect(linesOf(done, 11).map(statusOf)).toEqual([`تم هنا ${TODAY}`]);
-    expect(done.ended.at(-1)).toMatchObject({ n: 11, kind: 'replaced', date: '12/11/2026' });
+    expect(done.ended.at(-1)).toMatchObject({ n: 11, kind: 'replaced', date: '10/03/2022' });
   });
 
   it('done by the other doctor is not said to be done here', () => {

@@ -2,6 +2,7 @@
 // belongs to the drawing, not to the product.
 import { Button, SegmentedControl, Select } from '@shifa/ui';
 import { useState } from 'react';
+import { AppPage } from './app-page.tsx';
 import {
   assistantMouth,
   conflictMouth,
@@ -11,6 +12,7 @@ import {
   recordsMouth,
   waitingMouth,
 } from './examples.ts';
+import { PaperMarks } from './print.tsx';
 import { type Case, Visit } from './visit.tsx';
 
 const CASES: readonly Case[] = [
@@ -21,7 +23,11 @@ const CASES: readonly Case[] = [
   { id: 'offline', name: 'انقطعت الشبكة أثناء الزيارة', start: waitingMouth },
   { id: 'conflict', name: 'سجّل اثنان على السن نفسه', start: conflictMouth },
   { id: 'assistant', name: 'المساعدة تسجّل بإذن', start: assistantMouth },
-  { id: 'signed', name: 'زيارة موقّعة', start: recordsMouth },
+  { id: 'signed', name: 'زيارة موقّعة، لم يُرسل المخطط', start: recordsMouth },
+  { id: 'sent', name: 'أُرسل المخطط وفتحه المريض', start: recordsMouth },
+  { id: 'changed', name: 'تغيّر الفم بعد الإرسال', start: recordsMouth },
+  { id: 'no-account', name: 'المريض بلا حساب في التطبيق', start: recordsMouth },
+  { id: 'withdrawn', name: 'سُحب المخطط من المريض', start: recordsMouth },
   { id: 'other', name: 'طبيب من اختصاص آخر يقرأ', start: recordsMouth },
   { id: 'chart', name: 'الأسنان في ملف المريض', start: recordsMouth },
   { id: 'chart-empty', name: 'ملف مريض بلا سجلات أسنان', start: emptyMouth, patient: 'new' },
@@ -48,6 +54,7 @@ export function VisitPage({
   onTheme: (t: 'light' | 'dark') => void;
 }) {
   const [works] = useState(solidWorks);
+  const [app, setApp] = useState(asked.get('case')?.startsWith('app-') === true);
   const [id, setId] = useState(asked.get('case') ?? 'records');
   const [turn, setTurn] = useState(0);
   const [flat, setFlat] = useState(!works || asked.has('flat'));
@@ -57,9 +64,28 @@ export function VisitPage({
   const real = window.innerWidth < 1000;
   const found = CASES.find((c) => c.id === id) ?? CASES[0];
   if (!found) return null;
+  if (app)
+    return (
+      <AppPage
+        first={asked.get('case')?.startsWith('app-') ? asked.get('case') : null}
+        theme={theme}
+        onTheme={onTheme}
+        onClinic={() => {
+          setApp(false);
+        }}
+      />
+    );
   return (
     <div className="v-demo bg-bg-app text-text-default">
+      <PaperMarks />
       <header className="v-demo-bar" aria-label="للمعاينة فقط">
+        <Button
+          onClick={() => {
+            setApp(true);
+          }}
+        >
+          تطبيق المريض
+        </Button>
         <div className="v-demo-case">
           <Select
             label="للمعاينة فقط: اختر الحالة"

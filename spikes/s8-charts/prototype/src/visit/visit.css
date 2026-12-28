@@ -209,6 +209,23 @@
 .v-slim > :last-child {
   margin-inline-start: auto;
 }
+/* On a phone: the name and what is dangerous, in one line; the rest is a press away in the file. */
+.v-slim[data-line="true"] {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 6px 12px;
+}
+.v-slim[data-line="true"] h1 {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-slim[data-line="true"] > :last-child {
+  flex-wrap: nowrap;
+}
 .v-tabs {
   display: flex;
   flex-wrap: wrap;

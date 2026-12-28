@@ -1,5 +1,5 @@
 // The first line of the screen: what is being done, on what, and what was just recorded.
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 /** What to do next, while nothing else has to be said. */
 const WIDE_LINE = 'اضغط السن، ثم جهاته، ثم ما فيه.';
@@ -33,13 +33,42 @@ export function Line({ typed, children }: { typed: string; children: ReactNode }
   );
 }
 
+/** The whole screen for the patient; the same button gives it back. */
+function FullScreen() {
+  const [full, setFull] = useState(document.fullscreenElement !== null);
+  useEffect(() => {
+    const listen = () => {
+      setFull(document.fullscreenElement !== null);
+    };
+    document.addEventListener('fullscreenchange', listen);
+    return () => {
+      document.removeEventListener('fullscreenchange', listen);
+      if (document.fullscreenElement) void document.exitFullscreen();
+    };
+  }, []);
+  if (!document.fullscreenEnabled) return null;
+  return (
+    <button
+      type="button"
+      className="pill"
+      aria-pressed={full}
+      onClick={() => {
+        void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+      }}
+    >
+      {full ? 'أنهِ ملء الشاشة' : 'ملء الشاشة'}
+    </button>
+  );
+}
+
 export function Bar({
   explain,
   gums,
   line,
   canUndo,
   tour,
-  bare = false,
+  hint = 'اسحب الرسم لتديره، وكبّره بإصبعين أو بعجلة الفأرة.',
+  tell,
   onExplain,
   onGums,
   onUndo,
@@ -52,16 +81,30 @@ export function Bar({
   /** Undefined where nothing is recorded. */
   canUndo: boolean | undefined;
   tour: boolean;
-  /** In the visit, before its explanation is drawn: the line and undo alone. */
-  bare?: boolean;
+  hint?: string | undefined;
+  /** In the visit: one button leads to the explanation, and one leads back. */
+  tell?: { now: () => void } | undefined;
   onExplain: (to: boolean) => void;
   onGums: (to: boolean) => void;
   onUndo: () => void;
   onTour: () => void;
 }) {
+  const bare = tell !== undefined;
   return (
     <div className="bar">
-      {bare ? null : (
+      {bare ? (
+        explain ? (
+          <button
+            type="button"
+            className="pill go"
+            onClick={() => {
+              onExplain(false);
+            }}
+          >
+            رجوع إلى الزيارة
+          </button>
+        ) : null
+      ) : (
         <fieldset className="mode" aria-label="ماذا تفعل الآن" data-tour="mode">
           {[false, true].map((to) => (
             <button
@@ -78,7 +121,10 @@ export function Bar({
         </fieldset>
       )}
       {explain ? (
-        <p className="line hint">اسحب الرسم لتديره، وكبّره بإصبعين أو بعجلة الفأرة.</p>
+        <>
+          <p className="line hint">{hint}</p>
+          {bare ? <FullScreen /> : null}
+        </>
       ) : (
         <>
           {gums === undefined ? null : (
@@ -109,7 +155,11 @@ export function Bar({
               تراجع
             </button>
           )}
-          {bare ? null : (
+          {tell ? (
+            <button type="button" className="pill" onClick={tell.now}>
+              شرح للمريض
+            </button>
+          ) : (
             <button type="button" className="pill" aria-expanded={tour} onClick={onTour}>
               كيف أستخدمها؟
             </button>

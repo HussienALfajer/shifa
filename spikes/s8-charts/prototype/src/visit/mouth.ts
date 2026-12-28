@@ -23,6 +23,7 @@ import {
 } from '../dental/model.ts';
 import { surfaceName } from '../words.ts';
 import { type AnyItem, type ExtraItem, isFinding, nameOf } from './catalogue.ts';
+import type { Past, Photo } from './past.ts';
 
 export const TODAY = '28/12/2026';
 /** One event: who recorded what, and when. A tooth, layer and item can have several. */
@@ -87,6 +88,9 @@ export interface Mouth {
   notes: Readonly<Record<number, string>>;
   diagnoses: Readonly<Record<number, readonly string[]>>;
   ended: readonly Ended[];
+  /** What was on a tooth and gave way to what came after it, for its history. */
+  past: readonly Past[];
+  photos: readonly Photo[];
   next: number;
 }
 export const WIDE_NAME = {
@@ -119,6 +123,8 @@ export const startMouth = (chart: Chart): Mouth => ({
   notes: {},
   diagnoses: {},
   ended: [],
+  past: [],
+  photos: [],
   next: 1,
 });
 

@@ -3,7 +3,7 @@
 import { AlertChipList, Badge, cn, Icon, type IconName, RecordHeader } from '@shifa/ui';
 import { DOCTOR } from './examples.ts';
 
-const PATIENT = {
+export const PATIENT = {
   adult: { name: 'مريض تجريبي', sex: 'ذكر', age: '42 سنة', file: '1042' },
   new: { name: 'مريض جديد تجريبي', sex: 'ذكر', age: '30 سنة', file: '1187' },
   child: { name: 'طفلة تجريبية', sex: 'أنثى', age: '8 سنوات', file: '1105' },
@@ -61,12 +61,18 @@ export function Head({
     : { label: 'مسودة', tone: 'warning' as const };
   if (slim)
     return (
-      <section className="v-slim border-border-default bg-bg-surface" aria-label="هوية المريض">
+      <section
+        className="v-slim border-border-default bg-bg-surface"
+        data-line={compact}
+        aria-label="هوية المريض"
+      >
         <h1>{p.name}</h1>
-        <span className="text-caption text-text-muted">
-          {`ملف ${p.file} · ${p.sex} · ${p.age}`}
-        </span>
-        {inFile ? null : <Badge tone={state.tone}>{state.label}</Badge>}
+        {compact ? null : (
+          <span className="text-caption text-text-muted">
+            {`ملف ${p.file} · ${p.sex} · ${p.age}`}
+          </span>
+        )}
+        {inFile || compact ? null : <Badge tone={state.tone}>{state.label}</Badge>}
         <Alerts patient={patient} compact={compact} />
       </section>
     );

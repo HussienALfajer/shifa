@@ -1,9 +1,9 @@
 // The invented visits of the drawings: what was recorded before, and what today adds.
-
+import type { Surface } from '../art/tooth.ts';
 import { recordOn } from '../dental/done.ts';
 import { allTeeth, emptyChart, type Layer } from '../dental/model.ts';
 import { adultMouth, childMouth, toddlerMouth } from '../examples.ts';
-import type { ExtraItem } from './catalogue.ts';
+import { type AnyItem, type ExtraItem, nameOf } from './catalogue.ts';
 import {
   addExtra,
   type Fact,
@@ -14,6 +14,8 @@ import {
   TODAY,
   withChart,
 } from './mouth.ts';
+import type { Past, Photo } from './past.ts';
+import { NOT_SENT, type Release } from './release.ts';
 
 export const DOCTOR = 'د. سمر العلي';
 export const ASSISTANT = 'هبة (المساعدة)';
@@ -36,26 +38,78 @@ function signed(m: Mouth): Mouth {
 const old = (m: Mouth, n: number, item: ExtraItem, detail?: string, layer: Layer = 'existing') =>
   addExtra(m, n, layer, item, before(detail ? { detail } : {}));
 
-const say = (m: Mouth, base: string, change: Partial<Fact>): Mouth => {
-  const line = linesOf(m, Number(base.split(':')[0])).find((l) => l.base === base);
+const say = (
+  m: Mouth,
+  base: string,
+  change: Partial<Fact>,
+  n = Number(base.split(':')[0]),
+): Mouth => {
+  const line = linesOf(m, n).find((l) => l.base === base);
   if (!line) throw new Error(`nothing at ${base}`);
   return setFact(m, line, change);
 };
+
+/** What an earlier visit saw on a tooth, and what took its place. */
+const was = (
+  n: number,
+  item: AnyItem,
+  date: string,
+  until: string,
+  surfaces: readonly Surface[] = [],
+  over: Partial<Fact> = {},
+): Past => ({
+  line: {
+    key: `old-${String(n)}-${item}-${date}`,
+    base: '',
+    n,
+    item,
+    layer: 'existing',
+    name: nameOf(item, 'existing'),
+    surfaces,
+    fact: before({ date, ...over }),
+  },
+  until,
+});
+const [FIRST, CHECK, FILLED, IMPLANT] = ['10/03/2022', '05/06/2024', '19/06/2024', '20/02/2025'];
 
 export function recordsMouth(): Mouth {
   let m = signed(startMouth(adultMouth()));
   m = old(m, 37, 'mobility', '2');
   m = old(m, 17, 'watch');
   m = old(m, 46, 'apical');
+  for (const base of ['18:existing-missing', '28:existing-extracted', '11:existing-crown'])
+    m = say(m, base, { date: FIRST });
+  for (const base of ['25:existing-extracted', '44:existing-missing'])
+    m = say(m, base, { date: FIRST });
+  m = say(m, 'b1', { date: FIRST, where: 'else' }, 24);
   m = say(m, '48:planned-extracted', { reason: 'انطمار' });
   m = say(m, '46:existing-caries', { detail: 'عميق' });
   m = say(m, '14:planned-filling', { referred: true });
-  m = say(m, '16:existing-filling', { detail: 'كومبوزيت', where: 'here' });
-  m = say(m, '36:existing-implant', { where: 'here' });
+  m = say(m, '16:existing-filling', { detail: 'كومبوزيت', date: FILLED, done: FILLED });
+  m = say(m, '36:existing-implant', { date: IMPLANT, done: IMPLANT });
+  m = say(m, '36:existing-crown', { date: '12/06/2025', done: '12/06/2025', detail: 'زيركون' });
   return {
     ...m,
     notes: { 46: 'ألم ليلي منذ أسبوع، يزداد مع البارد.' },
     diagnoses: { 46: ['التهاب لب غير ردود'] },
+    past: [
+      was(16, 'caries', CHECK, FILLED, ['M', 'O', 'D'], { detail: 'متوسط' }),
+      was(36, 'caries', FIRST, CHECK, ['O', 'D'], { detail: 'عميق' }),
+      was(36, 'extracted', CHECK, IMPLANT, [], { done: CHECK }),
+    ],
+    photos: [
+      { id: 1, name: 'صورة شعاعية', kind: 'xray', date: CHECK, by: DOCTOR, teeth: [16] },
+      { id: 2, name: 'صورة شعاعية', kind: 'xray', date: IMPLANT, by: DOCTOR, teeth: [35, 36, 37] },
+      { id: 3, name: 'صورة شعاعية', kind: 'xray', date: '12/11/2026', by: DOCTOR, teeth: [46] },
+      {
+        id: 4,
+        name: 'صورة داخل الفم',
+        kind: 'photo',
+        date: '12/11/2026',
+        by: ASSISTANT,
+        teeth: [],
+      },
+    ],
     ended: [
       {
         kind: 'wrong',
@@ -85,6 +139,32 @@ export const mixedMouth = (): Mouth => {
   m = old(m, 75, 'steel');
   m = old(m, 75, 'pulpotomy');
   m = old(m, 36, 'sealant');
-  return say(m, '74:planned-extracted', { reason: 'نخر لا يُرمَّم' });
+  m = say(m, '74:planned-extracted', { reason: 'نخر لا يمكن ترميمه' });
+  return {
+    ...m,
+    past: [
+      was(54, 'caries', '03/05/2026', '12/11/2026', ['O']),
+      // The first molar came where the milk tooth never was; the front one changed.
+      was(51, 'caries', '14/01/2025', '02/03/2026', ['M']),
+    ],
+  };
 };
 export const primaryMouth = (): Mouth => signed(startMouth(toddlerMouth()));
+
+/** What a signed visit already sent, by the state that is drawn. */
+export function sentBefore(id: string, m: Mouth): Release {
+  const at = '28/12/2026، 11:08';
+  const sent: Release = { state: 'sent', copy: m, at, opened: '28/12/2026، 18:20', versions: 1 };
+  if (id === 'sent') return sent;
+  if (id === 'changed') return { ...sent, copy: { ...m, chart: { ...m.chart } } };
+  if (id === 'withdrawn') return { ...sent, state: 'withdrawn', at: '28/12/2026، 11:20' };
+  return NOT_SENT;
+}
+export const newPhoto = (m: Mouth, n: number, by: string): Photo => ({
+  id: m.photos.length + 1,
+  name: 'صورة شعاعية',
+  kind: 'xray',
+  date: TODAY,
+  by,
+  teeth: [n],
+});
