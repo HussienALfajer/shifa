@@ -1,0 +1,68 @@
+// Public surface of the dental chart's rules: other code imports from here, never from its files.
+export type { Command, CommandOf, Context, Part, Said } from './command.ts';
+export { mouthOn } from './day.ts';
+export { allowedOn, type Decision, decide, type RecordAction } from './decide.ts';
+export { type End, endsOf, mustAsk, type Unit } from './ends.ts';
+export {
+  COMMAND_KINDS,
+  type CommandKind,
+  type DentitionValues,
+  type DiagnosisValues,
+  END_KINDS,
+  EVENT_KINDS,
+  type EventEnd,
+  type EventKind,
+  type Held,
+  inForce,
+  type NoteValues,
+  type Place,
+  ROLES,
+  type Role,
+  SUBJECTS,
+  type Subject,
+  type ToothEvent,
+  type ToothValues,
+  versionKey,
+} from './events.ts';
+export {
+  CHILD_FAVOURITES,
+  DETAILS,
+  type Detail,
+  DIAGNOSIS_KINDS,
+  type DiagnosisKind,
+  EXTRACTION_REASONS,
+  type ExtractionReason,
+  FAVOURITES,
+  FAVOURITES_MAX,
+  ITEM_RULES,
+  ITEMS,
+  type Item,
+  isFavourite,
+  isFound,
+  STATUSES,
+  type Status,
+} from './items.ts';
+export { isGone, type Mouth, mouthOf, on, standing, type ToothHeld, unitsWith } from './mouth.ts';
+export { IMPOSSIBLE, type Impossible, type Refusal } from './reasons.ts';
+export { bridgeUnits, conflicts, type Problem, whyNot } from './refuse.ts';
+export {
+  AREAS,
+  type Area,
+  archOf,
+  DENTITIONS,
+  type Dentition,
+  dentitionOf,
+  isMilk,
+  isTooth,
+  isUpper,
+  MILK_TEETH,
+  PERMANENT_TEETH,
+  SURFACES,
+  type Surface,
+  sharesPlace,
+  spanOf,
+  stands,
+  startingTeeth,
+  type Teeth,
+  teethIn,
+} from './teeth.ts';
