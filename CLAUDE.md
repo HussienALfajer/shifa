@@ -9,7 +9,7 @@ Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web, super admin, 
 
 ## Commands
 - `pnpm install`; `pnpm env:check` prints the fix when tools misbehave. Dart and Flutter only through `node scripts/dart.mjs <dart|flutter> ...`.
-- A change's tests: `pnpm --filter <package> exec vitest run <files>`. The gate: `pnpm verify` (affected packages, one run at a time, logs in `.verify/logs/`; `docs/process/verify.md`). Database tests and journeys need Docker.
+- A change's tests: `pnpm --filter <package> exec vitest run <files>`. Before a push also `pnpm exec biome check --write .` (format, imports) and `pnpm exec turbo run typecheck lint --filter=<package>`. The full gate is CI's `verify (full)` (`docs/process/verify.md`). Database tests and journeys need Docker.
 - After a contract, token or text change: `node scripts/check-drift.mjs --full --fix`.
 - `pnpm --filter @shifa/clinic-web dev` (5173), `@shifa/admin-web` (5174); `/api` goes to `SHIFA_API_URL`.
 
@@ -19,7 +19,7 @@ Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web, super admin, 
 - Deleting, skipping or loosening a test to make code pass. `--no-verify`, force pushes, pushes to `main`.
 - Guessing what the owner decides (below).
 
-Local and single-repository cloud sessions refuse most of these by hook. Project threads run no hooks: CI is the net there (protected files, drift, format), so keep the rules yourself and run `pnpm format` before the gate.
+Local and single-repository cloud sessions refuse most of these by hook. Project threads run no hooks: CI is the net there (protected files, drift, format), so keep the rules yourself and run `pnpm format` before the push.
 
 ## Building
 - Spec → drawings the owner approves, with their API contract → API → screens: `/spec`, `/slice-plan`, `/design-slice`, `/build-slice`; a whole phase: `/run-phase`. No screen or component code without an approved drawing.
@@ -28,7 +28,7 @@ Local and single-repository cloud sessions refuse most of these by hook. Project
 
 ## Done
 Finish in the same turn, without asking, on a branch; stop and report at the first step that fails:
-1. The change was seen working: its tests once, `pnpm verify` once on the final tree; nothing green is run again. T0 and hard bugs get what they need.
+1. The change was seen working: its tests, typecheck and lint of the changed packages, once on the final tree; CI checks the rest (ADR-0071). Nothing green is run again. T0 and hard bugs get what they need.
 2. Visible work passed the `critic` before the owner saw it; the tier's reviewers ran and their real findings are fixed.
 3. Docs the change made stale are updated; no `.env`, key, dump or stray file is staged.
 4. The PR is open against `main` (`## Summary`, `## Test plan`) with Auto-fix, and squash auto-merge unless it is one that waits for the owner. Red CI is fixed on the branch. An open `main-red` issue is fixed first, in its own PR (`docs/process/ci.md`).

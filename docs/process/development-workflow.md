@@ -1,6 +1,6 @@
 # Development workflow
 
-Status: Accepted (ADR-0025, as changed by ADR-0040, 0047, 0055, 0056 and [0067](../adr/0067-real-gates-larger-slices-and-one-card-approval.md)) · Last updated: 2026-12-26 · Owner: product owner
+Status: Accepted (ADR-0025, as changed by ADR-0040, 0047, 0055, 0056, [0067](../adr/0067-real-gates-larger-slices-and-one-card-approval.md) and 0071) · Last updated: 2026-12-28 · Owner: product owner
 
 How Shifa is built: Claude writes almost all the code under the owner's direction. This page holds the current rules; the reasons and the history are in the ADRs, the steps in the skills.
 
@@ -43,7 +43,7 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 ## 4. Definition of done
 
 - [ ] Every criterion and contract row the slice owns is met and proven as the spec's verification contract says.
-- [ ] `pnpm verify` is green on the final tree; CI's `verify (full)` blocks the merge. No new lint suppression without a written reason.
+- [ ] The checks of §5 are green on the final tree. No new lint suppression without a written reason.
 - [ ] Tenant isolation, permission matrix and architecture tests are green.
 - [ ] UI: seen against the real backend and compared with the approved drawing; Arabic RTL, keyboard, screen-reader basics, and offline where specified.
 - [ ] No real patient data, secret or production identifier in code, fixtures, logs or pictures.
@@ -51,10 +51,11 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 
 ## 5. Verification
 
-- Before a PR: the changed tests by path, then `pnpm verify` (fast), once. Also `pnpm verify:full` when the change touches the build or boot check, the database test harness, the drift generators, CI or `verify` itself ([ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md)); `pnpm verify:e2e` when it adds or changes a journey. A docs-only change is checked by CI (`verify docs`).
+- **Before a PR, once on the final tree** ([ADR-0071](../adr/0071-only-the-change-is-checked-before-a-pr.md)): `pnpm exec biome check --write .` (format and imports), `pnpm exec turbo run typecheck lint --filter=<package>` per changed package, the tests and journeys of the change. Build, test harness, generators, CI: more in [verify.md](verify.md).
+- **CI's `verify (full)` checks the rest**; no local `pnpm verify` is required. Docs only: CI alone.
 - **Red then green on the same commit is a bug until its cause is proven**: the rule is in `/build-slice`. No retries in Playwright or Vitest.
 - Critical paths (booking, queue, payment, signing a note) have a journey against the real backend; clinical and money calculations have table-driven tests with examples from the domain docs.
-- `verify` itself: [verify.md](verify.md). CI and red main: [ci.md](ci.md).
+- CI and red main: [ci.md](ci.md).
 
 ## 6. Pull requests
 

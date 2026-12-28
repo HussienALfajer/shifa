@@ -22,7 +22,7 @@ Shifa is built mainly in a Claude Project: one conversation with the owner that 
 | Permission rules, `env`, `.mcp.json` | **no** | yes | yes |
 | `~/.claude` (the owner's own files) | **no** | **no** | yes |
 
-So in a thread nothing refuses a forbidden edit and nothing formats a file. Keep the rules of `CLAUDE.md` yourself and run `pnpm format` before `verify` and before the push; CI refuses changed merged migrations, archive files and accepted ADRs ([verify](verify.md#protected-files)), drift and formatting.
+So in a thread nothing refuses a forbidden edit and nothing formats a file. Keep the rules of `CLAUDE.md` yourself and run `pnpm format` before the push; CI refuses changed merged migrations, archive files and accepted ADRs ([verify](verify.md#protected-files)), drift and formatting.
 
 ## 3. The environment
 - The cloud environment `shifa` is configured in claude.ai, once in each Claude account. Its setup script is kept in [cloud-setup.sh](cloud-setup.sh): change it there, then paste it in both accounts. It installs Node 24, the pinned Flutter in `/opt/flutter`, the packages and the pinned Chromium, starts Docker behind the `mirror.gcr.io` mirror, and turns the Bash sandbox off through the git-ignored `.claude/settings.local.json` (OD-83).

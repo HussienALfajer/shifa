@@ -44,6 +44,7 @@ They stand until he changes them. The merge rules are in the [Project instructio
 - 2026-12-24 and later: full delegation. Decide what can be undone, start what can run side by side, report it.
 - Drawings are shown to him before code, always. Show a screen with a full and simple explanation, for someone who is not a dentist (2026-12-27).
 - 2026-12-26: the shortening of the checks is done; do not propose it again.
+- 2026-12-28: he reopened it himself. From the slices after B-01-02 on, a session checks only what it changed and CI checks the rest ([ADR-0071](adr/0071-only-the-change-is-checked-before-a-pr.md)). The other account must paste the [Project instructions](process/project-instructions.md) again.
 - 2026-12-28: the patient app is there for patients to see everything that concerns them, and to book. A new clinical part plans its view in the app, sent by the doctor.
 - 2026-12-28: pictures of a screen shown to the owner are taken on the design they approved, never on a fallback mode.
 - A-08 was cut to eight slices at his request (OD-264): prefer fewer, larger slices when he asks for speed.

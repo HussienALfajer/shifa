@@ -14,4 +14,4 @@ Add the endpoint: $ARGUMENTS
 4. **Matrix.** The route's row in `apps/api/test/architecture/route-matrix.expected.ts`: the status class for anonymous and for every role. This row is what reviewers read; a changed grant changes other rows too.
 5. **Tenant data.** Only through `TenantDb.run(scope, fn)` with `@CurrentScope()`, and a cross-tenant case: tenant A cannot read or change tenant B's rows through this route. A new tenant table also needs `/rls-policy`.
 6. **Generate.** `node scripts/check-drift.mjs --full --fix`; commit `openapi.json` with both regenerated clients.
-7. **Prove.** Run the route's tests, the matrix test and the isolation case by path. `pnpm verify` runs once, at the end of the slice. Name the route in the slice file.
+7. **Prove.** Run the route's tests, the matrix test and the isolation case by path. CI runs the rest. Name the route in the slice file.

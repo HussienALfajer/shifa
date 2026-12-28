@@ -15,7 +15,7 @@ Tweak round: $ARGUMENTS
    - update each drawing the round departed from, and the stories and baselines of each `packages/ui` component it touched;
    - visible changes: take fresh screenshots of every screen the round touched (earlier ones are stale) and run the `critic` agent once with them and the round's list. Fix its real findings about what the round changed and show the owner the result; a finding about the rest of the screen goes in the report as weak;
    - run the tests of the touched files by path, once; fix and re-run only what failed;
-   - `pnpm verify` once, after the last fix, so the tree that passes is the tree in the PR;
-   - `reviewer` when behaviour changed (not for wording, spacing or colour): give it the branch, the round's list in place of a slice file and spec, and the `verify` summary; a fix it causes gets `verify` once more;
+   - `pnpm format`, typecheck and lint of the changed packages once, after the last fix (workflow §5); CI runs the rest;
+   - `reviewer` when behaviour changed (not for wording, spacing or colour): give it the branch, the round's list in place of a slice file and spec, and what was checked; a fix it causes gets its own tests once more;
    - finish as `CLAUDE.md` says ("Done"): the round's list goes in the PR description.
 6. **Ending early.** Commit the work in progress as `wip(tweaks): unchecked` and do not push it: a pushed commit joins a PR that merges on green CI without the critic or the reviewer. Say that nothing was checked, and delete `.claude/state/building` so the next session's Stop hook works again.
