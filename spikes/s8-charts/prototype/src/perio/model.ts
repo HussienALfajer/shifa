@@ -94,3 +94,39 @@ export const worse = (now: Exam, before: Exam, way: readonly SiteKey[]) =>
     const b = before[keyOf(s)]?.depth;
     return a !== undefined && b !== undefined && a - b >= REAL_CHANGE;
   });
+/** The sites whose pocket is shallower by 2 mm or more. */
+export const better = (now: Exam, before: Exam, way: readonly SiteKey[]) => worse(before, now, way);
+
+const inOrder = (way: readonly SiteKey[], like: SiteKey) => [
+  ...new Set(
+    way
+      .filter(
+        (s) => s.side === like.side && Math.floor(s.n / 10) < 3 === Math.floor(like.n / 10) < 3,
+      )
+      .map((s) => s.n),
+  ),
+];
+/** The teeth of this jaw in the order they are measured on this side, and which one it is. */
+export function onTheWay(way: readonly SiteKey[], at: SiteKey) {
+  const teeth = inOrder(way, at);
+  return { teeth, i: teeth.indexOf(at.n) };
+}
+/** The three places of a side in the order they are called out: the tongue side runs back. */
+export const called = (n: number, side: Side) =>
+  side === 'buccal' ? sitesOf(n) : sitesOf(n).toReversed();
+/** The teeth beside a tooth of this jaw as they stand on the chart: left of it, and right. */
+export function beside(jaw: readonly number[], n: number) {
+  const i = jaw.indexOf(n);
+  return [jaw[i - 1], jaw[i + 1]] as const;
+}
+
+/** How many measured teeth have a pocket, and how many have none. */
+export function teethWithPockets(exam: Exam, way: readonly SiteKey[]) {
+  const deepest = new Map<number, number>();
+  for (const s of way) {
+    const depth = exam[keyOf(s)]?.depth;
+    if (depth !== undefined) deepest.set(s.n, Math.max(depth, deepest.get(s.n) ?? 0));
+  }
+  const pockets = [...deepest.values()].filter((d) => d >= DEEP).length;
+  return { measured: deepest.size, pockets };
+}

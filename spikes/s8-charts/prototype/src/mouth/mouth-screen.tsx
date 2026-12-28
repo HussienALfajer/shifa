@@ -1,24 +1,25 @@
 // The screen of teeth and gums: recorded in the clinic's light, explained in a dark room.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isPrimary } from '../art/tooth.ts';
-import { archTeeth, type Chart, isGone, record } from '../dental/model.ts';
+import { archTeeth, type Chart } from '../dental/model.ts';
 import type { Face } from '../jaw/lens.ts';
 import type { Content, View } from '../jaw/stage.ts';
-import { type Exam, keyOf, path, sitesOf, worse } from '../perio/model.ts';
+import { better, type Exam, keyOf, sitesOf, worse } from '../perio/model.ts';
 import { type Before, useEntry } from '../perio/use-entry.ts';
 import { surfaceName } from '../words.ts';
 import { Bar, PHONE_LINE, PICKED_LINE, WIDE_LINE } from './bar.tsx';
-import { Dock, FIRST_LOOK, type Look, nearer, Turner } from './explain.tsx';
+import { Dock, FIRST_LOOK, type Look, nearer, Turner, towards } from './explain.tsx';
 import { GumCard } from './gum-card.tsx';
+import { gumLine } from './gum-line.ts';
+import { gumNews } from './gum-today.tsx';
 import { Names, Twin } from './overlay.tsx';
-import { marks, only, type Shown, treated } from './records.ts';
+import { marks, measuredSites, only, type Shown, treated } from './records.ts';
 import { StageView } from './stage-view.tsx';
 import { stories } from './stories.ts';
 import { GumStrip, TeethStrip } from './strip.tsx';
 import { TeethPanel } from './teeth-panel.tsx';
 import type { Tool } from './tools.tsx';
 import { mouthStops, Tour } from './tour.tsx';
-import { gumKey, useDark, useHeight, useKeys, useRoom, useTyped } from './use-page.ts';
+import { gumKey, useDark, useHeight, useInSight, useKeys, useRoom, useTyped } from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
 
 const NONE: Exam = {};
@@ -71,7 +72,6 @@ export function MouthScreen({
   const [compare, setCompare] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [tour, setTour] = useState(false);
-  const [metGums, setMetGums] = useState(opens === 'gums');
   const [told, setTold] = useState<string | undefined>(undefined);
   const [look, setLook] = useState<Look>(FIRST_LOOK);
   const [over, setOver] = useState('');
@@ -87,22 +87,17 @@ export function MouthScreen({
   useEffect(() => {
     onUnsaved?.(waits);
   }, [onUnsaved, waits]);
-  const whole = useMemo(
-    () =>
-      [true, false].flatMap((upper) =>
-        path(
-          archTeeth(chart, upper).filter(
-            (n) => !isPrimary(n) && !skipped.includes(n) && !isGone(record(chart, n)),
-          ),
-        ),
-      ),
-    [chart, skipped],
-  );
+  const whole = useMemo(() => measuredSites(chart, skipped), [chart, skipped]);
   const entry = useEntry({ exam, whole, past: examPast, onPast: onExamPast, onExam, onSkip });
   const n = gums ? (entry.at?.n ?? entry.bleedAt?.n ?? teeth.n) : teeth.n;
   const old = compare ? before : NONE;
   const deeper = useMemo(() => worse(exam, old, whole), [exam, old, whole]);
-  const list = useMemo(() => stories(chart, exam), [chart, exam]);
+  const lighter = useMemo(() => better(exam, old, whole).length, [exam, old, whole]);
+  const list = useMemo(() => {
+    const all = stories(chart, exam, before, skipped);
+    // From the gum, the gum is told first.
+    return gums ? [...all.filter((s) => s.gum), ...all.filter((s) => !s.gum)] : all;
+  }, [chart, exam, before, skipped, gums]);
   const story = explain ? list.find((s) => s.id === told) : undefined;
 
   const content = useMemo<Content>(
@@ -110,10 +105,11 @@ export function MouthScreen({
       rec: marks(explain ? chart : only(chart, shown)),
       after: marks(treated(chart)),
       exam,
+      old: before,
       worse: new Set(deeper.map(keyOf)),
       skipped,
     }),
-    [chart, exam, deeper, skipped, shown, explain],
+    [chart, exam, before, deeper, skipped, shown, explain],
   );
   const { site: at, surface } = { site: entry.at, surface: teeth.surfaces.at(-1) };
   const front = n !== undefined && n % 10 <= 3;
@@ -157,9 +153,11 @@ export function MouthScreen({
     const next = list.find((s) => s.id === id);
     // With nothing wrong to show now, the plan is what there is to see.
     const both = next?.after !== undefined && next.tone === 'planned';
+    // The whole mouth is first seen from the side of its deepest pocket.
+    const worst = gums && next === undefined ? list.find((s) => s.gum)?.n : undefined;
     setLook({
       ...FIRST_LOOK,
-      turn: { ...FIRST_LOOK.turn },
+      turn: worst === undefined ? { ...FIRST_LOOK.turn } : towards(worst),
       pockets: look.pockets,
       time: both ? 'both' : 'now',
       open: both && next.inside,
@@ -174,21 +172,19 @@ export function MouthScreen({
   };
   const toGums = (to: boolean) => {
     setGums(to);
-    // What the gum part is for is told once, when it is first opened.
-    setTour(to && !metGums);
-    if (to) setMetGums(true);
+    setTour(false);
     setSheet(false);
     setLook({ ...look, pockets: to });
     teeth.drop();
     if (!to) teeth.choose(n);
   };
+  // The mouth, the numbers and the keys have to be in sight together.
+  useInSight(root, gums && !explain && !phone);
   const toTooth = (tooth: number) => {
     const first = sitesOf(tooth).map((site) => ({ n: tooth, side: 'buccal' as const, site }));
-    if (whole.some((s) => s.n === tooth)) {
-      entry.go(first.find((s) => exam[keyOf(s)]?.[entry.field] === undefined) ?? first[0]);
-      return true;
-    }
-    return false;
+    if (!whole.some((s) => s.n === tooth)) return false;
+    entry.go(first.find((s) => exam[keyOf(s)]?.[entry.field] === undefined) ?? first[0]);
+    return true;
   };
   const undo = () => {
     if (gums) entry.undo();
@@ -269,7 +265,7 @@ export function MouthScreen({
     <p className="line" aria-live="polite">
       {typed === '' ? (
         gums ? (
-          over || 'اضغط سنًا على الرسم، ثم أدخل الأرقام بالترتيب.'
+          over || gumLine(entry, exam)
         ) : (
           teeth.said ||
           (teeth.surfaces.length > 0 ? PICKED_LINE[teeth.layer] : over) ||
@@ -280,12 +276,21 @@ export function MouthScreen({
       )}
     </p>
   );
-  const unknown = whole.filter((s) => {
-    const v = exam[keyOf(s)];
-    return v?.depth !== undefined && v.margin === undefined;
-  }).length;
   const panel = gums ? (
-    <GumCard n={n} exam={exam} before={old} entry={entry} lens={setLens} missingMargins={unknown} />
+    <GumCard
+      n={n}
+      chart={chart}
+      skipped={skipped}
+      whole={whole}
+      exam={exam}
+      before={old}
+      entry={entry}
+      phone={phone}
+      lens={setLens}
+      onExplain={() => {
+        enter(true);
+      }}
+    />
   ) : (
     <TeethPanel
       chart={chart}
@@ -309,6 +314,7 @@ export function MouthScreen({
       beforeDate={beforeDate}
       compare={compare}
       deeper={deeper}
+      lighter={lighter}
       skipped={skipped}
       onCompare={() => {
         setCompare(!compare);
@@ -322,6 +328,8 @@ export function MouthScreen({
     <TeethStrip shown={shown} onShown={setShown} />
   );
   const making = phone && teeth.span.length > 1;
+  /** Two pictures side by side: turning buttons would lie on one of them. */
+  const split = story && look.time === 'both' && (story.after ?? story.was) !== undefined;
 
   return (
     <div
@@ -351,9 +359,9 @@ export function MouthScreen({
       <div className="main">
         <StageView content={content} view={view} hands={hands}>
           {explain ? null : <Names />}
-          {story?.after && look.time === 'both' ? <Twin foot={foot} /> : null}
+          {split ? <Twin foot={foot} was={story.was} now={story.gum?.depth} /> : null}
         </StageView>
-        {explain ? (
+        {explain && !(split && room === 'wide') ? (
           <Turner
             look={look}
             onLook={(change) => {
@@ -378,7 +386,7 @@ export function MouthScreen({
             list={list}
             story={story}
             look={look}
-            hasExam={Object.keys(exam).length > 0}
+            news={gumNews(exam, before, beforeDate, whole)}
             onStory={(s) => {
               tell(s?.id);
             }}
@@ -391,23 +399,21 @@ export function MouthScreen({
         )}
       </div>
       {explain ? null : phone ? (
-        <>
-          <section className="sheet" data-open={sheet || making} aria-label="السن المختار">
-            <button
-              type="button"
-              className="shut"
-              aria-label="إغلاق"
-              onClick={() => {
-                setSheet(false);
-                if (making) teeth.drop();
-              }}
-            >
-              ×
-            </button>
-            {gums ? null : line}
-            {panel}
-          </section>
-        </>
+        <section className="sheet" data-open={sheet || making} aria-label="السن المختار">
+          <button
+            type="button"
+            className="shut"
+            aria-label="إغلاق"
+            onClick={() => {
+              setSheet(false);
+              if (making) teeth.drop();
+            }}
+          >
+            ×
+          </button>
+          {line}
+          {panel}
+        </section>
       ) : (
         <aside>{panel}</aside>
       )}

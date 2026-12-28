@@ -3,20 +3,32 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   addBridge,
   allTeeth,
+  archTeeth,
   emptyChart,
   proposeUnits,
   record,
   toggleSurfaces,
   toggleWhole,
 } from '../src/dental/model.ts';
-import { adultMouth, childMouth, openExam, toddlerMouth } from '../src/examples.ts';
+import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from '../src/examples.ts';
 import { createHands } from '../src/jaw/hands.ts';
 import { dotAt } from '../src/jaw/labels.ts';
 import { createMood } from '../src/jaw/looks.ts';
 import { createMouth } from '../src/jaw/mouth.ts';
 import { recordPose, storyPose } from '../src/jaw/pose.ts';
-import { along, formOf, marks, only, treated } from '../src/mouth/records.ts';
-import { stories } from '../src/mouth/stories.ts';
+import { gumLine } from '../src/mouth/gum-line.ts';
+import { gumNews, gumWords } from '../src/mouth/gum-today.tsx';
+import {
+  along,
+  formOf,
+  marks,
+  measuredSites,
+  notMeasured,
+  only,
+  treated,
+} from '../src/mouth/records.ts';
+import { sinceThen, stories } from '../src/mouth/stories.ts';
+import { beside, type Exam, onTheWay, put } from '../src/perio/model.ts';
 
 const empty = emptyChart('permanent');
 const planned = (() => {
@@ -75,6 +87,83 @@ describe('what is explained to the patient', () => {
   it('has one story for a planned bridge, at its gap, and none for a healthy mouth', () => {
     expect(stories(planned, {}).map((s) => s.n)).toEqual([45]);
     expect(stories(empty, {})).toEqual([]);
+  });
+
+  it('explains the first pocket in full, the others in short, and says what each was', () => {
+    const chart = adultMouth();
+    const gum = stories(chart, openExam(chart), lastExam(chart)).filter((s) => s.gum);
+    expect(gum[0]).toMatchObject({ n: 17, was: 5 });
+    expect(gum[0]?.now).toContain('العمق السليم');
+    expect(gum[1]?.now).toMatch(/^هنا أيضًا جيب/);
+    expect(stories(chart, openExam(chart)).every((s) => s.was === undefined)).toBe(true);
+  });
+
+  it('sums up the gum, and never calls a bleeding gum healthy', () => {
+    const chart = adultMouth();
+    const way = measuredSites(chart, []);
+    const [first] = way;
+    if (!first) throw new Error('no site');
+    const one = put({}, first, { depth: 2, bleeding: true });
+    const words = (exam: Exam, before: Exam, date?: string) => {
+      const news = gumNews(exam, before, date, way);
+      return news && gumWords(news);
+    };
+    expect(words({}, {})).toBeUndefined();
+    expect(words(one, {})).toEqual([
+      'قسنا اللثة حول سن واحد، ولم نجد جيوبًا. لم يكتمل الفحص بعد.',
+      'نزفت اللثة في 100% من المواضع، والنزف علامة التهاب.',
+    ]);
+    expect(words(one, one, '1')?.at(-1)).toContain('لم يتغيّر');
+    expect(words(one, put({}, first, { depth: 5 }), '1')?.at(-1)).toBe(
+      'منذ فحص 1 تحسّن في موضع واحد.',
+    );
+  });
+
+  it('knows which tooth of the row is measured, and its neighbours on the chart', () => {
+    const way = measuredSites(adultMouth(), [17]);
+    // 17 was skipped and still stands beside it, said so; 18 is missing.
+    const jaw = archTeeth(adultMouth(), true);
+    expect(beside(jaw, 16)).toEqual([17, 15]);
+    expect(beside(jaw, 18)).toEqual([undefined, 17]);
+    expect(notMeasured(adultMouth(), [17], 17)).toBe('متخطّى');
+    expect(notMeasured(adultMouth(), [17], 18)).toBe('غير موجود');
+    expect(notMeasured(adultMouth(), [17], 16)).toBeUndefined();
+    expect(onTheWay(way, { n: 16, side: 'buccal', site: 'C' }).i).toBe(0);
+    const back = onTheWay(way, { n: 16, side: 'lingual', site: 'C' });
+    expect(back.i).toBe(back.teeth.length - 1);
+  });
+
+  it('reads back what was called out, in that order, and says what it did not record', () => {
+    // The tongue side of a right tooth runs from the middle of the mouth back.
+    const exam: Exam = { '47-lingual-M': { depth: 3 }, '47-lingual-C': { depth: 4 } };
+    const last = { n: 47, side: 'lingual', site: 'C' } as const;
+    const line = (note?: 'zero' | number) => gumLine({ last, field: 'depth', note }, exam);
+    expect(line()).toContain('\u20663  4\u2069');
+    expect(line('zero')).toContain('لم يُسجّل شيء');
+    expect(line(47)).toContain('تُخطّي السن 47');
+  });
+
+  it('shows the patient every pocket it counts, up to six, and one that got worse first', () => {
+    const chart = adultMouth();
+    const at = (n: number) => `${String(n)}-buccal-C`;
+    const teeth = [17, 16, 15, 14, 13, 12, 11];
+    const exam = (depth: (n: number) => number): Exam =>
+      Object.fromEntries(teeth.map((n) => [at(n), { depth: depth(n) }]));
+    const shown = (now: Exam, before?: Exam, skipped?: number[]) =>
+      stories(chart, now, before, skipped).flatMap((s) => (s.gum ? [s.n] : []));
+    expect(shown({ [at(17)]: { depth: 4 }, [at(16)]: { depth: 3 } })).toEqual([17]);
+    expect(shown(exam(() => 5))).toHaveLength(6);
+    const now = exam((n) => (n === 11 ? 4 : 5));
+    expect(shown(now)).not.toContain(11);
+    expect(shown(now, { [at(11)]: { depth: 2 } }).at(-1)).toBe(11);
+    expect(shown(now, undefined, [17])).toEqual([16, 15, 14, 13, 12, 11]);
+  });
+
+  it('says a change only when it is more than two examiners differ by', () => {
+    expect(sinceThen(5, 7, '1')).toContain('كان العمق 5 مم، وهو الآن 7 مم: ازداد 2 مم');
+    expect(sinceThen(7, 4, '1')).toContain('تحسّن 3 مم');
+    expect(sinceThen(4, 5, '1')).toContain('الفرق صغير');
+    expect(sinceThen(4, 4, '1')).toContain('لم يتغيّر');
   });
 });
 

@@ -208,6 +208,12 @@ body[data-explaining] .around {
   color: #5d6e68;
   font-weight: 400;
 }
+.mouth .mouth-number[data-skipped] {
+  outline: 1px dashed #5d6e68;
+  color: #5d6e68;
+  font-weight: 400;
+  text-decoration: line-through;
+}
 .mouth .mouth-number[aria-pressed="true"] {
   background: var(--brand);
   color: var(--on-brand);
@@ -460,6 +466,14 @@ body[data-explaining] .around {
   color: var(--shifa-color-status-danger-fg);
   font-size: 13px;
 }
+.mouth .scale [data-tone="fall"]::before {
+  content: "▼";
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fine);
+  font-size: 13px;
+}
 .mouth .scale small {
   min-width: 26px;
   padding: 1px 7px;
@@ -469,6 +483,7 @@ body[data-explaining] .around {
   font-weight: 700;
   text-align: center;
 }
+.mouth .turns,
 .mouth .worse {
   display: flex;
   flex-wrap: wrap;
@@ -646,9 +661,27 @@ body[data-explaining] .around {
 }
 .mouth .gum-card .who {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-columns: minmax(0, 1fr) 84px;
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 12px;
+}
+.mouth .gum-card .asked {
+  padding: 4px 12px;
+}
+.mouth .gum-card .what {
+  display: flex;
+  gap: 8px;
+}
+.mouth .gum-card .what .pair {
+  flex: 1;
+}
+.mouth .gum-card .what .pill {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.mouth .gum-card .acts:empty {
+  display: none;
 }
 .mouth .gum-card .lens {
   grid-area: 1 / 2 / span 2;
@@ -787,77 +820,144 @@ body[data-explaining] .around {
 .mouth .asked b {
   display: block;
 }
+/* Three teeth as they stand in the mouth: the measured one wide, its neighbours narrow */
 .mouth .six {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 6px 8px;
+  gap: 6px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.3;
 }
-.mouth .six b {
+.mouth .side {
+  display: grid;
+  grid-template-columns:
+    repeat(3, calc(var(--l) * 24px))
+    repeat(3, minmax(0, 1fr))
+    repeat(3, calc(var(--r) * 24px))
+    52px;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  text-align: center;
+}
+.mouth .side.heads {
+  padding-block: 0;
+  font-size: 11px;
+}
+.mouth .side[data-now="true"] {
+  border-color: var(--rule);
+  background: var(--shifa-color-selection-default);
+}
+.mouth .side b {
   display: block;
   color: var(--ink);
 }
-.mouth .six {
-  font-size: 12px;
-  line-height: 1.35;
+.mouth .side .name {
+  padding-inline-start: 4px;
+  text-align: start;
 }
-.mouth .heads,
-.mouth .sites {
+.mouth .side .gap,
+.mouth .side .next {
+  grid-column: span 3;
+}
+.mouth .side .next {
+  min-height: 28px;
+  border-radius: 10px;
+  background: var(--veil);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.mouth .side .next[data-off] {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  text-align: center;
+  align-content: center;
+  background: none;
+  color: var(--soft);
+  font-weight: 500;
+  line-height: 1.15;
 }
-.mouth .sites button {
-  position: relative;
+.mouth .side .next small {
+  font-size: 11px;
+}
+.mouth .side .depth,
+.mouth .side .margin {
   display: grid;
   place-items: center;
   align-content: center;
-  min-height: 48px;
+  min-width: 0;
+  min-height: 42px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
 }
-.mouth .sites small {
+.mouth .side .margin {
+  min-height: 28px;
+  font-size: 15px;
+}
+.mouth .side [data-near="true"] {
+  font-size: 14px;
+}
+.mouth .side .depth small {
   font-size: 12px;
   font-weight: 500;
 }
-.mouth .sites small[data-worse="true"] {
+.mouth .side .depth small[data-worse="true"] {
   font-weight: 800;
 }
-.mouth .sites [data-deep="fine"] {
+.mouth .side [data-deep="fine"] {
   border-color: var(--fine);
 }
-.mouth .sites [data-deep="deep"] {
+.mouth .side [data-deep="deep"] {
   border-color: transparent;
   background: var(--deep);
   color: #2b1c00;
 }
-.mouth .sites [data-deep="very"] {
+.mouth .side [data-deep="very"] {
   border-color: transparent;
   background: var(--very);
   color: #fff;
 }
-.mouth .sites [aria-current] {
+.mouth .side [aria-current] {
   outline: 3px solid var(--brand);
-  outline-offset: 1px;
+  outline-offset: 0;
 }
-.mouth .sites em {
-  position: absolute;
-  top: 5px;
-  right: 6px;
-  width: 9px;
-  height: 9px;
-  border: 1px solid #fff;
+.mouth .drop {
+  display: grid;
+  place-items: center;
+  min-height: 28px;
+}
+.mouth .drop i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--soft);
   border-radius: 0 50% 50% 50%;
-  background: #e3182a;
   transform: rotate(45deg);
+}
+.mouth .drop:disabled {
+  opacity: 0.3;
+}
+.mouth .drop[aria-pressed="true"] i {
+  border-color: #e3182a;
+  background: #e3182a;
+}
+.mouth .cal {
+  color: var(--ink);
+  font-weight: 700;
+}
+.mouth:not([data-room="wide"]) .by-keys {
+  display: none;
+}
+.mouth kbd {
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  font-family: inherit;
 }
 .mouth .keys {
   display: grid;
@@ -873,7 +973,19 @@ body[data-explaining] .around {
   font-size: 16px;
 }
 .mouth .keys .bleed {
-  color: var(--very);
+  color: var(--shifa-color-status-danger-fg);
+  line-height: 1.15;
+}
+.mouth .keys .bleed small {
+  display: block;
+  font-size: 12px;
+}
+.mouth .today p {
+  font-size: 18px;
+}
+.mouth .today svg {
+  flex: none;
+  width: 190px;
 }
 .mouth .keys .bleed[aria-pressed="true"] {
   border-color: transparent;
@@ -1073,6 +1185,17 @@ body[data-explaining] .around {
   grid-column: 2;
   grid-row: 1 / span 2;
 }
+/* A finger marks the bleeding here. */
+.mouth[data-room="middle"] .drop {
+  min-height: 34px;
+}
+.mouth[data-room="phone"] .drop {
+  min-height: 42px;
+}
+.mouth[data-room="phone"] .drop i {
+  width: 16px;
+  height: 16px;
+}
 .mouth[data-room="middle"] .chips {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -1151,8 +1274,21 @@ body[data-explaining] .around {
 .mouth[data-mode="explain"]:not([data-room="wide"]) .main {
   grid-template-rows: minmax(0, 1fr) auto auto;
 }
+.mouth[data-room="phone"][data-mode="explain"] {
+  overflow-y: auto;
+}
+.mouth[data-room="phone"][data-mode="explain"] .main {
+  grid-template-rows: minmax(260px, 1fr) auto auto;
+}
 .mouth[data-room="phone"][data-mode="explain"] .stage {
-  min-height: 240px;
+  min-height: 0;
+}
+.mouth[data-room="phone"] .today p {
+  font-size: 16px;
+}
+.mouth[data-room="phone"] .today svg {
+  width: 150px;
+  margin-inline: auto;
 }
 .mouth:not([data-room="wide"]) .turner {
   position: static;
@@ -1162,12 +1298,19 @@ body[data-explaining] .around {
 }
 .mouth[data-mode="explain"]:not([data-room="wide"]) .dock {
   position: static;
+  grid-template-columns: minmax(0, 1fr);
 }
+/* Where on the tooth, while the sheet covers the mouth */
 .mouth .sheet .gum-card .lens {
-  display: none;
+  width: 72px;
+  height: 72px;
+  grid-area: 2 / 2;
 }
 .mouth .sheet .gum-card .who {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 72px;
+}
+.mouth .sheet .gum-card .who header {
+  grid-column: 1 / -1;
 }
 /* The walk stands at the top, or the sheet it explains would cover it. */
 .mouth[data-room="phone"] .tour {
@@ -1197,11 +1340,19 @@ body[data-explaining] .around {
 .mouth[data-room="phone"] .told p {
   font-size: 18px;
 }
+/* The way on stays in reach however long the words are. */
 .mouth[data-room="phone"] .play {
+  position: sticky;
+  bottom: 0;
   flex-wrap: wrap;
+  padding-block: 8px;
+  background: #0c191f;
 }
 .mouth[data-room="phone"] .stops {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   order: -1;
+  overflow-x: auto;
   width: 100%;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,8 @@
 // The record of a mouth as it is shown: the marks on each tooth, and the same mouth once treated.
-import { SURFACES, type Surface } from '../art/tooth.ts';
+import { isPrimary, SURFACES, type Surface } from '../art/tooth.ts';
 import {
   allTeeth,
+  archTeeth,
   bridgesAt,
   type Chart,
   has,
@@ -12,7 +13,7 @@ import {
   type ToothRecord,
 } from '../dental/model.ts';
 import type { Along, Form } from '../jaw/types.ts';
-import { type Exam, type Field, keyOf, sitesOf } from '../perio/model.ts';
+import { type Exam, type Field, keyOf, path, type SiteKey, sitesOf } from '../perio/model.ts';
 
 export interface Marks {
   fill: readonly Surface[];
@@ -124,6 +125,26 @@ export function only(chart: Chart, shown: Shown): Chart {
     bridges: chart.bridges.filter((b) => b.layer === shown),
   };
 }
+
+/** Every site of the gum exam, in the order of the entry: the upper jaw, then the lower. */
+export const measuredSites = (chart: Chart, skipped: readonly number[]): SiteKey[] =>
+  [true, false].flatMap((upper) =>
+    path(
+      archTeeth(chart, upper).filter(
+        (n) => !isPrimary(n) && !skipped.includes(n) && !isGone(record(chart, n)),
+      ),
+    ),
+  );
+
+/** Why a tooth is not measured; undefined when it is. */
+export const notMeasured = (chart: Chart, skipped: readonly number[], n: number) =>
+  isPrimary(n)
+    ? 'لبني'
+    : isGone(record(chart, n))
+      ? 'غير موجود'
+      : skipped.includes(n)
+        ? 'متخطّى'
+        : undefined;
 
 /** A value of the exam along a tooth, from one side to the other. */
 export function along(exam: Exam, field: Field): Along {
