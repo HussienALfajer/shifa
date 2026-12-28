@@ -10,14 +10,14 @@ Where the project stands and what comes next, on one page. A slice's status is t
 |---|---|---|---|
 | 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), the sessions of spike S8 (OD-53, OD-330) |
 | A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog; accepted by the owner 2026-12-27. Open: `/release` and the first deployment, the [release blockers](release-blockers.md) |
-| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Started 2026-12-28; [map of its nine parts](specs/dental/B-00-phase-map.md), at the spec of B-01 |
+| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Started 2026-12-28; [map of its nine parts](specs/dental/B-00-phase-map.md); the specs of B-01 are approved, its drawings are next |
 | Pilot gate | Closed pilot with dental and general clinics after A and B | 4 weeks of daily use; findings triaged | Waits for B, OD-01 and OD-03 |
 | C Orthopedics | Full orthopedics module, PROM engine, licensed content once signed ([domain](domain/orthopedics.md)) | Advisor sign-off; laterality safety tests green | Not started |
 | D Imaging | DICOM archive, viewer, uploads, dental mounts, edge box, capture bridge ([domain](domain/imaging.md)) | Real pan and CBCT upload tested on Aleppo links (OD-18) | Not started |
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Spec first, then the drawings.
+- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Specs approved 2026-12-28 ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); the drawings are next.
 - Spike S8 ([spec](specs/spikes/0.3-s8-charts.md)): the prototypes are built; the sessions with dentists have no date and no longer hold phase B back (OD-330), and the skeleton chart is postponed.
 - The clinic's home page: [spec A-13](specs/platform/A-13-clinic-home.md) is built (A-13-01 to A-13-04) and [audited](audits/A-13-2026-12-27.md).
 
