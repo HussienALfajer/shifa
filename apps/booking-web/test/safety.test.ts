@@ -142,7 +142,7 @@ describe('a shared phone', () => {
     await page.getByLabel('رقم الهاتف الذي حجزت به').fill('0930 000 124');
     await press(page, 'متابعة');
     await reads(page, '482 915');
-    world.lose.add('GET /patient/appointments');
+    world.cut.add('GET /patient/appointments');
     world.signIn.next = 'open';
     await reads(page, 'تعذّر فتح الصفحة');
     expect(await words(page)).not.toContain(HOLDER.name.given);
@@ -197,7 +197,7 @@ describe('a shared phone', () => {
       },
     });
     await reads(page, 'السابقة والملغاة');
-    world.lose.add('GET /patient/appointments');
+    world.cut.add('GET /patient/appointments');
     await press(page, 'مواعيد أقدم');
     await reads(page, 'تعذّر تحميل البقية.');
   });
