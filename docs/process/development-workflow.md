@@ -51,7 +51,7 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 
 ## 5. Verification
 
-- **Before a PR, once on the final tree** ([ADR-0071](../adr/0071-only-the-change-is-checked-before-a-pr.md)): `pnpm exec biome check --write .` (format and imports), `pnpm exec turbo run typecheck lint --filter=<package>` per changed package, the tests and journeys of the change by path. Build, test harness, generators, CI: more in [verify.md](verify.md).
+- **Before a PR, once on the final tree** ([ADR-0071](../adr/0071-only-the-change-is-checked-before-a-pr.md)): `pnpm exec biome check --write .` (format and imports), `pnpm exec turbo run typecheck lint --filter=<package>` per changed package, the tests and journeys of the change. Build, test harness, generators, CI: more in [verify.md](verify.md).
 - **CI's `verify (full)` checks the rest**; no local `pnpm verify` is required. Docs only: CI alone.
 - **Red then green on the same commit is a bug until its cause is proven**: the rule is in `/build-slice`. No retries in Playwright or Vitest.
 - Critical paths (booking, queue, payment, signing a note) have a journey against the real backend; clinical and money calculations have table-driven tests with examples from the domain docs.
