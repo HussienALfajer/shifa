@@ -19,4 +19,4 @@ Test helpers shared by every package: `Clock`/`FixedClock` and the synthetic dat
 - `load` caps tenants × patients at 1,000,000; a full Syrian phone space falls back to Turkish numbers (`people.ts`).
 
 ## Commands
-- `pnpm --filter @shifa/testing test` — unit tests; `pnpm verify` from the root for the full gate.
+- `pnpm --filter @shifa/testing test` — unit tests; the full gate is CI's `verify (full)`.

@@ -1,6 +1,6 @@
 # ADR-0055: A slice is built straight through, with its tests and checks run once at the end
 
-Status: Accepted (owner, 2026-12-17, OD-239) · Date: 2026-12-17 · Deciders: product owner (with Claude) · Amends: [ADR-0032](0032-slice-size-budget-4000-lines.md) (checkpoints in a large slice's plan) and the per-layer checks of OD-195 ([development workflow](../process/development-workflow.md) §3)
+Status: Accepted (owner, 2026-12-17, OD-239) · Amended by ADR-0071 · Date: 2026-12-17 · Deciders: product owner (with Claude) · Amends: [ADR-0032](0032-slice-size-budget-4000-lines.md) (checkpoints in a large slice's plan) and the per-layer checks of OD-195 ([development workflow](../process/development-workflow.md) §3)
 
 ## Context
 Since ADR-0032 a large slice names checkpoints in its plan, and since OD-195 `/build-slice` runs each layer's tests and `turbo run typecheck lint --affected` after every layer and commits at each green checkpoint. The red phase also ran the new failing tests and linted them before locking. On top of that the Stop hook ran `verify fast` whenever a turn ended with uncommitted code. In a ~4,000-line slice this meant many test and lint runs of a half-built tree, often failing for code not written yet, and the time went into running and re-running checks rather than building. The owner asked (2026-12-17) that a slice be built in one pass and checked once.

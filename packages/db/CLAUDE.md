@@ -19,7 +19,7 @@ const rows = await db.withTenant({ tenantId, branchId, userId }, (tx) => tx.sele
 - Only `migrate(ownerUrl)` connects as `shifa_owner`.
 
 ## Tests
-- Docker must run. `pnpm --filter @shifa/db test` (or `pnpm verify`). One PostgreSQL + PgBouncer set per run; each worker clones `shifa_template` into `shifa_test_<pool id>`; each file starts truncated (plans kept), earlier files' test-only tables dropped.
+- Docker must run. `pnpm --filter @shifa/db test`. One PostgreSQL + PgBouncer set per run; each worker clones `shifa_template` into `shifa_test_<pool id>`; each file starts truncated (plans kept), earlier files' test-only tables dropped.
 - `@shifa/db/testing` (test files only): `testDb()`, `testAuthDb()`, `testPlatformDb()`, `withoutTenant(db, fn)`, `ownerDb()` (test-only tables, catalogs), `rawAppDb()` (negative tests), `superuserDb(db?)` (roles, or rows no role may read), `resetTestDb()`, `createTestTenants(...ids)` (empties, then writes tenants), insert helpers (`fixtureId`, `syntheticPhones`, `insertUser`, `insertMembership`, …). Other packages: `dbTestProject()` from `@shifa/db/vitest.db.config`.
 - PgBouncer (transaction mode, pool 2): `pooledTestDb()`, `rawPooledAppDb()`, `pooledHarnessUrl()`; `showPooler()` read-only; a `'reset'` variant has `server_reset_query_always = 1`; `startOwnPooler()` is one a test may reload. `POOLING_DATABASE` (pool 1) is never truncated: take `holdPoolingDatabase()` first. Leak tests: `test/pooling/`.
 - Shared handles live per file. Outside Vitest: `startHarnessContainer()` from `@shifa/db/harness` under `acquireDbTestLock()` (tests and `scripts/` only). The guard refuses hosts and databases the harness did not create.

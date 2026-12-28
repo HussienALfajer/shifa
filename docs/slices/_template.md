@@ -25,7 +25,7 @@ Decisions Claude took in this slice that can be undone: <what, why, how to rever
 <one line, updated when a session ends early; "Done" at the end>
 
 ## Evidence
-- `verify`: <summary line> · tests by path: <n passed>
+- checks (workflow §5): typecheck and lint of <packages> · tests by path: <n passed> · CI run: <link>
 - Reviewed at `<sha>`, fixes reviewed at `<sha>` (second look: T0 only) · findings fixed: <list>; left: `docs/backlog/from-<slice-id>.md`
 - Screens compared with <drawing>: <differences explained>
 - Not checked: <list>
