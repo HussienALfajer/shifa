@@ -1,6 +1,6 @@
 // What cannot be recorded, and why (spec B-01a criteria 14, 15): asked by the screen before a press
 // and by the server before a write, of the same mouth.
-import { common, isNew, type Unit } from './ends.ts';
+import { common, isNew, isOlder, type Unit } from './ends.ts';
 import type { Role, ToothValues } from './events.ts';
 import { ITEM_RULES, isFound } from './items.ts';
 import { isGone, isPlanned, type Mouth, on, type ToothHeld, unitsWith } from './mouth.ts';
@@ -53,7 +53,7 @@ function isRepeat(x: ToothValues, at: readonly ToothHeld[]): boolean {
     if (r.item !== x.item || isPlanned(r) !== isPlanned(x)) return false;
     if (x.surfaces.length > 0 && common(x.surfaces, r.surfaces).length === 0) return false;
     if (isPlanned(x)) return true;
-    if (isNew(x)) return ['extracted', 'implant'].includes(x.item);
+    if (isNew(x)) return ['extracted', 'implant'].includes(x.item) || isOlder(x, r);
     return !isFound(x.item) || x.detail === null || x.detail === r.detail;
   });
 }
@@ -146,7 +146,8 @@ function whyNoBridge(mouth: Mouth, units: readonly Unit[]): Problem | null {
     const covered =
       other &&
       unitsWith(mouth.records, other).every((r) => r.tooth !== null && teeth.includes(r.tooth));
-    if (other && !(covered && isNew(first.values))) return no('tooth_in_bridge', tooth);
+    const newer = other && isNew(first.values) && !isOlder(first.values, other.values);
+    if (other && !(covered && newer)) return no('tooth_in_bridge', tooth);
   }
   return null;
 }
@@ -204,7 +205,8 @@ export function conflicts(records: readonly ToothHeld[], teeth: Teeth): Map<stri
       const planned = status === 'planned';
       if (item === 'bridge') {
         const empty = isEmpty(at, planned);
-        if ((r.values.role === 'abutment') === empty) say(r, 'tooth_in_bridge');
+        const whole = unitsWith(records, r).every((u) => u.ended === null);
+        if ((r.values.role === 'abutment') === empty || !whole) say(r, 'tooth_in_bridge');
       } else if (planned && item === 'implant') {
         if (!gone && !taken) say(r, 'still_needed');
       } else if (item === 'space_maintainer') {
@@ -227,7 +229,8 @@ export function conflicts(records: readonly ToothHeld[], teeth: Teeth): Map<stri
     const place = sharesPlace(r.tooth);
     if (r.values.item === 'bridge') say(r, 'tooth_in_bridge');
     // A milk tooth that made way keeps its records under the tooth that took its place.
-    else if (place === null || !stands(teeth, place)) say(r, 'recorded_tooth_lost');
+    else if (!isMilk(r.tooth) || place === null || !stands(teeth, place))
+      say(r, 'recorded_tooth_lost');
   }
   return found;
 }

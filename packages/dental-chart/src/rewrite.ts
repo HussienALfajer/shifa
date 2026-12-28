@@ -10,10 +10,13 @@ import {
   type EventEnd,
   type Held,
   inForce,
+  isOf,
   isValue,
+  recordsOf,
   type ToothEvent,
 } from './events.ts';
-import { type Mouth, mouthOf, standing, type ToothHeld } from './mouth.ts';
+import { type Mouth, mouthOf, standing, type ToothHeld, unitsWith } from './mouth.ts';
+import { afterIn, orderOf, retaken } from './order.ts';
 import { impossible } from './reasons.ts';
 import { conflicts, type Problem, whyNot } from './refuse.ts';
 import type { Surface } from './teeth.ts';
@@ -25,7 +28,7 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
   const events: ToothEvent[] = [];
   const base = (
     at: Pick<ToothEvent, 'recordId' | 'tooth' | 'beside' | 'area'>,
-    day: string = ctx.today,
+    day: string = ctx.visit.day,
   ) => {
     const version = (versions.get(at.recordId) ?? 0) + 1;
     versions.set(at.recordId, version);
@@ -44,9 +47,29 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
   };
   return {
     events,
-    said(unit: Unit, kind: 'added' | 'changed' | 'marked_done') {
+    said(unit: Unit, kind: 'added' | 'changed' | 'marked_done', surfaces = unit.values.surfaces) {
       const at = { ...unit, recordId: unit.id };
-      events.push({ ...base(at, unit.day), subject: 'tooth', kind, values: unit.values });
+      const values = { ...unit.values, surfaces };
+      events.push({ ...base(at, unit.day), subject: 'tooth', kind, values });
+    },
+    /**
+     * The surfaces others took stay the record's own, to come back when those are taken back; one
+     * that is named again is back now.
+     */
+    changed(record: ToothHeld, unit: Unit) {
+      const { surfaces } = unit.values;
+      const kept = inForce(record.events);
+      const named = (e: EndedEvent) => (e.end.surfaces ?? []).some((s) => surfaces.includes(s));
+      const taken = record.events.filter(
+        (e): e is EndedEvent => e.kind === 'ended' && kept.has(e.id),
+      );
+      for (const e of taken.filter(named)) this.undone(e);
+      const others = taken.filter((e) => !named(e)).flatMap((e) => e.end.surfaces ?? []);
+      const own = ownSurfaces(record);
+      // Not sent: in the order they were.
+      const all = surfaces === record.values.surfaces ? own : [...surfaces, ...own];
+      const left = all.filter((s) => surfaces.includes(s) || others.includes(s));
+      this.said(unit, 'changed', [...new Set(left)]);
     },
     /** A note, a diagnosis or the dentition. */
     write<E extends ToothEvent>(
@@ -62,7 +85,7 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
     },
     undone(target: ToothEvent) {
       events.push({
-        ...base(target),
+        ...base(target, ctx.today),
         subject: target.subject,
         kind: 'undone',
         undoes: target.id,
@@ -70,6 +93,9 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
     },
   };
 }
+/** All it was said to be on, what others took of it too. */
+const ownSurfaces = (r: ToothHeld | undefined): readonly Surface[] =>
+  r?.said?.subject === 'tooth' && isValue(r.said) ? r.said.values.surfaces : [];
 type Writer = ReturnType<typeof writer>;
 
 const endsBy = (mouth: Mouth, ids: ReadonlySet<string>): EndedEvent[] => {
@@ -83,33 +109,54 @@ const endsBy = (mouth: Mouth, ids: ReadonlySet<string>): EndedEvent[] => {
   );
 };
 const asUnit = (r: ToothHeld): Unit => ({ ...r, day: r.since });
+const endOf = ({ by, how, surfaces }: End) =>
+  ({ how, surfaces, reason: null, byRecordId: by }) as const;
+
+/** What can end a record: what stands where it is. */
+const near = (r: ToothHeld) => (x: ToothHeld) => {
+  if (r.values.item === 'bridge' || r.tooth === null) return x.values.item === r.values.item;
+  return x.tooth === r.tooth && x.beside === r.beside;
+};
 
 /** What of the records given back a later one treats: ended again by it, on its day. */
 function endAgain(w: Writer, mouth: Mouth, given: readonly EndedEvent[]): Mouth {
-  let now = mouthOf([...mouth.events, ...w.events], mouth.age);
-  const orderOf = new Map(mouth.events.map((e, i) => [e.id, i]));
-  for (const e of given) {
-    const from = orderOf.get(e.id) ?? 0;
-    const later = standing(now.records).filter(
-      (x) => x.id !== e.recordId && (orderOf.get(x.said?.id ?? '') ?? -1) > from,
-    );
-    for (const x of later) {
-      const found = endsOf(now.records, bridgeOrAlone(now, x)).find(
-        (end) => end.record.id === e.recordId,
+  const order = orderOf(mouth.events);
+  const now = mouthOf([...mouth.events, ...w.events], mouth.age);
+  if (given.length === 0) return now;
+  const records = new Map(now.records.map((r) => [r.id, r]));
+  const live = standing(now.records);
+  for (const id of new Set(given.map((e) => e.recordId))) {
+    const back = records.get(id);
+    if (!back || back.ended) continue;
+    // Asked of each only for this record: a mouth can hold thousands of treatments of one area.
+    const at = live.filter(near(back));
+    const beside = back.tooth === null ? [] : at.filter((r) => r.id !== id);
+    let left: ToothHeld = back;
+    for (const x of at) {
+      if (x.id === id || left.ended || records.get(x.id)?.ended) continue;
+      const units = unitsWith(at, x).map(asUnit);
+      const found = endsOf([left, ...beside], units, afterIn(order, [x, ...at])).find(
+        (end) => end.record.id === id,
       );
       if (!found) continue;
-      w.ended(found.record, { ...endOf(found), byRecordId: x.id }, x.since);
-      now = mouthOf([...mouth.events, ...w.events], mouth.age);
+      const count = w.events.length;
+      w.ended(found.record, endOf(found), x.since);
+      const [held] = recordsOf([...left.events, ...w.events.slice(count)]).filter(isOf('tooth'));
+      left = held ?? left;
     }
+    records.set(id, left);
   }
-  return now;
+  // One note stands on a tooth: the last said.
+  const notes = standing(now.notes);
+  for (const e of given) {
+    const back = notes.find((n) => n.id === e.recordId);
+    const other = notes.find((n) => n.tooth === back?.tooth && n.id !== e.recordId);
+    if (!back || !other) continue;
+    const end = { how: 'replaced', surfaces: null, reason: null, byRecordId: other.id } as const;
+    w.ended(back, end, other.since);
+  }
+  return { ...now, records: [...records.values()] };
 }
-const bridgeOrAlone = (mouth: Mouth, x: ToothHeld): Unit[] =>
-  (x.values.groupId === null
-    ? [x]
-    : standing(mouth.records).filter((r) => r.values.groupId === x.values.groupId)
-  ).map(asUnit);
-const endOf = ({ how, surfaces }: End) => ({ how, surfaces, reason: null });
 
 /** A problem the mouth did not have before the command. */
 export function newProblem(before: Mouth, after: Mouth): Problem | null {
@@ -124,6 +171,10 @@ export function settled(mouth: Mouth, events: readonly ToothEvent[]): Outcome {
   return problem ? { refused: impossible(problem.reason, problem.tooth) } : { events };
 }
 
+/** Neither where nor when it was, nor whose: what it had ended stays ended. */
+const isWordOnly = ({ values: a }: Unit, b: ToothHeld | undefined) =>
+  a.surfaces === b?.values.surfaces && a.doneOn === b.values.doneOn && a.status === b.values.status;
+
 const sameSurfaces = (a: readonly Surface[] | null, b: readonly Surface[] | null) =>
   a === null || b === null ? a === b : a.length === b.length && a.every((s) => b.includes(s));
 
@@ -136,6 +187,7 @@ export function rewrite(
   kind: 'added' | 'changed' | 'marked_done',
 ): Outcome {
   const ids = new Set(units.map((u) => u.id));
+  const was = new Map(mouth.records.filter((r) => ids.has(r.id)).map((r) => [r.id, r]));
   const old = endsBy(mouth, ids);
   const without: Mouth = { ...mouth, events: mouth.events.filter((e) => !ids.has(e.recordId)) };
   const back = writer(mouth, command, context);
@@ -144,7 +196,17 @@ export function rewrite(
 
   const problem = whyNot(base, units);
   if (problem) return { refused: impossible(problem.reason, problem.tooth) };
-  const ends = endsOf(base.records, units);
+  if (kind === 'changed' && units.every((u) => isWordOnly(u, was.get(u.id)))) {
+    const w = writer(mouth, command, context);
+    for (const unit of units) w.said(unit, kind, ownSurfaces(was.get(unit.id)));
+    return settled(mouth, w.events);
+  }
+  // A correction reaches what was there before the treatment; a surface it gains is treated now.
+  const isNow = (id: string, surface: Surface | null) =>
+    kind !== 'changed' ||
+    (surface !== null && was.get(id)?.values.surfaces.includes(surface) === false);
+  const after = afterIn(orderOf(mouth.events), mouth.records, isNow);
+  const ends = endsOf(base.records, units, after);
   const known = new Set([...command.ends, ...old.map((e) => e.recordId)]);
   if (ends.some((e) => !known.has(e.record.id))) {
     const recordIds = [...new Set(ends.map((e) => e.record.id))];
@@ -152,19 +214,21 @@ export function rewrite(
   }
 
   // Written again only where it differs from what is there.
-  const [first] = units;
-  const by = (end: End) => units.find((u) => u.tooth === end.record.tooth) ?? first;
-  const since = new Map(mouth.records.map((r) => [r.id, r.since]));
-  // What the plan ended stays ended on its day; what a day that is now corrected ended does not.
-  const sameDay = (e: ToothEvent, x: Unit | undefined) =>
-    kind === 'marked_done' || e.day === x?.day || e.day !== since.get(x?.id ?? '');
+  const dayOf = new Map(units.map((u) => [u.id, u.day]));
+  // What was ended on a day that is now corrected is ended on the new one; the rest keeps its day.
+  const moved = (e: EndedEvent) => {
+    const r = was.get(e.end.byRecordId ?? '');
+    const unit = units.find((u) => u.id === r?.id);
+    const corrected = kind === 'changed' && r?.values.doneOn !== unit?.values.doneOn;
+    return corrected && e.day === r?.since && e.day !== unit?.day;
+  };
   const same = (end: End) =>
     old.find(
       (e) =>
         e.recordId === end.record.id &&
-        e.end.byRecordId === by(end)?.id &&
+        e.end.byRecordId === end.by &&
         e.end.how === end.how &&
-        sameDay(e, by(end)) &&
+        !moved(e) &&
         sameSurfaces(e.end.surfaces, end.surfaces),
     );
   const stays = new Set(ends.flatMap((end) => same(end)?.id ?? []));
@@ -172,10 +236,13 @@ export function rewrite(
   const given = old.filter((e) => !stays.has(e.id));
   for (const e of given) w.undone(e);
   endAgain(w, without, given);
-  for (const unit of units) w.said(unit, kind);
+  for (const unit of units) {
+    const r = was.get(unit.id);
+    if (kind === 'changed' && r) w.changed(r, unit);
+    else w.said(unit, kind);
+  }
   for (const end of ends) {
-    if (same(end)) continue;
-    w.ended(end.record, { ...endOf(end), byRecordId: by(end)?.id ?? null }, by(end)?.day);
+    if (!same(end)) w.ended(end.record, endOf(end), dayOf.get(end.by));
   }
   return settled(mouth, w.events);
 }
@@ -192,10 +259,15 @@ function endsLost(mouth: Mouth, events: readonly ToothEvent[], context: Context)
   const w = writer(mouth, { commandId: '', kind: 'undo' }, context);
   for (const e of [...events, ...others]) w.undone(e);
   const without = mouthOf([...mouth.events, ...w.events], mouth.age);
+  const standsStill = standing(without.records);
   return others.filter((e) => {
-    const x = standing(without.records).find((r) => r.id === e.end.byRecordId);
-    const ends = x ? endsOf(without.records, bridgeOrAlone(without, x)) : [];
-    return !ends.some((end) => end.record.id === e.recordId);
+    const x = standsStill.find((r) => r.id === e.end.byRecordId);
+    const ends = x ? endsOf(without.records, unitsWith(standsStill, x).map(asUnit)) : [];
+    return !ends.some(
+      ({ record, surfaces }) =>
+        record.id === e.recordId &&
+        (surfaces === null || (e.end.surfaces ?? []).every((s) => surfaces.includes(s))),
+    );
   });
 }
 
@@ -211,16 +283,16 @@ export function takeBack(
   const old = wrong
     ? endsBy(mouth, new Set(wrong.held.map((r) => r.id)))
     : endsLost(mouth, events, context);
-  for (const e of [...events, ...old].toReversed()) w.undone(e);
+  // A surface that a change took back is treated again by what stands there now, if anything does.
+  const regained = events.flatMap((e) => (e.kind === 'changed' ? retaken(mouth.events, e) : []));
+  const left = new Set(regained.map((e) => e.id));
+  const isLeft = (e: ToothEvent) => e.kind === 'undone' && left.has(e.undoes);
+  for (const e of [...events, ...old].filter((e) => !isLeft(e)).toReversed()) w.undone(e);
   for (const record of wrong?.held ?? []) {
-    w.ended(record, {
-      how: 'wrong',
-      reason: wrong?.reason ?? null,
-      surfaces: null,
-      byRecordId: null,
-    });
+    const reason = wrong?.reason ?? null;
+    w.ended(record, { how: 'wrong', reason, surfaces: null, byRecordId: null }, context.today);
   }
-  const given = [...events, ...old].filter((e): e is EndedEvent => e.kind === 'ended');
+  const given = [...events, ...old, ...regained].filter((e): e is EndedEvent => e.kind === 'ended');
   endAgain(w, mouth, given);
   return settled(mouth, w.events);
 }

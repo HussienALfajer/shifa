@@ -73,7 +73,7 @@ export interface ValuesOf {
 export interface EventEnd {
   readonly how: Exclude<EndKind, 'undone'>;
   readonly reason: string | null;
-  /** The surfaces it took; null: all of the record. */
+  /** The surfaces it took, all that were left or some; null: the whole record. */
   readonly surfaces: readonly Surface[] | null;
   readonly byRecordId: string | null;
 }
@@ -111,7 +111,7 @@ export interface Held<S extends Subject = Subject, E extends ToothEvent = ToothE
   readonly values: ValuesOf[S];
   /** The visit that added it. */
   readonly visitId: string;
-  /** The day it counts from. */
+  /** The day it counts from: a treatment's last said day, what was found or planned the first. */
   readonly since: string;
   readonly ended: {
     readonly how: EndKind;
@@ -148,6 +148,10 @@ export function inForce(
 type ValueEvent = Extract<ToothEvent, { readonly values: unknown }>;
 export const isValue = <E extends ToothEvent>(e: E): e is E & ValueEvent =>
   e.kind === 'added' || e.kind === 'changed' || e.kind === 'marked_done';
+
+/** Of a finding or a plan: it stands since it was first said, whatever was said of it later. */
+export const isWaiting = (e: ValueEvent) =>
+  e.subject === 'tooth' && (e.values.status === 'finding' || e.values.status === 'planned');
 
 const left = (all: readonly Surface[], gone: readonly Surface[]) =>
   all.filter((s) => !gone.includes(s));
@@ -192,6 +196,7 @@ function heldOf<E extends ToothEvent>(
       eventId: e.id,
     };
   }
+  const waits = isWaiting(shown);
   return {
     id: added.recordId,
     subject: added.subject,
@@ -201,7 +206,7 @@ function heldOf<E extends ToothEvent>(
     version: events.length,
     values,
     visitId: added.visitId,
-    since: (last ?? added).day,
+    since: (waits ? added : (last ?? added)).day,
     ended,
     events,
     said: last ?? null,

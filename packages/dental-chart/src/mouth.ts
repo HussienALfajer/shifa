@@ -54,11 +54,15 @@ export const samePlace = (a: Place, b: Place) =>
 export const on = (records: readonly ToothHeld[], place: Place): ToothHeld[] =>
   records.filter((r) => r.ended === null && samePlace(r, place));
 
-/** The units of a bridge, or the record alone. */
-export const groupOf = (records: readonly ToothHeld[], id: string): ToothHeld[] =>
-  records.filter((r) => r.id === id || r.values.groupId === id);
 export const unitsWith = (records: readonly ToothHeld[], record: ToothHeld): ToothHeld[] =>
-  record.values.groupId === null ? [record] : groupOf(records, record.values.groupId);
+  record.values.groupId === null
+    ? [record]
+    : records.filter((r) => r.values.groupId === record.values.groupId);
+/** The units of a bridge, by its id or by one unit's; else the record alone. */
+export const groupOf = (records: readonly ToothHeld[], id: string): ToothHeld[] => {
+  const one = records.find((r) => r.id === id || r.values.groupId === id);
+  return one ? unitsWith(records, one) : [];
+};
 
 /** Neither in the mouth nor hidden: extracted, or not there. */
 export const isGone = (at: readonly ToothHeld[]) =>
@@ -66,6 +70,10 @@ export const isGone = (at: readonly ToothHeld[]) =>
     ({ values }) =>
       values.item === 'missing' || (values.item === 'extracted' && !isPlanned(values)),
   );
+
+/** What is on a milk tooth keeps its place: the tooth, or once it is lost what its gap waits for. */
+const holdsPlace = (at: readonly ToothHeld[]) =>
+  !isGone(at) || at.some(({ values: v }) => isPlanned(v) || v.item === 'space_maintainer');
 
 /** By the age, but a tooth with something standing on it keeps its place until the dentist speaks. */
 function teethByAge(records: readonly ToothHeld[], age: number | null): Teeth {
@@ -75,7 +83,7 @@ function teethByAge(records: readonly ToothHeld[], age: number | null): Teeth {
   }
   const started = startingTeeth(dentitionOf(age));
   const permanent = [...held.keys()].filter((n) => isTooth(n) && !isMilk(n));
-  const kept = [...held].flatMap(([n, at]) => (isMilk(n) && !isGone(at) ? [n] : []));
+  const kept = [...held].flatMap(([n, at]) => (isMilk(n) && holdsPlace(at) ? [n] : []));
   let { dentition } = started;
   if (permanent.length > 0 && dentition === 'primary') dentition = 'mixed';
   if (permanent.some((n) => n % 10 === 8)) dentition = 'permanent';

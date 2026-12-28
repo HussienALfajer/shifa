@@ -27,6 +27,8 @@ export type Decision =
       /** The version keys they touch. */
       readonly teeth: readonly number[];
     };
+/** Far above what a mouth collects in a life; past it the chart would be slow for everyone. */
+export const EVENTS_MAX = 5000;
 export type Outcome = { readonly refused: Refusal } | { readonly events: readonly ToothEvent[] };
 
 const refused = (refusal: Refusal) => ({ refused: refusal });
@@ -55,7 +57,8 @@ function whyNotTrue(values: ToothValues, { today }: Context): Refusal | null {
     ? { code: 'missing_reason' }
     : null;
 }
-const dayOf = (values: ToothValues, { today }: Context) => values.doneOn ?? today;
+/** All a visit writes counts from its day, also when its draft is finished on a later one. */
+const dayOf = (values: ToothValues, { visit }: Context) => values.doneOn ?? visit.day;
 
 /** The commands' versions against the mouth's: a tooth moved since is stale. */
 function staleTeeth(mouth: Mouth, command: Command, teeth: readonly number[]): number[] {
@@ -111,8 +114,9 @@ function change(
     if (isPlanned(values) !== isPlanned(r.values)) return refused(impossible('wrong_status'));
     const untrue = whyNotTrue(values, context);
     if (untrue) return refused(untrue);
-    const day = values.doneOn ?? (r.values.doneOn === null ? r.since : context.today);
-    units.push({ ...unitOf(r), values, day });
+    // A treatment of no known day still counts from when it was told.
+    const told = !isFound(values.item) && !isPlanned(values) && r.values.doneOn === null;
+    units.push({ ...unitOf(r), values, day: told ? r.since : dayOf(values, context) });
   }
   return rewrite(mouth, command, context, units, 'changed');
 }
@@ -128,7 +132,8 @@ function markDone(
   const doneOn = command.doneOn ?? context.visit.day;
   if (doneOn > context.today) return refused({ code: 'future_date' });
   const units = held.map((r): Unit => {
-    // Sent to another dentist, it was done there.
+    // Of a plan partly done already, what is left is done now. Sent to another dentist, it was
+    // done there.
     const status = r.values.referred ? 'elsewhere' : 'done_here';
     return { ...unitOf(r), day: doneOn, values: { ...r.values, status, doneOn } };
   });
@@ -145,6 +150,12 @@ function isOwn(event: ToothEvent, all: ReadonlyMap<string, ToothEvent>): boolean
   const target = all.get(event.undoes);
   return target !== undefined && isOwn(target, all);
 }
+const allHeld = (m: Mouth): readonly Held[] => [
+  ...m.records,
+  ...m.notes,
+  ...m.diagnoses,
+  ...m.dentitions,
+];
 const byId = (events: readonly ToothEvent[]) => new Map(events.map((e) => [e.id, e]));
 
 /** This visit's events in force, and whether another visit wrote on the records since the first. */
@@ -187,12 +198,16 @@ function undo(mouth: Mouth, command: Command, ids: ReadonlySet<string>, context:
   const last = events.findLast((e) => ids.has(e.recordId) && e.command !== 'undo' && isOwn(e, all));
   if (!last) return refused(impossible('nothing_to_undo'));
   if (moved) return refused(impossible('changed_elsewhere'));
-  return takeBack(
-    mouth,
-    command,
-    context,
-    events.filter((e) => e.commandId === last.commandId),
+  const back = events.filter((e) => e.commandId === last.commandId);
+  // What another visit's dentist found to be recorded by mistake stays so.
+  const reached = new Set(back.map((e) => e.recordId));
+  const wrong = allHeld(mouth).some(
+    ({ id, ended }) =>
+      reached.has(id) &&
+      ended?.how === 'wrong' &&
+      all.get(ended.eventId)?.visitId !== context.visit.id,
   );
+  return wrong ? refused({ code: 'already_ended' }) : takeBack(mouth, command, context, back);
 }
 
 /** What only the dentist writes or takes back: words, and what ends as wrong. */
@@ -212,9 +227,7 @@ function outcome(mouth: Mouth, command: Command, context: Context): Outcome {
   }
   const { recordId } = command;
   const tooth = groupOf(mouth.records, recordId);
-  const word = [...mouth.notes, ...mouth.diagnoses, ...mouth.dentitions].find(
-    (r) => r.id === recordId,
-  );
+  const word = allHeld(mouth).find((r) => r.id === recordId && r.subject !== 'tooth');
   const held: readonly Held[] = tooth.length > 0 ? tooth : word ? [word] : [];
   if (held.length === 0) return refused(impossible('unknown_record'));
   const ids = new Set(held.map((r) => r.id));
@@ -245,7 +258,7 @@ function namedTeeth(mouth: Mouth, command: Command): number[] {
   const { recordId } = command;
   return [
     ...groupOf(mouth.records, recordId),
-    ...[...mouth.notes, ...mouth.diagnoses, ...mouth.dentitions].filter((r) => r.id === recordId),
+    ...allHeld(mouth).filter((r) => r.id === recordId),
   ].map(versionKey);
 }
 
@@ -255,6 +268,7 @@ export function decide(mouth: Mouth, command: Command, context: Context): Decisi
   const decided = outcome(mouth, command, context);
   if ('refused' in decided) return decided;
   const { events } = decided;
+  if (mouth.events.length + events.length > EVENTS_MAX) return refused(impossible('chart_full'));
   const all = byId([...mouth.events, ...events]);
   if (context.by === 'assistant' && events.some((e) => isDentists(e, all))) {
     return refused({ code: 'forbidden' });
