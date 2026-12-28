@@ -37,6 +37,20 @@ export function startOf(order: Order, record: Held): (surface: Surface | null) =
   return (surface) => (surface === null ? whole : (surfaces.get(surface) ?? whole));
 }
 
+/** The same of a record that may be ended: one taken off and brought back is there since then. */
+function thereSince(order: Order, record: Held): (surface: Surface | null) => number {
+  const kept = inForce(record.events);
+  const byId = new Map(record.events.map((e) => [e.id, e]));
+  const targetOf = (e: ToothEvent | undefined) =>
+    e?.kind === 'undone' ? byId.get(e.undoes) : undefined;
+  const back = record.events.findLast(
+    (e) => kept.has(e.id) && targetOf(targetOf(e))?.kind === 'added',
+  );
+  const start = startOf(order, record);
+  const from = back ? (order.get(back.id) ?? -1) : -1;
+  return (surface) => Math.max(start(surface), from);
+}
+
 /** Whether the unit `id` came after a record, on one surface or as a whole. */
 export type After = (id: string, record: ToothHeld, surface: Surface | null) => boolean;
 
@@ -47,15 +61,15 @@ export function afterIn(
   now: (id: string, surface: Surface | null) => boolean = () => false,
 ): After {
   const byId = new Map(records.map((r) => [r.id, r]));
-  const starts = new Map<ToothHeld, ReturnType<typeof startOf>>();
+  const known = new Map<ToothHeld, ReturnType<typeof startOf>>();
   const since = (r: ToothHeld) => {
-    const known = starts.get(r) ?? startOf(order, r);
-    starts.set(r, known);
-    return known;
+    const start = known.get(r) ?? thereSince(order, r);
+    known.set(r, start);
+    return start;
   };
   return (id, record, surface) => {
     if (now(id, surface)) return true;
     const unit = byId.get(id);
-    return !unit || since(unit)(surface) > since(record)(surface);
+    return !unit || startOf(order, unit)(surface) > since(record)(surface);
   };
 }

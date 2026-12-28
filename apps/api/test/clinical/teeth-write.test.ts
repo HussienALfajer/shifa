@@ -367,6 +367,8 @@ describe('taking back (criterion 4)', () => {
     const { mouth: part } = await wrote(w, doctor.cookie, next.visitId, wrong);
     expect(part.records[0]?.ended).toMatchObject({ how: 'wrong', reason: 'السن المجاور' });
     expect(part.records[0]).toMatchObject({ visitId, visitState: 'signed' });
+    const again = ask('mark_wrong', crown.recordId, 16, 2, { wrongReason: 'مرة أخرى' });
+    expect(await refusedAs(w, doctor.cookie, next.visitId, again)).toEqual(['already_ended', null]);
   });
 });
 

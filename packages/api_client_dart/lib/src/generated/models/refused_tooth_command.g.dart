@@ -76,4 +76,5 @@ const _$ToothImpossibleEnumMap = {
   ToothImpossible.nothingToUndo: 'nothing_to_undo',
   ToothImpossible.changedElsewhere: 'changed_elsewhere',
   ToothImpossible.recordedToothLost: 'recorded_tooth_lost',
+  ToothImpossible.chartFull: 'chart_full',
 };

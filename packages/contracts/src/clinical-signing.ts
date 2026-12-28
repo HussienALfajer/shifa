@@ -58,7 +58,7 @@ export const UnsignedPatient = z
   .object({ id: z.uuid(), displayName: z.string(), fileNumber: z.int().min(1) })
   .meta({ id: 'UnsignedPatient' });
 
-/** A draft in its doctor's list. `ready`: it has a chief complaint or a diagnosis, so it signs. */
+/** A draft in its doctor's list. `ready`: it has a chief complaint, a diagnosis or teeth. */
 export const UnsignedVisit = z
   .object({
     visitId: z.uuid(),

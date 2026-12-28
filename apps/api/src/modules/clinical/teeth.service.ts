@@ -25,7 +25,7 @@ import type { ClinicalChart } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { appointmentBranch, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { clinicalAge } from './age.ts';
-import { auditedRead, keptRecord, mouthViewRow } from './chart-access.ts';
+import { auditedRead, keptRecord, mouthViewRow, visibleRecord } from './chart-access.ts';
 import { DENTAL_PACK, toothWriter } from './teeth-access.ts';
 import {
   type Decided,
@@ -67,21 +67,22 @@ async function daysOf(tx: Tx, row: VisitRow, clock: Clock) {
   return { timeZone, day, today: todayIn(timeZone, clock) };
 }
 
-/** The commands with these ids; a request waits here for another that carries one of `locked`. */
-async function heldCommands(
-  tx: Tx,
-  tenantId: string,
-  locked: readonly string[],
-  named: readonly string[],
-): Promise<Map<string, typeof clinicalCommand.$inferSelect>> {
+/** A request waits here for another that carries one of its commands. */
+async function lockCommands(tx: Tx, tenantId: string, ids: readonly string[]): Promise<void> {
   // As `heldCommand`, in one order for everyone, so two requests never wait in a circle.
-  for (const id of locked.toSorted()) {
+  for (const id of ids.toSorted()) {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${tenantId}), hashtext(${id}))`);
   }
+}
+/** The commands with these ids that were answered before. */
+async function heldCommands(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, typeof clinicalCommand.$inferSelect>> {
   const rows = await tx
     .select()
     .from(clinicalCommand)
-    .where(inArray(clinicalCommand.id, [...new Set([...locked, ...named])]));
+    .where(inArray(clinicalCommand.id, [...new Set(ids)]));
   return new Map(rows.map((r) => [r.id, r]));
 }
 
@@ -167,17 +168,17 @@ export class TeethService {
     requestId: string,
   ): Promise<WriteTeethResult> {
     const { tenantId, userId } = who.scope;
-    const held = await heldCommands(
-      tx,
-      tenantId,
-      commands.map((c) => c.commandId),
-      commands.flatMap((c) => c.after),
-    );
+    const own = commands.map((c) => c.commandId);
+    await lockCommands(tx, tenantId, own);
     const visit = await readable(tx, who, await lockVisit(tx, id));
     const { row, chart } = visit;
     const by = await toothWriter(tx, who, visit);
     if (!by) throw new ApiError(403, 'forbidden');
+    // The answer is of the whole mouth, so the chart is asked for as in a read of it.
+    await visibleRecord(tx, who, row.patientId);
     await holdMouth(tx, row.patientId);
+    // Now, not before: one that a command was made after may have been on its way until here.
+    const held = await heldCommands(tx, [...own, ...commands.flatMap((c) => c.after)]);
     const before = await eventsOf(tx, row.patientId);
     const { day, today } = await daysOf(tx, row, this.clock);
     const age = ageOf(chart, today);
@@ -271,7 +272,8 @@ const refusedView = (commandId: string, refused: Refused) => ({
 
 /**
  * The records an answer carries: those its commands wrote on, and for a refusal those of the teeth
- * or the ids it names; and whether any of them was not of this visit's writing now.
+ * or the ids it names; and whether the answer says anything the request did not write itself. A
+ * refusal does, also with no record beside it: that a denture is there already, which teeth stand.
  */
 function partOf(mouth: Mouth<StoredEvent>, decided: readonly Decided[], visitId: string) {
   const applied = new Set(decided.flatMap((d) => (d.refused ? [] : [d.commandId])));
@@ -282,7 +284,7 @@ function partOf(mouth: Mouth<StoredEvent>, decided: readonly Decided[], visitId:
   const chosen = allRecords(mouth).filter(
     (r) => wrote(r) || named.has(r.id) || about.has(r.tooth ?? 0),
   );
-  const repeats = decided.some((d) => d.repeat && d.refused?.code !== 'command_id_taken');
+  const repeats = decided.some((d) => d.repeat && d.refused === null);
   return {
     shown: new Set(chosen.map((r) => r.id)),
     teeth: new Set([
@@ -291,6 +293,6 @@ function partOf(mouth: Mouth<StoredEvent>, decided: readonly Decided[], visitId:
       ...chosen.map((r) => r.tooth ?? 0),
     ]),
     others:
-      chosen.length > 0 && (repeats || chosen.some((r) => r.visitId !== visitId || !wrote(r))),
+      refusals.length > 0 || repeats || chosen.some((r) => r.visitId !== visitId || !wrote(r)),
   };
 }

@@ -71,7 +71,9 @@ enum ToothImpossible {
   @JsonValue('changed_elsewhere')
   changedElsewhere('changed_elsewhere'),
   @JsonValue('recorded_tooth_lost')
-  recordedToothLost('recorded_tooth_lost');
+  recordedToothLost('recorded_tooth_lost'),
+  @JsonValue('chart_full')
+  chartFull('chart_full');
 
   const ToothImpossible(this.json);
 

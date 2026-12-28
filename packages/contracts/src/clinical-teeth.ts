@@ -37,6 +37,8 @@ import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
+/** In a living person's time: a year typed short is no date. */
+const DoneOn = RealDate.refine((day) => day >= '1900-01-01');
 
 export const TEETH_RULES = {
   /** Commands in one request. */
@@ -81,7 +83,7 @@ export const Mouth = z
     ...mouthRecords,
     /** Of every tooth with an event; the others are at 0. */
     versions: z.array(ToothVersion),
-    /** Today in the branch of the visit, or of the member. */
+    /** Today in the branch of `visitId`; without one, in the product's default zone. */
     today: CalendarDate,
     timeZone: z.string(),
     /** Null: read only. */
@@ -115,7 +117,7 @@ const said = {
   reason: ExtractionReason.nullable().optional(),
   reasonText: typed(TEETH_RULES.extractionReasonMax).nullable().optional(),
   referred: z.boolean().optional(),
-  doneOn: RealDate.nullable().optional(),
+  doneOn: DoneOn.nullable().optional(),
 };
 const own = {
   recordId: z.uuid().optional(),

@@ -45459,7 +45459,8 @@
           "not_allowed",
           "nothing_to_undo",
           "changed_elsewhere",
-          "recorded_tooth_lost"
+          "recorded_tooth_lost",
+          "chart_full"
         ],
         "type": "string"
       },

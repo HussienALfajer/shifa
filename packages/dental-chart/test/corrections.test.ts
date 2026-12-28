@@ -58,6 +58,13 @@ describe('a detail corrected later', () => {
     });
     expect(c.lines(36)).toEqual(['caries O', 'filling OM']);
   });
+  it('nor does what is taken back end what was brought back beside it', () => {
+    const c = first().plan(16, 'crown').on('remove', 16, 'crown').add(16, 'crown');
+    c.go({ kind: 'undo', recordId: c.mouth.records[0]?.id ?? '' });
+    expect(c.lines(16)).toEqual(['crown', 'planned crown']);
+    c.add(16, 'extracted', DONE).on('remove', 16, 'extracted');
+    expect(c.lines(16)).toEqual(['crown', 'planned crown']);
+  });
   it('does not let it end again what a later record had ended', () => {
     const c = first().add(16, 'crown').plan(16, 'crown').plan(16, 'extracted');
     change(c, 16, 'crown', { detail: 'metal' });

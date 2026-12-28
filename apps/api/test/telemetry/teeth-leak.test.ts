@@ -115,7 +115,7 @@ describe('dental chart leak test (B-01-02)', () => {
     const decode = (bytes: Uint8Array | undefined) =>
       new TextDecoder().decode(bytes ?? new Uint8Array());
     const spans = await test.spans();
-    expect(spans.length).toBeGreaterThan(0);
+    expect(spans.some((s) => s.name.startsWith('pg.query:INSERT'))).toBe(true);
     expect(errors.text()).toContain('/clinical/visits/:id/teeth');
     const signals = (await db.select().from(realtimeOutbox)).map((r) => [r.channel, r.payload]);
     const commands = await db.select().from(clinicalCommand);

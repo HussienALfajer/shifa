@@ -75,7 +75,10 @@ export const DentitionValues = z
   .object({ dentition: Dentition, milkTeeth: z.array(ToothNumber) })
   .meta({ id: 'DentitionValues' });
 
-/** An `ended` event: `surfaces` null when it took the whole record. */
+/**
+ * An `ended` event. `surfaces`: those it took of a record on surfaces, all that were left or some;
+ * null: it took the whole record.
+ */
 export const ToothEventEnd = z
   .object({
     how: ToothEndKind,
