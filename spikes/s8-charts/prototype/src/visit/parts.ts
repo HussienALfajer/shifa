@@ -32,6 +32,8 @@ export interface VisitParts {
   signs: (shown: Shown) => SignsOf;
   /** What there is to tell the patient, what matters most first. */
   told: readonly Story[];
+  /** What is for the whole mouth and on no tooth. */
+  also: readonly string[];
   /** «شرح للمريض» was pressed: what is told is chosen before the patient looks. */
   onTell: (start: () => void) => void;
   /** Several teeth for one record; undefined while one is chosen at a time. */

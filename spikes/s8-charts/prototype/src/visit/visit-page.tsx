@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { AppPage } from './app-page.tsx';
 import {
   assistantMouth,
+  changedMouth,
   conflictMouth,
   emptyMouth,
   mixedMouth,
@@ -25,7 +26,7 @@ const CASES: readonly Case[] = [
   { id: 'assistant', name: 'المساعدة تسجّل بإذن', start: assistantMouth },
   { id: 'signed', name: 'زيارة موقّعة، لم يُرسل المخطط', start: recordsMouth },
   { id: 'sent', name: 'أُرسل المخطط وفتحه المريض', start: recordsMouth },
-  { id: 'changed', name: 'تغيّر الفم بعد الإرسال', start: recordsMouth },
+  { id: 'changed', name: 'تغيّر الفم بعد الإرسال', start: changedMouth },
   { id: 'no-account', name: 'المريض بلا حساب في التطبيق', start: recordsMouth },
   { id: 'withdrawn', name: 'سُحب المخطط من المريض', start: recordsMouth },
   { id: 'other', name: 'طبيب من اختصاص آخر يقرأ', start: recordsMouth },

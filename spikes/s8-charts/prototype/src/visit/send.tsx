@@ -21,6 +21,8 @@ import type { Listener } from './tell.ts';
 export function SendDialog({
   mouth,
   to,
+  name,
+  changes,
   account,
   again,
   onSend,
@@ -28,6 +30,9 @@ export function SendDialog({
 }: {
   mouth: Mouth;
   to: Listener;
+  name: string;
+  /** What is new since the copy the patient has. */
+  changes: readonly string[];
   /** Somebody follows this file from the app. */
   account: boolean;
   again: boolean;
@@ -43,7 +48,7 @@ export function SendDialog({
     >
       <DialogContent
         title={again ? 'إرسال المخطط من جديد' : 'إرسال مخطط الأسنان إلى المريض'}
-        description="هكذا يراه المريض في تطبيقه. لا يصله تشخيصك ولا ملاحظاتك ولا ما أُنهي لأنه خطأ."
+        description={`هكذا يراه ${to === 'self' ? 'المريض' : 'أهل الطفل'} في التطبيق. لا يصله تشخيصك ولا ملاحظاتك ولا ما أُنهي لأنه خطأ.`}
         closeLabel="إغلاق"
       >
         <div className="v-form">
@@ -52,9 +57,10 @@ export function SendDialog({
               يُحفظ المخطط، ويظهر له حين يربط ملفه.
             </Callout>
           )}
+          {changes.length > 0 ? <Changes list={changes} /> : null}
           <div className="v-phone pa" role="group" aria-label="كما يراه المريض">
-            <h2>مخطط أسناني</h2>
-            <p className="pa-quiet">{`كما سجّلته ${DOCTOR} يوم 28/12/2026`}</p>
+            <h2>{to === 'self' ? 'مخطط أسناني' : `مخطط أسنان ${name}`}</h2>
+            <p className="pa-quiet">{`كما سجّله الطبيب يوم 28/12/2026 · ${DOCTOR}`}</p>
             <PatientMouth mouth={mouth} to={to} />
           </div>
           <div className="v-acts v-foot">
@@ -71,9 +77,20 @@ export function SendDialog({
   );
 }
 
+const Changes = ({ list }: { list: readonly string[] }) => (
+  <div className="v-lines">
+    <b>ما تغيّر عن النسخة التي عند المريض:</b>
+    <ul>
+      {list.map((c) => (
+        <li key={c}>{c}</li>
+      ))}
+    </ul>
+  </div>
+);
+
 export function ReleaseCard({
   release,
-  changed,
+  changes,
   signed,
   mine,
   account,
@@ -81,8 +98,8 @@ export function ReleaseCard({
   onWithdraw,
 }: {
   release: Release;
-  /** The mouth is no longer what was sent. */
-  changed: boolean;
+  /** What is no longer as it was sent. */
+  changes: readonly string[];
   signed: boolean;
   /** Only the dentist who signed the visit sends and withdraws. */
   mine: boolean;
@@ -92,6 +109,7 @@ export function ReleaseCard({
 }) {
   const [asks, setAsks] = useState(false);
   const { state, at, opened, versions } = release;
+  const changed = changes.length > 0;
   const badge =
     state === 'withdrawn'
       ? { label: 'مسحوب', tone: 'neutral' as const }
@@ -113,6 +131,7 @@ export function ReleaseCard({
           عند المريض نسخة {at}. أرسل الجديدة لتحل محلها، أو اسحب القديمة.
         </Callout>
       ) : null}
+      {changed ? <Changes list={changes} /> : null}
       <p>
         {!signed
           ? 'يُرسل المخطط بعد توقيع الزيارة. لا يصل المريض شيء من تلقاء نفسه.'
@@ -124,7 +143,7 @@ export function ReleaseCard({
                 ? `حُفظ ${at}. يظهر للمريض حين يربط ملفه بحساب.`
                 : `أُرسل ${at}${versions > 1 ? `، النسخة ${String(versions)}` : ''}. ${opened ? `فتحه المريض ${opened}.` : 'لم يُفتح بعد.'}`}
       </p>
-      {!mine ? <p>{`يرسله أو يسحبه ${DOCTOR}، الطبيب الذي وقّع الزيارة.`}</p> : null}
+      {!mine ? <p>{`يرسله أو يسحبه طبيب الزيارة وحده، ${DOCTOR}.`}</p> : null}
       {signed && mine ? (
         <div className="v-acts">
           {state === 'sent' && !changed ? null : (
@@ -153,7 +172,11 @@ export function ReleaseCard({
         >
           <AlertDialogContent
             title="سحب مخطط الأسنان؟"
-            description={`${opened ? `فتحه المريض ${opened}، فقد يكون رآه أو صوّره.` : 'لم يُفتح بعد.'} يختفي من الهاتف عند أول اتصال.`}
+            description={
+              account
+                ? `${opened ? `فتحه المريض ${opened}، فقد يكون رآه أو صوّره.` : 'لم يُفتح بعد.'} يختفي من الهاتف عند أول اتصال.`
+                : 'لم يصل المريض بعد لأنه بلا حساب. إن سحبته فلن يظهر له حين يربط ملفه.'
+            }
           >
             <AlertDialogCancel>رجوع</AlertDialogCancel>
             <AlertDialogAction

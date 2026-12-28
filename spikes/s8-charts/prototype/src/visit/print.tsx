@@ -1,13 +1,20 @@
 // The mouth on paper: an issued document of A-08, for the patient. Marks differ by pattern and not
 // only by colour, so that a black and white printer says the same.
-import { Button, Dialog, DialogContent, DocumentPreview, SegmentedControl } from '@shifa/ui';
+import {
+  Button,
+  Callout,
+  Dialog,
+  DialogContent,
+  DocumentPreview,
+  SegmentedControl,
+} from '@shifa/ui';
 import { useState } from 'react';
 import { drawn } from './drawn.ts';
 import { DOCTOR } from './examples.ts';
 import { FlatMouth } from './flat-mouth.tsx';
-import type { Mouth } from './mouth.ts';
+import { type Mouth, TODAY } from './mouth.ts';
 import type { Listener } from './tell.ts';
-import { patientTeeth } from './tell.ts';
+import { patientTeeth, patientWide } from './tell.ts';
 
 export interface Issued {
   number: string;
@@ -19,7 +26,9 @@ const KEY = [
   ['found', 'يحتاج علاجًا'],
   ['has', 'عولج من قبل'],
   ['plan', 'علاج مخطط له'],
-  ['gone', 'سن مقلوع'],
+  ['out', 'قلع مخطط له: إشارة على سن كامل'],
+  ['gone', 'سن مقلوع: إشارة على سن فارغ'],
+  ['grey', 'سن غير موجود: رمادي'],
 ] as const;
 
 export function PaperMarks() {
@@ -51,6 +60,7 @@ function Sheet({
   number: string | undefined;
 }) {
   const teeth = patientTeeth(mouth, to);
+  const wide = patientWide(mouth);
   return (
     <div className="v-paper" dir="rtl">
       <header>
@@ -60,7 +70,8 @@ function Sheet({
         </div>
         <div>
           <span>{number ?? 'معاينة، لم تصدر بعد'}</span>
-          <span>{day}</span>
+          <span>{`الفم في ${day}`}</span>
+          <span>{number ? `صدرت في ${TODAY}` : `تصدر بتاريخ ${TODAY}`}</span>
         </div>
       </header>
       <h2>مخطط الأسنان</h2>
@@ -75,8 +86,14 @@ function Sheet({
           </li>
         ))}
       </ul>
-      {teeth.length === 0 ? <p>لا شيء مسجّل على الأسنان.</p> : null}
+      {teeth.length + wide.length === 0 ? <p>لا شيء مسجّل على الأسنان.</p> : null}
       <ol>
+        {wide.map((w) => (
+          <li key={w.text}>
+            <b>الفم: </b>
+            {w.text}
+          </li>
+        ))}
         {teeth.map((t) => (
           <li key={t.n}>
             <b>{`${String(t.n)}، ${t.place}: `}</b>
@@ -100,6 +117,7 @@ export function PrintDialog({
   to,
   day,
   issued,
+  fresh = false,
   online,
   onIssue,
   onClose,
@@ -111,6 +129,8 @@ export function PrintDialog({
   day: string;
   /** The kept copy, opened again; undefined before one is issued. */
   issued: Issued | undefined;
+  /** It was issued a moment ago. */
+  fresh?: boolean;
   online: boolean;
   onIssue: () => void;
   onClose: () => void;
@@ -134,6 +154,11 @@ export function PrintDialog({
         className="v-wide"
       >
         <div className="v-form">
+          {issued && fresh ? (
+            <Callout tone="success" title={`صدرت الورقة ${issued.number} وأُرسلت إلى الطابعة`}>
+              تجدها دائمًا في «الأوراق الصادرة».
+            </Callout>
+          ) : null}
           <SegmentedControl
             aria-label="لون الطباعة"
             items={[
@@ -155,8 +180,13 @@ export function PrintDialog({
               number={issued?.number}
             />
           </DocumentPreview>
-          <div className="v-acts">
-            <Button variant="primary" startIcon="printer" disabled={!online} onClick={onIssue}>
+          <div className="v-acts v-foot">
+            <Button
+              variant={issued ? 'secondary' : 'primary'}
+              startIcon="printer"
+              disabled={!online}
+              onClick={onIssue}
+            >
               {issued ? 'اطبع نسخة أخرى' : 'أصدر واطبع'}
             </Button>
             {online ? null : (

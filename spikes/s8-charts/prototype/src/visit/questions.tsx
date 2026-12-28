@@ -17,6 +17,8 @@ export function SignQuestion({
   mouth,
   drafts,
   waits,
+  fresh,
+  stale,
   onClose,
   onSign,
 }: {
@@ -27,8 +29,12 @@ export function SignQuestion({
   drafts: Readonly<Record<string, string>>;
   /** Surfaces are chosen and nothing is recorded on them. */
   waits: boolean;
+  /** Teeth recorded and not in the note, and lines of the note that no longer hold. */
+  fresh: number;
+  stale: number;
   onClose: () => void;
-  onSign: () => void;
+  /** `add`: the records go into the note first. */
+  onSign: (add: boolean) => void;
 }) {
   const { today, wrong, words } = added(from, mouth);
   const hers = today.filter((f) => f.by === ASSISTANT).length;
@@ -44,6 +50,8 @@ export function SignQuestion({
     counts.length === 0
       ? 'لم يُسجَّل شيء جديد على الأسنان في هذه الزيارة.'
       : `على الأسنان في هذه الزيارة: ${counts.join('، ')}. بعد التوقيع لا تُعدَّل ولا تُحذف.`,
+    fresh > 0 ? `سجلات لم تُضف إلى الملاحظة: ${String(fresh)}. بعد التوقيع لا يُضاف إليها.` : '',
+    stale > 0 ? 'في الملاحظة نص عن الأسنان لم يعد مطابقًا للمخطط، راجعه أولًا.' : '',
     hers > 0 ? `منها بيد هبة: ${String(hers)}، وتوقيعك يؤكدها.` : '',
   ];
   return (
@@ -59,14 +67,23 @@ export function SignQuestion({
         description={parts.filter((w) => w !== '').join(' ')}
       >
         <AlertDialogCancel>رجوع</AlertDialogCancel>
+        {fresh > 0 ? (
+          <Button
+            onClick={() => {
+              onSign(false);
+            }}
+          >
+            وقّع من دون إضافتها
+          </Button>
+        ) : null}
         <AlertDialogAction
           variant="primary"
           onAction={() => {
-            onSign();
+            onSign(fresh > 0);
             return Promise.resolve();
           }}
         >
-          وقّع الزيارة
+          {fresh > 0 ? 'أضفها ووقّع' : 'وقّع الزيارة'}
         </AlertDialogAction>
       </AlertDialogContent>
     </AlertDialog>

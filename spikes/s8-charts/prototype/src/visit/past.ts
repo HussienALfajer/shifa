@@ -6,7 +6,9 @@ import { addBridge, allTeeth, emptyChart, isGone, record, sharesPlace } from '..
 import { DETAIL, isExtra } from './catalogue.ts';
 import {
   addExtra,
+  type Ended,
   type Fact,
+  isTreatment,
   type Line,
   linesOf,
   type Mouth,
@@ -14,6 +16,7 @@ import {
   statusOf,
   surfacesWords,
   TODAY,
+  wideFact,
   withChart,
 } from './mouth.ts';
 
@@ -21,6 +24,8 @@ export interface Past {
   line: Line;
   /** The day it gave way. */
   until: string;
+  /** What ended it: a treatment, or the tooth is no longer there. */
+  how?: 'treated' | 'extracted' | 'fell';
 }
 /** A photo or an x-ray of the visit's files, with the teeth it shows. */
 export interface Photo {
@@ -61,17 +66,28 @@ export function follow(from: Mouth, to: Mouth, off = false): Mouth {
     const left = now.get(l.key);
     const gone = left ? l.surfaces.filter((s) => !left.surfaces.includes(s)) : l.surfaces;
     if (left && gone.length === 0) return [];
-    return off || wrong.has(l.n) ? [] : [{ line: { ...l, surfaces: gone }, until: TODAY }];
+    const how = isGone(record(to.chart, l.n)) ? 'extracted' : 'treated';
+    return off || wrong.has(l.n) ? [] : [{ line: { ...l, surfaces: gone }, until: TODAY, how }];
   });
   const back = (p: Past) => p.until === TODAY && now.has(p.line.key) && off;
   const past = [...from.past.filter((p) => !back(p)), ...lost];
   return past.length === from.past.length && lost.length === 0 ? to : { ...to, past };
 }
+/** A note or a diagnosis that was written now carries who wrote it, and when. */
+export function signWords(from: Mouth, to: Mouth, by: string): Mouth {
+  if (from.notes === to.notes && from.diagnoses === to.diagnoses) return to;
+  const said = { ...to.said };
+  for (const n of Object.keys(to.notes).map(Number))
+    if (to.notes[n] !== from.notes[n]) said[`note:${String(n)}`] = { by, date: TODAY };
+  for (const n of Object.keys(to.diagnoses).map(Number))
+    if (to.diagnoses[n] !== from.diagnoses[n]) said[`dx:${String(n)}`] = { by, date: TODAY };
+  return { ...to, said };
+}
 
 const since = (f: Fact | undefined) => f?.done ?? f?.date ?? TODAY;
 /** A mouth made again from a list of records, the oldest first. */
-function rebuild(m: Mouth, lines: readonly Line[]): Mouth {
-  const { dentition, milk, sevens } = m.chart;
+function rebuild(m: Mouth, lines: readonly Line[], milk = m.chart.milk): Mouth {
+  const { dentition, sevens } = m.chart;
   let out = startMouth({
     ...emptyChart(dentition),
     milk,
@@ -103,13 +119,55 @@ function rebuild(m: Mouth, lines: readonly Line[]): Mouth {
   return out;
 }
 
-/** The mouth as it was recorded at the end of a day. What was ended as wrong is not in it. */
+/** The mouth as it was recorded at the end of a day, with what was known then. What was ended as
+ * wrong later is not drawn; it stays readable on its tooth. */
 export function mouthOn(m: Mouth, day: string): Mouth {
   const upTo = (d: string) => dayKey(d) <= dayKey(day);
-  return rebuild(m, [
-    ...allLines(m).filter((l) => upTo(since(l.fact))),
-    ...m.past.filter((p) => upTo(since(p.line.fact)) && !upTo(p.until)).map((p) => p.line),
-  ]);
+  // A milk tooth that has fallen since then still stood where its permanent tooth is now.
+  const fallen = m.past
+    .filter((p) => p.how === 'fell' && upTo(since(p.line.fact)) && !upTo(p.until))
+    .map((p) => sharesPlace(p.line.n));
+  const out = rebuild(
+    m,
+    [
+      ...allLines(m).filter((l) => upTo(since(l.fact))),
+      ...m.past.filter((p) => upTo(since(p.line.fact)) && !upTo(p.until)).map((p) => p.line),
+    ],
+    [...new Set([...m.chart.milk, ...fallen])],
+  );
+  const known = (key: string) => upTo(m.said[key]?.date ?? TODAY);
+  const words = <T>(all: Readonly<Record<number, T>>, kind: string) =>
+    Object.fromEntries(Object.entries(all).filter(([n]) => known(`${kind}:${n}`)));
+  const wide = m.wide.filter((w) => upTo(since(wideFact(m, w))));
+  return {
+    ...out,
+    wide,
+    facts: {
+      ...out.facts,
+      ...Object.fromEntries(
+        wide.map((w) => [`w${String(w.id)}`, m.facts[`w${String(w.id)}`] ?? []]),
+      ),
+    },
+    notes: words(m.notes, 'note'),
+    diagnoses: words(m.diagnoses, 'dx'),
+    said: m.said,
+    ended: m.ended.filter((e) => upTo(e.was?.date ?? e.date)),
+    past: m.past.filter((p) => upTo(p.until)),
+    photos: m.photos.filter((p) => upTo(p.date)),
+  };
+}
+/** Records of that day which were ended as wrong afterwards. */
+export const wrongSince = (m: Mouth, day: string) =>
+  m.ended.filter((e) => e.was && dayKey(e.was.date) <= dayKey(day) && dayKey(e.date) > dayKey(day));
+export const isBare = (m: Mouth) =>
+  m.wide.length + m.extras.length + m.chart.bridges.length + Object.keys(m.chart.teeth).length ===
+  0;
+/** Why an old day shows nothing: before the first record, or all of it had ended. */
+export function whyBare(live: Mouth, day: string): string {
+  const first = recordedDays(live).at(-1);
+  return first === undefined || dayKey(day) < dayKey(first)
+    ? `لا سجلات على الأسنان قبل ${first ?? TODAY}، فيظهر الفم بلا علامات.`
+    : 'لا شيء قائم على الأسنان في هذا اليوم.';
 }
 const isHere = (l: Line) =>
   l.fact?.where === 'here' || (l.fact?.done !== undefined && !l.fact.other);
@@ -128,6 +186,8 @@ export const recordedDays = (m: Mouth): string[] =>
     ...new Set([
       ...allLines(m).map((l) => since(l.fact)),
       ...m.past.flatMap((p) => [since(p.line.fact), p.until]),
+      ...m.wide.map((w) => since(wideFact(m, w))),
+      ...m.ended.flatMap((e) => (e.was ? [e.was.date] : [])),
     ]),
   ].toSorted(later);
 
@@ -153,23 +213,58 @@ const detailOf = (n: number, l: Line) => {
     .filter((w) => w !== '')
     .join(' · ');
 };
+/** A record ended as wrong is two events: the day it was made, and the day it was ended. */
+function endedEvents(e: Ended, n: number): Event[] {
+  const id = `${e.words}${e.kind}${e.date}`;
+  const why = { wrong: `سُجّل خطأً: ${e.why}`, replaced: 'حلّ محله ما بعده' };
+  const end: Event = {
+    id,
+    n,
+    date: e.date,
+    what: e.words,
+    more: e.kind === 'unchosen' ? 'لم يُختر عند التعارض' : why[e.kind],
+    by: e.by,
+    tone: 'wrong',
+  };
+  if (!e.was) return [end];
+  const made = { ...end, id: `${id}was`, ...e.was, more: `أُنهي في ${e.date} لأنه خطأ` };
+  return [end, { ...made, tone: 'found' }];
+}
+const wordsOf = (m: Mouth, n: number): Event[] =>
+  [
+    { key: `note:${String(n)}`, what: 'ملاحظة', more: m.notes[n] ?? '' },
+    { key: `dx:${String(n)}`, what: 'تشخيص', more: (m.diagnoses[n] ?? []).join('، ') },
+  ]
+    .filter((w) => w.more !== '')
+    .map(({ key, what, more }) => ({
+      id: key,
+      n,
+      date: m.said[key]?.date ?? TODAY,
+      by: m.said[key]?.by ?? '',
+      what,
+      more,
+      tone: 'words',
+    }));
+const ENDS = { treated: 'عولج في', extracted: 'انتهى بقلع السن في', fell: 'انتهى بسقوط السن في' };
 /** Everything known of a place in the mouth, the newest first. */
 export function historyOf(m: Mouth, n: number): Event[] {
   const teeth = [n, ...(n % 10 <= 5 ? [sharesPlace(n)] : [])];
-  const event = (l: Line, until?: string): Event => ({
+  const event = (l: Line, until?: string, how: Past['how'] = 'treated'): Event => ({
     id: `${l.key}${l.surfaces.join('')}${until ?? ''}`,
     n: l.n,
     date: since(l.fact),
     what: l.name,
     more: [
       detailOf(l.n, l),
-      l.layer === 'existing' && l.fact?.done === undefined ? '' : statusOf(l),
+      l.layer === 'planned' || l.fact?.done || (isTreatment(l.item) && l.fact?.where)
+        ? statusOf(l)
+        : '',
       until
         ? l.layer === 'planned'
           ? `أُنجز أو تغيّر في ${until}`
           : ['extracted', 'missing'].includes(l.item)
             ? `حتى ${until}`
-            : `عولج في ${until}`
+            : `${ENDS[how]} ${until}`
         : '',
     ]
       .filter((w) => w !== '')
@@ -179,25 +274,9 @@ export function historyOf(m: Mouth, n: number): Event[] {
   });
   const known = teeth.flatMap((t) => [
     ...linesOf(m, t).map((l) => event(l)),
-    ...m.past.filter((p) => p.line.n === t).map((p) => event(p.line, p.until)),
-    ...m.ended
-      .filter((e) => e.n === t)
-      .map(
-        (e): Event => ({
-          id: `${e.words}${e.kind}${e.date}`,
-          n: t,
-          date: e.date,
-          what: e.words,
-          more:
-            e.kind === 'wrong'
-              ? `سُجّل خطأً: ${e.why}`
-              : e.kind === 'replaced'
-                ? 'حلّ محله ما بعده'
-                : 'لم يُختر عند التعارض',
-          by: e.by,
-          tone: 'wrong',
-        }),
-      ),
+    ...m.past.filter((p) => p.line.n === t).map((p) => event(p.line, p.until, p.how)),
+    ...m.ended.filter((e) => e.n === t).flatMap((e) => endedEvents(e, t)),
+    ...wordsOf(m, t),
     ...m.photos
       .filter((p) => p.teeth.includes(t))
       .map(

@@ -1,0 +1,85 @@
+# B-01 screen-to-API contract
+
+Status: Draft, waits for the owner's approval of the drawings · Date: 2026-12-28 · Owner: product owner
+Companion of [B-01a](B-01a-dental-chart-recording.md) and [B-01b](B-01b-dental-chart-reading.md). Drawn in [B-01-01](../../slices/B-01-01-design-and-screen-contract.md). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
+
+## How to read and use it
+The rules of [A-07's contract](../clinical/A-07-screen-contract.md) hold: one row per screen and state, keys not Arabic text, server time, `commandId` on every write, and the shared answers (401, 403 `forbidden`, 403 `support_read_only`, 404, 5xx), which are not repeated. What B-01 adds:
+- "a n" is a criterion of B-01a, "b n" of B-01b. **Owner** is the API slice that delivers and tests the row. A row without a route is client behaviour and names its UI slice.
+- **The rules live in one pure package** (`packages/dental-chart`): what an item ends, what is refused, the mouth on a day, the sentences and the note text. The screen and the server call the same functions; the server's answer wins.
+- **Entitlement off** (`pack.dental`): reads work, every write answers 403 `feature_unavailable` (a: "The clinic loses `pack.dental`").
+- **No tooth, item or note** in a URL, a log, a signal or an audit row. Tooth numbers travel in bodies; that is why reads of one tooth are filtered in the client from the whole mouth.
+
+### Shared shapes
+- **`ToothRecord`** (one event's present state): `id`, `tooth` (FDI) or `area` (`mouth`, `upper`, `lower`, `q1`–`q4`), `beside` (true: an extra tooth beside it), `item`, `status` (`finding`, `planned`, `done_here`, `here_before`, `elsewhere`), `surfaces[]` (`M`, `O`, `D`, `B`, `L`, `V`), `detail` (key) or `detailText`, `reason` (key) or `reasonText` (a planned extraction), `referred`, `groupId` and `role` (`abutment`, `pontic`, `cantilever`) for a bridge or denture, `recordedAt`, `recordedBy` (`memberId`, `name`), `visitId`, `doneOn` (calendar date or null), `ended` (null, or `how` `replaced`/`done`/`wrong`/`undone`, `on`, `byName`, `reason`, `byRecordId`), `allowed[]` (`change`, `remove`, `mark_done`, `mark_wrong`).
+- **`Mouth`**: `patientId`, `dentition` (`primary`, `mixed`, `permanent`), `milkTeeth[]` (numbers present where mixed), `records[]` (**all**, the ended ones too), `notes[]` (`tooth`, `text`, `byName`, `at`), `diagnoses[]` (`tooth`, `kind`, `code` or `text`), `photos[]` (`AttachmentSummary` with `teeth[]`), `versions` (map tooth → number; the whole mouth is `0`), `settle[]` (teeth on which two merged charts disagree), `allowed[]` (`record`, `assist`), `timeZone`.
+- **`ToothCommand`**: `kind` (`add`, `change`, `remove`, `mark_done`, `mark_wrong`, `note`, `diagnosis`, `dentition`, `undo`), `teeth[]`, `baseVersions` (of the teeth it touches), `ends[]` (record ids the person saw and accepted), and the fields of the record.
+- **`MouthCopy`** (what the patient gets; b 13): `takenOn`, `doctorName`, `clinicName`, `to` (`self`, `son`, `daughter`), `teeth[]` (`tooth`, `place`, `marks` for the drawing, `found[]`, `has[]`, `plan[]`, `words`), `whole[]` (scaling, dentures); a referred treatment says that another dentist does it. The sentences are written into the copy when it is sent, so a later change of wording changes no sent copy.
+
+## Drawings
+The prototype `spikes/s8-charts/prototype` (`vite build --mode visit`, one file; clinic and patient app in one bar). Approved states are pictures in `design/screens/`.
+
+## Contract
+
+### The mouth in the visit
+| Screen · state | Route (method, path) | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
+|---|---|---|---|---|---|---|
+| Open: empty, child, mixed, with records; the patient's chart | `GET /clinical/patients/:id/teeth` (new) | | `Mouth`; one `dental.chart_viewed` audit row per open | 403 → «لا يحق لك رؤية مخطط الأسنان»; the rest of the visit works; 5xx → callout with retry | `clinical.notes.view`, «مرضاي فقط» as visits | B-01-02 |
+| Press an item; several teeth; details; undo | `POST /clinical/visits/:id/teeth` (new) | `commands[]` (1–50 `ToothCommand`, each with its own `commandId` and `deviceTime`) | `applied[]` (`commandId`, changed `records[]`, new `versions`), the sentence for the undo is composed by the client; signal `clinical.visit` as a note save | 409 `visit_signed`; 409 `stale_tooth` with the server's records of those teeth; 409 `would_end` with `records[]` when `ends[]` misses one; 422 `impossible` with `reason` (`no_tooth`, `no_abutment`, `tooth_in_bridge`, `needs_surfaces`, `not_for_dentition`, …) → the words in the line, nothing recorded; 403 `feature_unavailable` | own draft visit, specialty `dental`, `clinical.notes.write`; or `dental.chart.assist` in the dentist's draft | B-01-02 |
+| What will end; extracting for a patient on an anticoagulant | client, from the shared package and A-07's `alerts` | | | the server's `would_end` opens the same dialog | | B-01-05 |
+| Extraction planned | the write above | `reason` or `reasonText` (≤ 80) | | 400 `validation_failed` `reason: missing_reason` | | B-01-02 |
+| Bridge, denture | the write above, one command | `parts[]` (`tooth`, `role`) | one `groupId` | 422 `no_abutment` | | B-01-02 |
+| «تم اليوم», another date | the write above, `mark_done` | `doneOn` (≤ today) | the same record, `done_here`, and what it ended | 400 `reason: future_date` | | B-01-02 |
+| Ending a wrong record of a signed visit | the write above, `mark_wrong` | `recordId`, `reason` (≤ 200) | the record with `ended.how = wrong` | 409 `already_ended` | the visit's dentist | B-01-02 |
+| Tooth note, diagnosis | the write above | `text` (≤ 300); `code` or `text` | | lists hidden → free text only | dentist only | B-01-02 |
+| Favourites, for adults and for milk teeth (improvement 1) | `GET`, `PUT /me/dental-favourites` (new) | `adult[]`, `child[]` (≤ 9 each) | the same | | `clinical.notes.write` | B-01-02 |
+| Waiting to send; back online | the write above, in order | `deviceTime` | `applied[]` and `refused[]` (`commandId`, the error of its row) | the count falls; a refusal opens its row | | B-01-03 |
+| Conflict: compare and choose | the write above with new `baseVersions` | the chosen version as `add` or `mark_wrong` | the other version stays readable | 409 again when it moved again | | B-01-03 |
+| Two merged charts disagree | `Mouth.settle[]`, the write above | | the tooth leaves `settle[]` | | dentist | B-01-03 |
+| Signing | `POST /clinical/visits/:id/sign` (A-07) | | a visit with tooth records is not `empty_visit` | the client holds the button until nothing waits | own visit | B-01-02 |
+| Read only: signed, another specialty, support, entitlement off | the read above | | `allowed[]` empty | | `clinical.notes.view` | B-01-02 |
+| The assistant's switch on the team page | A-01's permission routes | key `dental.chart.assist` | | | owner | B-01-02 |
+| Admin web: the entitlement; dental lists | A-02's entitlement routes; `…/platform/clinical-lists/:key` (A-07) with keys `dental_diagnoses`, `dental_reasons` | | | as those pages | super admin | B-01-02, B-01-03 |
+
+### Reading, printing and explaining
+| Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
+|---|---|---|---|---|---|---|
+| Filters «الكل، الموجود، الخطة، عُمل عندنا» (b 1) | none: `Mouth.records` | | | | | B-01-07 |
+| «المخطط في تاريخ سابق»; before the first record (b 2) | none: the shared function `mouthOn(records, day)` | | | read only, a bar with «عد إلى اليوم» in place of signing | | B-01-07 |
+| Tooth history: empty, long, photos, ended, its milk tooth (b 3) | none: `records`, `notes`, `photos` of the place and of the tooth that shares it | | | | | B-01-07 |
+| Open a photo | `POST /clinical/attachments/:id/link` (A-07) | | | as A-07 | `clinical.notes.view` | A-07 |
+| Tag a photo at upload | `POST /clinical/patients/:id/attachments` (A-07) | gains `teeth[]` (≤ 52) | `AttachmentSummary` gains `teeth[]` | 400 `reason: unknown_tooth`, `teeth_not_allowed` (a reception upload) | `clinical.attachments.upload` and `clinical.notes.view` | B-01-06 |
+| Tag later | `PATCH /clinical/attachments/:id` (A-07) | gains `teeth[]` | as above; audited without numbers | 409 `stale` | `edit_attachment` | B-01-06 |
+| Teeth records into the note: preview, added, something new (b 5) | none for the text; `PUT /clinical/visits/:id/note` (A-07) saves it | the section gains `dentalRecordIds[]` | the visit read gains `dentalInNote[]`, so another device offers only what is new | as the note | own draft visit | B-01-06 |
+| The note still holds a line whose record was changed or taken off (improvement 4); signing with records not in the note (improvement 3) | none: `dentalInNote[]` against `Mouth.records` | | | the text is never changed by the system; the sign dialog offers «أضفها ووقّع», which saves the note first | own draft visit | B-01-07 |
+| Print: preview in colour and grey (b 6) | `POST /clinical/patients/:id/teeth/preview` (new) | `day` (today or an old one) | `PageData` with a new kind `dental_chart`: the marks of every tooth, the legend, the written list | 409 `not_sent_yet` is the client's own state | `clinical.documents.print` | B-01-06 |
+| Issue and print; print again | `POST /clinical/patients/:id/teeth/issue` (new); `POST /clinical/documents/:id/prints` (A-08) | `commandId`, `day`, `versions` | `DocumentHead` | 409 `stale` → the preview is read again | as above, a dentist | B-01-06 |
+| «شرح للمريض»: choice, one tooth, whole mouth, before and after, child, summary, nothing, full screen (b 7–9) | none: the shared functions over `Mouth`; `sex` and age from the visit's `PatientHead` | | | opening is not stored; nothing is written (b 10) | as the read | B-01-07 |
+
+### «ما يراه المريض» in the visit
+| Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
+|---|---|---|---|---|---|---|
+| Open: not signed, not sent, sent, opened, changed since, no account, withdrawn | `GET /clinical/visits/:id/release` (A-11b) | | gains `teeth`: null (no records), or `Release` and `changes[]` (`tooth` or `area`, `item`, `how` `wrong`/`ended`/`new`) since the sent copy (improvement 5) | | `clinical.notes.view` | B-01-06 |
+| Preview | `POST /clinical/visits/:id/release/teeth/preview` (new) | | `MouthCopy`; nothing is stored | 409 `not_signed`, `patient_archived` | `clinical.release`, own visit | B-01-06 |
+| Send, send again | `PUT /clinical/visits/:id/release/teeth` (new) | `commandId`, `expectVersion`, `versions` (of the previewed mouth) | `Release`; without an account it waits; earlier versions are kept | 409 `stale` (someone recorded after the preview → a new preview), `not_signed`, `patient_archived` | as above | B-01-06 |
+| Withdraw | `POST /clinical/visits/:id/release/teeth/withdraw` (new) | `commandId`, `expectVersion` | `Release` | 409 `stale` | as above, and the owner for one who left (OD-293) | B-01-06 |
+
+### «مخطط أسناني» in the patient app
+| Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
+|---|---|---|---|---|---|---|
+| The row in «ملفي»; «جديد»; a filter «الأسنان» | `GET /patient/papers` (A-11b) | | `Paper` gains the kind `teeth`; an app too old for it shows the row with «حدّث التطبيق» | | patient; file | B-01-06 |
+| Adult, child, a tooth pressed, nothing planned, no records | `GET /patient/papers/:id` (A-11b) | | gains `mouth` (`MouthCopy`); marks it opened; kept on the phone once opened | 410 `withdrawn` → the copy is erased, «لم يعد هذا المخطط متاحًا» | patient; file | B-01-06 |
+| A newer copy came | the read above | | `version`; the phone shows what it had with «اعرض الأحدث» | | | B-01-08 |
+| Offline, seen before or never; loading; error | none | | | «ترى ما حُفظ على هاتفك…»; «يحتاج اتصالًا»; retry | | B-01-08 |
+| Push | A-11b's `paper` notice | | no clinical word, no tooth | | | B-01-06 |
+
+## Rules the drawings settled
+- Each event on a tooth keeps its own day, author and surfaces. A new caries beside an old one does not change the old one.
+- Taking off a record of today gives back what it had ended, with its own day and details; it leaves `ended.how = undone` and is in no history.
+- «تم اليوم» on a crown over an old crown ends the old one, which stays readable.
+- `here_before` with an unknown day counts in the mouth from the day it was recorded.
+- «عُمل عندنا» keeps missing and extracted teeth in the picture, so that the mouth is recognised.
+- The explanation and the patient's copy never invent: caries without a plan says «يُناقش مع الطبيب».
+
+## Not in the contract
+Splints, sextants, a denture's own teeth, and an extra tooth on the drawing (`beside` is stored): they wait for a dentist to ask for them.

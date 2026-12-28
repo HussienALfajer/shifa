@@ -35,6 +35,8 @@ export interface Story {
   was: number | undefined;
   /** An implant stands here, or is planned: the bone is what there is to see. */
   implant: boolean;
+  /** It never came through: the drawing leaves it under the gum. */
+  buried?: boolean;
 }
 
 const FAMILY = [

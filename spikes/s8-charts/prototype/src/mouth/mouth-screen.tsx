@@ -321,7 +321,7 @@ export function MouthScreen({
         line={phone && sheet ? null : line}
         canUndo={visit?.readOnly ? undefined : gums ? entry.canUndo : canUndo}
         tour={tour}
-        hint={visit?.flat ? 'اضغط «التالي» لتنتقل بين الأسنان.' : undefined}
+        hint={ended ? 'هذا ما شُرح.' : visit?.flat ? 'اضغط «التالي» لتنتقل بين الأسنان.' : undefined}
         onExplain={enter}
         onGums={toGums}
         onUndo={undo}
@@ -337,6 +337,7 @@ export function MouthScreen({
             now={visit.paint(chart, 'existing')}
             after={treated(visit.paint(chart, 'all'))}
             n={story.n}
+            buried={story.buried === true}
             time={look.time}
           />
         ) : visit?.flat ? (
@@ -380,6 +381,7 @@ export function MouthScreen({
             news={gumNews(exam, before, beforeDate, whole)}
             ended={ended}
             plain={visit?.flat === true}
+            {...(visit ? { also: visit.also } : {})}
             onStory={(s, end) => {
               tell(s?.id, end && visit !== undefined);
             }}

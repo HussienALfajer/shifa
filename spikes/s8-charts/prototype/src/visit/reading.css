@@ -55,13 +55,16 @@
   border: 0;
 }
 .v-teeth > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
 }
+.v-teeth span {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  text-align: center;
+}
 .v-teeth button {
-  flex: 0 0 calc(12.5% - 4px);
   min-height: 44px;
   border: 1px solid var(--shifa-color-border-default);
   border-radius: 10px;
@@ -201,7 +204,6 @@
 .mouth[data-mode="explain"] .main:has(> .flat) .dock {
   position: static;
 }
-.mouth[data-mode="explain"] .flat-number,
 .mouth[data-mode="explain"] .flat-signs {
   visibility: hidden;
 }
@@ -326,6 +328,17 @@
 }
 .v-key [data-key="plan"]::before {
   background: repeating-linear-gradient(45deg, #fff 0 2px, #6d3fd0 2px 4px);
+}
+.v-key [data-key="grey"]::before {
+  border: 0;
+  background: #cfd6d3;
+}
+.v-key [data-key="out"]::before {
+  border: 0;
+  content: "×";
+  color: #6d3fd0;
+  font-size: 20px;
+  line-height: 14px;
 }
 .v-key [data-key="gone"]::before {
   border: 0;
@@ -531,6 +544,64 @@
 }
 .pa-mouth [data-kind="plan"]::before {
   background: repeating-linear-gradient(45deg, #fff 0 2px, var(--chart-planned) 2px 5px);
+}
+.pa-mouth [data-kind="watch"]::before {
+  border: 2px solid #2b6b8f;
+  border-radius: 50%;
+}
+.pa-mouth [data-kind="gone"]::before {
+  border: 1px solid #7c8a85;
+  background: #dbe2df;
+}
+.pa-mouth [data-kind="out"]::before {
+  content: "×";
+  width: auto;
+  height: auto;
+  color: var(--chart-planned);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: -0.1em;
+}
+.pa-dot {
+  fill: #fff;
+  stroke: #2b6b8f;
+  stroke-width: 7;
+}
+.pa-dot[data-dot="found"] {
+  fill: var(--chart-finding);
+  stroke: #fff;
+  stroke-width: 4;
+}
+.pa-mouth .pa-wide {
+  padding: 10px 14px;
+}
+.pa-mouth .pa-wide span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.45em;
+  border-radius: 3px;
+}
+.pa h3 small,
+.pa-mouth b small,
+.mouth .told-all small {
+  color: var(--shifa-color-text-muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.flat-gum {
+  fill: #e79a9a;
+  opacity: 0.82;
+}
+.v-foot {
+  position: sticky;
+  bottom: -24px;
+  z-index: 1;
+  padding: 10px 0 24px;
+  margin-bottom: -24px;
+  background: var(--shifa-color-bg-surface);
 }
 .pa-mouth li button {
   display: grid;

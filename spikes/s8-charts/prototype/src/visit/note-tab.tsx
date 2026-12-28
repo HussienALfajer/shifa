@@ -4,6 +4,7 @@ import { Button, Callout } from '@shifa/ui';
 import { DOCTOR } from './examples.ts';
 import { Film } from './film.tsx';
 import { type Mouth, TODAY } from './mouth.ts';
+import { Papers } from './papers.tsx';
 import { ReleaseCard } from './send.tsx';
 import type { Reading } from './use-reading.ts';
 
@@ -14,6 +15,7 @@ export function NoteTab({
   signed,
   mine,
   account,
+  assisting,
 }: {
   reading: Reading;
   mouth: Mouth;
@@ -21,8 +23,10 @@ export function NoteTab({
   signed: boolean;
   mine: boolean;
   account: boolean;
+  /** She records on the teeth; the note is the dentist's. */
+  assisting: boolean;
 }) {
-  const { fresh, issued, show } = reading;
+  const { fresh, stale, show } = reading;
   const upload = (kind: 'xray' | 'photo') => {
     show({
       what: 'photo',
@@ -48,7 +52,7 @@ export function NoteTab({
       >
         <header>
           <h2>المعاينة والإجراء</h2>
-          {readOnly ? null : (
+          {readOnly || assisting ? null : (
             <Button
               size="sm"
               disabled={fresh.length === 0}
@@ -62,10 +66,15 @@ export function NoteTab({
             </Button>
           )}
         </header>
+        {stale.length > 0 && !readOnly ? (
+          <Callout tone="warning" title="في الملاحظة ما لم يعد في المخطط">
+            {`حُذف سجله أو تغيّر: «${stale.map((l) => l.text).join('» و«')}». عدّل النص بنفسك، فالنظام لا يغيّر ما كُتب.`}
+          </Callout>
+        ) : null}
         <textarea
           aria-label="المعاينة والإجراء"
           rows={5}
-          readOnly={readOnly}
+          readOnly={readOnly || assisting}
           placeholder={readOnly ? 'لم يُكتب شيء.' : 'اكتب ما وجدته وما فعلته'}
           value={reading.note}
           onChange={(e) => {
@@ -110,33 +119,10 @@ export function NoteTab({
           ))}
         </div>
       </section>
-      {issued.length > 0 ? (
-        <section
-          className="v-panel border-border-default bg-bg-surface"
-          aria-label="الأوراق الصادرة"
-        >
-          <header>
-            <h2>الأوراق الصادرة</h2>
-          </header>
-          {issued.map((paper) => (
-            <div key={paper.number} className="v-acts">
-              <span>{`مخطط الأسنان ${paper.number} · الفم في ${paper.day}`}</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  show({ what: 'issued', paper });
-                }}
-              >
-                عرض
-              </Button>
-            </div>
-          ))}
-        </section>
-      ) : null}
+      <Papers reading={reading} />
       <ReleaseCard
         release={reading.release}
-        changed={reading.changed}
+        changes={reading.changes}
         signed={signed}
         mine={mine}
         account={account}

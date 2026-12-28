@@ -76,6 +76,8 @@ export interface Ended {
   why: string;
   by: string;
   date: string;
+  /** Of a record ended as wrong: who made it, and when. */
+  was?: { by: string; date: string };
 }
 export interface Mouth {
   chart: Chart;
@@ -87,6 +89,8 @@ export interface Mouth {
   keptExtras: readonly Extra[];
   notes: Readonly<Record<number, string>>;
   diagnoses: Readonly<Record<number, readonly string[]>>;
+  /** Who wrote a note or a diagnosis, and when: `note:46`, `dx:46`. */
+  said: Readonly<Record<string, { by: string; date: string }>>;
   ended: readonly Ended[];
   /** What was on a tooth and gave way to what came after it, for its history. */
   past: readonly Past[];
@@ -122,6 +126,7 @@ export const startMouth = (chart: Chart): Mouth => ({
   keptExtras: [],
   notes: {},
   diagnoses: {},
+  said: {},
   ended: [],
   past: [],
   photos: [],
@@ -390,7 +395,16 @@ const off = (chart: Chart, n: number, e: Pick<Entry, 'layer' | 'item' | 'surface
 
 /** Takes a line off. A record of a signed visit is never taken off: it is ended with a reason. */
 export function takeOff(m: Mouth, l: Line, by: string, why?: string): Mouth {
-  const over: Ended[] = why ? [{ ...endedLine(l, 'wrong', why), by, date: TODAY }] : [];
+  const over: Ended[] = why
+    ? [
+        {
+          ...endedLine(l, 'wrong', why),
+          by,
+          date: TODAY,
+          was: { by: l.fact?.by ?? '', date: l.fact?.date ?? TODAY },
+        },
+      ]
+    : [];
   const ended = [...m.ended, ...over];
   if (l.base.startsWith('x'))
     return { ...m, ended, extras: m.extras.filter((x) => extraKey(x.id) !== l.base) };

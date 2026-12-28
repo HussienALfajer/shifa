@@ -48,7 +48,7 @@ const CASES: readonly AppCase[] = [
     id: 'app-no-plan',
     name: 'لا علاج مخطط له',
     state: 'open',
-    mouth: () => doneHere(recordsMouth()),
+    mouth: () => ({ ...doneHere(recordsMouth()), wide: [] }),
     to: 'self',
     who: 'أنا',
   },

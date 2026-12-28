@@ -7,7 +7,14 @@ import { TopView } from '../dental/tooth-view.tsx';
 import { archOf } from './arch.ts';
 import { drawn } from './drawn.ts';
 import type { Mouth } from './mouth.ts';
-import { type Listener, type PatientTooth, patientTeeth } from './tell.ts';
+import {
+  KIND,
+  type Kind,
+  type Listener,
+  type PatientTooth,
+  patientTeeth,
+  patientWide,
+} from './tell.ts';
 
 const SIDES = {
   self: ['يمينك', 'يسارك'],
@@ -20,11 +27,13 @@ function Arch({
   chart,
   upper,
   chosen,
+  dots,
   onTooth,
 }: {
   chart: Chart;
   upper: boolean;
   chosen: number | undefined;
+  dots: ReadonlyMap<number, string>;
   onTooth: (n: number) => void;
 }) {
   const { teeth, w, h } = archOf(chart, upper);
@@ -55,6 +64,7 @@ function Arch({
             tooth={record(chart, n)}
             units={bridgesAt(chart, n).map((b) => ({ layer: b.bridge.layer, role: b.role }))}
           />
+          {dots.has(n) ? <circle r="13" className="pa-dot" data-dot={dots.get(n)} /> : null}
         </g>
       ))}
     </svg>
@@ -86,14 +96,16 @@ function Rows({
                 onTooth(t.n);
               }}
             >
-              <b>{t.place}</b>
+              <b>
+                {t.place} <small>{`السن ${String(t.n)}`}</small>
+              </b>
               {[...t.has, ...t.found].map((w) => (
-                <span key={w} data-kind={t.found.includes(w) ? 'found' : 'has'}>
+                <span key={w} data-kind={t.found.includes(w) ? t.kind.found : t.kind.has}>
                   {w}
                 </span>
               ))}
               {t.plan.length > 0 ? (
-                <span data-kind="plan">{`مخطط له: ${t.plan.join('، ')}`}</span>
+                <span data-kind={t.kind.plan}>{`مخطط له: ${t.plan.join('، ')}`}</span>
               ) : null}
             </button>
           </li>
@@ -112,6 +124,16 @@ export function PatientMouth({ mouth, to }: { mouth: Mouth; to: Listener }) {
   const pick = (n: number) => {
     setChosen(chosen === n ? undefined : n);
   };
+  const wide = patientWide(mouth);
+  const dots = new Map(teeth.flatMap((t) => (t.dot ? [[t.n, t.dot] as const] : [])));
+  const there = new Set<Kind>([
+    ...teeth.flatMap((t) => [
+      ...(t.found.length > 0 ? [t.kind.found] : []),
+      ...(t.has.length > 0 ? [t.kind.has] : []),
+      ...(t.plan.length > 0 ? [t.kind.plan] : []),
+    ]),
+    ...wide.map((w) => w.kind),
+  ]);
   const told = teeth.find((t) => t.n === chosen);
   return (
     <div className="pa-mouth">
@@ -120,7 +142,9 @@ export function PatientMouth({ mouth, to }: { mouth: Mouth; to: Listener }) {
           <p>اضغط أي سن لتعرف ما فيه وما هو مخطط له.</p>
         ) : told ? (
           <>
-            <h3>{told.place}</h3>
+            <h3>
+              {told.place} <small>{`السن ${String(told.n)}`}</small>
+            </h3>
             <p>{told.words}</p>
           </>
         ) : (
@@ -132,17 +156,35 @@ export function PatientMouth({ mouth, to }: { mouth: Mouth; to: Listener }) {
           <span>{SIDES[to][0]}</span>
           <span>{SIDES[to][1]}</span>
         </p>
-        <Arch chart={chart} upper chosen={chosen} onTooth={pick} />
-        <Arch chart={chart} upper={false} chosen={chosen} onTooth={pick} />
+        <Arch chart={chart} upper chosen={chosen} dots={dots} onTooth={pick} />
+        <Arch chart={chart} upper={false} chosen={chosen} dots={dots} onTooth={pick} />
         <ul className="pa-key" aria-label="معنى الألوان">
-          <li data-kind="found">يحتاج علاجًا</li>
-          <li data-kind="has">عولج</li>
-          <li data-kind="plan">مخطط له</li>
+          {(Object.keys(KIND) as Kind[])
+            .filter((k) => there.has(k))
+            .map((k) => (
+              <li key={k} data-kind={k}>
+                {KIND[k]}
+              </li>
+            ))}
         </ul>
       </div>
-      {teeth.length === 0 ? <p className="pa-quiet">لا شيء مسجّل على الأسنان.</p> : null}
+      {teeth.length + wide.length === 0 ? (
+        <p className="pa-quiet">لا شيء مسجّل على الأسنان.</p>
+      ) : null}
       <Rows title="يحتاج متابعة أو علاجًا" teeth={needs} chosen={chosen} onTooth={pick} />
-      {needs.length === 0 && teeth.length > 0 ? (
+      {wide.length > 0 ? (
+        <section>
+          <h3>الفم كله</h3>
+          <ul>
+            {wide.map((w) => (
+              <li key={w.text} className="pa-wide">
+                <span data-kind={w.kind}>{w.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {needs.length === 0 && teeth.length > 0 && !wide.some((w) => w.kind === 'plan') ? (
         <p className="pa-quiet">لا علاج مخطط له الآن.</p>
       ) : null}
       <Rows title="ما في الفم من قبل" teeth={rest} chosen={chosen} onTooth={pick} />

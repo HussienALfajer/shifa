@@ -19,7 +19,7 @@ export const placeName = (n: number, to: Listener) =>
 const FOUND: Partial<Record<AnyItem, string>> = {
   fracture: 'في السن كسر.',
   remnant: 'بقي من السن جذره فقط.',
-  apical: 'حول طرف الجذر آفة في العظم.',
+  apical: 'حول طرف الجذر التهاب في العظم.',
   mobility: 'السن يتحرك أكثر من الطبيعي.',
   impacted: 'السن لم يخرج إلى مكانه.',
   partly: 'السن لم يكتمل خروجه بعد.',
@@ -52,7 +52,7 @@ const ASK = 'لم يُحدَّد علاجه بعد، ويُناقش مع الط�
 const TITLE: Partial<Record<AnyItem, string>> = {
   fracture: 'سن مكسور',
   remnant: 'بقايا جذر',
-  apical: 'آفة حول الجذر',
+  apical: 'التهاب حول الجذر',
   mobility: 'سن متحرك',
   impacted: 'سن لم يخرج',
   partly: 'سن لم يكتمل خروجه',
@@ -90,6 +90,14 @@ const blank = (n: number): Story => ({
   was: undefined,
   implant: false,
 });
+/** What is planned on a tooth, in the patient's words; `sent`: only what another dentist does. */
+const plannedWords = (lines: readonly Line[], sent: boolean): string[] => [
+  ...new Set(
+    lines
+      .filter((l) => l.layer === 'planned' && (!sent || l.fact?.referred))
+      .map((l) => PLAN[l.item] ?? ''),
+  ),
+];
 export function tellTooth(m: Mouth, n: number, to: Listener): Story | undefined {
   const lines = linesOf(m, n);
   const base = toothStory(m.chart, n);
@@ -100,7 +108,7 @@ export function tellTooth(m: Mouth, n: number, to: Listener): Story | undefined 
   const from = base ?? blank(n);
   const rot = from.title.startsWith('نخر');
   // «هذا هو السن الآن» says nothing once something was found on it.
-  const plain = rot || from.now === '' ? from.now : seen.length > 0 ? '' : from.now;
+  const plain = !rot && (seen.length > 0 || out) ? '' : from.now;
   const steps = [
     (from.after ?? '').replace(
       'نقلع هذا السن.',
@@ -108,19 +116,31 @@ export function tellTooth(m: Mouth, n: number, to: Listener): Story | undefined 
     ),
     ...extra.map((l) => DO[l.item] ?? ''),
   ].filter((w) => w !== '');
+  const others = plannedWords(lines, true);
+  const all = plannedWords(lines, false);
+  // What another dentist will do is not promised as ours.
+  const last =
+    others.length === 0
+      ? steps
+      : others.length === all.length
+        ? [`يُحال إلى طبيب آخر من أجل: ${others.join('، ')}.`]
+        : [...steps, `ومنه عند طبيب آخر: ${others.join('، ')}.`];
   const only = seen.every((l) => l.item === 'watch' || l.item === 'partly') && !rot;
   const [first] = seen;
   return {
     ...from,
     title: base ? from.title : first ? (TITLE[first.item] ?? '') : 'علاج مخطط له',
-    tone: rot || seen.length > 0 ? 'caries' : 'planned',
+    // A tooth that goes is shown beside its place after, with the reason said at once.
+    tone: !out && (rot || seen.length > 0) ? 'caries' : 'planned',
     name: placeName(n, to),
     now: [plain, ...seen.map((l) => FOUND[l.item] ?? '')].filter((w) => w !== '').join(' '),
-    after: steps.length > 0 ? steps.join(' ') : undefined,
-    ...(steps.length === 0 && !only
+    after: last.length > 0 ? last.join(' ') : undefined,
+    ...(last.length === 0 && !only
       ? { now: `${[plain, ...seen.map((l) => FOUND[l.item] ?? '')].join(' ').trim()} ${ASK}` }
       : {}),
-    roots: from.roots || seen.some((l) => l.item === 'apical' || l.item === 'impacted'),
+    // Caries is looked at where it is; the roots are one press further.
+    roots: from.roots || (!rot && seen.some((l) => l.item === 'apical' || l.item === 'impacted')),
+    buried: seen.some((l) => l.item === 'impacted'),
   };
 }
 /** Everything there is to tell, what matters most first. */
@@ -168,9 +188,25 @@ const PLAN: Partial<Record<AnyItem, string>> = {
   varnish: 'فلورايد',
   keeper: 'حافظ للمكان',
 };
+export type Kind = 'found' | 'watch' | 'has' | 'gone' | 'plan' | 'out';
+export const KIND: Readonly<Record<Kind, string>> = {
+  found: 'يحتاج علاجًا',
+  watch: 'نراقبه',
+  has: 'عولج',
+  gone: 'سن غير موجود',
+  plan: 'علاج مخطط له',
+  out: 'قلع مخطط له',
+};
+const seenOnly = (items: ReadonlySet<string>) =>
+  !['fracture', 'remnant', 'apical', 'mobility', 'impacted'].some((i) =>
+    items.has(`existing-${i}`),
+  );
 export interface PatientTooth {
   n: number;
   place: string;
+  /** Which mark of the legend each part has. */
+  kind: { found: Kind; has: Kind; plan: Kind };
+  dot: 'found' | 'watch' | undefined;
   /** What needs care, what was treated, and what is planned. */
   found: readonly string[];
   has: readonly string[];
@@ -199,12 +235,22 @@ export function patientTeeth(m: Mouth, to: Listener): PatientTooth[] {
     // A gap that a bridge fills is one thing to the patient, not two.
     const filled = all.includes('جزء من جسر') && all.some((w) => w.startsWith('سن '));
     const has = filled ? ['سن غير موجود، يملأ مكانه جسر'] : all;
-    const plan = words('planned', PLAN);
+    const others = new Set(plannedWords(lines, true));
+    const plan = words('planned', PLAN).map((w) => (others.has(w) ? `${w} (عند طبيب آخر)` : w));
+    const items = new Set(lines.map((l) => `${l.layer}-${l.item}`));
+    const watched = found.length > 0 && rot.length === 0 && seenOnly(items);
     const told = tellTooth(m, n, to);
     return [
       {
         n,
         place: placeName(n, to),
+        kind: {
+          found: watched ? 'watch' : 'found',
+          has: items.has('existing-extracted') || items.has('existing-missing') ? 'gone' : 'has',
+          plan: items.has('planned-extracted') ? 'out' : 'plan',
+        },
+        // What has no shape of its own on the drawing gets a dot.
+        dot: found.length === 0 || rot.length > 0 ? undefined : watched ? 'watch' : 'found',
         found,
         has,
         plan,
@@ -220,3 +266,19 @@ export function patientTeeth(m: Mouth, to: Listener): PatientTooth[] {
     ];
   });
 }
+
+const WIDE = {
+  scaling: 'تنظيف الأسنان من القلح وتلميعها',
+  full: 'طقم أسنان كامل متحرك',
+  partial: 'جهاز أسنان متحرك',
+} as const;
+export interface PatientWide {
+  text: string;
+  kind: 'has' | 'plan';
+}
+/** What is for the whole mouth or an arch, and on no tooth. */
+export const patientWide = (m: Mouth): PatientWide[] =>
+  m.wide.map((w) => ({
+    text: `${w.layer === 'planned' ? 'مخطط له: ' : ''}${WIDE[w.item]}${w.area === 'الفم كله' ? '' : `، ${w.area.replace(/ (الأيمن|الأيسر)$/, '')}`}`,
+    kind: w.layer === 'planned' ? 'plan' : 'has',
+  }));

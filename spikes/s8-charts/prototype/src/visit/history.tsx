@@ -11,24 +11,25 @@ const TONE = {
   done: 'علاج',
   wrong: 'أُنهي',
   photo: 'صورة',
-  words: 'كلام',
+  words: 'نص',
 } as const;
 
 export function History({
   mouth,
+  day,
   n,
   onPhoto,
   onClose,
 }: {
   mouth: Mouth;
+  /** An old day that is looked at: nothing after it is told. */
+  day: string | undefined;
   n: number;
   onPhoto: (p: Photo) => void;
   onClose: () => void;
 }) {
   const events = historyOf(mouth, n);
   const days = [...new Set(events.map((e) => e.date))];
-  const diagnoses = mouth.diagnoses[n] ?? [];
-  const note = mouth.notes[n];
   return (
     <Drawer
       open
@@ -42,17 +43,8 @@ export function History({
         closeLabel="إغلاق"
       >
         <div className="v-history">
-          {diagnoses.length > 0 ? (
-            <p>
-              <b>التشخيص: </b>
-              {diagnoses.join('، ')}
-            </p>
-          ) : null}
-          {note ? (
-            <p>
-              <b>ملاحظة: </b>
-              {note}
-            </p>
+          {day ? (
+            <p className="text-text-muted">{`حتى ${day}. عد إلى اليوم لترى ما بعده.`}</p>
           ) : null}
           {events.length === 0 ? (
             <p className="text-text-muted">لم يُسجَّل شيء على هذا السن حتى الآن.</p>

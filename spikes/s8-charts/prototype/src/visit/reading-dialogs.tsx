@@ -9,7 +9,7 @@ import { recordedDays } from './past.ts';
 import { PhotoDialog } from './photo-dialog.tsx';
 import { PrintDialog } from './print.tsx';
 import { SendDialog } from './send.tsx';
-import { listenerOf } from './tell.ts';
+import { listenerOf, patientWide } from './tell.ts';
 import { ToldDialog } from './told-dialog.tsx';
 import type { Reading } from './use-reading.ts';
 
@@ -58,10 +58,15 @@ export function ReadingDialogs({
             to={to}
             day={reading.day ?? TODAY}
             issued={o.what === 'issued' ? o.paper : undefined}
+            fresh={o.what === 'issued' && o.fresh === true}
             online={online}
             onIssue={() => {
-              if (o.what === 'print') reading.issue(reading.mouth, reading.day ?? TODAY);
-              shut();
+              if (o.what !== 'print') {
+                shut();
+                return;
+              }
+              const paper = reading.issue(reading.mouth, reading.day ?? TODAY);
+              reading.swap({ what: 'issued', paper, fresh: true });
             }}
             onClose={shut}
           />
@@ -72,6 +77,8 @@ export function ReadingDialogs({
             key={o.what}
             mouth={live}
             to={to}
+            name={name}
+            changes={reading.changes}
             account={account}
             again={reading.release.state !== 'none'}
             onSend={() => {
@@ -86,6 +93,7 @@ export function ReadingDialogs({
           <ToldDialog
             key={o.what}
             all={reading.all}
+            wide={patientWide(reading.mouth)}
             left={reading.left}
             onLeft={reading.setLeft}
             onStart={() => {
@@ -99,7 +107,8 @@ export function ReadingDialogs({
         return (
           <History
             key={o.what}
-            mouth={live}
+            mouth={reading.mouth}
+            day={reading.day}
             n={o.n}
             onPhoto={(photo) => {
               reading.show({ what: 'photo', photo, fresh: false });
@@ -115,8 +124,7 @@ export function ReadingDialogs({
             chart={live.chart}
             fresh={o.fresh}
             readOnly={readOnly}
-            onSave={(teeth) => {
-              const next = { ...o.photo, teeth };
+            onSave={(next) => {
               onSave({
                 ...live,
                 photos: o.fresh

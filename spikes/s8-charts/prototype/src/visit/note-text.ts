@@ -6,20 +6,43 @@ import { type Line, linesOf, type Mouth, surfacesWords, WIDE_NAME, wideFact } fr
 export interface NoteLine {
   /** The records it is made of: each is written once. */
   ids: readonly string[];
+  /** The tooth, or nothing for the whole mouth. */
+  n?: number;
   text: string;
 }
 const one = (l: Line) => {
   const ask = DETAIL[l.item]?.ask;
   const detail = l.fact?.detail ? `${ask ? `${ask} ` : ''}${l.fact.detail}` : '';
   const why = l.fact?.reason ? `بسبب ${l.fact.reason}` : '';
-  const more = [surfacesWords(l.n, l.surfaces), detail, why].filter((w) => w !== '').join('، ');
+  const sent = l.fact?.referred && l.layer === 'planned' ? 'محوّل إلى طبيب آخر' : '';
+  const more = [surfacesWords(l.n, l.surfaces), detail, why, sent]
+    .filter((w) => w !== '')
+    .join('، ');
   return `${l.name}${more === '' ? '' : ` (${more})`}`;
 };
 const idOf = (l: Line) =>
   [l.key, l.layer, l.surfaces.join(''), l.fact?.done, l.fact?.detail].join('|');
 
+const idsOf = (m: Mouth) =>
+  new Set([
+    ...allTeeth(m.chart).flatMap((n) => linesOf(m, n).map(idOf)),
+    ...m.wide.map((w) => `w${String(w.id)}|${w.layer}`),
+  ]);
+/** Lines that stand in the note and are no longer true: their record was changed or taken off. A
+ * later line on the same tooth corrects them. What was typed is never changed. */
+export function staleLines(m: Mouth, lines: readonly NoteLine[], note: string): NoteLine[] {
+  const there = idsOf(m);
+  return lines.filter(
+    (l, i) =>
+      note.includes(l.text) &&
+      l.ids.some((id) => !there.has(id)) &&
+      !lines.slice(i + 1).some((x) => x.n !== undefined && x.n === l.n && note.includes(x.text)),
+  );
+}
 /** What this visit recorded and is not in the note yet. */
-export function noteLines(m: Mouth, written: ReadonlySet<string>): NoteLine[] {
+export function noteLines(m: Mouth, before: readonly NoteLine[]): NoteLine[] {
+  const written = new Set(before.flatMap((l) => l.ids));
+  const told = new Set(before.map((l) => l.n));
   const seen = new Set<string>();
   const teeth = allTeeth(m.chart).flatMap((n): NoteLine[] => {
     const lines = linesOf(m, n).filter((l) => {
@@ -45,7 +68,13 @@ export function noteLines(m: Mouth, written: ReadonlySet<string>): NoteLine[] {
         lines.filter((l) => l.layer === 'planned'),
       ),
     ].filter((w) => w !== '');
-    return [{ ids: lines.map(idOf), text: `السن ${String(n)}: ${parts.join('. ')}.` }];
+    return [
+      {
+        ids: lines.map(idOf),
+        n,
+        text: `${told.has(n) ? 'تصحيح أو إضافة، ' : ''}السن ${String(n)}: ${parts.join('. ')}.`,
+      },
+    ];
   });
   const wide = m.wide.flatMap((w): NoteLine[] => {
     const f = wideFact(m, w);

@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react';
 import type { Chart } from '../dental/model.ts';
 import { only, type Shown } from '../mouth/records.ts';
+import { changesSince } from './changes.ts';
 import { drawn, signsOf } from './drawn.ts';
 import type { Mouth } from './mouth.ts';
-import { type NoteLine, noteLines } from './note-text.ts';
+import { type NoteLine, noteLines, staleLines } from './note-text.ts';
 import { doneHere, mouthOn, type Photo } from './past.ts';
 import type { Issued } from './print.tsx';
 import type { Release } from './release.ts';
@@ -18,14 +19,14 @@ export type Open =
   | { what: 'told'; start: () => void }
   | { what: 'history'; n: number }
   | { what: 'photo'; photo: Photo; fresh: boolean }
-  | { what: 'issued'; paper: Issued };
+  | { what: 'issued'; paper: Issued; fresh?: boolean };
 
 export function useReading(visit: VisitState, to: Listener, sent: Release) {
   const live = visit.mouth;
   const [day, setDay] = useState<string | undefined>(undefined);
   const [open, setOpen] = useState<readonly Open[]>([]);
   const [note, setNote] = useState('');
-  const [written, setWritten] = useState<ReadonlySet<string>>(new Set());
+  const [written, setWritten] = useState<readonly NoteLine[]>([]);
   const [issued, setIssued] = useState<readonly Issued[]>([]);
   const [release, setRelease] = useState(sent);
   const [left, setLeft] = useState<ReadonlySet<number> | undefined>(undefined);
@@ -53,9 +54,21 @@ export function useReading(visit: VisitState, to: Listener, sent: Release) {
   const out = useMemo(() => left ?? new Set(all.slice(MOST).map((s) => s.n)), [left, all]);
   const told = useMemo(() => all.filter((s) => !out.has(s.n)), [all, out]);
   const fresh = useMemo(() => noteLines(live, written), [live, written]);
+  const stale = useMemo(() => staleLines(live, written, note), [live, written, note]);
+  const here = useMemo(() => doneHere(mouth), [mouth]);
+  const changes = useMemo(
+    () => (release.state === 'sent' && release.copy ? changesSince(release.copy, live) : []),
+    [release, live],
+  );
   return {
     day,
-    setDay,
+    setDay: (d: string | undefined) => {
+      setDay(d);
+      // What the day is, is said on top.
+      document.querySelector('.v-scroll')?.scrollTo({ top: 0 });
+    },
+    /** The mouth of today, whatever day is looked at. */
+    live,
     mouth,
     paint,
     signs,
@@ -71,14 +84,22 @@ export function useReading(visit: VisitState, to: Listener, sent: Release) {
     shut: () => {
       setOpen(open.slice(0, -1));
     },
+    /** One dialog in place of the last. */
+    swap: (o: Open) => {
+      setOpen([...open.slice(0, -1), o]);
+    },
     note,
     setNote,
     /** What was recorded in this visit and is not in the note yet. */
     fresh,
+    /** Lines of the note whose record was changed or taken off since. */
+    stale,
+    /** Only what this clinic did. */
+    here,
     addToNote: (lines: readonly NoteLine[]) => {
       const text = lines.map((l) => l.text).join('\n');
       setNote(note.trim() === '' ? text : `${note.trimEnd()}\n${text}`);
-      setWritten(new Set([...written, ...lines.flatMap((l) => l.ids)]));
+      setWritten([...written, ...lines]);
     },
     issued,
     issue: (of: Mouth, on: string) => {
@@ -103,7 +124,8 @@ export function useReading(visit: VisitState, to: Listener, sent: Release) {
     withdraw: () => {
       setRelease({ ...release, state: 'withdrawn', at: '28/12/2026، 11:20' });
     },
-    changed: release.state === 'sent' && release.copy !== live,
+    changes,
+    changed: changes.length > 0,
   };
 }
 export type Reading = ReturnType<typeof useReading>;

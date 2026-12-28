@@ -44,8 +44,16 @@ The owner tries every screen of B-01 as a working prototype and approves it, wit
 - Signing waits until everything waiting on the device has been sent.
 - Extracting for a patient on an anticoagulant shows the warning inside the question.
 
+## Checkpoint 1: answer
+Approved by the owner on 2026-12-28 with both improvements: (1) a milk tooth has a favourites bar of its own, children's items first; (2) on a phone the patient's name and alerts take one line.
+
+## Checkpoint 2: reading, sending and the patient's app
+- Built in the same prototype: nineteen clinic states and twelve of the patient's app. `critic` found 20 problems, all fixed but the two gaps below. `test:spike` 128 passed.
+- Added beyond the spec, shown to the owner as improvements 3 to 6: (3) signing says which tooth records are not in the note and adds them with one press; (4) a line of the note whose record was changed or taken off is pointed at, never rewritten; (5) before sending again the dentist sees what changed since the copy the patient has; (6) the tooth's number stands beside its name in the app, so that it matches the paper.
+- Gaps: an impacted tooth lies under the gum in the flat drawing only, the solid one shows it as come through; the app shows no history of a tooth and no x-ray (spec, out of scope).
+
 ## Locked test changes
 None.
 
 ## Stopped at
-Step 2: checkpoint 1 is with the owner for approval; the reading screens and the patient app (step 3) are next.
+Step 3: checkpoint 2 is with the owner for approval, with the slice list. Then: kept items into the specs, pictures into `design/screens/`, the slice files, the PR.

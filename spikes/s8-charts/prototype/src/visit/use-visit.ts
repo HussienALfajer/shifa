@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { type AnyItem, CHILD_FAVOURITES, FAVOURITES } from './catalogue.ts';
 import { type Fact, type Mouth, TODAY } from './mouth.ts';
-import { follow } from './past.ts';
+import { follow, signWords } from './past.ts';
 
 export type Whose = 'adult' | 'child';
 export function useVisit(
@@ -46,7 +46,7 @@ export function useVisit(
     /** `off`: something was taken off, so nothing of it stays in the history. */
     save: (next: Mouth, off = false) => {
       if (next === mouth) return;
-      setSteps([...steps, follow(mouth, next, off)]);
+      setSteps([...steps, follow(mouth, signWords(mouth, next, me), off)]);
       onStep();
     },
     drafts,

@@ -6,12 +6,14 @@ import { adultMouth, childMouth, toddlerMouth } from '../examples.ts';
 import { type AnyItem, type ExtraItem, nameOf } from './catalogue.ts';
 import {
   addExtra,
+  addWide,
   type Fact,
   linesOf,
   type Mouth,
   setFact,
   startMouth,
   TODAY,
+  takeOff,
   withChart,
 } from './mouth.ts';
 import type { Past, Photo } from './past.ts';
@@ -57,6 +59,7 @@ const was = (
   until: string,
   surfaces: readonly Surface[] = [],
   over: Partial<Fact> = {},
+  how: NonNullable<Past['how']> = 'treated',
 ): Past => ({
   line: {
     key: `old-${String(n)}-${item}-${date}`,
@@ -69,6 +72,7 @@ const was = (
     fact: before({ date, ...over }),
   },
   until,
+  how,
 });
 const [FIRST, CHECK, FILLED, IMPLANT] = ['10/03/2022', '05/06/2024', '19/06/2024', '20/02/2025'];
 
@@ -77,6 +81,7 @@ export function recordsMouth(): Mouth {
   m = old(m, 37, 'mobility', '2');
   m = old(m, 17, 'watch');
   m = old(m, 46, 'apical');
+  m = old(m, 48, 'impacted', 'بالعظم');
   for (const base of ['18:existing-missing', '28:existing-extracted', '11:existing-crown'])
     m = say(m, base, { date: FIRST });
   for (const base of ['25:existing-extracted', '44:existing-missing'])
@@ -88,13 +93,18 @@ export function recordsMouth(): Mouth {
   m = say(m, '16:existing-filling', { detail: 'كومبوزيت', date: FILLED, done: FILLED });
   m = say(m, '36:existing-implant', { date: IMPLANT, done: IMPLANT });
   m = say(m, '36:existing-crown', { date: '12/06/2025', done: '12/06/2025', detail: 'زيركون' });
+  m = addWide(m, { item: 'scaling', area: 'الفم كله', layer: 'planned' }, before());
   return {
     ...m,
     notes: { 46: 'ألم ليلي منذ أسبوع، يزداد مع البارد.' },
     diagnoses: { 46: ['التهاب لب غير ردود'] },
+    said: {
+      'note:46': { by: DOCTOR, date: '12/11/2026' },
+      'dx:46': { by: DOCTOR, date: '12/11/2026' },
+    },
     past: [
       was(16, 'caries', CHECK, FILLED, ['M', 'O', 'D'], { detail: 'متوسط' }),
-      was(36, 'caries', FIRST, CHECK, ['O', 'D'], { detail: 'عميق' }),
+      was(36, 'caries', FIRST, CHECK, ['O', 'D'], { detail: 'عميق' }, 'extracted'),
       was(36, 'extracted', CHECK, IMPLANT, [], { done: CHECK }),
     ],
     photos: [
@@ -118,6 +128,7 @@ export function recordsMouth(): Mouth {
         why: 'السن المقصود 16',
         by: DOCTOR,
         date: '12/11/2026',
+        was: { by: DOCTOR, date: CHECK },
       },
     ],
   };
@@ -135,7 +146,11 @@ export const theirs = (m: Mouth): Mouth =>
 export const assistantMouth = (): Mouth => put(recordsMouth(), 47, ['O'], ASSISTANT);
 export const emptyMouth = (): Mouth => startMouth(emptyChart('permanent'));
 export const mixedMouth = (): Mouth => {
-  let m = signed(startMouth(childMouth()));
+  let { chart } = startMouth(childMouth());
+  chart = recordOn(chart, 74, 'existing', 'caries', ['O', 'M', 'D']);
+  let m = signed(startMouth(chart));
+  m = say(m, '54:existing-filling', { done: '12/11/2026', detail: 'زجاجية (GIC)' });
+  m = say(m, '74:existing-caries', { detail: 'عميق' });
   m = old(m, 75, 'steel');
   m = old(m, 75, 'pulpotomy');
   m = old(m, 36, 'sealant');
@@ -145,18 +160,26 @@ export const mixedMouth = (): Mouth => {
     past: [
       was(54, 'caries', '03/05/2026', '12/11/2026', ['O']),
       // The first molar came where the milk tooth never was; the front one changed.
-      was(51, 'caries', '14/01/2025', '02/03/2026', ['M']),
+      was(51, 'caries', '14/01/2025', '02/03/2026', ['M'], {}, 'fell'),
     ],
   };
 };
 export const primaryMouth = (): Mouth => signed(startMouth(toddlerMouth()));
+
+/** After the mouth was sent, one record of it turned out to be wrong. */
+export function changedMouth(): Mouth {
+  const m = recordsMouth();
+  const line = linesOf(m, 23).find((l) => l.item === 'caries');
+  return line ? takeOff(m, line, DOCTOR, 'تصبّغ على السطح وليس نخرًا') : m;
+}
 
 /** What a signed visit already sent, by the state that is drawn. */
 export function sentBefore(id: string, m: Mouth): Release {
   const at = '28/12/2026، 11:08';
   const sent: Release = { state: 'sent', copy: m, at, opened: '28/12/2026، 18:20', versions: 1 };
   if (id === 'sent') return sent;
-  if (id === 'changed') return { ...sent, copy: { ...m, chart: { ...m.chart } } };
+  if (id === 'changed')
+    return { ...sent, copy: recordsMouth(), at: '12/11/2026، 11:08', opened: '12/11/2026، 18:20' };
   if (id === 'withdrawn') return { ...sent, state: 'withdrawn', at: '28/12/2026، 11:20' };
   return NOT_SENT;
 }

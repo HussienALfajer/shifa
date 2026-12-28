@@ -2,11 +2,22 @@
 import { describe, expect, it } from 'vitest';
 import { recordOn } from '../src/dental/done.ts';
 import { emptyChart } from '../src/dental/model.ts';
-import { DOCTOR, mixedMouth, recordsMouth } from '../src/visit/examples.ts';
+import { changesSince } from '../src/visit/changes.ts';
+import { changedMouth, DOCTOR, mixedMouth, recordsMouth } from '../src/visit/examples.ts';
 import { linesOf, type Mouth, startMouth, TODAY, withChart } from '../src/visit/mouth.ts';
-import { noteLines } from '../src/visit/note-text.ts';
-import { dayKey, doneHere, follow, historyOf, mouthOn, recordedDays } from '../src/visit/past.ts';
-import { MOST, patientTeeth, tellAll, tellTooth } from '../src/visit/tell.ts';
+import { noteLines, staleLines } from '../src/visit/note-text.ts';
+import {
+  dayKey,
+  doneHere,
+  follow,
+  historyOf,
+  isBare,
+  mouthOn,
+  recordedDays,
+  whyBare,
+  wrongSince,
+} from '../src/visit/past.ts';
+import { MOST, patientTeeth, patientWide, tellAll, tellTooth } from '../src/visit/tell.ts';
 
 const now = { by: DOCTOR, date: TODAY, now: true };
 const bases = (m: Mouth, n: number) => linesOf(m, n).map((l) => l.base);
@@ -44,6 +55,21 @@ describe('a mouth in time', () => {
   });
 });
 
+describe('a child whose teeth change', () => {
+  it('has the milk tooth on the day it still stood', () => {
+    const m = mixedMouth();
+    expect(bases(mouthOn(m, '14/01/2025'), 51)).toEqual(['51:existing-caries']);
+    expect(mouthOn(m, '14/01/2025').chart.milk).toContain(11);
+    expect(mouthOn(m, '02/03/2026').chart.milk).not.toContain(11);
+  });
+  it('says why a day shows nothing', () => {
+    const m = mixedMouth();
+    expect(isBare(mouthOn(m, '02/03/2026'))).toBe(true);
+    expect(whyBare(m, '02/03/2026')).toContain('لا شيء قائم');
+    expect(whyBare(m, '01/01/2020')).toContain('لا سجلات على الأسنان قبل 14/01/2025');
+  });
+});
+
 describe('the history of a tooth', () => {
   it('goes from the newest to the oldest, photos among the records', () => {
     const all = historyOf(recordsMouth(), 36);
@@ -55,6 +81,21 @@ describe('the history of a tooth', () => {
   it('keeps what was ended as wrong, with its reason', () => {
     const wrong = historyOf(recordsMouth(), 26).find((e) => e.tone === 'wrong');
     expect(JSON.stringify(wrong)).toContain('السن المقصود 16');
+  });
+  it('keeps the day and the writer of a record that is ended as wrong', () => {
+    const m = changedMouth();
+    const all = historyOf(m, 23);
+    expect(all.map((e) => [e.date, e.tone])).toEqual([
+      [TODAY, 'wrong'],
+      ['12/11/2026', 'found'],
+    ]);
+    expect(wrongSince(m, '12/11/2026').map((e) => e.n)).toEqual([23]);
+    expect(changesSince(recordsMouth(), m)).toHaveLength(1);
+    expect(changesSince(m, m)).toEqual([]);
+  });
+  it('stops at the day that is looked at', () => {
+    const then = historyOf(mouthOn(recordsMouth(), '05/06/2024'), 46);
+    expect(then).toEqual([]);
   });
 });
 
@@ -84,13 +125,33 @@ describe('what is told to the patient', () => {
   });
 });
 
+describe('what another dentist does, and what is for the whole mouth', () => {
+  it('does not promise a referred filling as ours', () => {
+    expect(tellTooth(recordsMouth(), 14, 'self')?.after).toContain('طبيب آخر');
+    expect(tellTooth(recordsMouth(), 14, 'self')?.after).not.toContain('نضع');
+  });
+  it('tells the patient of scaling', () => {
+    expect(patientWide(recordsMouth())).toEqual([
+      { text: 'مخطط له: تنظيف الأسنان من القلح وتلميعها', kind: 'plan' },
+    ]);
+  });
+});
+
 describe('the text of the note', () => {
   it('takes only this visit, and each record once', () => {
-    expect(noteLines(recordsMouth(), new Set())).toEqual([]);
+    expect(noteLines(recordsMouth(), [])).toEqual([]);
     const m = caries(recordsMouth(), 13);
-    const first = noteLines(m, new Set());
+    const first = noteLines(m, []);
     expect(first).toHaveLength(1);
     expect(first[0]?.text).toContain('السن 13: نخر');
-    expect(noteLines(m, new Set(first[0]?.ids))).toEqual([]);
+    expect(noteLines(m, first)).toEqual([]);
+  });
+  it('points at a line whose record was taken off, until it is corrected or deleted', () => {
+    const m = caries(recordsMouth(), 13);
+    const lines = noteLines(m, []);
+    const note = lines[0]?.text ?? '';
+    expect(staleLines(m, lines, note)).toEqual([]);
+    expect(staleLines(recordsMouth(), lines, note)).toHaveLength(1);
+    expect(staleLines(recordsMouth(), lines, 'غير ذلك')).toEqual([]);
   });
 });

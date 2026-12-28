@@ -96,10 +96,10 @@ function Told({
         <h2>
           {story.title} <small>{story.name}</small>
         </h2>
-        {time === 'after' ? null : (
+        {time === 'after' || story.now === '' ? null : (
           <p>{then ? sinceThen(was, gum.depth, then, story.implant) : story.now}</p>
         )}
-        {time === 'now' || !story.after ? null : <p>{story.after}</p>}
+        {(time === 'now' && story.now !== '') || !story.after ? null : <p>{story.after}</p>}
       </div>
       <div className="told-tools">
         {times ? (
@@ -132,16 +132,22 @@ function Play({
   list,
   story,
   ended,
+  plain,
   onStory,
 }: {
   list: readonly Story[];
   story: Story | undefined;
   ended: boolean;
+  plain: boolean;
   /** `end`: past the last one. */
   onStory: (s: Story | undefined, end?: boolean) => void;
 }) {
   if (list.length === 0) {
-    return <p className="told-none">لا شيء مسجّل يحتاج شرحًا. اسحب الفم لتديره.</p>;
+    return (
+      <p className="told-none">
+        {plain ? 'لا شيء مسجّل يحتاج شرحًا.' : 'لا شيء مسجّل يحتاج شرحًا. اسحب الفم لتديره.'}
+      </p>
+    );
   }
   const i = list.findIndex((s) => s.id === story?.id);
   return (
@@ -308,17 +314,25 @@ export function Turner({ look, onLook }: { look: Look; onLook: (change: Partial<
 }
 
 /** What was told, once more in short: what is found, and what is done about it. */
-function Summary({ list }: { list: readonly Story[] }) {
+function Summary({ list, also }: { list: readonly Story[]; also: readonly string[] }) {
   return (
     <div className="told-all" aria-live="polite">
       <h2>الخلاصة</h2>
       <ul>
         {list.map((s) => (
           <li key={s.id} data-tone={s.tone}>
-            <b>{s.name}</b>
+            <b>
+              {s.name} <small>{`السن ${String(s.n)}`}</small>
+            </b>
             <span>{s.after ?? s.now}</span>
           </li>
         ))}
+        {also.length > 0 ? (
+          <li data-tone="planned">
+            <b>الفم كله</b>
+            <span>{`${also.join('، ')}.`}</span>
+          </li>
+        ) : null}
       </ul>
     </div>
   );
@@ -333,6 +347,7 @@ export function Dock({
   news,
   ended = false,
   plain = false,
+  also = [],
   onStory,
   onLook,
 }: {
@@ -346,6 +361,8 @@ export function Dock({
   ended?: boolean;
   /** The flat drawing: nothing to turn or to open. */
   plain?: boolean;
+  /** What is for the whole mouth, said at the end. */
+  also?: readonly string[];
   onStory: (s: Story | undefined, end?: boolean) => void;
   onLook: (change: Partial<Look>) => void;
 }) {
@@ -365,7 +382,7 @@ export function Dock({
           }}
         />
       ) : ended ? (
-        <Summary list={list} />
+        <Summary list={list} also={also} />
       ) : plain ? null : (
         <>
           {news && look.pockets ? <GumToday news={news} /> : null}
@@ -385,7 +402,7 @@ export function Dock({
           />
         </>
       )}
-      <Play list={list} story={story} ended={ended} onStory={onStory} />
+      <Play list={list} story={story} ended={ended} onStory={onStory} plain={plain} />
     </div>
   );
 }
