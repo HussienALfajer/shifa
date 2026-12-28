@@ -8,21 +8,22 @@ Where the project stands and what comes next, on one page. A slice's status is t
 
 | Phase | Content | Exit criteria | State |
 |---|---|---|---|
-| 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), spike S8 (before phase B, OD-53) |
+| 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), the sessions of spike S8 (OD-53, OD-330) |
 | A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog; accepted by the owner 2026-12-27. Open: `/release` and the first deployment, the [release blockers](release-blockers.md) |
-| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Not started; [map of its nine parts](specs/dental/B-00-phase-map.md) |
+| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Started 2026-12-28; [map of its nine parts](specs/dental/B-00-phase-map.md), at the spec of B-01 |
 | Pilot gate | Closed pilot with dental and general clinics after A and B | 4 weeks of daily use; findings triaged | Waits for B, OD-01 and OD-03 |
 | C Orthopedics | Full orthopedics module, PROM engine, licensed content once signed ([domain](domain/orthopedics.md)) | Advisor sign-off; laterality safety tests green | Not started |
 | D Imaging | DICOM archive, viewer, uploads, dental mounts, edge box, capture bridge ([domain](domain/imaging.md)) | Real pan and CBCT upload tested on Aleppo links (OD-18) | Not started |
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- Spike S8, before phase B: [spec](specs/spikes/0.3-s8-charts.md), then prototypes of the dental chart, the perio entry and the skeleton chart, tried by 3 dentists and 2 orthopedic surgeons whom the owner recruits (OD-47, OD-53).
+- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Spec first, then the drawings.
+- Spike S8 ([spec](specs/spikes/0.3-s8-charts.md)): the prototypes are built; the sessions with dentists have no date and no longer hold phase B back (OD-330), and the skeleton chart is postponed.
 - The clinic's home page: [spec A-13](specs/platform/A-13-clinic-home.md) is built (A-13-01 to A-13-04) and [audited](audits/A-13-2026-12-27.md).
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).
-2. Phase B by its [map](specs/dental/B-00-phase-map.md), part B-01 (the dental chart in the visit) first. It starts on the owner's word; the S8 sessions with dentists, planned before it, have no date.
+2. The rest of phase B in the order of its [map](specs/dental/B-00-phase-map.md). At least one real dentist tries the chart before any clinic uses it.
 3. `/release` and the first deployment, as soon as OD-01 and OD-03 are answered.
 
 ## Waiting for the owner

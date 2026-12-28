@@ -1,11 +1,11 @@
 # Phase B map: the dental module in nine parts
 
-Status: Approved (owner, 2026-12-28); building waits for the owner's word · Date: 2026-12-28 · Owner: product owner
+Status: Approved (owner, 2026-12-28); started on the owner's word the same day (OD-330) · Date: 2026-12-28 · Owner: product owner
 Sources: [dental domain](../../domain/dental.md), [scope](../../product/scope-release-1.md) §3, [billing domain](../../domain/billing-multicurrency.md), specs [A-06](../billing/A-06-billing-three-currencies.md), [A-07](../clinical/A-07-visit-and-clinical-record.md) and [A-08](../clinical/A-08-prescriptions-reports-printing.md), [automated trial of the chart](../../spikes/s8-automated-trial.md), [slice S8b](../../slices/0.3-s8b-charts-session-mode.md), RN-07
 
 What each part of phase B holds and leaves out, their order, what depends on what, and the data they share. It is not a spec: every part still gets its own (`/spec`), then drawings the owner approves, then its slices.
 
-**Approving this map does not start phase B.** Its first spec starts on the owner's word. The plan was to start after spike S8's sessions with real dentists; none is available now (owner, 2026-12-28), so whether to start without them is asked then.
+**Started.** The plan was to start after spike S8's sessions with real dentists; none is available, so the owner chose on 2026-12-28 to start without them. At least one real dentist tries the chart before any clinic uses it (OD-330).
 
 ## Order
 
@@ -100,7 +100,7 @@ Every part also answers in its spec: clinic isolation; who may read and write; w
 ## To settle in the specs
 
 Not asked now. The owner's:
-- **B-01:** start without the dentists' sessions? May an assistant record what the dentist dictates?
+- **B-01:** may an assistant record what the dentist dictates?
 - **B-02:** is an accepted plan charged as a whole, or treatment by treatment as it is done? The documents pull apart: A-06 hangs installments on an issued invoice, DEN-31 charges at completion. Also a plan with prices in two currencies, while an invoice has one (BIL-13). Who reviews the consent texts.
 - **B-04:** the doctor's share by production: DEN-34 has it, BIL-32 and A-12 put it later. Recommendation: later.
 - **B-06:** what the QR code on the implant card opens, and to whom.
