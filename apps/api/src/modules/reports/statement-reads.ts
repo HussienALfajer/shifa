@@ -21,8 +21,8 @@ import {
   type Tx,
 } from '@shifa/db';
 import type { Currency } from '@shifa/money';
-import { inArray, type SQL, sql } from 'drizzle-orm';
-import { linesOf, netOfLines } from '../billing/index.ts';
+import { asc, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { netOfLines } from '../billing/index.ts';
 import { frame, idsSql } from './events.ts';
 import type { DaySpan } from './periods.ts';
 import type { ReportScope } from './report-scope.ts';
@@ -192,50 +192,53 @@ export async function lineFacts(
   const wanted = new Set(lineIds);
   const out = new Map<string, LineFacts>();
   if (wanted.size === 0) return out;
-  const invoices = await tx
+  // Every line of their invoices, as the invoice's discount is shared among all; only the columns
+  // used here: a list of months behind reads tens of thousands of them.
+  const lines = await tx
     .select({
-      id: invoice.id,
+      id: invoiceLine.id,
+      invoiceId: invoiceLine.invoiceId,
+      serviceId: invoiceLine.serviceId,
+      name: invoiceLine.name,
+      total: invoiceLine.totalMinor,
+      labCost: invoiceLine.labCostMinor,
       patientId: invoice.patientId,
       currency: invoice.currency,
-      total: invoice.totalMinor,
+      invoiceTotal: invoice.totalMinor,
     })
-    .from(invoice)
+    .from(invoiceLine)
+    .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
     .where(
       inArray(
-        invoice.id,
+        invoiceLine.invoiceId,
         tx
           .select({ id: invoiceLine.invoiceId })
           .from(invoiceLine)
           .where(sql`${invoiceLine.id} = any(${idsSql([...wanted])})`),
       ),
-    );
-  const lines = Map.groupBy(
-    await linesOf(
-      tx,
-      invoices.map((i) => i.id),
-    ),
-    (l) => l.invoiceId,
-  );
-  for (const inv of invoices) {
-    const mine = lines.get(inv.id) ?? [];
+    )
+    .orderBy(asc(invoiceLine.position), asc(invoiceLine.id));
+  for (const [id, mine] of Map.groupBy(lines, (l) => l.invoiceId)) {
+    const [first] = mine;
+    if (!first) continue;
     const nets = netOfLines({
-      id: inv.id,
-      currency: inv.currency,
-      total: inv.total,
+      id,
+      currency: first.currency,
+      total: first.invoiceTotal,
       paid: 0n,
-      lines: mine.map((l) => ({ id: l.id, total: l.totalMinor })),
+      lines: mine.map((l) => ({ id: l.id, total: l.total })),
       linePaid: new Map(),
     });
     for (const l of mine) {
       if (!wanted.has(l.id)) continue;
       out.set(l.id, {
-        invoiceId: inv.id,
-        patientId: inv.patientId,
+        invoiceId: id,
+        patientId: l.patientId,
         serviceId: l.serviceId,
         service: l.name,
-        currency: inv.currency,
+        currency: l.currency,
         net: nets.get(l.id) ?? 0n,
-        labCost: l.labCostMinor,
+        labCost: l.labCost,
       });
     }
   }

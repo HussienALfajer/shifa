@@ -6,15 +6,23 @@ import { branch } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { shiftMonth } from '../../src/modules/reports/periods.ts';
+import { refunded, refundOf } from '../billing/credit-support.ts';
 import {
   issued,
+  openSession,
   type PaymentWorld,
   paid,
   paymentWorld,
   payOf,
 } from '../billing/payments-support.ts';
 import { registered } from '../queue/support.ts';
-import { countedOn, issuedOn, homeOf as reportsHomeOf } from '../reports/reports-support.ts';
+import {
+  countedOn,
+  issuedOn,
+  receivedOn,
+  homeOf as reportsHomeOf,
+} from '../reports/reports-support.ts';
 import {
   approve,
   headOf,
@@ -190,6 +198,46 @@ describe('the statements', () => {
     expect(res.statusCode).toBe(200);
     expect((await heads()).map(([, month]) => month)).toEqual([LAST, LAST]);
     expect(await strip()).toEqual({ waiting: 2 });
+  });
+
+  it('of many months, read together, are each what the doctors’ page shows', async () => {
+    const [a, b] = [w.doctor, w.otherDoctor];
+    const monthsAgo = (n: number) => shiftMonth(LAST, -n);
+    await ruled(w, b, { from: `${monthsAgo(11)}-01`, pct: '35', labMode: 'full' });
+    const work = (time: string, doctor: typeof a, days: string[]) =>
+      worked(w, time, {
+        doctor,
+        lines: [{ serviceId: w.services.implant }, { serviceId: w.services.visit }],
+        discount: { kind: 'amount', value: '333' },
+        lab: '1500',
+        paid: days.map((on) => ({ on, currency: 'USD', amount: '1111' })),
+      });
+    // More months in a row than are read at once, their first and last days among them, and one
+    // apart from the others.
+    await work('10:00', b, [2, 3, 4].map((n) => `${monthsAgo(n)}-01`).reverse());
+    const early = await work('10:10', b, [5, 6, 7].map((n) => `${monthsAgo(n)}-28`).reverse());
+    await work('10:20', b, [`${monthsAgo(10)}-15`]);
+    // Given back two months after the last of it was collected.
+    await openSession(w, w.accountant);
+    const back = refunded(
+      await refundOf(w, {
+        invoiceId: early.invoice.id,
+        lines: [{ currency: 'USD', amount: '1500' }],
+      }),
+    );
+    await receivedOn(back.receipt.id, `${monthsAgo(3)}-20`);
+    // Behind the approved month of the other doctor, and in the open one.
+    await work('10:30', a, [`${PREV}-20`, `${LAST}-20`]);
+
+    const items = await waitingStatements(app(), w.owner);
+    const monthsOf = (m: typeof a) =>
+      items.filter((h) => h.memberId === m.membershipId).map((h) => h.month);
+    expect(monthsOf(a)).toEqual([LAST]);
+    expect(monthsOf(b)).toEqual([10, 7, 6, 5, 4, 3, 2, 0].map(monthsAgo));
+    for (const head of items) {
+      expect(head).toEqual(await headOf(w, head.memberId === a.membershipId ? a : b, head.month));
+    }
+    expect(items.every((h) => h.share.minor !== '0')).toBe(true);
   });
 
   it('are nobody else’s, and never another clinic’s', async () => {
