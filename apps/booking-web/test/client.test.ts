@@ -132,6 +132,12 @@ describe('the site’s own line to the API', () => {
     );
     await expect(to('GET', 50)).rejects.toThrow('late');
     expect(fetched).toHaveBeenCalledTimes(1);
+    // The second try has what the first left, not a patience of its own.
+    fetched.mockClear().mockImplementationOnce(reset);
+    await expect(to('GET', 300)).rejects.toThrow('late');
+    const [first, second] = fetched.mock.calls.map(([, init]) => init?.signal);
+    expect(second).toBeInstanceOf(AbortSignal);
+    expect(second).toBe(first);
   });
 });
 

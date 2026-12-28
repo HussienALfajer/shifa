@@ -1,7 +1,8 @@
 // How the site reaches the API. A connection is kept for the next request, and the API may close it
 // at the very moment it is used again (a slow machine, a restart): the request breaks with no answer.
-// A read is asked once more, within the same patience; one that changes something never is, because
-// nobody knows whether it arrived (`call()` in the browser holds to the same rule).
+// A GET is asked once more, within the same patience: the few that write at the API (the read that
+// opens a sign-in's session) do no harm twice, and their pages ask them again anyway. Any other method
+// is never sent again, because nobody knows whether it arrived (`call()` in the browser does the same).
 const PAUSE = 100;
 
 interface Reach extends Omit<RequestInit, 'signal'> {

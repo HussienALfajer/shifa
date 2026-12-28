@@ -13,7 +13,7 @@ The clinics' public pages on Next.js, one address per clinic, drawn on the serve
 - Never `NextResponse.rewrite()` to the API: a visitor's body would reach it as another request.
 - No tracking. The patient's two `__Host-` cookies are the API's, `HttpOnly`, and pass on the patient's routes only. The device keeps an unfinished booking (`src/client/draft.ts`): read for an hour at most from its start, erased when it is booked, on the way out and by the next visit after that hour. A booking whose answer was lost is asked for by its id before anything new begins (`use-booking.ts`: `settle`). A deletion under way is kept the same way (`shifa.deletion`: its id, the number until it is done; one that waits a day after a clinic's word is kept without the number until it can no longer be confirmed); nothing of a person in an address. No cause why a doctor is missing in any answer. Nothing of a visitor in a log.
 - Texts: `publicSite` on the server; `src/client/` takes `text` from `src/client/when.ts` (`@shifa/i18n/browser`: `publicSite` and `publicBooking`). Light theme only.
-- Ask the API through `src/lib/reach.ts`, never `fetch`: it asks a read again when a kept connection breaks, and never a change.
+- Ask the API through `src/lib/reach.ts`, never `fetch`: it asks a GET again when a kept connection breaks, and no other method.
 - A lost answer is not a refusal: `call()` says `lost`, and the next try sends the same id.
 
 ## Tests
