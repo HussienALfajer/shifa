@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Living document · Last updated: 2026-12-27 · Owner: product owner
+Status: Living document · Last updated: 2026-12-28 · Owner: product owner
 
 Where the project stands and what comes next, on one page. A slice's status is the Status line of its file in [slices](slices/README.md): `node scripts/roadmap-status.mjs` prints them all, `node scripts/roadmap-status.mjs A-11b` those of one spec. This page changes when a phase, a spec or the order changes, never for a single slice, and stays under 6 KB. History: [archive](archive/roadmap-0-to-a.md), not read by sessions.
 
@@ -10,7 +10,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 |---|---|---|---|
 | 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), spike S8 (before phase B, OD-53) |
 | A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog; accepted by the owner 2026-12-27. Open: `/release` and the first deployment, the [release blockers](release-blockers.md) |
-| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Not started |
+| B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Not started; [map of its nine parts](specs/dental/B-00-phase-map.md) |
 | Pilot gate | Closed pilot with dental and general clinics after A and B | 4 weeks of daily use; findings triaged | Waits for B, OD-01 and OD-03 |
 | C Orthopedics | Full orthopedics module, PROM engine, licensed content once signed ([domain](domain/orthopedics.md)) | Advisor sign-off; laterality safety tests green | Not started |
 | D Imaging | DICOM archive, viewer, uploads, dental mounts, edge box, capture bridge ([domain](domain/imaging.md)) | Real pan and CBCT upload tested on Aleppo links (OD-18) | Not started |
@@ -22,7 +22,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).
-2. Phase B split into specs with `/spec`, the dental chart first. It starts after the result of S8 and the owner's word.
+2. Phase B by its [map](specs/dental/B-00-phase-map.md), part B-01 (the dental chart in the visit) first. It starts on the owner's word; the S8 sessions with dentists, planned before it, have no date.
 3. `/release` and the first deployment, as soon as OD-01 and OD-03 are answered.
 
 ## Waiting for the owner
