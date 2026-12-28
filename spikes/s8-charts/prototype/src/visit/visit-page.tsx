@@ -27,7 +27,7 @@ const CASES: readonly Case[] = [
   { id: 'lapsed', name: 'العيادة بلا مخطط الأسنان', start: recordsMouth },
   { id: 'loading', name: 'يُفتح المخطط', start: emptyMouth },
   { id: 'error', name: 'تعذّر فتح المخطط', start: emptyMouth },
-  { id: 'denied', name: 'لا يحق له رؤية المخطط', start: emptyMouth },
+  { id: 'denied', name: 'لا يحق له رؤية المخطط', start: emptyMouth, patient: 'new' },
 ];
 function solidWorks(): boolean {
   try {
@@ -36,6 +36,8 @@ function solidWorks(): boolean {
     return false;
   }
 }
+/** `#case=signed&flat` opens one state directly, for a picture of it. */
+const asked = new URLSearchParams(location.hash.slice(1));
 type Size = 'laptop' | 'tablet' | 'phone';
 export function VisitPage({
   theme,
@@ -45,9 +47,9 @@ export function VisitPage({
   onTheme: (t: 'light' | 'dark') => void;
 }) {
   const [works] = useState(solidWorks);
-  const [id, setId] = useState('records');
+  const [id, setId] = useState(asked.get('case') ?? 'records');
   const [turn, setTurn] = useState(0);
-  const [flat, setFlat] = useState(!works);
+  const [flat, setFlat] = useState(!works || asked.has('flat'));
   const [size, setSize] = useState<Size>(() =>
     window.innerWidth < 640 ? 'phone' : window.innerWidth < 1000 ? 'tablet' : 'laptop',
   );

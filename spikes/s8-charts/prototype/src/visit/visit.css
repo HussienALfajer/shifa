@@ -51,6 +51,22 @@
 .v-visit > * {
   min-width: 0;
 }
+.v-visit:not(:has(.v-bar)) {
+  padding-bottom: 16px;
+}
+/* On a tablet or a phone in the hand the drawing's own bar scrolls away. */
+@media (max-width: 999px) {
+  .v-demo {
+    display: block;
+    height: auto;
+  }
+  .v-frame {
+    transform: none;
+  }
+  .v-scroll {
+    overflow: visible;
+  }
+}
 .v-bar,
 .v-acts {
   display: flex;
@@ -59,6 +75,8 @@
   gap: 8px 12px;
 }
 .v-bar {
+  /* Not wholly opaque: Chromium cuts the wrong end of a canvas that lies under it. */
+  opacity: 0.999;
   position: sticky;
   bottom: 0;
   z-index: 3;
@@ -234,6 +252,19 @@
 .mouth .tool .sign svg {
   width: 22px;
   height: 22px;
+}
+
+/* On a phone the numbers stand close: a sign goes outside its number, not under it. */
+.mouth[data-room="phone"] .mouth-signs {
+  inset: 50% auto auto 100%;
+  transform: translateY(-50%);
+}
+.mouth[data-room="phone"] [data-side="left"] .mouth-signs {
+  inset: 50% 100% auto auto;
+}
+.mouth[data-room="phone"] .mouth-signs .sign {
+  width: 14px;
+  height: 14px;
 }
 
 /* The panel */
@@ -421,7 +452,7 @@
   border-radius: 10px;
 }
 .mouth .flat-row:last-child .flat-tooth {
-  grid-template-rows: auto 18px auto;
+  grid-template-rows: auto auto 18px;
 }
 .mouth .flat-row:last-child .flat-tooth svg:not(.sign svg) {
   order: -1;
@@ -445,7 +476,7 @@
   background: var(--brand);
   color: var(--on-brand);
 }
-.mouth .flat-number[data-gone="true"] {
+.mouth .flat-number[data-gone="true"]:not([aria-pressed="true"]) {
   color: #5d6e68;
   font-weight: 400;
 }

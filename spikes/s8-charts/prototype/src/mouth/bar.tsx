@@ -49,7 +49,8 @@ export function Bar({
   /** Undefined in a mouth without permanent teeth: there is nothing to measure. */
   gums: boolean | undefined;
   line: ReactNode;
-  canUndo: boolean;
+  /** Undefined where nothing is recorded. */
+  canUndo: boolean | undefined;
   tour: boolean;
   /** In the visit, before its explanation is drawn: the line and undo alone. */
   bare?: boolean;
@@ -97,15 +98,17 @@ export function Bar({
             </fieldset>
           )}
           {line}
-          <button
-            type="button"
-            className="pill"
-            data-tour="undo"
-            disabled={!canUndo}
-            onClick={onUndo}
-          >
-            تراجع
-          </button>
+          {canUndo === undefined ? null : (
+            <button
+              type="button"
+              className="pill"
+              data-tour="undo"
+              disabled={!canUndo}
+              onClick={onUndo}
+            >
+              تراجع
+            </button>
+          )}
           {bare ? null : (
             <button type="button" className="pill" aria-expanded={tour} onClick={onTour}>
               كيف أستخدمها؟

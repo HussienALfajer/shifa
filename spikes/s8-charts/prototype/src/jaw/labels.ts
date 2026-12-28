@@ -140,6 +140,7 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
         number.type = 'button';
         number.append(String(seat.n), make('span', 'mouth-signs'));
         number.dataset['tooth'] = String(seat.n);
+        number.dataset['side'] = [1, 4, 5, 8].includes(Math.floor(seat.n / 10)) ? 'left' : 'right';
         number.addEventListener('click', () => {
           press(seat.n);
         });

@@ -338,7 +338,7 @@ export function MouthScreen({
         bare={visit !== undefined}
         gums={visit || chart.dentition === 'primary' ? undefined : gums}
         line={phone && sheet ? null : line}
-        canUndo={!visit?.readOnly && (gums ? entry.canUndo : canUndo)}
+        canUndo={visit?.readOnly ? undefined : gums ? entry.canUndo : canUndo}
         tour={tour}
         onExplain={enter}
         onGums={toGums}

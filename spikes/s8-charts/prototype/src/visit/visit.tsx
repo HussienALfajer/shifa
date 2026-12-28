@@ -34,7 +34,7 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
   const [tab, setTab] = useState('teeth');
   const [start] = useState(found.start);
   const assisting = id === 'assistant';
-  const inFile = id === 'chart';
+  const inFile = id === 'chart' || id === 'denied';
   const readOnly = signed || ['other', 'chart', 'lapsed'].includes(id);
   const visit = useVisit(start, {
     me: assisting ? ASSISTANT : DOCTOR,
@@ -206,7 +206,7 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
           {tab === 'teeth' ? body : null}
         </TabPanel>
       </Tabs>
-      {inFile || ['loading', 'error', 'denied'].includes(id) ? null : (
+      {inFile ? null : (
         <section
           aria-label="إنهاء الزيارة"
           className="v-bar border-border-default bg-bg-surface text-caption text-text-muted"
