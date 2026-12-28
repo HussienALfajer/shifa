@@ -6,7 +6,8 @@
 //     hook or `pnpm verify` ran it (scripts/lib/green-tree.mjs; verify records it);
 //   - `.claude/state/building` exists (/build-slice builds the slice straight through and runs
 //     its checks once at the end, ADR-0055);
-//   - another verify holds the lock.
+//   - another verify holds the lock, or another heavy check runs on this computer
+//     (scripts/lib/machine-queue.mjs); the tree stays unrecorded, so the next stop checks it.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,6 +31,8 @@ if (isGreen(root, tree.fingerprint)) process.exit(0);
 const run = spawnSync(process.execPath, [join(root, 'scripts', 'verify.mjs'), 'fast'], {
   cwd: root,
   encoding: 'utf8',
+  // Waiting for another project's check would use up the time below and look like a failure.
+  env: { ...process.env, SHIFA_VERIFY_NO_WAIT: '1' },
   timeout: 540_000,
 });
 if (run.status === 0 || run.status === 3) process.exit(0);
