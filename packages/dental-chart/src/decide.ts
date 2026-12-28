@@ -158,22 +158,29 @@ const allHeld = (m: Mouth): readonly Held[] => [
 ];
 const byId = (events: readonly ToothEvent[]) => new Map(events.map((e) => [e.id, e]));
 
-/** This visit's events in force, and whether another visit wrote on the records since the first. */
-function ownEvents(mouth: Mouth, ids: ReadonlySet<string>, { visit }: Context) {
+/** This visit's events in force. */
+function ownEvents(mouth: Mouth, { visit }: Context): ToothEvent[] {
   const kept = inForce(mouth.events);
-  const events = mouth.events.filter((e) => e.visitId === visit.id && kept.has(e.id));
-  const first = events.find((e) => ids.has(e.recordId));
-  const from = first ? mouth.events.indexOf(first) : mouth.events.length;
-  const moved = mouth.events
+  return mouth.events.filter((e) => e.visitId === visit.id && kept.has(e.id));
+}
+/** Whether another visit wrote on the records after one of the events to be taken back. */
+function isMoved(mouth: Mouth, ids: ReadonlySet<string>, back: readonly ToothEvent[]): boolean {
+  const kept = inForce(mouth.events);
+  const own = new Set(back.map((e) => e.id));
+  const visitId = back[0]?.visitId;
+  const from = mouth.events.findIndex((e) => own.has(e.id) && ids.has(e.recordId));
+  return mouth.events
     .slice(from)
-    .some((e) => ids.has(e.recordId) && e.visitId !== visit.id && kept.has(e.id) && isValue(e));
-  return { events, moved };
+    .some((e) => ids.has(e.recordId) && e.visitId !== visitId && kept.has(e.id) && isValue(e));
 }
 
 /** Takes back what this visit wrote on the records and what they ended in it. */
 function remove(mouth: Mouth, command: Command, ids: ReadonlySet<string>, context: Context) {
-  const { events, moved } = ownEvents(mouth, ids, context);
-  if (moved) return refused(impossible('changed_elsewhere'));
+  const events = ownEvents(mouth, context);
+  const written = events.filter((e) => ids.has(e.recordId));
+  if (written.length > 0 && isMoved(mouth, ids, written)) {
+    return refused(impossible('changed_elsewhere'));
+  }
   const all = byId(mouth.events);
   const theirs = (e: ToothEvent | undefined) =>
     e?.kind === 'ended' && e.end.byRecordId !== null && ids.has(e.end.byRecordId);
@@ -193,12 +200,12 @@ function remove(mouth: Mouth, command: Command, ids: ReadonlySet<string>, contex
 
 /** Takes back the last command on the records in this visit that still stands and is no undo. */
 function undo(mouth: Mouth, command: Command, ids: ReadonlySet<string>, context: Context) {
-  const { events, moved } = ownEvents(mouth, ids, context);
+  const events = ownEvents(mouth, context);
   const all = byId(mouth.events);
   const last = events.findLast((e) => ids.has(e.recordId) && e.command !== 'undo' && isOwn(e, all));
   if (!last) return refused(impossible('nothing_to_undo'));
-  if (moved) return refused(impossible('changed_elsewhere'));
   const back = events.filter((e) => e.commandId === last.commandId);
+  if (isMoved(mouth, ids, back)) return refused(impossible('changed_elsewhere'));
   // What another visit's dentist found to be recorded by mistake stays so.
   const reached = new Set(back.map((e) => e.recordId));
   const wrong = allHeld(mouth).some(

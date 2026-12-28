@@ -63,8 +63,12 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
       const taken = record.events.filter(
         (e): e is EndedEvent => e.kind === 'ended' && kept.has(e.id),
       );
-      for (const e of taken.filter(named)) this.undone(e);
-      const others = taken.filter((e) => !named(e)).flatMap((e) => e.end.surfaces ?? []);
+      for (const e of taken.filter(named)) {
+        this.undone(e);
+        const rest = (e.end.surfaces ?? []).filter((s) => !surfaces.includes(s));
+        if (rest.length > 0) this.ended(record, { ...e.end, surfaces: rest }, e.day);
+      }
+      const others = taken.flatMap((e) => e.end.surfaces ?? []);
       const own = ownSurfaces(record);
       // Not sent: in the order they were.
       const all = surfaces === record.values.surfaces ? own : [...surfaces, ...own];
@@ -119,7 +123,7 @@ const near = (r: ToothHeld) => (x: ToothHeld) => {
 };
 
 /** What of the records given back a later one treats: ended again by it, on its day. */
-function endAgain(w: Writer, mouth: Mouth, given: readonly EndedEvent[]): Mouth {
+function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth {
   const order = orderOf(mouth.events);
   const now = mouthOf([...mouth.events, ...w.events], mouth.age);
   if (given.length === 0) return now;
@@ -292,7 +296,8 @@ export function takeBack(
     const reason = wrong?.reason ?? null;
     w.ended(record, { how: 'wrong', reason, surfaces: null, byRecordId: null }, context.today);
   }
-  const given = [...events, ...old, ...regained].filter((e): e is EndedEvent => e.kind === 'ended');
+  // Also what goes back to what it was before: a treatment made since may have treated that.
+  const given = [...events, ...old, ...regained].filter((e) => e.kind !== 'undone');
   endAgain(w, mouth, given);
   return settled(mouth, w.events);
 }

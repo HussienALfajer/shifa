@@ -1,6 +1,6 @@
 // Which of two records was there first (spec B-01a criterion 13): a treatment ends what was on the
 // tooth before it, never what was recorded after it, however late its details are corrected.
-import { type EndedEvent, type Held, inForce, isValue, type ToothEvent } from './events.ts';
+import { type EndedEvent, type Held, inForce, isValue, left, type ToothEvent } from './events.ts';
 import type { ToothHeld } from './mouth.ts';
 import type { Surface } from './teeth.ts';
 
@@ -29,7 +29,10 @@ export function startOf(order: Order, record: Held): (surface: Surface | null) =
     const at = order.get(e.id) ?? -1;
     const before = e.kind === 'changed' ? surfaces : new Map<Surface, number>();
     if (e.kind !== 'changed') whole = at;
-    const again = new Set(retaken(record.events, e).flatMap((t) => t.end.surfaces ?? []));
+    const still = record.events.flatMap((t) =>
+      t.kind === 'ended' && t.commandId === e.commandId ? (t.end.surfaces ?? []) : [],
+    );
+    const again = new Set(retaken(record.events, e).flatMap((t) => left(t.end.surfaces, still)));
     surfaces = new Map(
       e.values.surfaces.map((s) => [s, again.has(s) ? at : (before.get(s) ?? at)] as const),
     );

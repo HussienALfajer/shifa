@@ -29,7 +29,7 @@ The prototype `spikes/s8-charts/prototype` (`vite build --mode visit`, one file;
 | What will end; extracting for a patient on an anticoagulant | client, from the shared package and A-07's `alerts` | | | the server's `would_end` opens the same dialog | | B-01-05 |
 | Extraction planned | the write above | `reason` or `reasonText` (≤ 80) | | `refused[]`: `missing_reason`. The reasons are a fixed list in `packages/dental-chart`, not a platform list: they are shown to patients and need no advisor list | | B-01-02 |
 | Bridge, denture | the write above, one command | `parts[]` (`recordId`, `tooth`, `role`) and `groupId`; a denture one part with its `area` and `detail` `full` or `partial` | the units with one `groupId` | `impossible`, `no_abutment` | | B-01-02 |
-| «تم اليوم», another date | the write above, `mark_done` | `doneOn` (≤ today) | the same record, `done_here`, and what it ended | `refused[]`: `future_date` | | B-01-02 |
+| «تم اليوم», another date | the write above, `mark_done` | `doneOn` (1900 to today) | the same record, `done_here`, and what it ended | `refused[]`: `future_date` | | B-01-02 |
 | Ending a wrong record of a signed visit | the write above, `mark_wrong` | `recordId`, `wrongReason` (≤ 200) | the record with `ended.how = wrong` | `refused[]`: `already_ended` | the visit's dentist | B-01-02 |
 | Tooth note, diagnosis | the write above | `text` (≤ 300); `diagnosisKind` and `text` (≤ 200) | | lists hidden → free text only | dentist only | B-01-02 |
 | Favourites, for adults and for milk teeth (improvement 1) | `GET`, `PUT /me/dental-favourites` (new) | `adult[]`, `child[]` (≤ 9 each) | the same | | `clinical.notes.write` | B-01-02 |

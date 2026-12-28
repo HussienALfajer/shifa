@@ -103,6 +103,19 @@ describe('a record treated on some of its surfaces', () => {
     c.on('undo', 36, 'filling').on('undo', 36, 'caries');
     expect(c.lines(36)).toEqual(['caries M', 'filling O']);
   });
+  it('named again on one of two that one filling took, keeps the other for its return', () => {
+    const c = first().caries(36, ['M', 'O', 'D']);
+    c.add(36, 'filling', { ...DONE, surfaces: ['M', 'O'] });
+    change(c, 36, 'caries', { surfaces: ['D', 'M'] });
+    expect(c.lines(36)).toEqual(['caries DM', 'filling MO']);
+    change(c, 36, 'filling', { doneOn: '2026-11-30' });
+    c.on('undo', 36, 'filling');
+    expect(c.lines(36)).toEqual(['caries DM', 'filling MO']);
+    const off = mouthOf(c.mouth.events, 40);
+    expect(c.on('remove', 36, 'filling').lines(36)).toEqual(['caries DMO']);
+    c.mouth = off;
+    expect(c.on('undo', 36, 'caries').lines(36)).toEqual(['caries D', 'filling MO']);
+  });
   it('and is whole again where the filling is gone by the time that is taken back', () => {
     const c = change(treated(), 36, 'caries', { surfaces: ['M', 'O', 'D'] });
     c.on('remove', 36, 'filling').on('undo', 36, 'caries');
@@ -115,6 +128,28 @@ describe('a record treated on some of its surfaces', () => {
     const other = c.record(36, 'filling').id;
     c.go({ kind: 'mark_done', recordId, doneOn: null }).go({ kind: 'remove', recordId: other });
     expect(c.lines(36)).toEqual(['filling M']);
+  });
+});
+
+describe('what goes back to what it was', () => {
+  it('is treated by what was done meanwhile', () => {
+    for (const kind of ['remove', 'undo'] as const) {
+      const c = second(first().plan(36, 'filling', { surfaces: ['O'] })).done(36, 'filling');
+      const { id: recordId } = c.record(36, 'filling');
+      c.add(36, 'crown', DONE).go({ kind, recordId });
+      expect(c.lines(36)).toEqual(['crown']);
+    }
+    const c = first().caries(36, ['O']);
+    change(c, 36, 'caries', { surfaces: ['M'] });
+    c.add(36, 'filling', { ...DONE, surfaces: ['M', 'O'] }).on('undo', 36, 'caries');
+    expect(c.lines(36)).toEqual(['filling MO']);
+  });
+  it('one step only, also after another visit wrote on it before that step', () => {
+    const c = second(first().plan(46, 'crown'));
+    change(c, 46, 'crown', { detail: 'zirconia' });
+    c.open('first', '2026-12-01').done(46, 'crown').on('undo', 46, 'crown');
+    expect(c.lines(46)).toEqual(['planned crown']);
+    expect(c.why({ kind: 'undo', recordId: c.record(46, 'crown').id })).toBe('changed_elsewhere');
   });
 });
 
@@ -210,6 +245,15 @@ describe('an earlier day', () => {
     expect(on(c, '2026-12-05')).toEqual([['planned filling O', 'amalgam']]);
     expect(on(c, '2026-12-20')).toEqual([['planned filling MO', 'composite']]);
     expect(c.record(36, 'filling').since).toBe('2026-12-01');
+  });
+  it('also where a surface treated since is planned again', () => {
+    const c = first()
+      .plan(36, 'filling', { surfaces: ['M', 'O'] })
+      .add(36, 'filling', { ...DONE, surfaces: ['O'] });
+    change(second(c), 36, 'filling', { surfaces: ['M', 'O'] });
+    const lines = (day: string) => on(c, day).map(([l]) => l);
+    expect(lines('2026-12-05')).toEqual(['planned filling M', 'filling O']);
+    expect(lines('2026-12-20')).toEqual(['planned filling MO', 'filling O']);
   });
   it('and a treatment from the day last said of it', () => {
     const c = second(first()).add(16, 'crown', { ...DONE, doneOn: '2026-12-10' });

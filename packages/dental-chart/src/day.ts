@@ -2,6 +2,7 @@
 // then: a treatment counts from the day it was done, and what was recorded by mistake is not drawn.
 import { inForce, isValue, isWaiting, type ToothEvent } from './events.ts';
 import { type Mouth, mouthOf } from './mouth.ts';
+import { retaken } from './order.ts';
 
 /** `ageOn`: the patient's age on that day; null where it is not known. */
 export function mouthOn<E extends ToothEvent>(
@@ -15,8 +16,11 @@ export function mouthOn<E extends ToothEvent>(
       kept.has(e.id) && e.kind === 'ended' && e.end.how === 'wrong' ? [e.recordId] : [],
     ),
   );
+  // What a later change of a plan took back was still so.
+  const later = mouth.events.filter((e) => kept.has(e.id) && e.kind === 'changed' && e.day > day);
+  const still = new Set(later.flatMap((e) => retaken(mouth.events, e)).map((e) => e.id));
   const known = mouth.events.filter(
-    (e) => kept.has(e.id) && e.kind !== 'undone' && !wrong.has(e.recordId),
+    (e) => (kept.has(e.id) || still.has(e.id)) && e.kind !== 'undone' && !wrong.has(e.recordId),
   );
   // A treatment counts from the day last said of it, as it was last said.
   const final = new Map(known.filter(isValue).map((e) => [e.recordId, e.id]));

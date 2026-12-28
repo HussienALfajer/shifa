@@ -153,8 +153,8 @@ export const isValue = <E extends ToothEvent>(e: E): e is E & ValueEvent =>
 export const isWaiting = (e: ValueEvent) =>
   e.subject === 'tooth' && (e.values.status === 'finding' || e.values.status === 'planned');
 
-const left = (all: readonly Surface[], gone: readonly Surface[]) =>
-  all.filter((s) => !gone.includes(s));
+export const left = (all: readonly Surface[] | null, gone: readonly Surface[]): Surface[] =>
+  (all ?? []).filter((s) => !gone.includes(s));
 
 /** One record of its events; null when none of them added it. */
 function heldOf<E extends ToothEvent>(
