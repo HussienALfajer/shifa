@@ -168,6 +168,7 @@ export {
   visitObservation,
   visitService,
 } from './clinical-signing.ts';
+export * from './clinical-teeth.ts';
 export {
   type BmiCategoryName,
   clinicalSetup,

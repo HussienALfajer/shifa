@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   patient,
   type Tx,
+  toothEvent,
   visit,
   visitAddendum,
   visitCondition,
@@ -25,6 +26,7 @@ import {
 import { createTestTenants, fixtureId, ownerDb, testDb } from '../test-harness/index.ts';
 import { parentsOf } from './isolation/cases/parents.ts';
 import { chartId } from './isolation/cases/patients.ts';
+import { toothEventRow } from './isolation/cases/teeth.ts';
 import { VISIT } from './isolation/cases/visit.ts';
 import { prepareVitals, VITALS } from './isolation/cases/vitals.ts';
 import type { PrepareContext } from './isolation/define.ts';
@@ -124,6 +126,12 @@ const INSERTS: Record<string, (tx: Tx, n: number) => Promise<unknown>> = {
       definitionVersion: '2026.1',
       value: '80',
       observedAt: AT,
+    }),
+  tooth_event: (tx, n) =>
+    tx.insert(toothEvent).values({
+      ...toothEventRow(TENANT),
+      id: fixtureId(`visit guard tooth event ${String(n)}`),
+      recordId: fixtureId(`visit guard tooth record ${String(n)}`),
     }),
   visit_condition: (tx, n) =>
     tx.insert(visitCondition).values({

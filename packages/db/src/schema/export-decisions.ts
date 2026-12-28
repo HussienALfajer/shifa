@@ -230,6 +230,8 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   prescription_template: clinical({ omit: { match_key: FOLDED } }),
   doctor_diagnosis_favourite: clinical(),
   doctor_drug_favourite: clinical(),
+  tooth_event: clinical({ omit: { command_id: COMMAND } }),
+  dental_favourite: clinical(),
   clinical_command: COMMANDS,
   // What the clinic let the patient see, a summary's words with it (A-11b-03)
   patient_release: clinical(),
