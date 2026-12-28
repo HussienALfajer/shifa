@@ -17,7 +17,7 @@ The owner tries every screen of B-01 as a working prototype and approves it, wit
 - **The drawings are the S8 prototype, carried on**, with the real `@shifa/ui` components and tokens, not boards on the canvas: the solid mouth has to be pressed to be judged, and the canvases belong to the other account. Approved states are copied to `design/screens/` as pictures. To reverse: draw boards from the same states.
 
 ## Slices that follow (approved with checkpoint 2)
-In this order, one at a time: they share the schema, the contract and the chart package. Each has its file.
+In this order: they share the schema, the contract and the chart package. The owner kept the seven slices and set five steps (2026-12-28): 02; 03 and 04 side by side; 05; 06; 07 and 08 side by side. After 02 the work stops until he says to go on. Each has its file.
 
 | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|
