@@ -23,7 +23,7 @@ Pull requests merge by themselves when CI is green, except these, which wait for
 
 Only the pull request that is next in line merges main into its branch. When it lands, bring the next one up to date. If main or the nightly run is red, one thread finds and fixes the cause; if an open pull request already fixes it, do nothing. The others continue unless it affects them. Do not ask any session to update the owner's local copy after a merge: it updates itself.
 
-Do not rely on the repository's Claude hooks: project threads do not run them. Run pnpm format and pnpm verify before pushing, and never edit a merged migration, an ADR that is no longer Proposed beyond its Status line, or docs/research/archive.
+Do not rely on the repository's Claude hooks: project threads do not run them. Before pushing, run pnpm format, typecheck and lint of the packages you changed, and the tests of what you changed; CI's verify (full) checks the rest before the merge, so a local pnpm verify is not required. Never edit a merged migration, an ADR that is no longer Proposed beyond its Status line, or docs/research/archive.
 
 Use high effort for T0 and schema slices, and low effort for docs-only or mechanical threads.
 ```

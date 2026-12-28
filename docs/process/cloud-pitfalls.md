@@ -6,10 +6,10 @@ Sources: slices A-08 to A-13, [verify](verify.md), [cloud sessions](cloud-sessio
 Purpose: what cost a session time once and is not visible in the code. Add a line when something costs you an hour; delete it when it is fixed.
 
 ## Memory and time
-- One `pnpm verify` at a time, nothing heavy beside it. When the API and the web shell are both affected, run it with `TURBO_CONCURRENCY=1` (about 35 minutes).
-- Exit code 137 is memory. Run the failing part first and alone, for example `pnpm exec turbo run lint typecheck --filter=@shifa/api --concurrency=1`; its result is cached for `verify`.
+- `pnpm verify` is not needed before a push ([workflow §5](development-workflow.md#5-verification)). If you run it: one at a time, nothing heavy beside it, and with `TURBO_CONCURRENCY=1` when the API and the web shell are both affected (about 35 minutes).
+- Exit code 137 is memory. Run the failing part first and alone, for example `pnpm exec turbo run lint typecheck --filter=@shifa/api --concurrency=1`; its result is cached.
 - `a07-upload` may time out under load; it passes alone.
-- Stop the Gradle daemons before `pnpm verify`.
+- Stop the Gradle daemons before database tests or `pnpm verify`.
 
 ## Browser
 - `print-templates` fails with "Executable doesn't exist": `mkdir -p ~/.cache && ln -s /opt/pw-browsers ~/.cache/ms-playwright`, or run with `TURBO_ENV_MODE=loose`.
@@ -25,7 +25,7 @@ Purpose: what cost a session time once and is not visible in the code. Add a lin
 ## What fails late
 - `pnpm format` does not fix the order of imports: `pnpm exec biome check .` before the push.
 - A new table needs a uuid-only primary key, a line in `packages/db/src/schema/export-decisions.ts` and Arabic words in `apps/api/src/modules/exports/`. Run all the tests of `packages/db`.
-- A new entitlement, sensitive permission, realtime channel or `/me` field breaks exact-list tests of earlier slices: run `entitlements`, `capabilities`, `team`, `identity` and `clinical` of the API.
+- A new entitlement, sensitive permission, realtime channel or `/me` field breaks exact-list tests of earlier slices: run `entitlements`, `capabilities`, `team`, `identity` and `clinical` of the API before the push, or CI is the first to say so.
 - A new response fixture needs its line in `packages/api_client_dart/test/fixtures_test.dart`. Check a fixture against what the API sends, not only against the schema.
 - The secret scan reads every commit of the pull request and flags `key = '<random text>'` in tests: use `'A'.repeat(n)`.
 - Test phones come from an unassigned range such as +963930000123.

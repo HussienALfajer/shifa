@@ -12,7 +12,7 @@ Build the slice: $ARGUMENTS
 2. **Tests first, then locked.** Create `.claude/state/building` (the Stop hook then runs no `verify`). Write the planned tests, commit them alone, and list their paths in `.claude/state/locked-tests.txt`. A locked test that must change is never a question to the owner (OD-148): when it fails lint or format only, or asserts behaviour that the spec, an open decision or a confirmed review finding shows is wrong, take its path out of the file, make the smallest change, put it back, and record the change and its reason under "Locked test changes" in the slice file. Never delete, skip or loosen an assertion to make the code pass; if only that would help, the code is wrong.
 3. **Build it all**, contracts → database → API → web → Flutter → journeys, without stopping for checks. Generators still run. A contract row that must change is changed in the contract and the drawing too, and reported; the client never works around the API. A UI slice first compares the drawings and contract with the built API, then builds missing components (`/ui-component`), then screens.
 4. **Prove it.** Delete `.claude/state/building`, then:
-   - the slice's tests by path, `pnpm format`, `pnpm verify`; the wider runs only when workflow §5 asks for them;
+   - the checks of workflow §5: the slice's tests by path, `pnpm format`, typecheck and lint of the changed packages; CI runs the rest;
    - UI: the app against the real backend (`/run-shifa`), pictures compared with the approved drawing, each difference fixed or explained, then the `critic`;
    - the tier's reviewers (workflow §2), once per part when the plan names parts, and the second look at T0 fixes.
 
