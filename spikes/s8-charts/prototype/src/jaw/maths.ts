@@ -72,7 +72,8 @@ export function extents(outline: readonly P[]) {
   };
 }
 
-export const RINGS = 112;
+/** Points round a crown: enough for a round edge when it is enlarged, few enough for a cheap tablet. */
+export const RINGS = 64;
 
 /** A solid in the making: places, colours and the corners of its triangles. */
 export interface Mesh {

@@ -83,6 +83,8 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // A tap changes colours, not shapes: the shadow is drawn again only when something moved.
+  renderer.shadowMap.autoUpdate = false;
   renderer.autoClear = false;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -130,6 +132,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     for (const undo of worn) undo();
     worn = [];
     probe = undefined;
+    if (explaining()) renderer.shadowMap.needsUpdate = true;
     if (!content) return;
     const { story } = view;
     for (const m of [now, later]) {
@@ -241,6 +244,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       if (round >= 360) on.spun();
     }
     let moving = follow(pose, goal, passed, calm) || spinning;
+    if (moving) renderer.shadowMap.needsUpdate = true;
     mood.set(pose.mood);
     const { w, h, foot } = sheet;
     const down = (-foot / 2 / h) * pose.fit * pose.fold;
@@ -312,6 +316,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     worn = [];
     now?.end();
     now = createMouth(mood, content.rec, content.exam);
+    renderer.shadowMap.needsUpdate = true;
     rig.add(now.group);
     now.pockets(content.exam, content.rec);
     labels.build(now);

@@ -5,6 +5,7 @@ import { along, formOf, type Marks, type MouthMarks } from '../mouth/records.ts'
 import type { Exam, Side } from '../perio/model.ts';
 import { jawScale } from './arch.ts';
 import { buildJaw } from './build.ts';
+import { RIDGE_CORNERS } from './gum.ts';
 import {
   boneCoat,
   glassOf,
@@ -61,7 +62,7 @@ function buildBone({ ridge }: Jaw, mat: THREE.Material): THREE.Mesh {
       p.setXYZ(k, x + dx * f, p.getY(k), z + dz * f);
     }
   }
-  b.setDrawRange(0, (rows - 1) * (row - 1) * 6);
+  b.setDrawRange(0, RIDGE_CORNERS);
   b.computeVertexNormals();
   b.setAttribute('aGum', ridge.clear.getAttribute('aGum'));
   const bone = new THREE.Mesh(b, mat);

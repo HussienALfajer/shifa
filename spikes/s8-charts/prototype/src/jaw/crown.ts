@@ -83,8 +83,8 @@ export function crownMesh(shape: ToothShape, C: Colours): Mesh & { height: numbe
         groove,
       };
     };
-    const walls = 22,
-      caps = 34;
+    const walls = 12,
+      caps = 26;
     for (let i = 0; i <= walls; i++) {
       const t = i / walls,
         row: number[] = [];
@@ -131,7 +131,7 @@ export function crownMesh(shape: ToothShape, C: Colours): Mesh & { height: numbe
       }
       return m || H * 0.9;
     };
-    const walls = 44,
+    const walls = 26,
       shoulder = H * (wide ? 0.64 : 0.88);
     for (let i = 0; i <= walls; i++) {
       const t = i / walls,

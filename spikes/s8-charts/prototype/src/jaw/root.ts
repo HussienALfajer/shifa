@@ -64,8 +64,8 @@ export function rootMesh(shape: ToothShape, st: Form, upper: boolean, C: Colours
   const tube = (y0: number, dep: number, ext: (y: number) => P, low: number) => {
     const end = low + 0.02;
     let prev: number[] | undefined;
-    const N = 40,
-      K = 36;
+    const N = 24,
+      K = 20;
     for (let i = 0; i <= N; i++) {
       const t = i / N,
         z = mix(0.35, end, 1 - (1 - t) ** 1.15),
