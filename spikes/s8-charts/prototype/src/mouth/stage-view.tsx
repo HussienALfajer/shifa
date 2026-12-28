@@ -41,6 +41,12 @@ export function StageView({
           turned: () => {
             latest.current.hands.turned();
           },
+          zoom: (by) => {
+            latest.current.hands.zoom(by);
+          },
+          spun: () => {
+            latest.current.hands.spun();
+          },
         });
         setStage(made);
       } catch {

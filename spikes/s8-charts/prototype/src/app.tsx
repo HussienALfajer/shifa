@@ -140,7 +140,7 @@ export function App() {
             />
           </header>
           <main
-            className="mx-auto flex flex-col gap-4 p-4"
+            className="mx-auto flex flex-col gap-2 p-4"
             style={{ maxWidth: size === 'tablet' ? 'var(--frame-tablet)' : 'var(--frame-laptop)' }}
           >
             <div className="around">
@@ -157,7 +157,7 @@ export function App() {
                 <Tab value="mouth">الأسنان واللثة</Tab>
                 <Tab value="bones">الهيكل العظمي</Tab>
               </TabList>
-              <TabPanel value="mouth" className="pt-4">
+              <TabPanel value="mouth" className="pt-2">
                 {tab === 'mouth' ? (
                   <MouthScreen
                     key={start}
@@ -191,7 +191,7 @@ export function App() {
                   />
                 ) : null}
               </TabPanel>
-              <TabPanel value="bones" className="pt-4">
+              <TabPanel value="bones" className="pt-2">
                 {tab === 'bones' ? (
                   <SkeletonScreen
                     key={start}

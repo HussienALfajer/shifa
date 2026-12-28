@@ -285,6 +285,7 @@ function TaskChart({
         });
       }}
       onTour={onTour}
+      onUnsaved={onUnsaved}
     />
   );
 }

@@ -60,6 +60,8 @@ export interface ToothCoat {
   /** While the gum is measured, what is on the teeth steps back. */
   quiet: { value: number };
   set: (r: Marks, seen: Seen) => void;
+  /** The surfaces chosen for the next record. */
+  pick: (on: readonly Surface[]) => void;
 }
 const ENAMEL = {
   roughness: 0.33,
@@ -76,6 +78,7 @@ export function toothCoat(mood: Mood, height: number, kind: Kind): ToothCoat {
     uFill: five(),
     uCaries: five(),
     uPlan: five(),
+    uPick: five(),
     uCrown: num(),
     uCrownPlan: num(),
     uOut: num(),
@@ -89,6 +92,7 @@ export function toothCoat(mood: Mood, height: number, kind: Kind): ToothCoat {
     uDim: num(),
     uSoft: num(),
     uQuiet: num(),
+    cPick: hue(PAINT.ring),
     cFill: hue(PAINT.fill),
     cCrown: hue(PAINT.crown),
     cGroove: hue(PAINT.groove),
@@ -113,6 +117,9 @@ export function toothCoat(mood: Mood, height: number, kind: Kind): ToothCoat {
     m,
     dim: u.uDim,
     quiet: u.uQuiet,
+    pick: (list) => {
+      u.uPick.value = on(list);
+    },
     set: (r, seen) => {
       const planned = seen === 'dentist';
       const flag = (is: boolean) => (is ? 1 : 0);

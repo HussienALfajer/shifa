@@ -80,6 +80,8 @@ function toothStory(chart: Chart, n: number): Story | undefined {
     hangs ? 'نركّب جسرًا يستند إلى السنين المجاورين ويملأ الفراغ.' : '',
   ].filter((s) => s !== '');
   const gone = isGone(t);
+  /** Where there is something to see: the caries, or else the planned filling. */
+  const worked = rot.length > 0 ? rot : SURFACES.filter((s) => t.planned.surfaces[s]);
   const places = [...new Set(rot.map((s) => plainPlace(n, s)))].join(' و');
   return {
     id: `t${String(n)}`,
@@ -101,7 +103,7 @@ function toothStory(chart: Chart, n: number): Story | undefined {
           ? 'هنا مكان سن مفقود.'
           : 'هذا هو السن الآن.',
     after: steps.join(' ') || undefined,
-    view: rot.length > 0 && !isFront(n) && rot.some((s) => s !== 'B') ? 'top' : 'cheek',
+    view: !isFront(n) && worked.some((s) => s !== 'B') ? 'top' : 'cheek',
     inside: plan('rootCanal'),
     roots: plan('implant') || plan('extracted'),
     gum: undefined,

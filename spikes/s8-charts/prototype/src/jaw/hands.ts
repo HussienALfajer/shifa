@@ -57,9 +57,17 @@ export function createHands(
     over: (e: PointerEvent) => void;
     started: () => void;
     turn: (yaw: number, pitch: number) => void;
+    /** Two fingers or the wheel: so many times nearer. */
+    zoom: (by: number) => void;
   },
 ) {
   let grab: { x: number; y: number; yaw: number; pitch: number; moved: boolean } | undefined;
+  const fingers = new Map<number, { x: number; y: number }>();
+  /** How far apart two fingers are. */
+  const apart = () => {
+    const [a, b] = [...fingers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
   const stop = new AbortController();
   const { signal } = stop;
   const far = (e: PointerEvent) =>
@@ -67,15 +75,30 @@ export function createHands(
   sheet.addEventListener(
     'pointerdown',
     (e) => {
+      if (on.turns()) {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        // Its end has to be heard of, wherever the finger is lifted.
+        sheet.setPointerCapture(e.pointerId);
+      }
+      if (fingers.size > 1) {
+        // A second finger makes it a pinch: neither a press nor a pull.
+        grab = undefined;
+        return;
+      }
       const { yaw, pitch } = on.from();
       grab = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false };
-      if (on.turns()) sheet.setPointerCapture(e.pointerId);
     },
     { signal },
   );
   sheet.addEventListener(
     'pointermove',
     (e) => {
+      if (fingers.size > 1 && fingers.has(e.pointerId)) {
+        const old = apart();
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (on.turns() && old > 0) on.zoom(apart() / old);
+        return;
+      }
       if (!grab) {
         if (e.pointerType === 'mouse') on.over(e);
         return;
@@ -93,6 +116,7 @@ export function createHands(
   sheet.addEventListener(
     'pointerup',
     (e) => {
+      fingers.delete(e.pointerId);
       if (grab && !grab.moved && far(e) < 8) on.press(e);
       grab = undefined;
     },
@@ -100,10 +124,20 @@ export function createHands(
   );
   sheet.addEventListener(
     'pointercancel',
-    () => {
+    (e) => {
+      fingers.delete(e.pointerId);
       grab = undefined;
     },
     { signal },
+  );
+  sheet.addEventListener(
+    'wheel',
+    (e) => {
+      if (!on.turns()) return;
+      e.preventDefault();
+      on.zoom(Math.exp(-e.deltaY * 0.0015));
+    },
+    { signal, passive: false },
   );
   return {
     end: () => {

@@ -1,6 +1,17 @@
 // The first line of the screen: what is being done, on what, and what was just recorded.
 import type { ReactNode } from 'react';
 
+/** What to do next, while nothing else has to be said. */
+export const WIDE_LINE = 'اضغط السن، ثم جهاته، ثم ما فيه.';
+export const PICKED_LINE = {
+  existing: 'الآن اضغط ما في هذه الجهات: نخر أو حشوة.',
+  planned: 'الآن اضغط ما تحتاجه هذه الجهات: حشوة.',
+} as const;
+export const PHONE_LINE = {
+  shut: 'اضغط السن لتسجّل عليه.',
+  open: 'اختر الجهات، ثم ما فيها.',
+} as const;
+
 export function Bar({
   explain,
   gums,
@@ -39,7 +50,9 @@ export function Bar({
           </button>
         ))}
       </fieldset>
-      {explain ? null : (
+      {explain ? (
+        <p className="line hint">اسحب الرسم لتديره، وكبّره بإصبعين أو بعجلة الفأرة.</p>
+      ) : (
         <>
           {gums === undefined ? null : (
             <fieldset className="pair" aria-label="الأسنان أم اللثة">

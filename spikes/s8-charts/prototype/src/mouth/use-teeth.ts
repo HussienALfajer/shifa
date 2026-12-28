@@ -1,7 +1,9 @@
-// Recording on teeth: the tool in the hand, the chosen tooth, and what a press does with them.
+// Recording on teeth: the tooth, then its surfaces, then what is there. Nothing stays in the hand
+// after a record, and only × takes one away.
 import { useState } from 'react';
 import { isUpper, type Surface } from '../art/tooth.ts';
 import {
+  addSurfaces,
   allTeeth,
   archTeeth,
   type Bridge,
@@ -11,6 +13,7 @@ import {
   has,
   isGone,
   type Layer,
+  pushedAside,
   record,
   removeBridge,
   type SurfaceItem,
@@ -23,40 +26,63 @@ import {
   whyNot,
 } from '../dental/model.ts';
 import { ITEM_NAME, surfaceName } from '../words.ts';
-import { onlyFound, onSurface, type Tool, toolName } from './tools.tsx';
+import { type Item, onSurface, type Tool, toolName } from './tools.tsx';
 
 const EFFECT = {
   lost: ' أُزيل معه ما كان مسجّلًا على السن، وزر «تراجع» يعيده.',
   restored: ' وعاد ما كان مسجّلًا على السن من قبل.',
 } as const;
 
-export function useTeeth(chart: Chart, onChart: (next: Chart) => void) {
+export function useTeeth(
+  chart: Chart,
+  /** `at`: the layer something was recorded on. */
+  onChart: (next: Chart, at?: Layer) => void,
+) {
   const [chosen, setChosen] = useState<number | undefined>(undefined);
-  const [surface, setSurface] = useState<Surface | undefined>(undefined);
+  /** The surfaces of the chosen tooth the next record goes on. */
+  const [picked, setPicked] = useState<readonly Surface[]>([]);
   const [layer, setLayer] = useState<Layer>('existing');
-  const [tool, setTool] = useState<Tool | undefined>(undefined);
+  /** Taken, but not recorded yet: a tooth or a surface is missing, or it would take records away. */
+  const [asked, setAsked] = useState<Item | undefined>(undefined);
+  const [bridging, setBridging] = useState(false);
   /** The neighbouring teeth a new bridge would stand on. */
   const [span, setSpan] = useState<readonly number[]>([]);
   const [roles, setRoles] = useState<Readonly<Record<number, UnitRole>>>({});
   const [said, setSaid] = useState('');
+  /** What each step was, so that an undo can say it. */
+  const [steps, setSteps] = useState<readonly { n: number | undefined; words: string }[]>([]);
 
   const here = allTeeth(chart);
   const n = chosen !== undefined && here.includes(chosen) ? chosen : undefined;
-  const choose = (next: number | undefined, s?: Surface) => {
+  const surfaces = n === undefined || isGone(record(chart, n)) ? [] : picked;
+  const choose = (next: number | undefined) => {
+    if (next !== undefined && next === n) return;
     setChosen(next);
-    setSurface(next !== undefined && isGone(record(chart, next)) ? undefined : s);
-    setSaid('');
+    setPicked([]);
+    // What was asked for one tooth is never carried over to another.
+    if (n !== undefined) setAsked(undefined);
+    setSaid(
+      n !== undefined && surfaces.length > 0
+        ? `لم يُسجَّل شيء على جهات السن ${String(n)} التي كانت مختارة.`
+        : '',
+    );
   };
   /** `teeth`: where a record may have been pushed aside by the press, which is then told. */
-  const save = (next: Chart, words: string, teeth: readonly number[]) => {
+  const save = (next: Chart, words: string, teeth: readonly number[], at?: Layer) => {
     if (next === chart) return;
     const effect = sideEffect(chart, next, teeth);
     setSaid(`${words}.${effect ? EFFECT[effect] : ''}`);
-    onChart(next);
+    setSteps([...steps, { n, words }]);
+    onChart(next, at);
   };
   const dropBridge = () => {
+    setBridging(false);
     setSpan([]);
     setRoles({});
+  };
+  const refuse = (why: string) => {
+    setAsked(undefined);
+    setSaid(`لم يُسجَّل شيء. ${why}.`);
   };
 
   /** Two presses, one at each end, choose the teeth of a bridge. */
@@ -73,87 +99,133 @@ export function useTeeth(chart: Chart, onChart: (next: Chart) => void) {
     setSpan(arch.slice(a, (b ?? 0) + 1));
     setSaid('راجع الدعامات والدمى ثم سجّل الجسر.');
   };
-  const apply = (tooth: number, s: Surface | undefined, t: Tool) => {
-    if (t === 'bridge') {
-      pressBridge(tooth);
-      return;
-    }
-    const at = onlyFound(t) ? 'existing' : layer;
-    const no = whyNot(chart, tooth, at, t);
+  /** One record, however many surfaces it is on; the tool is out of the hand afterwards. */
+  const commit = (tooth: number, item: Item) => {
+    const no = whyNot(chart, tooth, layer, item);
     if (no) {
-      setSaid(`لم يُسجَّل شيء. ${no}.`);
+      refuse(no);
       return;
     }
-    const plan = at === 'planned' ? ' (مخطط له)' : '';
-    const name = `${toolName(t, at)}${plan}`;
-    if (!onSurface(t)) {
-      const was = has(record(chart, tooth)[at], t);
-      const words = `${was ? 'حُذف: ' : ''}السن ${String(tooth)}، ${name}`;
-      save(toggleWhole(chart, tooth, at, t), words, [tooth]);
-      return;
-    }
-    if (!s) {
-      setSaid(`اختر سطح السن ${String(tooth)}: اضغطه على الرسم المكبّر أو باسمه.`);
-      return;
-    }
-    const was = record(chart, tooth)[at].surfaces[s]?.includes(t) === true;
-    const words = `${was ? 'حُذف: ' : ''}السن ${String(tooth)}، السطح ${surfaceName(tooth, s)}، ${name}`;
-    save(toggleSurfaces(chart, tooth, at, [s], t), words, [tooth]);
+    const plan = layer === 'planned' ? ' (مخطط له)' : '';
+    const on = onSurface(item) ? `، ${surfaces.map((s) => surfaceName(tooth, s)).join('، ')}` : '';
+    const words = `السن ${String(tooth)}، ${toolName(item, layer)}${plan}${on}`;
+    const next = onSurface(item)
+      ? addSurfaces(chart, tooth, layer, surfaces, item)
+      : has(record(chart, tooth)[layer], item)
+        ? chart
+        : toggleWhole(chart, tooth, layer, item);
+    setAsked(undefined);
+    setPicked([]);
+    if (next === chart) setSaid(`${words}: مسجّل من قبل. للحذف اضغط ×.`);
+    else save(next, `سُجّل: ${words}`, [tooth], layer);
+  };
+  /** Sides are toggled: each stays chosen until the record is made. */
+  const pick = (s: Surface) => {
+    if (n === undefined || isGone(record(chart, n))) return;
+    setPicked(surfaces.includes(s) ? surfaces.filter((x) => x !== s) : [...surfaces, s]);
+    setSaid('');
   };
 
   return {
     n,
-    surface,
+    surfaces,
     layer,
-    tool,
+    asked,
+    bridging,
     span,
     roles,
     said,
     say: setSaid,
     choose,
-    apply,
     dropBridge,
-    /** A press on a tooth of the mouth. */
-    press: (tooth: number, s: Surface | undefined, only: boolean) => {
-      choose(tooth, s);
-      if (tool && !only) apply(tooth, s, tool);
+    pick,
+    pickAll: (all: readonly Surface[]) => {
+      setPicked(all);
+      setSaid('');
     },
-    /** A surface of the chosen tooth. */
-    pick: (s: Surface) => {
-      setSurface(s);
-      if (n !== undefined && tool && tool !== 'bridge') apply(n, s, tool);
+    /** A press on a tooth of the mouth: first the tooth, then its surfaces. */
+    press: (tooth: number, s: Surface | undefined) => {
+      if (bridging) {
+        choose(tooth);
+        pressBridge(tooth);
+      } else if (tooth === n && s) pick(s);
+      else choose(tooth);
     },
-    takeTool: (t: Tool | undefined) => {
-      setTool(t);
+    take: (t: Tool) => {
+      if (t === 'bridge') {
+        const on = !bridging;
+        dropBridge();
+        setAsked(undefined);
+        setBridging(on);
+        setPicked([]);
+        setSaid(on ? 'جسر: اضغط أول سن فيه، ثم آخر سن. يجب أن يكون بينهما سن مفقود أو مقلوع.' : '');
+        return;
+      }
       dropBridge();
-      if (t === undefined) setSaid('');
-      else if (t === 'bridge') setSaid('جسر: اضغط أول سن فيه.');
-      else setSaid(`${toolName(t, layer)}: اضغط ${onSurface(t) ? 'سطح السن' : 'السن'}.`);
+      const name = toolName(t, layer);
+      if (n === undefined) {
+        setAsked(asked === t ? undefined : t);
+        setSaid(asked === t ? '' : `${name}: اضغط السن الآن.`);
+        return;
+      }
+      const no = whyNot(chart, n, layer, t);
+      if (no) refuse(no);
+      else if (onSurface(t) && surfaces.length === 0) {
+        setAsked(t);
+        setSaid(`${name}: اختر جهة أو أكثر من السن ${String(n)}.`);
+      } else if (!onSurface(t) && pushedAside(chart, n, layer, t).length > 0) {
+        setAsked(t);
+        setSaid('');
+      } else commit(n, t);
+    },
+    /** What was asked for is recorded after all. */
+    confirm: () => {
+      if (n !== undefined && asked) commit(n, asked);
+    },
+    /** Says what was undone and shows its tooth. */
+    undone: () => {
+      const step = steps.at(-1);
+      setSteps(steps.slice(0, -1));
+      setAsked(undefined);
+      dropBridge();
+      setPicked([]);
+      if (step) setChosen(step.n);
+      setSaid(step ? `أُلغي ما يلي: ${step.words.replace('سُجّل: ', '')}.` : 'أُلغي آخر تسجيل.');
+    },
+    /** Nothing is left in the hand. */
+    drop: () => {
+      setAsked(undefined);
+      dropBridge();
+      setSaid('');
     },
     takeLayer: (l: Layer) => {
       setLayer(l);
+      setAsked(undefined);
+      dropBridge();
       setSaid('');
-      if (tool && l === 'planned' && onlyFound(tool)) setTool(undefined);
     },
     setRole: (tooth: number, role: UnitRole) => {
       setRoles({ ...roles, [tooth]: role });
     },
     saveBridge: (next: Chart) => {
-      save(next, `سُجّل الجسر ${span.join(' – ')}`, []);
+      save(next, `سُجّل الجسر ${span.join(' – ')}`, [], layer);
       dropBridge();
     },
-    remove: (e: Entry) => {
+    /** The whole line, or one of its surfaces. */
+    remove: (e: Entry, only?: Surface) => {
       if (n === undefined) return;
+      const off = only ? [only] : e.surfaces;
       const next =
-        e.surfaces.length > 0
-          ? toggleSurfaces(chart, n, e.layer, e.surfaces, e.item as SurfaceItem)
+        off.length > 0
+          ? toggleSurfaces(chart, n, e.layer, off, e.item as SurfaceItem)
           : toggleWhole(chart, n, e.layer, e.item as Whole);
       if (next === chart) {
-        const why = e.surfaces.length > 0 ? undefined : whyNot(chart, n, e.layer, e.item);
+        const why = off.length > 0 ? undefined : whyNot(chart, n, e.layer, e.item);
         setSaid(`لم يُحذف شيء. ${why ?? ''}`);
         return;
       }
-      save(next, `حُذف من السن ${String(n)}: ${ITEM_NAME[e.item]}`, [n]);
+      const where = only ? `، ${surfaceName(n, only)}` : '';
+      save(next, `حُذف من السن ${String(n)}: ${ITEM_NAME[e.item]}${where}`, [n]);
     },
     removeBridge: (b: Bridge) => {
       save(removeBridge(chart, b.id), 'حُذف الجسر كله', []);
@@ -168,7 +240,7 @@ export function useTeeth(chart: Chart, onChart: (next: Chart) => void) {
       const now = n > 50 ? n - 40 : n + 40;
       save(next, `مكان السن ${String(n)} الآن السن ${String(now)}`, []);
       setChosen(now);
-      setSurface(undefined);
+      setPicked([]);
     },
   };
 }

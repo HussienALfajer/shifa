@@ -120,14 +120,15 @@ describe('the dot of a surface', () => {
 });
 
 describe('a press on the drawing', () => {
-  const at = (type: string, x: number) =>
-    Object.assign(new Event(type), { clientX: x, clientY: 20, pointerId: 1 }) as PointerEvent;
+  const at = (type: string, x: number, pointerId = 1) =>
+    Object.assign(new Event(type), { clientX: x, clientY: 20, pointerId }) as PointerEvent;
   const hold = (turns: boolean) => {
     const sheet = Object.assign(new EventTarget(), { setPointerCapture: () => undefined });
     // The place of the camera travels with its angles, and has an x and a y of its own.
     const pose = { yaw: 10, pitch: 5, x: -300, y: 7 };
     const press = vi.fn();
     const turn = vi.fn();
+    const zoom = vi.fn();
     createHands(sheet as unknown as HTMLCanvasElement, {
       turns: () => turns,
       from: () => pose,
@@ -135,8 +136,9 @@ describe('a press on the drawing', () => {
       over: vi.fn(),
       started: vi.fn(),
       turn,
+      zoom,
     });
-    return { sheet, press, turn };
+    return { sheet, press, turn, zoom };
   };
 
   it('is a press when the finger stays, whatever the jaw is turned to', () => {
@@ -153,5 +155,20 @@ describe('a press on the drawing', () => {
     sheet.dispatchEvent(at('pointerup', 450));
     expect(turn).toHaveBeenLastCalledWith(30, 5);
     expect(press).not.toHaveBeenCalled();
+  });
+
+  it('comes nearer with two fingers, and is neither a press nor a turn then', () => {
+    const { sheet, press, turn, zoom } = hold(true);
+    sheet.dispatchEvent(at('pointerdown', 400, 1));
+    sheet.dispatchEvent(at('pointerdown', 500, 2));
+    sheet.dispatchEvent(at('pointermove', 600, 2));
+    expect(zoom).toHaveBeenLastCalledWith(2);
+    sheet.dispatchEvent(at('pointerup', 600, 2));
+    sheet.dispatchEvent(at('pointerup', 400, 1));
+    expect(turn).not.toHaveBeenCalled();
+    expect(press).not.toHaveBeenCalled();
+    sheet.dispatchEvent(at('pointerdown', 400, 1));
+    sheet.dispatchEvent(at('pointerup', 400, 1));
+    expect(press).toHaveBeenCalledOnce();
   });
 });

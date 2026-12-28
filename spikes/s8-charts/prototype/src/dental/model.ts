@@ -161,6 +161,19 @@ export function toggleSurfaces(
   return save(chart, n, { ...t, [layer]: { ...t[layer], surfaces: now } });
 }
 
+/** Records on every given surface; one that has it already keeps it, so nothing is lost by a second press. */
+export function addSurfaces(
+  chart: Chart,
+  n: number,
+  layer: Layer,
+  surfaces: readonly Surface[],
+  item: SurfaceItem,
+): Chart {
+  const old = record(chart, n)[layer].surfaces;
+  const open = surfaces.filter((s) => !old[s]?.includes(item));
+  return open.length === 0 ? chart : toggleSurfaces(chart, n, layer, open, item);
+}
+
 export function toggleWhole(chart: Chart, n: number, layer: Layer, item: Whole): Chart {
   if (whyNot(chart, n, layer, item)) return chart;
   const t = record(chart, n);
@@ -299,6 +312,19 @@ export function sideEffect(
     return lost.length > 1 ? 'lost' : undefined;
   });
   return effects.includes('lost') ? 'lost' : effects.find((e) => e !== undefined);
+}
+
+/** What a new record on the whole tooth would take away: it is asked first. */
+export function pushedAside(chart: Chart, n: number, layer: Layer, item: Whole): Entry[] {
+  if (has(record(chart, n)[layer], item)) return [];
+  const next = toggleWhole(chart, n, layer, item);
+  if (sideEffect(chart, next, [n]) !== 'lost') return [];
+  const now = entries(record(next, n));
+  // A planned extraction that was carried out is done, not lost.
+  return entries(record(chart, n)).filter(
+    (e) =>
+      !now.some((x) => x.key === e.key) && !(item === 'extracted' && e.key === 'planned-extracted'),
+  );
 }
 
 export interface Entry {

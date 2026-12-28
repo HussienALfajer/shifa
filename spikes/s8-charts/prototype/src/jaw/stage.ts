@@ -37,6 +37,8 @@ export interface View {
   mode: 'record' | 'explain';
   gums: boolean;
   chosen: number | undefined;
+  /** Its surfaces chosen for the next record. */
+  picked: readonly Surface[];
   /** Teeth chosen beside it, for a bridge. */
   also: readonly number[];
   site: SiteKey | undefined;
@@ -50,6 +52,10 @@ export interface View {
   face: Face;
   foot: number;
   turn: Turn;
+  /** How many times nearer than the whole picture. */
+  zoom: number;
+  /** The jaw goes once round by itself. */
+  spin: boolean;
 }
 export interface Hands {
   press: (n: number, surface?: Surface) => void;
@@ -58,11 +64,16 @@ export interface Hands {
   hover: (at: { n: number; surface: Surface | undefined } | undefined) => void;
   /** The jaw was turned by hand. */
   turned: () => void;
+  zoom: (by: number) => void;
+  /** Once round, and back where it began. */
+  spun: () => void;
 }
 export type Stage = ReturnType<typeof createStage>;
 const FLAT = 0.04;
 /** Numbers come one after another: the gum is built again when they stop. */
 const REST = 450;
+/** One turn of the jaw by itself, in milliseconds. */
+const ROUND = 12_000;
 
 export function createStage(host: HTMLElement, layer: HTMLElement, first: View, on: Hands) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });
@@ -98,6 +109,8 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   let goal: Pose = { ...START };
   let queued = 0;
   let last = 0;
+  /** Degrees gone round so far. */
+  let round = 0;
   let rest: ReturnType<typeof setTimeout> | undefined;
 
   const explaining = () => view.mode === 'explain';
@@ -118,7 +131,10 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       if (!m) continue;
       const focus = explaining() ? story?.n : undefined;
       const dark = story?.gum ? 0.25 : 0.55;
-      for (const [n, c] of m.coats) c.dim.value = focus !== undefined && focus !== n ? dark : 0;
+      for (const [n, c] of m.coats) {
+        c.dim.value = focus !== undefined && focus !== n ? dark : 0;
+        c.pick(!explaining() && !view.gums && n === view.chosen ? view.picked : []);
+      }
       m.gum.perio.value = view.gums || story?.gum ? 1 : 0;
       if (m === later) m.paint(content.after, 'after');
       else m.paint(content.rec, explaining() ? 'patient' : 'dentist');
@@ -147,10 +163,11 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     else if (view.story) {
       const half = sideBySide() ? { ...sheet, w: sheet.w / 2 } : sheet;
       goal = storyPose(half, now, view.story, view.open);
-      // The shorter way round.
-      while (goal.yaw - pose.yaw > 180) goal.yaw -= 360;
-      while (goal.yaw - pose.yaw < -180) goal.yaw += 360;
     } else goal = wholePose(sheet, now.size, view.turn, view.clear);
+    if (explaining()) goal.fit /= view.zoom;
+    // The shorter way round.
+    while (goal.yaw - pose.yaw > 180) goal.yaw -= 360;
+    while (goal.yaw - pose.yaw < -180) goal.yaw += 360;
     canvas.style.touchAction = explaining() ? 'none' : 'manipulation';
     draw();
   };
@@ -192,7 +209,16 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   function frame(time: number) {
     queued = 0;
     if (!now || sheet.w < 3) return;
-    let moving = follow(pose, goal, last > 0 ? time - last : 16, calm);
+    const passed = last > 0 ? Math.min(400, time - last) : 16;
+    const spinning = explaining() && view.spin && round < 360;
+    if (spinning) {
+      const by = Math.min(360 - round, (passed / ROUND) * 360);
+      round += by;
+      goal.yaw += by;
+      pose.yaw += by;
+      if (round >= 360) on.spun();
+    }
+    let moving = follow(pose, goal, passed, calm) || spinning;
     mood.set(pose.mood);
     const { w, h, foot } = sheet;
     const down = (-foot / 2 / h) * pose.fit * pose.fold;
@@ -278,10 +304,13 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     turn: (yaw, pitch) => {
       const near = view.story !== undefined;
       const [low, high] = near ? [-80, 80] : [-75, 24];
-      goal.yaw = near ? yaw : THREE.MathUtils.clamp(yaw, -100, 100);
+      goal.yaw = yaw;
       goal.pitch = THREE.MathUtils.clamp(pitch, low, high);
       Object.assign(pose, { yaw: goal.yaw, pitch: goal.pitch });
       draw();
+    },
+    zoom: (by) => {
+      on.zoom(by);
     },
   });
   const pressNear = (e: MouseEvent) => {
@@ -331,6 +360,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       }
       const turned = next.turn !== view.turn;
       const { yaw, pitch } = goal;
+      if (next.spin && !view.spin) round = 0;
       const same =
         next.mode === view.mode && next.story?.id === view.story?.id && next.open === view.open;
       view = next;
