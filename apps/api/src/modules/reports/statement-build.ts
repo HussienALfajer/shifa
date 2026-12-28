@@ -134,40 +134,6 @@ const firstOpen = (l: Ledger, memberId: string): string | null => {
   return closed ? shiftMonth(closed.month, 1) : startOf(l, memberId);
 };
 
-export interface WaitingMonth {
-  memberId: string;
-  month: string;
-}
-
-/** Each ended month of any doctor that holds something and waits for the owner's approval. */
-export async function waitingStatements(tx: Tx, today: string): Promise<WaitingMonth[]> {
-  const current = monthOf(today);
-  const frozen = Map.groupBy(await frozenStatements(tx), (s) => s.memberId);
-  // What an approved month holds is of that month or before: only the rest can wait.
-  const active = await monthsOf(tx, { left: true });
-  const members = [...frozen.keys()];
-  const rules = Map.groupBy(await rulesOf(tx, members), (r) => r.memberId);
-  const changed = new Set((await labChanges(tx, members, rules)).map((x) => x.memberId));
-  const waiting: WaitingMonth[] = [];
-  for (const member of new Set([...members, ...active.keys()])) {
-    const closed = frozen.get(member)?.at(-1);
-    const mine = active.get(member) ?? [];
-    const months = new Set(mine.map((a) => a.month));
-    // A negative total and what changed behind an approved month wait in the one after it.
-    const behind =
-      closed !== undefined &&
-      (closed.totalMinor < 0n ||
-        changed.has(member) ||
-        mine.some((a) => a.left && a.month <= closed.month));
-    if (behind) months.add(shiftMonth(closed.month, 1));
-    for (const month of months) {
-      if (month > (closed?.month ?? '') && month < current)
-        waiting.push({ memberId: member, month });
-    }
-  }
-  return waiting;
-}
-
 /** Months of the ledger's doctors whose collections came after their approval. */
 const lateMonths = (l: Ledger, memberId: string): string[] => {
   const closed = closedOf(l, memberId)?.month;
@@ -183,7 +149,7 @@ interface Priced {
   settled: Map<string, string | null>;
 }
 
-async function pricedOf(tx: Tx, rows: readonly CollectedRow[]): Promise<Priced> {
+export async function pricedOf(tx: Tx, rows: readonly CollectedRow[]): Promise<Priced> {
   const back = rows.filter((r) => r.own < 0n).map((r) => r.lineId);
   const history = await historyOf(tx, [...new Set(back)]);
   const ids = [...history.values()].flatMap((h) =>
@@ -269,7 +235,7 @@ function linesOfRow(
 }
 
 /** What a lab cost set or changed since the approval leaves each of `members` or takes back. */
-async function labChanges(
+export async function labChanges(
   tx: Tx,
   members: readonly string[],
   rules: ReadonlyMap<string, readonly RuleRow[]>,
@@ -380,23 +346,40 @@ function approved(f: FrozenStatement): BuiltStatement {
   };
 }
 
+/** Those of `members` whose `month` is not behind an approved one. */
+export const liveIn = (l: Ledger, month: string, members: readonly string[]): string[] =>
+  members.filter((m) => {
+    const closed = closedOf(l, m);
+    return closed === null || closed.month < month;
+  });
+
 /** Each of `members`' statement of `month`, frozen or worked out now, in their order. */
 export async function buildMonth(
   tx: Tx,
   l: Ledger,
   month: string,
   members: readonly string[],
-  /** `settlements` of these members, when several months are built at once. */
-  known?: ReadonlyMap<string, BuiltLine[]>,
 ): Promise<BuiltStatement[]> {
-  const live = members.filter((m) => {
-    const closed = closedOf(l, m);
-    return closed === null || closed.month < month;
-  });
-  const rows = live.length > 0 ? await collectedRows(tx, l.scope, live, monthSpan(month)) : [];
+  const live = liveIn(l, month, members);
+  const rows = await collectedRows(tx, l.scope, live, monthSpan(month));
   const priced = await pricedOf(tx, rows);
-  const mine = Map.groupBy(rows, (r) => r.memberId);
-  const behind = known ?? (await settlements(tx, l, live));
+  return monthFrom(l, month, members, { rows, priced, behind: await settlements(tx, l, live) });
+}
+
+/** `buildMonth` from what was read: the month's rows and `settlements` of its live members. */
+export function monthFrom(
+  l: Ledger,
+  month: string,
+  members: readonly string[],
+  read: {
+    rows: readonly CollectedRow[];
+    priced: Priced;
+    behind: ReadonlyMap<string, BuiltLine[]>;
+  },
+): BuiltStatement[] {
+  const { priced, behind } = read;
+  const live = liveIn(l, month, members);
+  const mine = Map.groupBy(read.rows, (r) => r.memberId);
   return members.map((memberId) => {
     const frozen = l.frozen.get(memberId)?.find((f) => f.month === month);
     if (frozen) return approved(frozen);

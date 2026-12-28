@@ -6,15 +6,24 @@ import { branch } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { monthSpan, shiftMonth } from '../../src/modules/reports/periods.ts';
+import { depositOf, refunded, refundOf } from '../billing/credit-support.ts';
+import { issueOf, openedFor, parsed, putOf, readOf } from '../billing/invoices-support.ts';
 import {
   issued,
+  openSession,
   type PaymentWorld,
   paid,
   paymentWorld,
   payOf,
 } from '../billing/payments-support.ts';
 import { registered } from '../queue/support.ts';
-import { countedOn, issuedOn, homeOf as reportsHomeOf } from '../reports/reports-support.ts';
+import {
+  countedOn,
+  issuedOn,
+  receivedOn,
+  homeOf as reportsHomeOf,
+} from '../reports/reports-support.ts';
 import {
   approve,
   headOf,
@@ -190,6 +199,80 @@ describe('the statements', () => {
     expect(res.statusCode).toBe(200);
     expect((await heads()).map(([, month]) => month)).toEqual([LAST, LAST]);
     expect(await strip()).toEqual({ waiting: 2 });
+  });
+
+  it('of many months, read together, are each what the doctors’ page shows', async () => {
+    const [a, b, c] = [w.doctor, w.otherDoctor, await w.day.doctor()];
+    const monthsAgo = (n: number) => shiftMonth(LAST, -n);
+    const lines = [{ serviceId: w.services.implant }, { serviceId: w.services.visit }];
+    await joinedIn(c, monthsAgo(6));
+    for (const m of [b, c]) {
+      await ruled(w, m, { from: `${monthsAgo(11)}-01`, pct: '35', labMode: 'full' });
+    }
+    const work = (time: string, doctor: typeof a, days: string[]) =>
+      worked(w, time, {
+        doctor,
+        lines,
+        discount: { kind: 'amount', value: '333' },
+        lab: '1500',
+        paid: days.map((on) => ({ on, currency: 'USD', amount: '1111' })),
+      });
+    // Seven months in a row, one more than are read at once, and one apart from them; the last read
+    // with the others holds only what came in the last minutes of its last day.
+    const edge = await work('10:00', b, [`${monthsAgo(4)}-01`, `${monthsAgo(3)}-28`]);
+    await receivedOn(edge.receipts[1] ?? '', monthSpan(monthsAgo(3)).to, '23:50');
+    const early = await work(
+      '10:10',
+      b,
+      [8, 7, 6].map((n) => `${monthsAgo(n)}-28`),
+    );
+    await work('10:20', b, [`${monthsAgo(2)}-01`]);
+    await work('10:30', b, [`${monthsAgo(11)}-15`]);
+    // Given back two months after the last of it was collected.
+    await openSession(w, w.accountant);
+    const back = refunded(
+      await refundOf(w, {
+        invoiceId: early.invoice.id,
+        lines: [{ currency: 'USD', amount: '1500' }],
+      }),
+    );
+    await receivedOn(back.receipt.id, `${monthsAgo(4)}-20`);
+    // A deposit of one month whose invoice was issued in the next.
+    const { invoice: draft } = await openedFor(w, '10:40', b);
+    const filled = parsed(
+      await putOf(w, draft, { lines: lines.map((l) => ({ ...l, quantity: 1 })) }),
+    );
+    const { receipt } = paid(
+      await depositOf(w, {
+        invoiceIds: [draft.id],
+        tenders: [{ currency: 'USD', amount: '2000' }],
+      }),
+    );
+    parsed(await issueOf(w, parsed(await readOf(w, filled.id))));
+    await receivedOn(receipt.id, `${monthsAgo(6)}-20`);
+    await issuedOn(draft.id, `${monthsAgo(5)}-10`);
+    // Another doctor in the same months, the first of them approved.
+    await work(
+      '10:50',
+      c,
+      [6, 5, 4].map((n) => `${monthsAgo(n)}-12`),
+    );
+    const first = await headOf(w, c, monthsAgo(6));
+    expect((await approve(w, c, monthsAgo(6), first.share.minor)).statusCode).toBe(200);
+    // Behind the approved month of a third, and in the open one.
+    await work('11:00', a, [`${PREV}-20`, `${LAST}-20`]);
+
+    const items = await waitingStatements(app(), w.owner);
+    const monthsOf = (m: typeof a) =>
+      items.filter((h) => h.memberId === m.membershipId).map((h) => h.month);
+    expect(monthsOf(a)).toEqual([LAST]);
+    expect(monthsOf(b)).toEqual([11, 8, 7, 6, 5, 4, 3, 2, 0].map(monthsAgo));
+    expect(monthsOf(c)).toEqual([5, 4].map(monthsAgo));
+    for (const head of items) {
+      const doctor = [a, b, c].find((m) => m.membershipId === head.memberId) ?? a;
+      expect(head).toEqual(await headOf(w, doctor, head.month));
+    }
+    expect(items.every((h) => h.share.minor !== '0')).toBe(true);
   });
 
   it('are nobody else’s, and never another clinic’s', async () => {

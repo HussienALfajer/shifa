@@ -3,4 +3,4 @@ export { overdueInstallments } from './debts.ts';
 export { ReportFileJob } from './report-file-job.ts';
 export { PLAIN } from './report-reads.ts';
 export { ReportsModule } from './reports.module.ts';
-export { waitingStatements } from './statement-build.ts';
+export { waitingStatements } from './statement-waiting.ts';

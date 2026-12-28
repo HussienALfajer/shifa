@@ -9,7 +9,7 @@ export {
   ruleWire,
 } from './commission-store.ts';
 export { visibleInvoiceCharts, writeReach } from './invoice-access.ts';
-export { linesOf, memberNames, numberText, userNames } from './invoices-store.ts';
+export { memberNames, numberText, userNames } from './invoices-store.ts';
 export { heldBillingCommand } from './invoices-writes.ts';
 export {
   type OfflineBillingResult,
