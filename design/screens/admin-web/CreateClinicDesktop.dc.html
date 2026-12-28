@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إنشاء عيادة · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1088px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="CreateClinic" width="1440" height="1088" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Empty","label":"نموذج فارغ"},{"value":"Missing","label":"حقول ناقصة عند الإرسال"},{"value":"Suspended","label":"اختيار «موقوفة»: تحذير"},{"value":"Filled","label":"نموذج مكتمل"},{"value":"Sending","label":"جارٍ الإنشاء"},{"value":"PhoneInvalid","label":"رفض الخادم: رقم غير صحيح"},{"value":"Pending","label":"للرقم عيادة أخرى لم يُكمل مالكها الإعداد"},{"value":"Offline","label":"لا اتصال: لا نعرف إن أُنشئت"},{"value":"ServerError","label":"خطأ في الخادم"},{"value":"Created","label":"أُنشئت: رابط الإعداد مرة واحدة"},{"value":"CreatedInvitation","label":"أُنشئت لرقم له حساب: رابط دعوة"},{"value":"LeaveAsk","label":"المغادرة قبل نسخ الرابط: سؤال"},{"value":"OpenClinicAsk","label":"«فتح صفحة العيادة» قبل النسخ: سؤال"},{"value":"OpenClinic","label":"غادر دون نسخ: صفحة العيادة الجديدة"}],"default":"Empty"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1088}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Empty', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

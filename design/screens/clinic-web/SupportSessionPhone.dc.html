@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دخول الدعم · للقراءة فقط · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 1537px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="SupportSession" width="390" height="1537" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Opening","label":"فتح دخول الدعم"},{"value":"Opened","label":"فُتح: العيادة كما يراها مالكها"},{"value":"LinkInvalid","label":"رابط مستعمل أو أقدم من دقيقتين"},{"value":"NoToken","label":"عنوان بلا رمز"},{"value":"OpenFailed","label":"تعذّر فتح دخول الدعم"},{"value":"Home","label":"شريط دخول الدعم فوق كل صفحة"},{"value":"EndingSoon","label":"تبقّت 4 دقائق"},{"value":"PhoneMenu","label":"التنقل على الهاتف: بلا «حسابي»"},{"value":"Team","label":"الفريق للقراءة فقط"},{"value":"Member","label":"درج عضو: كل الإجراءات معطّلة"},{"value":"Branches","label":"الفروع للقراءة فقط"},{"value":"Settings","label":"الإعدادات للقراءة فقط"},{"value":"WriteRefused","label":"طلب كتابة رفضه الخادم"},{"value":"EndAsk","label":"إنهاء دخول الدعم: سؤال"},{"value":"EndedSelf","label":"انتهى: أنهيته من هذا التبويب"},{"value":"EndedOwner","label":"انتهى: أنهاه المالك"},{"value":"EndedExpiry","label":"انتهى: انقضت المدة"},{"value":"EndedAdmin","label":"انتهى: أنهاه مدير منصة"},{"value":"EndedTabOpen","label":"انتهى: التبويب لم يُغلق"}],"default":"Opening"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":1537}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Opening', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

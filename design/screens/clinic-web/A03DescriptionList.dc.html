@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>DescriptionList · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="dls {{ cls }}" aria-label="{{ ariaLabel }}" data-density="{{ density }}">
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" label="{{ loadingLabel }}" lines="{{ four }}"></x-import></sc-if>
+  <sc-for list="{{ sections }}" as="s" hint-placeholder-count="2">
+    <section class="dls-sec">
+      <sc-if value="{{ s.hasTitle }}" hint-placeholder-val="{{ true }}"><h3>{{ s.title }}</h3></sc-if>
+      <dl>
+        <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2">
+          <div class="dls-row">
+            <dt>{{ r.label }}</dt>
+            <dd class="{{ r.ddCls }}"><span class="{{ r.kind }}">{{ r.value }}</span><sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.badgeTone }}" icon="{{ r.badgeIcon }}" children="{{ r.badge }}"></x-import></sc-if></dd>
+          </div>
+        </sc-for>
+      </dl>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sections": {"editor": null}, "columns": {"editor": "enum", "options": [{"value": "one", "label": "عمود"}, {"value": "two", "label": "عمودان"}], "default": "one"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "loading": {"editor": "boolean", "default": false}, "$preview": {"width": 560, "height": 360}}'>
+// DescriptionList (proposed, A-03-01): labels and their values, grouped by section; an empty value
+// shows «—» muted; a value may carry one badge («حساس»); latin values (numbers of cards, codes) are
+// isolated left to right; one column, or two when there is room.
+const DEMO = [
+  { title: 'الإحالة', rows: [{ label: 'جهة الإحالة', value: 'طبيب آخر' }] },
+  { title: 'التأمين', rows: [{ label: 'شركة التأمين', value: 'تأمين الشمال' }, { label: 'رقم بطاقة التأمين', value: '40017733', kind: 'latin' }] },
+  { title: 'الإعفاء', rows: [{ label: 'سبب الإعفاء من الرسوم', value: 'حالة اجتماعية', badge: 'حساس', badgeTone: 'warning', badgeIcon: 'eye' }, { label: 'أفضل وقت للاتصال', value: '' }] }
+];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const loading = !!p.loading;
+    const sections = loading ? [] : (p.sections ?? DEMO).map((s) => ({
+      title: s.title ?? '', hasTitle: !!s.title,
+      rows: s.rows.map((r) => {
+        const empty = r.value === '' || r.value == null;
+        return { label: r.label, value: empty ? (p.emptyText ?? '—') : r.value, kind: r.kind ?? '', ddCls: empty ? 'empty' : '', hasBadge: !!r.badge, badge: r.badge ?? '', badgeTone: r.badgeTone ?? 'neutral', badgeIcon: r.badgeIcon };
+      })
+    }));
+    return {
+      cls: p.columns === 'two' ? 'two' : '', ariaLabel: p.ariaLabel ?? 'حقول العيادة', density: p.density ?? 'comfortable',
+      sections, loading, loadingLabel: p.loadingLabel ?? 'جارٍ التحميل', four: 4
+    };
+  }
+}
+</script>
+</body>
+</html>

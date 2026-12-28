@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · دخول الدعم · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1155px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="ClinicSupport" width="1440" height="1155" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Form","label":"فتح دخول الدعم والسجل"},{"value":"Open","label":"دخولك مفتوح: متبقٍّ 42 دقيقة"},{"value":"Loading","label":"تحميل دخول الدعم"},{"value":"Failed","label":"تعذّر تحميل دخول الدعم"},{"value":"LogEmpty","label":"لا دخول دعم بعد"},{"value":"Suspended","label":"عيادة موقوفة: يمكن فتح الدخول"},{"value":"ReasonShort","label":"سبب قصير"},{"value":"Opening","label":"جارٍ فتح الدخول"},{"value":"OpenedBlocked","label":"فُتح الدخول ومنع المتصفح التبويب الجديد"},{"value":"Active","label":"لديك دخول مفتوح من تبويب آخر"},{"value":"OpenServerError","label":"لم يُفتح: خطأ في الخادم"},{"value":"OpenOffline","label":"لم يصل الرد: لا نعرف إن فُتح"},{"value":"HandoffBlocked","label":"«فتح عيادة الويب»: منع المتصفح التبويب"},{"value":"HandoffGone","label":"انتهى الدخول قبل فتح عيادة الويب"},{"value":"EndAsk","label":"إنهاء الدخول: سؤال"},{"value":"Ended","label":"انتهى دخولك"},{"value":"EndedMeanwhile","label":"انتهى الدخول في الأثناء"}],"default":"Form"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1155}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Form', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

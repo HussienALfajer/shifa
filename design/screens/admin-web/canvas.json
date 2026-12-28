@@ -1,0 +1,1096 @@
+{
+  "artboards": [
+    {
+      "file": "AdminSignInDesktop.dc.html",
+      "x": 0,
+      "y": 700,
+      "w": 1804,
+      "h": 900,
+      "title": "تسجيل الدخول · سطح المكتب · 22 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminSignInPhone.dc.html",
+      "x": 1884,
+      "y": 700,
+      "w": 754,
+      "h": 844,
+      "title": "تسجيل الدخول · هاتف · 22 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminSetupLinkDesktop.dc.html",
+      "x": 0,
+      "y": 2080,
+      "w": 1804,
+      "h": 900,
+      "title": "رابط الإعداد · سطح المكتب · 18 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminSetupLinkPhone.dc.html",
+      "x": 1884,
+      "y": 2080,
+      "w": 754,
+      "h": 844,
+      "title": "رابط الإعداد · هاتف · 18 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminMfaChallengeDesktop.dc.html",
+      "x": 0,
+      "y": 3460,
+      "w": 1804,
+      "h": 900,
+      "title": "التحقق بخطوتين · طلب الرمز · سطح المكتب · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminMfaChallengePhone.dc.html",
+      "x": 1884,
+      "y": 3460,
+      "w": 754,
+      "h": 864,
+      "title": "التحقق بخطوتين · طلب الرمز · هاتف · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminMfaEnrolDesktop.dc.html",
+      "x": 0,
+      "y": 4840,
+      "w": 1804,
+      "h": 900,
+      "title": "التحقق بخطوتين · الربط · سطح المكتب · 16 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminMfaEnrolPhone.dc.html",
+      "x": 1884,
+      "y": 4840,
+      "w": 754,
+      "h": 864,
+      "title": "التحقق بخطوتين · الربط · هاتف · 17 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicsDesktop.dc.html",
+      "x": 0,
+      "y": 6220,
+      "w": 1804,
+      "h": 900,
+      "title": "العيادات · سطح المكتب · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicsPhone.dc.html",
+      "x": 1884,
+      "y": 6220,
+      "w": 754,
+      "h": 1158,
+      "title": "العيادات · هاتف · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "CreateClinicDesktop.dc.html",
+      "x": 0,
+      "y": 7858,
+      "w": 1804,
+      "h": 1088,
+      "title": "إنشاء عيادة · سطح المكتب · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "CreateClinicPhone.dc.html",
+      "x": 1884,
+      "y": 7858,
+      "w": 754,
+      "h": 2301,
+      "title": "إنشاء عيادة · هاتف · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicDesktop.dc.html",
+      "x": 0,
+      "y": 10639,
+      "w": 1804,
+      "h": 1040,
+      "title": "صفحة العيادة · سطح المكتب · 12 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicPhone.dc.html",
+      "x": 1884,
+      "y": 10639,
+      "w": 754,
+      "h": 2435,
+      "title": "صفحة العيادة · هاتف · 12 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OwnerCardDesktop.dc.html",
+      "x": 0,
+      "y": 13554,
+      "w": 1804,
+      "h": 1128,
+      "title": "بطاقة المالك · سطح المكتب · 18 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OwnerCardPhone.dc.html",
+      "x": 1884,
+      "y": 13554,
+      "w": 754,
+      "h": 2180,
+      "title": "بطاقة المالك · هاتف · 18 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PhoneDialogDesktop.dc.html",
+      "x": 0,
+      "y": 16214,
+      "w": 1804,
+      "h": 1128,
+      "title": "تصحيح هاتف المالك · سطح المكتب · 9 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PhoneDialogPhone.dc.html",
+      "x": 1884,
+      "y": 16214,
+      "w": 754,
+      "h": 2102,
+      "title": "تصحيح هاتف المالك · هاتف · 9 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "LinkShownDesktop.dc.html",
+      "x": 0,
+      "y": 18796,
+      "w": 1804,
+      "h": 1151,
+      "title": "رابط المالك مرة واحدة · سطح المكتب · 8 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "LinkShownPhone.dc.html",
+      "x": 1884,
+      "y": 18796,
+      "w": 754,
+      "h": 2210,
+      "title": "رابط المالك مرة واحدة · هاتف · 8 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicLimitsDesktop.dc.html",
+      "x": 0,
+      "y": 21486,
+      "w": 1804,
+      "h": 900,
+      "title": "صفحة العيادة · الاشتراك والحدود · سطح المكتب · 23 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicLimitsPhone.dc.html",
+      "x": 1884,
+      "y": 21486,
+      "w": 754,
+      "h": 2321,
+      "title": "صفحة العيادة · الاشتراك والحدود · هاتف · 23 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicSettingsDesktop.dc.html",
+      "x": 0,
+      "y": 24287,
+      "w": 1804,
+      "h": 900,
+      "title": "صفحة العيادة · الإعدادات · سطح المكتب · 15 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicSettingsPhone.dc.html",
+      "x": 1884,
+      "y": 24287,
+      "w": 754,
+      "h": 1381,
+      "title": "صفحة العيادة · الإعدادات · هاتف · 15 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicSupportDesktop.dc.html",
+      "x": 0,
+      "y": 26148,
+      "w": 1804,
+      "h": 1155,
+      "title": "صفحة العيادة · دخول الدعم · سطح المكتب · 17 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicSupportPhone.dc.html",
+      "x": 1884,
+      "y": 26148,
+      "w": 754,
+      "h": 3402,
+      "title": "صفحة العيادة · دخول الدعم · هاتف · 17 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicUsageDesktop.dc.html",
+      "x": 0,
+      "y": 30030,
+      "w": 1804,
+      "h": 935,
+      "title": "صفحة العيادة · الاستخدام · سطح المكتب · 6 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ClinicUsagePhone.dc.html",
+      "x": 1884,
+      "y": 30030,
+      "w": 754,
+      "h": 1934,
+      "title": "صفحة العيادة · الاستخدام · هاتف · 6 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "FlagsDesktop.dc.html",
+      "x": 0,
+      "y": 32444,
+      "w": 1804,
+      "h": 900,
+      "title": "الميزات التجريبية · سطح المكتب · 5 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "FlagsPhone.dc.html",
+      "x": 1884,
+      "y": 32444,
+      "w": 754,
+      "h": 1729,
+      "title": "الميزات التجريبية · هاتف · 5 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "FlagDialogDesktop.dc.html",
+      "x": 0,
+      "y": 34653,
+      "w": 1804,
+      "h": 900,
+      "title": "تغيير ميزة تجريبية · سطح المكتب · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "FlagDialogPhone.dc.html",
+      "x": 1884,
+      "y": 34653,
+      "w": 754,
+      "h": 2276,
+      "title": "تغيير ميزة تجريبية · هاتف · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminAnnouncementsDesktop.dc.html",
+      "x": 0,
+      "y": 37409,
+      "w": 1804,
+      "h": 900,
+      "title": "الإعلانات · سطح المكتب · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminAnnouncementsPhone.dc.html",
+      "x": 1884,
+      "y": 37409,
+      "w": 754,
+      "h": 1150,
+      "title": "الإعلانات · هاتف · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminAnnouncementDialogDesktop.dc.html",
+      "x": 0,
+      "y": 39039,
+      "w": 1804,
+      "h": 900,
+      "title": "إعلان جديد وتعديله · سطح المكتب · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminAnnouncementDialogPhone.dc.html",
+      "x": 1884,
+      "y": 39039,
+      "w": 754,
+      "h": 1770,
+      "title": "إعلان جديد وتعديله · هاتف · 14 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PlacesDesktop.dc.html",
+      "x": 0,
+      "y": 41289,
+      "w": 1804,
+      "h": 913,
+      "title": "المدن والمناطق · سطح المكتب · 17 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PlacesPhone.dc.html",
+      "x": 1884,
+      "y": 41289,
+      "w": 754,
+      "h": 3210,
+      "title": "المدن والمناطق · هاتف · 17 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PlaceDialogsDesktop.dc.html",
+      "x": 0,
+      "y": 44979,
+      "w": 1804,
+      "h": 900,
+      "title": "إعادة تسمية مكان وأرشفته · سطح المكتب · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "PlaceDialogsPhone.dc.html",
+      "x": 1884,
+      "y": 44979,
+      "w": 754,
+      "h": 2637,
+      "title": "إعادة تسمية مكان وأرشفته · هاتف · 13 حالة",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminOtherDesktop.dc.html",
+      "x": 0,
+      "y": 48096,
+      "w": 1804,
+      "h": 900,
+      "title": "عدم النشاط والخروج وصفحات أخرى · سطح المكتب · 6 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminOtherPhone.dc.html",
+      "x": 1884,
+      "y": 48096,
+      "w": 754,
+      "h": 844,
+      "title": "عدم النشاط والخروج وصفحات أخرى · هاتف · 6 حالات",
+      "page": "admin-screens",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ClinicalLists.dc.html",
+      "x": 0,
+      "y": 260,
+      "w": 1804,
+      "h": 960,
+      "title": "A07ClinicalLists · القوائم السريرية · مقترح",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ClinicalListsPhone.dc.html",
+      "x": 1884,
+      "y": 260,
+      "w": 760,
+      "h": 1600,
+      "title": "A07ClinicalListsPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ClinicalLists.dc.html",
+      "x": 0,
+      "y": 2460,
+      "w": 1804,
+      "h": 1200,
+      "title": "A08ClinicalLists · القوائم السريرية · الأدوية والقوالب والعبارات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ClinicalListsPhone.dc.html",
+      "x": 1884,
+      "y": 2460,
+      "w": 760,
+      "h": 1900,
+      "title": "A08ClinicalListsPhone · القوائم السريرية · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10VoicePacks.dc.html",
+      "x": 0,
+      "y": 5360,
+      "w": 1804,
+      "h": 1400,
+      "title": "A10VoicePacks · حزم الصوت",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10VoicePacksPhone.dc.html",
+      "x": 1884,
+      "y": 5360,
+      "w": 760,
+      "h": 2200,
+      "title": "A10VoicePacksPhone · حزم الصوت · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09ClinicMessaging.dc.html",
+      "x": 0,
+      "y": 9920,
+      "w": 1784,
+      "h": 1200,
+      "title": "A09ClinicMessaging · صفحة العيادة · الرسائل",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09ClinicMessagingPhone.dc.html",
+      "x": 1864,
+      "y": 9920,
+      "w": 760,
+      "h": 1600,
+      "title": "A09ClinicMessagingPhone · صفحة العيادة · الرسائل · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Platform.dc.html",
+      "x": 0,
+      "y": 12040,
+      "w": 1784,
+      "h": 1200,
+      "title": "A09Platform · واتساب المنصة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09PlatformPhone.dc.html",
+      "x": 1864,
+      "y": 12040,
+      "w": 760,
+      "h": 1600,
+      "title": "A09PlatformPhone · واتساب المنصة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyQueue.dc.html",
+      "x": 0,
+      "y": 16000,
+      "w": 1784,
+      "h": 1000,
+      "title": "A11VerifyQueue · توثيق الأطباء",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyQueuePhone.dc.html",
+      "x": 1864,
+      "y": 16000,
+      "w": 760,
+      "h": 1400,
+      "title": "A11VerifyQueuePhone · توثيق الأطباء · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyOne.dc.html",
+      "x": 0,
+      "y": 17920,
+      "w": 1784,
+      "h": 1200,
+      "title": "A11VerifyOne · طلب توثيق واحد",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyOnePhone.dc.html",
+      "x": 1864,
+      "y": 17920,
+      "w": 760,
+      "h": 1600,
+      "title": "A11VerifyOnePhone · طلب توثيق واحد · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Address.dc.html",
+      "x": 0,
+      "y": 20040,
+      "w": 1784,
+      "h": 1000,
+      "title": "A11Address · عنوان الصفحة العامة لعيادة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11AddressPhone.dc.html",
+      "x": 1864,
+      "y": 20040,
+      "w": 760,
+      "h": 1400,
+      "title": "A11AddressPhone · عنوان الصفحة العامة لعيادة",
+      "page": "proposals",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "intro",
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "text": "Admin Web Screens. One sheet per screen: the screen on a desktop window and on a phone. Select a board and open Tweaks to choose the state it opens at (every state the screen can show and every answer of the server) and the light or dark theme; in Play, the panel at the right of each board restarts the app at any state or theme without changing Tweaks, and «Reset» goes back to them. Every board is admin web itself (packages/web-shell: the same pages, router and Shifa components), opened at that state with a fake server that answers as the API's contracts say, with synthetic data; nothing is drawn by hand. In Play: password Shifa-2026, code 123456; anything else is refused as the server would. Rebuilt from the code by packages/web-shell/scripts/screens (ADR-0049). Admin web is drawn for the desktop; its phone boards show how it renders in a phone's window.",
+      "size": 24,
+      "fill": "green",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminSignIn",
+      "x": 0,
+      "y": 440,
+      "w": 240,
+      "maxW": 3278,
+      "text": "تسجيل الدخول · /sign-in · 22",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminSignIn",
+      "x": 2718,
+      "y": 700,
+      "w": 560,
+      "text": "Sign-in on admin web: the same screen as clinic web with admin web’s words, without the remembered phone; empty fields, a wrong password, sending, the keyboard warnings, the phone and address locks, no network and a server error, a person who is not a super admin, and every reason a person is sent here (`?reason=`). Code: src/auth/sign-in.tsx, src/auth/sign-in-notice.tsx, src/auth/auth-layout.tsx, src/auth/lock.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminSetupLink",
+      "x": 0,
+      "y": 1820,
+      "w": 240,
+      "maxW": 3278,
+      "text": "رابط الإعداد · /setup#token · 18",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminSetupLink",
+      "x": 2718,
+      "y": 2080,
+      "w": 560,
+      "text": "A super admin’s setup link on admin web: reading it, an invalid or used link, no network and a server error; the password rules while typing; every refusal of the server (empty, mismatch, too short, common, contains the phone, an account that exists) and a failed send; then enrolment of the second factor. Code: src/auth/setup-link.tsx, src/auth/auth-layout.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminMfaChallenge",
+      "x": 0,
+      "y": 3200,
+      "w": 240,
+      "maxW": 3278,
+      "text": "التحقق بخطوتين · طلب الرمز · /mfa · 13",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminMfaChallenge",
+      "x": 2718,
+      "y": 3460,
+      "w": 560,
+      "text": "The challenge after a super admin’s password: the code from the app (greeting the person by name), a wrong code, sending, the lock after too many codes, a recovery code instead (empty, wrong), no network and a server error; a right code goes on to the clinics. Code: src/auth/mfa.tsx, src/auth/mfa-challenge.tsx, src/auth/me.ts, src/auth/lock.ts, src/auth/lock-callout.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminMfaEnrol",
+      "x": 0,
+      "y": 4580,
+      "w": 240,
+      "maxW": 3278,
+      "text": "التحقق بخطوتين · الربط · /mfa · 17",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminMfaEnrol",
+      "x": 2718,
+      "y": 4840,
+      "w": 560,
+      "text": "Enrolment, required of every super admin (in admin web’s words): step 1 the app, step 2 the QR code and the key (folded on a phone), step 3 the code; the key that failed to load, a wrong code, the device clock off, the lock; then the ten recovery codes, shown once. Code: src/auth/mfa.tsx, src/auth/mfa-enrol.tsx, src/auth/recovery-codes.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-Clinics",
+      "x": 0,
+      "y": 5960,
+      "w": 240,
+      "maxW": 3278,
+      "text": "العيادات · / · 14",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-Clinics",
+      "x": 2718,
+      "y": 6220,
+      "w": 560,
+      "text": "Admin web’s home in its frame (the logo, «إدارة شفاء», the avatar; «العيادات» and «خروج»): every clinic newest first with type, status, end date («ينتهي خلال 5 أيام»), owner and «لم يُكمل الإعداد», its last activity and sign-ins of the last 7 days (A-02-08); «بلا نشاط منذ 7 أيام» (the quiet clinics, or every clinic active); loading, no clinic yet, a failed read; the search (a match, none), the status filter with its counts (one with no clinic), the hidden creation date in «الأعمدة». Code: src/admin/clinics-page.tsx, src/admin/admin-frame.tsx, src/admin/button-link.tsx, src/account/load-failed.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-CreateClinic",
+      "x": 0,
+      "y": 7598,
+      "w": 240,
+      "maxW": 3278,
+      "text": "إنشاء عيادة · /clinics/new · 14",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-CreateClinic",
+      "x": 2718,
+      "y": 7858,
+      "w": 560,
+      "text": "Creating a clinic and its owner: the empty form, every field missing, «موقوفة» with its warning, a filled form, sending; the server’s refusals (a phone it cannot read, a phone whose other clinic is not set up), no network and a server error; then the clinic created with the owner’s link shown once (a setup link, or an invitation for a phone with an account), and the question before leaving it uncopied. Code: src/admin/create-clinic-page.tsx, src/admin/data.ts, src/admin/phone.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-Clinic",
+      "x": 0,
+      "y": 10379,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحة العيادة · /clinics/:id · 12",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-Clinic",
+      "x": 2718,
+      "y": 10639,
+      "w": 560,
+      "text": "A clinic’s page: its name, type, creation date and status badge; the status and subscription card («حفظ» waits for a change, a warning when choosing «موقوفة», saving, saved, a server error that names the status still in force, a lost answer); loading, a failed read and an address with no clinic. Code: src/admin/clinic-page.tsx, src/admin/data.ts, src/account/load-failed.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-OwnerCard",
+      "x": 0,
+      "y": 13294,
+      "w": 240,
+      "maxW": 3278,
+      "text": "بطاقة المالك · /clinics/:id · 18",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-OwnerCard",
+      "x": 2718,
+      "y": 13554,
+      "w": 560,
+      "text": "The owner card: an owner who has set up (masked phone), a pending owner with the link’s expiry, an expired link, no owner; each support action asked first (a new setup link, worded for a pending or a set-up owner; reset the second factor; end the sessions), being done, done, refused because the owner has not set up, a server error and a lost answer, and the new link shown once. Code: src/admin/owner-card.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-PhoneDialog",
+      "x": 0,
+      "y": 15954,
+      "w": 240,
+      "maxW": 3278,
+      "text": "تصحيح هاتف المالك · /clinics/:id · 9",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-PhoneDialog",
+      "x": 2718,
+      "y": 16214,
+      "w": 560,
+      "text": "Correcting a pending owner’s phone: the dialog, an empty number, sending; the server’s refusals (a phone it cannot read, a phone whose other clinic is not set up, an owner who set up meanwhile, which closes and reads the clinic again), no network and a server error; the new link shown once on the card. Code: src/admin/phone-dialog.tsx, src/admin/phone.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-LinkShown",
+      "x": 0,
+      "y": 18536,
+      "w": 240,
+      "maxW": 3278,
+      "text": "رابط المالك مرة واحدة · /clinics/:id · 8",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-LinkShown",
+      "x": 2718,
+      "y": 18796,
+      "w": 560,
+      "text": "The owner’s link, shown once: the copy field with copy and WhatsApp and the expiry, the QR code for an owner who is present; a setup link or an invitation (a phone with an account); copied (or refused by the browser); the question before leaving it uncopied, stayed or left. Code: src/admin/link-shown.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-ClinicLimits",
+      "x": 0,
+      "y": 21226,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحة العيادة · الاشتراك والحدود · /clinics/:id · 23",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-ClinicLimits",
+      "x": 2718,
+      "y": 21486,
+      "w": 560,
+      "text": "The clinic page’s «الاشتراك والحدود» tab: the plan from the clinic’s type with «تغيير النوع»; each limit with its plan value, override (an active one until a date with its reason, an expired one struck through), effective value and use («—» while not counted). The override dialog (the plan and the use, value, a required reason, an optional expiry after today): a missing reason, sending, saved, the server refusing a field, a key changed meanwhile, a server error, a lost answer. Removing an override (asked first, saved, failed), a limit’s history (every change, empty, loading), and the type change with its preview (a limit over the new value warned, loading, saved, failed, a lost answer). Loading and a failed read. Code: src/admin/limits-tab.tsx, src/admin/override-dialog.tsx, src/admin/override-history.tsx, src/admin/type-dialog.tsx, src/admin/tab-parts.tsx, src/admin/clinic-data.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-ClinicSettings",
+      "x": 0,
+      "y": 24027,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحة العيادة · الإعدادات · /clinics/:id · 15",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-ClinicSettings",
+      "x": 2718,
+      "y": 24287,
+      "w": 560,
+      "text": "The clinic page’s «الإعدادات» tab: each setting with its effective value and where it comes from («موروث من: الإعداد الافتراضي», «من: الإدارة», «من: المنصة»), «مقفل من الإدارة»; the super admin only locks with a value and unlocks, never sets: the lock dialog (a value from the setting’s choices), locked, a value the server refuses, a lock of the platform meanwhile, a setting gone meanwhile, a server error; unlocking (asked first, done). A platform lock offers no action. No setting yet, loading and a failed read. Code: src/admin/settings-tab.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-ClinicSupport",
+      "x": 0,
+      "y": 25888,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحة العيادة · دخول الدعم · /clinics/:id · 17",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-ClinicSupport",
+      "x": 2718,
+      "y": 26148,
+      "w": 560,
+      "text": "The clinic page’s «دخول الدعم» tab: the form (a reason of 10 to 500 characters, 30 min to 4 h) that opens clinic web in a new tab at a single-use hand-off; a short reason, opening, a grant already open from another tab, a server error, a lost answer. With this super admin’s grant open: «دخولك مفتوح» with the time left, «فتح عيادة الويب» and «إنهاء» (asked, ended, ended meanwhile). The canvas’s frames allow no new tab, so a hand-off there shows the browser’s refusal, as a browser blocking pop-ups would. A suspended clinic can still be opened. The log below in the DataTable with «السبب» wrapping; no grant yet; loading and a failed read. Code: src/admin/support-tab.tsx, src/admin/support-log.tsx, src/admin/support-handoff.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-ClinicUsage",
+      "x": 0,
+      "y": 29770,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحة العيادة · الاستخدام · /clinics/:id · 6",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-ClinicUsage",
+      "x": 2718,
+      "y": 30030,
+      "w": 560,
+      "text": "The clinic page’s «الاستخدام» tab: the last activity, today’s four figures (each with yesterday’s or its whole), the last 30 Damascus days in the UsageChart with the total and its change against the 30 days before, the daily average, the highest day and the days without activity; the series switched to members who signed in; a quiet suspended clinic; a clinic with no counter yet; loading and a failed read. Code: src/admin/usage-tab.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-Flags",
+      "x": 0,
+      "y": 32184,
+      "w": 240,
+      "maxW": 3278,
+      "text": "الميزات التجريبية · /flags · 5",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-Flags",
+      "x": 2718,
+      "y": 32444,
+      "w": 560,
+      "text": "Every short-lived flag declared in code: its description and key, the default in code, its mode as a badge (danger «مطفأة للجميع» once switched off, as a kill switch, neutral while never changed), the clinics of «لعيادات مختارة» or those kept while off, the reason and who changed it last. Loading, a failed read (no network, a server error) and no flag declared yet. Code: src/admin/flags/flags-page.tsx, src/admin/flags/data.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-FlagDialog",
+      "x": 0,
+      "y": 34393,
+      "w": 240,
+      "maxW": 3278,
+      "text": "تغيير ميزة تجريبية · /flags · 13",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-FlagDialog",
+      "x": 2718,
+      "y": 34653,
+      "w": 560,
+      "text": "«تغيير» of a flag: the mode (off for all with its kill-switch warning, on for all, selected clinics with the clinic picker), the reason of 10–500 characters; «متابعة» checks them, then a confirmation names the change and the clinics. Saving, saved (the page names the new mode and reads again), the server’s refusals on the reason or the clinics back on the field, a flag gone from the code (the page names it), no network and a server error kept in the confirmation. Code: src/admin/flags/flag-dialog.tsx, src/admin/a02.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminAnnouncements",
+      "x": 0,
+      "y": 37149,
+      "w": 240,
+      "maxW": 3278,
+      "text": "الإعلانات · /announcements · 13",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminAnnouncements",
+      "x": 2718,
+      "y": 37409,
+      "w": 560,
+      "text": "Announcements by status (active first), each status with its count: each row its level, body, author, period, state, targets and how many targeted members closed it; «تعديل» and «إنهاء الآن» (or «إلغاء» before it starts) while it has not ended. The scheduled and ended lists, a status with none, none at all, loading and a failed read; ending one (the question, ended, one that ended meanwhile, no network kept in the question) and cancelling a scheduled one. Code: src/admin/announcements/announcements-page.tsx, src/admin/announcements/data.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminAnnouncementDialog",
+      "x": 0,
+      "y": 38779,
+      "w": 240,
+      "maxW": 3278,
+      "text": "إعلان جديد وتعديله · /announcements · 14",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminAnnouncementDialog",
+      "x": 2718,
+      "y": 39039,
+      "w": 560,
+      "text": "«إعلان جديد» and «تعديل الإعلان»: the body (plain text up to 280 characters; a link refused before sending, with the rule the server applies), the level, a preview of the banner as members will see it, start and optional end, all clinics or selected ones with the clinic picker. Missing body or clinics, publishing, published, an edit saved, a refused end time, one that ended meanwhile, no network and a server error kept with the input. Code: src/admin/announcements/announcement-dialog.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-Places",
+      "x": 0,
+      "y": 41029,
+      "w": 240,
+      "maxW": 3278,
+      "text": "المدن والمناطق · /places · 17",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-Places",
+      "x": 2718,
+      "y": 41289,
+      "w": 560,
+      "text": "The cities and the areas of the chosen one, each with how many branches hold it, in how many clinics, with how many doctors (counts only); a city without areas; «عرض المؤرشفة» with «استعادة»; the search on the client with the Arabic fold («الشهبا» finds «الشهباء»), and no match; adding a city or an area (added, an empty name, a name that exists in the city, a name the server cannot read); no city yet, loading and a failed read; a restore refused or without network. Code: src/admin/places/places-page.tsx, src/admin/places/place-parts.tsx, src/admin/places/data.ts.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-PlaceDialogs",
+      "x": 0,
+      "y": 44719,
+      "w": 240,
+      "maxW": 3278,
+      "text": "إعادة تسمية مكان وأرشفته · /places · 13",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-PlaceDialogs",
+      "x": 2718,
+      "y": 44979,
+      "w": 560,
+      "text": "From a place’s menu: rename it (how many branches and clinics show the new name, a name that exists in the city, an empty name, a name the server cannot read, saving, saved, gone meanwhile, no network) and archive it (the question with the branches and clinics that keep it, archived, archived meanwhile, no network kept in the question). Code: src/admin/places/place-dialogs.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "title-AdminOther",
+      "x": 0,
+      "y": 47836,
+      "w": 240,
+      "maxW": 3278,
+      "text": "عدم النشاط والخروج وصفحات أخرى · / · /about · * · 6",
+      "kind": "title1",
+      "page": "admin-screens"
+    },
+    {
+      "id": "about-AdminOther",
+      "x": 2718,
+      "y": 48096,
+      "w": 560,
+      "text": "The idle warning over the clinics (its countdown, and «متابعة العمل» that found no network), «خروج» from the frame back to sign-in, and the shell’s remaining pages on admin web, still the A-01-06 placeholders: about, signed in and signed out, and an address that does not exist. Code: src/idle-dialog.tsx, src/use-idle.tsx, src/pages.tsx.",
+      "page": "admin-screens"
+    },
+    {
+      "id": "a07-title-A07ClinicalLists",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "maxW": 2644,
+      "text": "A-07-01 · القوائم السريرية: النسخ، المراجعة، التفعيل · مقترح مرسوم باليد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08ClinicalLists",
+      "x": 0,
+      "y": 2200,
+      "w": 240,
+      "maxW": 2644,
+      "text": "القوائم السريرية: الأدوية وقوالب الوصفات وعبارات التقارير (A-08)",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-intro",
+      "x": 0,
+      "y": 4800,
+      "w": 1200,
+      "text": "A-10 · حزم الصوت لمشرف المنصة. الاستماع والعلامات والنشر تعمل في Play، والصوت نفسه صامت في الرسم.",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10VoicePacks",
+      "x": 0,
+      "y": 5100,
+      "w": 240,
+      "maxW": 2644,
+      "text": "حزم الصوت: رفع واستماع ونشر (A-10)",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-head",
+      "x": 0,
+      "y": 8960,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-09 · الرسائل وواتساب وتوثيق الهواتف · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09ClinicMessaging",
+      "x": 0,
+      "y": 9660,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صفحة العيادة · الرسائل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Platform",
+      "x": 0,
+      "y": 11780,
+      "w": 240,
+      "maxW": 4046,
+      "text": "واتساب المنصة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-head",
+      "x": 0,
+      "y": 15040,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-11a · توثيق الأطباء والصفحة العامة والحجز · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11VerifyQueue",
+      "x": 0,
+      "y": 15740,
+      "w": 240,
+      "maxW": 4046,
+      "text": "توثيق الأطباء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11VerifyOne",
+      "x": 0,
+      "y": 17660,
+      "w": 240,
+      "maxW": 4046,
+      "text": "طلب توثيق واحد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Address",
+      "x": 0,
+      "y": 19780,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-11a-03 · عنوان الصفحة العامة لعيادة · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "admin-screens"
+  },
+  "pages": [
+    {
+      "id": "admin-screens",
+      "name": "Admin Web Screens"
+    },
+    {
+      "id": "proposals",
+      "name": "Proposals"
+    }
+  ]
+}

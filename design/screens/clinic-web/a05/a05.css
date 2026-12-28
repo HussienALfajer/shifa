@@ -1,0 +1,268 @@
+/* A-05 proposals (slice A-05-01): the queue and reception day. Tokens only; local variables
+   are named --q-* and --tk-*. Loaded after a02.css, a03.css and a04.css. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---- «الدور اليوم»: the page ---- */
+.qHeadBar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-gap-inline); }
+.qHeadBar .grow { flex: 1; }
+.qSum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-4); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.qSum b { color: var(--shifa-color-text-default); font-variant-numeric: tabular-nums; font-weight: var(--shifa-font-weight-semibold); }
+.qGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--shifa-space-5); align-items: start; }
+.tablet .qGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.phone .qGrid { grid-template-columns: minmax(0, 1fr); gap: var(--shifa-space-4); }
+.qGrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone .qGrid.two { grid-template-columns: minmax(0, 1fr); }
+
+/* The screens strip (criterion 19): each screen with its state, last seen and last call. */
+.scrStrip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-5); padding: var(--shifa-space-2) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); font-size: var(--shifa-text-size-data); }
+.scrStrip .scrTitle { display: inline-flex; align-items: center; gap: var(--shifa-space-2); font-weight: var(--shifa-font-weight-semibold); }
+.scrStrip .scr { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+.scrStrip .scr .meta { color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-caption); }
+.scrStrip .grow { flex: 1; }
+.phone .scrStrip { padding: var(--shifa-space-2) var(--shifa-space-3); }
+
+/* ---- QueueCard «بطاقة دور الطبيب» (proposed component, source A05QueueCard) ---- */
+.qc { display: flex; flex-direction: column; min-width: 0; background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); border-radius: var(--shifa-card-radius); box-shadow: var(--shifa-card-shadow); color: var(--shifa-color-text-default); font-family: var(--font-sans); overflow: hidden; }
+.qc.delayed { border-color: var(--shifa-color-status-warning-border); }
+.qc.off { box-shadow: none; background: var(--shifa-color-bg-surface-raised); }
+.qcHead { display: flex; align-items: flex-start; gap: var(--shifa-space-3); padding: var(--shifa-space-4) var(--shifa-space-4) var(--shifa-space-3); }
+.qcHead .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.qcHead .who h3 { margin: 0; font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); line-height: 1.4; }
+.qcHead .who .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qcHead .who .meta .num { color: var(--shifa-color-text-default); }
+.qcDelay { display: flex; align-items: center; gap: var(--shifa-space-2); margin-inline: var(--shifa-space-4); margin-bottom: var(--shifa-space-3); padding: var(--shifa-space-2) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-status-warning-bg); border: var(--shifa-border-width-thin) solid var(--shifa-color-status-warning-border); font-size: var(--shifa-text-size-data); }
+.qcDelay .grow { flex: 1; }
+
+/* The patient in the room: the number large, then the name, the time inside. */
+.qcRoom { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--shifa-space-3) var(--shifa-space-4); margin-inline: var(--shifa-space-4); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-queue-in-room-bg); color: var(--shifa-color-text-default); }
+.qcRoom .bigN { min-width: var(--shifa-size-control-lg); text-align: center; font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--shifa-color-queue-in-room-fg); }
+.qcRoom .bigN small { display: block; font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-medium); }
+.qcRoom .info { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.qcRoom .info strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qcRoom .info span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-default); }
+.qcRoom.empty { grid-template-columns: minmax(0, 1fr); background: var(--shifa-color-bg-surface-raised); color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-data); }
+.qcActions { display: flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); }
+.qcActions .next { flex: 1; min-width: 0; display: flex; }
+.qcActions .next > * { flex: 1; }
+.qcActions .next button { width: 100%; }
+
+/* The waiting list: number, name and marks, expected time. */
+.qcList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.qcSec { display: flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-2) var(--shifa-space-4); background: var(--shifa-color-bg-surface-raised); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); }
+.qcSec .grow { flex: 1; }
+.qcRow { display: grid; grid-template-columns: var(--shifa-size-control-md) minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-3); min-height: var(--shifa-size-row); padding: var(--shifa-space-2) var(--shifa-space-3) var(--shifa-space-2) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.qcRow:first-child { border-top: 0; }
+.qcRow.first { background: var(--shifa-color-selection-subtle); }
+.qcRow.urgent { box-shadow: inset calc(var(--shifa-border-width-thick) * -2) 0 0 var(--shifa-color-status-danger-border); }
+.qcRow .n { display: inline-flex; align-items: center; justify-content: center; width: var(--shifa-size-control-md); height: var(--shifa-size-control-sm); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-queue-waiting-bg); color: var(--shifa-color-queue-waiting-fg); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; font-size: var(--shifa-text-size-data); }
+.qcRow.booked .n { background: var(--shifa-color-queue-booked-bg); color: var(--shifa-color-queue-booked-fg); font-weight: var(--shifa-font-weight-medium); }
+.qcRow.noshow .n { background: var(--shifa-color-queue-no-show-bg); color: var(--shifa-color-queue-no-show-fg); }
+.qcRow .who { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.qcRow .who strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qcRow .who .sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qcRow .who .sub .num { color: var(--shifa-color-text-muted); }
+.qcRow .end { display: flex; align-items: center; gap: var(--shifa-space-1); }
+.qcRow .eta { display: flex; flex-direction: column; align-items: flex-end; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qcRow .eta b { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.qcMore { padding: var(--shifa-space-2) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qcEmpty { padding: var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.qcFoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-2) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qcFoot .grow { flex: 1; }
+.qcFoot b { color: var(--shifa-color-text-default); font-variant-numeric: tabular-nums; }
+.qc[data-density="compact"] .qcRow { min-height: var(--shifa-size-control-md); padding-block: var(--shifa-space-1); }
+.qc[data-density="compact"] .qcHead { padding: var(--shifa-space-3) var(--shifa-space-3) var(--shifa-space-2); }
+
+/* ---- Dialogs drawn from the Dialog's tokens (a choice inside needs real fields) ---- */
+.qDlg { width: calc(var(--shifa-width-80) * 1.75); }
+.phone .qDlg { width: 100%; }
+.qDlg .dlgHead { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.qDlg .dlgHead h2 { margin: 0; font-size: var(--shifa-text-size-heading-sm); }
+.optGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--shifa-space-2); }
+.phone .optGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.optBtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--shifa-space-1); min-height: var(--shifa-size-control-lg); padding: var(--shifa-space-2); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); cursor: pointer; font-variant-numeric: tabular-nums; }
+.optBtn:hover { background: var(--shifa-color-selection-subtle); }
+.optBtn:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: var(--shifa-space-0-5); }
+.optBtn.on { background: var(--shifa-color-selection-default); border-color: var(--shifa-color-brand-primary); font-weight: var(--shifa-font-weight-semibold); }
+.optBtn .ic { display: inline-flex; }
+.moveList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); overflow: hidden; }
+.moveList li { display: grid; grid-template-columns: var(--shifa-size-control-md) minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-2) var(--shifa-space-3); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+.moveList li:first-child { border-top: 0; }
+.moveList li.me { background: var(--shifa-color-selection-default); font-weight: var(--shifa-font-weight-semibold); }
+.moveList li .n { text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--shifa-font-weight-semibold); }
+.hint5 { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* ---- Walk-in drawer: the doctors in a shift now ---- */
+.docNow { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.docNowOpt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-3); min-height: var(--shifa-size-row); padding: var(--shifa-space-2) var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; text-align: start; cursor: pointer; }
+.docNowOpt:hover { background: var(--shifa-color-selection-subtle); }
+.docNowOpt:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: var(--shifa-space-0-5); }
+.docNowOpt.on { background: var(--shifa-color-selection-default); border-color: var(--shifa-color-brand-primary); }
+.docNowOpt[aria-disabled="true"] { cursor: default; background: var(--shifa-color-bg-surface-raised); color: var(--shifa-color-text-muted); }
+.docNowOpt .radio { width: var(--shifa-space-5); height: var(--shifa-space-5); border-radius: var(--shifa-shape-radius-pill); border: var(--shifa-border-width-thick) solid var(--shifa-color-border-strong); }
+.docNowOpt.on .radio { border: calc(var(--shifa-border-width-thick) * 3) solid var(--shifa-color-brand-primary); }
+.docNowOpt .dn { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.docNowOpt .dn strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.docNowOpt .dn span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.docNowOpt .place { display: flex; flex-direction: column; align-items: flex-end; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.docNowOpt .place b { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-default); font-variant-numeric: tabular-nums; }
+.savedTicket { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-5); align-items: start; }
+.phone .savedTicket, .phoneForm .savedTicket { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.placeBig { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-queue-waiting-bg); color: var(--shifa-color-text-default); }
+.placeBig .bn { font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--shifa-color-queue-waiting-fg); }
+
+/* ---- Ticket «التذكرة» (proposed component, source A05Ticket): the printed roll ----
+   A ticket is drawn on paper at its printable width (58 mm roll → 48 mm, 80 mm roll → 72 mm),
+   1 mm = 3.78 CSS px at 96 dpi. Ink on white in both themes, as a printer prints it. */
+.tk { --tk-w: calc(var(--shifa-space-1) * 68); width: var(--tk-w); display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-1); padding: var(--shifa-space-3) var(--shifa-space-2) var(--shifa-space-4); background: var(--shifa-color-scan-bg); color: var(--shifa-color-scan-fg); font-family: var(--font-sans); text-align: center; border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); box-shadow: var(--shifa-shadow-card); }
+.tk.w80 { --tk-w: calc(var(--shifa-space-1) * 68); }
+.tk.w58 { --tk-w: calc(var(--shifa-space-1) * 45.5); }
+.tk .tkClinic { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-bold); line-height: 1.3; }
+.tk .tkBranch { font-size: var(--shifa-text-size-caption); }
+.tk .tkRule { align-self: stretch; border-top: var(--shifa-border-width-thin) dashed var(--shifa-color-scan-fg); margin-block: var(--shifa-space-1); }
+.tk .tkFor { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.tk .tkLbl { font-size: var(--shifa-text-size-caption); }
+.tk .tkNum { font-size: calc(var(--shifa-text-size-heading-md) * 2.56); font-weight: var(--shifa-font-weight-bold); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.tk.w58 .tkNum { font-size: calc(var(--shifa-text-size-heading-md) * 2.12); }
+.tk .tkFacts { align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-1); }
+.tk .tkFact { display: flex; flex-direction: column; align-items: center; padding: var(--shifa-space-1); border: var(--shifa-border-width-thin) solid var(--shifa-color-scan-fg); border-radius: var(--shifa-shape-radius-mark); }
+.tk .tkFact span { font-size: var(--shifa-text-size-caption); }
+.tk .tkFact b { font-size: var(--shifa-text-size-body); font-variant-numeric: tabular-nums; }
+.tk .tkQr { display: flex; justify-content: center; padding-block: var(--shifa-space-1); }
+.tk .tkScan { font-size: var(--shifa-text-size-caption); line-height: 1.4; }
+.tk .tkTime { font-size: var(--shifa-text-size-caption); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.tk .tkTemp { align-self: stretch; padding: var(--shifa-space-1); background: var(--shifa-color-scan-fg); color: var(--shifa-color-scan-bg); font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-bold); }
+.tk .tkCopy { font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); }
+.tk .tkTear { align-self: stretch; margin-top: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) dashed var(--shifa-color-scan-fg); height: calc(var(--shifa-space-1) * 9.5); }
+
+/* ---- Offline and «بعد المزامنة» ---- */
+.syncList { display: flex; flex-direction: column; gap: var(--shifa-space-5); }
+.syncSec { display: flex; flex-direction: column; gap: var(--shifa-space-3); }
+.syncSec h2 { margin: 0; font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); display: flex; align-items: center; gap: var(--shifa-space-2); }
+.remap { display: inline-flex; align-items: center; gap: var(--shifa-space-2); font-variant-numeric: tabular-nums; }
+.remap s { color: var(--shifa-color-text-muted); }
+.offWorks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-2) var(--shifa-space-5); margin: 0; padding: 0; list-style: none; font-size: var(--shifa-text-size-data); }
+.phone .offWorks { grid-template-columns: minmax(0, 1fr); }
+.offWorks li { display: flex; align-items: center; gap: var(--shifa-space-2); }
+.meterLine { display: flex; align-items: center; gap: var(--shifa-space-3); font-size: var(--shifa-text-size-data); }
+.meterLine .meter { flex: 1; }
+
+/* ---- Arrival in A-04's list and detail ---- */
+.arrRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+.devTag { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* Tags of the gaps and improvements drawn on a board (ADR-0053). */
+.tagN { display: inline-flex; align-items: center; justify-content: center; min-width: var(--shifa-space-6); height: var(--shifa-space-6); padding-inline: var(--shifa-space-1); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-status-info-solid); color: var(--shifa-color-status-info-on-solid); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; vertical-align: middle; }
+.tagN.gap { background: var(--shifa-color-status-warning-solid); color: var(--shifa-color-status-warning-on-solid); }
+
+/* ==== Checkpoint 2 ==== */
+/* «دوري»: the doctor's own queue (phone, tablet). */
+.mq { display: flex; flex-direction: column; gap: var(--shifa-space-4); }
+.tablet .mq { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: var(--shifa-space-5); }
+.mqCol { display: flex; flex-direction: column; gap: var(--shifa-space-4); min-width: 0; }
+.mqNow { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-5); border-radius: var(--shifa-card-radius); background: var(--shifa-color-queue-in-room-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); }
+.mqNow .lbl { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); color: var(--shifa-color-queue-in-room-fg); }
+.mqNow .row1 { display: flex; align-items: center; gap: var(--shifa-space-4); }
+.mqNow .bigN { font-size: calc(var(--shifa-text-size-heading-md) * 2); font-weight: var(--shifa-font-weight-bold); line-height: 1; font-variant-numeric: tabular-nums; color: var(--shifa-color-queue-in-room-fg); }
+.mqNow .who { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.mqNow .who strong { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-semibold); }
+.mqNow .who span { font-size: var(--shifa-text-size-data); }
+.mqNow.empty { background: var(--shifa-color-bg-surface-raised); }
+.mqBar { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); background: var(--shifa-color-bg-surface); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); box-shadow: var(--shifa-shadow-dropdown); }
+.mqBar .nextBtn { display: flex; }
+.mqBar .nextBtn > * { flex: 1; }
+.mqBar .nextBtn button { width: 100%; }
+.mqBar .more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-2); }
+.mqBar .more > * { display: flex; }
+.mqBar .more button { width: 100%; }
+.tablet .mqBar { position: static; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-card-radius); box-shadow: none; }
+
+/* Settings: per-doctor rule rows and the branch options. */
+.qsRows { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-card-radius); background: var(--shifa-color-bg-surface); overflow: hidden; }
+.qsRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr); gap: var(--shifa-space-4); align-items: start; padding: var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.qsRow:first-child { border-top: 0; }
+.tablet .qsRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.tablet .qsRow > :last-child { grid-column: 2; }
+.phone .qsRow { grid-template-columns: minmax(0, 1fr); }
+.phone .qsRow > :last-child { grid-column: auto; }
+.qsDoc { display: flex; align-items: center; gap: var(--shifa-space-3); min-width: 0; }
+.qsDoc .t { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.qsDoc .t strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.qsDoc .t span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qsRule { display: flex; flex-direction: column; gap: var(--shifa-space-3); }
+.qsRule .ruleLine { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--shifa-space-3); }
+.seqEx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.seqEx .b, .seqEx .w { display: inline-flex; align-items: center; padding: 0 var(--shifa-space-2); min-height: var(--shifa-space-6); border-radius: var(--shifa-shape-radius-pill); font-weight: var(--shifa-font-weight-medium); }
+.seqEx .b { background: var(--shifa-color-queue-booked-bg); color: var(--shifa-color-queue-booked-fg); }
+.seqEx .w { background: var(--shifa-color-queue-waiting-bg); color: var(--shifa-color-queue-waiting-fg); }
+.widthPick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.phone .widthPick { grid-template-columns: minmax(0, 1fr); }
+.widthOpt { display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; cursor: pointer; }
+.widthOpt.on { border-color: var(--shifa-color-brand-primary); background: var(--shifa-color-selection-default); }
+.widthOpt:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: var(--shifa-space-0-5); }
+.widthOpt .mini { zoom: 0.5; pointer-events: none; }
+.widthOpt strong { font-size: var(--shifa-text-size-data); }
+
+/* «الشاشات»: a card per screen. */
+.scrCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.phone .scrCards { grid-template-columns: minmax(0, 1fr); }
+.scrCard { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-5); background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); border-radius: var(--shifa-card-radius); box-shadow: var(--shifa-card-shadow); }
+.scrCard .head { display: flex; align-items: center; gap: var(--shifa-space-3); }
+.scrCard .head h3 { margin: 0; flex: 1; font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); }
+.steps { display: flex; flex-wrap: wrap; gap: var(--shifa-space-3); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.steps .on { color: var(--shifa-color-brand-primary); font-weight: var(--shifa-font-weight-semibold); }
+
+/* ---- TV waiting-room screen (proposed components TvColumn and CallFlash), always dark.
+   --tv scales everything: 1 at 1920x1080, 2/3 at 1280x720. Sizes follow the research example
+   (a 43-inch TV, a 6 m room): the number now 192 px, secondary text 40 px or more, flash 448 px. */
+.tv { --tv: 1; --tvu: calc(var(--shifa-space-1) * var(--tv)); position: relative; width: calc(var(--tvu) * 480); height: calc(var(--tvu) * 270); display: flex; flex-direction: column; overflow: hidden; background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); }
+.tv.s720 { --tv: 0.6667; }
+.tvTop { display: flex; align-items: center; gap: calc(var(--tvu) * 6); padding: calc(var(--tvu) * 5) calc(var(--tvu) * 12); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: calc(var(--tvu) * 10); font-weight: var(--shifa-font-weight-semibold); }
+.tvTop .grow { flex: 1; }
+.tvTop .clock { font-variant-numeric: tabular-nums; font-size: calc(var(--tvu) * 14); font-weight: var(--shifa-font-weight-bold); }
+.tvTop .dot { width: calc(var(--tvu) * 3); height: calc(var(--tvu) * 3); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-status-warning-solid); }
+.tvCols { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--tvu) * 6); padding: calc(var(--tvu) * 5) calc(var(--tvu) * 12); min-height: 0; }
+.tvCol { display: flex; flex-direction: column; align-items: center; gap: calc(var(--tvu) * 2); padding: calc(var(--tvu) * 5) calc(var(--tvu) * 6); border-radius: calc(var(--tvu) * 6); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); text-align: center; min-width: 0; }
+.tvCol .room { font-size: calc(var(--tvu) * 16); font-weight: var(--shifa-font-weight-bold); line-height: 1.2; }
+.tvCol .doc { font-size: calc(var(--tvu) * 10); color: var(--shifa-color-text-muted); }
+.tvCol .nowL { font-size: calc(var(--tvu) * 10); color: var(--shifa-color-text-muted); }
+.tvCol .now { font-size: calc(var(--tvu) * 46); font-weight: var(--shifa-font-weight-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+.tvCol .nextL { font-size: calc(var(--tvu) * 10); color: var(--shifa-color-text-muted); }
+.tvCol .next { display: flex; gap: calc(var(--tvu) * 6); font-size: calc(var(--tvu) * 20); font-weight: var(--shifa-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.tvCol .delay { display: inline-flex; align-items: center; gap: calc(var(--tvu) * 2); padding: calc(var(--tvu) * 1.5) calc(var(--tvu) * 5); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-status-warning-bg); color: var(--shifa-color-status-warning-fg); border: var(--shifa-border-width-thin) solid var(--shifa-color-status-warning-border); font-size: calc(var(--tvu) * 10); font-weight: var(--shifa-font-weight-semibold); }
+.tvCol .count { font-size: calc(var(--tvu) * 10); color: var(--shifa-color-text-muted); margin-top: auto; }
+.tvCol.quiet .now { color: var(--shifa-color-text-muted); }
+.tvLast { display: flex; align-items: center; gap: calc(var(--tvu) * 8); padding: calc(var(--tvu) * 5) calc(var(--tvu) * 12); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); font-size: calc(var(--tvu) * 12); }
+.tvLast .t { color: var(--shifa-color-text-muted); font-size: calc(var(--tvu) * 10); }
+.tvLast .c { display: inline-flex; align-items: center; gap: calc(var(--tvu) * 2); font-weight: var(--shifa-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.tvLast .c b { font-size: calc(var(--tvu) * 14); }
+.tvFlash { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--tvu) * 4); background: var(--shifa-color-brand-primary); color: var(--shifa-color-brand-on-primary); box-shadow: inset 0 0 0 calc(var(--tvu) * 4) var(--shifa-color-brand-accent); }
+.tvFlash .l { font-size: calc(var(--tvu) * 16); font-weight: var(--shifa-font-weight-semibold); }
+.tvFlash .n { font-size: calc(var(--tvu) * 112); font-weight: var(--shifa-font-weight-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+.tvFlash .to { font-size: calc(var(--tvu) * 30); font-weight: var(--shifa-font-weight-bold); }
+.tvFlash .q { position: absolute; bottom: calc(var(--tvu) * 8); font-size: calc(var(--tvu) * 10); }
+.tvMid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--tvu) * 6); text-align: center; padding: calc(var(--tvu) * 12); }
+.tvMid h2 { margin: 0; font-size: calc(var(--tvu) * 18); }
+.tvMid p { margin: 0; font-size: calc(var(--tvu) * 11); color: var(--shifa-color-text-muted); max-width: calc(var(--tvu) * 320); }
+.tvCodeRow { display: flex; align-items: center; gap: calc(var(--tvu) * 16); }
+.tvCode { display: flex; gap: calc(var(--tvu) * 4); direction: ltr; font-size: calc(var(--tvu) * 40); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; }
+.tvCode span { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--tvu) * 32); height: calc(var(--tvu) * 46); border-radius: calc(var(--tvu) * 4); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thick) solid var(--shifa-color-border-strong); }
+.tvCorner { position: absolute; bottom: calc(var(--tvu) * 24); inset-inline-start: calc(var(--tvu) * 12); z-index: 2; display: inline-flex; align-items: center; gap: calc(var(--tvu) * 3); padding: calc(var(--tvu) * 2) calc(var(--tvu) * 6); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-status-warning-bg); color: var(--shifa-color-status-warning-fg); border: var(--shifa-border-width-thin) solid var(--shifa-color-status-warning-border); font-size: calc(var(--tvu) * 9); font-weight: var(--shifa-font-weight-semibold); }
+.tvQr { zoom: calc(1.4 * var(--tv)); }
+
+/* Public QR page «دورك» (phone, light and dark): no app frame. */
+.qp { width: calc(var(--shifa-space-1) * 97.5); min-height: calc(var(--shifa-space-1) * 211); display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-5) var(--shifa-space-4); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.qpHead { display: flex; flex-direction: column; gap: var(--shifa-space-1); text-align: center; }
+.qpHead strong { font-size: var(--shifa-text-size-heading-sm); }
+.qpHead span { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.qpHero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-3); }
+.qpTile { display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-1); padding: var(--shifa-space-4) var(--shifa-space-2); border-radius: var(--shifa-card-radius); background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); text-align: center; }
+.qpTile span { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.qpTile b { font-size: calc(var(--shifa-text-size-heading-md) * 1.4); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.qpTile.mine { grid-column: 1 / -1; background: var(--shifa-color-queue-waiting-bg); }
+.qpTile.mine span { color: var(--shifa-color-text-default); }
+.qpTile.mine b { font-size: calc(var(--shifa-text-size-heading-md) * 2.9); color: var(--shifa-color-queue-waiting-fg); }
+.qpTile.called { grid-column: 1 / -1; background: var(--shifa-color-status-success-solid); border-color: var(--shifa-color-status-success-solid); }
+.qpTile.called span, .qpTile.called b { color: var(--shifa-color-status-success-on-solid); }
+.qpTile.called b { font-size: calc(var(--shifa-text-size-heading-md) * 2.9); }
+.qpMeta { display: flex; align-items: center; justify-content: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.qpFoot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); text-align: center; }

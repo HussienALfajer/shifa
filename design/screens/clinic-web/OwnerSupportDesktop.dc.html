@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دخول الدعم: ما يراه المالك · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1096px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="OwnerSupport" width="1440" height="1096" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Banner","label":"فريق شفاء يقرأ العيادة الآن"},{"value":"TwoBanners","label":"مديران يقرآن العيادة"},{"value":"OnTeam","label":"الشريط فوق صفحة الفريق"},{"value":"EndAsk","label":"إنهاء الدخول: سؤال"},{"value":"Ended","label":"أنهيت دخول الدعم"},{"value":"EndedMeanwhile","label":"انتهت المدة قبل الإنهاء"},{"value":"EndFailed","label":"لم يُنهَ الدخول: خطأ في الخادم"},{"value":"Log","label":"سجل دخول الدعم في الإعدادات"},{"value":"LogEmpty","label":"سجل بلا دخول بعد"},{"value":"LogLoading","label":"تحميل السجل"},{"value":"LogFailed","label":"تعذّر تحميل السجل"}],"default":"Banner"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1096}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Banner', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

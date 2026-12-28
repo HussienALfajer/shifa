@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعلانات · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="AdminAnnouncements" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Active","label":"النشطة: تنبيه للجميع ومعلومة لثلاث عيادات"},{"value":"Scheduled","label":"المجدولة"},{"value":"Ended","label":"المنتهية: أُنهي مبكرًا"},{"value":"NoneScheduled","label":"لا إعلانات مجدولة"},{"value":"Empty","label":"لا إعلانات بعد"},{"value":"Loading","label":"تحميل الإعلانات"},{"value":"Offline","label":"تعذّر التحميل: لا اتصال"},{"value":"ServerError","label":"تعذّر التحميل: خطأ في الخادم"},{"value":"EndAsk","label":"إنهاء الآن: السؤال"},{"value":"EndDone","label":"انتهى الإعلان"},{"value":"EndOffline","label":"الإنهاء: لم يصل الرد"},{"value":"EndGone","label":"انتهى في الأثناء"},{"value":"CancelAsk","label":"إلغاء إعلان مجدول: السؤال"}],"default":"Active"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Active', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

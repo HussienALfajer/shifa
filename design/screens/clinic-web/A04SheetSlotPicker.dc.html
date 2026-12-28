@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>SlotPicker · ورقة المكوّن</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet4" dir="rtl" lang="ar">
+  <div class="sheet4-intro">
+    <h1 class="title-lg">SlotPicker «اختيار الوقت» · مكوّن مقترح</h1>
+    <p class="paragraph-md" style="margin: 0;">شبكة الأوقات في TimeInput (الخيار B في OD-70، والمجموعات في OD-73) مبسوطة في النموذج بدل نافذة منبثقة، لأن الحجز يعرض الأوقات المتاحة فقط: بدايات الطبيب والنوع والتاريخ مجمّعة «صباحاً» و«بعد الظهر» و«مساءً». المختار أخضر. مع «حجز إضافي» تظهر المحجوزة أيضًا بحدّ متقطع وكلمة في اسمها. ما حُجز للتو (409) مشطوب ولا يُختار. في وضع «بأرقام الدور» يصير اختيار دور: التاريخ والفترة، شريط الامتلاء، «الرقم التالي 13» والوقت المتوقَّع، أو «ممتلئ».</p>
+    <p class="caption" style="margin: 0;">السلوك (في الكود): مجموعة أزرار راديو واحدة، Tab مرة واحدة، والأسهم تتنقل بين الأوقات بترتيب القراءة (الأوقات من اليسار إلى اليمين داخل الزر)؛ Enter أو المسافة تختار. لا يُعرض وقت ماضٍ بتوقيت الفرع. الكثافة المضغوطة: الزر 32 بكسل بدل 44.</p>
+  </div>
+  <div class="sheet4-grid three">
+    <div class="spec"><span class="tag">بالوقت · 10:15 مختار · «أقرب وقت متاح» · فاتح</span>
+      <dc-import name="A04SlotPicker" picked="10:15" meta="20 د · كل 15 د" earliest="أقرب وقت متاح: اليوم 09:15" earliest-note="يختار أول وقت حر من الآن، ولو في يوم لاحق" foot="الأوقات بتوقيت دمشق." hint-size="100%,300px"></dc-import>
+    </div>
+    <div class="spec" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">داكن · لا شيء مختار</span>
+      <dc-import name="A04SlotPicker" meta="20 د · كل 15 د" hint-size="100%,260px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">حُجز للتو: 10:15 مشطوب</span>
+      <dc-import name="A04SlotPicker" groups="{{ gone }}" meta="20 د · كل 15 د" hint-size="100%,220px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">حجز إضافي: المحجوز مميَّز، 10:15 مختار</span>
+      <dc-import name="A04SlotPicker" groups="{{ taken }}" picked="10:15" label="كل الأوقات (المحجوز مميَّز)" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">بأرقام الدور · الرقم التالي 13 · دور ممتلئ</span>
+      <dc-import name="A04SlotPicker" mode="queue" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">بأرقام الدور · داكن</span>
+      <dc-import name="A04SlotPicker" mode="queue" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec" dir="ltr" lang="en"><span class="tag">English LTR · compact</span>
+      <dc-import name="A04SlotPicker" groups="{{ english }}" picked="10:15" label="Free times" meta="20 min · every 15 min" density="compact" hint-size="100%,220px"></dc-import>
+    </div>
+    <div class="spec" dir="ltr" lang="en"><span class="tag">English LTR · queue</span>
+      <dc-import name="A04SlotPicker" mode="queue" shifts="{{ englishShifts }}" label="Queue shifts" next-label="Next number" full-label="Full" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">مضغوط · عرض 358</span>
+      <div class="narrow358"><dc-import name="A04SlotPicker" picked="09:45" density="compact" hint-size="100%,220px"></dc-import></div>
+    </div>
+    <div class="spec"><span class="tag">حساب الأوقات</span>
+      <dc-import name="A04SlotPicker" loading="{{ yes }}" hint-size="100%,140px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">لا وقت متاح: أقرب يوم متاح</span>
+      <dc-import name="A04SlotPicker" empty-title="لا وقت متاحًا يوم الخميس 3 كانون الأول" empty-description="أقرب يوم متاح: السبت 5 كانون الأول، 8 أوقات." empty-actions="{{ nextDay }}" hint-size="100%,260px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1600, "height": 1500}}'>
+const M = ['09:15', '09:30', '09:45', '10:15', '10:30', '11:00', '11:15', '11:45'];
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      gone: [{ title: 'صباحاً', slots: M.map((t) => (t === '10:15' ? { t, state: 'gone' } : t)) }],
+      taken: [{ title: 'صباحاً', slots: ['09:00', '09:15', '09:30', '09:45', '10:00', '10:15', '10:30', '10:45'].map((t) => (['09:00', '09:30', '10:00', '10:15'].includes(t) ? { t, state: 'taken' } : t)) }],
+      english: [{ title: 'Morning', slots: M }, { title: 'Afternoon', slots: ['12:00', '12:15'] }],
+      englishShifts: [{ title: 'Wed 2 Dec · 17:00–21:00', sub: 'Evening queue · 12 of 30 booked', taken: 12, cap: 30, next: 13, eta: '18:36' }, { title: 'Mon 7 Dec · 17:00–21:00', sub: 'Evening queue · 30 of 30 booked', taken: 30, cap: 30 }],
+      nextDay: [{ label: 'السبت 5 كانون الأول', variant: 'primary' }],
+      yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

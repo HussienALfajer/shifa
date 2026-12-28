@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · الإعدادات · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 1381px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="ClinicSettings" width="390" height="1381" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Inherited","label":"موروث من الإعداد الافتراضي"},{"value":"LockedByAdmin","label":"مقفل من الإدارة على ساعة"},{"value":"LockedByPlatform","label":"مقفل من المنصة: لا إجراء"},{"value":"Loading","label":"تحميل الإعدادات"},{"value":"Failed","label":"تعذّر تحميل الإعدادات"},{"value":"None","label":"لا إعدادات للعيادة بعد"},{"value":"LockOpen","label":"قفل بقيمة: النافذة"},{"value":"Locked","label":"قُفل الإعداد على ساعة"},{"value":"LockValueRefused","label":"رفض الخادم القيمة"},{"value":"LockRefused","label":"قفلته المنصة في الأثناء"},{"value":"LockNotLockable","label":"إعداد لا يُقفل"},{"value":"LockGone","label":"تغيّرت الإعدادات في الأثناء"},{"value":"LockServerError","label":"لم يُقفل: خطأ في الخادم"},{"value":"UnlockAsk","label":"فتح القفل: سؤال"},{"value":"Unlocked","label":"فُتح القفل"}],"default":"Inherited"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":1381}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Inherited', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

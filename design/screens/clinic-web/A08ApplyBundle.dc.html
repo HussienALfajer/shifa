@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تطبيق باقة · A-08</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ عيادة مجمع النجار الطبي حتى 12:10. لا يُكتب شيء ولا يُطبع، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="الباقات تحتاج اتصالًا. اكتب الخطة والأدوية بيدك، وتُحفظ على الجهاز."></x-import></sc-if><header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import>
+  </header>
+<div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem current" aria-current=page><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav><main class="main"><div class="vPage"><div class="crumbs"><span>دوري</span><span>›</span><span>الزيارة</span></div><x-import component-from-global-scope="Shifa.RecordHeader" title="ريم أحمد العلي" avatar-name="ريم أحمد العلي" id-label="ملف" id-value="10233" compact="{{ yes }}" badges="{{ patBadges }}"></x-import><div class="vAlerts" role="group" aria-label="تنبيهات المريضة"><sc-if value="{{ v.known }}" hint-placeholder-val="{{ true }}"><span class="ac critical"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>حساسية: بنسلين</b><span>شديدة · طفح وضيق نفس</span></span></sc-if><sc-if value="{{ v.noInfo }}" hint-placeholder-val="{{ false }}"><span class="ac attention"><x-import component-from-global-scope="Shifa.Icon" name="info"></x-import><b>لم تُسجَّل الحساسية</b><span>اسألها قبل أن تضيف أدوية</span></span></sc-if></div><sc-if value="{{ v.applied }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="{{ v.doneT }}" text="{{ v.doneText }}"></x-import><sc-if value="{{ v.skipped }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="{{ v.skipT }}" text="{{ v.skipText }}"></x-import></sc-if><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="file-text" on-click="{{ reset }}" children="افتح الوصفة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ reset }}" children="تراجع عن الكل"></x-import><span class="tagN" title="تحسين 9">9</span></div></sc-if><sc-if value="{{ v.signed }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="الزيارة موقّعة" text="لا تُضاف باقة إلى زيارة موقّعة. افتح زيارة جديدة لتكتب خطة جديدة."></x-import></sc-if><section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">الخطة</h2><span class="caption">بقية صفحة الزيارة كما وافقت عليها في A-07</span></div><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="archive" on-click="{{ openPick }}" disabled="{{ v.openOff }}" children="باقة"></x-import></div><x-import component-from-global-scope="Shifa.Textarea" label="الخطة" default-value="سوائل دافئة وراحة." disabled="{{ v.signed }}"></x-import></section></div></main></div>
+<sc-if value="{{ v.dialog }}" hint-placeholder-val="{{ true }}"><div class="overlay"><div class="modal wideDlg" role="dialog" aria-modal="true" aria-labelledby="abT"><div class="cardHead"><div class="titles"><h2 id="abT" class="title-sm">{{ v.title }}</h2><span class="caption">{{ v.sub }}</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق" on-click="{{ close }}"></x-import></div><div class="vAlerts" role="group" aria-label="تنبيهات المريضة"><sc-if value="{{ v.known }}" hint-placeholder-val="{{ true }}"><span class="ac critical"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>حساسية: بنسلين</b><span>شديدة · طفح وضيق نفس</span></span></sc-if><sc-if value="{{ v.noInfo }}" hint-placeholder-val="{{ false }}"><span class="ac attention"><x-import component-from-global-scope="Shifa.Icon" name="info"></x-import><b>لم تُسجَّل الحساسية</b><span>اسألها قبل أن تضيف أدوية</span></span></sc-if></div><sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ فتح الباقة" lines="{{ six }}"></x-import></sc-if><sc-if value="{{ v.hidden }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="قائمة أدوية شفاء غير مفعّلة بعد" text="تُضاف أدوية الباقة بأسمائها وتعليماتها كما كتبتها، ولا يُفحص فيها تكرار ولا حساسية. راجعها بنفسك."></x-import></sc-if><sc-if value="{{ v.pick }}" hint-placeholder-val="{{ false }}"><div class="phRows"><sc-for list="{{ bundles }}" as="b" hint-placeholder-count="3"><div class="phRow"><span class="t"><p><b>{{ b.name }}</b></p><span>{{ b.what }}</span></span><span class="tools"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" on-click="{{ b.go }}" children="اختر"></x-import></span></div></sc-for></div></sc-if><sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="archive" title="لا باقات بعد" description="احفظ خطة هذه الزيارة باقةً لتستعملها في المرة القادمة."></x-import><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="plus" children="احفظ خطة هذه الزيارة"></x-import></div></sc-if><sc-if value="{{ v.stale }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="تغيّرت الزيارة على جهاز آخر 10:49" text="حُدّثت القائمة أدناه لتطابق الزيارة الآن. لم يُضف شيء بعد."></x-import></sc-if><sc-if value="{{ v.failed }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="لم يُضف شيء" text="تعذّرت الإضافة، والزيارة كما كانت. أعد المحاولة."></x-import></sc-if><sc-if value="{{ v.parts }}" hint-placeholder-val="{{ true }}"><div><sc-for list="{{ parts }}" as="p" hint-placeholder-count="4"><div class="partRow"><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ p.on }}" on-checked-change="{{ p.set }}" disabled="{{ p.off }}" children="{{ p.label }}"></x-import><ul class="partList"><sc-for list="{{ p.lines }}" as="l" hint-placeholder-count="3"><li class="miniLine {{ l.cls }}"><b><bdi>{{ l.a }}</bdi></b><sc-if value="{{ l.hasB }}" hint-placeholder-val="{{ false }}"><span>{{ l.b }}</span></sc-if><sc-if value="{{ l.tag }}" hint-placeholder-val="{{ false }}"><div><x-import component-from-global-scope="Shifa.Badge" tone="{{ l.tone }}" children="{{ l.tag }}"></x-import></div></sc-if><sc-if value="{{ l.warn }}" hint-placeholder-val="{{ false }}"><div class="rxAlert critical" role="alert"><span class="ttl"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import>{{ l.warnT }}</span><p>شديدة: طفح وضيق نفس. لن يُضاف إلا إن اخترت ذلك. <span class="tagN gap" title="فجوة 8">ف8</span></p><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ l.on }}" on-checked-change="{{ l.set }}" children="أضفه مع ذلك، وسأكتب السبب في الوصفة"></x-import></div></sc-if></li></sc-for></ul><sc-if value="{{ p.note }}" hint-placeholder-val="{{ false }}"><span class="caption" style="padding-inline-start: var(--shifa-space-9);">{{ p.note }}</span></sc-if></div></sc-for></div><p class="caption" style="margin: 0;">تُضاف الأجزاء إلى ما كتبته، ولا يُمحى شيء.</p><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="plus" on-click="{{ apply }}" disabled="{{ v.addOff }}" children="{{ v.addLabel }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="md" on-click="{{ openPick }}" children="باقة أخرى"></x-import></div></sc-if></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>تطبيق باقة خطة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">تُفتح من «الخطة» في الزيارة ومن الوصفة. العلامات تعمل. ف8: الدواء الذي يطابق حساسية لا يُعلَّم مسبقًا.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A08Templates.dc.html">قوالبي وباقاتي</a><a href="A08Prescription.dc.html">كتابة الوصفة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "ready", "label": "باقة جاهزة"}, {"value": "allergy", "label": "فيها دواء يطابق الحساسية"}, {"value": "mixed", "label": "أدوية تحتاج انتباهًا"}, {"value": "already", "label": "بعضها موجود في الزيارة"}, {"value": "long", "label": "النصائح تتجاوز حد القسم"}, {"value": "applied", "label": "أُضيفت: تراجع"}, {"value": "failed", "label": "لم يُضف شيء: خطأ"}, {"value": "pick", "label": "اختيار الباقة"}, {"value": "stale", "label": "الزيارة تغيّرت على جهاز آخر"}, {"value": "signed", "label": "زيارة موقّعة"}, {"value": "offline", "label": "غير متصل"}, {"value": "none", "label": "لا باقات بعد"}, {"value": "noInfo", "label": "لم تُسجَّل الحساسية"}, {"value": "hidden", "label": "قائمة الأدوية غير مفعّلة"}, {"value": "loading", "label": "تحميل"}], "default": "ready"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "حاسوب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [{"title": "التطبيق", "items": [["ready", "باقة جاهزة"], ["allergy", "فيها دواء يطابق الحساسية"], ["mixed", "أدوية تحتاج انتباهًا"], ["already", "بعضها موجود في الزيارة"], ["long", "النصائح تتجاوز حد القسم"], ["applied", "أُضيفت: تراجع"], ["failed", "لم يُضف شيء: خطأ"]]}, {"title": "حالات أخرى", "items": [["pick", "اختيار الباقة"], ["stale", "الزيارة تغيّرت على جهاز آخر"], ["signed", "زيارة موقّعة"], ["offline", "غير متصل"], ["none", "لا باقات بعد"], ["noInfo", "لم تُسجَّل الحساسية"], ["hidden", "قائمة الأدوية غير مفعّلة"], ["loading", "تحميل"]]}];
+const DEF = 'ready';
+const BUN = {
+  sore: { name: 'التهاب بلعوم', who: 'لي', dx: 'التهاب البلعوم الحاد', ids: ['par500', 'chx', 'nacl'], adv: 'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس.', fu: 'بعد أسبوع' },
+  bp: { name: 'متابعة ضغط', who: 'لي', dx: 'ارتفاع ضغط الدم الأساسي', ids: ['aml5'], adv: 'قلّل الملح، وقِس الضغط في البيت مرتين أسبوعيًا.', fu: 'بعد شهر' },
+  sinus: { name: 'التهاب جيوب', who: 'د. باسل الخطيب', dx: 'التهاب الجيوب الحاد', ids: ['amx500', 'nacl'], adv: 'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس.', fu: 'بعد أسبوعين' },
+  skin: { name: 'التهاب جلد جرثومي', who: 'لي', dx: 'التهاب جلد جرثومي', ids: ['cfx500', 'clinic1', 'ome20'], adv: 'نظّف الجلد بماء وصابون يوميًا.', fu: 'بعد أسبوع' }
+};
+const OF = { allergy: 'sinus', mixed: 'skin' };
+function init(view) { return { b: OF[view] ?? 'sore', on: { dx: view !== 'already', rx: true, adv: view !== 'long', fu: true }, force: false }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A08, st = this.state, c = A.common(this, GROUPS), view = c.view, is = (...n) => n.includes(view), b = BUN[st.b], known = !is('noInfo');
+    const have = (id) => is('already') && id === 'par500', hit = (id) => known && !is('hidden') && A.check(A.line(id)) === 'match';
+    const row = (id) => { const l = A.line(id), r = { a: A.full1(id), b: have(id) ? 'موجود في الوصفة المسودة، فلا يُكرَّر.' : A.sig(l), hasB: true, warn: false, cls: have(id) ? 'out' : '' }, k = A.check(l);
+      if (hit(id)) return { ...r, cls: st.force ? '' : 'out', warn: true, warnT: `${l.name} من البنسلينات، والمريضة لديها حساسية بنسلين`, on: st.force, set: (v) => this.setState({ force: v }) };
+      if (is('mixed') && id === 'ome20') return { ...r, tag: 'لم يعد في قائمة شفاء: يُضاف باسمه، وراجعه', tone: 'warning' };
+      if (known && !is('hidden') && k === 'related') return { ...r, tag: 'قد يتشارك مع حساسية البنسلين. ستقرّ به في الوصفة', tone: 'warning' };
+      if (is('hidden') || k === 'nogroup') return { ...r, tag: 'لم تُفحص الحساسية تلقائيًا', tone: 'neutral' };
+      return r; };
+    const skip = b.ids.filter((id) => hit(id) && !st.force), add = b.ids.filter((id) => !skip.includes(id) && !have(id)), names = (x) => x.map(A.full1).join('، ');
+    const P = (k, label, lines, note, off = false) => ({ k, label, lines, note, off, on: st.on[k] && !off, set: (v) => this.setState((s) => ({ on: { ...s.on, [k]: v } })) });
+    const parts = [
+      P('dx', 'التشخيص', [{ a: b.dx, b: is('already') ? 'موجود في الزيارة' : '', hasB: is('already'), cls: '' }], '', is('already')),
+      P('rx', skip.length ? `الأدوية · ${add.length} من ${b.ids.length} في وصفة مسودة` : 'الأدوية · في وصفة مسودة', b.ids.map(row), skip.length ? `يُضاف ${names(add)} فقط.` : ''),
+      P('adv', 'نصائح في قسم الخطة', [{ a: b.adv, cls: '' }], is('long') ? 'لا مكان لها: القسم فيه 3,960 حرفًا من 4,000. اختصر الخطة ثم أضفها.' : '', is('long')),
+      P('fu', 'المتابعة', [{ a: b.fu, b: 'تُجهَّز ولا تُحجز. الحجز من بطاقة المتابعة.', hasB: true, cls: '' }], '')];
+    const on = parts.filter((p) => p.on), n = on.length, hide = is('applied', 'signed', 'offline', 'closed'), rx = st.on.rx, forced = b.ids.some(hit) && st.force;
+    const said = on.map((p) => ({ dx: 'التشخيص', rx: names(add) + ' في وصفة مسودة', adv: 'النصائح', fu: `متابعة ${b.fu} دون حجز` })[p.k]).join('، ');
+    const to = (view) => () => this.setState({ view });
+    return { ...c, parts, patBadges: [{ label: 'أنثى', tone: 'neutral' }, { label: '34 سنة', tone: 'neutral', icon: 'calendar' }], reset: to('closed'), openPick: to('pick'), close: to('closed'), apply: to('applied'),
+      bundles: Object.entries(BUN).map(([k, x]) => ({ name: x.name, what: `${x.who} · تشخيص · ${A.words(x.ids.length)} · نصائح · متابعة ${x.fu}`, go: () => this.setState({ view: { sinus: 'allergy', skin: 'mixed' }[k] ?? 'ready', b: k, force: false, on: { dx: true, rx: true, adv: true, fu: true } }) })),
+      v: { dialog: !hide, pick: is('pick'), none: is('none'), loading: is('loading'), hidden: is('hidden'), known, noInfo: !known, parts: !is('pick', 'none', 'loading'), stale: is('stale'), failed: is('failed'), applied: is('applied'), signed: is('signed'), offline: is('offline'), openOff: is('signed', 'offline'),
+        doneT: `أُضيفت باقة «${b.name}»`, doneText: `أُضيف: ${said}. راجعها قبل الإصدار.`, skipped: rx && (skip.length > 0 || forced), skipT: forced ? 'Amoxicillin ينتظر سبب المتابعة في الوصفة' : `لم يُضف ${names(skip)}`, skipText: forced ? 'لن تصدر الوصفة قبل أن تكتب لماذا تتابع مع حساسية البنسلين.' : 'المريضة لديها حساسية بنسلين شديدة. اختر بديلًا في الوصفة إن احتاجت.',
+        title: is('pick', 'none') ? 'اختر باقة' : `إضافة باقة «${b.name}»`, sub: is('pick', 'none') ? 'باقاتك، والمشتركة من زملائك' : 'أزل علامة ما لا تريده', addLabel: n === 4 ? (skip.length ? 'أضف ما عدا دواء الحساسية' : 'أضف الكل') : n === 1 ? 'أضف جزءًا واحدًا' : n === 2 ? 'أضف جزأين' : `أضف ${n} أجزاء`, addOff: !n } };
+  }
+}
+</script>
+</body>
+</html>

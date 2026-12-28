@@ -1,0 +1,214 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بانتظار التوقيع · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="القائمة كما حُمّلت 21:40. التوقيع يحتاج اتصالًا."></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ v.me }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <sc-if value="{{ v.doctorNav }}" hint-placeholder-val="{{ true }}">
+        <a class="navItem current" aria-current="page" href="A07Unsigned.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span><sc-if value="{{ v.hasCount }}" hint-placeholder-val="{{ true }}"><span class="navCount"><x-import component-from-global-scope="Shifa.CountBadge" tone="brand" count="{{ v.count }}" label="{{ v.countLabel }}"></x-import></span></sc-if></a>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span>
+      </sc-if>
+      <sc-if value="{{ v.owner }}" hint-placeholder-val="{{ false }}">
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+        <a class="navItem current" aria-current="page" href="A07Unsigned.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="stethoscope" size="md"></x-import><span class="label">السجل السريري</span><span class="navCount"><x-import component-from-global-scope="Shifa.CountBadge" tone="neutral" count="{{ seven }}" label="7 زيارات بانتظار التوقيع في العيادة"></x-import></span></a>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></span>
+      </sc-if>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ v.doctorNav }}" hint-placeholder-val="{{ true }}">
+        <div class="usTabs" role="tablist" aria-label="دوري"><span role="tab">الدور الآن</span><span class="on" role="tab" aria-selected="true">بانتظار التوقيع · {{ v.count }}</span></div>
+      </sc-if>
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">{{ v.title }}</h1><p class="data muted" style="margin: 0;">{{ v.sub }}</p></div>
+        <sc-if value="{{ v.owner }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="gear" children="المدة: الإعدادات السريرية"></x-import></sc-if>
+      </div>
+      <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الزيارات" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل القائمة" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.empty }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" art="star" title="لا شيء ينتظر توقيعك" description="كل زياراتك قبل اليوم موقّعة. مسودات اليوم تظهر هنا بعد 24 ساعة."></x-import></section></sc-if>
+
+      <sc-if value="{{ v.list }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="2">
+          <section class="card" aria-label="{{ sec.title }}">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ sec.title }}</h2><span class="caption">{{ sec.sub }}</span></div><sc-if value="{{ sec.tag }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 10">10</span></sc-if></div>
+            <div class="phRows">
+              <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3">
+                <div class="phRow">
+                  <span class="t"><p><b>{{ r.name }}</b> · ملف <span class="num">{{ r.file }}</span></p><span><span>{{ r.when }}</span><span>·</span><span>{{ r.what }}</span><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.ageTone }}" icon="clock" children="{{ r.age }}"></x-import><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.readyTone }}" icon="{{ r.readyIcon }}" children="{{ r.ready }}"></x-import></span></span>
+                  <span class="tools"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="eye" children="مراجعة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="فتح الزيارة"></x-import></span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <sc-if value="{{ v.emptyDrafts }}" hint-placeholder-val="{{ true }}">
+          <section class="card" aria-label="مسودات فارغة">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">فارغة · 2 <span class="tagN gap" title="فجوة 14">ف14</span></h2><span class="caption">فُتحت عند «في الغرفة» ولم يُكتب فيها شيء. لا تُحسب في العدد، ولا تُوقَّع.</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="trash" disabled="{{ v.offline }}" children="احذف الفارغة"></x-import></div>
+          </section>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ v.owner }}" hint-placeholder-val="{{ false }}">
+        <section class="card" aria-label="بانتظار التوقيع لكل طبيب">
+          <div class="cardHead"><div class="titles"><h2 class="title-sm">لكل طبيب</h2><span class="caption">العدد وأقدم مسودة. لا يوقّع المالك عن طبيب.</span></div></div>
+          <div class="phRows">
+            <sc-for list="{{ ownerRows }}" as="r" hint-placeholder-count="3">
+              <div class="phRow"><span class="t"><p><b>{{ r.doc }}</b></p><span><span>{{ r.branch }}</span><sc-if value="{{ r.left }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" children="غادر العيادة"></x-import><span class="tagN gap" title="فجوة 13">ف13</span></sc-if></span></span><span class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.tone }}" children="{{ r.count }}"></x-import><span class="caption">{{ r.oldest }}</span></span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ v.leftNote }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="مسودات د. نادر سليمان:" text="غادر العيادة 30/11/2026. تبقى مسوداته الأربع مقروءة في ملفات المرضى بعلامة «لم تُوقَّع»، ولا يوقّعها غيره. يمكن لأي طبيب كتابة زيارة جديدة."></x-import></sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ v.preview }}" hint-placeholder-val="{{ false }}">
+        <div class="usDrawerWrap" role="presentation">
+          <section class="usDrawer" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+            <header><div class="titles"><h2 id="pvTitle" class="title-sm">مراجعة: ريم أحمد العلي</h2><span class="caption">زيارة 16/12/2026 10:40 · مراجعة · مسودة منذ 11 س <span class="tagN" title="تحسين 9">9</span></span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق"></x-import></header>
+            <div>
+              <div class="vAlerts"><span class="ac critical"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>حساسية:</b><span>بنسلين</span></span></div>
+              <div><sc-for list="{{ pvSecs }}" as="s" hint-placeholder-count="4"><div class="ns"><div class="nsHead"><h3>{{ s.t }}</h3></div><p class="noteRead {{ s.cls }}">{{ s.x }}</p></div></sc-for></div>
+              <div class="sumRows">
+                <div class="sumRow"><span class="k">التشخيص</span><span class="v"><b>التهاب البلعوم الحاد · J02.9</b><span>مؤكد</span></span></div>
+                <div class="sumRow"><span class="k">العلامات</span><span class="v"><b>130/85 · 37.9 °C</b><span>مرتفع ↑ في الاثنين</span></span></div>
+                <div class="sumRow"><span class="k">الخدمات</span><span class="v"><b>معاينة</b><span>على فاتورة 16/12</span></span></div>
+              </div>
+            </div>
+            <footer><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" disabled="{{ v.offline }}" children="توقيع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="فتح للتعديل"></x-import><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" end-icon="arrow-forward" children="التالية: 2 من 3"></x-import></footer>
+          </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>بانتظار التوقيع · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">مساء الأربعاء 16/12/2026، 21:40. المدة 24 ساعة (الإعدادات السريرية). الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Visit.dc.html">الزيارة</a><a href="A05MyQueue.dc.html">دوري (A-05)</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة: 3"}, {"value": "preview", "label": "مراجعة سريعة"}, {"value": "signed", "label": "وُقّعت من المراجعة"}, {"value": "empty", "label": "لا شيء"}, {"value": "offline", "label": "غير متصل"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}, {"value": "owner", "label": "المالك: لكل طبيب"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح الطبيب 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1500}}'>
+const GROUPS = [
+  { title: 'الطبيب', items: [['list', 'ثلاث مسودات قديمة ومسودات اليوم'], ['preview', 'مراجعة سريعة وتوقيع'], ['signed', 'وُقّعت: يبقى 2'], ['empty', 'لا شيء ينتظر'], ['offline', 'غير متصل'], ['loading', 'تحميل'], ['error', 'خطأ']] },
+  { title: 'المالك', items: [['owner', 'العدد لكل طبيب، وطبيب غادر']] }
+];
+const OLD = [
+  { name: 'ريم أحمد العلي', file: '10233', when: 'الأربعاء 16/12 10:40', what: 'مراجعة', age: 'منذ 11 س', ready: 'جاهزة للتوقيع', ok: true },
+  { name: 'يوسف مصطفى النجار', file: '10012', when: 'الثلاثاء 15/12 11:20', what: 'مراجعة', age: 'منذ يوم و10 س', ready: 'جاهزة للتوقيع', ok: true, late: true },
+  { name: 'جنى عمر الحسن', file: '10871', when: 'الاثنين 14/12 18:05', what: 'استشارة جديدة', age: 'منذ يومين', ready: 'تنقصها الشكوى أو التشخيص', ok: false, late: true }
+];
+const TODAY = [
+  { name: 'سلمى رياض الحداد', file: '10544', when: 'اليوم 12:10', what: 'استشارة جديدة', age: 'منذ 9 س', ready: 'جاهزة للتوقيع', ok: true },
+  { name: 'عمر صالح الأحمد', file: '10390', when: 'اليوم 17:30', what: 'مراجعة', age: 'منذ 4 س', ready: 'جاهزة للتوقيع', ok: true }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const owner = is('owner');
+    const old = is('signed') ? OLD.slice(1) : OLD;
+    const row = (r) => ({ ...r, ageTone: r.late ? 'warning' : 'neutral', readyTone: r.ok ? 'success' : 'warning', readyIcon: r.ok ? 'check' : 'warning' });
+    const count = is('empty') ? 0 : old.length;
+    const list = !is('empty', 'loading', 'error', 'owner');
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح الطبيب', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, six: 6, seven: 7, mounted: !this.state.flash, groups,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      sections: [
+        { title: `أقدم من 24 ساعة · ${old.length}`, sub: 'تُحسب على «دوري». الأقدم أولًا.', rows: old.map(row), tag: false },
+        { title: `مسودات اليوم · ${TODAY.length}`, sub: 'لم تبلغ 24 ساعة بعد، ولا تُحسب. وقّعها الآن إن شئت.', rows: TODAY.map(row), tag: true }
+      ],
+      ownerRows: [
+        { doc: 'د. سامر حداد', branch: 'فرع الشهباء', count: '3', oldest: 'أقدمها منذ يومين', tone: 'warning' },
+        { doc: 'د. باسل الخطيب', branch: 'فرع الشهباء · فرع اعزاز', count: '0', oldest: '—', tone: 'success' },
+        { doc: 'د. نادر سليمان', branch: 'فرع اعزاز', count: '4', oldest: 'أقدمها منذ 20 يومًا', tone: 'neutral', left: true }
+      ].map((r) => ({ left: false, ...r })),
+      pvSecs: [
+        { t: 'الشكوى الرئيسية', x: 'ألم في الحلق وحرارة منذ يومين، مع صعوبة في البلع.' },
+        { t: 'الفحص', x: 'احمرار البلعوم مع ضخامة خفيفة في اللوزتين دون نتحة.' },
+        { t: 'التقييم', x: 'التهاب بلعوم حاد، غالبًا فيروسي.' },
+        { t: 'الخطة', x: 'سوائل دافئة وراحة. خافض حرارة عند اللزوم. تجنّب البنسلين.' }
+      ].map((s) => ({ cls: '', ...s })),
+      toasts: [{ type: 'success', title: 'وُقّعت زيارة ريم أحمد العلي', description: 'يبقى 2 بانتظار توقيعك.' }],
+      v: {
+        me: owner ? 'هالة النجار' : 'سامر حداد', owner, doctorNav: !owner,
+        title: owner ? 'بانتظار التوقيع في العيادة' : 'بانتظار التوقيع',
+        sub: owner ? '7 زيارات أقدم من 24 ساعة · لكل طبيب عدده' : 'زياراتك غير الموقّعة. لا يوقّعها غيرك، ولا تُقفل حتى توقّعها.',
+        count, hasCount: count > 0, countLabel: `${count} زيارات بانتظار التوقيع`,
+        offline: is('offline'), loading: is('loading'), error: is('error'), empty: is('empty'),
+        list, emptyDrafts: list, preview: is('preview'), toast: is('signed'), leftNote: owner
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

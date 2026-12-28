@@ -1,0 +1,246 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الدفع · A-06</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="6 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والفواتير والإيصالات تعمل؛ الأسعار والإعدادات والإلغاء تحتاج اتصالًا." action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person_name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem {{ navQueue }}" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem {{ navCal }}" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem {{ navChart }}"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A06Rates.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="archive" size="md"></x-import><span class="label">الحسابات</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <div class="behind" aria-hidden="true">
+        <div class="pageHead"><div class="titles"><h1 class="title-md">الدور اليوم</h1><p class="data muted" style="margin: 0;">الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن {{ p.now }}</p></div></div>
+        <div class="qGrid"><dc-import name="A05QueueCard" hint-size="100%,640px"></dc-import></div>
+      </div>
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="overlay">
+        <section class="modal payDlg" role="dialog" aria-modal="true" aria-label="{{ p.title }}">
+          <div class="pdHead">
+            <div class="titles">
+              <h2>{{ p.title }}</h2>
+              <div class="invHeadMeta"><span>ريم أحمد العلي</span><span>·</span><span>ملف 10233</span><span>·</span><span>{{ p.box }}</span></div>
+            </div>
+            <x-import component-from-global-scope="Shifa.Badge" tone="{{ p.rateTone }}" children="{{ p.rateBadge }}"></x-import>
+            <x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost"></x-import>
+          </div>
+
+          <sc-if value="{{ p.saved }}" hint-placeholder-val="{{ false }}">
+            <div class="paySaved">
+              <x-import component-from-global-scope="Shifa.Icon" name="check-circle" size="lg"></x-import>
+              <span class="big">قُبض 2,252.50 ل.س</span>
+              <span class="data muted">إيصال 2026-000185 · 10:52 · الفاتورة 2026-000184 «مدفوعة»</span>
+              <div class="giveBack"><span>أعطِ المريضة الآن</span><b>30 ل.س</b></div>
+              <span class="caption">قُبض 10 دولار و800 ل.س · فرق تقريب 3.75 ل.س على العيادة</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ p.form }}" hint-placeholder-val="{{ true }}">
+          <div class="pdBody">
+            <div class="pdCol">
+              <sc-for list="{{ p.callouts }}" as="c" hint-placeholder-count="1">
+                <x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" title="{{ c.title }}" text="{{ c.text }}"></x-import>
+              </sc-for>
+              <div class="line" style="gap: var(--shifa-space-2);"><h3 class="title-sm" style="margin: 0; font-size: var(--shifa-text-size-data);">{{ p.tendersTitle }}</h3><span class="tagN" title="تحسين 9">9</span><span class="caption">الفئات وزر «المبلغ كاملًا»</span></div>
+              <sc-for list="{{ p.tenders }}" as="t" hint-placeholder-count="3">
+                <dc-import name="A06TenderRow" tender="{{ t }}" hint-size="100%,150px"></dc-import>
+              </sc-for>
+              <sc-if value="{{ p.canAddTransfer }}" hint-placeholder-val="{{ true }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="plus" children="تحويل / محفظة"></x-import><span class="tagN gap" title="فجوة 18">ف18</span></div></sc-if>
+            </div>
+
+            <div class="pdCol">
+              <sc-if value="{{ p.hasCreditSwitch }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="Shifa.Switch" default-checked="{{ yes }}" description="محفوظ بالدولار منذ 25 تشرين الثاني؛ يُحسب اليوم بسعر القبض." children="استعمال الرصيد الدائن: 5.00 دولار، أي 726.25 ل.س الآن"></x-import>
+              </sc-if>
+              <div class="sumGrid" role="group" aria-label="الحساب">
+                <sc-for list="{{ p.sum }}" as="s" hint-placeholder-count="2"><span class="{{ s.cls }}">{{ s.k }}</span><b class="{{ s.cls }}">{{ s.v }}</b></sc-for>
+              </div>
+              <sc-if value="{{ p.hasRemain }}" hint-placeholder-val="{{ true }}">
+                <div class="remain {{ p.remainCls }}" aria-live="polite">
+                  <div class="line" style="gap: var(--shifa-space-2);"><span class="rLabel">{{ p.remainLabel }}</span><span class="tagN" title="تحسين 8">8</span></div>
+                  <span class="rMain">{{ p.remainMain }}</span>
+                  <span class="rOthers">{{ p.remainOthers }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.hasChange }}" hint-placeholder-val="{{ false }}">
+                <div class="changeBox">
+                  <div class="line" style="gap: var(--shifa-space-2);"><h3>الباقي للمريضة</h3><span class="grow"></span><span class="tagN gap" title="فجوة 15">ف15</span></div>
+                  <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="عملة الباقي" items="{{ changeCurs }}" default-value="{{ p.changeCur }}"></x-import>
+                  <sc-for list="{{ p.change }}" as="c" hint-placeholder-count="1">
+                    <div class="changeLine"><span>{{ c.k }}</span><b>{{ c.v }}</b><span class="how">{{ c.how }}</span></div>
+                  </sc-for>
+                  <sc-if value="{{ p.drawerWarn }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="Shifa.Callout" tone="warning" title="لا يكفي في الصندوق:" text="فيه 2 دولار والباقي 4 دولار. أعطِ الباقي كله بالليرة السورية: 678.75 ل.س تُقرَّب إلى 680."></x-import>
+                    <div class="line"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="الباقي كله بالليرة: 680 ل.س"></x-import></div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.hasResidue }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="Shifa.RadioGroup" label="{{ p.residueLabel }}" items="{{ residueItems }}" default-value="rounding"></x-import>
+              </sc-if>
+            </div>
+          </div>
+          </sc-if>
+
+          <div class="pdFoot">
+            <sc-for list="{{ p.footStart }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Button" variant="{{ b.variant }}" start-icon="{{ b.icon }}" disabled="{{ b.disabled }}" children="{{ b.label }}"></x-import></sc-for>
+            <span class="grow"></span>
+            <sc-for list="{{ p.footEnd }}" as="b" hint-placeholder-count="2"><x-import component-from-global-scope="Shifa.Button" variant="{{ b.variant }}" start-icon="{{ b.icon }}" disabled="{{ b.disabled }}" children="{{ b.label }}"></x-import></sc-for>
+          </div>
+        </section>
+      </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الدفع · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر الحالة. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات في المواصفة (في ملف الشريحة). الفاتورة 2,226.25 ل.س؛ نقبض الدولار 145.25 ونعطي 144.50؛ التركية 41.80 لكل دولار.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A06Invoice.dc.html">الفاتورة</a>
+    <a href="A06SheetTenderRow.dc.html">ورقة سطر القبض</a>
+    <a href="A06Rates.dc.html">أسعار اليوم</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "empty", "label": "فارغة"}, {"value": "exact", "label": "المبلغ كاملًا مع تقريب"}, {"value": "mixed", "label": "دولار وليرة، باقٍ بالليرة"}, {"value": "twoChange", "label": "باقٍ بعملتين"}, {"value": "drawerShort", "label": "لا يكفي في الصندوق"}, {"value": "under", "label": "دفع جزئي"}, {"value": "credit", "label": "رصيد دائن"}, {"value": "transfer", "label": "تحويل / محفظة"}, {"value": "deposit", "label": "عربون"}, {"value": "noRate", "label": "لا سعر اليوم"}, {"value": "override", "label": "سعر آخر لهذه الدفعة"}, {"value": "stale", "label": "السعر قديم"}, {"value": "rateChanged", "label": "سعر جديد أثناء الدفع"}, {"value": "offline", "label": "دون اتصال"}, {"value": "error", "label": "فشل الحفظ"}, {"value": "saved", "label": "قُبض"}], "default": "mixed"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1300}}'>
+const GROUPS = [
+  { title: 'القبض', items: [['empty', 'فارغة'], ['exact', 'المبلغ كاملًا مع فرق تقريب'], ['mixed', '10 دولار و800 ل.س، الباقي بالليرة'], ['twoChange', '20 دولار، الباقي بعملتين'], ['drawerShort', 'لا يكفي الدولار في الصندوق'], ['under', 'دفع جزئي'], ['saved', 'قُبض']] },
+  { title: 'رصيد وعربون وتحويل', items: [['credit', 'رصيد دائن للمريضة'], ['deposit', 'عربون على مسودة'], ['transfer', 'تحويل / محفظة']] },
+  { title: 'السعر والاتصال', items: [['noRate', 'لا سعر اليوم'], ['override', 'سعر آخر لهذه الدفعة (المحاسبة)'], ['stale', 'السعر قديم'], ['rateChanged', 'سعر جديد أثناء الدفع'], ['offline', 'دون اتصال'], ['error', 'فشل الحفظ']] }
+];
+const SYP = { name: 'ليرة سورية جديدة', sym: 'ل.س', rateText: 'عملة الفاتورة', notes: [50, 100, 200, 500], step: 10, full: 'كاملًا 2,230' };
+const USD = { name: 'دولار أمريكي', sym: 'دولار', rateText: 'نقبض 145.25 ل.س لكل دولار', notes: [1, 5, 10, 20, 50, 100], step: 1, full: 'كاملًا 16' };
+const TRY = { name: 'ليرة تركية', sym: 'ل.ت', rateText: 'نقبض 41.80 ل.ت لكل دولار', notes: [5, 10, 20, 50, 100, 200], step: 5, full: 'كاملًا 645' };
+const fill = (t, value, eqv, extra = {}) => ({ ...t, value, eqv, state: 'filled', ...extra });
+const btn = (label, variant = 'secondary', icon = '', disabled = false) => ({ label, variant, icon, disabled });
+const DUE = { k: 'المطلوب', v: '2,226.25 ل.س', cls: 'strong' };
+const OWE_ALL = { hasRemain: true, remainCls: 'owe', remainLabel: 'يبقى', remainMain: '2,226.25 ل.س', remainOthers: 'أو 15.33 دولار · أو 640.67 ل.ت' };
+const DONE = { hasRemain: true, remainCls: 'done', remainLabel: 'مدفوع كاملًا', remainMain: 'لا شيء يبقى', remainOthers: '' };
+const PAY = [btn('إلغاء', 'ghost')];
+const PAYEND = [btn('قبض وطباعة الإيصال', 'primary', 'printer')];
+const MIXED = {
+  tenders: [fill(USD, 10, 'يعادل 1,452.50 ل.س'), fill(SYP, 800, 'يعادل 800.00 ل.س'), { ...TRY }],
+  sum: [DUE, { k: 'المقبوض', v: '2,252.50 ل.س' }, { k: 'زيادة', v: '26.25 ل.س' }],
+  hasRemain: false, hasChange: true, changeCur: 'SYP',
+  change: [{ k: 'بالليرة السورية', v: '30 ل.س', how: 'الباقي بعملة الفاتورة لا يحتاج سعرًا: 26.25 ل.س تُقرَّب إلى أقرب 10 لصالح المريضة؛ فرق التقريب 3.75 ل.س على العيادة.' }]
+};
+const TWENTY = {
+  tenders: [fill(USD, 20, 'يعادل 2,905.00 ل.س'), { ...SYP }, { ...TRY }],
+  sum: [DUE, { k: 'المقبوض', v: '2,905.00 ل.س' }, { k: 'زيادة', v: '678.75 ل.س' }],
+  hasRemain: false, hasChange: true, changeCur: 'MIX'
+};
+function view(id) {
+  const is = (...n) => n.includes(id);
+  const p = {
+    title: 'الدفع · فاتورة 2026-000184', box: 'صندوق سمر قدور · فرع الشهباء', now: '10:50', rateBadge: 'أسعار 09:05', rateTone: 'success',
+    tendersTitle: 'المقبوض', form: true, saved: false, callouts: [], tenders: [{ ...SYP }, { ...USD }, { ...TRY }], canAddTransfer: true,
+    sum: [DUE, { k: 'المقبوض', v: '0.00 ل.س' }], ...OWE_ALL, hasChange: false, change: [], drawerWarn: false,
+    hasResidue: false, residueLabel: '', hasCreditSwitch: false, footStart: PAY, footEnd: [btn('قبض وطباعة الإيصال', 'primary', 'printer', true)]
+  };
+  if (is('exact', 'offline')) Object.assign(p, { tenders: [fill(SYP, 2230, 'يعادل 2,230.00 ل.س'), { ...USD }, { ...TRY }], sum: [DUE, { k: 'المقبوض', v: '2,230.00 ل.س' }], ...DONE, hasResidue: true, residueLabel: 'زيادة 3.75 ل.س، أقل من نصف الفئة (5):', footEnd: PAYEND });
+  if (is('mixed', 'stale', 'error')) Object.assign(p, MIXED, { footEnd: PAYEND });
+  if (is('twoChange')) Object.assign(p, TWENTY, { change: [{ k: 'بالدولار', v: '4 دولار', how: 'بسعر الإعطاء 144.50: تعادل 578.00 ل.س من الزيادة.' }, { k: 'والكسر بالليرة السورية', v: '100 ل.س', how: 'يبقى 100.75 ل.س، تُقرَّب إلى 100؛ فرق التقريب 0.75 ل.س على المريضة، أقل من نصف الفئة.' }], footEnd: PAYEND });
+  if (is('drawerShort')) Object.assign(p, TWENTY, { changeCur: 'USD', drawerWarn: true, change: [{ k: 'بالدولار', v: '4 دولار', how: 'ومعه 100 ل.س لما يبقى.' }], footEnd: [btn('قبض وطباعة الإيصال', 'primary', 'printer')] });
+  if (is('under')) Object.assign(p, { tenders: [fill(SYP, 1500, 'يعادل 1,500.00 ل.س'), { ...USD }, { ...TRY }], sum: [DUE, { k: 'المقبوض', v: '1,500.00 ل.س' }], hasRemain: true, remainCls: 'owe', remainLabel: 'يبقى بعد هذه الدفعة', remainMain: '726.25 ل.س', remainOthers: 'أو 5.00 دولار · أو 209.00 ل.ت', callouts: [{ tone: 'info', title: 'دفع جزئي:', text: 'تصير الفاتورة «مدفوعة جزئيًا»، ويبقى الدين بالليرة السورية. يمكن وضع خطة تقسيط للباقي الآن أو لاحقًا.' }], footStart: [btn('إلغاء', 'ghost'), btn('خطة تقسيط للباقي', 'ghost')], footEnd: [btn('قبض جزئي وطباعة', 'primary', 'printer')] });
+  if (is('credit')) Object.assign(p, { hasCreditSwitch: true, tenders: [fill(SYP, 1500, 'يعادل 1,500.00 ل.س', { full: 'كاملًا 1,500' }), { ...USD, full: 'كاملًا 11' }, { ...TRY }], sum: [DUE, { k: 'من الرصيد الدائن', v: '726.25 ل.س' }, { k: 'المقبوض نقدًا', v: '1,500.00 ل.س' }], ...DONE, footEnd: PAYEND });
+  if (is('transfer')) Object.assign(p, { canAddTransfer: false, tenders: [{ name: 'تحويل / محفظة', sym: 'ل.س', rateText: 'بالليرة السورية، دون تقريب', notes: [], step: 0.25, value: 2226.25, eqv: 'المبلغ كما هو', state: 'filled', ref: 'محفظة · 4471' }, { ...SYP }, { ...USD }], sum: [DUE, { k: 'تحويل', v: '2,226.25 ل.س' }], ...DONE, footEnd: PAYEND });
+  if (is('deposit')) Object.assign(p, { title: 'عربون · مسودة فاتورة', tendersTitle: 'العربون', tenders: [fill(SYP, 1000, 'يعادل 1,000.00 ل.س'), { ...USD, full: null }, { ...TRY, full: null }], sum: [{ k: 'المسودة الآن', v: '2,226.25 ل.س', cls: 'strong' }, { k: 'العربون', v: '1,000.00 ل.س' }], hasRemain: true, remainCls: 'done', remainLabel: 'يُحفظ العربون على الفاتورة', remainMain: '1,000.00 ل.س', remainOthers: 'ويقفل عملتها. إن لم تصدر، يصير رصيدًا دائنًا للمريضة.', footEnd: [btn('قبض العربون وطباعة', 'primary', 'printer')] });
+  if (is('noRate')) Object.assign(p, { now: '08:40', rateBadge: 'لا سعر اليوم', rateTone: 'danger', callouts: [{ tone: 'danger', title: 'لا سعر لليوم بعد:', text: 'القبض بالدولار والتركية موقوف حتى تُدخل المحاسبة سعر اليوم. القبض بالليرة السورية يعمل لأنها عملة الفاتورة.' }], tenders: [{ ...SYP }, { ...USD, state: 'blocked', blockText: 'موقوف: لا سعر لليوم.' }, { ...TRY, state: 'blocked', blockText: 'موقوف: لا سعر لليوم.' }], remainOthers: 'المعادل بالعملات الأخرى يظهر بعد إدخال سعر اليوم' });
+  if (is('override')) Object.assign(p, { box: 'صندوق غادة السيد · فرع الشهباء', tenders: [fill(USD, 10, 'يعادل 1,465.00 ل.س', { state: 'override', ovRate: 146.5, ovHint: 'أعلى من سعر اليوم 145.25 بـ 0.86 بالمئة؛ الحد 3 بالمئة. يُسجَّل السعران في السجل.' }), fill(SYP, 770, 'يعادل 770.00 ل.س'), { ...TRY }], sum: [DUE, { k: 'المقبوض', v: '2,235.00 ل.س' }, { k: 'زيادة', v: '8.75 ل.س' }], hasRemain: false, hasChange: true, changeCur: 'SYP', change: [{ k: 'بالليرة السورية', v: '10 ل.س', how: '8.75 ل.س تُقرَّب إلى 10؛ فرق التقريب 1.25 ل.س على العيادة.' }], footEnd: PAYEND });
+  if (is('stale')) Object.assign(p, { now: '17:20', rateBadge: 'السعر قديم · 09:05', rateTone: 'warning', callouts: [{ tone: 'warning', title: 'آخر سعر منذ 8 ساعات:', text: 'الدفع يعمل بسعر 09:05. تأكّد منه قبل قبض مبلغ كبير بالدولار.' }] });
+  if (is('rateChanged')) Object.assign(p, MIXED, { now: '12:31', rateBadge: 'سعر جديد 12:30', rateTone: 'info', tenders: [fill(USD, 10, 'يعادل الآن 1,460.00 ل.س بدل 1,452.50', { rateText: 'نقبض 146.00 ل.س لكل دولار' }), fill(SYP, 800, 'يعادل 800.00 ل.س'), { ...TRY }], sum: [DUE, { k: 'المقبوض', v: '2,260.00 ل.س' }, { k: 'زيادة', v: '33.75 ل.س' }], change: [{ k: 'بالليرة السورية', v: '30 ل.س', how: '33.75 ل.س تُقرَّب إلى 30؛ فرق التقريب 3.75 ل.س على المريضة، أقل من نصف الفئة.' }], callouts: [{ tone: 'warning', title: 'سعر جديد من الساعة 12:30:', text: 'نقبض 146.00 ونعطي 145.20 لكل دولار. أعدنا الحساب بالسعر الجديد؛ راجع الباقي قبل الحفظ.' }], footEnd: [btn('قبض بالسعر الجديد', 'primary', 'printer')] });
+  if (is('offline')) Object.assign(p, { title: 'الدفع · فاتورة مؤقتة 12', rateBadge: 'دون اتصال · أسعار 09:05', rateTone: 'warning', callouts: [{ tone: 'info', title: 'يُحفظ على هذا الجهاز:', text: 'بأسعار آخر مزامنة 09:05. الإيصال مؤقت 7 حتى المزامنة، ويُطبع عليه «دون اتصال · سعر آخر مزامنة 09:05».' }] });
+  if (is('error')) Object.assign(p, { callouts: [{ tone: 'danger', title: 'لم يُحفظ الدفع:', text: 'انقطع الاتصال أثناء الحفظ ولم يُسجَّل شيء. لا تُعطِ الباقي بعد؛ أعِد المحاولة، أو احفظ على هذا الجهاز دون اتصال.' }], footEnd: [btn('حفظ دون اتصال'), btn('إعادة المحاولة', 'primary')] });
+  if (is('saved')) Object.assign(p, { form: false, saved: true, footStart: [btn('طباعة A5', 'ghost', 'printer')], footEnd: [btn('إعادة طباعة 80 مم', 'secondary', 'printer'), btn('تم', 'primary')] });
+  return p;
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'mixed', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'mixed' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(patch) { this.setState({ flash: true }); setTimeout(() => this.setState({ ...patch, flash: false }), 0); }
+  renderVals() {
+    const id = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([k, label]) => ({ label, cls: k === id ? 'on' : '', pick: () => this.go({ view: k }) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, mounted: !this.state.flash, groups,
+      person: id === 'override' ? 'غادة السيد · المحاسبة' : 'سمر قدور · الاستقبال',
+      person_name: id === 'override' ? 'غادة السيد' : 'سمر قدور',
+      v: { offline: id === 'offline' },
+      navQueue: 'current', navCal: '', navChart: '',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      changeCurs: [{ value: 'SYP', label: 'ليرة سورية' }, { value: 'USD', label: 'دولار' }, { value: 'TRY', label: 'ليرة تركية' }, { value: 'MIX', label: 'دولار والكسر بالليرة' }],
+      residueItems: [{ value: 'rounding', label: 'فرق تقريب للعيادة' }, { value: 'credit', label: 'رصيد دائن للمريضة' }],
+      p: view(id)
+    };
+  }
+}
+</script>
+</body>
+</html>

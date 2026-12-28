@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المواعيد · A-04 · جهاز لوحي</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1368px;">
+<dc-import name="A04Calendar" device="tablet" start="{{ start }}" theme="{{ theme }}" hint-size="1368px,1600px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "الاستقبال: قائمة اليوم"}, {"value": "reception", "label": "يوم الفرع: عمود لكل طبيب"}, {"value": "rooms", "label": "يوم الفرع: عمود لكل غرفة"}, {"value": "month", "label": "شهر"}, {"value": "print", "label": "طباعة قائمة اليوم"}, {"value": "owner", "label": "المالك"}, {"value": "doctor", "label": "الطبيب: مواعيده فقط"}, {"value": "accountant", "label": "المحاسبة: قراءة فقط"}, {"value": "support", "label": "جلسة دعم"}, {"value": "branchScoped", "label": "استقبال فرع واحد"}, {"value": "week", "label": "أسبوع طبيب"}, {"value": "filtered", "label": "يوم طبيب واحد"}, {"value": "otherDay", "label": "يوم آخر"}, {"value": "closure", "label": "إغلاق الفرع"}, {"value": "dayOff", "label": "يوم بلا دوام"}, {"value": "noHours", "label": "لا أوقات عمل بعد"}, {"value": "noHoursDoctor", "label": "لا أوقات عمل (الطبيب)"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 1368, "height": 1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { start: this.props.start ?? 'list', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

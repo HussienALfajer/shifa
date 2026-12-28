@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عباراتي · A-07 · لوح الطبيب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1368px;">
+<dc-import name="A07Phrases" device="tablet" start="{{ start }}" theme="{{ theme }}" hint-size="1368px,1600px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة"}, {"value": "fromVisit", "label": "من نص محدد في الزيارة"}, {"value": "add", "label": "عبارة جديدة"}, {"value": "dup", "label": "مكررة"}, {"value": "saved", "label": "حُفظت"}, {"value": "edit", "label": "تعديل"}, {"value": "used", "label": "الأكثر استعمالًا"}, {"value": "search", "label": "بحث"}, {"value": "delAsk", "label": "سؤال الحذف"}, {"value": "deleted", "label": "حُذفت مع تراجع"}, {"value": "hidden", "label": "عبارة شفاء مخفية"}, {"value": "limit", "label": "الحد"}, {"value": "empty", "label": "لا عبارات"}, {"value": "offline", "label": "غير متصل"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 1368, "height": 1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { start: this.props.start ?? 'list', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

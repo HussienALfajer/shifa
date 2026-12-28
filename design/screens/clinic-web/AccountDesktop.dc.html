@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حسابي · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1048px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Account" width="1440" height="1048" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Owner","label":"المالك: الجلسات والتحقق وكلمة المرور"},{"value":"Loading","label":"تحميل الحساب"},{"value":"LoadFailed","label":"تعذّر تحميل الأجهزة"},{"value":"OneDevice","label":"هذا الجهاز وحده"},{"value":"CodesLow","label":"رمزا استرداد فقط"},{"value":"Staff","label":"موظف دون تحقق بخطوتين"},{"value":"EndOneAsk","label":"إنهاء جلسة جهاز"},{"value":"EndOthersAsk","label":"إنهاء كل الجلسات الأخرى"},{"value":"EndedOthers","label":"انتهت الجلسات الأخرى"},{"value":"EndFailed","label":"تعذّر إنهاء الجلسة"},{"value":"Password","label":"تغيير كلمة المرور"},{"value":"PasswordRules","label":"كلمة المرور: القواعد أثناء الكتابة"},{"value":"PasswordEmpty","label":"كلمة المرور: حقول فارغة"},{"value":"PasswordWrong","label":"كلمة المرور الحالية خاطئة"},{"value":"PasswordMismatch","label":"التكرار لا يطابق"},{"value":"PasswordCommon","label":"رفض الخادم: شائعة"},{"value":"PasswordLocked","label":"محاولات كثيرة: إيقاف مؤقت"},{"value":"PasswordDone","label":"تغيّرت كلمة المرور"},{"value":"CodesRenew","label":"رموز جديدة: الرمز من التطبيق"},{"value":"CodesRenewWrong","label":"رموز جديدة: رمز خاطئ"},{"value":"CodesRenewSkew","label":"رموز جديدة: ساعة الجهاز غير مضبوطة"},{"value":"CodesNew","label":"الرموز الجديدة (تُعرض مرة واحدة)"},{"value":"Move","label":"نقل التحقق إلى هاتف جديد: الرمز الحالي"},{"value":"MoveKey","label":"نقل التحقق: المفتاح الجديد"},{"value":"MoveRestart","label":"نقل التحقق: انتهت المهلة، ابدأ من جديد"},{"value":"MoveDone","label":"نقل التحقق: الرموز الجديدة"},{"value":"StaffEnrol","label":"موظف: ربط التحقق بخطوتين"},{"value":"MfaLoadFailed","label":"تعذّر تحميل التحقق بخطوتين"},{"value":"CodesNone","label":"لم يبقَ رمز استرداد"},{"value":"EndedOne","label":"انتهت جلسة الجهاز"},{"value":"Ending","label":"جارٍ إنهاء الجلسة"},{"value":"EndOneGone","label":"الجلسة انتهت من قبل"},{"value":"EndOthersFailed","label":"تعذّر إنهاء الجلسات الأخرى"},{"value":"PasswordTooShort","label":"رفض الخادم: قصيرة"},{"value":"PasswordContainsPhone","label":"رفض الخادم: تحتوي رقم الهاتف"},{"value":"PasswordUnchanged","label":"رفض الخادم: هي نفسها الحالية"},{"value":"PasswordTooLong","label":"كلمة مرور أطول من 128 حرفًا"},{"value":"PasswordSending","label":"كلمة المرور: جارٍ الحفظ"},{"value":"PasswordOffline","label":"كلمة المرور: لا اتصال"},{"value":"PasswordServerError","label":"كلمة المرور: خطأ في الخادم"},{"value":"CodesRenewLocked","label":"رموز جديدة: إيقاف مؤقت"},{"value":"CodesRenewOffline","label":"رموز جديدة: لا اتصال"},{"value":"CodesRenewServerError","label":"رموز جديدة: خطأ في الخادم"},{"value":"CodesRenewNotEnrolled","label":"رموز جديدة: التحقق أُزيل من مكان آخر"},{"value":"CodesDone","label":"رموز جديدة: حفظتها"},{"value":"StaffKeyLoading","label":"موظف: تحضير المفتاح"},{"value":"StaffStartFailed","label":"موظف: تعذّر تحضير المفتاح"},{"value":"StaffAlready","label":"موظف: الربط تمّ من جلسة أخرى"},{"value":"StaffWrong","label":"موظف: رمز خاطئ"},{"value":"StaffSkew","label":"موظف: ساعة الجهاز غير مضبوطة"},{"value":"StaffRestart","label":"موظف: انتهت جلسة الربط"},{"value":"StaffCodes","label":"موظف: رموز الاسترداد"},{"value":"MoveWrongOld","label":"نقل التحقق: الرمز الحالي خاطئ"},{"value":"MoveLocked","label":"نقل التحقق: إيقاف مؤقت"},{"value":"MoveStartOffline","label":"نقل التحقق: لا اتصال"},{"value":"MoveNotEnrolled","label":"نقل التحقق: أُزيل من مكان آخر"},{"value":"MoveWrongNew","label":"نقل التحقق: رمز الهاتف الجديد خاطئ"},{"value":"MoveSkew","label":"نقل التحقق: ساعة الهاتف الجديد غير مضبوطة"},{"value":"MoveUnknown","label":"نقل التحقق: لا يُعرف إن تمّ"}],"default":"Owner"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1048}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Owner', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كشفي · A-12</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a12/a12-data.js"></script>
+<script src="a12/a12.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-for list="{{ v.banners }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.PageBanner" tone="{{ b.tone }}" icon="{{ b.icon }}" title="{{ b.title }}" text="{{ b.text }}"></x-import></sc-for><header class="top">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+<sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="{{ clinicName }}" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+<span class="grow"></span><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header>
+<div class="body"><sc-if value="{{ v.nav }}" hint-placeholder-val="{{ true }}"><nav class="nav" aria-label="التنقل"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="8"><a class="navItem {{ n.cls }}" href="{{ n.href }}"><sc-if value="{{ n.chart }}" hint-placeholder-val="{{ false }}"><svg class="chartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"></path></svg></sc-if><sc-if value="{{ n.ds }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ n.icon }}" size="md"></x-import></sc-if><span class="label">{{ n.label }}</span></a></sc-for></nav></sc-if><main class="main"><div class="vPage"><sc-if value="{{ v.list }}" hint-placeholder-val="{{ true }}"><div class="titles"><h1 class="title-md">كشفي</h1><span class="caption">حصتك من كل شهر بعد موافقة المالك. لا يرى طبيب كشف غيره.</span></div><sc-if value="{{ v.tabs }}" hint-placeholder-val="{{ true }}"><nav class="rpTabs" aria-label="أقسام التقارير"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><a class="{{ t.cls }}" href="{{ t.href }}">{{ t.label }}</a></sc-for></nav></sc-if><sc-for list="{{ callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for><sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="file-text" title="{{ v.noneT }}" description="{{ v.noneD }}"></x-import></section></sc-if><sc-if value="{{ v.rows }}" hint-placeholder-val="{{ true }}"><div class="listBox"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="3"><div class="fileRow"><div class="t"><b>{{ r.month }}</b><span class="title-sm">{{ r.total }}</span><div class="line"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.tone }}" icon="{{ r.icon }}" children="{{ r.state }}"></x-import><span class="caption">{{ r.note }}</span></div></div><sc-if value="{{ r.can }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ r.open }}" children="افتح الكشف"></x-import></sc-if></div></sc-for></div></sc-if></sc-if><sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if><sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح الصفحة" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+<sc-if value="{{ v.one }}" hint-placeholder-val="{{ false }}"><button type="button" class="figBtn rpBack" onClick="{{ back }}">رجوع إلى كشفي</button><div class="cardHead"><div class="titles"><h1 class="title-md">{{ s.month }}</h1><div class="line"><x-import component-from-global-scope="Shifa.Badge" tone="{{ s.tone }}" icon="{{ s.icon }}" children="{{ s.state }}"></x-import></div></div><sc-if value="{{ s.print }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="printer" children="اطبع"></x-import></sc-if></div><sc-for list="{{ callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for><div class="chartCols"><div class="colStack"><section class="card"><h2 class="title-sm">الحساب</h2><div class="stTotals"><sc-for list="{{ ladder }}" as="l" hint-placeholder-count="6"><span class="{{ l.cls }}">{{ l.k }}</span><b class="{{ l.cls }}">{{ l.v }}</b></sc-for></div><span class="caption">{{ s.rule }}</span></section><sc-if value="{{ s.hasAdj }}" hint-placeholder-val="{{ false }}"><section class="card"><h2 class="title-sm">تسويات من أشهر سابقة</h2><div class="stTotals"><sc-for list="{{ adj }}" as="a" hint-placeholder-count="1"><span>{{ a.t }} <span class="caption">{{ a.of }}</span></span><b>{{ a.n }}</b></sc-for></div></section></sc-if></div><div class="colStack"><sc-if value="{{ s.showPays }}" hint-placeholder-val="{{ true }}"><section class="card"><h2 class="title-sm">الدفعات</h2><sc-if value="{{ s.noPays }}" hint-placeholder-val="{{ false }}"><p class="data muted" style="margin: 0;">لم يُدفع شيء بعد.</p></sc-if><sc-if value="{{ s.hasPays }}" hint-placeholder-val="{{ false }}"><div class="phRows"><sc-for list="{{ pays }}" as="p" hint-placeholder-count="2"><div class="phRow"><span class="t"><p><b>{{ p.amt }}</b> · {{ p.eq }}</p><span><sc-if value="{{ p.off }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" children="{{ p.offL }}"></x-import></sc-if><span>{{ p.meta }}</span></span></span><span class="tools"></span></div></sc-for></div></sc-if></section></sc-if></div></div><sc-if value="{{ s.hasItems }}" hint-placeholder-val="{{ true }}"><section class="card"><div class="titles"><h2 class="title-sm">{{ s.itemsT }}</h2><span class="caption">{{ s.itemsNote }}</span></div><div class="rtWrap"><table class="rt"><thead><tr><th scope="col">المريض</th><th scope="col">التاريخ</th><th scope="col">المقبوض</th><th scope="col">تكلفة المخبر</th><th scope="col">النسبة</th><th scope="col">الحصة</th><th scope="col">الأصل</th></tr></thead><tbody><sc-for list="{{ items }}" as="r" hint-placeholder-count="10"><tr><th scope="row">{{ r.name }}<span class="sub">{{ r.svc }}</span></th><td><span class="cl">التاريخ</span>{{ r.d }}</td><td><span class="cl">المقبوض</span>{{ r.col }}</td><td class="mut"><span class="cl">تكلفة المخبر</span>{{ r.ded }}</td><td class="mut"><span class="cl">النسبة</span>{{ r.pct }}</td><td class="strong"><span class="cl">الحصة</span>{{ r.share }}</td><td class="mut"><span class="cl">الأصل</span>{{ r.orig }}</td></tr></sc-for></tbody></table></div><sc-if value="{{ s.more }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ allItems }}" children="{{ s.moreLabel }}"></x-import></sc-if></section></sc-if></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+<h2>كشفي · {{ deviceName }}</h2><p class="caption" style="margin: 0;">ما يراه الطبيب عن نفسه وحده.</p>
+<div class="line"><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+<div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A12Statements.dc.html">كشوف الأطباء</a><a href="A12Home.dc.html">التقارير</a><a href="A12Report.dc.html">صفحة التقرير</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"months","label":"الأشهر"},{"value":"one","label":"كشف شهر"},{"value":"live","label":"الشهر المفتوح ظاهر"},{"value":"adj","label":"كشف فيه تسوية"},{"value":"none","label":"لا كشف بعد"},{"value":"noRule","label":"لا قاعدة بعد"},{"value":"offline","label":"غير متصل"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"months"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"device":{"editor":"enum","options":[{"value":"desktop","label":"حاسوب"},{"value":"tablet","label":"لوحي"},{"value":"phone","label":"هاتف"}],"default":"desktop"},"$preview":{"width":1784,"height":1300}}'>
+const GROUPS = [{"title":"كشفي","items":[["months","الأشهر"],["one","كشف شهر"],["live","الشهر المفتوح ظاهر"],["adj","كشف فيه تسوية"],["none","لا كشف بعد"],["noRule","لا قاعدة بعد"]]},{"title":"حالات أخرى","items":[["offline","غير متصل"],["loading","تحميل"],["error","خطأ"]]}];
+const DEF = 'months';
+const ITEMS_T = 'ما قُبض من أعمالك';
+const V = { one: { m: '2026-10' }, live: { live: true, m: '2026-12' }, adj: { m: '2026-11', ok11: true } };
+function init(view) { return { m: null, live: false, ok11: false, all: false, ...(V[view] ?? {}) }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A12, st = this.state, is = (...n) => n.includes(st.view), c = A.common(this, GROUPS, 'doc'), up = (x) => () => this.setState(x), usd = (n) => A.money(n, 'USD'), body = !is('loading', 'error');
+    const read = (m) => { const s = A.statement('samer', m), mine = A.PAYS.filter((p) => p.id === 'samer' && p.m === m), ap = m === '2026-10' || (m === '2026-11' && st.ok11); const L = m === '2026-10' ? ['مدفوع', 'success', 'check-circle'] : ap ? ['وافق عليه المالك', 'success', 'check'] : m === '2026-12' ? ['غير نهائي', 'warning', 'clock'] : ['ينتظر موافقة المالك', 'neutral', 'clock']; return { ...s, mine, ap, paid: A.sum(mine, (p) => p.base), L }; };
+    const s = body && st.m ? read(st.m) : null, its = s?.items ?? [], cap = c.isPhone ? 5 : 10, none = is('none', 'noRule');
+    return { ...c, nav: A.nav('doc', 'reports'), tabs: A.tabs('doc', 'mine'), back: up({ m: null }),
+      rows: [...(st.live ? ['2026-12'] : []), '2026-11', '2026-10'].map((m) => { const x = read(m), see = x.ap || (st.live && m === '2026-12'); return { month: A.month(m), total: see ? usd(x.total) : 'يظهر بعد الموافقة', state: x.L[0], tone: x.L[1], icon: x.L[2], note: m === '2026-10' ? 'آخر دفعة 05/11/2026' : m === '2026-12' ? 'حتى اليوم' : '', can: see, open: up({ m, all: false }) }; }),
+      s: s ? { month: A.month(st.m), state: s.L[0], tone: s.L[1], icon: s.L[2], print: s.ap, rule: 'حصتك ' + A.ltr('40') + ' بالمئة' + ' من 01/06/2026 · المخبر على العيادة', hasAdj: s.adj.length > 0, showPays: s.ap, noPays: !s.mine.length, hasPays: s.mine.length > 0, hasItems: its.length > 0, itemsT: ITEMS_T, itemsNote: `${A.plural(its.length, 'مبلغ واحد', 'مبلغان', 'مبالغ', 'مبلغًا')}، والاسترداد بالسالب.`, more: !st.all && its.length > cap, moreLabel: `أظهر الباقي (${its.length - cap})` } : {},
+      ladder: s ? [{ k: 'المقبوض من أعمالك', v: usd(s.col) }, ...(s.adj.length ? [{ k: 'نسبتك 40 بالمئة', v: usd(s.share) }, { k: 'تسويات من أشهر سابقة', v: usd(s.ad) }] : []), { k: (s.ap ? 'المستحق لك' : 'حصتك حتى الآن') + (s.adj.length ? '' : ': 40 بالمئة'), v: usd(s.total), cls: 'big' }, ...(s.ap ? [{ k: 'دُفع', v: usd(s.paid) }, { k: 'الباقي', v: usd(s.total - s.paid), cls: 'ruleTop' }] : [])].map((l) => ({ cls: '', ...l })) : [],
+      adj: (s?.adj ?? []).map((a) => ({ t: a.t, of: 'لشهر ' + A.month(a.of), n: usd(a.n) })), pays: (s?.mine ?? []).map((p) => ({ amt: A.money(p.amt, p.cur), eq: 'بالدولار', meta: `${A.date(p.d)} · نقدًا`, off: false })), items: (st.all ? its : its.slice(0, cap)).map((x) => ({ name: x.r.p.name, svc: x.r.svc, d: A.date(x.r.d), col: usd(x.r.col), ded: x.ded ? usd(x.ded) : '—', pct: A.ltr(x.rule.pct) + ' بالمئة', share: usd(x.share), orig: x.r.amt ? A.money(x.r.amt, x.r.cur) : 'من الرصيد' })), allItems: up({ all: true }),
+      callouts: s && !s.ap ? [{ tone: 'warning', icon: 'clock', title: 'أرقام غير نهائية', text: 'تتغير مع كل قبض أو استرداد حتى يوافق المالك على الشهر.' }] : [], v: { nav: true, tabs: true, banners: A.banners(false, is('offline'), 'كشفك كما وصل 10:49.'), loading: is('loading'), error: is('error'), list: body && !s, one: !!s, none, rows: !none, noneT: is('noRule') ? 'لم تُحدَّد حصتك بعد' : 'لا كشف بعد', noneD: is('noRule') ? 'يحدّد المالك نسبتك من «عمولة الأطباء». تظهر كشوفك هنا بعد أول موافقة.' : 'يظهر كشفك هنا بعد أن ينتهي شهرك الأول ويوافق عليه المالك.' } };
+  }
+}
+</script>
+</body>
+</html>

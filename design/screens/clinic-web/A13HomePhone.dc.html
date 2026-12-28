@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية · phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<link rel="stylesheet" href="a13/a13.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a13/a13.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 734px;">
+<dc-import name="A13Home" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="734px,1900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"owner","label":"المالك: كل الفروع"},{"value":"ownerone","label":"المالك: فرع واحد"},{"value":"ownerdoc","label":"المالك وهو طبيب"},{"value":"doc","label":"الطبيب"},{"value":"desk","label":"الاستقبال"},{"value":"assist","label":"المساعد"},{"value":"acc","label":"المحاسبة"},{"value":"nothing","label":"لا شيء ينتظره"},{"value":"noshift","label":"لا دوام اليوم"},{"value":"docshift","label":"طبيب بلا دوام اليوم"},{"value":"oneoff","label":"فرع بلا دوام"},{"value":"solo","label":"عيادة بفرع واحد"},{"value":"long","label":"أسماء فروع طويلة"},{"value":"setup0","label":"لم يبدأ التجهيز"},{"value":"setup2","label":"بقيت خطوتان"},{"value":"folded","label":"التجهيز مطويّ"},{"value":"loading","label":"تحميل"},{"value":"dayfail","label":"تعذّرت أرقام اليوم"},{"value":"waitfail","label":"تعذّر ما ينتظره"},{"value":"amtload","label":"المبلغ يُحمَّل"},{"value":"amtshown","label":"المبلغ ظاهر"},{"value":"amterr","label":"تعذّر المبلغ"},{"value":"offdev","label":"غير متصل: جهاز الاستقبال"},{"value":"offlast","label":"غير متصل: آخر أرقام"},{"value":"offnone","label":"غير متصل: دون أرقام"},{"value":"support","label":"دخول الدعم"},{"value":"notice","label":"عاد إليها من صفحة لا تُفتح هنا"},{"value":"notes","label":"رمز الاسترداد وقرب نهاية الجلسة"}],"default":"owner"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":734,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'owner', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

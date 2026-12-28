@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بطاقة المالك · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1128px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="OwnerCard" width="1440" height="1128" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Active","label":"مالك أكمل الإعداد"},{"value":"Pending","label":"مالك بانتظار الإعداد (ينتهي الرابط)"},{"value":"Expired","label":"انتهى رابط المالك"},{"value":"NoOwner","label":"عيادة بلا مالك"},{"value":"Deactivated","label":"مالك معطّل"},{"value":"NewLinkAskPending","label":"رابط جديد لمالك بانتظار الإعداد: سؤال"},{"value":"NewLinkAskActive","label":"رابط جديد لمالك أكمل الإعداد: سؤال"},{"value":"NewLinkSending","label":"جارٍ إصدار الرابط"},{"value":"NewLink","label":"الرابط الجديد مرة واحدة"},{"value":"NewLinkServerError","label":"الرابط الجديد: خطأ في الخادم"},{"value":"NewLinkOffline","label":"الرابط الجديد: لم يصل الرد"},{"value":"ResetMfaAsk","label":"إعادة ضبط التحقق بخطوتين: سؤال"},{"value":"ResetMfaDone","label":"أُعيد ضبط التحقق بخطوتين"},{"value":"ResetMfaNotSetUp","label":"إعادة الضبط: المالك لم يُكمل الإعداد"},{"value":"EndSessionsAsk","label":"إنهاء جلسات المالك: سؤال"},{"value":"EndSessionsRunning","label":"جارٍ إنهاء الجلسات"},{"value":"EndSessionsDone","label":"انتهت كل جلسات المالك"},{"value":"EndSessionsServerError","label":"إنهاء الجلسات: خطأ في الخادم"}],"default":"Active"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1128}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Active', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

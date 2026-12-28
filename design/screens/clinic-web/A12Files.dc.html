@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملفاتي · A-12</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a12/a12-data.js"></script>
+<script src="a12/a12.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-for list="{{ v.banners }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.PageBanner" tone="{{ b.tone }}" icon="{{ b.icon }}" title="{{ b.title }}" text="{{ b.text }}"></x-import></sc-for><header class="top">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+<sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="{{ clinicName }}" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+<span class="grow"></span><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header>
+<div class="body"><sc-if value="{{ v.nav }}" hint-placeholder-val="{{ true }}"><nav class="nav" aria-label="التنقل"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="8"><a class="navItem {{ n.cls }}" href="{{ n.href }}"><sc-if value="{{ n.chart }}" hint-placeholder-val="{{ false }}"><svg class="chartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"></path></svg></sc-if><sc-if value="{{ n.ds }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ n.icon }}" size="md"></x-import></sc-if><span class="label">{{ n.label }}</span></a></sc-for></nav></sc-if><main class="main"><div class="vPage"><div class="titles"><h1 class="title-md">ملفاتي</h1><span class="caption">ملفات التقارير التي طلبتها. لا يفتحها غيرك، وتُحذف بعد 24 ساعة.</span></div><sc-if value="{{ v.tabs }}" hint-placeholder-val="{{ true }}"><nav class="rpTabs" aria-label="أقسام التقارير"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><a class="{{ t.cls }}" href="{{ t.href }}">{{ t.label }}</a></sc-for></nav></sc-if><sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if><sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح الصفحة" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if><sc-for list="{{ callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for>
+<sc-if value="{{ v.empty }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="file-text" title="لا ملفات الآن" description="افتح تقريرًا واضغط «تصدير»، فيظهر ملفه هنا."></x-import></section></sc-if>
+<sc-if value="{{ v.has }}" hint-placeholder-val="{{ true }}"><div class="listBox"><sc-for list="{{ files }}" as="f" hint-placeholder-count="4"><div class="fileRow"><div class="t"><b>{{ f.name }}</b><span class="caption">{{ f.what }}</span><div class="line"><x-import component-from-global-scope="Shifa.Badge" tone="{{ f.tone }}" icon="{{ f.icon }}" children="{{ f.state }}"></x-import><span class="caption">{{ f.when }}</span></div></div><div class="line"><sc-if value="{{ f.get }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" disabled="{{ v.lock }}" children="نزّل"></x-import></sc-if><sc-if value="{{ f.print }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="printer" children="اطبع من المتصفح"></x-import></sc-if><sc-if value="{{ f.again }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ f.redo }}" disabled="{{ v.lock }}" children="جهّزه ثانية"></x-import></sc-if><sc-if value="{{ f.del }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="trash" variant="ghost" label="حذف الملف الآن" on-click="{{ f.drop }}"></x-import></sc-if></div></div></sc-for></div></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+<h2>ملفاتي · {{ deviceName }}</h2><p class="caption" style="margin: 0;">ملفات التقارير التي طلبها صاحب الحساب وحده.</p>
+<div class="line"><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+<div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A12Home.dc.html">التقارير</a><a href="A12Report.dc.html">صفحة التقرير</a><a href="A12Sheets.dc.html">الملفات والأوراق</a><a href="A12Statements.dc.html">كشوف الأطباء</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"list","label":"كل الحالات"},{"value":"empty","label":"لا ملفات"},{"value":"store","label":"التخزين متوقف"},{"value":"pdf","label":"خدمة PDF متوقفة"},{"value":"offline","label":"غير متصل"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"list"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"device":{"editor":"enum","options":[{"value":"desktop","label":"حاسوب"},{"value":"tablet","label":"لوحي"},{"value":"phone","label":"هاتف"}],"default":"desktop"},"$preview":{"width":1784,"height":1100}}'>
+const GROUPS = [{"title":"ملفاتي","items":[["list","كل الحالات"],["empty","لا ملفات"]]},{"title":"حالات أخرى","items":[["store","التخزين متوقف"],["pdf","خدمة PDF متوقفة"],["offline","غير متصل"],["loading","تحميل"],["error","خطأ"]]}];
+const DEF = 'list';
+const F = [{ id: 1, name: 'المواعيد والحضور', what: 'Excel · 01/11 – 30/11/2026 · كل الفروع', s: 'wait', when: 'طُلب 11:03 · 373 صفًا' }, { id: 2, name: 'الإيراد والتحصيل', what: 'Excel · 01/11 – 30/11/2026 · كل الفروع · دولار', s: 'ready', when: 'جاهز منذ 10:41 · 82 كيلوبايت · يُحذف غدًا 10:41' }, { id: 3, name: 'كشف د. سامر حداد', what: 'PDF · تشرين الأول 2026', s: 'ready', when: 'جاهز منذ 09:20 · 210 كيلوبايت · يُحذف غدًا 09:20' }, { id: 4, name: 'الذمم', what: 'PDF · حتى 03/12/2026 09:02 · فرع الشهباء', s: 'fail', when: 'جُرّب 3 مرات · 09:06' }, { id: 5, name: 'المصاريف', what: 'Excel · 01/10 – 31/10/2026 · كل الفروع', s: 'gone', when: 'حُذف 02/12/2026 12:15' }];
+const S = { wait: ['يُجهَّز', 'info', 'clock'], ready: ['جاهز', 'success', 'check-circle'], fail: ['تعذّر التجهيز', 'danger', 'warning'], gone: ['انتهت مدته', 'neutral', 'clock'] };
+function init(view) { return { items: view === 'empty' ? [] : view === 'pdf' ? [{ ...F[2], s: 'wait', when: 'طُلب 11:03 · ينتظر خدمة PDF', print: true }, F[1]] : F }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A12, st = this.state, is = (...n) => n.includes(st.view), c = A.common(this, GROUPS, 'owner'), lock = is('offline', 'store'), body = !is('loading', 'error');
+    return { ...c, nav: A.nav('owner', 'reports'), tabs: A.tabs('owner', 'files'), files: st.items.map((f) => ({ ...f, state: S[f.s][0], tone: S[f.s][1], icon: S[f.s][2], get: f.s === 'ready', print: !!f.print, again: f.s === 'fail' || f.s === 'gone', del: f.s === 'ready', redo: () => this.setState({ items: st.items.map((x) => (x.id === f.id ? { ...x, s: 'wait', when: 'طُلب الآن' } : x)) }), drop: () => this.setState({ items: st.items.filter((x) => x.id !== f.id) }) })),
+      callouts: [is('store') && { tone: 'warning', icon: 'warning', title: 'التنزيل متوقف الآن', text: 'خدمة التخزين لا تجيب. ملفاتك محفوظة، والتقارير على الشاشة تعمل كالمعتاد.' }, is('pdf') && { tone: 'info', icon: 'clock', title: 'ملفات PDF تتأخر', text: 'يمكنك طباعة التقرير من المتصفح الآن، أو انتظار الملف.' }].filter(Boolean),
+      v: { nav: true, tabs: true, banners: A.banners(false, is('offline'), 'القائمة كما وصلت 10:49. التنزيل يحتاج اتصالًا.'), loading: is('loading'), error: is('error'), lock, has: body && st.items.length > 0, empty: body && !st.items.length } };
+  }
+}
+</script>
+</body>
+</html>

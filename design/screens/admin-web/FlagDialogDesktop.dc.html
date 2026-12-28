@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تغيير ميزة تجريبية · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="FlagDialog" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Open","label":"النافذة: ميزة لم تُغيَّر"},{"value":"KillSwitch","label":"إطفاء للجميع: تحذير مفتاح الإيقاف"},{"value":"Selected","label":"لعيادات مختارة: العيادات المحفوظة"},{"value":"Picking","label":"اختيار عيادة من القائمة"},{"value":"Missing","label":"متابعة دون عيادة ودون سبب"},{"value":"Confirm","label":"التأكيد: من «مطفأة» إلى عيادات مختارة"},{"value":"Saving","label":"جارٍ الحفظ"},{"value":"Offline","label":"لم يصل الرد: يبقى التأكيد"},{"value":"ServerError","label":"خطأ في الخادم: يبقى التأكيد"},{"value":"Refused","label":"رفض الخادم السبب: يعود إلى الحقل"},{"value":"Saved","label":"تغيّرت الميزة: لعيادة مختارة"},{"value":"KilledAll","label":"أُطفئت للجميع"},{"value":"Gone","label":"لم تعد الميزة في الشيفرة"}],"default":"Open"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Open', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

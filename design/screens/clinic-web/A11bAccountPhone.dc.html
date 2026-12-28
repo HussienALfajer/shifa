@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حساب المريض · phone · A-11b</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<link rel="stylesheet" href="b11/clinic.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A11bAccount" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1800px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "self", "label": "صاحبته"}, {"value": "none", "label": "لا أحد"}, {"value": "child", "label": "طفلة لها والدان"}, {"value": "adult", "label": "بالغ، المواعيد فقط"}, {"value": "ownPhone", "label": "وافق من هاتفه"}, {"value": "consent", "label": "تسجيل الموافقة"}, {"value": "consentOk", "label": "بعد التحقق"}, {"value": "consented", "label": "سُجّلت"}, {"value": "stopAsk", "label": "إغلاق الملف وحده"}, {"value": "stopped", "label": "أُغلق الملف"}, {"value": "tries", "label": "بعد ثلاث محاولات"}, {"value": "linkAsk", "label": "ربط: قبل التحقق"}, {"value": "linkOk", "label": "ربط: بعد التحقق"}, {"value": "birthFix", "label": "تصحيح سنة الميلاد"}, {"value": "phoneFix", "label": "تصحيح الهاتف"}, {"value": "phoneFixed", "label": "صُحّح الهاتف"}, {"value": "linked", "label": "رُبط"}, {"value": "endAsk", "label": "إنهاء الربط"}, {"value": "ended", "label": "أُنهي"}, {"value": "phoneDiff", "label": "رقم جديد في التطبيق"}, {"value": "phoneNew", "label": "غيّر الاستقبال الهاتف"}, {"value": "merged", "label": "بعد ضم ملفين"}, {"value": "eighteen", "label": "بعد بلوغ 18"}, {"value": "noPerm", "label": "بلا صلاحية"}, {"value": "support", "label": "دخول الدعم"}, {"value": "offline", "label": "دون اتصال"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "self"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1800}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'self', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

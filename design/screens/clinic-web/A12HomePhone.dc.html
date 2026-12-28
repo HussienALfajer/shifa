@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التقارير · phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a12/a12-data.js"></script>
+<script src="a12/a12.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A12Home" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"owner","label":"المالك"},{"value":"acc","label":"المحاسبة"},{"value":"desk","label":"الاستقبال: دون مجاميع"},{"value":"doc","label":"طبيب: مرضاه وحدهم"},{"value":"support","label":"دخول الدعم"},{"value":"month","label":"هذا الشهر بالليرة السورية"},{"value":"fresh","label":"عيادة جديدة دون بيانات"},{"value":"none","label":"دون صلاحية"},{"value":"offline","label":"غير متصل"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"owner"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":760,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'owner', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

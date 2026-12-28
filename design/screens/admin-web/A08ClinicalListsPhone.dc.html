@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>القوائم السريرية · A-08 · مقترح · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="width: 760px;">
+<dc-import name="A08ClinicalLists" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "pending", "label": "تنتظر المراجعة"}, {"value": "review", "label": "تسجيل المراجعة"}, {"value": "reviewed", "label": "مراجَعة: جاهزة للتفعيل"}, {"value": "enable", "label": "السؤال قبل التفعيل"}, {"value": "enabled", "label": "مفعّلة"}, {"value": "browse", "label": "تصفّح المحتوى"}, {"value": "diff", "label": "ما تغيّر بين نسختين"}, {"value": "hide", "label": "إخفاء القائمة"}, {"value": "templates", "label": "قوالب الوصفات"}, {"value": "blocked", "label": "قوالب قبل تفعيل الأدوية"}, {"value": "wording", "label": "عبارات التقارير"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "pending"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { start: this.props.start ?? 'pending', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

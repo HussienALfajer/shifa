@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخصوصية · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win  {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<div class="pub"><header class="pubTop"><x-import component-from-global-scope="Shifa.Avatar" name="مجمع النجار الطبي" size="sm"></x-import><strong>مجمع النجار الطبي</strong><span class="grow"></span><a href="A11My.dc.html">مواعيدي</a></header><main class="pubMain slim"><sc-if value="{{ is.fresh }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="تغيّر هذا النص منذ آخر حجز." text="الجديد: كم نحتفظ بالمواعيد السابقة. نطلب موافقتك مرة عند حجزك القادم. (ف23)"></x-import></sc-if>
+<h1>الخصوصية</h1><p class="caption">النسخة {{ ver }} · تسري من {{ from }}</p><div class="readable"><section class="sect"><h2>ماذا نحفظ</h2><p>اسمك ورقم هاتفك والعمر والجنس وصلة القرابة، ومواعيدك. لا نسألك هنا عن مرضك ولا عن سبب الزيارة.</p></section><section class="sect"><h2>من يراها</h2><ul><li>العيادة التي حجزت عندها، ولا ترى مواعيدك في غيرها.</li><li>فريق شفاء عند إصلاح عطل فقط، ويُسجَّل كل دخول.</li><li>لا نبيع بياناتك ولا نعطيها لمعلن.</li></ul></section><section class="sect"><h2>كم نحتفظ بها</h2><p>تبقى مواعيدك ما دام حسابك. ملفك الطبي عند العيادة تحكمه قوانين العمل الطبي.</p></section><section class="sect"><h2>واتساب</h2><p>نستعمل رسالتك لإثبات رقمك. لا تكتب فيها شيئًا عن صحتك.</p></section><section class="sect"><h2>حقك</h2><p>اطلب نسخة من بياناتك أو حذف حسابك من <span class="ltr">0930 000 100</span>. حذف الحساب لا يحذف ملفك عند العيادة.</p></section></div>
+<x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="info" title="نص مبدئي للرسم." text="يقرؤه محامٍ قبل الإطلاق، ولا يُنشر قبل ذلك."></x-import></main><footer class="pubFoot"><a href="A11Privacy.dc.html">الخصوصية</a><span>تعمل هذه الصفحة على شفاء</span></footer></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الخصوصية · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">نص مبدئي ينتظر المحامي قبل الإطلاق (OD-01، OD-02).</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A11Book.dc.html">الحجز</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "text", "label": "النص"}, {"value": "fresh", "label": "نسخة جديدة"}], "default": "text"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1100}}'>
+const GROUPS = [{"title": "النص", "items": [["text", "النص"], ["fresh", "نسخة جديدة"]]}];
+const DEF = 'text';
+
+const init = (view) => ({});
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { return { ver: on('fresh') ? '2' : '1', from: on('fresh') ? iso('1/3/2027') : iso('1/12/2026') }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

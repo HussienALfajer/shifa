@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>SlotPicker · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sp" role="group" aria-label="{{ label }}" data-density="{{ density }}">
+  <div class="spHead"><span class="lbl">{{ label }}</span><span class="grow"></span><span class="meta">{{ meta }}</span></div>
+  <sc-if value="{{ hasEarliest }}" hint-placeholder-val="{{ false }}"><div class="spEarliest"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="clock" children="{{ earliest }}"></x-import><span class="meta">{{ earliestNote }}</span></div></sc-if>
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ حساب الأوقات المتاحة" lines="{{ three }}"></x-import></sc-if>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="calendar" title="{{ emptyTitle }}" description="{{ emptyDescription }}" actions="{{ emptyActions }}"></x-import></sc-if>
+  <sc-if value="{{ slotsShown }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+      <div class="spGroup">
+        <h4>{{ g.title }}</h4>
+        <div class="spGrid" role="radiogroup" aria-label="{{ g.title }}">
+          <sc-for list="{{ g.slots }}" as="s" hint-placeholder-count="6">
+            <button type="button" role="radio" aria-checked="{{ s.on }}" aria-disabled="{{ s.gone }}" aria-label="{{ s.aria }}" class="spSlot {{ s.cls }}" onClick="{{ s.pick }}">{{ s.t }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+  <sc-if value="{{ shiftsShown }}" hint-placeholder-val="{{ false }}">
+    <div class="spShifts" role="radiogroup" aria-label="{{ label }}">
+      <sc-for list="{{ shifts }}" as="s" hint-placeholder-count="2">
+        <button type="button" role="radio" aria-checked="{{ s.on }}" aria-disabled="{{ s.full }}" class="spShift {{ s.cls }}" onClick="{{ s.pick }}">
+          <span class="radio" aria-hidden="true"></span>
+          <span class="sMain"><strong>{{ s.title }}</strong><span>{{ s.sub }}</span><span class="spMeter" aria-hidden="true"><span style="width: {{ s.pct }};"></span></span></span>
+          <span class="sNext"><sc-if value="{{ s.open }}" hint-placeholder-val="{{ true }}"><span>{{ nextLabel }}</span><b>{{ s.next }}</b><span>~{{ s.eta }}</span></sc-if><sc-if value="{{ s.full }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="{{ fullLabel }}"></x-import></sc-if></span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasFoot }}" hint-placeholder-val="{{ true }}"><div class="spFoot"><span>{{ foot }}</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"groups": {"editor": null}, "shifts": {"editor": null}, "mode": {"editor": "enum", "options": [{"value": "slots", "label": "بالوقت"}, {"value": "queue", "label": "بأرقام الدور"}], "default": "slots"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "loading": {"editor": "boolean", "default": false}, "$preview": {"width": 520, "height": 360}}'>
+// SlotPicker (proposed, A-04-01): the free starts of one doctor, type and date, by part of the day
+// (the TimeInput slot grid of OD-70 and OD-73, laid flat in the form), or the queue shifts of that
+// date with «الرقم التالي 13 · ~18:36». Slot states: free, on (chosen), taken (offered only for
+// «حجز إضافي»), gone (taken meanwhile, after 409 slot_taken). `earliest`: the «أقرب وقت متاح» button
+// (owner, 2026-11-30), the first free start from now, on a later day if need be. One choice; arrows move (code).
+const DEMO_GROUPS = [
+  { title: 'صباحاً', slots: ['09:15', '09:30', '09:45', '10:15', '10:30', '11:00', '11:15', '11:45'] },
+  { title: 'بعد الظهر', slots: ['12:00', '12:15', '12:30'] }
+];
+const DEMO_SHIFTS = [
+  { title: 'الأربعاء 2 كانون الأول · 17:00–21:00', sub: 'دور مسائي · 12 من 30 محجوز', taken: 12, cap: 30, next: 13, eta: '18:36' },
+  { title: 'الاثنين 7 كانون الأول · 17:00–21:00', sub: 'دور مسائي · 30 من 30 محجوز', taken: 30, cap: 30 }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: props.picked ?? null }; }
+  componentDidUpdate(prev) { if (prev.picked !== this.props.picked) this.setState({ picked: this.props.picked ?? null }); }
+  renderVals() {
+    const p = this.props;
+    const mode = p.mode ?? 'slots';
+    const loading = !!p.loading;
+    const empty = !loading && !!p.emptyTitle;
+    const picked = this.state.picked ?? (mode === 'queue' ? 0 : null);
+    const groups = (p.groups ?? DEMO_GROUPS).map((g) => ({
+      title: g.title,
+      slots: g.slots.map((s) => {
+        const o = typeof s === 'string' ? { t: s } : s;
+        const gone = o.state === 'gone';
+        const on = !gone && picked === o.t;
+        return { t: o.t, on, gone, cls: [o.state === 'taken' ? 'taken' : '', gone ? 'gone' : '', on ? 'on' : ''].join(' '), aria: o.state === 'taken' ? `${o.t}، محجوز: حجز إضافي` : gone ? `${o.t}، حُجز للتو` : o.t, pick: () => { if (!gone) this.setState({ picked: o.t }); } };
+      })
+    }));
+    const shifts = (p.shifts ?? DEMO_SHIFTS).map((s, i) => {
+      const full = s.taken >= s.cap && !s.overbook;
+      const on = !full && picked === i;
+      return { ...s, full, open: !full, on, cls: [on ? 'on' : '', full ? 'full' : ''].join(' '), pct: `${Math.min(100, Math.round((s.taken / s.cap) * 100))}%`, pick: () => { if (!full) this.setState({ picked: i }); } };
+    });
+    return {
+      label: p.label ?? (mode === 'queue' ? 'أدوار هذا اليوم' : 'الأوقات المتاحة'), meta: p.meta ?? '', density: p.density ?? 'comfortable',
+      loading, empty, emptyTitle: p.emptyTitle ?? '', emptyDescription: p.emptyDescription ?? '', emptyActions: p.emptyActions ?? [],
+      slotsShown: !loading && !empty && mode === 'slots', shiftsShown: !loading && !empty && mode === 'queue',
+      earliest: p.earliest ?? '', hasEarliest: !!p.earliest && !loading, earliestNote: p.earliestNote ?? '',
+      nextLabel: p.nextLabel ?? 'الرقم التالي', fullLabel: p.fullLabel ?? 'ممتلئ',
+      groups, shifts, foot: p.foot ?? '', hasFoot: !!p.foot && !loading, three: 3
+    };
+  }
+}
+</script>
+</body>
+</html>

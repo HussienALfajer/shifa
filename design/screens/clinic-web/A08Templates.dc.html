@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قوالبي وباقاتي · A-08</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ عيادة مجمع النجار الطبي حتى 12:10. لا يُكتب شيء ولا يُطبع، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="هذه الصفحة تحتاج اتصالًا. ما كتبته يبقى أمامك حتى يعود."></x-import></sc-if><header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import>
+  </header>
+<div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span><span class="navItem current" aria-current=page><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav><main class="main"><div class="vPage"><div class="crumbs"><span>حسابي</span><span>›</span><span>قوالبي وباقاتي</span></div>
+<div class="cardHead"><div class="titles"><h1 class="title-sm">قوالبي وباقاتي</h1><span class="caption">ما تكتبه كثيرًا، جاهز بضغطة داخل الوصفة والزيارة. لك في هذه العيادة. <span class="tagN gap" title="فجوة 7">ف7</span></span></div><sc-if value="{{ v.canNew }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="plus" on-click="{{ openNew }}" disabled="{{ v.newOff }}" children="{{ v.newLabel }}"></x-import></sc-if></div><sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if><sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح القوالب" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if><sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+<div class="phLayout"><div class="phSecs" role="tablist" aria-label="الأقسام"><sc-for list="{{ secs }}" as="s" hint-placeholder-count="5"><button type="button" role="tab" class="phSec {{ s.cls }}" aria-selected="{{ s.on }}" onClick="{{ s.pick }}"><span>{{ s.label }}</span><span class="grow"></span><sc-if value="{{ s.has }}" hint-placeholder-val="{{ true }}"><span class="caption">{{ s.n }}</span></sc-if></button></sc-for></div>
+<div class="vCol"><sc-for list="{{ v.callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for><sc-if value="{{ v.list }}" hint-placeholder-val="{{ true }}"><section class="card" aria-label="{{ v.title }}"><div class="cardHead"><div class="titles"><h2 class="title-sm">{{ v.title }}</h2><span class="caption">{{ v.sub }}</span></div><sc-if value="{{ v.hasSort }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="الترتيب" items="{{ sortItems }}" default-value="mine"></x-import><span class="tagN" title="تحسين 8">8</span></sc-if></div><sc-if value="{{ v.empty }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="file-text" title="{{ v.emptyTitle }}" description="{{ v.emptyText }}"></x-import></sc-if><sc-if value="{{ v.hasRows }}" hint-placeholder-val="{{ true }}"><div class="phRows"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="3"><div class="phRow {{ r.cls }}"><span class="t"><p><b><bdi>{{ r.name }}</bdi></b></p><p><bdi>{{ r.what }}</bdi></p><span><sc-for list="{{ r.badges }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" children="{{ b.label }}"></x-import></sc-for><span>{{ r.meta }}</span></span></span><span class="tools"><sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="2"><x-import component-from-global-scope="Shifa.Button" variant="{{ a.variant }}" size="sm" on-click="{{ a.go }}" disabled="{{ a.off }}" children="{{ a.label }}"></x-import></sc-for></span></div></sc-for></div></sc-if></section></sc-if><sc-if value="{{ v.editor }}" hint-placeholder-val="{{ false }}"><section class="card" aria-label="{{ ed.title }}"><div class="cardHead"><div class="titles"><h2 class="title-sm">{{ ed.title }}</h2><span class="caption">{{ ed.sub }}</span></div></div><div class="formStack">
+<x-import component-from-global-scope="Shifa.Input" label="الاسم" value="{{ ed.name }}" on-value-change="{{ ed.setName }}" error="{{ ed.err }}"></x-import><sc-if value="{{ ed.bundle }}" hint-placeholder-val="{{ false }}"><div class="partRow"><b>التشخيص</b><div class="rxQuick"><sc-if value="{{ ed.dx }}" hint-placeholder-val="{{ false }}"><span class="pchip on">{{ ed.dx }} <span class="code">{{ ed.code }}</span></span></sc-if><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="plus" children="أضف تشخيصًا"></x-import></div></div></sc-if><div class="partRow"><b>الأدوية</b><div><sc-for list="{{ ed.lines }}" as="l" hint-placeholder-count="3"><div class="docRow"><div class="t miniLine"><b><bdi class="en">{{ l.name }}</bdi></b><span>{{ l.sig }}</span><sc-if value="{{ l.arch }}" hint-placeholder-val="{{ false }}"><div><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="لم يعد في القائمة: استبدله أو احذفه"></x-import></div></sc-if></div><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="pencil" on-click="{{ l.edit }}" children="عدّل"></x-import><x-import component-from-global-scope="Shifa.IconButton" icon="trash" variant="ghost" label="{{ l.rm }}" on-click="{{ l.remove }}"></x-import></div></div></sc-for></div><div class="rxQuick"><span class="lbl">أضف من مفضلتي:</span><sc-for list="{{ ed.favs }}" as="f" hint-placeholder-count="3"><button type="button" class="pchip mine" onClick="{{ f.pick }}"><x-import component-from-global-scope="Shifa.Icon" name="plus"></x-import><bdi class="en">{{ f.label }}</bdi></button></sc-for><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="magnifying-glass" children="ابحث عن دواء"></x-import></div></div><sc-if value="{{ ed.bundle }}" hint-placeholder-val="{{ false }}"><div class="partRow"><x-import component-from-global-scope="Shifa.Textarea" label="نصائح تُضاف إلى الخطة" value="{{ ed.advice }}" on-value-change="{{ ed.setAdvice }}"></x-import></div><div class="partRow"><b>المتابعة بعد</b><div class="rxQuick"><sc-for list="{{ ed.fu }}" as="f" hint-placeholder-count="3"><button type="button" class="pchip {{ f.cls }}" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for></div></div><div class="partRow"><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ ed.share }}" on-checked-change="{{ ed.setShare }}" children="شاركها مع أطباء العيادة" description="يستعملونها أو ينسخونها. لا يعدّلها غيرك."></x-import></div></sc-if><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="check" on-click="{{ ed.save }}" disabled="{{ ed.off }}" children="احفظ"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="md" on-click="{{ ed.back }}" children="رجوع دون حفظ"></x-import></div></div></section></sc-if></div></div></sc-if></div></main></div>
+<sc-if value="{{ v.deleteAsk }}" hint-placeholder-val="{{ false }}"><div class="overlay"><div class="modal" role="alertdialog" aria-labelledby="dlT"><h2 id="dlT" class="title-sm">{{ del.title }}</h2><p style="margin: 0;">{{ del.text }}</p><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="danger" size="md" start-icon="trash" on-click="{{ del.go }}" children="احذف"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="md" on-click="{{ del.go }}" children="رجوع"></x-import></div></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>قوالبي وباقاتي · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">صفحة في «حسابي» بجانب «عباراتي». التبويبات والمحرر يعملان. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A08ApplyBundle.dc.html">تطبيق باقة</a><a href="A08Prescription.dc.html">كتابة الوصفة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "favs", "label": "المفضلة"}, {"value": "templates", "label": "قوالب الوصفات"}, {"value": "bundles", "label": "باقات الخطة"}, {"value": "shared", "label": "مشتركة من الزملاء"}, {"value": "platform", "label": "قوالب شفاء"}, {"value": "editTpl", "label": "تعديل قالب"}, {"value": "newTpl", "label": "قالب جديد"}, {"value": "editBundle", "label": "تعديل باقة"}, {"value": "newBundle", "label": "باقة جديدة من الصفر"}, {"value": "newFromVisit", "label": "باقة من زيارة اليوم"}, {"value": "copyShared", "label": "نسخ باقة زميل"}, {"value": "deleteAsk", "label": "حذف قالب"}, {"value": "deleteBundle", "label": "حذف باقة مشتركة"}, {"value": "dupName", "label": "اسم مكرر"}, {"value": "archived", "label": "فيها دواء لم يعد متاحًا"}, {"value": "editArchived", "label": "مراجعة ذلك القالب"}, {"value": "empty", "label": "لا قوالب بعد"}, {"value": "limit", "label": "بلغت 100 قالب"}, {"value": "platformHidden", "label": "قوالب شفاء غير مفعّلة"}, {"value": "offline", "label": "غير متصل"}, {"value": "support", "label": "دخول الدعم: قراءة"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "templates"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "حاسوب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [{"title": "الأقسام", "items": [["favs", "المفضلة"], ["templates", "قوالب الوصفات"], ["bundles", "باقات الخطة"], ["shared", "مشتركة من الزملاء"], ["platform", "قوالب شفاء"]]}, {"title": "التعديل", "items": [["editTpl", "تعديل قالب"], ["newTpl", "قالب جديد"], ["editBundle", "تعديل باقة"], ["newBundle", "باقة جديدة من الصفر"], ["newFromVisit", "باقة من زيارة اليوم"], ["copyShared", "نسخ باقة زميل"], ["deleteAsk", "حذف قالب"], ["deleteBundle", "حذف باقة مشتركة"], ["dupName", "اسم مكرر"]]}, {"title": "حالات أخرى", "items": [["archived", "فيها دواء لم يعد متاحًا"], ["editArchived", "مراجعة ذلك القالب"], ["empty", "لا قوالب بعد"], ["limit", "بلغت 100 قالب"], ["platformHidden", "قوالب شفاء غير مفعّلة"], ["offline", "غير متصل"], ["support", "دخول الدعم: قراءة"], ["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'templates';
+const ADV = 'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس أو استمرت الحرارة أكثر من 3 أيام.';
+const TPL = [['التهاب بلعوم فيروسي', ['par500', 'chx', 'nacl'], 'استُعمل 23 مرة · آخرها اليوم'], ['حرقة معدة', ['ome20'], 'استُعمل 11 مرة · آخرها 09/12/2026'], ['تحسس موسمي', ['lor10', 'nacl'], 'استُعمل 7 مرات · آخرها 02/11/2026']].map(([name, ids, meta]) => ({ name, ids, meta }));
+const BND = [
+  { name: 'التهاب بلعوم', dx: 'التهاب البلعوم الحاد', code: 'J02.9', ids: ['par500', 'chx', 'nacl'], advice: ADV, fu: '1w', fuText: 'متابعة بعد أسبوع', share: true, meta: 'استُعملت 19 مرة · آخرها أمس' },
+  { name: 'متابعة ضغط', dx: 'ارتفاع ضغط الدم الأساسي', code: 'I10', ids: ['aml5'], advice: 'قلّل الملح، وقِس الضغط في البيت مرتين أسبوعيًا.', fu: '1m', fuText: 'متابعة بعد شهر', share: false, meta: 'استُعملت 31 مرة · آخرها 14/12/2026' }];
+const SHR = [
+  { name: 'التهاب جيوب', dx: 'التهاب الجيوب الحاد', code: 'J01.9', ids: ['amx500', 'nacl'], advice: ADV, fu: '2w', fuText: 'متابعة بعد أسبوعين', by: 'د. باسل الخطيب', meta: 'استعملتها 4 مرات' },
+  { name: 'ألم أسفل الظهر', dx: 'ألم أسفل الظهر', code: 'M54.5', ids: [], advice: 'تجنّب حمل الأثقال، ولا تلزم السرير.', fu: '2w', fuText: 'متابعة بعد أسبوعين', by: 'د. هالة منصور · لم تعد في العيادة', gone: true, meta: 'تبقى للاستعمال والنسخ' }];
+const PLT = [{ name: 'ارتداد معدي مريئي', ids: ['ome20'] }, { name: 'التهاب أنف تحسسي', ids: ['lor10', 'nacl'] }];
+const EDIT = { editTpl: [0, TPL], editArchived: [1, TPL], dupName: [1, TPL], editBundle: [0, BND], copyShared: [0, SHR], deleteAsk: [0, TPL], deleteBundle: [0, BND] };
+const BUNDLE = ['editBundle', 'newBundle', 'newFromVisit', 'copyShared', 'deleteBundle'];
+const SECT = { favs: 'favs', bundles: 'bundles', shared: 'shared', platform: 'platform', platformHidden: 'platform' };
+function load(view, item) {
+  const A = window.A08, blank = ['newTpl', 'newBundle'].includes(view), src = item ?? (EDIT[view] ? EDIT[view][1][EDIT[view][0]] : view === 'newFromVisit' ? { ...BND[0], name: '', fu: 'none', share: false } : null);
+  const copy = view === 'copyShared' || view === 'copyPlt';
+  return { orig: src?.name ?? '', name: blank || !src || view === 'newFromVisit' ? '' : copy ? 'نسخة من ' + src.name : src.name, lines: src && !blank ? src.ids.map((id) => A.line(id)) : [], dx: blank ? '' : src?.dx ?? '', code: src?.code ?? '', advice: blank ? '' : src?.advice ?? '', fu: src?.fu ?? 'none', share: copy ? false : !!src?.share };
+}
+function init(view) { return { sec: SECT[view] ?? (BUNDLE.includes(view) ? 'bundles' : 'templates'), ...load(view) }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  open(view, item) { this.setState({ view, sec: BUNDLE.includes(view) ? 'bundles' : 'templates', ...load(view, item) }); }
+  renderVals() {
+    const A = window.A08, st = this.state, c = A.common(this, GROUPS, st.view === 'support' ? 'دعم شفاء' : null), view = c.view, is = (...n) => n.includes(view);
+    const bundle = is(...BUNDLE), del = is('deleteAsk', 'deleteBundle'), editor = is('editTpl', 'newTpl', 'editBundle', 'newBundle', 'newFromVisit', 'dupName', 'copyShared', 'copyPlt', 'editArchived'), body = !is('loading', 'error');
+    const ro = is('support'), off = is('offline') || ro, sec = st.sec, empty = is('empty'), arch = is('archived', 'editArchived');
+    const act = (label, view, item, variant = 'ghost') => ({ label, variant, off, go: () => view && this.open(view, item) });
+    const names = (ids) => ids.map(A.full1).join('، '), cnt = (b) => ['تشخيص', b.ids.length ? A.words(b.ids.length) : '', 'نصائح', b.fuText].filter(Boolean).join(' · ');
+    const R = {
+      favs: A.DRUGS.filter((d) => d.fav).map((d, i) => ({ name: A.full1(d.id), what: 'جرعتي المعتادة: ' + A.sig({ ...d.usual, form: d.form }), badges: [], meta: `استُعمل ${['42 مرة', '18 مرة', '15 مرة', '9 مرات'][i]}`, acts: [act('عدّل الجرعة'), act('أزل من المفضلة')] })),
+      templates: TPL.map((t, i) => { const a = arch && i === 1; return { name: t.name, what: names(t.ids), badges: a ? [{ label: 'فيه دواء لم يعد في القائمة', tone: 'warning' }] : [], meta: t.meta, acts: [act(a ? 'راجعه' : 'عدّل', a ? 'editArchived' : 'editTpl', t, a ? 'secondary' : 'ghost'), act('احذف', 'deleteAsk', t)] }; }),
+      bundles: BND.map((b) => ({ name: b.name, what: cnt(b), badges: [b.share ? { label: 'مشتركة مع العيادة', tone: 'info' } : { label: 'لي وحدي', tone: 'neutral' }], meta: b.meta, acts: [act('عدّل', 'editBundle', b), act('احذف', 'deleteBundle', b)] })),
+      shared: SHR.map((b) => ({ name: b.name, what: cnt(b) + (b.ids.length ? ' · ' + names(b.ids) : ''), badges: [{ label: b.by, tone: b.gone ? 'warning' : 'neutral' }], meta: b.meta, acts: [act('انسخها إلى باقاتي', 'copyShared', b, 'secondary')] })),
+      platform: PLT.map((t) => ({ name: t.name, what: names(t.ids), badges: [{ label: 'مراجَع', tone: 'success' }], meta: 'قائمة شفاء · الإصدار 2026.1', acts: [act('انسخه إلى قوالبي', 'copyPlt', t, 'secondary')] }))
+    };
+    const hiddenP = is('platformHidden'), rows = empty || hiddenP ? [] : R[sec];
+    const T = { favs: ['المفضلة', 'تظهر أولًا في بحث الوصفة. تُضاف من سطر الدواء.'], templates: ['قوالب الوصفات', 'أدوية تُضاف معًا إلى وصفة.'], bundles: ['باقات الخطة', 'تشخيص وأدوية ونصائح ومتابعة معًا.'], shared: ['مشتركة من الزملاء', 'تستعملها كما هي أو تنسخها. لا يعدّلها إلا صاحبها.'], platform: ['قوالب شفاء', 'راجعها صيدلاني أو طبيب مسمّى. انسخ ما يناسبك وعدّله.'] };
+    const secs = Object.keys(T).map((k) => ({ label: T[k][0], n: empty ? 0 : is('limit') && k === 'templates' ? 100 : R[k].length, has: !(k === 'platform' && hiddenP), on: String(k === sec), cls: k === sec ? 'on' : '', pick: () => this.go(k) }));
+    const callouts = [];
+    if (is('limit')) callouts.push({ tone: 'warning', icon: 'warning', title: 'لديك 100 قالب، وهو الحد', text: 'احذف قالبًا لا تستعمله لتضيف غيره. يظهر هنا أول 3 منها.' });
+    if (is('archived')) callouts.push({ tone: 'warning', icon: 'warning', title: 'قالب واحد يحتاج مراجعتك', text: 'أُزيل دواء من قائمة شفاء 2026.1. القالب يعمل، ويُعلَّم الدواء عند إضافته إلى وصفة.' });
+    if (hiddenP) callouts.push({ tone: 'info', icon: 'info', title: 'قوالب شفاء غير متاحة بعد', text: 'تظهر هنا بعد أن يراجعها صيدلاني أو طبيب مسمّى. قوالبك تعمل كالمعتاد.' });
+    const isB = sec === 'bundles', dup = is('dupName') && st.name === 'حرقة معدة', isNew = is('newTpl', 'newBundle', 'newFromVisit', 'dupName');
+    const back = () => this.go(bundle ? 'bundles' : 'templates');
+    return { ...c, secs, rows, sortItems: [{ value: 'mine', label: 'ترتيبي' }, { value: 'use', label: 'الأكثر استعمالًا' }], openNew: () => this.open(isB ? 'newBundle' : 'newTpl'),
+      del: { title: `حذف ${is('deleteBundle') ? 'باقة' : 'قالب'} «${st.orig}»؟`, text: is('deleteBundle') && st.share ? 'هذه الباقة مشتركة، فتختفي عندك وعند زملائك. الزيارات التي استُعملت فيها لا تتغيّر، ومن نسخها تبقى نسخته.' : is('deleteBundle') ? 'تختفي من باقاتك. الزيارات التي استُعملت فيها لا تتغيّر.' : 'يختفي من قوالبك. الوصفات التي كُتبت منه لا تتغيّر.', go: back },
+      ed: { title: is('newFromVisit') ? 'باقة جديدة من زيارة ريم أحمد العلي' : is('copyShared') ? `نسخة من باقة «${st.orig}»` : is('copyPlt') ? `نسخة من قالب «${st.orig}»` : bundle ? (isNew ? 'باقة جديدة' : 'تعديل الباقة') : isNew ? 'قالب جديد' : 'تعديل القالب',
+        sub: is('newFromVisit') ? 'أُخذ منها التشخيص والأدوية والنصائح والمتابعة فقط. لا يُحفظ اسم المريضة ولا ملاحظتها.' : is('copyShared') ? 'نسختك مستقلة: تعديلات زميلك لا تصل إليها، وتعديلاتك لا تصل إليه.' : isNew ? 'يظهر لك داخل الوصفة بعد حفظه.' : 'التعديل لا يغيّر وصفات كُتبت من قبل.', bundle, dx: st.dx, code: st.code,
+        name: st.name, setName: (v) => this.setState({ name: v }), err: dup ? 'لديك قالب بهذا الاسم. اختر اسمًا آخر.' : undefined,
+        lines: st.lines.map((l) => ({ name: [l.name, l.strength].filter(Boolean).join(' '), sig: A.sig(l), arch: is('editArchived') && l.drug === 'ome20', rm: `احذف ${l.name}`, edit: () => {}, remove: () => this.setState((s) => ({ lines: s.lines.filter((x) => x.key !== l.key) })) })),
+        favs: A.DRUGS.filter((d) => d.fav && !st.lines.some((l) => l.drug === d.id)).map((d) => ({ label: `${d.name} ${d.strength}`, pick: () => this.setState((s) => ({ lines: [...s.lines, A.line(d.id)] })) })),
+        advice: st.advice, setAdvice: (v) => this.setState({ advice: v }), share: st.share, setShare: (v) => this.setState({ share: v }),
+        fu: [['none', 'بلا متابعة'], ['1w', 'أسبوع'], ['2w', 'أسبوعين'], ['1m', 'شهر'], ['3m', '3 أشهر']].map(([k, label]) => ({ label, on: String(st.fu === k), cls: st.fu === k ? 'on' : '', pick: () => this.setState({ fu: k }) })),
+        off: !st.name.trim() || (!st.lines.length && !(bundle && (st.dx || st.advice.trim()))) || dup, save: back, back },
+      v: { body, list: !editor, editor, loading: is('loading'), error: is('error'), offline: is('offline'), support: ro, title: T[sec][0], sub: T[sec][1], hasSort: rows.length > 1 && !['platform', 'shared'].includes(sec), empty, emptyTitle: 'لا قوالب بعد', emptyText: 'اكتب وصفة كالمعتاد ثم اضغط «احفظها قالبًا»، أو ابدأ قالبًا من هنا.', hasRows: rows.length > 0, callouts, canNew: body && !editor && ['templates', 'bundles'].includes(sec), newOff: off || is('limit'), newLabel: isB ? 'باقة جديدة' : 'قالب جديد', deleteAsk: del } };
+  }
+}
+</script>
+</body>
+</html>

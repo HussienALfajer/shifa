@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عنوان الصفحة العامة لعيادة · phone · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<link rel="stylesheet" href="a09/a09-admin.css">
+<link rel="stylesheet" href="a11/a11-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a09/a09-admin.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A11Address" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "view", "label": "العنوان الآن"}, {"value": "empty", "label": "فتح التغيير"}, {"value": "edit", "label": "مكتوب"}, {"value": "ask", "label": "تأكيد"}, {"value": "saving", "label": "يُحفظ"}, {"value": "done", "label": "تغيّر الآن"}, {"value": "later", "label": "بعد التغيير"}, {"value": "ended", "label": "انتهى التحويل"}, {"value": "taken", "label": "مأخوذ"}, {"value": "reserved", "label": "محجوز"}, {"value": "bad", "label": "غير صالح"}, {"value": "same", "label": "الاسم نفسه"}, {"value": "noWhy", "label": "دون سبب"}, {"value": "failed", "label": "لم يصل الرد"}, {"value": "stale", "label": "غيّره مشرف آخر"}, {"value": "none", "label": "لم تُنشر الصفحة"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "view"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1400}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'view', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

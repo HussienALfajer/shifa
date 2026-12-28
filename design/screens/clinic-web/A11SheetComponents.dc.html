@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المكونات الجديدة · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win  {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<div class="vPage" style="padding: var(--shifa-space-8);"><div class="titles"><h1 class="a9Title">مكونات جديدة · A-11a</h1><span class="caption">سبعة مكونات، كلٌّ بكل حالاته. تُبنى في packages/ui وتستعملها صفحات المريض والعيادة. الباقي من نظام شفاء كما هو.</span></div>
+<div class="a9Cols even">
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">BookingDays</h2><span class="caption">شريط الأيام. اليوم الممتلئ والعطلة معطلان ويُكتب السبب.</span></div></div><div class="days"><button type="button" class="day"><span>الخميس</span><b>24</b><span>9 أوقات</span></button><button type="button" class="day on"><span>السبت</span><b>26</b><span>مختار</span></button><button type="button" class="day" disabled><span>الجمعة</span><b>25</b><span>عطلة</span></button><button type="button" class="day" disabled><span>الثلاثاء</span><b>29</b><span>ممتلئ</span></button></div></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">TimeButton</h2><span class="caption">وقت واحد: متاح، مختار، حُجز للتو. بارتفاع 44 بكسل.</span></div></div><div class="times"><button type="button" class="tm">09:45</button><button type="button" class="tm on">10:15</button><button type="button" class="tm" disabled>10:30</button></div></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">BookingSummary</h2><span class="caption">الوقت المختار مع العد، يبقى أعلى كل خطوة.</span></div></div><div class="pickSum"><div class="t"><b>الخميس 24/12/2026، 10:15</b><small>د. سامر حداد · استشارة جديدة</small><span class="hold"><x-import component-from-global-scope="Shifa.Icon" name="clock" size="sm"></x-import>محجوز لك ⁦4:35⁩</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="غيّر"></x-import></div><div class="pickSum"><div class="t"><b>الخميس 24/12/2026، 10:15</b><small>د. سامر حداد · استشارة جديدة</small><span class="hold soon"><x-import component-from-global-scope="Shifa.Icon" name="clock" size="sm"></x-import>بقي ⁦0:48⁩</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="غيّر"></x-import></div><span class="caption">يقرأ قارئ الشاشة العد عند 5 دقائق ودقيقة ونهاية الوقت، لا كل ثانية.</span></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">BookingSteps</h2><span class="caption">أربع خطوات، بالنص لا باللون وحده.</span></div></div><div class="stepBar"><div class="segs"><i class="on"></i><i class="on"></i><i></i><i></i></div><span>الخطوة 2 من 4: لمن الموعد</span></div><div class="stepBar"><div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span>الخطوة 4 من 4: المراجعة</span></div></section>
+<section class="card wideSpec"><div class="cardHead"><div class="titles"><h2 class="title-sm">DoctorCard</h2><span class="caption">طبيب على الصفحة العامة: بوقت، برقم، دون حجز، أثناء التحميل.</span></div></div><div class="docs"><article class="docCard"><div class="docTop"><x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="lg"></x-import><div class="t"><strong>د. سامر حداد</strong><span class="sub">طب عام <x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="موثّق"></x-import></span><span class="caption">فرع الشهباء</span></div></div><div class="nextUp"><span>أقرب موعد</span><b>غدًا الخميس ⁦09:15⁩</b></div><div class="foot"><span>المعاينة 150,000 ل.س</span><x-import component-from-global-scope="Shifa.Button" variant="primary"  children="احجز"></x-import></div></article><article class="docCard"><div class="docTop"><x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="lg"></x-import><div class="t"><strong>د. سامر حداد</strong><span class="sub">طب عام <x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="موثّق"></x-import></span><span class="caption">فرع الشهباء</span></div></div><div class="nextUp"><span>الدور اليوم</span><b>الآن 12 · التالي في الحجز 31</b></div><div class="foot"><span>المعاينة 150,000 ل.س</span><x-import component-from-global-scope="Shifa.Button" variant="primary"  children="خذ رقمًا"></x-import></div></article><article class="docCard"><div class="docTop"><x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="lg"></x-import><div class="t"><strong>د. سامر حداد</strong><span class="sub">طب عام <x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="موثّق"></x-import></span><span class="caption">فرع الشهباء</span></div></div><div class="foot"><span>المعاينة 150,000 ل.س</span><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="التفاصيل"></x-import></div></article><article class="docCard"><div class="docTop"><x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="lg"></x-import><div class="t"><strong>د. سامر حداد</strong><span class="sub">طب عام <x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="موثّق"></x-import></span><span class="caption">فرع الشهباء</span></div></div><div class="nextUp"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.two }}"></x-import></div><div class="foot"><span>المعاينة 150,000 ل.س</span><x-import component-from-global-scope="Shifa.Button" variant="primary"  children="احجز"></x-import></div></article></div></section>
+<section class="card wideSpec"><div class="cardHead"><div class="titles"><h2 class="title-sm">PaperRow</h2><span class="caption">ورقة في التوثيق: فارغة، تُرفع، جاهزة، مرفوضة، أُعيدت، مقبولة.</span></div></div><div class="a9Stack"><div class="ppRow empty"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="plus" size="md"></x-import></span><div class="t"><b>ترخيص المزاولة</b><small>لم تُضف بعد</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="plus" children="أضف"></x-import></div></div><div class="ppRow"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import></span><div class="t"><b>شهادة الطب</b><small>يُرفع: 60٪ من 4.2 م.ب</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Spinner" size="sm" label="جارٍ الرفع"></x-import></div></div><div class="ppRow"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import></span><div class="t"><b>الهوية</b><small>صورة · 1.8 م.ب</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="جاهزة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="بدّل"></x-import></div></div><div class="ppRow"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import></span><div class="t"><b>شهادة الطب</b><small class="bad">حجمها 14 م.ب، والحد 10.</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="danger" icon="x-circle" children="لم تُرفع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="اختر غيرها"></x-import></div></div><div class="ppRow back"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import></span><div class="t"><b>ترخيص المزاولة</b><small>رقم الترخيص غير مقروء.</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="warning" children="أُعيدت"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="أضف صورة جديدة"></x-import></div></div><div class="ppRow"><span class="th"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import></span><div class="t"><b>الهوية</b><small>صورة · 1.8 م.ب</small></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="مقبولة"></x-import></div></div></div></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">MapBox</h2><span class="caption">تُحمَّل عند الطلب. رسم توضيحي هنا.</span></div></div><span class="caption">قبل الطلب</span><div class="mapBox"><div class="ask"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="أظهر الخريطة"></x-import><span>تُحمَّل عند الطلب فقط.</span></div></div></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">MapBox · الدبوس</h2><span class="caption">للمريض وللمالك. للمالك يتحرك بالأسهم أيضًا.</span></div></div><span class="caption">بعد الطلب</span><div class="mapBox"><svg class="map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="land" width="600" height="300"/><g class="blk"><rect x="20" y="16" width="120" height="70" rx="4"/><rect x="164" y="16" width="86" height="70" rx="4"/><rect x="20" y="110" width="70" height="80" rx="4"/><rect x="112" y="110" width="138" height="80" rx="4"/><rect x="290" y="16" width="150" height="52" rx="4"/><rect x="464" y="16" width="116" height="110" rx="4"/><rect x="290" y="150" width="90" height="70" rx="4"/><rect x="404" y="150" width="176" height="40" rx="4"/><rect x="20" y="214" width="230" height="70" rx="4"/><rect x="404" y="214" width="176" height="70" rx="4"/></g><rect class="park" x="290" y="90" width="150" height="40" rx="8"/><g class="road"><path d="M0 98H600" stroke-width="10"/><path d="M270 0V300" stroke-width="14"/><path d="M0 202H600" stroke-width="8"/><path d="M452 0V300" stroke-width="8"/></g><path class="pinS" d="M300 92c-17 0-30 13-30 29 0 22 30 47 30 47s30-25 30-47c0-16-13-29-30-29z"/><circle class="pinD" cx="300" cy="121" r="10"/></svg><span class="cr">© OpenStreetMap</span></div></section>
+<section class="card wideSpec"><div class="cardHead"><div class="titles"><h2 class="title-sm">علامات المصدر</h2><span class="caption">من Badge الحالية، دون مكون جديد.</span></div></div><div class="line"><x-import component-from-global-scope="Shifa.Badge" tone="outline" children="ويب"></x-import><x-import component-from-global-scope="Shifa.Badge" tone="outline" children="تطبيق"></x-import><x-import component-from-global-scope="Shifa.Badge" tone="outline" children="من الإنترنت"></x-import><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="users" children="ملف مشابه"></x-import><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="minus" children="لا يحجز عبر الإنترنت"></x-import></div></section>
+</div></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>المكونات الجديدة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">الاعتماد يشمل المكونات. الأسماء الإنكليزية للمبرمج.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A11Book.dc.html">الحجز</a><a href="A11Clinic.dc.html">صفحة العيادة</a><a href="A11Verify.dc.html">توثيق حسابي</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "all", "label": "كل الحالات"}], "default": "all"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 2300}}'>
+const GROUPS = [{"title": "الورقة", "items": [["all", "كل الحالات"]]}];
+const DEF = 'all';
+
+const init = (view) => ({});
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { return { yes: true }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

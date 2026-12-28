@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>RateCard · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div>
+<sc-if value="{{ isStrip }}" hint-placeholder-val="{{ false }}">
+  <div class="rcStrip {{ r.tone }}" dir="{{ dir }}" lang="{{ lang }}" data-density="{{ density }}" role="group" aria-label="{{ L.title }}">
+    <span class="lbl"><x-import component-from-global-scope="Shifa.Icon" name="clock"></x-import>{{ L.title }}</span><span class="sep">{{ L.stripPer }}</span>
+    <sc-for list="{{ r.rows }}" as="t" hint-placeholder-count="2">
+      <span class="it"><sc-if value="{{ t.usable }}" hint-placeholder-val="{{ true }}"><b class="num">{{ t.receive }}</b></sc-if><sc-if value="{{ t.unusable }}" hint-placeholder-val="{{ false }}"><s class="num">{{ t.receive }}</s></sc-if><span>{{ t.sym }}</span></span>
+    </sc-for>
+    <span class="meta">{{ r.stripMeta }}</span>
+    <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.badgeTone }}" children="{{ r.badgeLabel }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <sc-if value="{{ r.stripAction }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="{{ r.stripActionLabel }}"></x-import></sc-if>
+  </div>
+</sc-if>
+<sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+  <section class="rc {{ r.tone }}" dir="{{ dir }}" lang="{{ lang }}" data-density="{{ density }}" aria-label="{{ L.title }}">
+    <header class="rcHead">
+      <div class="titles">
+        <h2>{{ L.title }}</h2>
+        <div class="meta"><span>{{ r.branch }}</span><span>·</span><span>{{ L.base }}</span><span>·</span><span>{{ r.asOf }}</span></div>
+      </div>
+      <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.badgeTone }}" children="{{ r.badgeLabel }}"></x-import></sc-if>
+      <sc-if value="{{ r.canConvert }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="{{ L.convert }}"></x-import></sc-if>
+      <sc-if value="{{ r.canManage }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="{{ r.manageVariant }}" size="sm" start-icon="pencil" children="{{ r.manageLabel }}"></x-import></sc-if>
+    </header>
+    <sc-if value="{{ r.msg }}" hint-placeholder-val="{{ false }}">
+      <div class="rcMsg"><x-import component-from-global-scope="Shifa.Callout" tone="{{ r.msgTone }}" title="{{ r.msgTitle }}" text="{{ r.msgText }}"></x-import></div>
+    </sc-if>
+    <div class="rcTiles">
+      <sc-for list="{{ r.rows }}" as="t" hint-placeholder-count="2">
+        <div class="rcTile {{ t.cls }}">
+          <div class="cur"><span>{{ t.name }}</span><span class="grow"></span><sc-if value="{{ t.hasTileBadge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ t.tileBadgeTone }}" children="{{ t.tileBadgeLabel }}"></x-import></sc-if><sc-if value="{{ t.override }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="{{ L.branchRate }}"></x-import></sc-if><sc-if value="{{ t.hasClinic }}" hint-placeholder-val="{{ false }}"><span class="when">{{ L.clinicRate }} <b class="num">{{ t.clinicRate }}</b></span></sc-if></div>
+          <div class="big"><b class="num">{{ t.receive }}</b><span>{{ t.sym }} {{ L.perUsd }}</span></div>
+          <sc-if value="{{ t.split }}" hint-placeholder-val="{{ true }}">
+            <div class="pair"><div><span>{{ L.receive }}</span><b class="num">{{ t.receive }}</b></div><div><span>{{ L.give }}</span><b class="num">{{ t.give }}</b></div></div>
+          </sc-if>
+          <sc-if value="{{ t.same }}" hint-placeholder-val="{{ false }}"><span class="when">{{ L.same }}</span></sc-if>
+          <span class="when">{{ t.when }}</span>
+          <sc-if value="{{ t.hasNext }}" hint-placeholder-val="{{ false }}"><span class="next">{{ t.next }}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ r.conv }}" hint-placeholder-val="{{ false }}">
+      <div class="rcConv" role="group" aria-label="{{ L.convert }}">
+        <x-import component-from-global-scope="Shifa.NumberInput" label="{{ L.amount }}" default-value="{{ r.convAmount }}" min="{{ zero }}" step="{{ ten }}"></x-import>
+        <x-import component-from-global-scope="Shifa.Select" label="{{ L.currency }}" items="{{ curItems }}" default-value="SYP"></x-import>
+        <div class="out" role="status" aria-live="polite"><sc-for list="{{ r.convOut }}" as="o" hint-placeholder-count="2"><span>≈ <b class="num">{{ o.v }}</b> {{ o.sym }}</span></sc-for></div>
+      </div>
+    </sc-if>
+    <footer class="rcFoot">
+      <sc-if value="{{ r.hasCross }}" hint-placeholder-val="{{ true }}"><span>{{ L.crossA }} <b class="num">{{ r.cross }}</b> {{ L.crossB }}</span></sc-if>
+      <span class="grow"></span>
+      <span>{{ r.foot }}</span>
+    </footer>
+  </section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rates": {"editor": null}, "variant": {"editor": "enum", "options": [{"value": "card", "label": "بطاقة"}, {"value": "strip", "label": "شريط"}], "default": "card"}, "lang": {"editor": "enum", "options": [{"value": "ar", "label": "العربية"}, {"value": "en", "label": "English"}], "default": "ar"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "$preview": {"width": 880, "height": 420}}'>
+const DEMO = {
+  branch: 'فرع الشهباء', asOf: 'الآن 10:40', tone: '', badge: true, badgeTone: 'success', badgeLabel: 'محدّثة',
+  canConvert: true, canManage: false, msg: false, conv: false, hasCross: true, cross: '3.47',
+  foot: 'تُدخلها المحاسبة يدويًا، عدة مرات في اليوم إن لزم. الباقي يُعطى بسعر «نعطي».',
+  stripMeta: 'منذ 09:05', stripAction: true, stripActionLabel: 'التفاصيل',
+  rows: [
+    { name: 'ليرة سورية جديدة', sym: 'ل.س', receive: '145.25', give: '144.50', split: true, when: 'من 09:05 اليوم · غادة السيد' },
+    { name: 'ليرة تركية', sym: 'ل.ت', receive: '41.80', give: '41.80', split: false, when: 'من 09:05 اليوم · غادة السيد' }
+  ]
+};
+const LABELS = {
+  ar: { title: 'أسعار اليوم', base: 'العملة الأساسية: دولار أمريكي', convert: 'تحويل سريع', branchRate: 'سعر الفرع', perUsd: 'لكل دولار', receive: 'نقبض بـ', give: 'نعطي الباقي بـ', same: 'سعر واحد للقبض وللباقي', amount: 'المبلغ', currency: 'العملة', crossA: 'الليرة التركية عبر الدولار ≈', crossB: 'ل.س', stripPer: 'لكل دولار:', clinicRate: 'سعر العيادة', tile: { stale: 'السعر قديم', none: 'لا سعر اليوم' } },
+  en: { title: "Today's rates", base: 'Base currency: US dollar', convert: 'Quick convert', branchRate: 'Branch rate', perUsd: 'per US dollar', receive: 'We receive at', give: 'We give change at', same: 'One rate to receive and give', amount: 'Amount', currency: 'Currency', crossA: 'Turkish lira through the dollar ≈', crossB: 'SYP', stripPer: 'per US dollar:', clinicRate: 'Clinic rate', tile: { stale: 'Rate is old', none: 'No rate today' } }
+};
+class Component extends DCLogic {
+  renderVals() {
+    const src = this.props.rates ?? DEMO;
+    const Lt = LABELS[this.props.lang === 'en' ? 'en' : 'ar'];
+    // OD-210: each tile has its own state (fresh, stale, none); a tile that is not fresh says so
+    // with its own badge, and the card's state is the worst of its tiles.
+    const rows = (src.rows ?? []).map((t) => ({
+      ...t,
+      hasTileBadge: t.state === 'stale' || t.state === 'none',
+      tileBadgeTone: t.state === 'none' ? 'danger' : 'warning',
+      tileBadgeLabel: t.state === 'none' ? Lt.tile.none : Lt.tile.stale,
+      hasClinic: !!t.clinicRate,
+      split: !!t.split, same: !t.split && !t.unusable,
+      usable: !t.unusable, unusable: !!t.unusable, cls: t.unusable ? 'off' : '',
+      override: !!t.override, hasNext: !!t.next
+    }));
+    const r = { ...DEMO, ...src, rows };
+    r.conv = !!src.conv;
+    r.convOut = src.convOut ?? [];
+    r.manageVariant = src.manageVariant ?? 'secondary';
+    r.manageLabel = src.manageLabel ?? 'تعديل الأسعار';
+    const strip = this.props.variant === 'strip';
+    const lang = this.props.lang === 'en' ? 'en' : 'ar';
+    return {
+      L: LABELS[lang], lang, dir: lang === 'en' ? 'ltr' : 'rtl', density: this.props.density ?? 'comfortable',
+      r, isStrip: strip, isCard: !strip, zero: 0, ten: 10,
+      curItems: [{ value: 'SYP', label: 'ل.س' }, { value: 'TRY', label: 'ل.ت' }, { value: 'USD', label: 'دولار' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

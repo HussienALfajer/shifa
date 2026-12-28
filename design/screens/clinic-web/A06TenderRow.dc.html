@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>TenderRow · مصدر</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="tender {{ t.cls }}" dir="rtl" lang="ar" role="group" aria-label="{{ t.aria }}">
+  <div class="tHead">
+    <strong>{{ t.name }}</strong>
+    <span class="rate">{{ t.rateText }}</span>
+    <span class="grow"></span>
+    <sc-if value="{{ t.hasEqv }}" hint-placeholder-val="{{ true }}"><span class="eqv">{{ t.eqv }}</span></sc-if>
+  </div>
+  <sc-if value="{{ t.isBlocked }}" hint-placeholder-val="{{ false }}"><span class="block">{{ t.blockText }}</span></sc-if>
+  <sc-if value="{{ t.isOpen }}" hint-placeholder-val="{{ true }}">
+    <div class="tBody">
+      <x-import component-from-global-scope="Shifa.NumberInput" label="{{ t.inputLabel }}" unit="{{ t.sym }}" default-value="{{ t.value }}" min="{{ zero }}" step="{{ t.step }}"></x-import>
+      <div class="noteBtns" role="group" aria-label="{{ t.notesAria }}">
+        <sc-for list="{{ t.notes }}" as="n" hint-placeholder-count="5"><button type="button" class="noteBtn {{ n.cls }}" aria-disabled="{{ n.disabled }}">{{ n.label }}</button></sc-for>
+      </div>
+    </div>
+    <sc-if value="{{ t.hasRef }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="Shifa.Input" label="رقم العملية أو اسم المحفظة" default-value="{{ t.ref }}" hint="يُحفظ مع الإيصال، دون ربط بالمحفظة." dir="auto"></x-import>
+    </sc-if>
+    <sc-if value="{{ t.hasOv }}" hint-placeholder-val="{{ false }}">
+      <div class="ovBox">
+        <x-import component-from-global-scope="Shifa.NumberInput" label="سعر هذه الدفعة" unit="{{ t.ovUnit }}" default-value="{{ t.ovRate }}" hint="{{ t.ovHint }}"></x-import>
+        <x-import component-from-global-scope="Shifa.Select" label="سبب السعر الآخر" items="{{ ovReasons }}" default-value="market" required="{{ yes }}"></x-import>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tender": {"editor": null}, "$preview": {"width": 560, "height": 200}}'>
+const DEMO = { name: 'دولار أمريكي', sym: 'دولار', rateText: 'نقبض 145.25 ل.س لكل دولار', value: 10, eqv: 'يعادل 1,452.50 ل.س', state: 'filled', step: 1, notes: [1, 5, 10, 20, 50, 100] };
+class Component extends DCLogic {
+  renderVals() {
+    const src = { ...DEMO, ...(this.props.tender ?? {}) };
+    const state = src.state ?? '';
+    const full = src.full ?? null;
+    const notes = (src.notes ?? []).map((v) => ({ label: typeof v === 'number' ? v.toLocaleString('en-US') : v, cls: '', disabled: state === 'blocked' ? 'true' : 'false' }));
+    if (full) notes.push({ label: full, cls: 'full', disabled: 'false' });
+    return {
+      zero: 0, yes: true,
+      ovReasons: [{ value: 'market', label: 'سعر السوق تغيّر' }, { value: 'agreed', label: 'سعر متفق عليه مع المريض' }, { value: 'other', label: 'سبب آخر' }],
+      t: {
+        ...src, cls: state, notes,
+        aria: `دفع ${src.name}`, inputLabel: `المقبوض ${src.sym}`, notesAria: `فئات ${src.name}`,
+        hasEqv: !!src.eqv, isBlocked: state === 'blocked', isOpen: state !== 'blocked',
+        hasRef: !!src.ref, hasOv: state === 'override', ovUnit: src.ovUnit ?? 'ل.س لكل دولار', blockText: src.blockText ?? ''
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الأسعار والخدمات · A-06</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="6 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والفواتير والإيصالات تعمل؛ الأسعار والإعدادات والإلغاء تحتاج اتصالًا." action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person_name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem {{ navQueue }}" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem {{ navCal }}" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem {{ navChart }}"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A06Rates.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="archive" size="md"></x-import><span class="label">الحسابات</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><a href="A06Rates.dc.html">الحسابات</a><span>/</span><span>الأسعار والخدمات</span></div>
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">الأسعار والخدمات</h1><p class="data muted" style="margin: 0;">{{ s.sub }}</p></div>
+        <span class="grow"></span>
+        <sc-if value="{{ s.hasTools }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="Shifa.Input" label="بحث" default-value="{{ s.q }}" hint="بالاسم أو الرمز" dir="auto"></x-import>
+          <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="الحالة" items="{{ filters }}" default-value="{{ s.filter }}"></x-import>
+          <sc-if value="{{ s.canEdit }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" children="خدمة جديدة"></x-import></sc-if>
+        </sc-if>
+      </div>
+      <sc-for list="{{ s.callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for>
+      <sc-if value="{{ s.denied }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" size="page" title="الأسعار والخدمات للمالك" description="يضيف المالك الخدمات ويغيّر أسعارها؛ ترى أنت الأسعار حين تفتح فاتورة."></x-import></section></sc-if>
+      <sc-if value="{{ s.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الأسعار" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ s.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" size="page" title="تعذّر تحميل الأسعار" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retry }}"></x-import></section></sc-if>
+      <sc-if value="{{ s.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="file-text" size="page" title="لا خدمات بعد" description="أضف أول خدمة بسعرها وعملتها؛ بعدها تُفتح الفواتير منها، ويُربط كل نوع موعد بخدمته." actions="{{ firstActions }}"></x-import></section></sc-if>
+
+      <sc-if value="{{ s.shown }}" hint-placeholder-val="{{ true }}">
+      <div class="chartCols">
+        <div class="colStack">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">الخدمات</h2><p class="data muted" style="margin: 0;">{{ s.listSub }}</p></div></div>
+            <x-import component-from-global-scope="Shifa.DataTable" aria-label="الخدمات" columns="{{ cols }}" rows="{{ s.rows }}" total-rows="{{ s.total }}"></x-import>
+          </section>
+        </div>
+        <sc-if value="{{ s.edit }}" hint-placeholder-val="{{ true }}">
+        <div class="colStack">
+          <section class="card" aria-label="{{ s.formTitle }}">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ s.formTitle }}</h2><p class="data muted" style="margin: 0;">{{ s.formSub }}</p></div></div>
+            <x-import component-from-global-scope="Shifa.Input" label="اسم الخدمة" default-value="{{ s.name }}" error="{{ s.nameError }}" dir="auto"></x-import>
+            <x-import component-from-global-scope="Shifa.Input" label="الرمز (اختياري)" default-value="{{ s.code }}" dir="ltr"></x-import>
+            <div class="line">
+              <x-import component-from-global-scope="Shifa.Select" label="العملة" items="{{ curItems }}" default-value="{{ s.cur }}" hint="{{ s.curHint }}"></x-import>
+              <x-import component-from-global-scope="Shifa.NumberInput" label="السعر" unit="{{ s.unit }}" default-value="{{ s.price }}" min="{{ zero }}" step="{{ s.step }}" hint="{{ s.priceHint }}" error="{{ s.priceError }}"></x-import>
+            </div>
+            <div class="group">
+              <span class="groupTitle">سعر الفرع</span>
+              <sc-for list="{{ s.branches }}" as="b" hint-placeholder-count="2">
+                <div class="line"><x-import component-from-global-scope="Shifa.Checkbox" default-checked="{{ b.own }}" children="{{ b.label }}"></x-import><span class="grow"></span><sc-if value="{{ b.own }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.NumberInput" label="{{ b.inputLabel }}" unit="{{ s.unit }}" default-value="{{ b.price }}" min="{{ zero }}" step="{{ s.step }}"></x-import></sc-if><sc-if value="{{ b.same }}" hint-placeholder-val="{{ true }}"><span class="caption">{{ b.sameText }}</span></sc-if></div>
+              </sc-for>
+            </div>
+            <x-import component-from-global-scope="Shifa.MultiCombobox" label="أنواع المواعيد التي تبدأ بها" items="{{ typeItems }}" default-value="{{ s.types }}" empty-message="لا نوع بهذا الاسم" hint="تُضاف أولًا إلى فاتورة الموعد من هذا النوع."></x-import>
+            <x-import component-from-global-scope="Shifa.Switch" default-checked="{{ s.active }}" description="{{ s.activeHint }}" children="فعّالة"></x-import>
+            <div class="line"><span class="caption">{{ s.preview }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ s.saveDisabled }}" children="{{ s.saveLabel }}"></x-import></div>
+          </section>
+          <sc-if value="{{ s.hasHist }}" hint-placeholder-val="{{ true }}">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">تغييرات السعر</h2><p class="data muted" style="margin: 0;">الفواتير الصادرة تبقى بسعرها.</p></div><span class="tagN" title="تحسين 20">20</span></div>
+            <div class="sumGrid"><sc-for list="{{ s.hist }}" as="h" hint-placeholder-count="3"><span>{{ h.k }}</span><b>{{ h.v }}</b></sc-for></div>
+          </section>
+          </sc-if>
+        </div>
+        </sc-if>
+      </div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الأسعار والخدمات · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر الحالة. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات في المواصفة (في ملف الشريحة).</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A06Invoice.dc.html">الفاتورة</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة وتعديل خدمة"}, {"value": "branch", "label": "سعر خاص بفرع"}, {"value": "price", "label": "تغيير السعر"}, {"value": "currency", "label": "تغيير العملة"}, {"value": "new", "label": "خدمة جديدة"}, {"value": "dupe", "label": "اسم مكرر"}, {"value": "inactive", "label": "إيقاف خدمة"}, {"value": "search", "label": "بحث بلا نتيجة"}, {"value": "none", "label": "لا خدمات"}, {"value": "offline", "label": "دون اتصال"}, {"value": "support", "label": "جلسة دعم"}, {"value": "denied", "label": "بلا صلاحية"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1500}}'>
+const GROUPS = [
+  { title: 'القائمة والتعديل', items: [['list', 'القائمة وتعديل خدمة'], ['branch', 'سعر خاص بفرع اعزاز'], ['price', 'تغيير السعر'], ['currency', 'تغيير العملة'], ['new', 'خدمة جديدة'], ['dupe', 'اسم مكرر'], ['inactive', 'إيقاف خدمة'], ['search', 'بحث بلا نتيجة'], ['none', 'لا خدمات بعد']] },
+  { title: 'الاتصال والأشخاص', items: [['offline', 'دون اتصال'], ['support', 'جلسة دعم: قراءة'], ['denied', 'المحاسبة: بلا صلاحية'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const R = (name, code, cur, price, branch, types, active) => ({ name, code, cur, price, branch, types, active });
+const ROWS = [
+  R('معاينة', 'C01', 'ليرة سورية', '1,500.00', 'اعزاز: 50.00 ل.ت', 'معاينة أولى · مراجعة', 'فعّالة'),
+  R('صورة شعاعية ذروية', 'X01', 'دولار', '5.00', 'كالعيادة', 'لا شيء', 'فعّالة'),
+  R('تنظيف أسنان', 'D10', 'دولار', '20.00', 'اعزاز: 18.00 دولار', 'تنظيف', 'فعّالة'),
+  R('حشوة تجميلية', 'D21', 'دولار', '35.00', 'كالعيادة', 'لا شيء', 'فعّالة'),
+  R('معالجة لبية', 'D30', 'دولار', '90.00', 'كالعيادة', 'لا شيء', 'فعّالة'),
+  R('زرعة سنية', 'D50', 'دولار', '400.00', 'كالعيادة', 'زرعة', 'فعّالة'),
+  R('تحليل دم شامل', 'L01', 'ليرة سورية', '600.00', 'كالعيادة', 'لا شيء', 'موقوفة')
+];
+const B = (label, own, price, sameText) => ({ label, own, price, same: !own, sameText, inputLabel: 'السعر في ' + label.replace('سعر خاص في ', '') });
+function view(id) {
+  const is = (...n) => n.includes(id);
+  const s = { sub: 'مجمع النجار الطبي · 7 خدمات · 6 فعّالة', hasTools: true, canEdit: true, callouts: [], denied: false, loading: false, error: false, none: false, shown: true, edit: true,
+    q: '', filter: 'all', rows: ROWS, total: 7, listSub: 'السعر بعملة الخدمة؛ الفاتورة تحوّله بسعر القبض.',
+    formTitle: 'معاينة', formSub: 'آخر تعديل 28/11/2026 · المالك', name: 'معاينة', nameError: '', code: 'C01', cur: 'SYP', curHint: '', unit: 'ل.س', price: 1500, step: 50, priceHint: '', priceError: '',
+    branches: [B('سعر خاص في فرع الشهباء', false, null, 'كسعر العيادة'), B('سعر خاص في فرع اعزاز', true, 50, '')],
+    types: ['t1', 't2'], active: true, activeHint: 'الموقوفة لا تظهر في فاتورة جديدة، وتبقى في الفواتير القديمة.', preview: '', saveLabel: 'حفظ', saveDisabled: true,
+    hasHist: true, hist: [{ k: '28/11/2026 · المالك', v: 'من 1,250.00 إلى 1,500.00 ل.س' }, { k: '01/09/2026 · المالك', v: 'أُضيفت بـ 1,250.00 ل.س' }] };
+  if (is('branch')) Object.assign(s, { formTitle: 'تنظيف أسنان', name: 'تنظيف أسنان', code: 'D10', cur: 'USD', unit: 'دولار', price: 20, step: 1, branches: [B('سعر خاص في فرع الشهباء', false, null, 'كسعر العيادة: 20.00'), B('سعر خاص في فرع اعزاز', true, 18, '')], types: ['t3'], preview: 'اعزاز 18.00 دولار، بعملة الخدمة نفسها.', saveDisabled: false, hist: [{ k: '02/12/2026 · المالك', v: 'اعزاز: 18.00 دولار' }, { k: '01/09/2026 · المالك', v: 'أُضيفت بـ 20.00 دولار' }] });
+  if (is('price')) Object.assign(s, { price: 1750, priceHint: 'كان 1,500.00.', preview: 'يُطبّق على الفواتير الجديدة. 3 فواتير مسودة اليوم تبقى بـ 1,500.00 حتى تُعدَّل.', saveLabel: 'حفظ السعر الجديد', saveDisabled: false });
+  if (is('currency')) Object.assign(s, { formTitle: 'زرعة سنية', name: 'زرعة سنية', code: 'D50', cur: 'SYP', curHint: 'كانت بالدولار.', unit: 'ل.س', price: null, step: 50, priceError: 'أدخل السعر بالعملة الجديدة؛ لا يُحوَّل تلقائيًا.', branches: [B('سعر خاص في فرع الشهباء', false, null, 'كسعر العيادة'), B('سعر خاص في فرع اعزاز', false, null, 'كسعر العيادة')], types: ['t4'], preview: '', saveDisabled: true, hist: [{ k: '01/09/2026 · المالك', v: 'أُضيفت بـ 400.00 دولار' }] });
+  if (is('new', 'dupe')) Object.assign(s, { formTitle: 'خدمة جديدة', formSub: 'تُضاف للعيادة كلها؛ لكل فرع سعر خاص إن أردت.', name: '', code: '', cur: 'USD', unit: 'دولار', price: null, step: 1, branches: [B('سعر خاص في فرع الشهباء', false, null, 'كسعر العيادة'), B('سعر خاص في فرع اعزاز', false, null, 'كسعر العيادة')], types: [], saveLabel: 'إضافة', hasHist: false });
+  if (is('dupe')) Object.assign(s, { name: 'تنظيف أسنان', nameError: 'في القائمة خدمة بهذا الاسم (D10). غيّر الاسم أو عدّل تلك الخدمة.', price: 25, saveDisabled: true });
+  if (is('inactive')) Object.assign(s, { formTitle: 'تحليل دم شامل', name: 'تحليل دم شامل', code: 'L01', price: 600, step: 50, branches: [B('سعر خاص في فرع الشهباء', false, null, 'كسعر العيادة'), B('سعر خاص في فرع اعزاز', false, null, 'كسعر العيادة')], types: [], active: false, activeHint: 'موقوفة منذ 30/11/2026: لا تظهر في فاتورة جديدة؛ في 14 فاتورة قديمة. لا تُحذف خدمة استُعملت.', filter: 'off', rows: ROWS.slice(6), total: 1, listSub: 'الموقوفة فقط', hist: [{ k: '30/11/2026 · المالك', v: 'أُوقفت' }, { k: '01/09/2026 · المالك', v: 'أُضيفت بـ 600.00 ل.س' }] });
+  if (is('search')) Object.assign(s, { q: 'تقويم', rows: [], total: 0, listSub: 'لا خدمة باسم «تقويم» أو رمزه. أضفها بـ «خدمة جديدة».', edit: false });
+  if (is('none')) Object.assign(s, { shown: false, none: true, sub: 'مجمع النجار الطبي · لا خدمات' });
+  if (is('offline')) Object.assign(s, { canEdit: false, edit: false, callouts: [{ tone: 'warning', title: 'تعديل الأسعار يحتاج اتصالًا:', text: 'القائمة من آخر مزامنة 10:28، وهي ما تستعمله الفواتير على هذا الجهاز.' }] });
+  if (is('support')) Object.assign(s, { canEdit: false, edit: false, callouts: [{ tone: 'info', title: 'جلسة دعم: قراءة فقط', text: 'لا يغيّر الدعم الفني أسعار العيادة.' }] });
+  if (is('denied')) Object.assign(s, { shown: false, denied: true, hasTools: false });
+  if (is('loading')) Object.assign(s, { shown: false, loading: true });
+  if (is('error')) Object.assign(s, { shown: false, error: true });
+  if (is('search', 'none', 'offline', 'support', 'denied', 'loading', 'error')) s.hasHist = s.hasHist && s.edit;
+  return s;
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(patch) { this.setState({ flash: true }); setTimeout(() => this.setState({ ...patch, flash: false }), 0); }
+  renderVals() {
+    const id = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const who = id === 'denied' ? ['غادة السيد', 'غادة السيد · المحاسبة'] : id === 'support' ? ['دعم شفاء', 'الدعم الفني · جلسة دعم'] : ['عمر النجار', 'عمر النجار · المالك'];
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([k, label]) => ({ label, cls: k === id ? 'on' : '', pick: () => this.go({ view: k }) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, zero: 0, six: 6, mounted: !this.state.flash, groups, s: view(id),
+      person: who[1], person_name: who[0],
+      v: { offline: id === 'offline' }, navQueue: '', navCal: '', navChart: '',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      filters: [{ value: 'all', label: 'الكل' }, { value: 'on', label: 'فعّالة' }, { value: 'off', label: 'موقوفة' }],
+      curItems: [{ value: 'SYP', label: 'ليرة سورية جديدة' }, { value: 'USD', label: 'دولار أمريكي' }, { value: 'TRY', label: 'ليرة تركية' }],
+      typeItems: [{ value: 't1', label: 'معاينة أولى' }, { value: 't2', label: 'مراجعة' }, { value: 't3', label: 'تنظيف' }, { value: 't4', label: 'زرعة' }, { value: 't5', label: 'حشوة' }],
+      cols: [{ id: 'name', header: 'الخدمة' }, { id: 'code', header: 'الرمز', kind: 'latin' }, { id: 'cur', header: 'العملة' }, { id: 'price', header: 'السعر', kind: 'latin' }, { id: 'branch', header: 'سعر الفرع', wrap: true }, { id: 'types', header: 'أنواع المواعيد', wrap: true }, { id: 'active', header: 'الحالة' }],
+      firstActions: [{ label: 'خدمة جديدة', variant: 'primary' }],
+      retry: [{ label: 'إعادة المحاولة', variant: 'primary' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

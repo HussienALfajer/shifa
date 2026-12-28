@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>WeekStrip · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="wks" role="group" aria-label="{{ label }}" data-density="{{ density }}">
+  <sc-if value="{{ hasTitle }}" hint-placeholder-val="{{ true }}"><div class="sectionTitle">{{ label }}</div></sc-if>
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" label="{{ loadingLabel }}" lines="{{ seven }}"></x-import></sc-if>
+  <sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+    <div class="hrStrip">
+      <span></span>
+      <div class="ticks" aria-hidden="true"><sc-for list="{{ ticks }}" as="k" hint-placeholder-count="5"><span style="inset-inline-start: {{ k.pos }};"><span class="latin">{{ k.t }}</span></span></sc-for></div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+        <span>{{ r.day }}</span>
+        <div class="lane" role="img" aria-label="{{ r.aria }}"><sc-for list="{{ r.segs }}" as="s" hint-placeholder-count="2"><span class="seg {{ s.cls }}" style="inset-inline-start: {{ s.start }}; width: {{ s.width }};" title="{{ s.title }}"></span></sc-for></div>
+      </sc-for>
+    </div>
+    <div class="hrLegend"><span><i></i>{{ legend.slot }}</span><span><i class="q"></i>{{ legend.queue }}</span><sc-if value="{{ hasOther }}" hint-placeholder-val="{{ true }}"><span><i class="other"></i>{{ legend.other }}</span></sc-if><sc-if value="{{ hasBad }}" hint-placeholder-val="{{ false }}"><span><i class="bad"></i>{{ legend.bad }}</span></sc-if><sc-if value="{{ hasSum }}" hint-placeholder-val="{{ true }}"><span>{{ sum }}</span></sc-if></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 300}}'>
+const DAYS_AR = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+const DAYS_EN = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const AM = { from: '09:00', to: '13:00', kind: 'slot' };
+const PM = { from: '17:00', to: '21:00', kind: 'queue' };
+const DEMO = [[AM], [AM], [AM, PM], [AM, { from: '17:00', to: '20:00', kind: 'other' }], [AM, PM], [AM, { from: '16:00', to: '19:00', kind: 'other' }], []];
+const hm = (t) => { const [h, m] = t.split(':').map(Number); return h + m / 60; };
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const en = p.lang === 'en';
+    const H0 = p.from ?? 8, H1 = p.to ?? 24;
+    const pct = (x) => `${(((x - H0) / (H1 - H0)) * 100).toFixed(2)}%`;
+    const week = p.week ?? DEMO;
+    const names = en ? DAYS_EN : DAYS_AR;
+    const kinds = { slot: '', queue: 'q', other: 'other', bad: 'bad' };
+    const kindName = en ? { slot: 'by time', queue: 'by queue number', other: 'other branch', bad: 'conflict' } : { slot: 'بالوقت', queue: 'بأرقام الدور', other: 'فرع آخر', bad: 'تعارض' };
+    let minutes = 0, days = 0, other = false, bad = false;
+    const rows = names.map((day, i) => {
+      const segs = (week[i] ?? []).slice().sort((a, b) => (a.kind === 'bad') - (b.kind === 'bad')).map((s) => {
+        if (s.kind === 'other') other = true; if (s.kind === 'bad') bad = true;
+        if (s.kind === 'slot' || s.kind === 'queue' || s.kind === 'bad') minutes += (hm(s.to) - hm(s.from)) * 60;
+        return { cls: kinds[s.kind], start: pct(hm(s.from)), width: `${(((hm(s.to) - hm(s.from)) / (H1 - H0)) * 100).toFixed(2)}%`, title: `${kindName[s.kind]} ${s.from}–${s.to}` };
+      });
+      if ((week[i] ?? []).some((s) => s.kind !== 'other')) days++;
+      return { day, segs, aria: `${day}: ${segs.map((s) => s.title).join(en ? ', ' : '، ') || (en ? 'off' : 'لا عمل')}` };
+    });
+    const every = p.density === 'compact' || p.narrow ? 4 : 2;
+    const ticks = [];
+    for (let h = H0; h <= H1; h += every) ticks.push({ t: String(h).padStart(2, '0'), pos: pct(h) });
+    const hours = Math.round(minutes / 60);
+    return {
+      label: p.label ?? (en ? 'Week at a glance' : 'الأسبوع في لمحة'), hasTitle: p.title !== false, density: p.density ?? 'comfortable',
+      loading: !!p.loading, shown: !p.loading, loadingLabel: en ? 'Loading the week' : 'جارٍ تحميل الأسبوع', seven: 7,
+      rows, ticks, hasOther: other, hasBad: bad,
+      legend: { slot: kindName.slot, queue: kindName.queue, other: p.otherLabel ?? (en ? 'Other branch (read only)' : 'فرع الجميلية (للعلم، لا يُعدَّل هنا)'), bad: kindName.bad },
+      sum: p.sum ?? (en ? `${days} days · ${hours} h a week` : `${days} أيام · ${hours} ساعة في الأسبوع`), hasSum: p.sum !== ''
+    };
+  }
+}
+</script>
+</body>
+</html>

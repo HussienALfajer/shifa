@@ -1,0 +1,140 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شاشة الانتظار · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar">
+<div class="tv {{ sizeCls }}" dir="rtl" data-theme="dark" role="region" aria-label="شاشة الانتظار">
+  <div class="tvTop">
+    <span>مجمع النجار الطبي · فرع الشهباء</span>
+    <span class="grow"></span>
+    <sc-if value="{{ v.polling }}" hint-placeholder-val="{{ false }}"><span class="dot" aria-label="تحديث كل 15 ثانية"></span></sc-if>
+    <span class="tvSnd {{ v.sndCls }}" role="status"><span class="ic10 {{ v.sndIc }} " aria-hidden="true"></span>{{ v.sndText }}</span>
+    <span>الأربعاء 2 كانون الأول</span>
+    <span class="clock">{{ v.clock }}</span>
+  </div>
+
+  <sc-if value="{{ v.cols }}" hint-placeholder-val="{{ true }}">
+    <div class="tvCols">
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="3">
+        <section class="tvCol {{ c.cls }}" aria-label="{{ c.room }}">
+          <span class="room">{{ c.room }}</span>
+          <sc-if value="{{ c.hasDoc }}" hint-placeholder-val="{{ true }}"><span class="doc">{{ c.doc }}</span></sc-if>
+          <span class="nowL">{{ c.nowL }}</span>
+          <span class="now">{{ c.now }}</span>
+          <sc-if value="{{ c.hasNext }}" hint-placeholder-val="{{ true }}"><span class="nextL">التالي</span><span class="next"><sc-for list="{{ c.next }}" as="n" hint-placeholder-count="3"><span>{{ n }}</span></sc-for></span></sc-if>
+          <sc-if value="{{ c.hasDelay }}" hint-placeholder-val="{{ false }}"><span class="delay">{{ c.delay }}</span></sc-if>
+          <span class="count">{{ c.count }}</span>
+        </section>
+      </sc-for>
+    </div>
+    <sc-if value="{{ v.tap }}" hint-placeholder-val="{{ false }}"><button type="button" class="tvTap" onClick="{{ enable }}"><span class="ic10 loud " aria-hidden="true"></span><span>اضغط لتفعيل الصوت</span><small>المس الشاشة، أو اضغط OK على جهاز التحكم. مرة واحدة تكفي.</small></button></sc-if><sc-if value="{{ v.noTap }}" hint-placeholder-val="{{ true }}">
+    <div class="tvLast" aria-label="آخر النداءات">
+      <span class="t">آخر النداءات</span>
+      <sc-for list="{{ last }}" as="l" hint-placeholder-count="5"><span class="c"><b>{{ l.n }}</b><span>← {{ l.to }}</span></span></sc-for>
+      <span style="flex: 1;"></span>
+      <sc-if value="{{ v.page }}" hint-placeholder-val="{{ false }}"><span class="t">صفحة 1 من 2</span></sc-if>
+    </div></sc-if>
+  </sc-if>
+
+  <sc-if value="{{ v.mid }}" hint-placeholder-val="{{ false }}">
+    <div class="tvMid">
+      <h2>{{ v.midTitle }}</h2>
+      <p>{{ v.midText }}</p>
+      <sc-if value="{{ v.pair }}" hint-placeholder-val="{{ false }}">
+        <div class="tvCodeRow">
+          <div class="tvCode" aria-label="رمز الربط 4 8 2 9 1 3"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>3</span></div>
+          <div class="tvQr"><x-import component-from-global-scope="Shifa.QrCode" value="https://app.shifa.example/settings/screens/add?code=482913" label="رمز QR يفتح صفحة إضافة الشاشة والرمز مكتوب"></x-import></div>
+        </div>
+        <p>صالح 9:41 دقيقة · اضغط OK على جهاز التحكم لرمز جديد</p>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.corner }}" hint-placeholder-val="{{ false }}"><span class="tvCorner" role="status">غير متصل · آخر تحديث 10:38 · الأرقام المعروضة قد لا تكون الأحدث</span></sc-if>
+
+  <sc-if value="{{ v.flash }}" hint-placeholder-val="{{ false }}"><div class="tvFlash {{ v.flashCls }}" role="alert">
+<sc-if value="{{ fl.again }}" hint-placeholder-val="{{ false }}"><span class="again">إعادة نداء</span></sc-if><span class="l">{{ fl.l }}</span><span class="n">{{ fl.n }}</span><span class="to">{{ fl.to }}</span>
+<sc-if value="{{ fl.wave }}" hint-placeholder-val="{{ true }}"><span class="tvWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></sc-if><sc-if value="{{ fl.hasQ }}" hint-placeholder-val="{{ false }}"><span class="q">{{ fl.q }}</span></sc-if></div></sc-if>
+</div>
+
+<sc-if value="{{ withPanel }}" hint-placeholder-val="{{ true }}">
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>شاشة الانتظار · {{ sizeName }}</h2>
+  <p class="caption" style="margin: 0;">نسخة من شاشة A-05 المعتمدة، يُضاف إليها الصوت. الرسم صامت؛ هنا ما تسمعه الصالة:</p>
+  <div class="sayBox" role="status"><b>ما يُسمع الآن</b><span>{{ v.hear }}</span></div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group"><span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A10Voice.dc.html">الصوت</a><a href="A10Board.dc.html">الدور اليوم</a><a href="A05Tv.dc.html">الشاشة المعتمدة في A-05</a></div>
+</aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor":"enum","options":[{"value":"live","label":"بين النداءات: الصوت يعمل"},{"value":"flash","label":"النداء: يُنطق ويملأ الشاشة"},{"value":"queue","label":"ثلاثة نداءات معًا: يعمل"},{"value":"recall","label":"إعادة نداء"},{"value":"noPhrase","label":"غرفة بلا عبارة"},{"value":"chime","label":"رقم بلا صوت بعد: جرس"},{"value":"test","label":"اختبار الصوت"},{"value":"tap","label":"اضغط لتفعيل الصوت"},{"value":"downloading","label":"تنزّل الأصوات"},{"value":"quiet","label":"وقت هادئ"},{"value":"muted","label":"مكتومة من الاستقبال"},{"value":"mutedFlash","label":"نداء في وقت هادئ"},{"value":"notConnected","label":"غير متصل"}],"default":"live"}, "bare": {"editor": null}, "size": {"editor": "enum", "options": [{"value": "1080", "label": "1920×1080"}, {"value": "720", "label": "1280×720"}], "default": "1080"}, "$preview": {"width": 2264, "height": 1080}}'>
+const GROUPS = [{"title":"النداء بالصوت","items":[["live","بين النداءات: الصوت يعمل"],["flash","النداء: يُنطق ويملأ الشاشة"],["queue","ثلاثة نداءات معًا: يعمل"],["recall","إعادة نداء"],["noPhrase","غرفة بلا عبارة"],["chime","رقم بلا صوت بعد: جرس"],["test","اختبار الصوت"]]},{"title":"حال الصوت","items":[["tap","اضغط لتفعيل الصوت"],["downloading","تنزّل الأصوات"],["quiet","وقت هادئ"],["muted","مكتومة من الاستقبال"],["mutedFlash","نداء في وقت هادئ"],["notConnected","غير متصل"]]}];
+const COLS = [
+  { room: 'العيادة 1', doc: 'د. لينا العلي', now: 8, next: [9, 10, 11], count: 'ينتظر 3' },
+  { room: 'العيادة 2', doc: 'د. باسل الخطيب', now: 3, next: [6, 4, 5], delay: 'متأخر 15 د', count: 'ينتظر 3' },
+  { room: 'العيادة 3', doc: 'د. سامر حداد', now: 12, next: [13, 15, 14], count: 'ينتظر 4' },
+  { room: 'العيادة 4', doc: 'د. ديما الأحمد', now: '—', nowL: 'تبدأ 11:00', next: [1], count: 'ينتظر 1', quiet: true }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'live' }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'live' }); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(view) { clearTimeout(this.t); this.setState({ view, step: 0 }); if (view === 'queue') this.tick(1); }
+  tick(n) { this.t = setTimeout(() => { this.setState({ step: n }); if (n < 3) this.tick(n + 1); }, 4000); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const s720 = String(this.props.size ?? '1080') === '720';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    let cols = COLS;
+    if (is('rooms')) cols = COLS.map((c) => ({ ...c, doc: '' }));
+    if (is('five')) cols = COLS.slice(0, 4);
+    const mid = false, A = window.A10, step = this.state.step ?? 0;
+    const BASE = [{ n: 12, to: 'العيادة 3' }, { n: 3, to: 'العيادة 2' }, { n: 8, to: 'العيادة 1' }, { n: 11, to: 'العيادة 3' }, { n: 2, to: 'العيادة 2' }];
+    const Q = [[13, 'c3', 'العيادة 3'], [9, 'c1', 'العيادة 1'], [6, 'c2', 'العيادة 2']], qi = is('queue') && step < 3 ? step : -1;
+    const flashOn = is('flash', 'recall', 'noPhrase', 'chime', 'test', 'mutedFlash') || qi >= 0;
+    const cur = qi >= 0 ? Q[qi] : is('noPhrase') ? [14, null, 'غرفة الأشعة'] : is('chime') ? [312, null, 'العيادة 3'] : is('test') ? [1, null, 'اختبار الصوت'] : Q[0], rest = qi >= 0 ? Q.slice(qi + 1) : [];
+    const fl = { l: is('test') ? 'اختبار' : 'الرقم', n: cur[0], to: is('test') ? 'هذا ليس نداءً لأحد' : '← ' + cur[2], again: is('recall'), wave: !is('mutedFlash'), hasQ: rest.length > 0, q: 'بعده: ' + rest.map((x) => x[0] + ' ← ' + x[2]).join(' · ') };
+    const hear = is('test') ? 'جرس، «الرقم واحد»' : is('mutedFlash') ? 'لا شيء: وقت هادئ. الرقم يملأ الشاشة 8 ثوانٍ.' : is('chime') ? 'جرس فقط: الرقم 312 لم يُراجَع صوته بعد.' : flashOn ? 'جرس، «' + A.say(cur[0], cur[1]) + '»' : is('notConnected') ? 'لا شيء: لا يصل الشاشة نداء حتى يعود الإنترنت.' : is('tap') ? 'لا شيء حتى تُضغط الشاشة مرة. الأرقام والنداءات تظهر كالمعتاد.' : is('queue') ? 'انتهت النداءات الثلاثة، بين كل اثنين ثانية ونصف.' : 'لا نداء الآن.';
+    const snd = is('tap') ? ['mute', 'الصوت غير مفعّل', ''] : is('downloading') ? ['small', 'تنزل الأصوات 60%', ''] : is('quiet', 'mutedFlash') ? ['mute', 'صامتة حتى 11:00', ''] : is('notConnected') ? ['mute', 'لا يصل نداء', ''] : is('muted') ? ['mute', 'مكتومة حتى 10:55', ''] : ['loud', '', 'live'];
+    return {
+      withPanel: !this.props.bare, sizeCls: s720 ? 's720' : '', sizeName: s720 ? '1280×720' : '1920×1080', groups,
+      cols: cols.map((c) => ({ ...c, hasDoc: !!c.doc, nowL: c.nowL ?? 'الآن', hasNext: c.next.length > 0, hasDelay: !!c.delay, delay: c.delay ?? '', cls: c.quiet ? 'quiet' : '' })),
+      last: BASE,
+      enable: () => this.go('test'),
+      fl,
+      v: {
+        clock: '10:40', polling: false, cols: true, mid: false, page: false, pair: false, midTitle: '', midText: '', corner: is('notConnected'),
+        flash: flashOn, flashCls: is('test') ? 'test' : '', tap: is('tap'), noTap: !is('tap'), sndIc: snd[0], sndText: snd[1], sndCls: snd[2], hear
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

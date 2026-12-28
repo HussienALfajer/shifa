@@ -1,0 +1,172 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>CalendarGrid · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section class="cal {{ cls }}" aria-label="{{ ariaLabel }}" data-density="{{ density }}" aria-busy="{{ loading }}">
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+    <div class="calLoading"><x-import component-from-global-scope="Shifa.Skeleton" label="{{ loadingLabel }}" block="{{ yes }}"></x-import></div>
+  </sc-if>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <div class="calEmpty"><x-import component-from-global-scope="Shifa.EmptyState" art="jasmine" size="page" title="{{ emptyTitle }}" description="{{ emptyDescription }}" actions="{{ emptyActions }}"></x-import></div>
+  </sc-if>
+  <sc-if value="{{ monthShown }}" hint-placeholder-val="{{ false }}">
+    <div class="calMonth" role="grid" aria-label="{{ ariaLabel }}">
+      <div class="calMonthHead" role="row"><sc-for list="{{ weekdays }}" as="w" hint-placeholder-count="7"><span role="columnheader">{{ w }}</span></sc-for></div>
+      <sc-for list="{{ weeks }}" as="wk" hint-placeholder-count="5">
+        <div class="calMonthRow" role="row">
+          <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
+            <button type="button" role="gridcell" class="calDay {{ d.cls }}" aria-label="{{ d.aria }}" onClick="{{ d.pick }}">
+              <span class="calDayTop"><span class="calDayNum">{{ d.n }}</span><sc-if value="{{ d.hasCount }}" hint-placeholder-val="{{ true }}"><span class="calDayCount">{{ d.count }}</span></sc-if></span>
+              <sc-for list="{{ d.marks }}" as="m" hint-placeholder-count="1"><span class="calDayMark {{ m.cls }}">{{ m.t }}</span></sc-for>
+              <sc-if value="{{ d.hasFill }}" hint-placeholder-val="{{ false }}"><span class="spMeter" aria-hidden="true"><span style="width: {{ d.fill }};"></span></span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ timeShown }}" hint-placeholder-val="{{ true }}">
+  <div class="calScroll">
+  <div class="calInner">
+    <div class="calHead">
+      <span class="calCorner"></span>
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="3">
+        <div class="calColHead {{ c.headCls }}">
+          <sc-if value="{{ c.person }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Avatar" name="{{ c.avatar }}" size="sm"></x-import></sc-if>
+          <sc-if value="{{ c.day }}" hint-placeholder-val="{{ false }}"><span class="dayNum">{{ c.dayNum }}</span></sc-if>
+          <sc-if value="{{ c.hasIcon }}" hint-placeholder-val="{{ false }}"><span class="calColIcon"><x-import component-from-global-scope="Shifa.Icon" name="{{ c.icon }}"></x-import></span></sc-if>
+          <span class="t"><strong>{{ c.title }}</strong><span>{{ c.sub }}</span></span>
+        </div>
+      </sc-for>
+    </div>
+    <div class="calBody" style="height: {{ bodyH }};">
+      <div class="calTimes" aria-hidden="true">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="6"><span class="calHour {{ h.cls }}" style="top: {{ h.top }};">{{ h.t }}</span></sc-for>
+        <sc-if value="{{ hasNow }}" hint-placeholder-val="{{ false }}"><span class="calNowLbl" style="top: {{ nowTop }};">{{ nowText }}</span></sc-if>
+      </div>
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="3">
+        <div class="calCol" role="group" aria-label="{{ c.title }}">
+          <sc-for list="{{ c.work }}" as="w" hint-placeholder-count="1">
+            <sc-if value="{{ w.link }}" hint-placeholder-val="{{ true }}"><a class="calWork" href="{{ bookHref }}" aria-label="{{ w.label }}" style="top: {{ w.top }}; height: {{ w.h }}; --cal-offset: {{ w.off }};"></a></sc-if>
+            <sc-if value="{{ w.plain }}" hint-placeholder-val="{{ false }}"><span class="calWork" style="top: {{ w.top }}; height: {{ w.h }}; --cal-offset: {{ w.off }};"></span></sc-if>
+          </sc-for>
+          <sc-for list="{{ c.shades }}" as="s" hint-placeholder-count="1">
+            <div class="calShade" style="top: {{ s.top }}; height: {{ s.h }};"><span class="lbl"><x-import component-from-global-scope="Shifa.Icon" name="{{ s.icon }}"></x-import>{{ s.label }}</span></div>
+          </sc-for>
+          <sc-for list="{{ c.blocks }}" as="b" hint-placeholder-count="3">
+            <a class="calBlock {{ b.cls }}" href="{{ detailHref }}" style="top: {{ b.top }}; height: {{ b.h }};" aria-label="{{ b.aria }}">
+              <span class="bTop"><span class="bTime">{{ b.time }}</span><span class="grow"></span><sc-if value="{{ b.over }}" hint-placeholder-val="{{ false }}"><span class="bMark">{{ overLabel }}</span></sc-if><sc-if value="{{ b.confirmed }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Icon" name="check-circle" label="{{ confirmedLabel }}"></x-import></sc-if></span>
+              <span class="bTitle">{{ b.title }}</span>
+              <sc-if value="{{ b.hasSub }}" hint-placeholder-val="{{ true }}"><span class="bSub">{{ b.sub }}</span></sc-if>
+            </a>
+          </sc-for>
+          <sc-for list="{{ c.queues }}" as="q" hint-placeholder-count="1">
+            <a class="calQueue {{ q.cls }}" href="{{ detailHref }}" style="top: {{ q.top }}; height: {{ q.h }};" aria-label="{{ q.aria }}">
+              <span class="qHead"><span class="latin">{{ q.time }}</span><span class="grow"></span><span>{{ q.label }}</span></span>
+              <span class="qCount">{{ q.taken }} <small>{{ ofLabel }} {{ q.cap }}</small></span>
+              <ol>
+                <sc-for list="{{ q.rows }}" as="r" hint-placeholder-count="4"><li class="{{ r.cls }}"><span class="n">{{ r.n }}</span><span class="w">{{ r.t }}</span></li></sc-for>
+              </ol>
+              <sc-if value="{{ q.hasMore }}" hint-placeholder-val="{{ false }}"><span class="qMore">{{ q.more }}</span></sc-if>
+            </a>
+          </sc-for>
+          <sc-if value="{{ c.off }}" hint-placeholder-val="{{ false }}"><div class="calOff"><span class="calShade" style="position: static; padding: 0; background: none;"><span class="lbl"><x-import component-from-global-scope="Shifa.Icon" name="calendar"></x-import>{{ c.offLabel }}</span></span></div></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasNow }}" hint-placeholder-val="{{ false }}">
+        <div class="calNow" style="top: {{ nowTop }}; inset-inline-start: var(--cal-times);"></div>
+      </sc-if>
+    </div>
+  </div>
+  </div>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"columns": {"editor": null}, "from": {"editor": "int", "default": 8}, "to": {"editor": "int", "default": 14}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "loading": {"editor": "boolean", "default": false}, "readOnly": {"editor": "boolean", "default": false}, "view": {"editor": "enum", "options": [{"value": "time", "label": "يوم أو أسبوع"}, {"value": "month", "label": "شهر"}], "default": "time"}, "weeks": {"editor": null}, "onPickDay": {"editor": null}, "$preview": {"width": 960, "height": 520}}'>
+// CalendarGrid (proposed, A-04-01): time rows and one column per doctor (day view) or per day
+// (week view), or a month of days (view="month": weeks of 7 cells from Saturday, each with its count,
+// leave and closure marks and a queue fill bar; a press opens that day). Each column (a doctor, a day, or a
+// room with `icon`): work bands (a link to book in that time, unless read-only), shades
+// (leave, closure: hatched with a label), blocks (an appointment in its type's hue, «إضافي» when
+// overbooked, a check when confirmed; lane 0/1 when two overlap), queues (a queue shift: «13 من 30»
+// and its numbers in order), off (no hours that day). Times are "HH:mm" in the branch's zone.
+const hm = (s) => { const [h, m] = String(s).split(':').map(Number); return h + (m || 0) / 60; };
+const DEMO = [
+  { id: 'd1', avatar: 'لينا العلي', title: 'د. لينا العلي', sub: 'بالوقت · كل 15 د', work: [{ from: '09:00', to: '13:00' }],
+    blocks: [{ from: '09:00', to: '09:20', title: 'ريم أحمد الحلبي', sub: 'استشارة جديدة', hue: 'teal', confirmed: true }, { from: '10:15', to: '10:35', title: 'ماهر يوسف قباني', sub: 'استشارة جديدة', hue: 'teal', lane: 0 }, { from: '10:15', to: '10:30', title: 'سلمى حسن عيسى', sub: 'مراجعة', hue: 'blue', over: true, lane: 1 }] },
+  { id: 'd2', avatar: 'باسل الخطيب', title: 'د. باسل الخطيب', sub: 'إجازة بعد 12:00', work: [{ from: '10:00', to: '14:00' }], shades: [{ from: '12:00', to: '14:00', label: 'إجازة', icon: 'calendar' }],
+    blocks: [{ from: '10:00', to: '10:45', title: 'يوسف أحمد الحلبي', sub: 'قلع ضرس', hue: 'amber' }] }
+];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const from = p.from ?? 8;
+    const to = p.to ?? 14;
+    const at = (t) => `calc(var(--cal-hour) * ${(+(hm(t) - from).toFixed(4))})`;
+    const len = (a, b) => `calc(var(--cal-hour) * ${(+(hm(b) - hm(a)).toFixed(4))})`;
+    const readOnly = !!p.readOnly;
+    const cols = (p.columns ?? DEMO).map((c) => ({
+      title: c.title, sub: c.sub ?? '', avatar: c.avatar ?? c.title, person: !c.dayNum && !c.icon, day: !!c.dayNum, dayNum: c.dayNum ?? '', hasIcon: !!c.icon, icon: c.icon ?? 'calendar',
+      headCls: c.today ? 'today' : '', off: !!c.offLabel, offLabel: c.offLabel ?? '',
+      work: (c.work ?? []).map((w) => ({ top: at(w.from), h: len(w.from, w.to), off: `calc(var(--cal-hour) * ${(+((hm(w.from) % 0.5)).toFixed(4))} * -1)`, link: !readOnly, plain: readOnly, label: `موعد جديد مع ${c.title} بين ${w.from} و${w.to}` })),
+      shades: (c.shades ?? []).map((s) => ({ top: at(s.from), h: len(s.from, s.to), label: s.label, icon: s.icon ?? 'calendar' })),
+      blocks: (c.blocks ?? []).map((b) => {
+        const mins = (hm(b.to) - hm(b.from)) * 60;
+        return {
+          top: at(b.from), h: len(b.from, b.to), time: b.from, title: b.title, sub: b.sub ?? '', hasSub: !!b.sub && mins >= 60,
+          over: !!b.over, confirmed: !!b.confirmed,
+          cls: [`hue-${b.hue ?? 'teal'}`, b.over ? 'over' : '', mins < 45 ? 'short' : mins < 60 ? 'mid' : '', b.lane === 0 ? 'lane0' : b.lane === 1 ? 'lane1' : ''].join(' '),
+          aria: `${b.from} ${b.title}، ${b.sub ?? ''}${b.over ? '، حجز إضافي' : ''}${b.confirmed ? '، مؤكد' : ''}`
+        };
+      }),
+      queues: (c.queues ?? []).map((q) => {
+        const rows = (q.rows ?? []).map((r) => ({ n: r.n, t: r.t, cls: r.over ? 'overRow' : '' }));
+        return { top: at(q.from), h: len(q.from, q.to), time: `${q.from}–${q.to}`, label: q.label ?? 'بأرقام الدور', taken: q.taken, cap: q.cap, rows, more: q.more ?? '', hasMore: !!q.more, cls: q.taken >= q.cap ? 'full' : '', aria: `دور ${q.from} إلى ${q.to}: ${q.taken} من ${q.cap}` };
+      })
+    }));
+    const hours = [];
+    for (let h = from; h <= to; h++) hours.push({ t: `${String(h).padStart(2, '0')}:00`, top: `calc(var(--cal-hour) * ${h - from})`, cls: h === from ? 'first' : '' });
+    hours.pop();
+    const loading = !!p.loading;
+    const empty = !loading && !!p.emptyTitle;
+    const month = p.view === 'month';
+    const weeks = (p.weeks ?? []).map((wk) => ({ days: wk.map((d) => ({
+      n: d.n, count: d.count ?? '', hasCount: !!d.count, marks: (d.marks ?? []).map((m) => ({ t: m.t, cls: m.kind ?? '' })),
+      fill: d.fill ?? '0%', hasFill: !!d.fill,
+      cls: [d.out ? 'out' : '', d.today ? 'today' : '', d.off ? 'off' : '', d.closed ? 'closed' : ''].join(' '),
+      aria: d.aria ?? `${d.n}${d.count ? '، ' + d.count : ''}`,
+      pick: () => { if (p.onPickDay) p.onPickDay(d.n); }
+    })) }));
+    return {
+      monthShown: !loading && !empty && month, timeShown: !loading && !empty && !month, weeks,
+      weekdays: p.weekdays ?? ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+      cls: readOnly ? 'readOnly' : '', ariaLabel: p.ariaLabel ?? 'التقويم', density: p.density ?? 'comfortable',
+      loading, loadingLabel: p.loadingLabel ?? 'جارٍ تحميل المواعيد', empty, shown: !loading && !empty,
+      emptyTitle: p.emptyTitle ?? '', emptyDescription: p.emptyDescription ?? '', emptyActions: p.emptyActions ?? [],
+      cols, hours, bodyH: `calc(var(--cal-hour) * ${to - from})`,
+      hasNow: !!p.now, nowTop: p.now ? at(p.now) : '0', nowText: p.now ?? '',
+      overLabel: p.overLabel ?? 'إضافي', confirmedLabel: p.confirmedLabel ?? 'مؤكد', ofLabel: p.ofLabel ?? 'من',
+      bookHref: p.bookHref ?? 'A04Book.dc.html', detailHref: p.detailHref ?? 'A04Detail.dc.html', yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

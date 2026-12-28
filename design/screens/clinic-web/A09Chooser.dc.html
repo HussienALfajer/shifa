@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختيار العيادة · قبول الدعوة · A-09</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win  {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<header class="top"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"><span class="grow"></span><span class="data">لينا العلي</span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="sign-out" children="خروج"></x-import></header><main class="main"><div class="chs"><div class="a9Stack" style="gap: var(--shifa-space-1);"><h1 class="a9Title">أهلًا لينا العلي، اختر العيادة</h1><span class="caption">اختر العيادة التي تعمل فيها الآن. تبدّلها لاحقًا من أعلى الصفحة دون خروج.</span></div>
+<div class="chsCard"><x-import component-from-global-scope="Shifa.Avatar" name="مجمع النجار" size="lg"></x-import><div class="t"><strong>مجمع النجار الطبي</strong><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="طبيب"></x-import><span class="caption">آخر نشاط قبل 3 دقائق · فرع الشهباء</span></div><x-import component-from-global-scope="Shifa.Icon" name="caret-forward" size="md"></x-import></div>
+<sc-if value="{{ is.accepted }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="انضممت إلى مجمع قباني الطبي." text="ظهرت العيادة في قائمتك."></x-import><div class="chsCard"><x-import component-from-global-scope="Shifa.Avatar" name="مجمع قباني" size="lg"></x-import><div class="t"><strong>مجمع قباني الطبي</strong><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="طبيب"></x-import><span class="caption">الفرع الرئيسي</span></div><x-import component-from-global-scope="Shifa.Icon" name="caret-forward" size="md"></x-import></div></sc-if>
+<sc-if value="{{ is.declined }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="رفضت دعوة مجمع قباني الطبي." text="إن غيّرت رأيك فاطلب منهم دعوة جديدة."></x-import></sc-if>
+<sc-if value="{{ inv }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ invOpen }}" hint-placeholder-val="{{ false }}"><span class="caption">دعوات بانتظارك</span></sc-if><div class="chsCard invite"><div class="t"><strong>مجمع قباني الطبي يدعوك</strong><span class="caption">طبيب · الفرع الرئيسي · {{ invEnd }}</span></div>
+<sc-if value="{{ is.verified }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" on-click="{{ go.accepted }}" children="اقبل الدعوة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.declineAsk }}" children="ارفض"></x-import></div></sc-if>
+<sc-if value="{{ is.unverified }}" hint-placeholder-val="{{ false }}"><span class="data">وثّق رقمك لتقبلها من هنا، أو افتح الرابط الذي أرسلته لك العيادة.</span><div class="line"><a href="A09Account.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="phone" children="وثّق رقمي"></x-import></a></div></sc-if>
+<sc-if value="{{ is.declineAsk }}" hint-placeholder-val="{{ false }}"><span class="data"><b>ترفض الدعوة؟</b> تعلم العيادة أنك رفضت، ولا ترجع إلا بدعوة جديدة.</span><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="danger" on-click="{{ go.declined }}" children="نعم، ارفضها"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.verified }}" children="رجوع"></x-import></div></sc-if>
+<sc-if value="{{ is.expired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="انتهت هذه الدعوة." text="اطلب من العيادة دعوة جديدة."></x-import></sc-if></div></sc-if></div></main>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>اختيار العيادة · قبول الدعوة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">لا يتغير إلا بطاقة الدعوة.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A09Account.dc.html">حسابي</a><a href="A09Forgot.dc.html">نسيت كلمة المرور</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "verified", "label": "رقم موثّق"}, {"value": "unverified", "label": "رقم غير موثّق"}, {"value": "declineAsk", "label": "الرفض: السؤال"}, {"value": "accepted", "label": "قُبلت"}, {"value": "declined", "label": "رُفضت"}, {"value": "expired", "label": "انتهت"}], "default": "verified"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 900}}'>
+const GROUPS = [{"title": "الدعوة", "items": [["verified", "رقم موثّق"], ["unverified", "رقم غير موثّق"], ["declineAsk", "الرفض: السؤال"], ["accepted", "قُبلت"], ["declined", "رُفضت"], ["expired", "انتهت"]]}];
+const DEF = 'verified';
+
+const init = (view) => ({});
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { return { inv: !on('accepted','declined'), invOpen: !on('expired'), invEnd: on('expired') ? 'انتهت الدعوة 22/12/2026 الساعة 09:41' : 'تنتهي الدعوة 29/12/2026 الساعة 09:41' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طباعتي · tablet</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 1368px;">
+<dc-import name="A08MyPrint" device="tablet" start="{{ start }}" theme="{{ theme }}" hint-size="1368px,1500px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "empty", "label": "أول مرة"}, {"value": "ready", "label": "توقيع وختم"}, {"value": "uploading", "label": "يُرفع التوقيع"}, {"value": "cleaned", "label": "صورة بعد التنظيف"}, {"value": "faint", "label": "توقيع باهت"}, {"value": "bad", "label": "ملف مرفوض"}, {"value": "removeAsk", "label": "إزالة التوقيع"}, {"value": "removed", "label": "بعد الإزالة"}, {"value": "saved", "label": "حُفظت"}, {"value": "offline", "label": "غير متصل"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "ready"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 1368, "height": 1500}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'ready', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

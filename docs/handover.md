@@ -45,7 +45,7 @@ They stand until he changes them. The merge rules are in the [Project instructio
 
 ## Design canvases
 
-Approved drawings live in Claude artifacts, found by title with the artifact list ("shared with me" in the account that does not own them). Their links are never committed. A copy of the approved boards is in [design/screens](../design/screens/README.md) (ADR-0070); that page says which canvases are still missing there. The Arabic summaries the owner approved specs from, and the guide of the S8 sessions, are in `archive/owner-summaries/`.
+Approved drawings live in Claude artifacts, found by title with the artifact list ("shared with me" in the account that does not own them). Their links are never committed. A copy of the approved boards is in [design/screens](../design/screens/README.md) (ADR-0070). The Arabic summaries the owner approved specs from, and the guide of the S8 sessions, are in `archive/owner-summaries/`.
 
 | Title | Holds |
 |---|---|

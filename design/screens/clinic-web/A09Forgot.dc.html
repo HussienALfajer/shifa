@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نسيت كلمة المرور · A-09</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win  {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<div class="auth"><aside class="authBrand"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"><div><h2>نظام العيادة</h2><p>المواعيد والدور والملفات والفواتير في مكان واحد، لعيادتك وفروعها.</p></div><small>لا نرسل رسائل نصية ولا نطلب كلمة المرور بالهاتف. لا تشاركها مع أحد.</small></aside><main class="authMain"><div class="authForm {{ wide }}">
+<sc-if value="{{ is.signIn }}" hint-placeholder-val="{{ false }}"><div class="a9Stack"><h1>تسجيل الدخول</h1><p class="data" style="color: var(--shifa-color-text-muted);">ادخل برقم هاتفك المسجّل في العيادة.</p></div><x-import component-from-global-scope="Shifa.Input" label="رقم الهاتف" start-icon="phone" dir="ltr" hint="مثال: ⁦0930000345⁩ أو ⁦+905300012345⁩"></x-import><x-import component-from-global-scope="Shifa.PasswordInput" label="كلمة المرور"></x-import><div class="fullBtn"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" children="دخول"></x-import></div><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="ghost" on-click="{{ go.number }}" children="نسيت كلمة المرور؟"></x-import></div></sc-if>
+<sc-if value="{{ is.number }}" hint-placeholder-val="{{ false }}"><div class="a9Stack"><h1>نسيت كلمة المرور</h1><p class="data" style="color: var(--shifa-color-text-muted);">أثبت أن الهاتف لك برسالة واتساب، ثم اختر كلمة مرور جديدة.</p></div><x-import component-from-global-scope="Shifa.Input" label="رقم الهاتف المسجّل في العيادة" start-icon="phone" value="{{ st.ph }}" on-value-change="{{ set.ph }}" dir="ltr" inputmode="tel" hint="مثال: ⁦0930000345⁩ أو ⁦+905300012345⁩"></x-import><div class="fullBtn"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" disabled="{{ noPh }}" on-click="{{ go.wait }}" children="متابعة"></x-import></div><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="مالك عيادة أو من إدارة شفاء؟" text="استعمل رمز استرداد إن كان عندك، أو تواصل مع إدارة شفاء. هذه الطريقة للموظفين والأطباء."></x-import></sc-if>
+<sc-if value="{{ proving }}" hint-placeholder-val="{{ false }}"><div class="a9Stack"><h1>أثبت أن الهاتف لك</h1><p class="data" style="color: var(--shifa-color-text-muted);">الرقم <span class="ltr">0930 000 896</span></p></div><sc-if value="{{ pWait }}" hint-placeholder-val="{{ false }}"><div class="codeBox"><span class="caption">رمزك، صالح حتى 10:52</span><span class="code">K7M 4PX</span></div>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ false }}"><div class="a9Stack" style="align-items: center; text-align: center;"><p class="data"><b>امسح الرمز بهاتفك</b>، ثم اضغط إرسال في واتساب دون تغيير النص. <span class="tagN" title="تحسين 10">10</span></p><div class="a9qr lead"><x-import component-from-global-scope="Shifa.QrCode" value="https://wa.me/963930000100?text=K7M4PX" label="رمز يفتح واتساب"></x-import></div><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="share" on-click="{{ go.newPass }}" children="واتساب على هذا الجهاز"></x-import><span class="caption">أو أرسل بنفسك «رمز التحقق في شفاء: K7M4PX» إلى <span class="ltr">0930 000 100</span></span></div></sc-if>
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><div class="a9Stack"><p class="data">اضغط الزر، ثم اضغط إرسال دون تغيير النص.</p><div class="fullBtn"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" start-icon="share" on-click="{{ go.newPass }}" children="أرسل الرمز بواتساب"></x-import></div><span class="caption">أو أرسل بنفسك «رمز التحقق في شفاء: K7M4PX» إلى <span class="ltr">0930 000 100</span></span></div></sc-if>
+<div class="waitLine"><x-import component-from-global-scope="Shifa.Spinner" size="sm" label="ننتظر رسالتك"></x-import><span>ننتظر رسالتك. تتابع هذه الصفحة تلقائيًا.</span></div></sc-if>
+<sc-if value="{{ pLate }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="clock" title="لم تصل رسالتك بعد." text="تأكد أنك أرسلتها من الرقم ⁦0930 000 896⁩ نفسه، وأن هاتفك متصل."></x-import></sc-if>
+<sc-if value="{{ pHidden }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="eye-slash" title="لم يصلنا رقمك من واتساب." text="وصلت رسالتك، لكن واتساب عندك يخفي رقمك، فلا نستطيع مطابقته. {{ hiddenD }}"></x-import></sc-if>
+<sc-if value="{{ pOther }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="وصلت الرسالة من رقم آخر." text="{{ otherD }}"></x-import></sc-if>
+<sc-if value="{{ pExpired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="انتهت صلاحية الرمز." text="يصلح الرمز 10 دقائق ولمرة واحدة."></x-import></sc-if>
+<sc-if value="{{ pMany }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="محاولات كثيرة من هذا الجهاز." text="{{ manyD }}"></x-import></sc-if>
+<sc-if value="{{ pAgain }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="phone" on-click="{{ go.wait }}" children="رمز جديد"></x-import></div></sc-if></sc-if>
+<sc-if value="{{ setting }}" hint-placeholder-val="{{ false }}"><div class="a9Stack"><h1>كلمة مرور جديدة</h1><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="ثبت أن الهاتف لك." text="بعد الحفظ تخرج كل أجهزتك."></x-import></div><x-import component-from-global-scope="Shifa.PasswordInput" label="كلمة المرور الجديدة" value="{{ st.p1 }}" on-value-change="{{ set.p1 }}" error="{{ e1 }}"></x-import><ul class="rules"><sc-for list="{{ rules }}" as="r" hint-placeholder-count="3"><li class="{{ r.cls }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ r.icon }}" size="sm"></x-import>{{ r.t }}</li></sc-for></ul><x-import component-from-global-scope="Shifa.PasswordInput" label="أعد كتابتها" value="{{ st.p2 }}" on-value-change="{{ set.p2 }}" error="{{ e2 }}"></x-import><div class="fullBtn"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" disabled="{{ noPass }}" on-click="{{ go.done }}" children="احفظ كلمة المرور"></x-import></div></sc-if>
+<sc-if value="{{ is.done }}" hint-placeholder-val="{{ false }}"><h1>تغيّرت كلمة المرور</h1><p class="data">خرجت كل أجهزتك. ادخل بكلمتك الجديدة، وسيُطلب رمز التحقق بخطوتين إن كان مفعّلًا عندك.</p><div class="fullBtn"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" children="تسجيل الدخول"></x-import></div></sc-if>
+<sc-if value="{{ is.noWay }}" hint-placeholder-val="{{ false }}"><h1>لا تتغير كلمة المرور من هنا لهذا الرقم <span class="tagN gap" title="فجوة 13">ف13</span></h1><p class="data">ثبت أن الهاتف لك، لكن هذه الطريقة لا تصلح له.</p><ul class="a9Points"><li>موظف أو طبيب: اطلب من مالك عيادتك رابط إعداد، أو تأكد من الرقم المسجّل عنده.</li><li>مالك عيادة: ادخل برمز استرداد، أو تواصل مع إدارة شفاء.</li></ul></sc-if>
+<sc-if value="{{ is.offline }}" hint-placeholder-val="{{ false }}"><h1>نسيت كلمة المرور</h1><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="لا اتصال بالخادم." text="تأكد من الإنترنت ثم أعد المحاولة."></x-import><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" on-click="{{ go.number }}" children="أعد المحاولة"></x-import></div></sc-if>
+<sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="arrow-back" on-click="{{ backGo }}" children="{{ backL }}"></x-import></div></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>نسيت كلمة المرور · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">للموظفين والأطباء، والهاتف أيضًا. لا تقول الصفحة أبدًا إن كان للرقم حساب. «أرسل الرمز» ينقلك إلى كلمة المرور.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A09Account.dc.html">حسابي</a><a href="A09Chooser.dc.html">اختيار العيادة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "signIn", "label": "تسجيل الدخول: الرابط الجديد"}, {"value": "number", "label": "رقم الهاتف"}, {"value": "wait", "label": "الرمز وانتظار الرسالة"}, {"value": "late", "label": "تأخرت الرسالة"}, {"value": "hidden", "label": "الرقم مخفي في واتساب"}, {"value": "other", "label": "من رقم آخر"}, {"value": "expired", "label": "انتهى الرمز"}, {"value": "many", "label": "محاولات كثيرة"}, {"value": "newPass", "label": "كلمة جديدة"}, {"value": "badPass", "label": "كلمة شائعة"}, {"value": "mismatch", "label": "لا تتطابقان"}, {"value": "done", "label": "تغيّرت"}, {"value": "noWay", "label": "المالك أو رقم بلا حساب"}, {"value": "offline", "label": "دون اتصال"}], "default": "wait"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 950}}'>
+const GROUPS = [{"title": "الإثبات", "items": [["signIn", "تسجيل الدخول: الرابط الجديد"], ["number", "رقم الهاتف"], ["wait", "الرمز وانتظار الرسالة"], ["late", "تأخرت الرسالة"], ["hidden", "الرقم مخفي في واتساب"], ["other", "من رقم آخر"], ["expired", "انتهى الرمز"], ["many", "محاولات كثيرة"]]}, {"title": "كلمة المرور", "items": [["newPass", "كلمة جديدة"], ["badPass", "كلمة شائعة"], ["mismatch", "لا تتطابقان"], ["done", "تغيّرت"]]}, {"title": "طرق أخرى", "items": [["noWay", "المالك أو رقم بلا حساب"], ["offline", "دون اتصال"]]}];
+const DEF = 'wait';
+
+const init = (view) => ({ ph: view === 'number' ? '' : '0930000896', p1: view === 'badPass' ? 'shifa12345' : view === 'mismatch' ? 'zaytoun-halab' : '', p2: view === 'mismatch' ? 'zaytoun-halb' : '' });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const st = this.state, COMMON = ['shifa12345','1234567890','password12'], p = st.p1, long = p.length >= 10, notC = p.length > 0 && !COMMON.includes(p.toLowerCase()), notP = p.length > 0 && !p.includes('940017896');
+ return { wide: on('wait','late','hidden','other','expired','many') ? 'wide' : '', noPh: st.ph.replace(/\D/g, '').length < 9, proving: on('wait','late','hidden','other','expired','many'), pWait: on('wait','late'), pLate: on('late'), pHidden: on('hidden'), pOther: on('other'), pExpired: on('expired'), pMany: on('many'), pAgain: on('other','expired'), hiddenD: 'اطلب من مالك العيادة رابط إعداد جديدًا.', otherD: 'أرسلها من الرقم الذي كتبته، أو ارجع وغيّر الرقم.', manyD: 'جرّب بعد 11:20، أو اطلب من مالك العيادة رابط إعداد جديدًا.', setting: on('newPass','badPass','mismatch'), e1: on('badPass') && COMMON.includes(p) ? 'هذه كلمة شائعة. اختر غيرها.' : undefined, e2: st.p2 && st.p2 !== p ? 'الكلمتان لا تتطابقان.' : undefined, noPass: !(long && notC && notP && p === st.p2), rules: [[long,'10 أحرف على الأقل'],[notC,'ليست كلمة شائعة'],[notP,'لا تحوي رقم هاتفك']].map(([k, t]) => ({ t, cls: k ? 'ok' : '', icon: k ? 'check' : 'minus' })), hasBack: !on('signIn','done'), backGo: on('number','offline','noWay') ? c.go.signIn : c.go.number, backL: on('number','offline','noWay') ? 'رجوع إلى تسجيل الدخول' : 'غيّر الرقم' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

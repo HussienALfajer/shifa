@@ -1,0 +1,379 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الدور اليوم · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="support" title="جلسة دعم:" text="تقرأ مجمع النجار الطبي للقراءة فقط، بطلب «الصوت لا يعمل على شاشة الصالة» · حتى 11:40" action="إنهاء الدخول"></x-import>
+  </sc-if>
+  <sc-if value="{{ v.netBanner }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="{{ v.net.tone }}" icon="{{ v.net.icon }}" title="{{ v.net.title }}" text="{{ v.net.text }}" action="{{ v.net.action }}"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person.name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem current" aria-current="page" href="A10Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A04NeedsMoving.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="warning" size="md"></x-import><span class="label">تحتاج نقلاً</span><span class="navCount"><x-import component-from-global-scope="Shifa.CountBadge" label="4 مواعيد تحتاج نقلاً" count="{{ four }}" tone="danger"></x-import></span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="pageHead">
+        <div class="titles">
+          <h1 class="title-md">الدور اليوم</h1>
+          <p class="data muted" style="margin: 0;">{{ v.subtitle }}</p>
+        </div>
+        <sc-if value="{{ v.canManage }}" hint-placeholder-val="{{ true }}">
+          <div class="qHeadBar">
+            <a href="A05WalkIn.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" children="مراجع بدون موعد"></x-import></a>
+            <x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="share" children="شاشة الانتظار"></x-import>
+            <x-import component-from-global-scope="Shifa.Menu" trigger-label="المزيد" trigger-variant="ghost" aria-label="المزيد" items="{{ moreMenu }}"></x-import>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ v.summary }}" hint-placeholder-val="{{ true }}">
+        <div class="line">
+          <div class="qSum" role="status"><span>في الانتظار <b>{{ v.sum.waiting }}</b></span><span>·</span><span>في الغرف <b>{{ v.sum.inRoom }}</b></span><span>·</span><span>انتهى <b>{{ v.sum.done }}</b></span><span>·</span><span>لم يحضر <b>{{ v.sum.noShow }}</b></span><span>·</span><span>متوسط الانتظار اليوم <b>{{ v.sum.avg }}</b></span></div>
+          <span class="grow"></span>
+          <div style="width: var(--shifa-width-80); max-width: 100%;"><x-import component-from-global-scope="Shifa.Input" label="بحث في مرضى اليوم" type="search" start-icon="magnifying-glass" placeholder="الاسم، آخر أرقام الهاتف، رقم الملف" default-value="{{ v.searchText }}"></x-import></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.searchShown }}" hint-placeholder-val="{{ false }}">
+        <section class="card" aria-label="نتائج البحث في مرضى اليوم">
+          <div class="cardHead"><div class="titles"><h2 class="title-sm">مرضى اليوم: «4417» <span class="tagN" title="تحسين 3">3</span></h2><p class="caption" style="margin: 0;">من مواعيد اليوم والمنتظرين في كل الأطباء؛ «حضر» من هنا مباشرة.</p></div></div>
+          <x-import component-from-global-scope="Shifa.RecordList" aria-label="نتائج البحث" layout="{{ v.layout }}" title-header="المريض" columns="{{ searchCols }}" items="{{ searchItems }}"></x-import>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ v.alarm }}" hint-placeholder-val="{{ false }}"><section class="alert10 {{ al.cls }}" role="alert"><span class="ic10 mute " aria-hidden="true"></span><div class="tx"><b>{{ al.title }} <sc-if value="{{ al.imp4 }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 4">4</span></sc-if><sc-if value="{{ al.gap6 }}" hint-placeholder-val="{{ false }}"><span class="tagN gap" title="فجوة 6">ف6</span></sc-if></b><span>{{ al.text }}</span></div><div class="acts"><sc-if value="{{ al.win }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="share" children="افتح نافذة الاستقبال" on-click="{{ al.openWin }}"></x-import></sc-if><sc-if value="{{ al.recall }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="bell" children="إعادة نداء 13" on-click="{{ al.again }}"></x-import></sc-if><sc-if value="{{ al.unmute }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" children="أعد الصوت الآن" on-click="{{ unmute }}"></x-import></sc-if></div></section></sc-if>
+      <sc-if value="{{ v.raced }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" title="نُودي الرقم 13 من جهاز آخر قبل لحظة" text="ضغط «التالي» لدى د. سامر حداد جهاز «استقبال 2» قبلك، فلم يُنادَ أحد مرتين. البطاقة تعرض الآن ما حدث."></x-import></sc-if>
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل الدور" description="لم يصل الرد من الخادم. ما سُجّل لم يضِع؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.noShifts }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" art="jasmine" title="لا فترات عمل اليوم في فرع الشهباء" description="الجمعة 4 كانون الأول عطلة الفرع. لإضافة مراجع بدون موعد تحتاج فترة عمل: أضف فترة إضافية لطبيب من «الإجازات والاستثناءات»." actions="{{ noShiftActions }}"></x-import></section></sc-if>
+
+      <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}">
+        <div class="qGrid">
+          <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الدور" avatar="{{ yes }}" lines="{{ six }}"></x-import></section>
+          <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الدور" avatar="{{ yes }}" lines="{{ six }}"></x-import></section>
+          <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الدور" avatar="{{ yes }}" lines="{{ six }}"></x-import></section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.cardsShown }}" hint-placeholder-val="{{ true }}">
+        <div class="qGrid">
+          <sc-for list="{{ cards }}" as="k" hint-placeholder-count="3">
+            <dc-import name="A10QueueCard" card="{{ k }}" read-only="{{ v.readOnly }}" busy="{{ k.busy }}" hint-size="100%,640px"></dc-import>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.stripShown }}" hint-placeholder-val="{{ true }}"><section class="scr10" aria-label="الشاشات">
+<div class="hd"><h2><x-import component-from-global-scope="Shifa.Icon" name="share"></x-import>الشاشات</h2><sc-if value="{{ v.stripNote }}" hint-placeholder-val="{{ false }}"><span class="caption">{{ v.stripNote }}</span></sc-if><span class="grow"></span><sc-if value="{{ v.canMute }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 5">5</span><button type="button" class="ply" onClick="{{ toMute }}"><span class="ic10 mute " aria-hidden="true"></span><span>اكتم الصوت</span></button></sc-if><sc-if value="{{ v.isMuted }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 5">5</span><button type="button" class="ply" onClick="{{ unmute }}"><span class="ic10 loud " aria-hidden="true"></span><span>أعد الصوت الآن</span></button></sc-if><a href="A10CallLog.dc.html">سجل النداءات</a></div>
+<div class="cells"><sc-for list="{{ screens }}" as="s" hint-placeholder-count="3"><div class="cell {{ s.cls }}"><div class="t"><b>{{ s.name }}</b><sc-if value="{{ s.canTest }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="اختبار الصوت" on-click="{{ s.test }}" aria-label="{{ s.testLabel }}"></x-import></sc-if></div><div class="b"><x-import component-from-global-scope="Shifa.Badge" tone="{{ s.tone }}" children="{{ s.state }}"></x-import><span class="snd {{ s.snd.cls }}"><span class="ic10 {{ s.snd.ic }} sm" aria-hidden="true"></span>{{ s.snd.label }}</span></div><span class="m">{{ s.meta }}</span></div></sc-for></div>
+</section></sc-if>
+<sc-if value="{{ v.muteAsk }}" hint-placeholder-val="{{ false }}"><div class="overlay" role="presentation"><section class="modal qDlg" role="dialog" aria-modal="true" aria-label="اكتم الصوت"><div class="dlgHead"><h2>اكتم صوت النداء <span class="tagN" title="تحسين 5">5</span></h2><p class="caption" style="margin: 0;">الأرقام تبقى على الشاشات، والصوت يعود وحده بعد المدة. مثلًا وقت الأذان أو لطفل نائم.</p></div><div class="optGrid" role="radiogroup" aria-label="المدة"><sc-for list="{{ muteOpts }}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ o.on }}" class="optBtn {{ o.cls }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div><p class="caption" style="margin: 0;">يسري على كل شاشات فرع الشهباء، ويظهر لزملائك من كتمه.</p><div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع" on-click="{{ closeDlg }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="اكتم الصوت" on-click="{{ doMute }}"></x-import></div></section></div></sc-if>
+
+      
+
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ v.toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+
+      <sc-if value="{{ v.urgentAsk }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal qDlg" role="dialog" aria-modal="true" aria-label="طارئ">
+            <div class="dlgHead"><h2>طارئ: مريم فراس الحمصي إلى أول الدور</h2><p class="caption" style="margin: 0;">عند د. باسل الخطيب · الرقم 6 · تدخل بعد من في الغرفة الآن.</p></div>
+            <x-import component-from-global-scope="Shifa.RadioGroup" label="السبب" orientation="horizontal" items="{{ urgentReasons }}" default-value="trauma" required="{{ yes }}"></x-import>
+            <x-import component-from-global-scope="Shifa.Callout" tone="info" text="يُسجَّل في السجل من فعل ذلك ومتى والسبب، دون اسم المريض."></x-import>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="warning" children="ضعها أولًا"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.delayAsk }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal qDlg" role="dialog" aria-modal="true" aria-label="تأخير الطبيب">
+            <div class="dlgHead"><h2>تأخير د. سامر حداد</h2><p class="caption" style="margin: 0;">فترة 09:00–13:00 · يزيد الوقت المتوقع لكل من ينتظر، ويظهر على الشاشة وصفحة الدور.</p></div>
+            <div class="stackTight"><span class="data" style="font-weight: var(--shifa-font-weight-medium);">المدة</span>
+              <div class="optGrid" role="radiogroup" aria-label="المدة">
+                <sc-for list="{{ delayOpts }}" as="o" hint-placeholder-count="8"><button type="button" role="radio" aria-checked="{{ o.on }}" class="optBtn {{ o.cls }}">{{ o.label }}</button></sc-for>
+              </div>
+            </div>
+            <x-import component-from-global-scope="Shifa.NumberInput" label="مدة أخرى" unit="دقيقة" min="{{ five }}" max="{{ oneEighty }}" step="{{ five }}" default-value="{{ twenty }}" hint="من 5 إلى 180 دقيقة."></x-import>
+            <x-import component-from-global-scope="Shifa.Select" label="السبب (اختياري) " items="{{ delayReasons }}" default-value="late_start"></x-import>
+            <x-import component-from-global-scope="Shifa.Callout" tone="info" text="سيتغيّر الوقت المتوقع لـ 6 مرضى: أوّلهم ~10:45 يصبح ~11:05. إرسال إشعار للمرضى يأتي لاحقًا (A-09)."></x-import>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="بدأ الطبيب: إلغاء التأخير"></x-import><span style="flex: 1;"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="clock" children="سجّل التأخير"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.moveAsk }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal qDlg" role="dialog" aria-modal="true" aria-label="ترتيب الدور">
+            <div class="dlgHead"><h2>ترتيب دور د. سامر حداد</h2><p class="caption" style="margin: 0;">حرّك جنى عمر الحسن بالسهمين أو بالسحب. يبقى ترتيبها اليدوي حتى تدخل.</p></div>
+            <ol class="moveList" aria-label="في الانتظار">
+              <sc-for list="{{ moveRows }}" as="r" hint-placeholder-count="4">
+                <li class="{{ r.cls }}"><span class="n">{{ r.n }}</span><span>{{ r.name }}<sc-if value="{{ r.me }}" hint-placeholder-val="{{ false }}"> · <span class="hint5">ترتيب يدوي</span></sc-if></span><span class="line" style="gap: var(--shifa-space-1);"><sc-if value="{{ r.me }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="caret-up" size="sm" variant="secondary" label="تقديم"></x-import><x-import component-from-global-scope="Shifa.IconButton" icon="caret-down" size="sm" variant="secondary" label="تأخير"></x-import></sc-if></span></li>
+              </sc-for>
+            </ol>
+            <p class="hint5" style="margin: 0;">«تخطٍّ» يضعها بعد التالي مباشرة. كل نقل يُسجَّل بمن فعله ومتى.</p>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="تخطٍّ"></x-import><span style="flex: 1;"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="احفظ الترتيب"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.noShowAsk }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="لم يحضر" default-open="{{ yes }}" tone="danger" title="عمر صالح الأحمد لم يحضر؟" description="موعده 10:45 مع د. سامر حداد. يخرج من الدور ويزيد عدّاد غيابه إلى مرة واحدة. يمكن التراجع اليوم إن حضر." cancel-label="رجوع" action-label="لم يحضر" action-variant="danger"></x-import></div>
+      </sc-if>
+
+      <sc-if value="{{ v.ticket }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal qDlg" role="dialog" aria-modal="true" aria-label="التذكرة">
+            <div class="dlgHead"><h2>حضرت ريم أحمد العلي · الرقم 14</h2><p class="caption" style="margin: 0;">عند د. سامر حداد · قبلها 2 · ~10:40. التذكرة بحجمها الحقيقي على لفّة 80 مم.</p></div>
+            <div style="display: flex; justify-content: center; padding: var(--shifa-space-3); background: var(--shifa-color-bg-surface-raised); border-radius: var(--shifa-shape-radius-control);"><dc-import name="A05Ticket" width="80" variant="online" hint-size="272px,600px"></dc-import></div>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="دون طباعة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="printer" children="طباعة"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الدور اليوم · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر حالة. الأرقام الزرقاء تحسينات، والكهرمانية فجوات في المواصفة (في ملف الشريحة).</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person.label }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A10CallLog.dc.html">سجل النداءات</a><a href="A10Voice.dc.html">الصوت</a><a href="A10Screens.dc.html">الشاشات</a><a href="A10Tv.dc.html">شاشة الانتظار</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor":"enum","options":[{"value":"heard","label":"سُمع النداء"},{"value":"unheard","label":"لم يؤكَّد بعد 15 ث: الشاشة غير متصلة"},{"value":"blocked","label":"لم يؤكَّد: الصوت غير مفعّل"},{"value":"recalled","label":"بعد «إعادة نداء»: سُمع"},{"value":"winOpen","label":"بعد فتح نافذة الاستقبال"},{"value":"downloading","label":"تنزّل الأصوات"},{"value":"quiet","label":"وقت هادئ: لا تنبيه"},{"value":"muteAsk","label":"اكتم الصوت: المدة"},{"value":"muted","label":"مكتومة 15 د"},{"value":"test","label":"اختبار الصوت"},{"value":"testOff","label":"اختبار: الشاشة غير متصلة"},{"value":"voiceOff","label":"الصوت متوقف في الفرع"},{"value":"offline","label":"دون اتصال: النافذة تتكلّم"},{"value":"readOnly","label":"المحاسبة: قراءة"},{"value":"support","label":"جلسة دعم"}],"default":"heard"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1500}}'>
+const GROUPS = [{"title":"النداء والصوت","items":[["heard","سُمع النداء"],["unheard","لم يؤكَّد بعد 15 ث: الشاشة غير متصلة"],["blocked","لم يؤكَّد: الصوت غير مفعّل"],["recalled","بعد «إعادة نداء»: سُمع"],["winOpen","بعد فتح نافذة الاستقبال"]]},{"title":"الشاشات","items":[["downloading","تنزّل الأصوات"],["quiet","وقت هادئ: لا تنبيه"],["muteAsk","اكتم الصوت: المدة"],["muted","مكتومة 15 د"],["test","اختبار الصوت"],["testOff","اختبار: الشاشة غير متصلة"],["voiceOff","الصوت متوقف في الفرع"]]},{"title":"الاتصال والأدوار","items":[["offline","دون اتصال: النافذة تتكلّم"],["readOnly","المحاسبة: قراءة"],["support","جلسة دعم"]]}];
+const PEOPLE = {
+  reception: { name: 'سمر قدور', label: 'سمر قدور · موظفة الاستقبال' },
+  accountant: { name: 'غادة السيد', label: 'غادة السيد · المحاسبة' },
+  support: { name: 'دعم شفاء', label: 'دعم شفاء · قراءة فقط' }
+};
+const LINA = {
+  doctor: 'د. لينا العلي', avatar: 'لينا العلي', shift: '09:00–13:00 · بالوقت', room: 'العيادة 1', waitingCount: 3,
+  inRoom: { n: 8, name: 'فاطمة علي الحسن', sub: 'مراجعة · في الغرفة منذ 10:34 (6 د)' },
+  waiting: [
+    { n: 9, name: 'عبد الله ماهر السيد', file: '10201', type: 'مراجعة', arr: 'حضر 10:05', eta: '10:46' },
+    { n: 10, name: 'نور حسن الحلبي', file: '10612', type: 'استشارة جديدة', arr: 'حضرت 09:52', eta: '11:02', marks: [{ badge: 'بدون موعد', tone: 'neutral' }, { badge: 'تنتظر منذ 48 د', tone: 'warning' }] },
+    { n: 11, name: 'أحمد زياد العمر', file: '10377', type: 'استشارة جديدة', arr: 'حضر 10:30', eta: '11:20' }
+  ],
+  booked: [{ t: '11:00', name: 'رهف وليد الجاسم', file: '10455', type: 'مراجعة' }, { t: '11:20', name: 'طارق بلال الشيخ', file: '10520', type: 'إجراء صغير' }],
+  done: 11, noShow: 0, foot: 'آخر نداء 10:34'
+};
+const BASEL = {
+  doctor: 'د. باسل الخطيب', avatar: 'باسل الخطيب', shift: '10:00–14:00 · بالوقت', room: 'العيادة 2', waitingCount: 3,
+  delay: 'متأخر 15 د · تأخّر في البدء · سُجّل 10:05',
+  inRoom: { n: 3, name: 'محمود عدنان الإدلبي', sub: 'استشارة جديدة · منذ 10:36 (4 د) · أُعيد النداء' },
+  waiting: [
+    { n: 6, name: 'مريم فراس الحمصي', file: '10790', type: 'مراجعة', arr: 'حضرت 10:38', eta: '10:55', urgent: true, marks: [{ badge: 'طارئ: إصابة', tone: 'danger' }] },
+    { n: 4, name: 'خالد عمر النجار', file: '10288', type: 'مراجعة', arr: 'حضر 10:01', eta: '11:10' },
+    { n: 5, name: 'سارة يحيى الخطيب', file: '10701', type: 'استشارة جديدة', arr: 'حضرت 10:25', eta: '11:30', marks: [{ badge: 'بدون موعد', tone: 'neutral' }] }
+  ],
+  booked: [{ t: '11:00', name: 'زينب سليم العلي', file: '10301', type: 'مراجعة' }],
+  done: 2, noShow: 0, foot: 'آخر نداء 10:36'
+};
+const SAMER = {
+  doctor: 'د. سامر حداد', avatar: 'سامر حداد', shift: '09:00–13:00 · بالوقت', room: 'العيادة 3', waitingCount: 4,
+  inRoom: { n: 12, name: 'هبة خالد الشامي', sub: 'مراجعة · في الغرفة منذ 10:31 (9 د)' },
+  waiting: [
+    { n: 13, name: 'ريم أحمد العلي', file: '10233', type: 'مراجعة', arr: 'حضرت 10:12', eta: '10:45' },
+    { n: 15, name: 'جنى عمر الحسن', file: '10871', type: 'استشارة جديدة', arr: 'حضرت 10:20', eta: '11:00', marks: [{ badge: 'بدون موعد', tone: 'neutral' }] },
+    { n: 14, name: 'يوسف مصطفى النجار', file: '10012', type: 'مراجعة', arr: 'حضر 10:26 · موعده 10:00', eta: '11:15', marks: [{ badge: 'متأخر عن موعده', tone: 'warning' }] },
+    { n: 16, name: 'سلمى رياض الحداد', file: '10544', type: 'استشارة جديدة', arr: 'حضرت 10:35', eta: '11:30', marks: [{ badge: 'لم يحضر 3 مرات', tone: 'neutral' }] }
+  ],
+  booked: [{ t: '10:45', name: 'عمر صالح الأحمد', file: '10390', type: 'مراجعة' }, { t: '11:15', name: 'ليلى غسان المصري', file: '10466', type: 'استشارة جديدة' }, { t: '10:15', name: 'هشام نزار الحسن', file: '10188', type: 'مراجعة', noshow: true, marks: [{ badge: 'لم يحضر · 10:27', tone: 'queue-no-show' }] }],
+  done: 9, noShow: 1, foot: 'آخر نداء 10:31 · مسائي 17:00'
+};
+const DIMA = {
+  doctor: 'د. ديما الأحمد', avatar: 'ديما الأحمد', shift: '11:00–15:00 · بأرقام الدور (20)', room: 'العيادة 4', waitingCount: 1,
+  badge: { label: 'تبدأ 11:00', tone: 'info' }, roomEmpty: 'لم تبدأ الفترة بعد. يمكن «التالي» إن حضرت الطبيبة مبكرًا.',
+  waiting: [{ n: 1, name: 'إيمان صالح الحسن', file: '10611', type: 'استشارة', arr: 'حضرت 10:32', eta: '11:00' }],
+  booked: [{ n: 2, t: '~11:12', name: 'بتول جمال المصري', file: '10660', type: 'استشارة' }, { n: 3, t: '~11:24', name: 'وليد كريم الحسن', file: '10702', type: 'مراجعة' }],
+  bookedTitle: 'لم يحضروا بعد · 5 (يظهر 2)', done: 0, noShow: 0, foot: '6 من 20 محجوز'
+};
+const pending = (c, rows) => ({ ...c, waiting: c.waiting.map((w) => (rows.includes(w.n) ? { ...w, marks: [...(w.marks ?? []), { badge: 'بانتظار المزامنة', tone: 'info' }] } : w)) });
+const ended = (c, extra) => ({ ...c, state: 'ended', inRoom: null, waiting: [], waitingCount: null, delay: null, badge: { label: 'انتهت الفترة', tone: 'neutral' }, roomEmpty: 'انتهت الفترة. لم يبقَ أحد في الانتظار.', ...extra });
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'heard', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'heard' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false, again: false, mute: 15, tested: null }), 0); }
+  cardsFor(view) {
+    const is = (...n) => n.includes(view);
+    if (is('evening')) return [
+      ended(LINA, { shift: '09:00–13:00', foot: 'انتهى 18 · لم يحضر 2', booked: [], done: 18, noShow: 2 }),
+      ended(BASEL, { shift: '10:00–14:00', foot: 'انتهى 14 · لم يحضر 1', booked: [], done: 14, noShow: 1 }),
+      { doctor: 'د. سامر حداد', avatar: 'سامر حداد', shift: '17:00–21:00 · بأرقام الدور (30)', room: 'العيادة 3', waitingCount: 5,
+        inRoom: { n: 7, name: 'غسان عيسى الحلبي', sub: 'مراجعة · في الغرفة منذ 18:02 (8 د)' },
+        waiting: [
+          { n: 8, name: 'لمى فادي الحسن', file: '10910', type: 'مراجعة', arr: 'حضرت 17:40', eta: '18:20' },
+          { n: 5, name: 'معاذ أنس العمر', file: '10915', type: 'مراجعة', arr: 'حضر 18:06 · فات رقمه', eta: '18:32', marks: [{ badge: 'بعد التالي: فات رقمه', tone: 'warning' }] },
+          { n: 9, name: 'رشا هشام الجاسم', file: '10922', type: 'استشارة', arr: 'حضرت 17:55', eta: '18:44' },
+          { n: 11, name: 'بلال محمود السيد', file: '10930', type: 'مراجعة', arr: 'حضر 18:01', eta: '18:56' },
+          { n: 31, name: 'حمزة جمال الأحمد', file: '10944', type: 'استشارة', arr: 'حضر 18:08', eta: '19:08', marks: [{ badge: 'بدون موعد', tone: 'neutral' }, { badge: 'فوق السعة', tone: 'warning' }] }
+        ],
+        booked: [{ n: 10, t: '~18:50', name: 'آمنة طارق الشيخ', file: '10928', type: 'مراجعة' }, { n: 12, t: '~19:02', name: 'سعاد خالد الإدلبي', file: '10933', type: 'استشارة' }],
+        bookedTitle: 'لم يحضروا بعد · 18 (يظهر 2)', done: 6, noShow: 0, foot: '30 من 30 محجوز · +1 فوق السعة' },
+      ended(DIMA, { shift: '11:00–15:00', badge: { label: 'انتهت الفترة', tone: 'neutral' }, foot: 'انتهى 17 · لم يحضر 3', booked: [], done: 17, noShow: 3 })
+    ];
+    if (is('before')) return [
+      { ...LINA, inRoom: null, waiting: [], waitingCount: 0, badge: { label: 'تبدأ 09:00', tone: 'info' }, roomEmpty: 'لم تبدأ الفترة بعد.', waitEmpty: 'لا أحد في الانتظار. من يحضر مبكرًا ينتظر بترتيب موعده.', booked: [{ t: '09:00', name: 'فاطمة علي الحسن', file: '10140', type: 'مراجعة' }, { t: '09:20', name: 'عبد الله ماهر السيد', file: '10201', type: 'مراجعة' }], bookedTitle: 'لم يحضروا بعد · 12 (يظهر 2)', done: 0, noShow: 0, foot: '' },
+      { ...BASEL, inRoom: null, waiting: [], delay: null, waitingCount: 0, badge: { label: 'تبدأ 10:00', tone: 'info' }, roomEmpty: 'لم تبدأ الفترة بعد.', waitEmpty: 'لا أحد في الانتظار.', booked: [{ t: '10:00', name: 'محمود عدنان الإدلبي', file: '10250', type: 'استشارة جديدة' }], bookedTitle: 'لم يحضروا بعد · 9 (يظهر 1)', done: 0, foot: '' },
+      { ...SAMER, inRoom: null, waitingCount: 1, badge: { label: 'تبدأ 09:00', tone: 'info' }, roomEmpty: 'لم تبدأ الفترة بعد.', waiting: [{ n: 1, name: 'هشام نزار الحسن', file: '10188', type: 'مراجعة', arr: 'حضر 08:24 · موعده 09:00', eta: '09:00' }], booked: [{ t: '09:20', name: 'هبة خالد الشامي', file: '10301', type: 'مراجعة' }], bookedTitle: 'لم يحضروا بعد · 13 (يظهر 1)', done: 0, noShow: 0, foot: '' }
+    ];
+    if (is('ended')) return [
+      ended(LINA, { shift: '09:00–13:00', booked: [{ t: '12:40', name: 'طارق بلال الشيخ', file: '10520', type: 'إجراء صغير', noshow: true, marks: [{ badge: 'لم يحضر · تلقائيًا 14:00', tone: 'queue-no-show' }] }], bookedTitle: 'خرجوا بـ«لم يحضر» · 1', done: 18, noShow: 1, foot: 'التراجع ممكن اليوم' }),
+      ended(BASEL, { shift: '10:00–14:00', badge: { label: 'تنتهي 14:00 · ما زال في الغرفة', tone: 'warning' }, state: 'live', inRoom: { n: 15, name: 'رامي عادل الصواف', sub: 'مراجعة · في الغرفة منذ 14:21 (9 د)' }, roomEmpty: '', waitEmpty: 'لا أحد في الانتظار. «إنهاء الحالي» يُنهي الزيارة دون نداء.', nextLabel: 'إنهاء الحالي', done: 14, foot: 'تُحسب «لم يحضر» تلقائيًا 15:00' }),
+      ended(SAMER, { shift: '09:00–13:00', badge: { label: 'المسائية 17:00', tone: 'info' }, roomEmpty: 'انتهت الفترة الصباحية. المسائية 17:00–21:00: 14 رقمًا محجوزًا.', booked: [], done: 16, noShow: 1, foot: '' })
+    ];
+    if (is('emptyQueue')) return [{ ...LINA, inRoom: null, waiting: [], waitingCount: 0, roomEmpty: 'الغرفة فارغة.', waitEmpty: 'لا أحد في الانتظار الآن. «حضر» من الموعد التالي، أو «مراجع بدون موعد».', booked: [{ t: '11:00', name: 'رهف وليد الجاسم', file: '10455', type: 'مراجعة' }] }, BASEL, SAMER];
+    const NOW = { ...SAMER, inRoom: { n: 13, name: 'ريم أحمد العلي', sub: 'مراجعة · نُوديت 10:40' + (is('recalled', 'winOpen') || this.state.again ? ' · أُعيد النداء' : '') }, waiting: SAMER.waiting.slice(1), waitingCount: 3, done: 10, foot: 'آخر نداء 10:40' };
+    const again = () => this.setState({ again: true });
+    if (is('unheard', 'blocked')) return [LINA, BASEL, { ...NOW, heard: { title: 'لم يؤكَّد سماع النداء', why: this.state.again ? 'أُعيد النداء 10:41، ولم يُسمع بعد.' : is('blocked') ? 'اضغط على «شاشة الصالة» مرة، ثم أعد النداء.' : '«شاشة الصالة» غير متصلة. نادِ المريض بنفسك.', recall: again } }, DIMA];
+    const base = is('heard', 'recalled', 'winOpen') ? [LINA, BASEL, NOW, DIMA] : [LINA, BASEL, SAMER, DIMA];
+    if (is('calling')) return [LINA, BASEL, { ...SAMER, busy: true }, DIMA];
+    if (is('called', 'raced')) return [LINA, BASEL, { ...SAMER, inRoom: { n: 13, name: 'ريم أحمد العلي', sub: 'مراجعة · نُوديت 10:40 · من «استقبال 2»' }, waiting: SAMER.waiting.slice(1), waitingCount: 3, done: 10, foot: 'آخر نداء 10:40' }, DIMA];
+    if (is('offline', 'syncing')) return [LINA, BASEL, pending({ ...SAMER, waiting: [...SAMER.waiting, { n: 'م17', name: 'عيسى رياض الحمصي', file: 'ملف مؤقت', type: 'استشارة جديدة', arr: 'حضر 10:38', eta: '11:45', marks: [{ badge: 'بدون موعد', tone: 'neutral' }, { badge: 'رقم مؤقت', tone: 'warning' }] }], waitingCount: 5 }, [16, 'م17']), DIMA];
+    return base;
+  }
+  till() { const t = { 15: '10:55', 30: '11:10', 60: '11:40' }[this.state.mute ?? 15]; return t ? 'حتى ' + t : 'حتى نهاية اليوم'; }
+  screensFor(view) {
+    const S = window.A10.sound, is = (...n) => n.includes(view), again = this.state.again;
+    const LOBBY = 'شاشة الصالة', FLOOR = 'شاشة الطابق الثاني', WIN = 'نافذة الاستقبال', on = { tone: 'success', state: 'متصلة', t: true };
+    const win = { name: WIN, tone: 'neutral', state: 'مغلقة', snd: S('show', 'لا صوت'), meta: 'تُفتح من «شاشة الانتظار»' };
+    const floor = { name: FLOOR, ...on, snd: S('show'), meta: 'لا نداء اليوم بعد' };
+    if (is('voiceOff')) return [{ name: LOBBY, ...on, t: false, snd: S('off'), meta: 'آخر نداء 12، ظهر 10:31' }, { ...floor, snd: S('off'), t: false }, win];
+    if (is('offline')) return [{ name: WIN, tone: 'success', state: 'تعمل دون اتصال', snd: S('on'), meta: 'مفتوحة على هذا الجهاز، وتتكلّم وحدها ما دام الإنترنت مقطوعًا' }, { name: LOBBY, tone: 'warning', state: 'غير متصلة', warn: true, snd: S('unknown'), meta: 'لا يصلها نداء دون إنترنت. نافذة الاستقبال تتكلّم بدلًا منها.' }];
+    if (is('winOpen')) return [{ name: LOBBY, tone: 'warning', state: 'غير متصلة', warn: true, snd: S('unknown'), meta: 'آخر ظهور 10:39 · نافذة الاستقبال تتكلّم بدلًا منها' }, floor, { name: WIN, tone: 'success', state: 'مفتوحة', snd: S('on'), meta: 'من هذا الجهاز · آخر نداء 13، سُمع 10:41' }];
+    if (is('unheard')) return [{ name: LOBBY, tone: 'warning', state: 'غير متصلة', warn: true, snd: S('unknown'), meta: 'آخر ظهور 10:39 · آخر نداء 13، لا تأكيد' }, floor, win];
+    if (is('blocked')) return [{ name: LOBBY, ...on, warn: true, snd: S('blocked'), meta: 'اضغط على الشاشة مرة لتفعيله · آخر نداء 13، ظهر دون صوت' }, floor, win];
+    if (is('downloading')) return [{ name: LOBBY, ...on, snd: S('down'), meta: 'الأرقام التي وصلت تُنطق، والباقي بالجرس · آخر نداء 12، سُمع' }, floor, win];
+    if (is('quiet')) return [{ name: LOBBY, ...on, snd: S('quiet', 'صامتة حتى 11:00'), meta: 'وقت هادئ من الإعدادات · آخر نداء 12، ظهر دون صوت' }, floor, win];
+    if (is('muted')) { return [{ name: LOBBY, ...on, snd: S('muted', 'مكتومة ' + this.till()), meta: 'كتمتها سمر قدور 10:40 · آخر نداء 12، سُمع 10:31' }, floor, win]; }
+    if (is('test')) return [{ name: LOBBY, ...on, snd: S('on', 'تختبر الآن…'), meta: 'تقول: جرس، «الرقم واحد». تظهر كلمة «اختبار» على الشاشة.' }, floor, win];
+    if (is('testOff')) return [{ name: LOBBY, tone: 'warning', state: 'غير متصلة', warn: true, t: true, snd: S('unknown'), meta: 'آخر ظهور 10:36 · آخر نداء 12، سُمع 10:31' }, floor, win];
+    const now13 = is('heard', 'recalled');
+    return [{ name: LOBBY, ...on, snd: S('on'), meta: now13 ? 'آخر نداء 13، سُمع ' + (is('recalled') ? '10:41' : '10:40') : 'آخر نداء 12، سُمع 10:31' }, floor, win];
+  }
+  pageVals(view) {
+    const is = (...n) => n.includes(view);
+    const role = is('readOnly') ? 'accountant' : is('support') ? 'support' : 'reception';
+    const phone = this.props.device === 'phone';
+    const nets = {
+      offline: { tone: 'warning', icon: 'wifi-slash', title: 'دون اتصال منذ 12 د:', text: '7 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والتذاكر والشاشة تعمل؛ الحجز والإعدادات تحتاج اتصالًا.', action: 'طباعة قائمة اليوم' },
+      syncing: { tone: 'info', icon: 'cloud-check', title: 'جارٍ المزامنة:', text: '3 من 7 تغييرات. استمر في العمل؛ لا يضيع شيء.' },
+      synced: { tone: 'warning', icon: 'cloud-check', title: 'تمت المزامنة:', text: 'تغيّر رقما تذكرتين، وتعارض واحد يحتاج قرارك. أعد طباعة التذاكر المتغيّرة.', action: 'مراجعة' }
+    };
+    const net = nets[view] ?? null;
+    const ro = is('readOnly', 'support');
+    const cards = is('noShifts', 'loading', 'error') ? [] : this.cardsFor(view);
+    const toasts = is('test') ? [{ type: 'info', title: 'شاشة الصالة تختبر صوتها', description: 'إن لم تسمعه، ارفع صوت التلفاز نفسه.' }] : is('testOff') ? [{ type: 'error', title: 'لم يصل الاختبار إلى شاشة الصالة', description: 'الشاشة غير متصلة. تأكد أن التلفاز يعمل وعليه إنترنت.' }] : is('called') ? [{ type: 'success', title: 'نُودي الرقم 13 إلى العيادة 3', description: 'ظهر على شاشة الصالة. انتهت زيارة الرقم 12.', actionLabel: 'تراجع' }] : [];
+    return {
+      person: PEOPLE[role], cards,
+      v: {
+        subtitle: is('evening') ? 'الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 18:10' : is('before') ? 'الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 08:30' : is('ended') ? 'الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 14:30' : is('noShifts') ? 'الجمعة 4 كانون الأول 2026 · فرع الشهباء' : 'الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 10:40',
+        support: is('support'), netBanner: !!net, net: net ?? { tone: 'info', icon: 'info', title: '', text: '' },
+        canManage: !ro && !is('noShifts'), readOnly: ro,
+        summary: !is('noShifts', 'loading', 'error'), searchShown: is('search'), searchText: is('search') ? '4417' : '',
+        sum: is('evening') ? { waiting: 5, inRoom: 1, done: 55, noShow: 6, avg: '21 د' } : { waiting: is('heard', 'unheard', 'blocked', 'recalled', 'winOpen') ? 10 : 11, inRoom: 3, done: is('heard', 'unheard', 'blocked', 'recalled', 'winOpen') ? 23 : 22, noShow: 1, avg: '18 د' },
+        raced: is('raced'), error: is('error'), noShifts: is('noShifts'), loading: is('loading'),
+        cardsShown: cards.length > 0, stripShown: !is('noShifts', 'loading', 'error'),
+        layout: phone ? 'stack' : 'table',
+        toast: toasts.length > 0, toasts, alarm: is('blocked', 'unheard', 'muted') && !ro, canMute: !ro && !is('muted', 'quiet', 'voiceOff', 'offline', 'blocked', 'unheard', 'testOff'), isMuted: is('muted') && !ro, muteAsk: is('muteAsk'), stripNote: is('voiceOff') ? 'النداء الصوتي متوقف؛ يشغّله المالك من «الصوت».' : is('quiet') ? 'وقت هادئ: لا يظهر «لم يؤكَّد».' : '',
+        urgentAsk: is('urgentAsk'), delayAsk: is('delayAsk'), moveAsk: is('moveAsk'), noShowAsk: is('noShowAsk'), ticket: is('ticket')
+      },
+      al: is('muted') ? { cls: 'calm', title: 'النداء الصوتي مكتوم ' + this.till(), text: 'كتمته سمر قدور 10:40. الأرقام تظهر على الشاشات، والصوت يعود وحده.', unmute: true } : { cls: '', imp4: is('blocked'), gap6: is('unheard'), title: 'الرقم 13 إلى العيادة 3: لم يؤكَّد سماع النداء', text: (is('blocked') ? '«شاشة الصالة» بلا صوت منذ 10:40. اضغط «اضغط لتفعيل الصوت» عليها مرة، ثم أعد النداء.' : '«شاشة الصالة» غير متصلة منذ 10:39. نادِ المريض بنفسك، أو افتح نافذة الاستقبال لتتكلّم من هذا الجهاز.') + (this.state.again ? ' أُعيد النداء 10:41 ولم يُسمع بعد.' : ''), win: is('unheard'), recall: is('blocked'), openWin: () => this.go('winOpen'), again: () => this.setState({ again: true }) },
+      toMute: () => this.go('muteAsk'), closeDlg: () => this.go('heard'), doMute: () => this.setState({ view: 'muted' }), unmute: () => this.go('heard'),
+      muteOpts: [[15, '15 د'], [30, '30 د'], [60, 'ساعة'], [0, 'حتى نهاية اليوم']].map(([m, label]) => ({ label, on: String((this.state.mute ?? 15) === m), cls: (this.state.mute ?? 15) === m ? 'on' : '', pick: () => this.setState({ mute: m }) })),
+      screens: this.screensFor(view).map((s) => ({ ...s, cls: s.warn ? 'warn' : '', canTest: s.t && !ro, testLabel: 'اختبار الصوت على ' + s.name, test: () => this.go('test') }))
+    };
+  }
+  renderVals() {
+    const view = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const delayChoice = 15;
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet', isPhone: device === 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, four: 4, five: 5, six: 6, twenty: 20, oneEighty: 180, mounted: !this.state.flash, groups,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع الجميلية', description: 'حلب' }] }],
+      moreMenu: [{ value: 'log', label: 'سجل النداءات', icon: 'list' }, { value: 'print', label: 'طباعة قائمة اليوم (A4)', icon: 'printer' }, { value: 'sync', label: 'بعد المزامنة', icon: 'cloud-check' }, { value: 'settings', label: 'إعدادات الدور', icon: 'gear' }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      noShiftActions: [{ label: 'الإجازات والاستثناءات', variant: 'secondary' }],
+      urgentReasons: [{ value: 'pain', label: 'ألم' }, { value: 'trauma', label: 'إصابة' }, { value: 'bleeding', label: 'نزف' }, { value: 'other', label: 'سبب آخر' }],
+      delayOpts: [5, 10, 15, 20, 30, 45, 60, 90].map((m) => ({ label: `${m} د`, on: m === delayChoice, cls: m === delayChoice ? 'on' : '' })),
+      delayReasons: [{ value: 'late_start', label: 'تأخّر في البدء' }, { value: 'emergency_case', label: 'حالة طارئة' }, { value: 'long_procedure', label: 'إجراء أطول من المتوقع' }, { value: 'other', label: 'سبب آخر' }],
+      moveRows: [{ n: 13, name: 'ريم أحمد العلي' }, { n: 15, name: 'جنى عمر الحسن', me: true }, { n: 14, name: 'يوسف مصطفى النجار' }, { n: 16, name: 'سلمى رياض الحداد' }].map((r) => ({ ...r, me: !!r.me, cls: r.me ? 'me' : '' })),
+      searchCols: [{ header: 'الطبيب', weight: 1 }, { header: 'الحالة', weight: 0.9 }],
+      searchItems: [
+        { id: 's1', title: 'ليلى غسان المصري', avatarName: 'ليلى غسان المصري', details: [{ text: '0930 000 417', kind: 'latin' }, { text: 'ملف 10466' }], cells: [{ text: 'د. سامر حداد · 11:15' }, { text: 'لم تحضر بعد', kind: 'muted' }], action: { label: 'حضر', variant: 'secondary' } },
+        { id: 's2', title: 'خالد عمر النجار', avatarName: 'خالد عمر النجار', details: [{ text: '0930 000 417', kind: 'latin' }, { text: 'ملف 10288' }], cells: [{ text: 'د. باسل الخطيب · الرقم 4' }, { text: 'في الانتظار · ~11:10' }], badge: { label: 'في الانتظار', tone: 'queue-waiting' } }
+      ],
+      ...this.pageVals(view)
+    };
+  }
+}
+</script>
+</body>
+</html>

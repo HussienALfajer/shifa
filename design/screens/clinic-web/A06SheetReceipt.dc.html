@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Receipt · الإيصال والفاتورة وتقرير Z</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet" dir="rtl" lang="ar" data-theme="light" style="width: 1800px;">
+  <div class="stackTight">
+    <h1 class="title-md">Receipt «الإيصال» · مكوّن مقترح ومعاينة الطباعة (A06Receipts)</h1>
+    <p class="data muted" style="margin: 0;">الإيصال والفاتورة وتقرير Z بعرض الطباعة الفعلي: 58 مم (48 مم مطبوعة)، 80 مم (72 مم مطبوعة)، A5 وA4. حبر على ورق أبيض في الوضعين، ويُطبع صورةً لا نصًّا حتى لا تتفكك الحروف العربية. المصدر: A06Receipt.</p>
+  </div>
+  <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+    <h2>{{ s.title }}</h2>
+    <p class="caption" style="margin: 0;">{{ s.note }}</p>
+    <div class="rcpGrid">
+      <sc-for list="{{ s.items }}" as="i" hint-placeholder-count="3">
+        <div class="spec"><span class="caption">{{ i.label }}</span><dc-import name="A06Receipt" doc="{{ i.doc }}" width="{{ i.width }}" copy="{{ i.copy }}" offline="{{ i.offline }}" hint-size="{{ i.size }}"></dc-import></div>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="sheetDark" data-theme="dark">
+    <h2>داكن: الورق يبقى أبيض</h2>
+    <div class="rcpGrid"><div class="spec"><span class="caption">إيصال 80 مم في الوضع الداكن</span><dc-import name="A06Receipt" doc="receipt" width="80" copy="{{ no }}" offline="{{ no }}" hint-size="272px,900px"></dc-import></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1800, "height": 4200}}'>
+const it = (label, doc, width, size, copy = false, offline = false) => ({ label, doc, width, size, copy, offline });
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      no: false,
+      sections: [
+        { title: 'الإيصال', note: 'كل سطر قبض وباقٍ بعملته وسعره، سطر التقريب، المتبقي، وسطر الأسعار وساعتها في الأسفل (البند 31).', items: [it('80 مم', 'receipt', '80', '272px,900px'), it('58 مم', 'receipt', '58', '182px,1100px'), it('نسخة: إعادة طباعة', 'receipt', '80', '272px,940px', true), it('دون اتصال: رقم مؤقت', 'receipt', '80', '272px,960px', false, true)] },
+        { title: 'دفع جزئي واسترداد', note: 'الجزئي يطبع المتبقي بعملته وما يعادله والقسط القادم؛ الاسترداد يطبع السبب وكل عملة أُعيدت.', items: [it('دفع جزئي · 80 مم', 'partial', '80', '272px,900px'), it('استرداد · 80 مم', 'refund', '80', '272px,800px'), it('استرداد · 58 مم', 'refund', '58', '182px,900px')] },
+        { title: 'الفاتورة', note: 'A5 للفاتورة الكاملة وخطة التقسيط (تحسين 13)؛ 80 مم للإيصال عند الكاونتر.', items: [it('فاتورة · A5', 'invoice', 'a5', '560px,900px')] },
+        { title: 'تقرير Z', note: 'لكل عملة: الافتتاحي، المبيعات، الاسترداد، المصروف، الخزنة، المتوقع، المعدود، الفرق، ومن وافق؛ وفروق التقريب والتحويل خارج النقد (البند 25).', items: [it('80 مم', 'z', '80', '272px,900px'), it('A4', 'z', 'a4', '794px,900px')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

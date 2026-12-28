@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصناديق · بانتظار الموافقة · phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<link rel="stylesheet" href="a13/a13.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a13/a13.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 734px;">
+<dc-import name="A13Drawers" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="734px,900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"wait","label":"بانتظار الموافقة"},{"value":"none","label":"لا شيء بانتظارها"},{"value":"load","label":"تحميل"},{"value":"err","label":"تعذّر التحميل"}],"default":"wait"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":734,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'wait', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

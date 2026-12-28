@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مكان الفرع على الخريطة · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ مجمع النجار الطبي حتى 12:10. لا يُرسل شيء ولا يُغيَّر، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="{{ offlineText }}"></x-import></sc-if><header class="top"><sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if><sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ false }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if><sc-if value="{{ notPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if><span class="grow"></span><a class="bell" href="A09Bell.dc.html" aria-label="الإشعارات"><x-import component-from-global-scope="Shifa.IconButton" icon="bell" label="الإشعارات" variant="ghost"></x-import><sc-if value="{{ bellN }}" hint-placeholder-val="{{ false }}"><span class="bellN"><x-import component-from-global-scope="Shifa.CountBadge" label="إشعارات غير مقروءة" count="{{ bellN }}" tone="danger"></x-import></span></sc-if></a><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header><div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span><span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="md"></x-import><span class="label">الفروع</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav><main class="main"><div class="vPage"><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.six }}"></x-import></div></sc-if>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="{{ errT }}" description="لم يصل الرد من الخادم. لم يتغير شيء؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></sc-if>
+<sc-if value="{{ noPerm }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="{{ npT }}" description="{{ npD }}"></x-import></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="crumbs"><span>الفروع</span><span>›</span><span>فرع الشهباء</span></div><div class="pageHead"><div class="titles"><h1 class="a9Title">فرع الشهباء</h1><span class="caption">ما يراه المرضى عن الفرع. الحقول الجديدة: علامة قريبة، وهاتف المرضى، ومكان الفرع على الخريطة.</span></div></div>
+<sc-if value="{{ is.saved }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="حُفظ عنوان الفرع." text="يراه المرضى الآن، ويتأكد منه فريق شفاء خلال أيام."></x-import></sc-if><sc-if value="{{ is.returned }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="يحتاج عنوان الفرع إلى تصحيح." text="كتب فريق شفاء: «الدبوس في الشارع الخلفي، انقله إلى المدخل». صفحتك لم تتأثر. (ف21)"></x-import></sc-if>
+<div class="a9Cols even"><section class="card"><h2 class="title-sm">العنوان</h2><x-import component-from-global-scope="Shifa.Input" label="العنوان" default-value="حلب، الشهباء، شارع النيل، بناء الياسمين، الطابق 2" disabled="{{ lock }}"></x-import><x-import component-from-global-scope="Shifa.Input" label="علامة قريبة (اختياري) · تحسين 1" default-value="قرب صيدلية النيل" hint="ما يقوله الناس لسائق التاكسي." disabled="{{ lock }}"></x-import><x-import component-from-global-scope="Shifa.Input" type="tel" inputmode="tel" dir="ltr" start-icon="phone" label="هاتف يراه المرضى" default-value="021 212 3456" disabled="{{ lock }}"></x-import></section>
+<section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">المكان على الخريطة</h2><span class="caption">{{ pinS }}</span></div><sc-if value="{{ pin }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ pb.tone }}" icon="{{ pb.ic }}" children="{{ pb.l }}"></x-import></sc-if></div><sc-if value="{{ pin }}" hint-placeholder-val="{{ false }}"><div class="mapBox tall"><svg class="map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="land" width="600" height="300"/><g class="blk"><rect x="20" y="16" width="120" height="70" rx="4"/><rect x="164" y="16" width="86" height="70" rx="4"/><rect x="20" y="110" width="70" height="80" rx="4"/><rect x="112" y="110" width="138" height="80" rx="4"/><rect x="290" y="16" width="150" height="52" rx="4"/><rect x="464" y="16" width="116" height="110" rx="4"/><rect x="290" y="150" width="90" height="70" rx="4"/><rect x="404" y="150" width="176" height="40" rx="4"/><rect x="20" y="214" width="230" height="70" rx="4"/><rect x="404" y="214" width="176" height="70" rx="4"/></g><rect class="park" x="290" y="90" width="150" height="40" rx="8"/><g class="road"><path d="M0 98H600" stroke-width="10"/><path d="M270 0V300" stroke-width="14"/><path d="M0 202H600" stroke-width="8"/><path d="M452 0V300" stroke-width="8"/></g><path class="pinS" d="M300 92c-17 0-30 13-30 29 0 22 30 47 30 47s30-25 30-47c0-16-13-29-30-29z"/><circle class="pinD" cx="300" cy="121" r="10"/></svg><span class="cr">© OpenStreetMap</span></div></sc-if><sc-if value="{{ nopin }}" hint-placeholder-val="{{ false }}"><div class="mapBox tall"><svg class="map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="land" width="600" height="300"/><g class="blk"><rect x="20" y="16" width="120" height="70" rx="4"/><rect x="164" y="16" width="86" height="70" rx="4"/><rect x="20" y="110" width="70" height="80" rx="4"/><rect x="112" y="110" width="138" height="80" rx="4"/><rect x="290" y="16" width="150" height="52" rx="4"/><rect x="464" y="16" width="116" height="110" rx="4"/><rect x="290" y="150" width="90" height="70" rx="4"/><rect x="404" y="150" width="176" height="40" rx="4"/><rect x="20" y="214" width="230" height="70" rx="4"/><rect x="404" y="214" width="176" height="70" rx="4"/></g><rect class="park" x="290" y="90" width="150" height="40" rx="8"/><g class="road"><path d="M0 98H600" stroke-width="10"/><path d="M270 0V300" stroke-width="14"/><path d="M0 202H600" stroke-width="8"/><path d="M452 0V300" stroke-width="8"/></g></svg><span class="cr">© OpenStreetMap</span></div></sc-if><sc-if value="{{ noMap }}" hint-placeholder-val="{{ false }}"><div class="mapBox tall"><div class="ask"><x-import component-from-global-scope="Shifa.Icon" name="wifi-slash" size="md"></x-import><span>لم تُحمَّل الخريطة. احفظ العنوان الآن، وضع الدبوس لاحقًا.</span><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.none }}" children="أعد المحاولة"></x-import></div></div></sc-if>
+<sc-if value="{{ mapY }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.set }}" disabled="{{ lock }}" children="أنا في الفرع الآن"></x-import><sc-if value="{{ pin }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" on-click="{{ go.none }}" disabled="{{ lock }}" children="أزل الدبوس"></x-import></sc-if></div><span class="caption">أو اضغط على الخريطة، أو حرّك الدبوس بالأسهم من لوحة المفاتيح.</span></sc-if></section></div>
+<div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" on-click="{{ go.saved }}" disabled="{{ lock }}" children="احفظ"></x-import></div></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>مكان الفرع على الخريطة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">جزء جديد من صفحة الفرع المعتمدة. الخريطة رسم توضيحي وليست خريطة حقيقية.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A04BranchZone.dc.html">صفحة الفرع</a><a href="A11PublicPage.dc.html">صفحة العيادة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "none", "label": "لا دبوس"}, {"value": "set", "label": "وُضع"}, {"value": "saved", "label": "حُفظ"}, {"value": "checked", "label": "تأكدنا منه"}, {"value": "returned", "label": "يحتاج تصحيحًا"}, {"value": "noMap", "label": "الخريطة لم تُحمَّل"}, {"value": "noPerm", "label": "بلا صلاحية"}, {"value": "support", "label": "دخول الدعم"}, {"value": "offline", "label": "دون اتصال"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "set"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1000}}'>
+const GROUPS = [{"title": "الدبوس", "items": [["none", "لا دبوس"], ["set", "وُضع"], ["saved", "حُفظ"], ["checked", "تأكدنا منه"], ["returned", "يحتاج تصحيحًا"], ["noMap", "الخريطة لم تُحمَّل"]]}, {"title": "حالات أخرى", "items": [["noPerm", "بلا صلاحية"], ["support", "دخول الدعم"], ["offline", "دون اتصال"], ["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'set';
+
+const init = (view) => ({});
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'هالة النجار');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const none = on('none'), noMap = on('noMap'); return { nopin: none, noMap, pin: !none && !noMap, mapY: !noMap, pinS: none ? 'لا دبوس بعد. يظهر العنوان وحده دون خريطة.' : noMap ? '' : 'مدخل البناء', pb: on('returned') ? { tone: 'warning', ic: 'warning', l: 'يحتاج تصحيحًا' } : on('checked') ? { tone: 'success', ic: 'check-circle', l: 'تأكدنا منه' } : { tone: 'info', ic: 'clock', l: on('set') ? 'لم يُحفظ' : 'قيد التأكد' }, npT: 'الفروع لمالك العيادة' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

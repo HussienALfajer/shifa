@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>RecordHeader · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section class="rh {{ cls }}" aria-label="{{ ariaLabel }}" data-density="{{ density }}">
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+    <div class="rh-loading"><x-import component-from-global-scope="Shifa.Skeleton" label="{{ loadingLabel }}" avatar="{{ yes }}" lines="{{ three }}"></x-import></div>
+  </sc-if>
+  <sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ name }}" size="{{ avatarSize }}"></x-import>
+    <div class="rh-main">
+      <sc-if value="{{ big }}" hint-placeholder-val="{{ true }}"><h1 class="title-md">{{ title }}</h1></sc-if>
+      <sc-if value="{{ small }}" hint-placeholder-val="{{ false }}"><h2 class="title-sm">{{ title }}</h2></sc-if>
+      <div class="rh-badges">
+        <sc-if value="{{ hasId }}" hint-placeholder-val="{{ true }}"><span class="rh-id {{ idCls }}">{{ idLabel }} <b>{{ idValue }}</b></span></sc-if>
+        <sc-for list="{{ badges }}" as="b" hint-placeholder-count="2">
+          <sc-if value="{{ b.tip }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Tooltip" trigger-label="{{ b.label }}" content="{{ b.tip }}"></x-import></sc-if>
+          <sc-if value="{{ b.plain }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" icon="{{ b.icon }}" children="{{ b.label }}"></x-import></sc-if>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasFacts }}" hint-placeholder-val="{{ true }}">
+        <dl class="rh-facts" style="margin: 0;">
+          <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4">
+            <div class="rh-fact"><dt class="k">{{ f.label }}</dt><dd class="v {{ f.kind }}" style="margin: 0;">{{ f.value }}</dd></div>
+          </sc-for>
+        </dl>
+      </sc-if>
+      <sc-if value="{{ hasMeta }}" hint-placeholder-val="{{ true }}"><span class="rh-meta">{{ meta }}</span></sc-if>
+    </div>
+    <div class="rh-actions">
+      <sc-for list="{{ actions }}" as="a" hint-placeholder-count="2">
+        <sc-if value="{{ a.button }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="{{ a.variant }}" start-icon="{{ a.icon }}" children="{{ a.label }}" disabled="{{ a.disabled }}"></x-import></sc-if>
+        <sc-if value="{{ a.menu }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="{{ a.label }}" trigger-icon="{{ a.icon }}" aria-label="{{ a.menuLabel }}" items="{{ a.items }}" default-open="{{ a.open }}" presentation="{{ a.presentation }}" title="{{ a.menuLabel }}"></x-import></sc-if>
+      </sc-for>
+      <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><span class="rh-ro"><x-import component-from-global-scope="Shifa.Icon" name="eye"></x-import>{{ note }}</span></sc-if>
+    </div>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"person": {"editor": null}, "title": {"editor": null}, "facts": {"editor": null}, "badges": {"editor": null}, "actions": {"editor": null}, "state": {"editor": "enum", "options": [{"value": "active", "label": "فعّال"}, {"value": "muted", "label": "مؤرشف أو مدموج"}], "default": "active"}, "size": {"editor": "enum", "options": [{"value": "lg", "label": "صفحة"}, {"value": "compact", "label": "مضغوط"}], "default": "lg"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "loading": {"editor": "boolean", "default": false}, "$preview": {"width": 1100, "height": 260}}'>
+// RecordHeader (proposed, A-03-01): who a record is, at the top of its page: avatar, title, the
+// record's number in gold («ملف 1043»), badges (or a badge with a Tooltip), facts (label, value,
+// kind latin|number), a meta line, actions (buttons and one menu), a read-only note; muted when the
+// record is archived or merged; compact inside a panel.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const size = p.size ?? 'lg';
+    const loading = !!p.loading;
+    const facts = (p.facts ?? [
+      { label: 'هاتف التواصل', value: '0930 000 345', kind: 'latin' }, { label: 'هاتف ثانٍ', value: '0930 000 720', kind: 'latin' },
+      { label: 'رقم الملف السابق', value: 'A-1180', kind: 'latin' }, { label: 'سُجّل في', value: 'فرع الشهباء · 12/03/2026' }
+    ]).map((f) => ({ ...f, kind: f.kind ?? '' }));
+    const badges = (p.badges ?? [{ label: 'أنثى', tone: 'neutral' }, { label: '34 سنة', tone: 'neutral', icon: 'calendar' }]).map((b) => ({ tone: 'neutral', icon: undefined, ...b, tip: b.tip ?? '', plain: !b.tip }));
+    const actions = (p.actions ?? [{ label: 'تعديل', icon: 'pencil', variant: 'secondary' }]).map((a) => ({
+      variant: 'secondary', icon: undefined, disabled: false, ...a, button: !a.items, menu: !!a.items, menuLabel: a.menuLabel ?? a.label, open: !!a.open, items: a.items ?? []
+    }));
+    return {
+      cls: [p.state === 'muted' ? 'muted' : '', size === 'compact' ? 'compact' : ''].join(' '),
+      ariaLabel: p.ariaLabel ?? 'هوية المريض', density: p.density ?? 'comfortable',
+      loading, shown: !loading, loadingLabel: p.loadingLabel ?? 'جارٍ فتح الملف',
+      name: p.person ?? 'ريم أحمد الحلبي', title: p.title ?? p.person ?? 'ريم أحمد الحلبي',
+      big: size !== 'compact', small: size === 'compact', avatarSize: size === 'compact' ? 'md' : 'lg',
+      hasId: (p.idValue ?? '1043') !== '', idLabel: p.idLabel ?? 'ملف', idValue: p.idValue ?? '1043', idCls: p.bigId ? 'big' : '',
+      badges, facts, hasFacts: facts.length > 0 && size !== 'compact',
+      meta: p.meta ?? 'آخر تعديل 20/11/2026 بيد سمر قدور', hasMeta: (p.meta ?? 'x') !== '',
+      actions, note: p.note ?? '', hasNote: !!p.note,
+      yes: true, three: 3
+    };
+  }
+}
+</script>
+</body>
+</html>

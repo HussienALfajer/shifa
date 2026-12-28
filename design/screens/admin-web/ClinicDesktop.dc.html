@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 1040px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Clinic" width="1440" height="1040" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Active","label":"عيادة فعّالة"},{"value":"Trial","label":"عيادة تجريبية تنتهي قريبًا"},{"value":"Suspended","label":"عيادة موقوفة"},{"value":"Loading","label":"تحميل العيادة"},{"value":"Offline","label":"تعذّر التحميل: لا اتصال"},{"value":"ServerError","label":"تعذّر التحميل: خطأ في الخادم"},{"value":"NotFound","label":"لا عيادة بهذا العنوان"},{"value":"SuspendAsk","label":"اختيار «موقوفة»: تحذير"},{"value":"Saving","label":"جارٍ الحفظ"},{"value":"Saved","label":"حُفظت التغييرات"},{"value":"SaveServerError","label":"لم تُحفظ: خطأ في الخادم"},{"value":"SaveOffline","label":"لم يصل الرد: لا نعرف إن حُفظت"}],"default":"Active"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Active', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دمج ملفين · A-03 · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 734px;">
+<dc-import name="A03Merge" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="734px,2900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "pick", "label": "اختيار الملف الآخر"}, {"value": "pickNone", "label": "لا ملف يطابق"}, {"value": "notActive", "label": "الملف المختار مؤرشف"}, {"value": "compare", "label": "المقارنة: يبقى 1043"}, {"value": "swap", "label": "المقارنة: يبقى 1077"}, {"value": "confirm", "label": "سؤال الدمج"}, {"value": "merging", "label": "يدمج"}, {"value": "failed", "label": "تغيّر ملف قبل الدمج"}, {"value": "done", "label": "تم الدمج"}], "default": "compare"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 734, "height": 2900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { start: this.props.start ?? 'compare', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

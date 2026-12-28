@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عدم النشاط والخروج وصفحات أخرى · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="AdminOther" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"IdleWarning","label":"تنبيه عدم النشاط (عدّ تنازلي)"},{"value":"IdleContinueFailed","label":"تنبيه عدم النشاط: تعذّرت المتابعة"},{"value":"SignedOut","label":"«خروج»: إلى تسجيل الدخول"},{"value":"About","label":"حول التطبيق"},{"value":"AboutSignedOut","label":"حول التطبيق دون تسجيل دخول"},{"value":"NotFound","label":"عنوان غير موجود"}],"default":"IdleWarning"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'IdleWarning', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

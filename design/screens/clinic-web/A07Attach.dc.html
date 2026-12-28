@@ -1,0 +1,182 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إرفاق ملف · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 1 د:" text="الملفات تنتظر على هذا الجهاز وتُرفع وحدها عند عودة الاتصال."></x-import></sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <sc-if value="{{ v.tray }}" hint-placeholder-val="{{ false }}"><span class="upTray" role="status"><x-import component-from-global-scope="Shifa.Icon" name="{{ v.trayIcon }}"></x-import>{{ v.trayText }}<span class="tagN" title="تحسين 17">17</span></span></sc-if>
+    <x-import component-from-global-scope="Shifa.Avatar" name="لين الأحمد" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span>
+      <a class="navItem current" aria-current="page" href="A07Attach.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></a>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="vPage">
+        <div class="crumbs"><span>المرضى</span><span>›</span><span>ريم أحمد العلي</span></div>
+        <x-import component-from-global-scope="Shifa.RecordHeader" title="ريم أحمد العلي" avatar-name="ريم أحمد العلي" id-label="ملف" id-value="10233" compact="{{ yes }}" badges="{{ badges }}"></x-import>
+        <section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="السجل السريري للطبيب والمساعدة" description="يمكنك إرفاق ورقة تحليل أو صورة لهذا المريض، ولا ترى محتوى الملفات بعد رفعها." actions="{{ attachActions }}"></x-import></section>
+      </div>
+
+      <sc-if value="{{ v.dialog }}" hint-placeholder-val="{{ true }}">
+        <div class="overlay" role="presentation">
+          <section class="modal wideModal" role="dialog" aria-modal="true" aria-labelledby="atTitle">
+            <div class="cardHead"><div class="titles"><h2 id="atTitle" class="title-sm">إرفاق ملف: ريم أحمد العلي</h2><span class="caption">JPEG أو PNG أو WebP أو PDF، حتى 20 MB للملف. تُصغَّر الصور قبل الرفع.</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق"></x-import></div>
+            <x-import component-from-global-scope="Shifa.Select" label="النوع" items="{{ typeItems }}" default-value="{{ v.type }}"></x-import>
+            <div class="phPair">
+              <x-import component-from-global-scope="Shifa.DatePicker" label="تاريخ الورقة" default-value="2026-12-16" hint="تاريخ التحليل أو التقرير، لا تاريخ الرفع."></x-import>
+              <x-import component-from-global-scope="Shifa.Select" label="الزيارة (اختياري)" items="{{ visitItems }}" default-value="{{ v.visit }}"></x-import>
+            </div>
+            <sc-if value="{{ v.pick }}" hint-placeholder-val="{{ true }}">
+              <div class="pickRow">
+                <button type="button" class="pickBtn"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import>التقاط صورة<span>كاميرا الجهاز</span></button>
+                <button type="button" class="pickBtn"><x-import component-from-global-scope="Shifa.Icon" name="plus" size="md"></x-import>اختيار ملف<span>حتى 10 ملفات معًا <span class="tagN gap" title="فجوة 21">ف21</span></span></button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ v.limit }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="50 ملفًا لهذا المريض اليوم، وهو الحد:" text="أرفق الباقي غدًا، أو اجمع الصفحات في ملف PDF واحد."></x-import></sc-if>
+            <div class="upList" aria-label="الملفات">
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+                <div class="upRow {{ r.cls }}">
+                  <span class="upThumb"><x-import component-from-global-scope="Shifa.Icon" name="{{ r.icon }}" size="md"></x-import></span>
+                  <span class="t">
+                    <b>{{ r.name }}</b>
+                    <span>{{ r.meta }}</span>
+                    <sc-if value="{{ r.hasBar }}" hint-placeholder-val="{{ true }}"><div class="bar {{ r.barCls }}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.pct }}" aria-label="{{ r.barLabel }}"><i style="width: {{ r.pct }}%;"></i></div></sc-if>
+                    <span class="{{ r.stCls }}">{{ r.status }}</span>
+                  </span>
+                  <span class="tools">
+                    <sc-if value="{{ r.canRotate }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="arrow-back" variant="ghost" label="تدوير ربع دورة"></x-import><span class="tagN" title="تحسين 18">18</span></sc-if>
+                    <sc-if value="{{ r.canRetry }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="أعد المحاولة"></x-import></sc-if>
+                    <x-import component-from-global-scope="Shifa.IconButton" icon="{{ r.xIcon }}" variant="ghost" label="{{ r.xLabel }}"></x-import>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ v.bgNote }}" hint-placeholder-val="{{ false }}"><span class="caption">يمكنك إغلاق النافذة: يستمر الرفع، وتراه في الشريط أعلى الصفحة.</span></sc-if>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="{{ v.cancel }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" disabled="{{ v.goOff }}" children="{{ v.go }}"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>إرفاق ملف · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">من ملف المريض (الاستقبال والمساعدة والطبيب) ومن «ملفات الزيارة». الرفع على أجزاء ويُستأنف من آخر جزء مؤكَّد. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Chart.dc.html">ملف المريض</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "empty", "label": "فارغ"}, {"value": "chosen", "label": "اختير: صورة مصغّرة"}, {"value": "uploading", "label": "يُرفع"}, {"value": "cut", "label": "انقطع: ينتظر"}, {"value": "resumed", "label": "استُؤنف"}, {"value": "queued", "label": "دون اتصال: في الطابور"}, {"value": "failed", "label": "فشل"}, {"value": "tooLarge", "label": "كبير جدًا"}, {"value": "heic", "label": "صيغة غير مدعومة"}, {"value": "limit", "label": "حد اليوم"}, {"value": "background", "label": "أُغلقت النافذة"}, {"value": "done", "label": "رُفع"}], "default": "uploading"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح الطبيب 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [
+  { title: 'الاختيار', items: [['empty', 'فارغ'], ['chosen', 'صورة مصغّرة وPDF'], ['tooLarge', 'PDF أكبر من 20 MB'], ['heic', 'HEIC غير مدعومة'], ['limit', 'حد 50 ملفًا اليوم']] },
+  { title: 'الرفع', items: [['uploading', 'يُرفع 45%'], ['cut', 'انقطع: يُستأنف من 60%'], ['resumed', 'استُؤنف'], ['queued', 'دون اتصال: في الطابور'], ['failed', 'فشل من الخادم'], ['background', 'أُغلقت النافذة: الشريط'], ['done', 'رُفع']] }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'uploading', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'uploading' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const img = { name: 'IMG_20261216_0951.jpg', icon: 'file-text', meta: '4032×3024 · 6.1 MB ← صُغّرت إلى 2560×1920 · 1.2 MB', canRotate: true };
+    const pdf = { name: 'cbc-result.pdf', icon: 'file-text', meta: 'PDF · 3 صفحات · 0.8 MB', canRotate: false };
+    const st = {
+      chosen: [[img, 0, 'جاهزة'], [pdf, 0, 'جاهز']],
+      uploading: [[img, 45, 'يُرفع… 45% · 0.5 من 1.2 MB'], [pdf, 0, 'ينتظر دوره']],
+      cut: [[img, 60, 'انقطع الاتصال · يُستأنف وحده من 60%', 'paused'], [pdf, 0, 'ينتظر']],
+      resumed: [[img, 80, 'استُؤنف من 60% · 80%'], [pdf, 0, 'ينتظر دوره']],
+      queued: [[img, 0, 'في الطابور على هذا الجهاز · يُرفع عند الاتصال', 'paused', 'wait'], [pdf, 0, 'في الطابور على هذا الجهاز', 'paused', 'wait']],
+      failed: [[img, 100, 'رُفع'], [pdf, 30, 'لم يُرفع: ردّ الخادم بخطأ. الملف محفوظ على الجهاز.', 'paused', 'bad', true]],
+      tooLarge: [[{ ...pdf, name: 'scan-full.pdf', meta: 'PDF · 26.4 MB' }, 0, 'أكبر من 20 MB. صغّره أو قسّمه إلى ملفين.', '', 'bad', false, true]],
+      heic: [[{ ...img, name: 'IMG_4410.HEIC', meta: 'HEIC · 3.2 MB', canRotate: false }, 0, 'صيغة غير مدعومة. صوّرها من نافذة «التقاط صورة» أو احفظها JPEG.', '', 'bad', false, true]],
+      limit: [], empty: [], background: [], done: []
+    }[view] ?? [];
+    const rows = st.map(([f, pct, status, barCls, cls, retry, noBar]) => ({
+      ...f, pct, status, barCls: barCls || '', cls: cls || '', canRetry: !!retry, hasBar: !noBar && !is('chosen'),
+      stCls: cls === 'bad' ? 'err' : '', barLabel: `رفع ${f.name}`, canRotate: f.canRotate && is('chosen'),
+      xIcon: pct > 0 && pct < 100 ? 'x-circle' : 'x', xLabel: pct > 0 && pct < 100 ? `أوقف رفع ${f.name}` : `أزل ${f.name}`
+    }));
+    const uploadingNow = is('uploading', 'cut', 'resumed', 'queued', 'failed');
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح الطبيب', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, mounted: !this.state.flash, groups, rows,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      badges: [{ label: 'أنثى', tone: 'neutral' }, { label: '34 سنة', tone: 'neutral', icon: 'calendar' }],
+      attachActions: [{ label: 'إرفاق ملف', variant: 'primary', icon: 'plus' }],
+      typeItems: [{ value: 'lab', label: 'نتيجة تحليل' }, { value: 'report', label: 'تقرير من خارج العيادة' }, { value: 'film', label: 'صورة شعاعية' }, { value: 'photo', label: 'صورة' }, { value: 'other', label: 'أخرى' }],
+      visitItems: [{ value: 'none', label: 'بلا زيارة' }, { value: 'v1', label: 'اليوم 10:40 · د. سامر حداد' }, { value: 'v2', label: '02/11/2026 · د. سامر حداد' }],
+      toasts: [{ type: 'success', title: 'رُفع ملفان إلى ملف ريم أحمد العلي', description: 'نتيجة تحليل · 16/12/2026 · مع زيارة اليوم.' }],
+      v: {
+        offline: is('queued'), dialog: !is('background', 'done'), toast: is('done'),
+        tray: is('background', 'queued'), trayIcon: is('queued') ? 'wifi-slash' : 'cloud-check',
+        trayText: is('queued') ? 'ملفان في الطابور' : 'يُرفع 1 من 2 · 70%',
+        type: 'lab', visit: 'v1', pick: is('empty', 'chosen', 'tooLarge', 'heic', 'limit'), limit: is('limit'),
+        bgNote: uploadingNow, cancel: uploadingNow ? 'إغلاق' : 'إلغاء',
+        go: is('chosen') ? 'ارفع ملفين' : uploadingNow ? 'يُرفع…' : 'ارفع', goOff: !is('chosen')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

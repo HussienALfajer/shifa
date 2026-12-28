@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · الاستخدام · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 1934px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="ClinicUsage" width="390" height="1934" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"SignIns","label":"تسجيلات الدخول في 30 يومًا"},{"value":"Members","label":"الأعضاء الذين سجّلوا الدخول"},{"value":"Quiet","label":"عيادة موقوفة بلا نشاط"},{"value":"Empty","label":"لا بيانات استخدام بعد"},{"value":"Loading","label":"تحميل الاستخدام"},{"value":"Failed","label":"تعذّر تحميل الاستخدام"}],"default":"SignIns"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":1934}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'SignIns', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

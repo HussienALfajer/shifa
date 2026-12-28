@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>واتساب المنصة · A-09</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<link rel="stylesheet" href="a09/a09-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a09/a09-admin.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<header class="aTop"><strong>إدارة شفاء</strong><nav aria-label="التنقل"><span>العيادات</span><span class="on" aria-current="page">واتساب المنصة</span><span>الميزات التجريبية</span><span>الإعلانات</span><span>المدن والمناطق</span><span>القوائم السريرية</span></nav><span class="aGrow"></span><x-import component-from-global-scope="Shifa.Avatar" name="رامي الحلبي" size="sm"></x-import></header><main class="aMain"><div class="aHead"><div class="titles"><h1 class="title-md">واتساب المنصة</h1><span class="aCap">رقم التحقق من الهواتف، والإرسال في كل العيادات.</span></div></div><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.six }}"></x-import></section></sc-if><sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل الحالة" description="لم يصل الرد من الخادم." actions="{{ retryActions }}"></x-import></section></sc-if>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ halted }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="الإرسال متوقف في كل العيادات منذ 09:30." text="أوقفه رامي الحلبي. السبب: تنبيهات في 6 عيادات خلال ساعة. التحقق من الهواتف ما زال يعمل."></x-import></sc-if>
+<section class="aCard"><div class="aCardHead"><div class="titles"><h2 class="title-sm">رقم التحقق</h2><span class="aCap">{{ p.sub }}</span></div><x-import component-from-global-scope="Shifa.Badge" tone="{{ p.tone }}" icon="{{ p.icon }}" children="{{ p.word }}"></x-import></div>
+<sc-if value="{{ p.call }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="{{ p.tone }}" icon="warning" title="{{ p.ct }}" text="{{ p.cd }}"></x-import></sc-if>
+<sc-if value="{{ is.scan }}" hint-placeholder-val="{{ false }}"><div class="aCols"><div class="qrPane"><div class="a9qr big"><x-import component-from-global-scope="Shifa.QrCode" value="SHIFA-DRAWING-NOT-A-REAL-CODE" label="رمز ربط واتساب"></x-import></div><div class="waitLine"><x-import component-from-global-scope="Shifa.Spinner" size="sm" label="ننتظر المسح"></x-import><span>ننتظر المسح. يتجدد الرمز تلقائيًا.</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" on-click="{{ go.fresh }}" children="أوقف الربط"></x-import></div><ol class="a9Steps"><li><p>افتح <b>واتساب</b> على هاتف المنصة.</p></li><li><p>اختر <b>الأجهزة المرتبطة</b> ثم <b>ربط جهاز</b>.</p></li><li><p>وجّه الكاميرا إلى الرمز.</p></li></ol></div></sc-if>
+<sc-if value="{{ p.stats }}" hint-placeholder-val="{{ false }}"><div class="a9Stats"><div><b>{{ p.seen }}</b><span>آخر ظهور للهاتف</span></div><div><b>86</b><span>تحقق ناجح اليوم</span></div><div><b>5</b><span>لم يكتمل اليوم</span></div><div><b>3</b><span>من رقم مخفي اليوم</span></div></div></sc-if>
+<div class="aLine"><sc-if value="{{ p.link }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="phone" on-click="{{ go.scan }}" children="{{ p.link }}"></x-import></sc-if><sc-if value="{{ is.linked }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="x-circle" on-click="{{ go.unlinkAsk }}" children="فكّ الربط"></x-import></sc-if></div><span class="aCap">هذا الرقم لا يبدأ محادثة أبدًا. يرد مرة واحدة على رسالة التحقق.</span></section>
+<section class="aCard"><div class="aCardHead"><div class="titles"><h2 class="title-sm">الإرسال في كل العيادات</h2><span class="aCap">38 عيادة مربوطة · 1,640 رسالة اليوم · 22 لم تُرسل</span></div><sc-if value="{{ canStop }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="danger" start-icon="x-circle" on-click="{{ go.stopAll }}" children="أوقف الإرسال كله"></x-import></sc-if><sc-if value="{{ is.allStopped }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" on-click="{{ go.resumeAsk }}" children="أعد السماح بالإرسال"></x-import></sc-if></div>
+<div class="aLine"><b class="data">تحتاج انتباهًا</b><span class="tagN" title="تحسين 11">11</span></div><div class="aRows"><div class="aRow"><div class="t"><p>مجمع النجار الطبي</p><span>نبّهه واتساب اليوم 08:12</span></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="warning" children="موقوف 24 ساعة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="افتح"></x-import></div></div><div class="aRow"><div class="t"><p>مركز دلال لطب الأسنان</p><span>انفكّ أمس 19:05</span></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="danger" icon="x-circle" children="مفكوك"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="افتح"></x-import></div></div><div class="aRow"><div class="t"><p>مركز المصري الطبي</p><span>آخر ظهور 13/12</span></div><div class="tools"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="clock" children="غائب 10 أيام"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="افتح"></x-import></div></div></div></section></sc-if></main><sc-if value="{{ is.stopAll }}" hint-placeholder-val="{{ false }}"><div class="aOverlay"><div class="aModal" role="dialog" aria-modal="true" aria-label="توقف الإرسال في كل العيادات؟"><h2 class="title-sm">توقف الإرسال في كل العيادات؟</h2><span class="aCap">38 عيادة</span><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="312 رسالة تنتظر تنتقل إلى الاستقبال في عياداتها." text="يرى كل مالك أن الإدارة أوقفت الإرسال. التحقق من الهواتف يبقى يعمل (ف14)."></x-import><x-import component-from-global-scope="Shifa.Textarea" label="السبب" value="{{ st.why }}" on-value-change="{{ set.why }}" hint="يقرؤه المالكون."></x-import><div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.linked }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="danger" disabled="{{ noWhy }}" on-click="{{ go.allStopped }}" children="أوقف الإرسال كله"></x-import></div></div></div></sc-if><sc-if value="{{ is.resumeAsk }}" hint-placeholder-val="{{ false }}"><div class="aOverlay"><div class="aModal" role="dialog" aria-modal="true" aria-label="تعيد الإرسال في كل العيادات؟"><h2 class="title-sm">تعيد الإرسال في كل العيادات؟</h2><span class="aCap">38 عيادة</span><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="نبّه واتساب 6 عيادات قبل الإيقاف." text="تبقى موقوفة حتى يستأنف مالك كل منها. تعود الرسائل متباعدة في بقية العيادات."></x-import><x-import component-from-global-scope="Shifa.Textarea" label="السبب" value="{{ st.why }}" on-value-change="{{ set.why }}" hint="يُحفظ في سجل الإدارة."></x-import><div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.allStopped }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ noWhy }}" on-click="{{ go.linked }}" children="أعد السماح بالإرسال"></x-import></div></div></div></sc-if><sc-if value="{{ is.unlinkAsk }}" hint-placeholder-val="{{ false }}"><div class="aOverlay"><div class="aModal" role="dialog" aria-modal="true" aria-label="تفكّ رقم التحقق؟"><h2 class="title-sm">تفكّ رقم التحقق؟</h2><span class="aCap">يتوقف التحقق في كل شفاء</span><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="لن يستعيد أحد كلمة مروره بواتساب." text="ولن يوثّق مريض رقمه إلا في الاستقبال، حتى تربط رقمًا من جديد."></x-import><div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.linked }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="danger" on-click="{{ go.fresh }}" children="فكّ الربط"></x-import></div></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>واتساب المنصة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">صفحة جديدة لإدارة شفاء.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A09ClinicMessaging.dc.html">صفحة العيادة · الرسائل</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "linked", "label": "يعمل"}, {"value": "fresh", "label": "غير مربوط"}, {"value": "scan", "label": "بانتظار المسح"}, {"value": "down", "label": "توقف"}, {"value": "unlinkAsk", "label": "فكّ الربط: السؤال"}, {"value": "stopAll", "label": "الإيقاف: السؤال والسبب"}, {"value": "allStopped", "label": "متوقف"}, {"value": "resumeAsk", "label": "الإعادة: السؤال والسبب"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "linked"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1200}}'>
+const GROUPS = [{"title": "رقم التحقق", "items": [["linked", "يعمل"], ["fresh", "غير مربوط"], ["scan", "بانتظار المسح"], ["down", "توقف"], ["unlinkAsk", "فكّ الربط: السؤال"]]}, {"title": "الإرسال كله", "items": [["stopAll", "الإيقاف: السؤال والسبب"], ["allStopped", "متوقف"], ["resumeAsk", "الإعادة: السؤال والسبب"]]}, {"title": "حالات أخرى", "items": [["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'linked';
+
+const init = (view) => ({ why: '' });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const B = { sub: 'الرقم \u2066+963 9•• ••• 100\u2069 · رُبط 01/12/2026', word: 'يعمل', tone: 'success', icon: 'check-circle', seen: 'الآن', stats: true };
+ const M = { fresh: { sub: 'لا رقم بعد', word: 'غير مربوط', tone: 'neutral', icon: 'minus', stats: false, link: 'اربط رقم التحقق' }, scan: { sub: 'امسح الرمز من هاتف المنصة', word: 'بانتظار المسح', tone: 'info', icon: 'clock', stats: false }, down: { word: 'متوقف', tone: 'danger', icon: 'x-circle', call: true, ct: 'لا يعمل التحقق من الهواتف منذ 10:05.', cd: 'انفكّ الربط من الهاتف. من يحاول التحقق الآن يُطلب منه الانتظار أو رابط من مالك عيادته.', seen: '10:05', link: 'اربطه من جديد' } };
+ return { p: { ...B, ...(M[view] ?? {}) }, canStop: !on('allStopped','resumeAsk'), halted: on('allStopped','resumeAsk'), noWhy: !this.state.why.trim() }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تصحيح هاتف المالك · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 2102px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="PhoneDialog" width="390" height="2102" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Open","label":"نافذة التصحيح"},{"value":"Missing","label":"رقم فارغ"},{"value":"Sending","label":"جارٍ الحفظ"},{"value":"Invalid","label":"رفض الخادم: رقم غير صحيح"},{"value":"Pending","label":"للرقم عيادة أخرى لم يُكمل مالكها الإعداد"},{"value":"Offline","label":"لم يصل الرد: لا نعرف إن تغيّر"},{"value":"ServerError","label":"خطأ في الخادم"},{"value":"AccountExists","label":"أكمل المالك الإعداد أثناء ذلك"},{"value":"Issued","label":"حُفظ الرقم: الرابط الجديد مرة واحدة"}],"default":"Open"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":2102}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Open', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

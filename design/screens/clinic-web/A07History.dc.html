@@ -1,0 +1,210 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التاريخ المرضي · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="التاريخ المرضي كما حُمّل 10:38. تعديله يحتاج اتصالًا."></x-import></sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span>
+      <a class="navItem current" aria-current="page" href="A07History.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></a>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="vPage">
+        <div class="crumbs"><span>مرضاي</span><span>›</span><span>ريم أحمد العلي</span></div>
+        <x-import component-from-global-scope="Shifa.RecordHeader" title="ريم أحمد العلي" avatar-name="ريم أحمد العلي" id-label="ملف" id-value="10233" compact="{{ yes }}" badges="{{ badges }}"></x-import>
+        <div class="vAlerts" aria-label="التنبيهات"><sc-for list="{{ alerts }}" as="a" hint-placeholder-count="3"><span class="ac {{ a.cls }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ a.icon }}"></x-import><b>{{ a.k }}</b><span>{{ a.t }}</span></span></sc-for></div>
+        <div class="usTabs" role="tablist" aria-label="أقسام الملف"><span role="tab">البيانات</span><span role="tab">السجل السريري</span><span class="on" role="tab" aria-selected="true">التاريخ المرضي</span><span role="tab">المواعيد</span><span role="tab">الفواتير</span></div>
+        <div class="line"><span class="caption">{{ v.reviewed }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="check" disabled="{{ v.netOff }}" children="راجعتُه اليوم"></x-import><span class="tagN" title="تحسين 16">16</span></div>
+        <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ six }}"></x-import></section></sc-if>
+        <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل التاريخ المرضي" description="لم يصل الرد من الخادم." actions="{{ retryActions }}"></x-import></section></sc-if>
+        <sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+        <div class="hxGrid">
+          <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="6">
+            <section class="card" aria-label="{{ sec.title }}">
+              <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ sec.title }}</h2><span class="caption">{{ sec.sub }}</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="plus" disabled="{{ v.netOff }}" children="أضف"></x-import></div>
+              <sc-if value="{{ sec.isEmpty }}" hint-placeholder-val="{{ false }}"><span class="caption">{{ sec.emptyText }}</span></sc-if>
+              <sc-if value="{{ sec.hasNka }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check" children="لا حساسية معروفة"></x-import><span class="caption">سجّلها د. سامر حداد 02/11/2026</span></div></sc-if>
+              <sc-if value="{{ sec.hasRows }}" hint-placeholder-val="{{ true }}">
+              <div class="phRows">
+                <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="2">
+                  <div class="phRow {{ r.cls }}">
+                    <span class="t"><p><b>{{ r.name }}</b>{{ r.detail }}</p>
+                      <span><sc-for list="{{ r.badges }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" icon="{{ b.icon }}" children="{{ b.label }}"></x-import></sc-for><span>{{ r.meta }}</span></span>
+                      <sc-if value="{{ r.vers }}" hint-placeholder-val="{{ false }}"><div class="hxVers"><div><b>الآن</b><span>شديدة · طفح وضيق نفس</span><span>د. سامر حداد 16/12/2026 10:52</span></div><div><s>متوسطة · طفح</s><span>د. باسل الخطيب 12/05/2026</span></div></div></sc-if>
+                    </span>
+                    <span class="tools"><sc-if value="{{ r.canConfirm }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="check" children="أكّده"></x-import><span class="tagN gap" title="فجوة 19">ف19</span></sc-if><x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="{{ r.menuLabel }}" items="{{ r.menu }}"></x-import></span>
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
+            </section>
+          </sc-for>
+        </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ v.editor }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal wideModal" role="dialog" aria-modal="true" aria-labelledby="hxTitle">
+            <div class="cardHead"><div class="titles"><h2 id="hxTitle" class="title-sm">{{ v.edTitle }}</h2><span class="caption">{{ v.edSub }}</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق"></x-import></div>
+            <sc-if value="{{ v.edAllergy }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Input" label="المادة" default-value="{{ v.agent }}" error="{{ v.agentErr }}" placeholder="دواء أو طعام أو مادة"></x-import>
+              <div class="chipRow" aria-label="مواد شائعة"><sc-for list="{{ agents }}" as="c" hint-placeholder-count="6"><button type="button" class="pchip">{{ c }}</button></sc-for><span class="tagN" title="تحسين 15">15</span></div>
+              <x-import component-from-global-scope="Shifa.Input" label="التفاعل" default-value="{{ v.reaction }}" placeholder="مثلًا: طفح، ضيق نفس"></x-import>
+              <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="الشدة" items="{{ sevItems }}" default-value="{{ v.sev }}"></x-import>
+              <sc-if value="{{ v.nkaClash }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="الملف يقول «لا حساسية معروفة»:" text="حفظ هذه الحساسية يُنهي «لا حساسية معروفة» بتاريخ اليوم. تبقى في السجل."></x-import></sc-if>
+            </sc-if>
+            <sc-if value="{{ v.edChronic }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Input" label="المرض" default-value="داء السكري من النوع الثاني" hint="من القائمة إن فُعّلت، أو نص حر."></x-import>
+              <x-import component-from-global-scope="Shifa.Input" label="منذ سنة" default-value="2021"></x-import>
+            </sc-if>
+            <sc-if value="{{ v.edMed }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Input" label="الدواء" default-value="وارفارين" hint="نص حر حتى يصل دليل الأدوية (A-08)."></x-import>
+              <x-import component-from-global-scope="Shifa.Input" label="الجرعة" default-value="5 mg مساءً"></x-import>
+              <x-import component-from-global-scope="Shifa.RadioGroup" label="مضاد تخثر" orientation="horizontal" items="{{ yesNo }}" default-value="yes" hint="يظهر تنبيهًا في رأس كل شاشة سريرية."></x-import>
+            </sc-if>
+            <sc-if value="{{ v.edPreg }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.DatePicker" label="الموعد المتوقع للولادة" default-value="2027-05-20" min="2026-12-16"></x-import>
+              <span class="caption">يظهر «حامل · الولادة 20/05/2027» في الرأس، ويختفي وحده بعد هذا التاريخ.</span>
+            </sc-if>
+            <sc-if value="{{ v.edEnd }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.DatePicker" label="لم يعد قائمًا منذ" default-value="2026-12-16"></x-import>
+              <x-import component-from-global-scope="Shifa.Input" label="السبب" default-value="أُوقف الدواء" error="{{ v.endErr }}"></x-import>
+              <span class="caption">لا يُحذف: يبقى في التاريخ بعلامة «لم يعد قائمًا» ويخرج من التنبيهات.</span>
+            </sc-if>
+            <sc-if value="{{ v.edFlag }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.RadioGroup" label="تنبيه في رأس الشاشات" orientation="horizontal" items="{{ yesNo }}" default-value="{{ v.flag }}"></x-import></sc-if>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" children="{{ v.edSave }}"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>التاريخ المرضي · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">تبويب في ملف المريض، ومن «من الملف» في الزيارة. لا يُحذف بند: يُعدَّل بسجل أو يُنهى بسبب. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Chart.dc.html">ملف المريض</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "items", "label": "البنود"}, {"value": "empty", "label": "فارغ"}, {"value": "nka", "label": "لا حساسية معروفة"}, {"value": "allergy", "label": "حساسية جديدة"}, {"value": "nkaClash", "label": "حساسية بعد لا حساسية"}, {"value": "dupAgent", "label": "مادة مكررة"}, {"value": "chronic", "label": "مرض مزمن"}, {"value": "med", "label": "دواء مضاد تخثر"}, {"value": "preg", "label": "حمل"}, {"value": "history", "label": "سجل التعديل"}, {"value": "end", "label": "لم يعد قائمًا"}, {"value": "ended", "label": "أُنهي"}, {"value": "self", "label": "ذكره المريض"}, {"value": "offline", "label": "غير متصل"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "items"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح الطبيب 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1700}}'>
+const GROUPS = [
+  { title: 'العرض', items: [['items', 'البنود بأنواعها'], ['empty', 'لا تاريخ بعد'], ['nka', 'لا حساسية معروفة'], ['history', 'سجل تعديل بند'], ['ended', 'بند أُنهي'], ['self', 'ذكره المريض من التطبيق']] },
+  { title: 'الإضافة والتعديل', items: [['allergy', 'حساسية جديدة'], ['nkaClash', 'حساسية بعد «لا حساسية»'], ['dupAgent', 'مادة مكررة'], ['chronic', 'مرض مزمن'], ['med', 'دواء مضاد تخثر'], ['preg', 'حمل بموعد ولادة'], ['end', 'لم يعد قائمًا: السبب']] },
+  { title: 'حالات', items: [['offline', 'غير متصل'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const MENU = [{ value: 'edit', label: 'تعديل', icon: 'pencil' }, { value: 'flag', label: 'تنبيه في الرأس' }, { value: 'history', label: 'سجل التعديل', icon: 'clock' }, { separator: true }, { value: 'end', label: 'لم يعد قائمًا…' }];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'items', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'items' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const empty = is('empty');
+    const R = (name, detail, meta, badges, extra) => ({ name, detail: detail ? ` · ${detail}` : '', meta, badges, cls: '', vers: false, canConfirm: false, menu: MENU, menuLabel: `خيارات ${name}`, ...extra });
+    const alertB = { label: 'تنبيه', tone: 'outline', icon: 'bell' };
+    let allergies = [R('بنسلين', 'شديدة · طفح وضيق نفس', 'د. سامر حداد 16/12/2026 · عُدّل مرة', [{ label: 'شديدة', tone: 'outline', icon: 'warning' }, alertB], { vers: is('history'), cls: is('history') ? 'editing' : '' })];
+    if (is('self')) allergies.push(R('الغبار', 'عطاس', 'ذكرته المريضة من التطبيق 14/12/2026', [{ label: 'ذكره المريض', tone: 'outline', icon: 'user' }], { cls: 'self', canConfirm: true }));
+    let meds = [R('أملوديبين', '5 mg مرة يوميًا', 'منذ 2019 · د. سامر حداد', []), R('أوميبرازول', '20 mg قبل الفطور', is('ended') ? 'لم يعد قائمًا منذ 16/12/2026 · أُوقف الدواء' : 'منذ 05/2026 · د. باسل الخطيب', is('ended') ? [{ label: 'لم يعد قائمًا', tone: 'neutral', icon: 'x-circle' }] : [], { cls: is('ended') ? 'ended' : '' })];
+    const sections = [
+      { title: 'الحساسية', sub: 'تظهر تنبيهًا أحمر في كل شاشة سريرية', rows: is('nka') || empty ? [] : allergies, nka: is('nka'), emptyText: 'لم يُسأل بعد. سجّل حساسية أو «لا حساسية معروفة».' },
+      { title: 'الأمراض المزمنة', sub: 'من القائمة أو نص حر، مع سنة البدء', rows: empty ? [] : [R('ارتفاع ضغط الدم', '', 'منذ 2019 · د. سامر حداد', [alertB])], emptyText: 'لا أمراض مزمنة مسجّلة.' },
+      { title: 'الأدوية الحالية', sub: 'نص حر حتى دليل الأدوية (A-08)', rows: empty ? [] : meds, emptyText: 'لا أدوية مسجّلة.' },
+      { title: 'العمليات السابقة', sub: 'الاسم والسنة', rows: empty ? [] : [R('استئصال الزائدة', '', '2012 · ذكرته المريضة في العيادة', [])], emptyText: 'لا عمليات مسجّلة.' },
+      { title: 'العائلي والاجتماعي', sub: 'ملاحظات قصيرة', rows: empty ? [] : [R('الأب: سكري وضغط', '', 'د. سامر حداد 02/11/2026', []), R('لا تدخّن', '', 'د. سامر حداد 02/11/2026', [])], emptyText: 'لا ملاحظات.' },
+      { title: 'الحمل', sub: 'بموعد الولادة المتوقع؛ يختفي التنبيه بعده', rows: [], emptyText: 'غير مسجّل.' }
+    ].map((s) => ({ ...s, isEmpty: !s.rows.length && !s.nka, hasRows: s.rows.length > 0, hasNka: !!s.nka }));
+    const alerts = empty ? [{ cls: 'none', icon: 'info', k: 'لا تنبيهات', t: 'لم يُسجَّل تاريخ مرضي' }] : [
+      ...(is('nka') ? [] : [{ cls: 'critical', icon: 'warning', k: 'حساسية:', t: 'بنسلين · شديدة' }]),
+      { cls: 'warning', icon: 'heart-organ', k: 'مزمن:', t: 'ارتفاع ضغط الدم منذ 2019' },
+      ...(is('self') ? [{ cls: 'info selfReported', icon: 'info', k: 'ذكرته المريضة:', t: 'الغبار' }] : [])];
+    const ed = is('allergy', 'nkaClash', 'dupAgent', 'chronic', 'med', 'preg', 'end');
+    const titles = { allergy: 'حساسية جديدة', nkaClash: 'حساسية جديدة', dupAgent: 'حساسية جديدة', chronic: 'مرض مزمن', med: 'دواء حالي', preg: 'حمل', end: 'لم يعد قائمًا: أوميبرازول' };
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح الطبيب', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, six: 6, mounted: !this.state.flash, groups, sections, alerts,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      badges: [{ label: 'أنثى', tone: 'neutral' }, { label: '34 سنة', tone: 'neutral', icon: 'calendar' }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      agents: ['بنسلين', 'سلفا', 'أسبرين ومسكنات NSAIDs', 'لاتكس', 'فول سوداني', 'بيض'],
+      sevItems: [{ value: 'mild', label: 'خفيفة' }, { value: 'moderate', label: 'متوسطة' }, { value: 'severe', label: 'شديدة' }],
+      yesNo: [{ value: 'yes', label: 'نعم' }, { value: 'no', label: 'لا' }],
+      toasts: [{ type: 'success', title: 'أُنهي «أوميبرازول»', description: 'يبقى في التاريخ بعلامة «لم يعد قائمًا».' }],
+      v: {
+        offline: is('offline'), netOff: is('offline'), loading: is('loading'), error: is('error'), body: !is('loading', 'error'),
+        reviewed: empty ? 'لم يُراجَع بعد' : 'راجعه د. سامر حداد 02/11/2026',
+        editor: ed, edTitle: titles[view] ?? '', edSub: 'يُسجَّل باسمك ووقتك. لا يُحذف بعد الحفظ، ويُعدَّل بسجل.',
+        edAllergy: is('allergy', 'nkaClash', 'dupAgent'), edChronic: is('chronic'), edMed: is('med'), edPreg: is('preg'), edEnd: is('end'),
+        edFlag: is('allergy', 'nkaClash', 'dupAgent', 'chronic'), flag: is('chronic') ? 'yes' : 'yes',
+        agent: is('dupAgent') ? 'بنسلين' : is('allergy') ? '' : 'سلفا', agentErr: is('dupAgent') ? 'بنسلين في الحساسية من قبل. عدّل بندها بدل إضافته مرة ثانية.' : '',
+        reaction: is('allergy') ? '' : 'طفح', sev: 'moderate', nkaClash: is('nkaClash'), endErr: '',
+        edSave: is('end') ? 'أنهِ البند' : 'احفظ', toast: is('ended')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

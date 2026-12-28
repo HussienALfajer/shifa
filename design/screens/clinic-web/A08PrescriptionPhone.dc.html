@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>A08Prescription · phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A08Prescription" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,3400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "draft", "label": "مسودة محفوظة: ثلاثة أدوية"}, {"value": "empty", "label": "وصفة فارغة"}, {"value": "saving", "label": "يُحفظ"}, {"value": "search", "label": "بحث: «باراسي»"}, {"value": "searchWarn", "label": "بحث: أدوية تطابق حساسيتها"}, {"value": "noHit", "label": "بحث بلا نتيجة: نص حر"}, {"value": "editor", "label": "محرر السطر مفتوح"}, {"value": "last", "label": "نُسخت من آخر وصفة"}, {"value": "long", "label": "عشرة أدوية وأسماء طويلة"}, {"value": "allergy", "label": "أموكسيسيلين مع حساسية البنسلين"}, {"value": "related", "label": "مجموعة قريبة: قد يتشارك"}, {"value": "acked", "label": "أُقرّ التنبيه بسبب"}, {"value": "unchecked", "label": "نص حر ودواء بلا مجموعة"}, {"value": "duplicate", "label": "الدواء نفسه مرتين"}, {"value": "incomplete", "label": "سطر ناقص"}, {"value": "pregnant", "label": "حامل"}, {"value": "multi", "label": "حساسيتان، إحداهما لا تُقارن"}, {"value": "full", "label": "15 دواءً: الحد الأقصى"}, {"value": "clinicDrug", "label": "إضافة دواء إلى أدوية العيادة"}, {"value": "noAllergy", "label": "لم تُسجَّل الحساسية"}, {"value": "listHidden", "label": "قائمة الأدوية غير مفعّلة"}, {"value": "offline", "label": "غير متصل"}, {"value": "stale", "label": "كُتبت على جهاز آخر"}, {"value": "notPrinted", "label": "صادرة ولم تُطبع بعد"}, {"value": "issued", "label": "صادرة ومطبوعة"}, {"value": "cancelled", "label": "ملغاة"}, {"value": "signed", "label": "صادرة والزيارة موقّعة"}, {"value": "visit", "label": "بطاقة الوصفات"}, {"value": "signAsk", "label": "التوقيع ومعه مسودة"}, {"value": "otherDoctor", "label": "طبيب آخر يقرأ مسودة"}, {"value": "reception", "label": "الاستقبال: لا صلاحية"}, {"value": "support", "label": "دخول الدعم: قراءة"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "draft"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 3400}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'draft', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>
