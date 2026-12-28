@@ -1,6 +1,6 @@
 # B-01-01 Design slice: the dental chart in the visit, drawn and with its contract
 
-Status: In review · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-wcutts`
+Status: Done (#400, 2026-12-28) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-wcutts`
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [B-01b](../specs/dental/B-01b-dental-chart-reading.md) · Requirements: DEN-01 to DEN-15, DEN-24, DEN-25, DEN-49, DEN-57, DEN-62, CLN-33 to CLN-36, PAT-25
 
 ## Goal
