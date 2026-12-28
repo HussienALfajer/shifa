@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Living document · Last updated: 2026-12-28 · Owner: product owner
+Status: Living document · Last updated: 2026-12-29 · Owner: product owner
 
 Where the project stands and what comes next, on one page. A slice's status is the Status line of its file in [slices](slices/README.md): `node scripts/roadmap-status.mjs` prints them all, `node scripts/roadmap-status.mjs A-11b` those of one spec. This page changes when a phase, a spec or the order changes, never for a single slice, and stays under 6 KB. History: [archive](archive/roadmap-0-to-a.md), not read by sessions.
 
@@ -17,7 +17,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Specs approved 2026-12-28 ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); drawings and contract approved the same day; the seven code slices B-01-02 to B-01-08 follow in five steps; the first, B-01-02, is being built, and the work stops after it until the owner says to go on.
+- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Specs approved 2026-12-28 ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); drawings and contract approved the same day; the seven code slices B-01-02 to B-01-08 follow in five steps; the first, B-01-02, is merged (#403), and the work has stopped until the owner says to go on.
 - Spike S8 ([spec](specs/spikes/0.3-s8-charts.md)): the prototypes are built; the sessions with dentists have no date and no longer hold phase B back (OD-330), and the skeleton chart is postponed.
 - The clinic's home page: [spec A-13](specs/platform/A-13-clinic-home.md) is built (A-13-01 to A-13-04) and [audited](audits/A-13-2026-12-27.md).
 
