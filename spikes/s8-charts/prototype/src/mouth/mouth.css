@@ -370,6 +370,15 @@ body[data-explaining] .around {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%231f5fc0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 3.5h6M7 6.5l4-1M6.8 9.2l4.4-1M7.2 11.9l3.6-1M9 14.6v-9'/%3E%3C/svg%3E")
     center / contain;
 }
+.mouth .mouth-dot[data-tone="implant-plan"] {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  background:
+    #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%238a4fd0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 3.5h6M7 6.5l4-1M6.8 9.2l4.4-1M7.2 11.9l3.6-1M9 14.6v-9'/%3E%3C/svg%3E")
+    center / contain;
+}
 .mouth li[data-tone="canal"]::before {
   border: 4px solid var(--chart-existing);
   border-radius: 50%;
@@ -941,6 +950,17 @@ body[data-explaining] .around {
 }
 .mouth .drop:disabled {
   opacity: 0.3;
+}
+/* Nobody has said yet whether it bled. */
+.mouth .drop[data-open="true"] i {
+  border-style: dashed;
+}
+/* It did not bleed: a dash in place of the drop. */
+.mouth .drop[data-dry="true"] i {
+  height: 0;
+  border-width: 1.5px 0 0;
+  border-radius: 0;
+  transform: none;
 }
 .mouth .drop[aria-pressed="true"] i {
   border-color: #e3182a;

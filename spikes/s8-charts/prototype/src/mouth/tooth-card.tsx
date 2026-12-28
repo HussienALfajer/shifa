@@ -9,6 +9,7 @@ import {
   entries,
   isGone,
   record,
+  sharesPlace,
   type ToothRecord,
 } from '../dental/model.ts';
 import { ITEM_NAME, plainSurface, plannedName, surfaceName, toothName } from '../words.ts';
@@ -153,6 +154,9 @@ export function Recorded({
   const units = bridgesAt(chart, n);
   const list = entries(record(chart, n));
   const milk = n > 50;
+  const other = sharesPlace(n);
+  /** The history of the tooth that stood here before. */
+  const kept = chart.dentition === 'mixed' ? entries(record(chart, other)) : [];
   return (
     <div className="card recorded">
       <ul aria-label="المسجّل على هذا السن">
@@ -215,6 +219,18 @@ export function Recorded({
           <li className="quiet">لا شيء مسجّل على هذا السن</li>
         ) : null}
       </ul>
+      {kept.length > 0 ? (
+        <p className="quiet">
+          {`محفوظ من السن ${milk ? 'الدائم' : 'اللبني'} ${String(other)}: ${kept
+            .map((e) => {
+              const what =
+                e.layer === 'planned' ? `${plannedName(e.item)} مخطط له` : ITEM_NAME[e.item];
+              const on = e.surfaces.map((s) => surfaceName(other, s)).join('، ');
+              return on === '' ? what : `${what} (${on})`;
+            })
+            .join('، ')}.`}
+        </p>
+      ) : null}
       {list.length > 1 ? (
         <button type="button" className="pill" onClick={onClear}>
           مسح كل ما على السن

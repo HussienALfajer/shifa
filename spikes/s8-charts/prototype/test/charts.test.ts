@@ -239,11 +239,16 @@ describe('the perio exam', () => {
     let exam = put({}, a, { depth: 4, bleeding: true });
     exam = put(exam, b, { depth: 6 });
     expect(summary({}, way).bleeding).toBeUndefined();
+    // Nobody said yet whether b bled: no percentage is made up.
+    expect(summary(exam, way)).toMatchObject({ bled: 1, unasked: 1, bleeding: undefined });
+    exam = put(exam, b, { bleeding: false });
     expect(summary(exam, way)).toEqual({
       measured: 2,
       total: 18,
       deep: 2,
       veryDeep: 1,
+      bled: 1,
+      unasked: 0,
       bleeding: 50,
     });
     expect(summary(erase(exam, b, 'depth'), way).measured).toBe(1);

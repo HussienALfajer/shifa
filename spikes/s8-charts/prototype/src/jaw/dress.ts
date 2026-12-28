@@ -51,17 +51,30 @@ export function outline(seat: Placed, coat: THREE.Material): Undo | undefined {
   };
 }
 
+/** Through a gap with the gum clear, the teeth of the other side would stand in the empty place.
+ * They are shown again by the next `paint`. */
+export function clearBehind(m: Mouth, seat: Placed) {
+  const across = (s: number) => s * seat.s < 0;
+  for (const other of m.seats.values()) {
+    const t = other.jaw.teeth.get(other.n);
+    if (t && across(other.s) && other.n % 10 >= 3) t.group.visible = false;
+  }
+  for (const { mesh } of m.jaws.flatMap((j) => j.links)) {
+    mesh.geometry.computeBoundingSphere();
+    if (across(mesh.geometry.boundingSphere?.center.x ?? 0)) mesh.visible = false;
+  }
+}
+
 /** The tooth made clear, with its nerve inside, or the filling that took its place. A crown that was
  * just put on stays solid: it is what the patient gets. */
 export function openTooth(
   m: Mouth,
   seat: Placed,
-  filled: boolean,
-  solid: boolean,
+  { filled, solid, nerve: has }: { filled: boolean; solid: boolean; nerve: boolean },
 ): Undo | undefined {
   const t = seat.jaw.teeth.get(seat.n);
   const coat = m.coats.get(seat.n);
-  if (!t?.root || !t.crown || !coat) return undefined;
+  if (!has || !t?.root || !t.crown || !coat) return undefined;
   const { root, crown } = t;
   const pulp = inside(t.shape, t.basis, filled ? packed : nerve);
   pulp.renderOrder = 1;

@@ -144,6 +144,8 @@ const FLESH = { roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.28 };
 export function gumCoat(mood: Mood) {
   const perio = { value: 0 };
   const limit = { value: 0 };
+  /** The floor of a healthy, shallow pocket has a line of its own. */
+  const shallow = { value: 1 };
   const m = painted(
     new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, ...FLESH }),
     {
@@ -151,6 +153,7 @@ export function gumCoat(mood: Mood) {
       uniforms: {
         uPerio: perio,
         uLimit: limit,
+        uShallow: shallow,
         uLit: mood.glow,
         cMid: mood.hue.pocket,
         cDeep: mood.hue.deep,
@@ -163,7 +166,7 @@ export function gumCoat(mood: Mood) {
       shine: 'totalEmissiveRadiance += gumMark * uLit * .6;',
     },
   );
-  return { m, perio, limit };
+  return { m, perio, limit, shallow };
 }
 /** The tongue and the floor of the mouth, which fade out towards the throat. */
 export const softCoat = (mood: Mood) =>

@@ -23,12 +23,15 @@ export function BridgeMaker({
   onAdd: (units: { n: number; role: UnitRole }[]) => void;
   onCancel: () => void;
 }) {
-  const units = proposeUnits(chart, span).map((u) => ({ ...u, role: roles[u.n] ?? u.role }));
+  const units = proposeUnits(chart, span, layer).map((u) => ({
+    ...u,
+    role: roles[u.n] ?? u.role,
+  }));
   const no = whyNoBridge(chart, layer, units);
   return (
     <section className="card" aria-label="جسر جديد">
       <h2>{layer === 'planned' ? 'جسر مخطط له' : 'جسر موجود'}</h2>
-      <p className="quiet">الدعامة سن يحمل الجسر، والدمية سن صناعي مكان المفقود.</p>
+      <p className="quiet">الدعامة سن أو زرعة تحمل الجسر، والدمية سن صناعي مكان المفقود.</p>
       <ul>
         {units.map((u) => (
           <li key={u.n}>

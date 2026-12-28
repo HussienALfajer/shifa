@@ -7,89 +7,19 @@ import {
   attachmentLoss,
   beside,
   type Exam,
-  type Field,
   keyOf,
   MAX_DEPTH,
   onTheWay,
-  REAL_CHANGE,
   type Side,
   type SiteKey,
-  sameSite,
   sitesOf,
 } from '../perio/model.ts';
 import { place, SITE_WORD, sideWord } from '../perio/words.ts';
 import { plainSurface } from '../words.ts';
-import { depthTone, type Entering, FIELDS } from './gum-line.ts';
+import { type Entering, FIELDS } from './gum-line.ts';
+import { Drop, Value } from './gum-value.tsx';
 import { notMeasured } from './records.ts';
 import { CardHead } from './tooth-card.tsx';
-
-/** One number of the table. */
-function Value({
-  at,
-  field,
-  exam,
-  before,
-  entry,
-  near,
-}: {
-  at: SiteKey;
-  field: Field;
-  exam: Exam;
-  before: Exam;
-  entry: Entering;
-  /** On a neighbouring tooth: smaller, and without the last exam. */
-  near: boolean;
-}) {
-  const v = exam[keyOf(at)];
-  const here = entry.field === field && entry.at !== undefined && sameSite(entry.at, at);
-  const waiting = here ? (entry.tens ? '1_' : entry.minus ? '−' : '') : '';
-  const old = before[keyOf(at)]?.depth;
-  const rise = old !== undefined && v?.depth !== undefined ? v.depth - old : 0;
-  const value = v?.[field];
-  const then = field === 'depth' && old !== undefined ? `، في الفحص السابق ${String(old)} مم` : '';
-  const said = `${value === undefined ? 'بلا قياس' : `${String(value)} مم`}${then}`;
-  const name = field === 'depth' ? '' : 'حافة اللثة، ';
-  return (
-    <button
-      type="button"
-      className={field}
-      data-field={field}
-      data-near={near}
-      aria-current={here ? 'true' : undefined}
-      data-deep={field === 'depth' ? depthTone(v?.depth) : undefined}
-      aria-label={`${name}${near ? place(at) : `${sideWord(at.side, at.n)}، ${SITE_WORD[at.site]}`}: ${said}`}
-      onClick={() => {
-        entry.pick(at, field);
-      }}
-    >
-      <span dir="ltr">{waiting === '' ? (value ?? '·') : waiting}</span>
-      {field === 'depth' && !near && old !== undefined ? (
-        <small dir="ltr" data-worse={rise >= REAL_CHANGE}>
-          {rise >= REAL_CHANGE ? `▲${String(old)}` : old}
-        </small>
-      ) : null}
-    </button>
-  );
-}
-
-/** Bleeding is marked on its own place, whenever it is seen. */
-function Drop({ at, exam, entry }: { at: SiteKey; exam: Exam; entry: Entering }) {
-  const v = exam[keyOf(at)];
-  return (
-    <button
-      type="button"
-      className="drop"
-      disabled={v?.depth === undefined}
-      aria-pressed={v?.bleeding === true}
-      aria-label={`نزف: ${place(at)}`}
-      onClick={() => {
-        entry.bleed(at);
-      }}
-    >
-      <i />
-    </button>
-  );
-}
 
 /** Three teeth as they stand on the chart, the one that is measured in the middle. */
 function Table({
@@ -214,7 +144,7 @@ function Table({
               aria-label={`انتقل إلى السن ${String(t)}`}
               onClick={() => {
                 const [site] = sitesOf(t);
-                if (site) entry.pick({ n: t, side: active, site }, entry.field);
+                if (site) entry.go({ n: t, side: active, site });
               }}
             >
               {t}
@@ -317,8 +247,10 @@ export function GumCard({
               type="button"
               className="pill"
               data-tour="skip"
-              onClick={() => {
+              onClick={(e) => {
                 entry.skip(at.n);
+                // The same key pressed again must not skip the next tooth too.
+                e.currentTarget.blur();
               }}
             >
               {`تخطَّ السن ${String(at.n)}`}

@@ -2,21 +2,23 @@
 // after a record, and only × takes one away.
 import { useState } from 'react';
 import { isUpper, type Surface } from '../art/tooth.ts';
+import { ended, endPlanned, recordOn } from '../dental/done.ts';
 import {
-  addSurfaces,
   allTeeth,
   archTeeth,
   type Bridge,
+  bridgesAt,
   type Chart,
   clearTooth,
   type Entry,
-  has,
+  entries,
   isGone,
   type Layer,
   pushedAside,
   record,
   removeBridge,
   type SurfaceItem,
+  sharesPlace,
   sideEffect,
   swapMilk,
   toggleSurfaces,
@@ -25,8 +27,27 @@ import {
   type Whole,
   whyNot,
 } from '../dental/model.ts';
-import { ITEM_NAME, surfaceName } from '../words.ts';
+import { ITEM_NAME, plannedName, surfaceName } from '../words.ts';
 import { type Item, onSurface, type Tool, toolName } from './tools.tsx';
+
+/** What a treatment ended on its tooth, in words. */
+function endedWords(from: Chart, to: Chart, n: number): string {
+  const all = ended(from, to, n);
+  if (all.length === 0) return '';
+  const words = all.map((e) => {
+    const on = e.surfaces.map((s) => surfaceName(n, s)).join('، ');
+    const what = e.layer === 'planned' ? `خطة ${plannedName(e.item)}` : ITEM_NAME[e.item];
+    return on === '' ? what : `${what} (${on})`;
+  });
+  const left = entries(record(to, n)).find((e) => e.key === 'existing-caries');
+  const rest = left?.surfaces.map((s) => surfaceName(n, s)).join('، ');
+  const again = !all.some((e) => e.item === 'caries')
+    ? ''
+    : rest
+      ? ` ما زال النخر مسجّلًا على: ${rest}.`
+      : ' إن بقي نخر فسجّله من جديد.';
+  return ` وانتهى بذلك: ${words.join('، و')}.${again}`;
+}
 
 const EFFECT = {
   lost: ' أُزيل معه ما كان مسجّلًا على السن، وزر «تراجع» يعيده.',
@@ -68,10 +89,10 @@ export function useTeeth(
     );
   };
   /** `teeth`: where a record may have been pushed aside by the press, which is then told. */
-  const save = (next: Chart, words: string, teeth: readonly number[], at?: Layer) => {
+  const save = (next: Chart, words: string, teeth: readonly number[], at?: Layer, more = '') => {
     if (next === chart) return;
     const effect = sideEffect(chart, next, teeth);
-    setSaid(`${words}.${effect ? EFFECT[effect] : ''}`);
+    setSaid(`${words}.${effect ? EFFECT[effect] : more}`);
     setSteps([...steps, { n, words }]);
     onChart(next, at);
   };
@@ -109,14 +130,13 @@ export function useTeeth(
     const plan = layer === 'planned' ? ' (مخطط له)' : '';
     const on = onSurface(item) ? `، ${surfaces.map((s) => surfaceName(tooth, s)).join('، ')}` : '';
     const words = `السن ${String(tooth)}، ${toolName(item, layer)}${plan}${on}`;
-    const next = onSurface(item)
-      ? addSurfaces(chart, tooth, layer, surfaces, item)
-      : has(record(chart, tooth)[layer], item)
-        ? chart
-        : toggleWhole(chart, tooth, layer, item);
+    const next = recordOn(chart, tooth, layer, item, surfaces);
     setAsked(undefined);
     setPicked([]);
+    const treats = item === 'filling' || item === 'crown' || item === 'rootCanal';
     if (next === chart) setSaid(`${words}: مسجّل من قبل. للحذف اضغط ×.`);
+    else if (treats && layer === 'existing')
+      save(next, `سُجّل: ${words}`, [], layer, endedWords(chart, next, tooth));
     else save(next, `سُجّل: ${words}`, [tooth], layer);
   };
   /** Sides are toggled: each stays chosen until the record is made. */
@@ -207,8 +227,11 @@ export function useTeeth(
     setRole: (tooth: number, role: UnitRole) => {
       setRoles({ ...roles, [tooth]: role });
     },
-    saveBridge: (next: Chart) => {
-      save(next, `سُجّل الجسر ${span.join(' – ')}`, [], layer);
+    saveBridge: (built: Chart) => {
+      const next = endPlanned(built, built.bridges.at(-1));
+      const done = next.bridges.length < built.bridges.length;
+      const more = done ? ' وانتهت بذلك خطة الجسر.' : '';
+      save(next, `سُجّل الجسر ${span.join(' – ')}`, [], layer, more);
       dropBridge();
     },
     /** The whole line, or one of its surfaces. */
@@ -235,10 +258,16 @@ export function useTeeth(
     },
     swap: () => {
       if (n === undefined) return;
+      if (bridgesAt(chart, n).length > 0) {
+        refuse('السن جزء من جسر، احذف الجسر أولًا');
+        return;
+      }
       const next = swapMilk(chart, n);
       // A milk tooth and the permanent one share a place: the choice follows the place.
-      const now = n > 50 ? n - 40 : n + 40;
-      save(next, `مكان السن ${String(n)} الآن السن ${String(now)}`, []);
+      const now = sharesPlace(n);
+      const kept = entries(record(chart, n)).length > 0;
+      const more = kept ? ` ما سُجّل على السن ${String(n)} محفوظ في بطاقة السن ${String(now)}.` : '';
+      save(next, `مكان السن ${String(n)} الآن السن ${String(now)}`, [], undefined, more);
       setChosen(now);
       setPicked([]);
     },

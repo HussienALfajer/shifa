@@ -96,8 +96,9 @@ export function rootMesh(shape: ToothShape, st: Form, upper: boolean, C: Colours
     let prev: number[] | undefined;
     const K = 32,
       N = 130,
-      L = 12.5,
-      top = st.implantPlan ? 3.4 : 1.5;
+      // Only its cap stands out of the gum; the thread begins at the bone.
+      top = 1.3,
+      L = top + 11.6;
     const cap = (z: number) => {
       const c = new THREE.Color().copy(st.implantPlan ? C.plan : C.metal);
       const w = new THREE.Color('#f1ecfa');
@@ -118,7 +119,7 @@ export function rootMesh(shape: ToothShape, st: Form, upper: boolean, C: Colours
       const row: number[] = [];
       for (let k = 0; k < K; k++) {
         const an = (k / K) * 2 * Math.PI;
-        const thr = 0.24 * Math.sin((z / 0.95) * 2 * Math.PI + an) * smooth(0.14, 0.2, t);
+        const thr = 0.24 * Math.sin((z / 0.95) * 2 * Math.PI + an) * smooth(3.2, 4, -z);
         const r = (mix(2.15, 1.25, t) + thr) * Math.sqrt(clamp(1 - t ** 14)) + 0.02;
         const col = new THREE.Color().copy(st.implantPlan ? C.plan : C.metal);
         out.pos.push(r * Math.cos(an), r * Math.sin(an), z);

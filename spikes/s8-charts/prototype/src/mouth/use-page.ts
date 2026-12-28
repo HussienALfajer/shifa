@@ -50,7 +50,7 @@ export function useKeys(onKey: (e: KeyboardEvent) => void) {
   }, []);
 }
 /** A tooth's number typed as two digits; the first is forgotten after a moment. */
-export function useTyped(onNumber: (n: number) => void): [string, (digit: string) => void] {
+export function useTyped(onNumber: (n: number) => void): [string, (key: string) => void] {
   const [typed, setTyped] = useState('');
   useEffect(() => {
     if (typed === '') return undefined;
@@ -63,7 +63,9 @@ export function useTyped(onNumber: (n: number) => void): [string, (digit: string
   }, [typed]);
   return [
     typed,
-    (digit) => {
+    (key) => {
+      const digit = digitOf(key);
+      if (digit === undefined) return;
       if (typed === '') setTyped(digit);
       else {
         setTyped('');
@@ -71,6 +73,21 @@ export function useTyped(onNumber: (n: number) => void): [string, (digit: string
       }
     },
   ];
+}
+/** A button pressed with the mouse does not keep the keyboard: Enter or the space bar after it would
+ * press it once more, out of sight. Whoever goes from button to button with Tab still has it. */
+export function keepKeys(e: { target: EventTarget; preventDefault: () => void }) {
+  if (!(e.target instanceof Element) || !e.target.closest('button')) return;
+  e.preventDefault();
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+/** The digit of a key, on a keyboard that writes ٣ or ۳ as well as 3. */
+export function digitOf(key: string): string | undefined {
+  if (key.length !== 1) return undefined;
+  const code = key.charCodeAt(0);
+  const from = [0x30, 0x660, 0x6f0].find((zero) => code >= zero && code < zero + 10);
+  return from === undefined ? undefined : String(code - from);
 }
 /** The keys of the gum exam, wherever the focus is. */
 export function gumKey(
@@ -93,7 +110,8 @@ export function gumKey(
   const control = e.target instanceof Element && e.target.closest('button,[role=radio],[role=tab]');
   const busy = control instanceof Element && !control.hasAttribute('data-field');
   const forward = entry.at?.side === 'lingual' ? -1 : 1;
-  if (/^\d$/.test(e.key)) entry.enter(Number(e.key));
+  const digit = digitOf(e.key);
+  if (digit !== undefined) entry.enter(Number(digit));
   else if (e.key === '+') entry.setTens(!entry.tens);
   else if (e.key === '-' && entry.field === 'margin') entry.setMinus(!entry.minus);
   else if (e.key === 'Enter' && !busy && entry.resume) entry.goOn();

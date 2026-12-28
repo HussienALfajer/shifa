@@ -7,14 +7,16 @@ import {
   teethWithPockets,
   worse,
 } from '../perio/model.ts';
+import { inPlaces } from '../perio/words.ts';
 import { MOST_POCKETS } from './stories.ts';
-import { placesOf } from './strip.tsx';
 import { Pockets } from './tour.tsx';
 
 export interface GumNews {
   measured: number;
   pockets: number;
-  bleeding: number;
+  bled: number;
+  /** Percent; undefined while it is not known of every measured place. */
+  bleeding: number | undefined;
   /** Every place has a depth. */
   whole: boolean;
   /** Since the last exam; undefined without one. */
@@ -32,7 +34,8 @@ export function gumNews(
   return {
     measured,
     pockets,
-    bleeding: sums.bleeding ?? 0,
+    bled: sums.bled,
+    bleeding: sums.bleeding,
     whole: sums.measured === sums.total,
     since: date
       ? {
@@ -52,8 +55,6 @@ const teethOf = (n: number) =>
       ? 'سنّين'
       : `${String(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'أسنان' : 'سنًا'}`;
 
-/** «في» and so many places. */
-const inPlaces = (n: number) => `في ${n === 2 ? 'موضعين' : placesOf(n)}`;
 function change({ date, deeper, lighter }: NonNullable<GumNews['since']>): string {
   const said = [
     deeper > 0 ? `ازداد العمق ${inPlaces(deeper)}` : '',
@@ -64,15 +65,22 @@ function change({ date, deeper, lighter }: NonNullable<GumNews['since']>): strin
     : `منذ فحص ${date} ${said.join('، و')}.`;
 }
 
-export function gumWords({ measured, pockets, bleeding, whole, since }: GumNews): string[] {
+/** Nothing is said of a bleeding that nobody looked for. */
+function blood({ bled, bleeding }: Pick<GumNews, 'bled' | 'bleeding'>): string {
+  if (bleeding === 0) return 'لم تنزف اللثة عند القياس.';
+  if (bled === 0) return '';
+  const where = bleeding === undefined ? inPlaces(bled) : `في ${String(bleeding)}% من المواضع`;
+  return `نزفت اللثة ${where}، والنزف علامة التهاب.`;
+}
+
+export function gumWords(news: GumNews): string[] {
+  const { measured, pockets, whole, since } = news;
   const found = pockets === 0 ? 'ولم نجد جيوبًا' : `ووجدنا جيوبًا حول ${teethOf(pockets)}`;
   const some = pockets > MOST_POCKETS ? ' سنعرض أهمّها.' : '';
   return [
     // Without pockets the gum may still bleed: it is not called healthy.
     `قسنا اللثة حول ${teethOf(measured)}، ${found}.${some}${whole ? '' : ' لم يكتمل الفحص بعد.'}`,
-    bleeding === 0
-      ? 'لم تنزف اللثة عند القياس.'
-      : `نزفت اللثة في ${String(bleeding)}% من المواضع، والنزف علامة التهاب.`,
+    blood(news),
     since ? change(since) : '',
   ].filter((s) => s !== '');
 }

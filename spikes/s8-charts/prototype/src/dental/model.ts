@@ -90,9 +90,22 @@ function save(chart: Chart, n: number, next: ToothRecord): Chart {
   };
 }
 
+/** A planned bridge that stands on this place. */
+const holdsPlanned = (chart: Chart, n: number) =>
+  bridgesAt(chart, n).some((b) => b.role === 'abutment' && b.bridge.layer === 'planned');
+
+/** What would come back when a record is taken off could not hold the bridge planned on it. */
+const losesHold = (chart: Chart, n: number) =>
+  holdsPlanned(chart, n) && empty(record(chart, n).before ?? HEALTHY, 'planned');
+
 /** A bridge that needs the tooth, or its gap; a failing abutment may still be planned out. */
 function heldBy(chart: Chart, n: number, layer: Layer, off: boolean): string | undefined {
+  const t = record(chart, n);
+  const implant = has(t.planned, 'implant');
+  if (off && layer === 'existing' && losesHold(chart, n)) return 'هنا دعامة جسر، احذف الجسر أولًا';
   const held = bridgesAt(chart, n).some(({ bridge, role }) => {
+    // The bridge will stand on an implant, not on the tooth that goes.
+    if (role === 'abutment' && implant && bridge.layer === 'planned') return false;
     if (role === 'abutment') return !off && (layer === 'existing' || bridge.layer === 'planned');
     return off && (layer === 'existing' || bridge.layer === 'planned');
   });
@@ -129,6 +142,11 @@ export function whyNot(
       if (isPrimary(n)) return 'لا زرعة مكان سن لبني';
       if (!existing && implant) return 'فيه زرعة';
       if (!existing && !gone && !taken) return 'سجّل السن مفقودًا أو مقلوعًا، أو خطّط لقلعه أولًا';
+      if (!existing && has(t.planned, 'implant') && holdsPlanned(chart, n))
+        return 'الزرعة دعامة لجسر، احذف الجسر أولًا';
+      if (existing && implant && losesHold(chart, n)) return 'الزرعة دعامة لجسر، احذف الجسر أولًا';
+      if (!has(t[layer], 'implant') && bridgesAt(chart, n).some((b) => b.role === 'pontic'))
+        return 'هنا دمية جسر، احذف الجسر أولًا';
       return inBridge.some((b) => b.layer === 'existing') ? 'السن جزء من جسر' : undefined;
     case 'extracted':
     case 'missing':
@@ -181,8 +199,10 @@ export function toggleWhole(chart: Chart, n: number, layer: Layer, item: Whole):
   if (layer === 'existing' && (item === 'missing' || item === 'extracted' || item === 'implant')) {
     if (on) return save(chart, n, t.before ?? { ...t, existing: NOTHING });
     // What is gone keeps no findings; of the plan, only what replaces it stays.
-    const stays = item === 'implant' ? [] : t.planned.whole.filter((w) => w === 'implant');
-    const crown = stays.length > 0 && has(t.planned, 'crown') ? (['crown'] as const) : [];
+    const planned = has(t.planned, 'implant');
+    const stays = planned && item !== 'implant' ? (['implant'] as const) : [];
+    // The crown is still to come when its implant is in.
+    const crown = planned && has(t.planned, 'crown') ? (['crown'] as const) : [];
     return save(chart, n, {
       existing: { surfaces: {}, whole: [item] },
       planned: { surfaces: {}, whole: [...stays, ...crown] },
@@ -204,13 +224,13 @@ export function toggleWhole(chart: Chart, n: number, layer: Layer, item: Whole):
   return save(chart, n, { ...t, [layer]: { surfaces, whole } });
 }
 
-/** In a bridge the gap itself stays, or the bridge would hang over a whole tooth. */
+/** In a bridge the gap or the implant stays, or the bridge would hang over a whole tooth. */
 export function clearTooth(chart: Chart, n: number): Chart {
   const t = record(chart, n);
   if (bridgeOf(chart, n).length === 0) return save(chart, n, HEALTHY);
   const keep = (l: ToothLayer): ToothLayer => ({
     surfaces: {},
-    whole: l.whole.filter((w) => w === 'missing' || w === 'extracted'),
+    whole: l.whole.filter((w) => REPLACES.includes(w)),
   });
   return save(chart, n, { existing: keep(t.existing), planned: keep(t.planned) });
 }
@@ -227,17 +247,19 @@ export function spanOf(chart: Chart, chosen: readonly number[]): number[] | unde
   return arch.slice(from, to + 1);
 }
 
-/** The ends hold the bridge and the rest hangs between them, unless a tooth in it can hold too. */
-export function proposeUnits(
+/** Nothing will stand here to hold a bridge; an implant that is planned holds a planned one. */
+function empty(t: ToothRecord, layer: Layer): boolean {
+  if (layer === 'existing') return isGone(t);
+  return (isGone(t) || has(t.planned, 'extracted')) && !has(t.planned, 'implant');
+}
+
+/** What can hold the bridge holds it, and the rest hangs between. */
+export const proposeUnits = (
   chart: Chart,
   span: readonly number[],
-): { n: number; role: UnitRole }[] {
-  return span.map((n, i) => {
-    const gone = isGone(record(chart, n)) || has(record(chart, n).planned, 'extracted');
-    const end = i === 0 || i === span.length - 1;
-    return { n, role: end && !gone ? 'abutment' : gone ? 'pontic' : 'abutment' };
-  });
-}
+  layer: Layer = 'planned',
+): { n: number; role: UnitRole }[] =>
+  span.map((n) => ({ n, role: empty(record(chart, n), layer) ? 'pontic' : 'abutment' }));
 
 export function whyNoBridge(
   chart: Chart,
@@ -250,10 +272,15 @@ export function whyNoBridge(
   if (!units.some((u) => u.role === 'abutment')) return 'الجسر يحتاج دعامة واحدة على الأقل';
   for (const { n, role } of units) {
     const t = record(chart, n);
-    const absent = isGone(t) || (layer === 'planned' && has(t.planned, 'extracted'));
-    if (role === 'abutment' && absent) return `السن ${String(n)} لا يصلح دعامة لأنه غير موجود`;
+    const absent = empty(t, layer);
+    if (role === 'abutment' && absent)
+      return has(t.planned, 'implant')
+        ? `زرعة السن ${String(n)} مخطط لها ولم توضع بعد، فلا تحمل جسرًا موجودًا`
+        : `السن ${String(n)} لا يصلح دعامة لأنه غير موجود`;
     if (role === 'pontic' && !absent)
-      return `السن ${String(n)} موجود. سجّله مفقودًا أو مقلوعًا قبل أن يكون دمية`;
+      return layer === 'planned' && has(t.planned, 'implant')
+        ? `مكان السن ${String(n)} زرعة مخطط لها، فهو دعامة`
+        : `السن ${String(n)} موجود. سجّله مفقودًا أو مقلوعًا قبل أن يكون دمية`;
     if (bridgeOf(chart, n).some((b) => b.layer === layer)) return `السن ${String(n)} في جسر آخر`;
   }
   return undefined;
@@ -278,20 +305,26 @@ export const removeBridge = (chart: Chart, id: number): Chart => ({
   bridges: chart.bridges.filter((b) => b.id !== id),
 });
 
-/** In a mixed dentition: the milk tooth fell, or the permanent one is not through yet. */
+/** The milk tooth of a permanent one, or the other way round: they share a place. */
+export const sharesPlace = (n: number) => (isPrimary(n) ? permanentOf(n) : milkOf(n));
+/** In a mixed dentition: the milk tooth fell, or the permanent one is not through yet. What was
+ * recorded on the one that goes stays its history. A tooth in a bridge does not change. */
 export function swapMilk(chart: Chart, n: number): Chart {
   const permanent = isPrimary(n) ? permanentOf(n) : n;
   if (chart.dentition !== 'mixed' || permanent % 10 > 5) return chart;
+  if (bridgeOf(chart, n).length > 0) return chart;
   const there = chart.milk.includes(permanent);
   return {
     ...chart,
-    teeth: without(chart.teeth, n),
-    bridges: chart.bridges.filter((b) => !b.units.some((u) => u.n === n)),
     milk: there ? chart.milk.filter((m) => m !== permanent) : [...chart.milk, permanent],
   };
 }
 
 const REPLACES: readonly Entry['item'][] = ['missing', 'extracted', 'implant'];
+/** A plan that is now in the mouth is done, not lost. */
+const carriedOut = (e: Entry, now: readonly Entry[]) =>
+  e.key === 'planned-extracted' ||
+  (e.key === 'planned-implant' && now.some((x) => x.key === 'existing-implant'));
 /** What a change did beside the press itself: took records away, or brought them back. */
 export function sideEffect(
   from: Chart,
@@ -303,8 +336,7 @@ export function sideEffect(
     const lost = old.filter((e) => !now.some((x) => x.key === e.key));
     const added = now.filter((e) => !old.some((x) => x.key === e.key));
     if (added.some((e) => REPLACES.includes(e.item))) {
-      // A planned extraction that was carried out is done, not lost.
-      return lost.some((e) => e.key !== 'planned-extracted') ? 'lost' : undefined;
+      return lost.some((e) => !carriedOut(e, now)) ? 'lost' : undefined;
     }
     if (lost.length > 0 && added.length > 0) {
       return lost.every((e) => REPLACES.includes(e.item)) ? 'restored' : 'lost';
@@ -320,10 +352,8 @@ export function pushedAside(chart: Chart, n: number, layer: Layer, item: Whole):
   const next = toggleWhole(chart, n, layer, item);
   if (sideEffect(chart, next, [n]) !== 'lost') return [];
   const now = entries(record(next, n));
-  // A planned extraction that was carried out is done, not lost.
   return entries(record(chart, n)).filter(
-    (e) =>
-      !now.some((x) => x.key === e.key) && !(item === 'extracted' && e.key === 'planned-extracted'),
+    (e) => !now.some((x) => x.key === e.key) && !carriedOut(e, now),
   );
 }
 

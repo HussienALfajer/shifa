@@ -45,13 +45,13 @@ vec3 mark = vec3(0.); float hole = 0.; {
 
 /** A pocket is a band on the gum whose height is the pocket's depth, to scale. */
 export const GUM_HEAD = /* glsl */ `
-uniform float uPerio, uLit, uLimit; uniform vec3 cMid, cDeep, cCalm, cFlesh; vec3 gumMark = vec3(0.);`;
+uniform float uPerio, uLit, uLimit, uShallow; uniform vec3 cMid, cDeep, cCalm, cFlesh; vec3 gumMark = vec3(0.);`;
 export const GUM_BODY = /* glsl */ `
 { diffuseColor.rgb *= cFlesh;
  float y = vGum.x, d = vGum.y; float w = clamp(fwidth(y - d), 1e-3, .5); float in1 = 1. - smoothstep(-w, w, y - d); float deep = smoothstep(2.7, 3.9, d);
  vec3 c = mix(cMid, cDeep, smoothstep(4.8, 5.4, d)); float line = (1. - smoothstep(w * .9, w * 2., abs(y - d))) * step(.5, d) * (1. - step(60., y));
  vec3 g = mix(diffuseColor.rgb, cCalm, uPerio * .45); float a = in1 * deep * uPerio;
- g = mix(g, c, a * .8); g = mix(g, mix(vec3(1.), c * .45, deep), line * uPerio * mix(.6, 1., deep)); float three = (1. - smoothstep(.1, .1 + w, abs(y - 3.))) * step(3.4, d) * uLimit; g = mix(g, vec3(1.), three); gumMark = mix(c * a, vec3(1.), three); diffuseColor.rgb = g; }`;
+ g = mix(g, c, a * .8); g = mix(g, mix(vec3(1.), c * .45, deep), line * uPerio * mix(.6 * uShallow, 1., deep)); float three = (1. - smoothstep(.1, .1 + w, abs(y - 3.))) * step(3.4, d) * uLimit; g = mix(g, vec3(1.), three); gumMark = mix(c * a, vec3(1.), three); diffuseColor.rgb = g; }`;
 /** Bone begins a little below the floor of the pocket; what lies far behind is left out. */
 export const BONE_BODY = /* glsl */ `
 if (vViewPosition.z > uFar) discard; float crest = max(vGum.y, 1.) + 1.9; if (vGum.x < crest) discard;
