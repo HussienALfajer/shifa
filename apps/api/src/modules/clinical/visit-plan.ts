@@ -100,7 +100,8 @@ async function writePlan(tx: Tx, actor: RxActor, visit: VisitRow, text: string):
     tx,
     actor,
     visit.id,
-    { linkId: PLAN, text, copiedFrom: null },
+    // A bundle's own words come and go beside those of the teeth.
+    { linkId: PLAN, text, copiedFrom: null, dentalRecords: current?.dentalRecords ?? null },
     current,
   );
   await auditVisit(tx, actor, 'clinical.note_saved', visit.id, {

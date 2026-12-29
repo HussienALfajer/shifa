@@ -42,6 +42,8 @@ export interface PatientPrincipal extends PatientReach {
   readonly client: 'web' | 'app';
   /** Set while the account is being deleted: only @OpenWhileDeleting routes answer it. */
   readonly deletesOn: Date | null;
+  /** What the app says it is (`x-shifa-app`); absent: the site, or one that does not say. */
+  readonly appVersion?: string | undefined;
 }
 
 export interface PatientPort {

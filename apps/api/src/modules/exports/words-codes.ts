@@ -34,6 +34,7 @@ const REPORT_KIND: Words = {
   sick_leave: 'إجازة مرضية',
   medical_report: 'تقرير طبي',
   referral: 'إحالة',
+  dental_chart: 'مخطط الأسنان',
 };
 const CLINIC_TYPE: Words = {
   solo: 'طبيب واحد',

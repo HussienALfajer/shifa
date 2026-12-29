@@ -10,12 +10,20 @@ import { doctorProfile, membership, type Tx } from '@shifa/db';
 import { and, eq } from 'drizzle-orm';
 import { featureOn } from '../entitlements/index.ts';
 import { chartHasTeeth } from './teeth-store.ts';
-import { type ClinicalWho, mayRead, ownWritable, type ReadableVisit } from './visit-access.ts';
+import {
+  type ClinicalWho,
+  mayPrintIn,
+  mayRead,
+  mayWrite,
+  ownWritable,
+  type ReadableVisit,
+} from './visit-access.ts';
 
 export const DENTAL_PACK = 'pack.dental';
 export type ToothWriterName = 'dentist' | 'assistant';
 
-async function isDentist(tx: Tx, memberId: string): Promise<boolean> {
+/** A doctor the platform verified with the dental specialty, who works here. */
+export async function isDentist(tx: Tx, memberId: string): Promise<boolean> {
   const [row] = await tx
     .select({ id: membership.id })
     .from(membership)
@@ -48,6 +56,22 @@ export async function toothWriter(
   if (!(await isDentist(tx, doctorMemberId))) return null;
   return own ? 'dentist' : 'assistant';
 }
+
+/**
+ * Whether the member prints the mouth under the letterhead of `branchId` (B-01-06): a dentist who
+ * reads and writes notes there and prints papers. The paper is theirs, so they can cancel it too.
+ */
+export const printsMouth = async (
+  tx: Tx,
+  who: ClinicalWho,
+  me: string | null,
+  branchId: string,
+): Promise<boolean> =>
+  me !== null &&
+  mayRead(who, branchId) &&
+  mayWrite(who, branchId) &&
+  mayPrintIn(who, branchId) &&
+  (await isDentist(tx, me));
 
 /**
  * What the visit, or the chart alone, has of the dental chart. A clinic without `pack.dental` and

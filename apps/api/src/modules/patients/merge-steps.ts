@@ -28,6 +28,7 @@ import {
   moveAttachments,
   moveDocuments,
   moveHistory,
+  moveMouthRelease,
   moveProblems,
   moveReports,
   moveVisits,
@@ -319,6 +320,8 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
   { constraint: 'visit_patient_fk', run: moveVisits },
   { constraint: 'visit_from_patient_fk', run: keepOrigin },
+  // After the visits it was sent from: the database asks where they are.
+  { constraint: 'patient_release_patient_fk', run: moveMouthRelease },
   { constraint: 'chart_problem_patient_fk', run: moveProblems },
   { constraint: 'history_item_patient_fk', run: moveHistory },
   { constraint: 'history_item_from_patient_fk', run: keepOrigin },

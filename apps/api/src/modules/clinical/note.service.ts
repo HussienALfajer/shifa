@@ -5,6 +5,7 @@
 // the saved ones. The same text as the server's is never a conflict. A repeated command answers what
 // it answered the first time. The sections' keys and lengths are checked against the version of the
 // template the visit was opened with (@shifa/clinical-templates), never the client's word.
+import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import { answerProblem } from '@shifa/clinical-templates';
 import type {
@@ -29,6 +30,7 @@ import {
   heldCommand,
   keepCommand,
   lockVisit,
+  type NotedRecords,
   type SectionRow,
   sectionsOf,
   touchVisit,
@@ -75,6 +77,14 @@ async function assertCopies(
   if (issues.length > 0) throw new RequestValidationError(issues);
 }
 
+const notedIn = (row: SectionRow | undefined) =>
+  (row?.dentalRecords ?? []).map(({ recordId, version }) => ({ recordId, version }));
+const sameRecords = (a: NotedRecords, b: NotedRecords) => {
+  const keys = (all: NotedRecords) =>
+    all.map((r) => `${r.recordId} ${String(r.version)}`).toSorted();
+  return isDeepStrictEqual(keys(a), keys(b));
+};
+
 /** A saved section with the id of the visit it was copied from. */
 type SavedSection = Omit<VisitSection, 'copiedFrom'> & { source: string | null };
 
@@ -112,6 +122,7 @@ async function conflictsOf(
       version: row?.version ?? 0,
       savedAt: row?.savedAt.toISOString() ?? null,
       byName: row ? (names.get(row.savedBy) ?? null) : null,
+      dentalRecords: notedIn(row),
     },
   }));
 }
@@ -127,11 +138,13 @@ export class NoteService {
   /** What makes a repeat of a command the same save: its sections as sent. */
   #hash(sections: readonly Sent[]): string {
     return this.hashes.of(
-      sections.map(({ linkId, baseVersion, text, copiedFrom }) =>
-        copiedFrom === undefined
-          ? [linkId, baseVersion, text]
-          : [linkId, baseVersion, text, copiedFrom],
-      ),
+      sections.map(({ linkId, baseVersion, text, copiedFrom, dentalRecords }) => [
+        linkId,
+        baseVersion,
+        text,
+        ...(copiedFrom === undefined ? [] : [copiedFrom]),
+        ...(dentalRecords === undefined ? [] : [{ dentalRecords }]),
+      ]),
     );
   }
 
@@ -189,17 +202,20 @@ export class NoteService {
     const kept: SavedSection[] = [];
     const written: Record<string, number> = {};
     const stale: string[] = [];
-    for (const { linkId, text, baseVersion, copiedFrom } of body.sections) {
+    for (const { linkId, text, baseVersion, copiedFrom, dentalRecords } of body.sections) {
       const current = held.get(linkId);
       const version = current?.version ?? 0;
       const mark = current?.copiedFromVisitId ?? null;
       const sameText = text === (current?.text ?? '');
-      if (sameText && (copiedFrom === undefined || copiedFrom === mark)) {
+      const isMarked = copiedFrom === undefined || copiedFrom === mark;
+      const isNamed =
+        dentalRecords === undefined || sameRecords(dentalRecords, current?.dentalRecords ?? []);
+      if (sameText && isMarked && isNamed) {
         kept.push({ linkId, text, version, source: mark });
       } else if (baseVersion !== version) stale.push(linkId);
       else {
-        const source = copiedFrom ?? null;
-        const next = { linkId, text, copiedFrom: source };
+        const source = copiedFrom ?? (sameText ? mark : null);
+        const next = { linkId, text, copiedFrom: source, dentalRecords };
         written[linkId] = await writeSection(tx, actor, id, next, current);
         kept.push({ linkId, text, version: written[linkId], source });
       }

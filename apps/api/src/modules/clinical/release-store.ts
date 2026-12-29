@@ -3,7 +3,7 @@
 // attachment. Each change is a new version, kept whole; a summary's words are in the versions only
 // and never in audit data, logs or errors.
 import { randomUUID } from 'node:crypto';
-import type { VisitSummaryDraft } from '@shifa/contracts';
+import { MouthCopy, type VisitSummaryDraft } from '@shifa/contracts';
 import {
   auditEvent,
   patientRelease,
@@ -12,7 +12,8 @@ import {
   type ReleaseStateName,
   type Tx,
 } from '@shifa/db';
-import { and, eq, inArray } from 'drizzle-orm';
+import type { SentRecord } from '@shifa/dental-chart';
+import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { linksOfChart } from '../patients/index.ts';
 import { addAppNews } from '../realtime/index.ts';
 
@@ -22,7 +23,9 @@ export type ReleaseRow = typeof patientRelease.$inferSelect;
 export type ReleaseOf =
   | { readonly documentId: string }
   | { readonly attachmentId: string }
-  | { readonly visitId: string };
+  | { readonly visitId: string }
+  /** The chart whose mouth it is: the only one a merge moves by itself (patients/merge-clinical.ts). */
+  | { readonly patientId: string };
 
 export interface ReleaseActor {
   readonly tenantId: string;
@@ -38,12 +41,19 @@ const subjectOf = (of: ReleaseOf) =>
     ? ({ subject: 'document', id: of.documentId } as const)
     : 'attachmentId' in of
       ? ({ subject: 'attachment', id: of.attachmentId } as const)
-      : ({ subject: 'summary', id: of.visitId } as const);
+      : 'patientId' in of
+        ? ({ subject: 'teeth', id: of.patientId } as const)
+        : ({ subject: 'summary', id: of.visitId } as const);
 
 export async function findRelease(tx: Tx, of: ReleaseOf): Promise<ReleaseRow | undefined> {
-  const { documentId, attachmentId, visitId } = patientRelease;
+  const { documentId, attachmentId, visitId, patientId } = patientRelease;
   const { subject, id } = subjectOf(of);
-  const column = { document: documentId, attachment: attachmentId, summary: visitId }[subject];
+  const column = {
+    document: documentId,
+    attachment: attachmentId,
+    summary: visitId,
+    teeth: patientId,
+  }[subject];
   const [row] = await tx.select().from(patientRelease).where(eq(column, id));
   return row;
 }
@@ -76,6 +86,33 @@ export async function summaryOf(tx: Tx, release: ReleaseRow): Promise<VisitSumma
   return { found: words.found, todo: words.todo, followUp: words.followUp };
 }
 
+/** A mouth as it was sent (B-01-06): from which visit, the copy, and the records it was made of. */
+export interface SentMouth {
+  readonly visitId: string;
+  readonly copy: MouthCopy;
+  readonly sent: readonly SentRecord[];
+}
+const {
+  releaseId: ofRelease,
+  version: atVersion,
+  visitId: fromVisit,
+  mouth,
+  sent,
+} = patientReleaseVersion;
+/** The last mouth of `release` that was sent, also once it was taken back. */
+export async function sentMouth(tx: Tx, release: ReleaseRow): Promise<SentMouth | undefined> {
+  const [row] = await tx
+    .select({ visitId: fromVisit, mouth, sent })
+    .from(patientReleaseVersion)
+    .where(and(eq(ofRelease, release.id), isNotNull(mouth)))
+    .orderBy(desc(atVersion))
+    .limit(1);
+  if (!row || row.visitId === null || row.sent === null) return undefined;
+  // Written by this module alone, from `sentRecords`.
+  const records = row.sent as readonly SentRecord[];
+  return { visitId: row.visitId, copy: MouthCopy.parse(row.mouth), sent: records };
+}
+
 /** The next version of `before`, or the first; `because`: what else in the clinic caused it. */
 export async function writeRelease(
   tx: Tx,
@@ -86,10 +123,11 @@ export async function writeRelease(
     state: ReleaseStateName;
     how: ReleaseHowName;
     words?: VisitSummaryDraft;
+    mouth?: SentMouth;
     because?: 'issue' | 'wrong_patient' | 'file_hidden';
   },
 ): Promise<ReleaseRow> {
-  const { state, how, words, because } = next;
+  const { state, how, words, mouth: sentNow, because } = next;
   const { subject, id } = subjectOf(of);
   const now = { state, how, at, by: userId };
   const [row] = before
@@ -109,6 +147,7 @@ export async function writeRelease(
     version: row.version,
     ...now,
     ...(words ? { found: words.found, todo: words.todo, followUp: words.followUp } : {}),
+    ...(sentNow ? { visitId: sentNow.visitId, mouth: sentNow.copy, sent: sentNow.sent } : {}),
   });
   await tx.insert(auditEvent).values({
     tenantId,

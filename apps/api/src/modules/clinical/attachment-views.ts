@@ -229,6 +229,7 @@ export class AttachmentViews {
         id: row.id,
         type: row.type,
         paperDate: row.paperDate,
+        teeth: rights.reads ? [...row.teeth] : [],
         visitId: shown ? row.visitId : null,
         fileName: file.fileName,
         mime: file.mime,

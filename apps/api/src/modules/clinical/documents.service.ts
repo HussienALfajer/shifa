@@ -12,6 +12,7 @@ import {
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
@@ -125,6 +126,11 @@ export class DocumentsService {
         return { document: await documentHead(tx, who, me, row), draftId };
       }
       if (row.state === 'cancelled') throw new ApiError(409, 'already_cancelled');
+      if (replace && row.kind === 'dental_chart') {
+        throw new RequestValidationError([
+          { path: 'body.replace', code: 'custom', reason: 'replace_not_allowed' },
+        ]);
+      }
       const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
       const ofPrescription = row.kind === 'prescription';
       // Only a prescription added medications. A report's draft is not written on such a chart.

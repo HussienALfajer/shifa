@@ -4,6 +4,7 @@
 // attachment-views.ts; the visit it is linked to: attach-visits.ts.
 // Every write holds the chart first, then the visit, as a merge does; it leaves an audit row of ids
 // and codes (never the file's name or a typed note) and tells the open screens.
+import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AttachContext,
@@ -73,6 +74,13 @@ type Actor = ClinicalActor & { userId: string };
 
 const invalid = (path: string, reason: ValidationIssueReason) =>
   new RequestValidationError([{ path, code: 'custom', reason }]);
+
+/** The teeth as sent, in order; 400 from who does not read the record, whose answers show none. */
+function teethOf({ reads }: AttachmentRights, sent: readonly number[] | undefined) {
+  if (sent === undefined) return undefined;
+  if (!reads) throw invalid('body.teeth', 'teeth_not_allowed');
+  return sent.toSorted((a, b) => a - b);
+}
 
 /** An attachment the member sees, with its chart and what they may do. */
 interface Seen {
@@ -164,6 +172,8 @@ export class AttachmentsService {
       const me = await memberOfUser(tx, userId);
       if (me === null || !mayAttach(who, chart)) throw new ApiError(403, 'forbidden');
       this.#assertDate(body.paperDate);
+      const rights = await rightsOn(tx, who, chart);
+      const teeth = teethOf(rights, body.teeth) ?? [];
       const actor = this.#actor(who, requestId);
       const linked =
         typeof body.visitId === 'string'
@@ -179,6 +189,7 @@ export class AttachmentsService {
         fileId: file.fileId,
         type: body.type,
         paperDate: body.paperDate,
+        teeth,
         visitId: linked?.id ?? null,
         afterSigning: linked?.state === 'signed',
         uploaderMemberId: me,
@@ -189,6 +200,7 @@ export class AttachmentsService {
         paperDate: row.paperDate,
         visitId: row.visitId,
         afterSigning: row.afterSigning,
+        ...(teeth.length === 0 ? {} : { teethNamed: true }),
       });
       await keepCommand(tx, {
         tenantId,
@@ -199,7 +211,7 @@ export class AttachmentsService {
         userId,
       });
       await this.#signal(tx, row);
-      return this.#view(tx, who, { row, chart, rights: await rightsOn(tx, who, chart) });
+      return this.#view(tx, who, { row, chart, rights });
     });
   }
 
@@ -226,7 +238,10 @@ export class AttachmentsService {
       const paperDate = body.paperDate ?? row.paperDate;
       if (paperDate !== row.paperDate) this.#assertDate(paperDate);
       const visitId = await this.#visitAfter(tx, who, row, body.visitId);
-      if (type === row.type && paperDate === row.paperDate && visitId === row.visitId) {
+      const teeth = teethOf(rights, body.teeth) ?? row.teeth;
+      const sameTeeth = isDeepStrictEqual(teeth, row.teeth);
+      const sameRest = type === row.type && paperDate === row.paperDate;
+      if (sameRest && sameTeeth && visitId === row.visitId) {
         return this.#asItIs(tx, who, seen, requestId);
       }
       if (visitId !== row.visitId) await this.#assertLeaves(tx, rights, row);
@@ -238,6 +253,7 @@ export class AttachmentsService {
       const changed = await changeAttachment(tx, actor, id, {
         type,
         paperDate,
+        teeth,
         visitId,
         afterSigning: visitId === row.visitId ? row.afterSigning : linked?.state === 'signed',
       });
@@ -246,6 +262,8 @@ export class AttachmentsService {
         version: changed.version,
         ...(type === row.type ? {} : { typeBefore: row.type, type }),
         ...(paperDate === row.paperDate ? {} : { paperDateBefore: row.paperDate, paperDate }),
+        // Which teeth is the chart's to say, never the audit's.
+        ...(sameTeeth ? {} : { teethChanged: true }),
         ...(visitId === row.visitId ? {} : { visitIdBefore: row.visitId, visitId }),
         ...(changed.afterSigning === row.afterSigning
           ? {}

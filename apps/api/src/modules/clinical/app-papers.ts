@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   Frozen,
+  MouthCopy,
   type Paper,
   type PaperDetail,
   type RxLineContent,
@@ -24,7 +25,7 @@ import {
   visit,
 } from '@shifa/db';
 import { FORM_TEXT } from '@shifa/print-templates';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { describeError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
@@ -46,7 +47,7 @@ export interface AppPaper {
   at: Date;
   head: Head;
 }
-export type PaperBody = Pick<PaperDetail, 'number' | 'lines' | 'summary' | 'file'>;
+export type PaperBody = Pick<PaperDetail, 'number' | 'lines' | 'summary' | 'mouth' | 'file'>;
 
 /** A marked copy: as long as a reader needs between the head and the file, and a second look. */
 const KEPT_MS = 15 * 60_000;
@@ -91,6 +92,7 @@ export class AppPapers {
       ...(await this.#documents(tx, releases, base)),
       ...(await this.#attachments(tx, releases, base)),
       ...(await this.#summaries(tx, releases, base)),
+      ...(await this.#mouths(tx, releases, base)),
     ];
   }
 
@@ -113,7 +115,9 @@ export class AppPapers {
       tx,
       rows.map((r) => r.doctorMemberId),
     );
-    return rows.map((row) => {
+    return rows.flatMap((row) => {
+      // Never released (the database refuses it): the mouth has a way of its own.
+      if (row.kind === 'dental_chart') return [];
       const release = releaseIn(of, row.id);
       // Its replacement, once the patient sees that one too.
       const next = rows.find((r) => r.replacesDocumentId === row.id);
@@ -185,6 +189,25 @@ export class AppPapers {
     });
   }
 
+  /** The mouth of each chart, by whoever sent it last (B-01-06). */
+  async #mouths(tx: Tx, releases: ReleaseRow[], base: Base): Promise<AppPaper[]> {
+    const of = bySubject(releases, 'patientId');
+    if (of.size === 0) return [];
+    const sent = await mouthsOf(tx, [...of.values()]);
+    return [...of].map(([patientId, release]) => {
+      const mouth = sent.get(release.id);
+      if (!mouth) throw new Error('a mouth without its copy');
+      const head: Head = {
+        ...base(release),
+        kind: 'teeth',
+        doctorName: mouth.copy.doctorName,
+        date: mouth.copy.takenOn,
+        editedAt: mouth.isAgain ? release.at.toISOString() : null,
+      };
+      return { release, patientId, at: release.at, head };
+    });
+  }
+
   /**
    * The rest of one paper. A document whose copy is not made yet says so by its file's null hash, and
    * its copy is asked for again; so does a marked copy that could not be made now.
@@ -195,7 +218,12 @@ export class AppPapers {
     { release }: AppPaper,
     at: Date,
   ): Promise<PaperBody> {
-    const none: PaperBody = { number: null, lines: [], summary: null, file: null };
+    const none: PaperBody = { number: null, lines: [], summary: null, mouth: null, file: null };
+    if (release.patientId !== null) {
+      const sent = (await run((tx) => mouthsOf(tx, [release]))).get(release.id);
+      if (!sent) throw new Error('a mouth without its copy');
+      return { ...none, mouth: sent.copy };
+    }
     if (release.visitId !== null) {
       const words = (await run((tx) => sentBefore(tx, [release]))).get(release.id);
       if (!words) throw new Error('a summary without its words');
@@ -302,7 +330,7 @@ const hashOf = (bytes: Buffer): string => createHash('sha256').update(bytes).dig
 
 const bySubject = (
   releases: readonly ReleaseRow[],
-  subject: 'documentId' | 'attachmentId' | 'visitId',
+  subject: 'documentId' | 'attachmentId' | 'visitId' | 'patientId',
 ): Map<string, ReleaseRow> =>
   new Map(releases.flatMap((r) => (r[subject] === null ? [] : [[r[subject], r] as const])));
 
@@ -389,6 +417,39 @@ async function sentBefore(tx: Tx, releases: readonly ReleaseRow[]): Promise<Map<
         .map(wordsOf)
         .findLast((w) => changesOf({ now, before: w }).length > 0);
       return [[r.id, { now, before: before ?? null }]];
+    }),
+  );
+}
+
+/** The copy each release has now; `isAgain`: the patient was shown another before it. */
+async function mouthsOf(
+  tx: Tx,
+  releases: readonly ReleaseRow[],
+): Promise<Map<string, { copy: MouthCopy; isAgain: boolean }>> {
+  const { releaseId, version, state, mouth } = patientReleaseVersion;
+  const rows = await tx
+    .select({
+      releaseId,
+      version,
+      state,
+      // Of the earlier ones only that they were.
+      mouth: sql<unknown>`case when ${version} = ${patientRelease.version} then ${mouth} end`,
+    })
+    .from(patientReleaseVersion)
+    .innerJoin(patientRelease, eq(patientRelease.id, releaseId))
+    .where(
+      inArray(
+        releaseId,
+        releases.map((r) => r.id),
+      ),
+    );
+  return new Map(
+    releases.flatMap((r) => {
+      const own = rows.filter((v) => v.releaseId === r.id);
+      const now = own.find((v) => v.version === r.version && v.mouth !== null);
+      const before = own.find((v) => v.version === r.version - 1);
+      if (!now) return [];
+      return [[r.id, { copy: MouthCopy.parse(now.mouth), isAgain: before?.state === 'shown' }]];
     }),
   );
 }

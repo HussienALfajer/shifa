@@ -23,8 +23,14 @@ import { featureOn } from '../entitlements/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { type ClinicalChart, holdMouth } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
-import { appointmentBranch, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
-import { clinicalAge } from './age.ts';
+import {
+  appointmentBranch,
+  DEFAULT_TIME_ZONE,
+  memberOfUser,
+  todayIn,
+} from '../scheduling/index.ts';
+import { AttachmentViews } from './attachment-views.ts';
+import { chartAttachments } from './attachments-store.ts';
 import { auditedRead, keptRecord, mouthViewRow, visibleRecord } from './chart-access.ts';
 import {
   DENTAL_DIAGNOSIS_LISTS,
@@ -32,7 +38,7 @@ import {
   liveDentalDiagnoses,
   pickedDiagnoses,
 } from './dental-diagnosis-list.ts';
-import { DENTAL_PACK, toothWriter } from './teeth-access.ts';
+import { DENTAL_PACK, printsMouth, toothWriter } from './teeth-access.ts';
 import {
   type Decided,
   decideAll,
@@ -42,6 +48,7 @@ import {
   type Refused,
   refusedTeeth,
 } from './teeth-commands.ts';
+import { ageOn, mouthOfChart } from './teeth-mouth.ts';
 import {
   eventsOf,
   insertEvents,
@@ -61,8 +68,6 @@ import {
   type VisitRow,
 } from './visit-store.ts';
 import { writeView } from './visit-view.ts';
-
-const ageOf = (chart: ClinicalChart, day: string) => clinicalAge(chart.birthDate, day, false).years;
 
 /** The visit's zone, its day there, and today. */
 async function daysOf(tx: Tx, row: VisitRow, clock: Clock) {
@@ -102,6 +107,7 @@ export class TeethService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DENTAL_DIAGNOSIS_LISTS) private readonly lists: DentalDiagnosisLists,
+    @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
   ) {}
 
   /** The mouth of the chart, with what the member may do in `visitId`, where that is of it. */
@@ -119,25 +125,32 @@ export class TeethService {
         today: todayIn(DEFAULT_TIME_ZONE, this.clock),
       };
       const writing = open && { visitId: open.visitId, day: open.days.day, by: open.by };
-      const events = await eventsOf(tx, chart.id);
-      const { merges } = await mergesOf(tx, chart.id, events);
-      const visits = await visitMarks(tx, chart.id);
-      const ageYears = ageOf(chart, today);
+      const { mouth, events, visits } = await mouthOfChart(tx, chart, today);
+      const photos = await chartAttachments(tx, chart.id, { ofTeeth: true });
       const names = await namesByUser(tx, authorsOf(events));
       const facts = { visits, names, order: orderOf(events), writing };
       return {
         answer: {
           patientId: chart.id,
-          ageYears,
-          ...mouthPart(mouthOf(events, ageYears, merges), facts),
+          ageYears: ageOn(chart, today),
+          ...mouthPart(mouth, facts),
           today,
           timeZone,
           writing,
           diagnosisList: open?.by === 'dentist' ? await liveDentalDiagnoses(tx, this.lists) : null,
+          photos: await this.attachments.of(tx, who, chart, photos),
+          mayPrint: await this.#mayPrint(tx, who, chart, open?.branchId ?? null),
         },
         row: mouthViewRow(who, chart.id, open?.visitId ?? null, requestId),
       };
     });
+  }
+
+  /** Under the letterhead of the open visit, else of the branch the member works in now. */
+  async #mayPrint(tx: Tx, who: ClinicalWho, chart: ClinicalChart, visitIn: string | null) {
+    const branchId = visitIn ?? who.scope.branchId;
+    if (branchId === null || chart.state !== 'active') return false;
+    return printsMouth(tx, who, await memberOfUser(tx, who.scope.userId), branchId);
   }
 
   /** The draft of this chart the member records in now; null: none of it is theirs to write. */
@@ -147,7 +160,7 @@ export class TeethService {
     const by = await this.#writerOf(tx, who, row);
     if (!by) return null;
     if (!(await featureOn(tx, who.scope.tenantId, DENTAL_PACK, this.clock.now()))) return null;
-    return { visitId, by, days: await daysOf(tx, row, this.clock) };
+    return { visitId, branchId: row.branchId, by, days: await daysOf(tx, row, this.clock) };
   }
 
   /** As `toothWriter`; the mouth of a visit the member may not read is still theirs to read. */
@@ -191,7 +204,7 @@ export class TeethService {
     const before = await eventsOf(tx, row.patientId);
     const { merges, lastAt } = await mergesOf(tx, row.patientId, before);
     const { day, today } = await daysOf(tx, row, this.clock);
-    const age = ageOf(chart, today);
+    const age = ageOn(chart, today);
     const context: Context = { visit: { id, day }, today, by, newId: randomUUID };
     // The device's clock is no part of what was asked.
     const hashOf = (command: ToothCommand) =>

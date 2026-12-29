@@ -49,11 +49,10 @@ export class Homes {
   ) {}
 
   async read(patient: PatientPrincipal): Promise<PatientHome> {
-    const { accountId } = patient;
     const now = this.clock.now();
     // The links first: a child's file that closes today is closed for all that follows.
     const { books, unavailable } = await this.links.all(patient);
-    const { papers, unread } = await this.papers.over(accountId, books);
+    const { papers, unread } = await this.papers.over(patient, books);
     const { upcoming, failed } = await this.appointments.list(patient, {});
     const today = upcoming.filter((a) => isTurn(a, now));
     const links = books.flatMap((b) => b.links);

@@ -21,6 +21,7 @@ import {
 } from '@shifa/db';
 import { and, asc, eq, inArray, lte } from 'drizzle-orm';
 import { patientScope, TenantDb } from '../../access/index.ts';
+import { knowsTeeth } from '../../config/patient-app.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { describeError } from '../../platform/errors.ts';
@@ -46,6 +47,8 @@ type NewsRow = typeof appNews.$inferSelect;
 interface Told {
   followers: Follower[];
   line: Pick<InboxLine, 'subject' | 'target'>;
+  /** Only an app of these versions can open it (B-01-06). */
+  shownBy?: ((version: string | null) => boolean) | undefined;
 }
 
 @Injectable()
@@ -176,7 +179,12 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
       const account = reach.get(follower.accountId);
       // An account that is being deleted hears nothing.
       if (!account) continue;
-      const devices = heardBy(account.devices, row.tenantId, follower.sessionId);
+      const { shownBy } = told;
+      // A line that opens nothing on any of its phones is no news.
+      if (shownBy && !account.appVersions.some(shownBy)) continue;
+      const devices = heardBy(account.devices, row.tenantId, follower.sessionId).filter(
+        (d) => shownBy?.(d.appVersion) ?? true,
+      );
       if (event === 'turn_over') {
         later.push(() => {
           this.pushes.hint(devices, event, about);
@@ -259,6 +267,7 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
     for (const reader of await readersOf(tx, paper.patientId, today)) {
       if ((await shown(reader.accountId))?.head.isNew) followers.push(reader);
     }
-    return { followers, line: { subject: null, target: { kind: 'paper', id } } };
+    const line = { subject: null, target: { kind: 'paper' as const, id } };
+    return { followers, line, shownBy: paper.head.kind === 'teeth' ? knowsTeeth : undefined };
   }
 }

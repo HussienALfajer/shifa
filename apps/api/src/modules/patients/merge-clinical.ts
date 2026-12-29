@@ -16,6 +16,8 @@ import {
   clinicalDocument,
   historyItem,
   historyItemRevision,
+  patientRelease,
+  patientReleaseVersion,
   reportDraft,
   type Tx,
   toothEvent,
@@ -467,4 +469,53 @@ export async function clinicalCountsOf(tx: Tx, chartId: string): Promise<MergeCl
     attachments: await tx.$count(attachment, eq(attachment.patientId, chartId)),
     documents: await tx.$count(clinicalDocument, eq(clinicalDocument.patientId, chartId)),
   };
+}
+
+/**
+ * The mouth the patient was sent (B-01-06), one for a chart: the other's goes on with the kept chart
+ * where that has none. Where it has its own, the other's is taken back, since the patient would hold
+ * two that disagree, and stays with the merged chart as what was once sent.
+ */
+export async function moveMouthRelease(
+  tx: Tx,
+  { tenantId, keepId, otherId, actorId, requestId, at }: MergeContext,
+): Promise<void> {
+  const rows = await tx
+    .select()
+    .from(patientRelease)
+    .where(inArray(patientRelease.patientId, [keepId, otherId]))
+    .for('update');
+  const other = rows.find((r) => r.patientId === otherId);
+  if (!other) return;
+  if (rows.length === 1) {
+    await tx
+      .update(patientRelease)
+      .set({ patientId: keepId })
+      .where(eq(patientRelease.id, other.id));
+    return;
+  }
+  if (other.state !== 'shown') return;
+  const now = { state: 'withdrawn', how: 'by_doctor', at, by: actorId } as const;
+  const version = other.version + 1;
+  await tx
+    .update(patientRelease)
+    .set({ ...now, version })
+    .where(eq(patientRelease.id, other.id));
+  await tx.insert(patientReleaseVersion).values({ tenantId, releaseId: other.id, version, ...now });
+  await tx.insert(auditEvent).values({
+    tenantId,
+    actorId,
+    targetId: other.id,
+    event: 'clinical.release_changed',
+    requestId,
+    data: {
+      patientId: otherId,
+      subject: 'teeth',
+      subjectId: otherId,
+      state: now.state,
+      how: now.how,
+      version,
+      because: 'charts_merged',
+    },
+  });
 }

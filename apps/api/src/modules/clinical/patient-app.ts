@@ -14,7 +14,9 @@ const KIND_SWITCH = {
   sick_leave: 'sickLeave',
   medical_report: 'medicalReport',
   referral: 'referral',
-} as const satisfies Record<DocumentKind, keyof PatientAppKinds>;
+  // Its way to the patient is the mouth itself (teeth-release.service.ts).
+  dental_chart: null,
+} as const satisfies Record<DocumentKind, keyof PatientAppKinds | null>;
 
 export type AppSetupRow = typeof patientAppSetup.$inferSelect;
 
@@ -56,7 +58,9 @@ export class PatientApp {
 
   /** Whether a paper of `kind` issued at `at` appears by itself. */
   async appears(tx: Tx, kind: DocumentKind, at: Date): Promise<boolean> {
+    const key = KIND_SWITCH[kind];
+    if (key === null) return false;
     const start = await this.startsAt(tx);
-    return start !== null && at >= start && kindsOf(await appSetup(tx))[KIND_SWITCH[kind]];
+    return start !== null && at >= start && kindsOf(await appSetup(tx))[key];
   }
 }
