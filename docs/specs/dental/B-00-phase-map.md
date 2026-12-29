@@ -102,7 +102,7 @@ Every part also answers in its spec: clinic isolation; who may read and write; w
 
 Not asked now. The owner's:
 - **B-01:** answered (OD-331 to OD-334): [recording](B-01a-dental-chart-recording.md), [reading](B-01b-dental-chart-reading.md).
-- **B-02:** is an accepted plan charged as a whole, or treatment by treatment as it is done? The documents pull apart: A-06 hangs installments on an issued invoice, DEN-31 charges at completion. Also a plan with prices in two currencies, while an invoice has one (BIL-13). Who reviews the consent texts.
+- **B-02:** answered (OD-336 to OD-342); written in three: [treatments and plans](B-02a-treatments-and-plans.md), [charging](B-02b-charging-and-installments.md), [consents](B-02c-consents.md).
 - **B-04:** the doctor's share by production: DEN-34 has it, BIL-32 and A-12 put it later. Recommendation: later.
 - **B-06:** what the QR code on the implant card opens, and to whom.
 - **B-08:** do recall reminders go by themselves or by staff?
