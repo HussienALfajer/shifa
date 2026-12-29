@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { dbTestProject } from '@shifa/db/vitest.db.config';
 import { defineConfig } from 'vitest/config';
 import { TEST_LIMITS } from '../../tooling/vitest/limits.ts';
@@ -161,6 +162,9 @@ const telemetryProject = withIdentityTimeout(
 
 export default defineConfig({
   test: {
+    // More workers only load Docker and the shared PostgreSQL: on a 32-thread computer another
+    // project's database tests took as long with 12 as with 16 or 31. CI's have fewer processors.
+    maxWorkers: Math.max(1, Math.min(availableParallelism() - 1, 12)),
     sequence: { sequencer: BalancedSequencer },
     projects: [
       { test: { ...TEST_LIMITS, name: 'unit', include: unit } },

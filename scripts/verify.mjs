@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { BASE_ENV, fetchMain, resolveBase } from './lib/base-ref.mjs';
 import { recordGreen, treeState } from './lib/green-tree.mjs';
 import { acquireLock, LockBusyError } from './lib/lock.mjs';
+import { waitForTurn } from './lib/machine-queue.mjs';
 import { PARTS, runSteps, verifySteps } from './lib/verify-steps.mjs';
 import { dartWorkspacePackages } from './lib/workspace.mjs';
 
@@ -66,6 +67,23 @@ try {
   process.exit(3);
 }
 process.on('exit', releaseLock);
+// One heavy check at a time on this computer (lib/machine-queue.mjs): another worktree's or
+// project's check ends first. After the limit this one runs anyway; the Stop hook does not wait
+// and gets the same exit 3 as above. `docs` is light and never waits.
+if (mode !== 'docs') {
+  const noWait = process.env.SHIFA_VERIFY_NO_WAIT === '1';
+  const turn = await waitForTurn(`shifa: verify ${process.argv.slice(2).join(' ')}`.trim(), {
+    ...(noWait ? { waitMs: 0 } : {}),
+    onWait: ({ pid, command, started }) =>
+      process.stderr.write(
+        `verify: waiting for another check on this computer (${command}, pid ${pid}, since ${started}); up to 30 min\n`,
+      ),
+  });
+  if (turn === 'late') {
+    process.stderr.write('verify: another check is still running on this computer\n');
+    if (noWait) process.exit(3);
+  }
+}
 // Steps run in parallel, so a stopped verify (Ctrl+C, the Stop hook's timeout) must stop every
 // step's process tree before it releases the lock; orphans would overlap the next run.
 const children = new Set();
