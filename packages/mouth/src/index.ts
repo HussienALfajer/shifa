@@ -30,6 +30,12 @@ export {
   toneOf,
 } from './marks.ts';
 export { Mouth } from './mouth.tsx';
+export {
+  type DrawnTooth,
+  PatientArches,
+  type PatientKind,
+  PatientMark,
+} from './patient/arches.tsx';
 export { hasPicture, ItemPicture, ToothPicture } from './picture.tsx';
 export type { Drawing, MouthProps, Pieces } from './props.ts';
 export {

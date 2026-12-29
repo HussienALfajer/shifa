@@ -443,3 +443,84 @@
     max-height: 56dvh;
   }
 }
+
+/* The mouth as the patient gets it: a light sheet in both themes, and the marks beside the words. */
+.patient-arches {
+  display: grid;
+  gap: 4px;
+  color: var(--shifa-color-text-default);
+}
+.patient-arches p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+}
+.patient-arches svg {
+  display: block;
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+.patient-arches [data-tooth] {
+  cursor: pointer;
+}
+.patient-ring {
+  fill: transparent;
+}
+.patient-ring[data-chosen] {
+  fill: color-mix(in srgb, var(--shifa-color-brand-primary) 40%, transparent);
+}
+.patient-dot {
+  fill: var(--shifa-color-clinical-sheet-bg-light);
+  stroke: var(--shifa-color-status-info-fg);
+  stroke-width: 7;
+}
+.patient-dot[data-dot="found"] {
+  fill: var(--shifa-color-clinical-finding);
+  stroke: var(--shifa-color-clinical-sheet-bg-light);
+  stroke-width: 4;
+}
+.patient-mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.45em;
+  border-radius: 3px;
+}
+.patient-mark[data-kind="found"] {
+  background: var(--shifa-color-clinical-finding);
+}
+.patient-mark[data-kind="has"] {
+  background: var(--shifa-color-clinical-existing);
+}
+.patient-mark[data-kind="plan"] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--shifa-color-bg-surface) 0 2px,
+    var(--shifa-color-clinical-planned) 2px 5px
+  );
+}
+.patient-mark[data-kind="watch"] {
+  border: 2px solid var(--shifa-color-status-info-fg);
+  border-radius: 50%;
+}
+.patient-mark[data-kind="gone"] {
+  border: 1px dashed var(--shifa-color-text-muted);
+}
+.patient-mark[data-kind="out"] {
+  background:
+    linear-gradient(
+      45deg,
+      transparent 42%,
+      var(--shifa-color-clinical-planned) 42% 58%,
+      transparent 58%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 42%,
+      var(--shifa-color-clinical-planned) 42% 58%,
+      transparent 58%
+    );
+}

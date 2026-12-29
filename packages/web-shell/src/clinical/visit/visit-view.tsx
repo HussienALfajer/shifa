@@ -7,6 +7,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { ReleaseCards } from '../../patient-app/release/cards.tsx';
+import { TeethNotSigned } from '../../patient-app/release/teeth-card.tsx';
+import { useTeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import { holds } from '../../patients/data.ts';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
@@ -83,6 +85,7 @@ export function VisitView({
   const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
   // Also when the chart was taken away while something of it waits: it is told, never signed past.
   const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
+  const sending = useTeethSending(tenantId, visit, online);
   const note = useTeethNote({ visit, teeth, saver, view, writing, text: dental.text });
   const [adding, setAdding] = useState(false);
   const signing = useSigning({
@@ -285,8 +288,15 @@ export function VisitView({
             <AddendaCard visit={visit} online={online} onAdded={around} />
           )}
           {visit.state === 'signed' && (
-            <ReleaseCards tenantId={tenantId} visit={visit} online={online} />
+            <ReleaseCards
+              tenantId={tenantId}
+              visit={visit}
+              online={online}
+              read={sending.read}
+              onSendTeeth={sending.open}
+            />
           )}
+          {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
           <DiagnosesCard
             tenantId={tenantId}
             visit={visit}
@@ -334,6 +344,7 @@ export function VisitView({
           signing={signing}
           problem={problem}
           next={next}
+          sending={hasTeeth ? sending : null}
           teeth={
             owesTeeth
               ? barOf(words, {
@@ -370,6 +381,7 @@ export function VisitView({
           }}
         />
       )}
+      {sending.dialog}
       {leaving}
     </div>
   );

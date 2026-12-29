@@ -9,6 +9,7 @@ import {
   Button,
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
+import type { TeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import type { Visit } from '../data.ts';
 import { DraftsQuestion } from '../prescription/visit-card.tsx';
 import { type ClinicalText, momentOn, sectionTitle, useClinicalText } from '../text.ts';
@@ -42,6 +43,7 @@ export function VisitBar({
   problem,
   next,
   teeth = null,
+  sending = null,
 }: {
   visit: Visit;
   writing: boolean;
@@ -56,13 +58,19 @@ export function VisitBar({
   next: ReactNode;
   /** What the teeth say of signing, where the clinic has a dental chart. */
   teeth?: TeethBar | null;
+  /** The teeth of a signed visit on their way to the patient. */
+  sending?: Pick<TeethSending, 'bar' | 'open'> | null;
 }) {
   const text = useClinicalText();
   const maySign = writing && visit.allowed.includes('sign');
   const { signed } = visit;
+  const send = sending?.bar?.action ?? null;
   let note: string | null = null;
   if (signed !== null)
-    note = text('barSigned', { time: momentOn(signed.at, visit), name: signed.byName });
+    note = [
+      text('barSigned', { time: momentOn(signed.at, visit), name: signed.byName }),
+      ...(sending?.bar?.words ? [sending.bar.words] : []),
+    ].join(' ');
   else if (teeth?.holds !== undefined) note = teeth.holds;
   else if (!visit.own) note = teeth?.assistant ?? text('barOther');
   else if (writing && !online) note = text('barOffline');
@@ -92,6 +100,11 @@ export function VisitBar({
       {maySign && teeth?.add !== undefined && (
         <Button size="lg" disabled={conflict || signing.locked} onClick={teeth.add.run}>
           {teeth.add.label}
+        </Button>
+      )}
+      {sending !== null && send !== null && (
+        <Button variant="primary" size="lg" disabled={!online} onClick={sending.open}>
+          {send}
         </Button>
       )}
       {next}
