@@ -5,6 +5,7 @@
 @import "./session/session.css";
 @import "./visit/visit.css";
 @import "./visit/reading.css";
+@import "./plans/plans.css";
 @source "./";
 
 /* Proposed for `color.clinical` (spec 0.3-S8): they become locked tokens once approved. A tooth is

@@ -8,6 +8,7 @@ A copy of the boards of the design canvases, so that both of the owner's Claude 
 | `clinic-web/` | Shifa Screens · Clinic web | Complete, as of 2026-12-28; `boards.md` lists the boards by page |
 | `admin-web/` | Shifa Screens · Admin web | Complete, as of 2026-12-28; `boards.md` lists the boards by page |
 | `dental-chart/` | None: pictures of the working prototype of B-01, clinic web and patient app | Complete, as of 2026-12-28; its `README.md` says what each shows |
+| `dental-plans/` | None: pictures of the working prototype of B-02, clinic web, admin web and patient app | Complete, as of 2026-12-29; its `README.md` says what each shows |
 | `generators/` | Scripts that wrote the boards of A-09, A-11a and A-11b, both apps | History. Their paths point to a machine that is gone; read them for the texts and states |
 
 The Design System, Guide and Components canvases are not copied: `pnpm design-system:build` and `packages/ui` hold the same content.

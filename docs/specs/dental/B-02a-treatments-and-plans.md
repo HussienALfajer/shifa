@@ -57,6 +57,10 @@ Reception and booking (OD-339)
 22. Reception sees treatment, tooth number, phase, price, state and whether it is booked. It never sees the chart, diagnoses, notes, the reason of an extraction or drafts; the server does not send them.
 23. «احجز» on accepted treatments opens A-04's booking with dentist, branch and the sum of the minutes. The treatments show «محجوز» with the day; they are free to book again when the appointment is cancelled, missed or ends without them done. Reminders name no treatment.
 
+Added with the drawings (owner, 2026-12-29)
+24. An answer to a treatment is yes, no or not yet («يفكّر فيه»). What is not yet decided stays offered until the last day and keeps its chart record; an answer never needs every treatment.
+25. «ردود جديدة من التطبيق» shows the patient's phone beside each answer, so that reception calls without opening the file.
+
 ## Edge cases
 - Two members change one plan: the later save answers 409 with the current version.
 - A treatment is switched off in the list: open plans keep it; new ones do not offer it.
@@ -86,10 +90,10 @@ Money as A-06: `bigint` minor units, no floats. Every table: `tenant_id`, FORCE 
 |---|---|
 | 1–3 | Table-driven tests of which treatments fit a record; API tests: no price, no plan |
 | 4–9 | API tests of plans, takeover, one open plan per record, alternatives; property test: spread discounts add up in each currency |
-| 10–13, 15 | Table-driven tests of every state of the table and of which records are free; API tests: price list changed after acceptance, last day, new version keeps answers, extraction of a planned tooth |
+| 10–13, 15, 24 | Table-driven tests of every state of the table and of which records are free; API tests: price list changed after acceptance, last day, new version keeps answers, extraction of a planned tooth |
 | 14 | Print goldens, colour and grey: one page, two pages, two currencies, alternatives |
 | 16–21 | API tests of each refusal, another adult, a child turning 18, an unproven phone, a repeat, withdrawal; isolation for clinic and account; widget tests; journey from sending to answer (emulator, local) |
-| 22, 23, Permissions | Route matrix; a test that reception's answer holds none of the excluded fields; booking journey |
+| 22, 23, 25, Permissions | Route matrix; a test that reception's answer holds none of the excluded fields; booking journey |
 | Screens | Drawings and contract approved; each contract row has a contract test; built screens compared with the drawings |
 | Words | A real dentist reads the treatment list before `pack.dental` is given to any clinic (OD-17) |
 
