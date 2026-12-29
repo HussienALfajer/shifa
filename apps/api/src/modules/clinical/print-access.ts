@@ -11,7 +11,18 @@ import { type ClinicalChart, chartVisibility, clinicalChart } from '../patients/
 import { dayBounds, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './document-paper.ts';
 import { type DocumentRow, ownPaper } from './documents-store.ts';
+import { opensOffers, seesPaper } from './offer-papers.ts';
 import { type ClinicalWho, mayPrintIn, mayRead, rolesIn } from './visit-access.ts';
+
+/** `row` for a member without the key of every other paper: an offer alone, else 403 as before. */
+export function assertKind(
+  who: ClinicalWho,
+  key: 'clinical.notes.view' | 'clinical.documents.print',
+  row: DocumentRow | undefined,
+): void {
+  if (row?.kind === 'dental_offer' || who.permissions.holds(who.principal, key)) return;
+  throw new ApiError(403, 'forbidden');
+}
 
 /** Whether the member reads the document in the chart (criterion 36). */
 export const readsInChart = async (tx: Tx, who: ClinicalWho, row: DocumentRow): Promise<boolean> =>
@@ -23,8 +34,12 @@ export async function chartRead(
   who: ClinicalWho,
   row: DocumentRow,
 ): Promise<ClinicalChart | null> {
-  if (!mayRead(who, row.branchId)) return null;
-  return clinicalChart(tx, who.scope, rolesIn(who.principal, row.branchId), row.patientId);
+  const desk = row.kind === 'dental_offer' && opensOffers(who, row.branchId);
+  if (!mayRead(who, row.branchId) && !desk) return null;
+  const roles = rolesIn(who.principal, row.branchId);
+  const chart = await clinicalChart(tx, who.scope, roles, row.patientId);
+  if (chart && !seesPaper(who, row)) throw new ApiError(403, 'forbidden');
+  return chart;
 }
 
 /**
@@ -101,6 +116,14 @@ export async function printable(
   clock: Clock,
   row: DocumentRow | undefined,
 ): Promise<DocumentRow> {
+  if (row?.kind === 'dental_offer') {
+    const { principal } = who;
+    if (principal.support === undefined && opensOffers(who, row.branchId)) {
+      if (await readsInChart(tx, who, row)) return row;
+      throw new NotFoundException();
+    }
+    if (!seesPaper(who, row)) throw new ApiError(403, 'forbidden');
+  }
   if (row && ownPaper(who, row, await memberOfUser(tx, who.scope.userId))) return row;
   if (
     who.principal.support !== undefined ||

@@ -39,6 +39,7 @@
     "@shifa/contracts": "workspace:*",
     "@shifa/db": "workspace:*",
     "@shifa/dental-chart": "workspace:*",
+    "@shifa/dental-plans": "workspace:*",
     "@shifa/money": "workspace:*",
     "@shifa/print-templates": "workspace:*",
     "@shifa/storage": "workspace:*",

@@ -21,11 +21,13 @@ import { signal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
 import { owePdf, printsOf } from './document-copies-store.ts';
-import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
+import { DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { cancelDocument, type DocumentRow, documentHead, findDocument } from './documents-store.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
+import { endedMark } from './offer-papers.ts';
+import { OFFERS_PORT, type OffersPort } from './offers-port.ts';
 import { ownDocument } from './own-document.ts';
 import { endingWith, endMedications } from './prescribed-medications.ts';
 import {
@@ -36,7 +38,7 @@ import {
   writeLines,
 } from './prescription-store.ts';
 import { auditRx, type RxActor, signalRx } from './prescription-writes.ts';
-import { chartRead } from './print-access.ts';
+import { assertKind, chartRead } from './print-access.ts';
 import { takeBack } from './release-store.ts';
 import { releasedDocument } from './release-views.ts';
 import { beginReplacement, replacementReport } from './reports-store.ts';
@@ -55,6 +57,7 @@ export class DocumentsService {
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+    @Inject(OFFERS_PORT) private readonly offers: OffersPort,
   ) {
     this.#reads = new MemberLimit(
       { max: DOCUMENT_PRINT_RULES.readsPerMinute, windowMs: 60_000 },
@@ -67,6 +70,7 @@ export class DocumentsService {
     if (!this.#reads.take(scope)) throw new ApiError(429, 'rate_limited');
     const { view, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findDocument(tx, id);
+      assertKind(who, 'clinical.notes.view', row);
       const chart = row && (await chartRead(tx, who, row));
       if (!row || !chart) throw new NotFoundException();
       const me = await memberOfUser(tx, scope.userId);
@@ -81,7 +85,7 @@ export class DocumentsService {
         tx,
         prints.map((p) => p.printedBy),
       );
-      const page = await pageOf(tx, row, cancelledMark(row));
+      const page = await pageOf(tx, row, await endedMark(tx, this.offers, row));
       const view = {
         document,
         release,
@@ -114,6 +118,8 @@ export class DocumentsService {
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const { row, me, chart } = await ownDocument(tx, who, id);
+      // An offer ends with its plan, or with another version of it.
+      if (row.kind === 'dental_offer') throw new ApiError(403, 'forbidden');
       if (command) {
         const same =
           command.kind === 'document_cancel' &&

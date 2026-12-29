@@ -245,6 +245,20 @@ export const ValidationIssueReason = z
     'link_not_allowed',
     'too_long',
     'unknown_placeholder',
+    // dental plans (B-02-02). A treatment: counted by a tooth without being on the chart; without a
+    // price, or switched off; without the planned record it needs; accepted already. Choices for one
+    // place: not two or three with one recommended; one of them taken already; two accepted at once.
+    // An offer that asks nothing. A patient under 18 without a guardian; a signature too short
+    'per_without_chart',
+    'no_price',
+    'record_needed',
+    'item_settled',
+    'choice_size',
+    'choice_taken',
+    'one_of_choice',
+    'empty_plan',
+    'guardian_needed',
+    'signature_short',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

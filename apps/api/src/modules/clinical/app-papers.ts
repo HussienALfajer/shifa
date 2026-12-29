@@ -109,8 +109,9 @@ export class AppPapers {
       rows.map((r) => r.doctorMemberId),
     );
     return rows.flatMap((row) => {
-      // Never released (the database refuses it): the mouth has a way of its own.
-      if (row.kind === 'dental_chart') return [];
+      // Never released (the database refuses them): the mouth has a way of its own, and an offer of
+      // a plan shows its prices, which the app has no place for yet (B-02-09).
+      if (row.kind === 'dental_chart' || row.kind === 'dental_offer') return [];
       const release = releaseIn(of, row.id);
       // Its replacement, once the patient sees that one too.
       const next = rows.find((r) => r.replacesDocumentId === row.id);

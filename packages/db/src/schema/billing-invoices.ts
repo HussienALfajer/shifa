@@ -78,6 +78,9 @@ export const BILLING_COMMAND_KINDS = [
   'expense',
   'safe_deposit',
   'float_adjustment',
+  // Many services of the price list at once, their target the clinic (B-02-02)
+  'treatments_pick',
+  'prices_set',
 ] as const;
 
 const tenantId = () =>
@@ -353,7 +356,7 @@ export const billingCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<(typeof BILLING_COMMAND_KINDS)[number]>().notNull(),
-    /** The invoice the command acted on, the receipt or the drawer movement it wrote. */
+    /** The invoice the command acted on, the receipt or the drawer movement it wrote, or the clinic. */
     targetId: uuid('target_id').notNull(),
     userId: uuid('user_id').notNull(),
     deviceTime: at('device_time').notNull(),

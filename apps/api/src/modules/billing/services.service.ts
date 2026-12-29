@@ -11,6 +11,8 @@
 //   clears the branch prices unless new ones come with it. A deactivated service is never deleted
 //   and no type starts with it any longer. A change names its version (409 `stale`); a save that
 //   changes nothing keeps it. Every price change is a history row; audit rows carry codes only.
+// B-02-02: `search` keeps to dental treatments, a change carries their dental details, and one that
+// waits for its price stays so until it is given one. Picking and pricing many: dental-services.
 // A new price reaches new invoices only: invoices copy their prices (A-06-04b).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -36,6 +38,7 @@ import {
   type TypeMoved,
   typesOfServices,
 } from '../scheduling/index.ts';
+import { dentalSet } from './dental-details.ts';
 import { reachIn } from './invoice-access.ts';
 import type { Who } from './rates.service.ts';
 import { draftsWith, FREQUENT_DAYS_MS, frequentIds } from './service-use.ts';
@@ -79,7 +82,7 @@ function noTypesWhenInactive(typeIds: readonly string[] | undefined): void {
   }
 }
 
-type Change = ServiceChangeKind | 'name' | 'code' | 'types';
+type Change = ServiceChangeKind | 'name' | 'code' | 'types' | 'dental';
 
 @Injectable()
 export class BillingServicesService {
@@ -92,7 +95,10 @@ export class BillingServicesService {
     return this.tenants.run(scope, async (tx) => {
       const active = body.active ?? 'true';
       const rows = (await serviceRows(tx)).filter(
-        (r) => (active === 'all' || String(r.active) === active) && matches(r, body.text),
+        (r) =>
+          (active === 'all' || String(r.active) === active) &&
+          (body.dental !== true || r.dental !== null) &&
+          matches(r, body.text),
       );
       const offset = Number.parseInt(body.cursor ?? '0', 10);
       const slice = rows.slice(offset, offset + (body.limit ?? SERVICE_RULES.pageDefault));
@@ -187,7 +193,7 @@ export class BillingServicesService {
       if (!row) throw new Error('service not written');
       await writeBranchPrices(tx, row, new Map(), prices);
       await writeEvents(tx, scope, row.id, at, [
-        { kind: 'created', to: { currency: row.currency, minor: row.priceMinor } },
+        { kind: 'created', to: { currency: row.currency, minor: BigInt(body.price) } },
         ...branchEvents(new Map(), prices, row.currency, row.currency),
       ]);
       const moved = typeIds.length > 0 ? await linkServiceTypes(tx, row.id, typeIds) : [];
@@ -225,6 +231,11 @@ export class BillingServicesService {
       const price = body.price === undefined ? row.priceMinor : BigInt(body.price);
       const active = body.active ?? row.active;
       if (!active) noTypesWhenInactive(body.appointmentTypeIds);
+      const dental = await dentalSet(tx, scope, row, body.dental, this.clock.now());
+      // One that waits for its price is in no list that charges, so it starts no type and has no
+      // branch price before it (B-02-02).
+      const starts = (body.appointmentTypeIds ?? []).length + (body.branchPrices ?? []).length > 0;
+      if (price === null && starts) throw invalid('body.price', 'price_required');
       const name = body.name ?? row.name;
       const nameKey = body.name === undefined ? row.nameKey : serviceNameKey(name);
       const code = body.code === undefined ? row.code : body.code;
@@ -253,10 +264,12 @@ export class BillingServicesService {
 
       const changes: Change[] = [];
       const events: PriceEvent[] = [];
-      const was = { currency: row.currency, minor: row.priceMinor };
-      const next = { currency, minor: price };
+      const was =
+        row.priceMinor === null ? null : { currency: row.currency, minor: row.priceMinor };
+      const next = price === null ? null : { currency, minor: price };
       if (name !== row.name) changes.push('name');
       if (code !== row.code) changes.push('code');
+      if (dental !== row.dental) changes.push('dental');
       if (currencyChanged) {
         changes.push('currency');
         events.push({ kind: 'currency', from: was, to: next });
@@ -295,6 +308,7 @@ export class BillingServicesService {
           code,
           currency,
           priceMinor: price,
+          dental,
           active,
           version: row.version + 1,
           updatedBy: scope.userId,

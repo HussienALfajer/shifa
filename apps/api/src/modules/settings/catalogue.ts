@@ -61,6 +61,7 @@ export const QUEUE_TICKET_LABEL_KEY = 'queue.ticket_label';
  * (organization): the base currency (changed only through `POST /billing/settings/base`, before
  * the first posting), «عرض بالليرة السورية», the stale-rate hours, the rate-change confirmation
  * limit, the override maximum (at most 10%), the discount limit, the close threshold in cash units,
+ * how many days a dental offer holds (B-02-02),
  * and the cash unit of each currency (a decimal string in major units).
  */
 export const BILLING_KEYS = {
@@ -71,6 +72,7 @@ export const BILLING_KEYS = {
   overrideMaxPct: 'billing.override_max_pct',
   discountLimitPct: 'billing.discount_limit_pct',
   closeThresholdUnits: 'billing.close_threshold_units',
+  offerDays: 'billing.offer_days',
   cashUnitSyp: 'billing.cash_unit.syp',
   cashUnitTry: 'billing.cash_unit.try',
   cashUnitUsd: 'billing.cash_unit.usd',
@@ -141,6 +143,12 @@ const BILLING_SETTINGS: readonly SettingDefinition[] = [
     'a close difference above this many cash units needs approval',
     z.int().min(0).max(100),
     2,
+  ),
+  billingSetting(
+    BILLING_KEYS.offerDays,
+    'how many days a dental offer holds when nothing else is said',
+    z.int().min(1).max(365),
+    30,
   ),
   billingSetting(BILLING_KEYS.cashUnitSyp, 'the SYP cash unit in pounds', CASH_UNIT, '10'),
   billingSetting(BILLING_KEYS.cashUnitTry, 'the TRY cash unit in lira', CASH_UNIT, '5'),

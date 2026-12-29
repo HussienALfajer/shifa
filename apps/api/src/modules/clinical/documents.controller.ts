@@ -20,6 +20,7 @@ import {
   PermissionCheck,
   type Principal,
   type RequestScope,
+  RequireAnyPermission,
   RequirePermission,
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
@@ -64,7 +65,7 @@ export class DocumentsController {
     return this.issuing.issue(this.#who(scope, principal), params.id, body, request.requestId);
   }
 
-  @RequirePermission('clinical.notes.view')
+  @RequireAnyPermission('clinical.notes.view', 'dental.plans.view')
   @Contract(clinicalDocumentGet)
   @Get('documents/:id')
   get(

@@ -6,6 +6,7 @@ import type { DocumentHead, DocumentKind } from '@shifa/contracts';
 import { clinicalDocument, documentCounter, membership, type Tx } from '@shifa/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { pdfsOf, printedOf } from './document-copies-store.ts';
+import { opensOffers, seesPaper } from './offer-papers.ts';
 import { type ClinicalWho, mayPrintIn, mayWrite, rolesIn } from './visit-access.ts';
 
 export type DocumentRow = typeof clinicalDocument.$inferSelect;
@@ -99,6 +100,12 @@ function allowedOnDocument(
   if (me === null) return [];
   const own = me === doctorMemberId;
   const writes = mayWrite(who, branchId);
+  const prints = ownPaper(who, { doctorMemberId, branchId }, me) || mayPrintIn(who, branchId);
+  if (kind === 'dental_offer') {
+    // A new version or a stop of its plan does what cancelling would.
+    const desk = who.principal.support === undefined && opensOffers(who, branchId);
+    return desk || (prints && seesPaper(who, { kind, branchId })) ? ['print_document'] : [];
+  }
   return [
     ...(own && writes && state === 'issued' ? (['cancel_document'] as const) : []),
     // The mouth is issued again from the chart, not from a cancelled paper.
@@ -106,9 +113,7 @@ function allowedOnDocument(
       ? (['replace_document'] as const)
       : []),
     ...(writes && kind === 'prescription' ? (['copy_lines'] as const) : []),
-    ...(ownPaper(who, { doctorMemberId, branchId }, me) || mayPrintIn(who, branchId)
-      ? (['print_document'] as const)
-      : []),
+    ...(prints ? (['print_document'] as const) : []),
   ];
 }
 

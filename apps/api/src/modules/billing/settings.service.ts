@@ -3,7 +3,8 @@
 // reads). A save names the version it was decided on (409 `stale` with who saved and when); the
 // clinic's saves run one at a time (the setup row is locked for the transaction). Rules:
 // * a branch keeps at least one currency (400 `last_currency`); a currency its open cash sessions
-//   hold cannot be turned off there (gap 55; checked from A-06-05, which opens sessions);
+//   hold cannot be turned off there (gap 55; checked from A-06-05, which opens sessions), nor one
+//   an accepted dental treatment is in (B-02-02);
 // * the override maximum is at most 10% (400 `override_max_bound`, gap 54); a cash unit is whole
 //   minor units up to 1,000 (400 `cash_unit`); a unit change applies from the save (gap 56);
 // * expense categories are archived, never deleted, at most 20 (400 `max_categories`, gap 58), an
@@ -34,6 +35,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { BILLING_KEYS, writeClinicValue } from '../settings/index.ts';
+import { PLAN_CURRENCIES_PORT, type PlanCurrenciesPort } from './dental-price-list.ts';
 import {
   activeBranches,
   billingValues,
@@ -58,6 +60,7 @@ export class BillingSettingsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PLAN_CURRENCIES_PORT) private readonly plans: PlanCurrenciesPort,
   ) {}
 
   read(scope: RequestScope): Promise<BillingSettings> {
@@ -191,6 +194,19 @@ export class BillingSettingsService {
       error.figures = { sessionIds: [...holding] };
       throw error;
     }
+    // B-02-02: nor one that a treatment the patient accepted, not done yet, is to be paid in: 409
+    // `currency_in_use` with those plans. The setup row is locked, which an answer holds too.
+    const off = body.branches.flatMap((b) =>
+      (now.get(b.branchId) ?? [])
+        .filter((currency) => !b.enabled.includes(currency))
+        .map((currency) => ({ branchId: b.branchId, currency })),
+    );
+    const plans = off.length === 0 ? [] : await this.plans.holding(tx, off);
+    if (plans.length > 0) {
+      const error = new ApiError(409, 'currency_in_use');
+      error.figures = { plans };
+      throw error;
+    }
     const touched: string[] = [];
     for (const b of body.branches) {
       const want = new Set<Currency>(b.enabled);
@@ -240,6 +256,7 @@ export class BillingSettingsService {
       ['overrideMaxPct', BILLING_KEYS.overrideMaxPct, canonical(body.overrideMaxPct)],
       ['discountLimitPct', BILLING_KEYS.discountLimitPct, canonical(body.discountLimitPct)],
       ['closeThresholdUnits', BILLING_KEYS.closeThresholdUnits, body.closeThresholdUnits],
+      ['offerDays', BILLING_KEYS.offerDays, body.offerDays],
       ...(body.cashUnits ?? []).map(
         (u) =>
           [`cashUnit${u.currency}`, CASH_UNIT_KEYS[u.currency], canonical(u.unit)] as [

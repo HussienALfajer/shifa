@@ -41,3 +41,14 @@ export function matchesGolden(name: string, pages: readonly PdfPage[]): void {
     );
   });
 }
+
+/** What a black and white printer makes of it. */
+export function grey({ png, ...rest }: PdfPage): PdfPage {
+  const out = new PNG({ width: png.width, height: png.height });
+  for (let i = 0; i < png.data.length; i += 4) {
+    const [r = 0, g = 0, b = 0, a = 0] = png.data.subarray(i, i + 4);
+    const y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    out.data.set([y, y, y, a], i);
+  }
+  return { ...rest, png: out };
+}

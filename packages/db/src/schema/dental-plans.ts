@@ -270,6 +270,9 @@ export const dentalPlanItem = pgTable(
     /** The terms in force. */
     offerItemId: uuid('offer_item_id').notNull(),
     answer: text('answer').$type<DentalAnswerName>().notNull().default('open'),
+    /** Its place among the phases of the latest offer, and in the plan: no terms, so they move. */
+    phase: integer('phase').notNull(),
+    position: integer('position').notNull(),
     /** Taken off the plan, with its reason. */
     cancelledAt: at('cancelled_at'),
     cancelledBy: uuid('cancelled_by'),
@@ -299,7 +302,7 @@ export const dentalPlanItem = pgTable(
     }),
     check(
       'dental_plan_item_check',
-      sql`${t.answer} in (${words(DENTAL_ANSWERS)}) and (${t.doneOn} is null or ${t.answer} = 'yes') and (${t.droppedAt} is null or (${t.answer} <> 'yes' and ${t.cancelledAt} is null))`,
+      sql`${t.answer} in (${words(DENTAL_ANSWERS)}) and ${t.phase} between 0 and 9 and ${t.position} >= 0 and (${t.doneOn} is null or ${t.answer} = 'yes') and (${t.droppedAt} is null or (${t.answer} <> 'yes' and ${t.cancelledAt} is null))`,
     ),
     check(
       'dental_plan_item_cancelled_check',

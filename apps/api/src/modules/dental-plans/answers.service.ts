@@ -1,0 +1,209 @@
+// What the patient says of an offer at the clinic (spec B-02a criteria 7, 10–13, 24; slice B-02-02):
+// yes, no or not yet, for each treatment named, signed on the tablet or said and confirmed by the
+// member who heard it. An answer is of the latest offer and of what the member saw: another answer
+// that came first, or a treatment taken off, refuses it. Accepted prices hold from here on.
+import { randomUUID } from 'node:crypto';
+import { HttpException, Inject, Injectable } from '@nestjs/common';
+import type { AnswerPlanRequest, PlanAnswered } from '@shifa/contracts';
+import { type DentalAnswerName, dentalAnswer, dentalAnswerItem, type Tx } from '@shifa/db';
+import { isOver } from '@shifa/dental-plans';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { holdCurrencies } from '../billing/index.ts';
+import {
+  type ClinicalWho,
+  heldCommand,
+  mayRead,
+  plansViewRow,
+  writeView,
+} from '../clinical/index.ts';
+import { StoredFiles } from '../files/index.ts';
+import { type ClinicalChart, isMinor } from '../patients/index.ts';
+import { planMember, planToAnswer } from './plan-access.ts';
+import { conflict, invalid } from './plan-checks.ts';
+import { reconciled } from './plan-lines.ts';
+import { ChartPlans, type PlanNow } from './plan-state.ts';
+import { deskPlan, planOne } from './plan-views.ts';
+import { PlanWrites } from './plan-writes.ts';
+import { changeItems, changePlan, type KeptItem } from './plans-store.ts';
+import { isSigned, signatureImage } from './signature-image.ts';
+
+interface Request {
+  readonly who: ClinicalWho;
+  readonly id: string;
+  readonly body: AnswerPlanRequest;
+  readonly requestId: string;
+  readonly hash: string;
+}
+
+/** What each treatment is answered now: as asked, and a no to the other choices of a yes. */
+function answersNow(
+  now: PlanNow,
+  said: AnswerPlanRequest['items'],
+): Map<KeptItem, DentalAnswerName> {
+  const items = now.kept.items.filter((i) => i.droppedAt === null);
+  const answers = new Map<KeptItem, DentalAnswerName>();
+  const done: string[] = [];
+  said.forEach(({ id, answer }, i) => {
+    const item = items.find((k) => k.id === id);
+    if (!item) {
+      const path = `body.items.${String(i)}.id`;
+      throw new RequestValidationError([{ path, code: 'invalid_value' }]);
+    }
+    if (item.cancelledAt !== null) throw new ApiError(409, 'stale');
+    if (item.doneOn !== null) done.push(id);
+    answers.set(item, answer);
+  });
+  const others = [...answers].flatMap(([item, answer]) =>
+    answer === 'yes' && item.terms.choiceId !== null
+      ? items.filter((o) => o !== item && o.terms.choiceId === item.terms.choiceId)
+      : [],
+  );
+  if (others.some((o) => answers.get(o) === 'yes')) throw invalid('body.items', 'one_of_choice');
+  const left = others.filter((o) => o.cancelledAt === null);
+  done.push(...left.filter((o) => o.doneOn !== null).map((o) => o.id));
+  if (done.length > 0) throw conflict('item_done', { itemIds: [...new Set(done)] });
+  const { today, lines } = now;
+  for (const [{ id, validUntil }, answer] of answers) {
+    if (isOver({ validUntil, today })) throw new ApiError(409, 'offer_expired');
+    const gone = lines.some((l) => l.id === id && l.state === 'impossible');
+    // One accepted before, whose tooth was extracted since, is not accepted again.
+    if (answer === 'yes' && gone) throw new ApiError(409, 'stale');
+  }
+  for (const other of left) answers.set(other, 'no');
+  return answers;
+}
+
+@Injectable()
+export class AnswersService {
+  constructor(
+    @Inject(PlanWrites) private readonly writes: PlanWrites,
+    @Inject(StoredFiles) private readonly files: StoredFiles,
+  ) {}
+
+  async answer(
+    who: ClinicalWho,
+    id: string,
+    body: AnswerPlanRequest,
+    requestId: string,
+  ): Promise<PlanAnswered> {
+    const { commandId, ...said } = body;
+    const asked = { who, id, body, requestId, hash: this.writes.hashOf(['answer', id, said]) };
+    const { tenants } = this.writes;
+    const repeat = () => tenants.run(who.scope, (tx) => this.#repeated(tx, asked));
+    const before = await repeat();
+    if (before) return before;
+    const { signature } = body;
+    if (signature === null) {
+      const made = await tenants.run(who.scope, (tx) => this.#answerIn(tx, asked, null));
+      return made ?? this.#sure(await repeat());
+    }
+    if (!isSigned(signature)) throw invalid('body.signature', 'signature_short');
+    const bytes = await signatureImage(signature);
+    let made: PlanAnswered | null = null;
+    let refused: HttpException | null = null;
+    // The file is written first and belongs to the answer from its transaction on: a refused answer
+    // leaves neither.
+    await this.files.keepSignature(
+      who.scope,
+      { bytes, createdBy: who.scope.userId },
+      async (tx, fileId) => {
+        try {
+          made = await this.#answerIn(tx, asked, fileId);
+          return made !== null;
+        } catch (err) {
+          if (!(err instanceof HttpException)) throw err;
+          refused = err;
+          return false;
+        }
+      },
+    );
+    if (refused) throw refused as HttpException;
+    return made ?? this.#sure(await repeat());
+  }
+
+  /** The same command that came at the same moment was first: it is there now. */
+  #sure(answer: PlanAnswered | null): PlanAnswered {
+    if (!answer) throw new Error('an answer neither made nor found');
+    return answer;
+  }
+
+  /** The plan as it is now, for a command answered before; null when it was not. */
+  async #repeated(tx: Tx, asked: Request): Promise<PlanAnswered | null> {
+    const { who, id, body, requestId, hash } = asked;
+    const command = await heldCommand(tx, who.scope.tenantId, body.commandId);
+    if (!command) return null;
+    const { chart } = await planToAnswer(tx, who, id);
+    this.writes.assertSame(who, command, hash, id);
+    await writeView(tx, who, plansViewRow(who, chart.id, requestId, id));
+    const all = await ChartPlans.read(tx, this.writes.clock, chart);
+    return this.#view(tx, who, chart, all.of(id));
+  }
+
+  /** Null, and nothing written, when the command is answered already. */
+  async #answerIn(tx: Tx, asked: Request, fileId: string | null): Promise<PlanAnswered | null> {
+    const { who, id, body, requestId, hash } = asked;
+    const { tenantId, userId } = who.scope;
+    const at = this.writes.clock.now();
+    if (await heldCommand(tx, tenantId, body.commandId)) return null;
+    const { row, chart } = await planToAnswer(tx, who, id);
+    if (row.stoppedAt !== null) throw new ApiError(409, 'plan_stopped');
+    const all = await ChartPlans.read(tx, this.writes.clock, chart);
+    const now = all.of(id);
+    const { offer, items, draft } = now.kept;
+    // One never offered is the dentist's alone (criterion 22).
+    if (!offer) throw new ApiError(404, 'not_found');
+    if (offer.number !== body.offerNumber) throw new ApiError(409, 'offer_changed');
+    if (row.answersVersion !== body.answersVersion) throw new ApiError(409, 'stale');
+    const { guardian, how } = body;
+    if (guardian === null && isMinor(chart, now.today)) {
+      throw invalid('body.guardian', 'guardian_needed');
+    }
+    const answers = answersNow(now, body.items);
+    const taken = await holdCurrencies(tx, tenantId, row.branchId);
+    const off = [...answers].some(
+      ([i, answer]) => answer === 'yes' && i.answer !== 'yes' && !taken.has(i.terms.currency),
+    );
+    if (off) throw new ApiError(409, 'currency_off');
+    const answersVersion = row.answersVersion + 1;
+    const answerId = randomUUID();
+    await tx.insert(dentalAnswer).values({
+      ...{ tenantId, id: answerId, planId: id, offerId: offer.id, answersVersion, how },
+      ...{ recordedBy: userId, recordedAt: at, signatureFileId: fileId },
+      guardianName: guardian?.name ?? null,
+      guardianRelation: guardian?.relation ?? null,
+    });
+    await tx.insert(dentalAnswerItem).values(
+      [...answers].map(([{ id: itemId, offerItemId }, answer]) => ({
+        ...{ tenantId, answerId, planId: id, itemId, offerItemId, answer },
+      })),
+    );
+    for (const [item, answer] of answers) {
+      if (item.answer !== answer) await changeItems(tx, id, [item.id], { answer });
+    }
+    const after = items.map((i) => ({ ...i, answer: answers.get(i) ?? i.answer }));
+    await changePlan(tx, row, at, { draft: reconciled(draft, items, after) }, { answers: true });
+    const then = await all.again(id);
+    // A treatment refused long ago may be taken back while another plan has its tooth.
+    const held = all.heldElsewhere([...then.held], id);
+    if (held.length > 0) throw conflict('record_held', { held });
+    await this.writes.keep(tx, who, body.commandId, id, hash);
+    const count = (of: DentalAnswerName) => [...answers.values()].filter((a) => a === of).length;
+    await this.writes.audit({ tx, who, at, requestId, chart }, id, {
+      event: 'dental.plan_answered',
+      data: {
+        ...{ version: row.version + 1, answersVersion, offer: offer.version, how },
+        ...{ yes: count('yes'), no: count('no'), open: count('open'), guardian: guardian !== null },
+      },
+    });
+    return this.#view(tx, who, chart, then);
+  }
+
+  /** The whole plan for who reads the notes in its branch, else what reception reads. */
+  async #view(tx: Tx, who: ClinicalWho, chart: ClinicalChart, now: PlanNow): Promise<PlanAnswered> {
+    const member = await planMember(tx, who, this.writes.clock.now());
+    return mayRead(who, now.kept.row.branchId)
+      ? { plan: await planOne(tx, member, chart, now), desk: null }
+      : { plan: null, desk: await deskPlan(tx, member, now) };
+  }
+}

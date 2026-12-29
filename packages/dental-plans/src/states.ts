@@ -91,14 +91,16 @@ export function stateOfPlan(
 
 /** What a plan holds of the chart. */
 export interface Holding {
+  /** By a member. One that only has nothing left holds what waits in its draft. */
+  readonly stopped: boolean;
   readonly state: PlanState;
   readonly items: readonly { readonly state: ItemState; readonly recordIds: readonly string[] }[];
   /** What is not offered yet: the first draft, or a change of what was offered. */
   readonly draft: readonly { readonly recordIds: readonly string[] }[];
 }
 /** The planned records no other plan may take now (criteria 5, 10). */
-export function heldRecords({ state, items, draft }: Holding): Set<string> {
-  if (state === 'stopped') return new Set();
+export function heldRecords({ stopped, state, items, draft }: Holding): Set<string> {
+  if (stopped) return new Set();
   const held = (item: ItemState) =>
     state === 'offered'
       ? ['offered', 'declined'].includes(item)

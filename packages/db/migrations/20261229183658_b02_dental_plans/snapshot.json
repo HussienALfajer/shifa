@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "0c4ad860-2786-4ed2-8e07-b141a2533255",
+  "id": "f1bfdee0-5fba-4ee0-9755-fa540932d53e",
   "prevIds": [
     "9e37681c-103a-4d72-a8f5-1bdffc33c868"
   ],
@@ -767,6 +767,24 @@
         "n|col|public.service.price_minor",
         "n|col|public.service.dental"
       ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_command"
+      ],
+      "writes": [
+        "s|ck|public.billing_command.billing_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.billing_command",
+        "n|sch|public",
+        "n|col|public.billing_command.kind",
+        "e|col|public.billing_command.kind"
+      ],
+      "sqlHash": "13dc7d96d168ac36"
     },
     {
       "statementType": "alter_check",
@@ -2251,6 +2269,38 @@
       "row": {
         "schema": "public",
         "table": "dental_plan_item",
+        "name": "phase",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_plan_item",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_plan_item",
         "name": "cancelled_at",
         "type": "timestamp with time zone",
         "typeSchema": null,
@@ -3199,7 +3249,7 @@
         "schema": "public",
         "table": "dental_plan_item",
         "name": "dental_plan_item_check",
-        "value": "\"answer\" in ('yes', 'no', 'open') and (\"done_on\" is null or \"answer\" = 'yes') and (\"dropped_at\" is null or (\"answer\" <> 'yes' and \"cancelled_at\" is null))",
+        "value": "\"answer\" in ('yes', 'no', 'open') and \"phase\" between 0 and 9 and \"position\" >= 0 and (\"done_on\" is null or \"answer\" = 'yes') and (\"dropped_at\" is null or (\"answer\" <> 'yes' and \"cancelled_at\" is null))",
         "entityType": "checks"
       }
     },
@@ -3218,6 +3268,13 @@
       "key": "columns\u0000[\"public\",\"service\",\"price_minor\"]",
       "set": {
         "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"billing_command\",\"billing_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'treatments_pick', 'prices_set')"
       }
     },
     {

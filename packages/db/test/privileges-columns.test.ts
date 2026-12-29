@@ -118,6 +118,8 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app dental_plan_item.done_on UPDATE',
   'shifa_app dental_plan_item.dropped_at UPDATE',
   'shifa_app dental_plan_item.offer_item_id UPDATE',
+  'shifa_app dental_plan_item.phase UPDATE',
+  'shifa_app dental_plan_item.position UPDATE',
   // A-08-02: a favourite drug's usual dose
   'shifa_app doctor_drug_favourite.dose UPDATE',
   'shifa_app doctor_drug_favourite.updated_at UPDATE',

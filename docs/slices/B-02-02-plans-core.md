@@ -1,6 +1,6 @@
 # B-02-02 API: treatment list, plans, offers and answers at the clinic
 
-Status: Planned · Tier: T0 (money, clinical records, permission keys, RLS) · PR: waits for the owner (new permission keys) · Branch: the thread's
+Status: In progress · Tier: T0 (money, clinical records, permission keys, RLS) · PR: waits for the owner (new permission keys) · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 1–15, 24 · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-02 · Requirements: DEN-28 to DEN-30, DEN-33, BIL-16
 Needs: B-02-01.
 
@@ -19,8 +19,20 @@ Tests written first: the state table with its freed records; a property test tha
 Estimated hand-written lines: ~8,000. Parts: list and plans; offers, answers and print.
 Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan before the first line.
 
+## Design
+[Dental plans](../architecture/dental-plans.md), written before the first line.
+
 ## Decisions
-None yet.
+- **The plan's critique** (a fresh agent, before the first line): 14 findings, 12 taken into the design. Not taken: a treatment row without an offer (B-02-07 can allow it when it writes the first one), and today's price for an unchanged treatment when a new version has a later last day: the clinic promised the price until the last day and the dentist sees it before offering again.
+- **A discount above the limit** is saved by a dentist who holds `billing.discount.above_limit`; the owner can give it to one member on the team screen. An owner who is no dentist cannot approve inside a plan: no such step was drawn.
+- **What the contract left open,** added to its rows: `seen[]` on the offer (the price of each treatment as the member saw it; none is stored in a draft), 409 `currency_off` on an answer, `discountReasonCode` on the save (A-06's reason above the limit), `again` on a treatment (the drawing's «أعد عرضه على المريض»), `branchId` on the read (whose prices `treatments[]` has), `mayWrite` in its answer. The answer's response is `plan` or `desk`, one of them null.
+- **`day` of the paper's preview** is the last day it will print.
+- **An accepted treatment is not edited:** it is stopped, and another is added (a 11, 12).
+- **A record planned as «يُحال»** (sent elsewhere) is not offered to a plan.
+- **A treatment without a record** is one counted by mouth or visit; every other one needs its planned record, as drawn.
+- **Neither new key is sensitive:** the spec gives them by role, and a switch for each member has no drawing.
+- **A refused treatment of a freed plan** taken back when another plan holds its tooth answers 409 `record_held`.
+- **A plan with nothing left** (all taken off or impossible, none done) reads «متوقفة»: the table of criterion 10 has no line for it.
 
 ## Locked test changes
 None.

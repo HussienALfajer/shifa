@@ -83,6 +83,7 @@ export async function prescriptionPage(
       },
       report: null,
       mouth: null,
+      offer: null,
       diagnosis: diagnosis && diagnoses.length > 0 ? diagnoses.join('، ') : null,
       customFields: [],
       template: { ...PRESCRIPTION_PAGE },

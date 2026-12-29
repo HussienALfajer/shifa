@@ -7,6 +7,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type BlankSheet,
   DOCUMENT_PRINT_RULES,
+  DocumentKind,
   normaliseName,
   type TodayDocument,
   type TodayDocuments,
@@ -14,7 +15,7 @@ import {
   type TodayState,
 } from '@shifa/contracts';
 import { clinicalDocument, type Tx } from '@shifa/db';
-import { and, desc, eq, gte, isNull, lt, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lt, type SQL, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -27,6 +28,7 @@ import { branchDoctors, dayBounds, memberOfUser, todayIn } from '../scheduling/i
 import { lockDocument, type Printed, printedOf, recoverDocument } from './document-copies-store.ts';
 import { branchZone, DocumentPictures, logoOn } from './document-paper.ts';
 import { numberOf } from './documents-store.ts';
+import { opensOffers, seesPaper } from './offer-papers.ts';
 import { auditRx, type RxActor } from './prescription-writes.ts';
 import { recoverable, seen, takeBackFrom } from './print-access.ts';
 import { type ClinicalWho, mayPrintIn, mayWrite } from './visit-access.ts';
@@ -79,6 +81,16 @@ function itemOf(row: Listed, doctorName: string, printed: Printed | undefined): 
   };
 }
 
+/** The kinds the member's list has: every paper for who prints them, an offer for who sees prices. */
+const kindsFor = (who: ClinicalWho, branchId: string): DocumentKind[] => {
+  const every = who.principal.support === undefined && mayPrintIn(who, branchId);
+  return DocumentKind.options.filter((kind) =>
+    kind === 'dental_offer'
+      ? opensOffers(who, branchId) || (every && seesPaper(who, { kind, branchId }))
+      : every,
+  );
+};
+
 const stateOf = ({ cancelledAt, printed }: TodayDocument): TodayState =>
   cancelledAt !== null ? 'cancelled' : printed ? 'printed' : 'waiting';
 
@@ -119,7 +131,8 @@ export class TodaysPapersService {
     { query, doctorId, state }: TodayDocumentsRequest,
   ): Promise<TodayDocuments> {
     const { branchId } = who.scope;
-    if (branchId === null || !mayPrintIn(who, branchId)) throw new ApiError(403, 'forbidden');
+    const kinds = branchId === null ? [] : kindsFor(who, branchId);
+    if (branchId === null || kinds.length === 0) throw new ApiError(403, 'forbidden');
     if (!this.#reads.take(who.scope)) throw new ApiError(429, 'rate_limited');
     return this.tenants.run(who.scope, async (tx) => {
       const timeZone = await branchZone(tx, branchId);
@@ -130,11 +143,12 @@ export class TodaysPapersService {
           eq(clinicalDocument.branchId, branchId),
           gte(clinicalDocument.issuedAt, start),
           lt(clinicalDocument.issuedAt, end),
+          inArray(clinicalDocument.kind, kinds),
         ),
       );
       const papers = await seen(tx, who, branchId, [
         ...issued,
-        ...(await this.#stillOut(tx, branchId, start)),
+        ...(mayPrintIn(who, branchId) ? await this.#stillOut(tx, branchId, start) : []),
       ]);
       const names = await namesByMember(
         tx,

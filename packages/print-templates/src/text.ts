@@ -112,4 +112,5 @@ export const KIND_TEXT = {
   medical_report: 'تقرير طبي',
   referral: 'رسالة إحالة',
   dental_chart: 'مخطط الأسنان',
+  dental_offer: 'عرض خطة علاج',
 } as const;

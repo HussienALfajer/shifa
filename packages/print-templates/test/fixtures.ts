@@ -131,6 +131,7 @@ export const page = (
   content: { lines: [...THREE], advice: ADVICE },
   report: null,
   mouth: null,
+  offer: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

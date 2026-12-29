@@ -2,6 +2,7 @@
 // that file within the length limit. errors.ts re-exports them.
 import { z } from 'zod';
 import { ClinicDrugState } from './clinical-drug-shapes.ts';
+import { BillingCurrency } from './money-shapes.ts';
 
 /**
  * `idle` and `absolute`: a limit ran out. `ended`: the cookie is genuine but its session is gone
@@ -157,3 +158,21 @@ export const ShiftOverlap = z
   })
   .meta({ id: 'ShiftOverlap' });
 export type ShiftOverlap = z.infer<typeof ShiftOverlap>;
+
+/** A planned record of the chart and the plan that holds it: with 409 `record_held` (B-02-02). */
+export const HeldRecord = z
+  .object({ recordId: z.uuid(), planId: z.uuid(), planName: z.string() })
+  .meta({ id: 'HeldRecord' });
+export type HeldRecord = z.infer<typeof HeldRecord>;
+
+/** A plan with an accepted treatment in a currency: with 409 `currency_in_use` (B-02-02). */
+export const CurrencyPlan = z
+  .object({
+    planId: z.uuid(),
+    planName: z.string(),
+    fileNumber: z.int().min(1),
+    branchId: z.uuid(),
+    currency: BillingCurrency,
+  })
+  .meta({ id: 'CurrencyPlan' });
+export type CurrencyPlan = z.infer<typeof CurrencyPlan>;

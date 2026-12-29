@@ -1,7 +1,7 @@
--- B-02-02 (expand): row security, grants and guards of the dental plans (20261229183024_b02_dental_plans).
+-- B-02-02 (expand): row security, grants and guards of the dental plans (20261229183658_b02_dental_plans).
 -- Runs as shifa_owner, which is NOBYPASSRLS; the triggers run as the caller, under its row security.
 -- That migration also lets a service with dental details have no price yet (`price_minor` null only
--- beside `dental`), and widens four word checks (each table scanned once; every row there meets them).
+-- beside `dental`), and widens five word checks (each table scanned once; every row there meets them).
 -- * dental_offer, dental_offer_item, dental_answer, dental_answer_item (tenant, append-only): read and
 --   add only; a trigger refuses any change or removal to the owner too. What was offered and what was
 --   said of it is corrected by another version or another answer.
@@ -120,7 +120,7 @@ REVOKE ALL ON "dental_plan_item" FROM shifa_app, shifa_auth, shifa_platform, shi
 --> statement-breakpoint
 GRANT SELECT, INSERT ON "dental_plan_item" TO shifa_app;
 --> statement-breakpoint
-GRANT UPDATE (offer_item_id, answer, cancelled_at, cancelled_by, cancel_reason, dropped_at, done_on) ON "dental_plan_item" TO shifa_app;
+GRANT UPDATE (offer_item_id, answer, phase, position, cancelled_at, cancelled_by, cancel_reason, dropped_at, done_on) ON "dental_plan_item" TO shifa_app;
 --> statement-breakpoint
 CREATE POLICY dental_plan_item_tenant_isolation ON "dental_plan_item"
   USING (tenant_id = current_tenant_id())

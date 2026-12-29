@@ -12,6 +12,8 @@ import { BillingController } from './billing.controller.ts';
 import { BillingCommissionController } from './commission.controller.ts';
 import { BillingCommissionService } from './commission.service.ts';
 import { BillingContextService } from './context.service.ts';
+import { BillingDentalServicesController } from './dental-services.controller.ts';
+import { BillingDentalServicesService } from './dental-services.service.ts';
 import { BillingExpensePhotoController } from './expense-photo.controller.ts';
 import { BillingExpensePhotoService } from './expense-photo.service.ts';
 import { installmentReminders } from './installment-reminders.ts';
@@ -51,6 +53,7 @@ export class BillingModule {
       controllers: [
         BillingController,
         BillingServicesController,
+        BillingDentalServicesController,
         BillingInvoicesController,
         BillingSessionsController,
         BillingExpensePhotoController,
@@ -77,6 +80,7 @@ export class BillingModule {
         BillingContextService,
         BillingRatesService,
         BillingServicesService,
+        BillingDentalServicesService,
         { provide: INSTALLMENTS_PORT, useValue: installmentReminders },
       ],
     };

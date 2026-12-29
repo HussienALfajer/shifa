@@ -8,6 +8,13 @@ export {
   rulesOf,
   ruleWire,
 } from './commission-store.ts';
+export {
+  holdCurrencies,
+  type ListedTreatment,
+  listedTreatments,
+  PLAN_CURRENCIES_PORT,
+  type PlanCurrenciesPort,
+} from './dental-price-list.ts';
 export { visibleInvoiceCharts, writeReach } from './invoice-access.ts';
 export { memberNames, numberText, userNames } from './invoices-store.ts';
 export { heldBillingCommand } from './invoices-writes.ts';

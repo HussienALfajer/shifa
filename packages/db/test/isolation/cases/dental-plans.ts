@@ -97,6 +97,8 @@ export const treatmentRow = (tenantId: string) => ({
   id: TREATMENT,
   planId: PLAN,
   offerItemId: TERMS,
+  phase: 0,
+  position: 0,
 });
 export const answerRow = (tenantId: string) => ({
   tenantId,

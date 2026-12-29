@@ -11,6 +11,7 @@ import { BranchesModule } from './modules/branches/index.ts';
 import { CapabilitiesModule } from './modules/capabilities/index.ts';
 import { ClinicalModule } from './modules/clinical/index.ts';
 import { type ClinicalContent, ClinicalListsModule } from './modules/clinical-lists/index.ts';
+import { DentalPlansModule } from './modules/dental-plans/index.ts';
 import { type EntitlementDefinition, EntitlementsModule } from './modules/entitlements/index.ts';
 import { ExportsModule } from './modules/exports/index.ts';
 import { FilesModule } from './modules/files/index.ts';
@@ -181,6 +182,7 @@ export class AppModule {
           content: clinicalContent,
           patientAppSince: patientApp?.since,
         }),
+        DentalPlansModule.register({ identity }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
         publicPage,

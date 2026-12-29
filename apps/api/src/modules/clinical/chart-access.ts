@@ -116,6 +116,18 @@ export const mouthViewRow = (
 ): ReadAudit =>
   readRow(who, chartId, requestId, 'dental.chart_viewed', visitId === null ? {} : { visitId });
 
+/** The same of its plans, all of them or one (B-02-02). */
+export const plansViewRow = (
+  who: ClinicalWho,
+  chartId: string,
+  requestId: string,
+  planId?: string,
+): ReadAudit =>
+  readRow(who, chartId, requestId, 'dental.chart_viewed', {
+    part: 'plans',
+    ...(planId === undefined ? {} : { planId }),
+  });
+
 function readRow(
   who: ClinicalWho,
   chartId: string,

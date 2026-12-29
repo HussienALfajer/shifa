@@ -117,13 +117,15 @@ CREATE TABLE "dental_plan_item" (
 	"plan_id" uuid NOT NULL,
 	"offer_item_id" uuid NOT NULL,
 	"answer" text DEFAULT 'open' NOT NULL,
+	"phase" integer NOT NULL,
+	"position" integer NOT NULL,
 	"cancelled_at" timestamp with time zone,
 	"cancelled_by" uuid,
 	"cancel_reason" text,
 	"dropped_at" timestamp with time zone,
 	"done_on" date,
 	CONSTRAINT "dental_plan_item_pkey" PRIMARY KEY("tenant_id","id"),
-	CONSTRAINT "dental_plan_item_check" CHECK ("answer" in ('yes', 'no', 'open') and ("done_on" is null or "answer" = 'yes') and ("dropped_at" is null or ("answer" <> 'yes' and "cancelled_at" is null))),
+	CONSTRAINT "dental_plan_item_check" CHECK ("answer" in ('yes', 'no', 'open') and "phase" between 0 and 9 and "position" >= 0 and ("done_on" is null or "answer" = 'yes') and ("dropped_at" is null or ("answer" <> 'yes' and "cancelled_at" is null))),
 	CONSTRAINT "dental_plan_item_cancelled_check" CHECK (num_nulls("cancelled_at", "cancelled_by", "cancel_reason") in (0, 3) and ("cancel_reason" is null or (char_length("cancel_reason") between 1 and 500 and "cancel_reason" = btrim("cancel_reason"))) and ("cancelled_at" is null or "done_on" is null))
 );
 --> statement-breakpoint
@@ -154,6 +156,7 @@ ALTER TABLE "dental_plan_item" ADD CONSTRAINT "dental_plan_item_tenant_id_tenant
 ALTER TABLE "dental_plan_item" ADD CONSTRAINT "dental_plan_item_plan_fk" FOREIGN KEY ("tenant_id","plan_id") REFERENCES "dental_plan"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "dental_plan_item" ADD CONSTRAINT "dental_plan_item_offer_item_fk" FOREIGN KEY ("tenant_id","plan_id","id","offer_item_id") REFERENCES "dental_offer_item"("tenant_id","plan_id","item_id","id");--> statement-breakpoint
 ALTER TABLE "service" ADD CONSTRAINT "service_dental_check" CHECK (("price_minor" is not null or "dental" is not null) and ("dental" is null or (jsonb_typeof("dental") = 'object' and octet_length("dental"::text) <= 8192)));--> statement-breakpoint
+ALTER TABLE "billing_command" DROP CONSTRAINT "billing_command_kind_check", ADD CONSTRAINT "billing_command_kind_check" CHECK ("kind" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'treatments_pick', 'prices_set'));--> statement-breakpoint
 ALTER TABLE "clinical_command" DROP CONSTRAINT "clinical_command_kind_check", ADD CONSTRAINT "clinical_command_kind_check" CHECK ("kind" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply', 'follow_up_plan', 'release_document', 'release_attachment', 'release_summary', 'release_withdraw', 'teeth_write', 'teeth_issue', 'release_teeth', 'dental_plan'));--> statement-breakpoint
 ALTER TABLE "stored_file" DROP CONSTRAINT "stored_file_check", ADD CONSTRAINT "stored_file_check" CHECK ("purpose" in ('attachment', 'expense_photo', 'logo', 'signature', 'stamp', 'document', 'report', 'plan_signature') and "mime" in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') and ("mime" <> 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or "purpose" = 'report') and "size" between 1 and 20971520);--> statement-breakpoint
 ALTER TABLE "clinical_document" DROP CONSTRAINT "clinical_document_check", ADD CONSTRAINT "clinical_document_check" CHECK ("kind" in ('prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart', 'dental_offer') and "state" in ('issued', 'cancelled') and "year" between 2000 and 2999 and "sequence" between 1 and 999999 and "version" >= 1 and "replaces_document_id" is distinct from "id" and ("kind" <> 'prescription' or "visit_id" is not null) and ("kind" <> 'dental_offer' or ("state" = 'issued' and "replaces_document_id" is null)));--> statement-breakpoint

@@ -142,15 +142,13 @@ describe('a treatment of a plan', () => {
       if (!first || !offer) throw new Error('no offer');
       await tx.insert(clinicalDocument).values({ ...first, id: paper, sequence: 2 });
       await tx.insert(dentalOffer).values({ ...offer, id: offerId, version: 2, documentId: paper });
-      await tx
-        .insert(dentalOfferItem)
-        .values({
-          ...termsRow(TENANT),
-          id: SECOND_TERMS,
-          offerId,
-          unitPriceMinor: 200000n,
-          netMinor: 200000n,
-        });
+      await tx.insert(dentalOfferItem).values({
+        ...termsRow(TENANT),
+        id: SECOND_TERMS,
+        offerId,
+        unitPriceMinor: 200000n,
+        netMinor: 200000n,
+      });
     });
 
   it('keeps its terms while it is accepted', async () => {

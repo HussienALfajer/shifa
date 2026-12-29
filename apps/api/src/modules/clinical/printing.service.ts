@@ -22,11 +22,13 @@ import {
   pdfsOf,
   printOfCommand,
 } from './document-copies-store.ts';
-import { cancelledMark, copyMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
+import { copyMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { type DocumentRow, findDocument, numberOf } from './documents-store.ts';
+import { endedMark, opensOffers } from './offer-papers.ts';
+import { OFFERS_PORT, type OffersPort } from './offers-port.ts';
 import { auditRx, type RxActor } from './prescription-writes.ts';
-import { printable, readsInChart } from './print-access.ts';
+import { assertKind, printable, readsInChart } from './print-access.ts';
 import { type ClinicalWho, mayPrintIn } from './visit-access.ts';
 import { heldCommand } from './visit-store.ts';
 
@@ -50,6 +52,7 @@ export class PrintingService {
     @Inject(PdfRenderer) private readonly renderer: PdfRenderer,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+    @Inject(OFFERS_PORT) private readonly offers: OffersPort,
   ) {
     const { printsPerMinute, downloadsPerMinute } = DOCUMENT_PRINT_RULES;
     this.#prints = new MemberLimit({ max: printsPerMinute, windowMs: 60_000 }, clock);
@@ -83,15 +86,17 @@ export class PrintingService {
       if (other || (said && !mine)) throw new ApiError(409, 'command_id_taken');
       const print = said ?? (await this.#record(tx, actor, row, commandId));
       await owePdf(tx, { tenantId, documentId: id, at: actor.at });
-      return { page: await pageOf(tx, row, this.#mark(row, print)), print };
+      const mark = await this.#mark(tx, row, print);
+      return { page: await pageOf(tx, row, mark), print };
     });
     this.pdfs.nudge(scope);
     return { page, images, printedAt: print.printedAt.toISOString() };
   }
 
-  /** A print asked for again after the document was cancelled says so too. */
-  #mark(row: DocumentRow, { mark, printedAt }: PrintRow): PageData['mark'] {
-    return cancelledMark(row) ?? (mark === 'copy' ? copyMark(printedAt) : null);
+  /** A print asked for again after the document was cancelled, or the offer ended, says so too. */
+  async #mark(tx: Tx, row: DocumentRow, { mark, printedAt }: PrintRow): Promise<PageData['mark']> {
+    const ended = await endedMark(tx, this.offers, row);
+    return ended ?? (mark === 'copy' ? copyMark(printedAt) : null);
   }
 
   async #record(tx: Tx, actor: RxActor, row: DocumentRow, commandId: string): Promise<PrintRow> {
@@ -123,19 +128,22 @@ export class PrintingService {
     return jammed ? 'original' : 'copy';
   }
 
-  /** The PDF kept, opened from the chart; of a cancelled document one made now, with its mark. */
+  /** The PDF kept, opened from the chart; of a cancelled document or an ended offer one made now. */
   async file(who: ClinicalWho, id: string, requestId: string): Promise<PdfFile> {
     const { scope } = who;
     if (!this.#downloads.take(scope)) throw new ApiError(429, 'rate_limited');
     this.pdfs.nudge(scope);
     const { row, page, fileId } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findDocument(tx, id);
+      assertKind(who, 'clinical.documents.print', row);
       if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();
-      if (!mayPrintIn(who, row.branchId)) throw new ApiError(403, 'forbidden');
-      const fileId = row.state === 'cancelled' ? null : ((await pdfsOf(tx, [id])).get(id) ?? null);
+      const desk = row.kind === 'dental_offer' && opensOffers(who, row.branchId);
+      if (!desk && !mayPrintIn(who, row.branchId)) throw new ApiError(403, 'forbidden');
+      const mark = await endedMark(tx, this.offers, row);
+      const fileId = mark ? null : ((await pdfsOf(tx, [id])).get(id) ?? null);
       // Nothing was opened, so no row says so.
-      if (row.state !== 'cancelled' && fileId === null) throw new ApiError(409, 'copy_pending');
-      const page = await pageOf(tx, row, cancelledMark(row));
+      if (!mark && fileId === null) throw new ApiError(409, 'copy_pending');
+      const page = await pageOf(tx, row, mark);
       const opened = documentOpenedRow(who, row.patientId, id, requestId, 'file');
       return { answer: { row, page, fileId }, row: opened };
     });

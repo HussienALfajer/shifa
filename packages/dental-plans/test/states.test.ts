@@ -87,21 +87,27 @@ describe('a plan and what it holds', () => {
   ])('%s', (_, of, state, held) => {
     const known = items(...of);
     expect(stateOfPlan(known, { stopped: false, offered: true })).toBe(state);
-    expect([...heldRecords({ state, items: known, draft: [] })]).toEqual(held);
+    expect([...heldRecords({ stopped: false, state, items: known, draft: [] })]).toEqual(held);
   });
 
   it('stopped by a member holds nothing, whatever was accepted', () => {
     const known = items('a cancelled', 'b done');
     const state = stateOfPlan(known, { stopped: true, offered: true });
     expect(state).toBe('stopped');
-    expect(heldRecords({ state, items: known, draft: [{ recordIds: ['c'] }] }).size).toBe(0);
+    const draft = [{ recordIds: ['c'] }];
+    expect(heldRecords({ stopped: true, state, items: known, draft }).size).toBe(0);
+    // One with nothing left that nobody stopped holds what is added to it.
+    expect([...heldRecords({ stopped: false, state, items: known, draft })]).toEqual(['c']);
   });
 
   it('a draft holds its records, and so does a change of what was offered', () => {
     expect(stateOfPlan([], { stopped: false, offered: false })).toBe('draft');
     const draft = [{ recordIds: ['a', 'b'] }];
-    expect([...heldRecords({ state: 'draft', items: [], draft })]).toEqual(['a', 'b']);
-    const over = { state: 'expired', items: items('c expired'), draft } as const;
+    expect([...heldRecords({ stopped: false, state: 'draft', items: [], draft })]).toEqual([
+      'a',
+      'b',
+    ]);
+    const over = { stopped: false, state: 'expired', items: items('c expired'), draft } as const;
     expect([...heldRecords(over)]).toEqual(['a', 'b']);
   });
 });

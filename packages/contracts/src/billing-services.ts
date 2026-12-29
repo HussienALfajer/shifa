@@ -13,6 +13,7 @@
 import { z } from 'zod';
 import { BillingCurrency, Money } from './billing.ts';
 import { defineContract } from './define.ts';
+import { ServiceDental, ServiceDentalInput } from './dental-service-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 
 export const SERVICE_RULES = {
@@ -45,8 +46,11 @@ export const Service = z
     name: z.string(),
     code: z.string().nullable(),
     currency: BillingCurrency,
-    price: Money,
+    /** Null: a dental treatment picked and not priced yet (B-02-02); no list that charges has it. */
+    price: Money.nullable(),
     branchPrices: z.array(ServiceBranchPrice),
+    /** What it treats on the teeth (B-02-02); null: no dental treatment. */
+    dental: ServiceDental.nullable(),
     /** The appointment types that start with this service (SCH-05; one service per type). */
     appointmentTypeIds: z.array(z.uuid()),
     active: z.boolean(),
@@ -111,6 +115,8 @@ export const ServiceSearchRequest = z
     /** Part of the name (folded as names are) or the start of the code; absent lists all. */
     text: z.string().trim().max(SERVICE_RULES.searchMax).optional(),
     active: ServiceActiveFilter.optional(),
+    /** True: dental treatments only (B-02-02). */
+    dental: z.boolean().optional(),
     cursor: z
       .string()
       .regex(/^\d{1,9}$/)
@@ -192,6 +198,8 @@ export const UpdateServiceRequest = z
     branchPrices: branchPrices.optional(),
     appointmentTypeIds: typeIds.optional(),
     active: z.boolean().optional(),
+    /** Its dental details, whole (B-02-02; 403 `feature_unavailable` without `pack.dental`). */
+    dental: ServiceDentalInput.optional(),
   })
   .meta({ id: 'UpdateServiceRequest' });
 export type UpdateServiceRequest = z.infer<typeof UpdateServiceRequest>;

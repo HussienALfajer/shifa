@@ -17,6 +17,7 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ClinicStorage } from './clinic-storage.ts';
+import { type Inspected, inspect } from './inspect.ts';
 import { Openings } from './openings.ts';
 import { pageImage, screenImage } from './print-image.ts';
 import {
@@ -87,6 +88,8 @@ const READERS: Readonly<Record<StoredPurposeName, readonly PermissionKey[]>> = {
   logo: [],
   signature: [],
   stamp: [],
+  // The proof of an accepted plan (B-02-02): kept, and nothing reads it yet.
+  plan_signature: [],
   // Read by the clinical module's own route alone (`kept`), never by a link.
   document: [],
   // The reports module gives a link to its maker alone (A-12-03).
@@ -234,6 +237,25 @@ export class StoredFiles {
     return this.#keep(scope, { ...made, purpose: 'report', claimedAt: null }, claim);
   }
 
+  /** The same of a patient's signature the API drew (a PNG), the proof of what they accepted. */
+  async keepSignature(
+    scope: RequestScope,
+    { bytes, createdBy }: MadePdf,
+    claim: (tx: Tx, fileId: string) => Promise<boolean>,
+  ): Promise<boolean> {
+    const image = await inspect(bytes);
+    if (image?.mime !== 'image/png') throw new Error('a signature that is no PNG');
+    const claimedAt = this.clock.now();
+    const kept = {
+      bytes,
+      createdBy,
+      mime: image.mime,
+      purpose: 'plan_signature',
+      claimedAt,
+    } as const;
+    return this.#keep(scope, kept, claim, image);
+  }
+
   /** Whether files can be stored at all: false without the STORAGE_* keys. */
   get available(): boolean {
     return this.clinics.available;
@@ -267,8 +289,12 @@ export class StoredFiles {
       mime,
       purpose,
       claimedAt,
-    }: MadeReport & { purpose: 'document' | 'report'; claimedAt: Date | null },
+    }: MadeReport & {
+      purpose: 'document' | 'report' | 'plan_signature';
+      claimedAt: Date | null;
+    },
     claim: (tx: Tx, fileId: string) => Promise<boolean>,
+    image: Pick<Inspected, 'width' | 'height' | 'thumbnail'> | null = null,
   ): Promise<boolean> {
     await this.clinics.ensure(scope);
     const id = randomUUID();
@@ -285,9 +311,9 @@ export class StoredFiles {
       size: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
       pages: null,
-      width: null,
-      height: null,
-      thumbnail: false,
+      width: image?.width ?? null,
+      height: image?.height ?? null,
+      thumbnail: image !== null,
       nameSealed: null,
       keyId,
       wrappedKey: wrapped,
@@ -296,6 +322,7 @@ export class StoredFiles {
     };
     const parts = await this.clinics.parts(scope, row);
     await parts.write('original', bytes);
+    if (image?.thumbnail) await parts.write('thumbnail', image.thumbnail);
     try {
       await this.tenants.run(scope, async (tx) => {
         await insertFile(tx, row);
@@ -306,7 +333,7 @@ export class StoredFiles {
       // On any other error the row may be there, its commit's answer lost: the object stays (without
       // its row nobody can read it).
       if (!(err instanceof NotClaimed)) throw err;
-      await parts.remove('original');
+      await parts.remove('original', ...(image ? (['thumbnail'] as const) : []));
       return false;
     }
   }

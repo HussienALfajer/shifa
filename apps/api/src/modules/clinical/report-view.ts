@@ -154,6 +154,7 @@ export async function reportPage(
         leave,
       },
       mouth: null,
+      offer: null,
       diagnosis: null,
       customFields,
       template: { ...REPORT_PAGE },
