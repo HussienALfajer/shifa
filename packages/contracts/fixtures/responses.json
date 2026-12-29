@@ -298,7 +298,75 @@
             "quantity": 21
           }
         ],
-        "summary": null
+        "summary": null,
+        "mouth": null
+      }
+    },
+    {
+      "name": "the mouth a dentist sent, read whole",
+      "schema": "PaperDetail",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000e04",
+        "kind": "teeth",
+        "title": null,
+        "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "linkId": "0193a4c2-7d1e-7a00-8000-000000000e01",
+        "clinicName": "عيادة تجريبية",
+        "doctorName": "طبيب تجريبي",
+        "date": "2026-12-28",
+        "isNew": true,
+        "state": "valid",
+        "replacedBy": null,
+        "editedAt": null,
+        "number": null,
+        "clinicPhone": null,
+        "file": null,
+        "lines": [],
+        "summary": null,
+        "mouth": {
+          "takenOn": "2026-12-28",
+          "doctorName": "طبيب تجريبي",
+          "clinicName": "عيادة تجريبية",
+          "to": "self",
+          "teeth": [
+            {
+              "tooth": 46,
+              "beside": false,
+              "place": "ضرس تحت، يمينك",
+              "marks": {
+                "fill": [],
+                "caries": ["O"],
+                "planFill": ["O"],
+                "crown": false,
+                "crownPlan": false,
+                "canal": false,
+                "canalPlan": false,
+                "implant": false,
+                "implantPlan": false,
+                "pontic": false,
+                "bridge": null,
+                "gone": null,
+                "out": false
+              },
+              "kinds": {
+                "found": "found",
+                "has": "has",
+                "plan": "plan"
+              },
+              "dot": null,
+              "found": ["نخر على وجه المضغ"],
+              "has": [],
+              "plan": ["حشوة"],
+              "words": "في السن نخر على وجه المضغ. نزيل النخر ونضع حشوة."
+            }
+          ],
+          "whole": [
+            {
+              "text": "تنظيف الأسنان من القلح وتلميعها",
+              "kind": "plan"
+            }
+          ]
+        }
       }
     },
     {
@@ -6769,6 +6837,7 @@
             "addendaCount": 0
           }
         ],
+        "dentalInNote": [],
         "vitals": [
           {
             "id": "01960000-0000-7000-8000-0000000000e4",
@@ -6987,6 +7056,7 @@
             "addendaCount": 1
           }
         ],
+        "dentalInNote": [],
         "vitals": [],
         "diagnoses": [],
         "services": [],
@@ -7000,6 +7070,7 @@
             "type": "outside_report",
             "paperDate": "2026-12-20",
             "visitId": "01960000-0000-7000-8000-0000000000e1",
+            "teeth": [],
             "fileName": null,
             "mime": "application/pdf",
             "size": 81920,
@@ -7110,12 +7181,19 @@
                 "text": "نص تجريبي",
                 "version": 2,
                 "savedAt": "2026-12-23T07:09:00.000Z",
-                "byName": "د. لينا"
+                "byName": "د. لينا",
+                "dentalRecords": []
               }
             },
             {
               "linkId": "assessment",
-              "server": { "text": "", "version": 0, "savedAt": null, "byName": null }
+              "server": {
+                "text": "",
+                "version": 0,
+                "savedAt": null,
+                "byName": null,
+                "dentalRecords": []
+              }
             }
           ],
           "savedSections": [
@@ -7234,6 +7312,16 @@
       }
     },
     {
+      "name": "merged charts that disagree on a tooth",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "teeth_unsettled",
+          "message": "Two merged charts still disagree on a tooth"
+        }
+      }
+    },
+    {
       "name": "what a visit shows its patient: a summary sent, a paper shown, a file not shown",
       "schema": "VisitRelease",
       "body": {
@@ -7288,6 +7376,7 @@
             "type": "lab_result",
             "paperDate": "2026-12-22",
             "visitId": null,
+            "teeth": [],
             "fileName": "ورقة.png",
             "mime": "image/png",
             "size": 20480,
@@ -7315,7 +7404,216 @@
         ],
         "older": [],
         "account": "linked",
-        "addendumAfter": "2026-12-24T10:00:00.000Z"
+        "addendumAfter": "2026-12-24T10:00:00.000Z",
+        "teeth": {
+          "release": {
+            "state": "shown",
+            "how": "by_doctor",
+            "at": "2026-12-28T09:00:00.000Z",
+            "byName": "د. سامر",
+            "openedAt": null,
+            "earlierOpenedAt": null,
+            "version": 1,
+            "allowed": ["edit", "hide"]
+          },
+          "changes": [
+            {
+              "tooth": 46,
+              "beside": false,
+              "area": null,
+              "item": "caries",
+              "planned": false,
+              "how": "wrong"
+            },
+            {
+              "tooth": null,
+              "beside": false,
+              "area": "upper",
+              "item": "denture",
+              "planned": true,
+              "how": "new"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the mouth as its patient would read it",
+      "schema": "TeethCopyPreview",
+      "body": {
+        "copy": {
+          "takenOn": "2026-12-28",
+          "doctorName": "طبيب تجريبي",
+          "clinicName": "عيادة تجريبية",
+          "to": "self",
+          "teeth": [
+            {
+              "tooth": 46,
+              "beside": false,
+              "place": "ضرس تحت، يمينك",
+              "marks": {
+                "fill": [],
+                "caries": ["O"],
+                "planFill": ["O"],
+                "crown": false,
+                "crownPlan": false,
+                "canal": false,
+                "canalPlan": false,
+                "implant": false,
+                "implantPlan": false,
+                "pontic": false,
+                "bridge": null,
+                "gone": null,
+                "out": false
+              },
+              "kinds": {
+                "found": "found",
+                "has": "has",
+                "plan": "plan"
+              },
+              "dot": null,
+              "found": ["نخر على وجه المضغ"],
+              "has": [],
+              "plan": ["حشوة"],
+              "words": "في السن نخر على وجه المضغ. نزيل النخر ونضع حشوة."
+            }
+          ],
+          "whole": [
+            {
+              "text": "تنظيف الأسنان من القلح وتلميعها",
+              "kind": "plan"
+            }
+          ]
+        },
+        "versions": [
+          {
+            "tooth": 0,
+            "version": 1
+          },
+          {
+            "tooth": 46,
+            "version": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "the mouth on paper before it is issued",
+      "schema": "TeethPreview",
+      "body": {
+        "page": {
+          "kind": "dental_chart",
+          "clinic": {
+            "name": "عيادة تجريبية",
+            "secondLine": null,
+            "footer": "تذييل",
+            "address": "حلب",
+            "phones": ["+963210000000"],
+            "logo": null
+          },
+          "doctor": {
+            "title": "dr",
+            "name": "سامر",
+            "specialty": "طب عام",
+            "licence": {
+              "kind": "licence",
+              "number": "1234"
+            }
+          },
+          "patient": {
+            "name": "مريض تجريبي",
+            "age": {
+              "years": 1,
+              "months": 14,
+              "estimated": true
+            },
+            "sex": "female",
+            "fileNumber": 118
+          },
+          "content": {
+            "lines": [],
+            "advice": null
+          },
+          "diagnosis": null,
+          "customFields": [],
+          "signing": "hand",
+          "stamped": false,
+          "issuedOn": "2026-12-22",
+          "layout": {
+            "paper": "a5",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "layoutVersion": 0,
+          "template": {
+            "url": "shifa:print/prescription",
+            "version": 1
+          },
+          "number": null,
+          "replacesNumber": "2026-000016",
+          "mark": null,
+          "report": null,
+          "timeZone": "Asia/Damascus",
+          "mouth": {
+            "takenOn": "2026-12-28",
+            "doctorName": "طبيب تجريبي",
+            "clinicName": "عيادة تجريبية",
+            "to": "self",
+            "teeth": [
+              {
+                "tooth": 46,
+                "beside": false,
+                "place": "ضرس تحت، يمينك",
+                "marks": {
+                  "fill": [],
+                  "caries": ["O"],
+                  "planFill": ["O"],
+                  "crown": false,
+                  "crownPlan": false,
+                  "canal": false,
+                  "canalPlan": false,
+                  "implant": false,
+                  "implantPlan": false,
+                  "pontic": false,
+                  "bridge": null,
+                  "gone": null,
+                  "out": false
+                },
+                "kinds": {
+                  "found": "found",
+                  "has": "has",
+                  "plan": "plan"
+                },
+                "dot": null,
+                "found": ["نخر على وجه المضغ"],
+                "has": [],
+                "plan": ["حشوة"],
+                "words": "في السن نخر على وجه المضغ. نزيل النخر ونضع حشوة."
+              }
+            ],
+            "whole": [
+              {
+                "text": "تنظيف الأسنان من القلح وتلميعها",
+                "kind": "plan"
+              }
+            ]
+          }
+        },
+        "images": null,
+        "signing": {
+          "default": "hand",
+          "imageAvailable": false
+        },
+        "versions": [
+          {
+            "tooth": 46,
+            "version": 2
+          }
+        ]
       }
     },
     {
@@ -7772,6 +8070,7 @@
         "type": "lab_result",
         "paperDate": "2026-12-22",
         "visitId": null,
+        "teeth": [],
         "fileName": "ورقة.png",
         "mime": "image/png",
         "size": 20480,
@@ -8086,6 +8385,7 @@
               "type": "film_photo",
               "paperDate": "2026-11-18",
               "visitId": null,
+              "teeth": [],
               "fileName": "صورة.jpg",
               "mime": "image/jpeg",
               "size": 3145728,
@@ -8903,6 +9203,7 @@
           "replacesNumber": "2026-000016",
           "mark": null,
           "report": null,
+          "mouth": null,
           "timeZone": "Asia/Damascus"
         },
         "images": null,
@@ -9068,6 +9369,7 @@
             "version": 1
           },
           "report": null,
+          "mouth": null,
           "number": "2026-000016",
           "replacesNumber": null,
           "mark": {
@@ -9909,6 +10211,7 @@
               "firstDayAfter": "2026-12-25"
             }
           },
+          "mouth": null,
           "diagnosis": null,
           "customFields": [{ "label": "جهة العمل", "value": "معمل تجريبي" }],
           "signing": "hand",

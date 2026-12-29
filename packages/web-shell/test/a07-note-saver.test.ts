@@ -59,7 +59,10 @@ const conflict = (server: string): SaveAnswer => ({
   kind: 'conflict',
   sections: [],
   conflicts: [
-    { linkId: 'plan', server: { text: server, version: 3, savedAt: LATER, byName: 'د. سامر' } },
+    {
+      linkId: 'plan',
+      server: { text: server, version: 3, savedAt: LATER, byName: 'د. سامر', dentalRecords: [] },
+    },
   ],
 });
 

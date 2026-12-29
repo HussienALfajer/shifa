@@ -45,6 +45,7 @@ export const paper = (extra: Partial<Page> = {}): Page => ({
   },
   content: { lines: [content(PARACETAMOL)], advice: null },
   report: null,
+  mouth: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

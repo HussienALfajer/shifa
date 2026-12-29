@@ -5072,6 +5072,7 @@ export type DocumentsKey =
   | 'nounReferral'
   | 'nounReport'
   | 'nounSickLeave'
+  | 'nounTeeth'
   | 'offlineText'
   | 'open'
   | 'openDraft'
@@ -5154,6 +5155,7 @@ export type DocumentsKey =
   | 'theReferral'
   | 'theReport'
   | 'theSickLeave'
+  | 'theTeeth'
   | 'typePrescriptions'
   | 'typeReports';
 export type ErrorsKey =
@@ -5427,6 +5429,7 @@ export type ErrorsKey =
   | 'support_read_only'
   | 'taken'
   | 'task_closed'
+  | 'teeth_unsettled'
   | 'too_early'
   | 'too_late'
   | 'too_many_requests'

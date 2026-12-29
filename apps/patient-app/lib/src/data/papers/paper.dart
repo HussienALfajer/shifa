@@ -302,6 +302,8 @@ PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
   api.MyPaperKind.referral => PaperKind.referral,
   api.MyPaperKind.summary => PaperKind.summary,
   api.MyPaperKind.attachment => PaperKind.attachment,
+  // Never answered to this version; B-01-08 brings its screen.
+  api.MyPaperKind.teeth => throw UnsupportedError('teeth'),
 };
 
 DateTime _dayOf(String date) => DateTime.parse('${date}T00:00:00Z');

@@ -127,7 +127,12 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
       if (/^\/api\/clinical\/visits\/[^/]+\/release$/.test(path)) {
         const none = { summary: null, documents: [], attachments: [], older: [] };
         return Promise.resolve(
-          json(200, { ...none, account: 'none', addendumAfter: null } satisfies VisitRelease),
+          json(200, {
+            ...none,
+            account: 'none',
+            addendumAfter: null,
+            teeth: null,
+          } satisfies VisitRelease),
         );
       }
       return Promise.resolve(json(200, { clinics: [] }));
