@@ -822,14 +822,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      # Maven's servers at times refuse the runners' network for a moment (429 Too Many Requests,
-      # run 51688086543), and Flutter tries again after 0.1 s, too soon. So Gradle's plugins and
-      # the app's libraries are fetched on their own first (the task only reads each library's
-      # metadata), and once more after a minute when that fails. Never the build or a test: what
-      # fails there fails. JDK 21 as below.
+      # Maven Central at times refuses the runners' network (429 Too Many Requests, runs 51688086543
+      # and 52448309052), so Google's mirror of it is asked first (the init script). Flutter tries
+      # again after 0.1 s, too soon for any server. So Gradle's plugins and the app's libraries are
+      # fetched on their own first (the task only reads each library's metadata), and once more
+      # after a minute when that fails. Never the build or a test: what fails there fails. JDK 21
+      # as below.
       - name: Fetch the Android libraries
         working-directory: apps/patient-app
         run: |
+          mkdir -p ~/.gradle/init.d
+          cp android/ci-mirror.init.gradle.kts ~/.gradle/init.d/
           export JAVA_HOME="${JAVA_HOME_21_X64:?}"
           node ../../scripts/dart.mjs flutter build apk --release --config-only
           fetch() { (cd android && ./gradlew --quiet :app:checkReleaseAarMetadata); }
