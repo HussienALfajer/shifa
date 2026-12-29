@@ -86,7 +86,7 @@ const found = (items: Item[], next: number | null = null) => ({
   next,
 });
 
-/** The seven lists, those named in `live` in use. */
+/** The eight lists, those named in `live` in use. */
 function listsApi(live: List['key'][] = [], versions: Version[] = [version()]): FakeApi {
   const api = adminApi();
   const keys = [
@@ -97,6 +97,7 @@ function listsApi(live: List['key'][] = [], versions: Version[] = [version()]): 
     'drugs',
     'rx_templates',
     'report_wording',
+    'dental_diagnoses',
   ] as const;
   const lists = keys.map(
     (key): List => ({ key, live: live.includes(key) ? '2026.1' : null, hidden: false }),

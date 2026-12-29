@@ -199,15 +199,16 @@ describe('a refusal (criteria 13, 14, 16)', () => {
     expect(await eventRows(visitId)).toHaveLength(1);
   });
 
-  it('a command made after a refused one is refused too', async () => {
+  it('a command made after a refused one is refused too, on its tooth and nowhere else', async () => {
     const { visitId } = await draftOf(w, doctor);
     const first = add('crown', 11, 4);
-    const next = { ...add('veneer', 12, 0).sent, after: [first.sent.commandId] };
-    const result = written(await writeOf(w, doctor.cookie, visitId, [first.sent, next]));
+    const after = [first.sent.commandId];
+    const next = { ...add('veneer', 11, 4).sent, after };
+    const beside = { ...add('veneer', 12, 0).sent, after };
+    const result = written(await writeOf(w, doctor.cookie, visitId, [first.sent, next, beside]));
     expect(result.refused.map((r) => r.code)).toEqual(['stale_tooth', 'earlier_refused']);
-    // Not kept: sent again without it, it is written.
-    expect(await keptCommands([next.commandId])).toEqual([]);
-    await wrote(w, doctor.cookie, visitId, { ...next, after: [] });
+    expect(result.applied).toEqual([{ commandId: beside.commandId, teeth: [12] }]);
+    expect(await keptCommands([next.commandId])).toHaveLength(1);
   });
 
   it('a wrong body is 400 and names no value', async () => {

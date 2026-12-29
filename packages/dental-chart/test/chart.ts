@@ -5,12 +5,14 @@ import {
   type Decision,
   decide,
   type Item,
+  type Merge,
   type Mouth,
   mouthOf,
   type Said,
   type Status,
   type Surface,
   standing,
+  type ToothEvent,
   type ToothHeld,
   type ToothValues,
 } from '../src/index.ts';
@@ -30,13 +32,16 @@ export class Chart {
   today = DAY;
   by: Context['by'] = 'dentist';
   #next = 0;
+  readonly #tag: string;
 
-  constructor(age: number | null = 40) {
+  /** `tag`: of the ids it makes, where two charts are merged. */
+  constructor(age: number | null = 40, tag = '') {
     this.mouth = mouthOf([], age);
+    this.#tag = tag;
   }
   id(name: string): string {
     this.#next += 1;
-    return `${name}-${String(this.#next)}`;
+    return `${this.#tag}${name}-${String(this.#next)}`;
   }
   /** Another visit, on another day. */
   open(visit: string, day: string): this {
@@ -146,3 +151,20 @@ export const line = (v: ToothValues) =>
   [v.status === 'planned' ? 'planned' : '', v.item, v.surfaces.join('')]
     .filter((w) => w !== '')
     .join(' ');
+
+const visitsOf = (events: readonly ToothEvent[]) => new Set(events.map((e) => e.visitId));
+let made = 0;
+/** `other` into `keep`; the events in the order of their days, as the server has them. */
+export function merge(keep: Chart, other: Chart, age: number | null = 40): Chart {
+  made += 1;
+  const all = [...keep.mouth.events, ...other.mouth.events];
+  const events = all.toSorted((a, b) => a.day.localeCompare(b.day));
+  const now: Merge = {
+    kept: visitsOf(keep.mouth.events),
+    other: visitsOf(other.mouth.events),
+    last: events.at(-1)?.id ?? '',
+  };
+  const c = new Chart(age, `m${String(made)}-`).open('now', '2026-12-28');
+  c.mouth = mouthOf(events, age, [...keep.mouth.merges, ...other.mouth.merges, now]);
+  return c;
+}
