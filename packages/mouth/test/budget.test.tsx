@@ -1,11 +1,12 @@
 // B-01a criterion 21 with the processor slowed four times, as the cheapest tablet is: the mouth opens
-// within 3 seconds and a press answers within 200 ms. This machine has no graphics card and draws on
-// the processor, so the solid mouth is asked for on a small sheet, and a press on it is measured up
-// to the picture: how long a real card takes is measured on the device itself (`tooSlow`).
-import { afterEach, beforeEach, expect, it } from 'vitest';
+// within 3 seconds and a press answers within 200 ms. The machines that run this have no graphics
+// card: their processor draws in its place, for seconds, which says nothing about a tablet. So the
+// solid mouth is measured without the drawing itself (`noCard`): all that the page's own code does,
+// to the last call to the card. How long a real card takes is measured on the device (`tooSlow`).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cdp } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { child, rec } from './build.ts';
+import { rec } from './build.ts';
 import { aimFlat, button, Page, pressSolid } from './mount.tsx';
 
 const slow = (rate: number) =>
@@ -14,7 +15,16 @@ const slow = (rate: number) =>
     { rate },
   );
 beforeEach(() => slow(4));
-afterEach(() => slow(1));
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await slow(1);
+});
+/** The card is told everything and draws nothing. */
+const noCard = () => {
+  const gl = WebGL2RenderingContext.prototype;
+  vi.spyOn(gl, 'drawElements').mockReturnValue(undefined);
+  vi.spyOn(gl, 'drawArrays').mockReturnValue(undefined);
+};
 const RECORDS = [rec(16, 'caries', 'finding', ['O', 'M', 'D', 'B', 'L'])];
 const pressed = (n: number) => button(n).getAttribute('aria-pressed') === 'true';
 const isReady = () => document.querySelector('[data-ready]') !== null;
@@ -33,14 +43,9 @@ it('opens flat within 3 seconds, and answers a press within 200 ms', async () =>
 });
 
 it('opens solid within 3 seconds, and answers a press within 200 ms', async () => {
-  // Another mouth first, not measured: the part is on the device already, as after the first visit,
-  // and the stand-in for a graphics card starts for about half a second. No tooth of it is an adult's.
-  await slow(1);
-  const other = await render(<Page drawing="solid" teeth={child} width={240} />);
-  await expect.poll(isReady, { timeout: 30_000 }).toBe(true);
-  await other.unmount();
-  await slow(4);
-
+  // The part itself is on the device already, as after the first visit.
+  await import('../src/solid/mouth-stage.ts');
+  noCard();
   const start = performance.now();
   await render(<Page drawing="solid" records={RECORDS} width={240} />);
   await expect.poll(isReady, { timeout: 30_000, interval: 10 }).toBe(true);
@@ -50,6 +55,7 @@ it('opens solid within 3 seconds, and answers a press within 200 ms', async () =
   await expect.poll(() => pressed(16), { interval: 5 }).toBe(true);
   const answered = performance.now() - before;
 
+  expect(vi.mocked(WebGL2RenderingContext.prototype.drawElements)).toHaveBeenCalled();
   expect(opened).toBeLessThan(3000);
   expect(answered).toBeLessThan(200);
 });
