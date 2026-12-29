@@ -12,8 +12,11 @@ const idOf = (a: Alert) => `${a.kind}:${a.historyItemId ?? ''}`;
 export function AlertChips({
   alerts,
   onSelect,
+  compact = false,
 }: {
   alerts: readonly Alert[];
+  /** Short, for one line on a phone. */
+  compact?: boolean;
   /** Makes each chip a button that leads to what it stands for. */
   onSelect?: ((alert: Alert) => void) | undefined;
 }) {
@@ -21,6 +24,7 @@ export function AlertChips({
   return (
     <AlertChipList
       aria-label={text('alerts')}
+      compact={compact}
       alerts={alerts.map((a) => ({
         id: idOf(a),
         kind: a.kind,

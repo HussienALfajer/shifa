@@ -1,7 +1,7 @@
 // What this member keeps on this device in this clinic (slice A-07-16; spec A-07 criteria 27, 39, 43,
 // 58), apart from React: one per session, above every page.
 // * The note of each open visit and the draft of each open prescription (A-08-08) are kept as they are
-//   typed (`open-page.ts`); vitals and diagnoses recorded without a connection join a queue.
+//   typed (`open-page.ts`), and so is what is recorded on the teeth of an open visit (B-01-05); vitals and diagnoses recorded without a connection join a queue.
 // * What no page has open goes by itself: at the start of the session, when the connection is back,
 //   and every 2 s to 60 s after a lost answer; oldest first, one tab at a time.
 // * A conflict or a refusal stops its row, which waits for its member (`problem`).
@@ -10,6 +10,7 @@ import type { ShellClient } from '../../client.ts';
 import { jittered } from '../../deadline.ts';
 import { retryDelay } from '../../offline/outbox.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
+import type { KeptTeeth } from '../teeth/teeth-saver.ts';
 import type { NoteSaver } from '../visit/note-saver.ts';
 import { holdLock, tryLock } from './locks.ts';
 import {
@@ -17,16 +18,21 @@ import {
   type OpenNote,
   OpenPage,
   type OpenPrescription,
+  type OpenTeeth,
   type PageSaver,
   rxPlace,
+  teethPlace,
 } from './open-page.ts';
-import { sendDraft, sendRx, sendWrite } from './send-kept.ts';
+import { sendDraft, sendRx, sendTeeth, sendWrite } from './send-kept.ts';
 import {
   type DeviceStore,
   draftsName,
   type KeptDraft,
+  type KeptPrescription,
   type KeptRx,
+  type KeptTeethRow,
   type KeptWrite,
+  teethRow,
 } from './store.ts';
 
 export interface DeviceView {
@@ -46,6 +52,7 @@ export interface DeviceOptions {
   random?: () => number;
 }
 
+type Page = OpenNote | OpenPrescription | OpenTeeth;
 type Message = 'changed' | 'cleared' | 'wake';
 
 /** A visit that another page had open is looked at again: that page may be gone without a word. */
@@ -60,6 +67,7 @@ export class ClinicalDevice {
   readonly #sent = new Set<(row: KeptDraft | KeptWrite) => void>();
   readonly #notes = new Set<OpenNote>();
   readonly #drafts = new Set<OpenPrescription>();
+  readonly #teeth = new Set<OpenTeeth>();
   #store: DeviceStore | null = null;
   #view: DeviceView = { ready: false, drafts: [], writes: [] };
   /** The reads of the store, counted: the last one begun, and the one shown. */
@@ -150,21 +158,41 @@ export class ClinicalDevice {
     return draft;
   }
 
+  /** The teeth of a visit are being recorded on this page (B-01-05). */
+  openTeeth(
+    { visitId, patientName }: { visitId: string; patientName: string },
+    saver: PageSaver<KeptTeeth>,
+  ): OpenTeeth {
+    const id = teethRow(visitId);
+    const teeth: OpenTeeth = new OpenPage({
+      id,
+      visitId,
+      patientName,
+      saver,
+      place: teethPlace(visitId, patientName),
+      ...this.#ofPage(id),
+    });
+    this.#teeth.add(teeth);
+    void this.#reload();
+    return teeth;
+  }
+
   readonly #ofPage = (id: string) => ({
     store: this.#options.store,
     lockName: this.#lockOf(id),
     onChanged: () => void this.#changed(),
   });
 
-  #pages(): readonly (OpenNote | OpenPrescription)[] {
-    return [...this.#notes, ...this.#drafts];
+  #pages(): readonly Page[] {
+    return [...this.#notes, ...this.#drafts, ...this.#teeth];
   }
 
   /** The page is left. */
-  async leave(page: OpenNote | OpenPrescription): Promise<void> {
+  async leave(page: Page): Promise<void> {
     await page.close();
     this.#notes.delete(page as OpenNote);
     this.#drafts.delete(page as OpenPrescription);
+    this.#teeth.delete(page as OpenTeeth);
     await this.#changed();
     this.wake();
   }
@@ -230,13 +258,20 @@ export class ClinicalDevice {
         ? []
         : [{ kind: 'prescription', id, visitId, patientName, at, draft, problem: null }];
     });
+    const teeth = [...this.#teeth].flatMap((page): KeptWrite[] => {
+      const kept = page.kept();
+      const { id, visitId, patientName, at } = page;
+      return kept === null
+        ? []
+        : [{ kind: 'teeth', id, visitId, patientName, at, teeth: kept, problem: null }];
+    });
     const open = this.openDrafts();
-    return [...this.#view.writes.filter((w) => !open.has(w.id)), ...here];
+    return [...this.#view.writes.filter((w) => !open.has(w.id)), ...here, ...teeth];
   }
 
-  /** The prescriptions whose draft a page of this tab has open. */
+  /** The rows a page of this tab writes: prescriptions' drafts and visits' teeth. */
   openDrafts(): ReadonlySet<string> {
-    return new Set([...this.#drafts].map((page) => page.id));
+    return new Set([...this.#drafts, ...this.#teeth].map((page) => page.id));
   }
 
   /** Something here has not reached the server. */
@@ -380,8 +415,8 @@ export class ClinicalDevice {
     for (const row of await store.writes.all()) {
       if (this.#stop.signal.aborted) return false;
       if (row.problem !== null) continue;
-      if (row.kind === 'prescription') {
-        if (await this.#passDraft(store, row.id)) return true;
+      if (row.kind === 'prescription' || row.kind === 'teeth') {
+        if (await this.#passOpen(store, row.id)) return true;
         continue;
       }
       const outcome = await sendWrite(api, owner, row);
@@ -394,9 +429,11 @@ export class ClinicalDevice {
     return false;
   }
 
-  /** A prescription's draft, unless a page of any tab has it open; true when the answer was lost. */
-  async #passDraft({ writes }: DeviceStore, id: string): Promise<boolean> {
-    const { api, owner } = this.#options;
+  /**
+   * A prescription's draft or a visit's teeth, unless a page of any tab has them open; true when the
+   * answer was lost.
+   */
+  async #passOpen({ writes }: DeviceStore, id: string): Promise<boolean> {
     const release = await tryLock(this.#lockOf(id));
     if (release === null) {
       this.#skipped = true;
@@ -404,17 +441,33 @@ export class ClinicalDevice {
     }
     try {
       const row = await writes.get(id);
-      if (row?.kind !== 'prescription') return false;
-      const outcome = await sendRx(api, owner, row);
-      if (outcome.kind === 'later') return true;
-      if (outcome.kind === 'sent') await writes.remove(id);
-      else if (await writes.get(id))
-        await writes.put({ ...row, draft: outcome.draft, problem: outcome.problem });
-      await this.#told(row, outcome);
+      if (row?.kind !== 'prescription' && row?.kind !== 'teeth') return false;
+      const { end, left } = await this.#sendOpen(row);
+      if (end === 'later') return true;
+      if (left === null) await writes.remove(id);
+      else if (await writes.get(id)) await writes.put(left);
+      await this.#told(row, { kind: end });
       return false;
     } finally {
       release();
     }
+  }
+
+  /** `left`: what is kept of the row, with why it stopped; null: the server has it all. */
+  async #sendOpen(
+    row: KeptPrescription | KeptTeethRow,
+  ): Promise<{ end: 'sent' | 'later' | 'stopped'; left: KeptWrite | null }> {
+    const { api, owner } = this.#options;
+    if (row.kind === 'teeth') {
+      const outcome = await sendTeeth(api, owner, row);
+      if (outcome.kind !== 'stopped') return { end: outcome.kind, left: null };
+      const { teeth, problem } = outcome;
+      return { end: 'stopped', left: { ...row, teeth, problem } };
+    }
+    const outcome = await sendRx(api, owner, row);
+    if (outcome.kind !== 'stopped') return { end: outcome.kind, left: null };
+    const { draft, problem } = outcome;
+    return { end: 'stopped', left: { ...row, draft, problem } };
   }
 
   async #told(row: KeptDraft | KeptWrite, { kind }: { kind: string }): Promise<void> {

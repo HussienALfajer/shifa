@@ -7,9 +7,10 @@ import { nameOf } from '../diagnosis/model.ts';
 import { sizeText } from '../files/formats.ts';
 import type { QueueFileView } from '../files/queue-view.ts';
 import { nameOf as drugOf, isolated } from '../prescription/model.ts';
+import { type DentalText, draftWords } from '../teeth/text.ts';
 import { type ClinicalText, sectionTitle } from '../text.ts';
 import { lineOf, sentValues } from '../vitals/model.ts';
-import type { KeptDraft, KeptPrescription, KeptWrite } from './store.ts';
+import type { KeptDraft, KeptPrescription, KeptTeethRow, KeptWrite } from './store.ts';
 
 /** The clinics' own; a kept row does not carry its branch's. */
 const ZONE = 'Asia/Damascus';
@@ -51,8 +52,15 @@ export const drugsOf = (text: ClinicalText, { draft }: KeptPrescription): string
     ? text('keptRxAdvice')
     : draft.content.lines.map((l) => isolated(drugOf(l))).join('، ');
 
-/** A write in one line: the values, the diagnosis, or the drugs. */
-export const detailOf = (text: ClinicalText, row: KeptWrite): string => {
+/** What was recorded on the teeth, in its order; what was taken back again tells nothing. */
+export const teethLines = (dental: DentalText, { teeth }: KeptTeethRow): string[] =>
+  [...teeth.queue, ...teeth.clashes.flatMap((c) => c.mine), ...teeth.refused]
+    .filter(({ draft }) => draft.kind !== 'undo')
+    .map((q) => draftWords(dental, q.draft, null, q.teeth));
+
+const FEW = 3;
+/** A write in one line: the values, the diagnosis, the drugs, or the first of the teeth. */
+export const detailOf = (text: ClinicalText, dental: DentalText, row: KeptWrite): string => {
   switch (row.kind) {
     case 'vitals':
       return lineOf(sentValues(row.body.values));
@@ -60,6 +68,10 @@ export const detailOf = (text: ClinicalText, row: KeptWrite): string => {
       return nameOf(row.named satisfies NamedDiagnosis);
     case 'prescription':
       return drugsOf(text, row);
+    case 'teeth': {
+      const lines = teethLines(dental, row);
+      return `${lines.slice(0, FEW).join('؛ ')}${lines.length > FEW ? '…' : ''}`;
+    }
   }
 };
 
@@ -67,6 +79,7 @@ const WHAT = {
   vitals: 'signOutRowVitals',
   diagnosis: 'signOutRowDiagnosis',
   prescription: 'signOutRowRx',
+  teeth: 'signOutRowTeeth',
 } as const satisfies Record<KeptWrite['kind'], ClinicalKey>;
 
 function byPatient(files: readonly QueueFileView[]) {
@@ -80,7 +93,11 @@ function byPatient(files: readonly QueueFileView[]) {
   return [...of];
 }
 
-export function linesOf(text: ClinicalText, { notes, writes, files }: Left): LeftLine[] {
+export function linesOf(
+  text: ClinicalText,
+  dental: DentalText,
+  { notes, writes, files }: Left,
+): LeftLine[] {
   return [
     ...notes.map((note) => ({
       key: note.id,
@@ -92,7 +109,7 @@ export function linesOf(text: ClinicalText, { notes, writes, files }: Left): Lef
       key: row.id,
       what: text(WHAT[row.kind]),
       whose: text('signOutRowOf', { name: row.patientName }),
-      detail: detailOf(text, row),
+      detail: detailOf(text, dental, row),
     })),
     ...byPatient(files).map(([id, chart]) => ({
       key: `files:${id}`,
@@ -114,6 +131,7 @@ export const lostOf = (text: ClinicalText, { notes, writes, files }: Left): stri
     ...writes.map((row) => {
       const name = row.patientName;
       if (row.kind === 'vitals') return text('signOutLostVitals', { name });
+      if (row.kind === 'teeth') return text('signOutLostTeeth', { name });
       return row.kind === 'prescription'
         ? text('signOutLostRx', { name })
         : text('signOutLostDiagnosis', { diagnosis: nameOf(row.named), name });

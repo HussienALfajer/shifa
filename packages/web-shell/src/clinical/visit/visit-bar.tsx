@@ -17,6 +17,17 @@ import { PROBLEM_WORD, type Signing, type SignProblem } from './use-signing.ts';
 const list = (names: string[]) =>
   new Intl.ListFormat('ar', { type: 'conjunction' }).format(names.map((n) => `«${n}»`));
 
+export interface TeethBar {
+  /** Why signing waits for the teeth. */
+  readonly holds?: string | undefined;
+  /** To an assistant who records on them. */
+  readonly assistant?: string | undefined;
+  /** While the teeth are in front, in place of the words about a draft. */
+  readonly ready?: string | undefined;
+  /** What signing does to them, for its question. */
+  readonly asked: readonly string[];
+}
+
 export function VisitBar({
   visit,
   writing,
@@ -26,6 +37,7 @@ export function VisitBar({
   signing,
   problem,
   next,
+  teeth = null,
 }: {
   visit: Visit;
   writing: boolean;
@@ -38,6 +50,8 @@ export function VisitBar({
   problem: SignProblem | null;
   /** «التالي», when this visit's patient is in the doctor's room. */
   next: ReactNode;
+  /** What the teeth say of signing, where the clinic has a dental chart. */
+  teeth?: TeethBar | null;
 }) {
   const text = useClinicalText();
   const maySign = writing && visit.allowed.includes('sign');
@@ -45,10 +59,12 @@ export function VisitBar({
   let note: string | null = null;
   if (signed !== null)
     note = text('barSigned', { time: momentOn(signed.at, visit), name: signed.byName });
-  else if (!visit.own) note = text('barOther');
+  else if (teeth?.holds !== undefined) note = teeth.holds;
+  else if (!visit.own) note = teeth?.assistant ?? text('barOther');
   else if (writing && !online) note = text('barOffline');
   else if (writing && conflict) note = text('barConflict');
   else if (writing && problem !== null) note = text(PROBLEM_WORD[problem]);
+  else if (writing && teeth?.ready !== undefined) note = teeth.ready;
   else if (writing) note = text(next === null ? 'barDraftAlone' : 'barDraft');
   if (!maySign && next === null && note === null) return null;
   return (
@@ -63,7 +79,7 @@ export function VisitBar({
           size="lg"
           startIcon="check"
           loading={signing.preparing}
-          disabled={!online || conflict || copying}
+          disabled={!online || conflict || copying || teeth?.holds !== undefined}
           onClick={signing.start}
         >
           {text('sign')}
@@ -75,7 +91,9 @@ export function VisitBar({
           {note}
         </span>
       )}
-      {signing.asked !== null && <SignQuestion visit={signing.asked} signing={signing} />}
+      {signing.asked !== null && (
+        <SignQuestion visit={signing.asked} signing={signing} teeth={teeth?.asked ?? []} />
+      )}
       {signing.drafts.length > 0 && (
         <DraftsQuestion visitId={visit.id} drafts={signing.drafts} signing={signing} />
       )}
@@ -97,7 +115,15 @@ export function signingWords(text: ClinicalText, visit: Visit): string {
   ].join(' ');
 }
 
-function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
+function SignQuestion({
+  visit,
+  signing,
+  teeth,
+}: {
+  visit: Visit;
+  signing: Signing;
+  teeth: readonly string[];
+}) {
   const text = useClinicalText();
   return (
     <AlertDialog
@@ -111,6 +137,13 @@ function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
         title={text('signTitle', { name: visit.patient.displayName })}
         description={signingWords(text, visit)}
       >
+        {teeth.length > 0 && (
+          <ul className="m-0 flex basis-full list-disc flex-col gap-1 ps-5 text-data leading-body">
+            {teeth.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
         <AlertDialogCancel>{text('back')}</AlertDialogCancel>
         <AlertDialogAction
           variant="primary"

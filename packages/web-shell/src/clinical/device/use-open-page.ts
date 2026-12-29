@@ -2,7 +2,7 @@
 // open, given back when it opens again.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ClinicalDevice } from './device.ts';
-import type { OpenNote, OpenPrescription } from './open-page.ts';
+import type { OpenNote, OpenPrescription, OpenTeeth } from './open-page.ts';
 import { useDevice } from './provider.tsx';
 
 export interface KeptOnDevice {
@@ -20,15 +20,16 @@ export interface KeptOnDevice {
 
 const still = () => () => undefined;
 
-/** `open` is the same function while the same thing is written. */
+/** `open` is the same function while the same thing is written; null: nothing is written here. */
 export function useOpenPage(
-  open: (device: ClinicalDevice) => OpenNote | OpenPrescription,
+  open: (device: ClinicalDevice) => OpenNote | OpenPrescription | OpenTeeth | null,
 ): KeptOnDevice {
   const { device } = useDevice();
-  const [page, setPage] = useState<OpenNote | OpenPrescription | null>(null);
+  const [page, setPage] = useState<OpenNote | OpenPrescription | OpenTeeth | null>(null);
   useEffect(() => {
     if (device === null) return;
     const opened = open(device);
+    if (opened === null) return;
     setPage(opened);
     return () => {
       setPage(null);

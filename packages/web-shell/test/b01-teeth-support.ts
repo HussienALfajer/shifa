@@ -93,10 +93,7 @@ function commandOf(c: Sent): Command {
         item: must(c.item, 'item'),
         said: saidOf(c),
         parts: must(c.parts, 'parts').map((p) => ({
-          tooth: null,
-          beside: false,
-          area: null,
-          role: null,
+          ...{ tooth: null, beside: false, area: null, role: null },
           ...p,
         })),
         groupId: c.groupId ?? null,
@@ -165,7 +162,11 @@ export class FakeMouth {
   /** Written before, in the signed visit of `EARLIER`, or by another in this one (`visitId`). */
   put(
     sent: Partial<Sent> & Pick<Sent, 'kind'>,
-    { visitId = OLD_VISIT, by = DENTIST, day = visitId === OLD_VISIT ? EARLIER : TODAY } = {},
+    {
+      visitId = OLD_VISIT,
+      by = DENTIST,
+      day = visitId === OLD_VISIT ? EARLIER : TODAY,
+    }: { visitId?: string; by?: string; day?: string } = {},
   ): this {
     const versions = [...this.mouth.versions].map(([tooth, version]) => ({ tooth, version }));
     const all = [...new Set([...(sent.parts ?? []).map((p) => p.tooth ?? 0), sent.tooth ?? 0])];

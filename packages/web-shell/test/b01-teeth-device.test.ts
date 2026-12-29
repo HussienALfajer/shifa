@@ -45,6 +45,9 @@ function clinic(server: FakeMouth) {
   const who = someone();
   const bench = benchOf(who);
   withTeeth(bench.api, server);
+  // Without a connection nothing answers, the open page neither.
+  const answer = must(bench.api.answers[TEETH_API], 'the answer');
+  bench.api.answers[TEETH_API] = (...asked) => (bench.online.on ? answer(...asked) : lost());
   return { who, bench };
 }
 type Bench = ReturnType<typeof clinic>['bench'];

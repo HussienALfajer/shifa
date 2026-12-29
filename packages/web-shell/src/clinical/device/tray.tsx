@@ -9,14 +9,20 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useIsPhone } from '../../auth/media.ts';
 import { nameOf } from '../diagnosis/model.ts';
 import { type DraftContent, drugWords, instructionWords } from '../prescription/model.ts';
+import { useDentalText } from '../teeth/text.ts';
 import { type ClinicalText, useClinicalText } from '../text.ts';
 import { sentValues } from '../vitals/model.ts';
 import { NamedValues } from '../vitals/named-values.tsx';
 import { KeptRow } from './kept-row.tsx';
-import { drugsOf, momentOf, sectionsOf } from './left.ts';
+import { drugsOf, momentOf, sectionsOf, teethLines } from './left.ts';
 import { useDevice } from './provider.tsx';
 import { useKeptRemoval } from './removal.tsx';
-import type { KeptDraft, KeptPrescription, KeptWrite } from './store.ts';
+import {
+  type KeptDraft,
+  type KeptPrescription,
+  type KeptTeethRow,
+  type KeptWrite,
+} from './store.ts';
 
 /** Online, a note younger than this is on its way from the tab that has it open. */
 const FRESH_MS = 10_000;
@@ -29,6 +35,11 @@ function writeName(text: ClinicalText, row: KeptWrite): string {
       return text('keptDiagnosis', { name: nameOf(row.named) });
     case 'prescription':
       return text('keptRx', { drugs: drugsOf(text, row) });
+    case 'teeth': {
+      const { queue, clashes, refused } = row.teeth;
+      const count = clashes.reduce((all, c) => all + c.mine.length, queue.length + refused.length);
+      return text('keptTeethCount', { count });
+    }
   }
 }
 
@@ -56,6 +67,19 @@ function KeptLines({ content: { lines, advice } }: { content: DraftContent }) {
   );
 }
 
+/** What stayed on the device of the teeth of a visit that takes nothing more, to be read. */
+function KeptTeethLines({ row }: { row: KeptTeethRow }) {
+  const dental = useDentalText();
+  return (
+    <ul className="m-0 list-disc ps-5 text-data leading-body select-text">
+      {teethLines(dental, row).map((line, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: two lines may read the same
+        <li key={i}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function KeptTray() {
   const text = useClinicalText();
   const online = useOnline();
@@ -65,10 +89,12 @@ export function KeptTray() {
   if (device === null) return null;
   const open = new Set([...device.openNotes().map((note) => note.visitId), ...device.openDrafts()]);
   // An open page tells of its own words; without a connection they are counted here with the rest.
-  const told = (d: KeptDraft | KeptPrescription) =>
+  const told = (d: KeptDraft | KeptPrescription | KeptTeethRow) =>
     !online || (!open.has(d.id) && (d.problem !== null || Date.now() - d.at > FRESH_MS));
   const drafts = view.drafts.filter(told);
-  const writes = view.writes.filter((row) => row.kind !== 'prescription' || told(row));
+  const writes = view.writes.filter(
+    (row) => (row.kind !== 'prescription' && row.kind !== 'teeth') || told(row),
+  );
   const rows = [...drafts, ...writes];
   if (rows.length === 0) return null;
   const stopped = rows.filter((row) => row.problem !== null).length;
@@ -152,6 +178,7 @@ export function KeptTray() {
                 key={row.id}
                 name={name}
                 problem={row.problem}
+                teeth={row.kind === 'teeth'}
                 onRetry={() => void device.retry(row.id)}
                 onRemove={
                   here
@@ -163,11 +190,16 @@ export function KeptTray() {
               >
                 <strong className="text-data leading-body">{row.patientName}</strong>
                 <span className="text-caption leading-body text-text-muted">
-                  {row.kind === 'prescription' ? `${name} · ${momentOf(row.at)}` : name}
+                  {row.kind === 'prescription' || row.kind === 'teeth'
+                    ? `${name} · ${momentOf(row.at)}`
+                    : name}
                 </span>
                 {row.kind === 'vitals' && <NamedValues values={sentValues(row.body.values)} />}
                 {row.problem === 'draft_closed' && row.kind === 'prescription' && (
                   <KeptLines content={row.draft.content} />
+                )}
+                {row.problem === 'visit_signed' && row.kind === 'teeth' && (
+                  <KeptTeethLines row={row} />
                 )}
                 {here ? (
                   <span className="text-caption leading-body">{text('keptOpenNow')}</span>

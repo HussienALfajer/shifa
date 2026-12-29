@@ -1,10 +1,10 @@
 // The top of the visit (slice A-07-11; `A07Visit`): whose it is, what must be seen first (the alert
 // chips), and whether what was typed is saved. The save state is told aloud only when something is
 // wrong: «يُحفظ…» and «محفوظ» follow every pause in typing.
-import { cn, Icon, type IconName, RecordHeader } from '@shifa/ui';
+import { Badge, cn, Icon, type IconName, RecordHeader } from '@shifa/ui';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { wallClock } from '../../appointments/time.ts';
-import { useBelowDesktop } from '../../auth/media.ts';
+import { useBelowDesktop, useIsPhone } from '../../auth/media.ts';
 import { AlertChips } from '../alerts.tsx';
 import type { Visit } from '../data.ts';
 import { ageOfHead, dateOn, momentOn, useClinicalText } from '../text.ts';
@@ -101,6 +101,42 @@ export function VisitHeader({ visit }: { visit: Visit }) {
         }
       />
     </>
+  );
+}
+
+/** Over the mouth: one line that never scrolls away, so that the teeth stand in sight. */
+export function SlimHead({ visit, identity }: { visit: Visit; identity: string }) {
+  const text = useClinicalText();
+  const phone = useIsPhone();
+  const { patient, signed } = visit;
+  return (
+    <section
+      aria-label={identity}
+      data-testid="slim-head"
+      // Not wholly opaque: Chromium cuts the wrong end of a canvas that scrolls under it.
+      className="sticky top-0 z-3 flex min-h-(--shifa-size-control-lg) min-w-0 items-center gap-x-3 gap-y-1 rounded-surface border border-border-default bg-bg-surface px-3 py-1 opacity-[0.999] md:flex-wrap"
+    >
+      <h1 className="m-0 min-w-0 truncate text-body-lg leading-heading font-semibold max-md:flex-1">
+        {patient.displayName}
+      </h1>
+      {!phone && (
+        <>
+          <span className="text-caption text-text-muted">
+            {[
+              `${text('fileLabel')} ${String(patient.fileNumber)}`,
+              text(patient.sex === 'female' ? 'sexFemale' : 'sexMale'),
+              ageOfHead(text, patient),
+            ].join(' · ')}
+          </span>
+          <Badge tone={signed === null ? 'warning' : 'success'}>
+            {text(signed === null ? 'stateDraft' : 'stateSigned')}
+          </Badge>
+        </>
+      )}
+      <div className="ms-auto shrink-0">
+        <AlertChips alerts={visit.alerts} compact={phone} />
+      </div>
+    </section>
   );
 }
 

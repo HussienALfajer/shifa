@@ -2,13 +2,15 @@
 // 43, 58; ADR-0057), in IndexedDB, one database per clinic × member (`shifa-drafts:<tenant>:<user>`):
 // the note of a visit (one row per visit, with the versions it was typed on), the vitals and
 // diagnoses recorded without a connection (one row each, named by its `commandId`) and, since
-// A-08-08, a prescription's draft (one row each, beside them: it goes by itself too). A row is closed
+// A-08-08, a prescription's draft (one row each, beside them: it goes by itself too) and, since
+// B-01-05, what was recorded on the teeth of a visit (one row per visit, in its order). A row is closed
 // with the member's key but for its id and its time. It leaves once the server has it, or when its
 // member deletes it.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
 import type { QueueOwner } from '../files/queue-store.ts';
 import type { DraftContent, SaveRequest } from '../prescription/model.ts';
+import type { KeptTeeth } from '../teeth/teeth-saver.ts';
 import type { KeptNote } from '../visit/note-saver.ts';
 import { type Box, sealJson, unsealJson } from './box.ts';
 
@@ -57,7 +59,11 @@ export type KeptPrescription = WriteFacts & {
   visitId: string;
   draft: KeptRx;
 };
-export type KeptWrite = KeptVitals | KeptDiagnosis | KeptPrescription;
+/** What was recorded on the teeth of `visitId`; its own id is `teethRow` of it. */
+export type KeptTeethRow = WriteFacts & { kind: 'teeth'; visitId: string; teeth: KeptTeeth };
+/** Apart from the visit's, which names its note. */
+export const teethRow = (visitId: string) => `teeth:${visitId}`;
+export type KeptWrite = KeptVitals | KeptDiagnosis | KeptPrescription | KeptTeethRow;
 
 interface Row {
   id: string;

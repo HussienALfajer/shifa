@@ -7,12 +7,17 @@ import { useEffect } from 'react';
 import { useUnsaved } from '../../branch-change/unsaved.ts';
 import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { useClinicalText } from '../text.ts';
-import type { NoteSaver, NoteView } from './note-saver.ts';
+
+/** One of the page's savers, the note's or the teeth's, with where it is kept meanwhile. */
+export interface Leaving {
+  readonly saver: { readonly unsaved: boolean; flush: () => Promise<string> };
+  readonly kept: KeptOnDevice;
+}
 
 /** How long leaving waits for the last save before it asks. */
 const WAIT_MS = 3000;
 
-const saved = (saver: NoteSaver): Promise<boolean> =>
+const saved = ({ saver }: Leaving): Promise<boolean> =>
   Promise.race([
     saver.flush().then((end) => end === 'saved'),
     new Promise<boolean>((resolve) => {
@@ -23,30 +28,34 @@ const saved = (saver: NoteSaver): Promise<boolean> =>
   ]);
 
 export function LeaveQuestion({
-  saver,
-  view,
+  parts,
+  begun = false,
   online,
-  kept,
   writing,
 }: {
-  saver: NoteSaver;
-  view: NoteView;
+  parts: readonly Leaving[];
+  /** Words that nothing saves by itself: a note begun on a tooth. */
+  begun?: boolean;
   online: boolean;
-  kept: KeptOnDevice;
   /** A draft of one's own, found again in «بانتظار التوقيع». */
   writing: boolean;
 }) {
   const text = useClinicalText();
-  const safe = async () => (online && (await saved(saver))) || (await kept.persist());
-  useUnsaved({ unsaved: () => saver.unsaved, settle: safe, draft: writing, onDevice: true });
+  const unsaved = () => begun || parts.some((p) => p.saver.unsaved);
+  const safe = async () => {
+    const all = parts
+      .filter((p) => p.saver.unsaved)
+      .map(async (p) => (online && (await saved(p))) || (await p.kept.persist()));
+    return (await Promise.all(all)).every(Boolean) && !begun;
+  };
+  useUnsaved({ unsaved, settle: safe, draft: writing, onDevice: !begun });
   const blocker = useBlocker({
-    shouldBlockFn: async ({ next }) =>
-      next.pathname !== '/sign-in' && saver.unsaved && !(await safe()),
-    enableBeforeUnload: () => saver.unsaved && !kept.safe(),
+    shouldBlockFn: async ({ next }) => next.pathname !== '/sign-in' && unsaved() && !(await safe()),
+    enableBeforeUnload: () => begun || parts.some((p) => p.saver.unsaved && !p.kept.safe()),
     withResolver: true,
   });
   // Saved after all while the question was open.
-  const done = view.state.kind === 'saved';
+  const done = !unsaved();
   const { status, proceed } = blocker;
   useEffect(() => {
     if (status === 'blocked' && done) proceed();

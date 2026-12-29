@@ -228,7 +228,7 @@ describe('what a record ends', () => {
     expect(dialog().textContent).toContain('المريض يأخذ وارفارين');
     expect(dialog().textContent).toContain('مضاد تخثر: قد يطول النزف بعد القلع.');
     expect(buttonNamed(dialog(), 'خطّط للقلع').disabled).toBe(true);
-    await choice('كسر لا يمكن ترميمه');
+    await pressIn(dialog(), 'كسر لا يمكن ترميمه');
     await pressIn(dialog(), 'خطّط للقلع');
     expect(recordRow('قلع').textContent).toContain('السبب: كسر لا يمكن ترميمه');
     await flush(50);
@@ -347,7 +347,10 @@ describe('words on a tooth', () => {
     await pressTooth(46);
     await pressIn(teethPage(), 'التشخيص');
     expect(teethPage().textContent).toContain('قائمة التشخيصات لم يراجعها طبيب بعد');
-    await type(one('input', teethPage()) as HTMLInputElement, 'التهاب لب غير ردود');
+    await type(
+      one('input:not([type="radio"])', teethPage()) as HTMLInputElement,
+      'التهاب لب غير ردود',
+    );
     await pressIn(teethPage(), 'أضف');
     await flush(50);
     expect(server.mouth.diagnoses.at(-1)?.values).toMatchObject({

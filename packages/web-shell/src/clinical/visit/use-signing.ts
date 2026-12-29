@@ -21,8 +21,9 @@ const draftsOf = (visit: Visit) =>
 
 const COMPLAINT = 'chief_complaint';
 
-/** Nothing to sign: no chief complaint and no diagnosis. */
-const isEmpty = (visit: Visit) =>
+/** Nothing to sign: no chief complaint, no diagnosis, and nothing on the teeth. */
+const isEmpty = (visit: Visit, teeth: SignedTeeth | null) =>
+  teeth?.isWritten !== true &&
   visit.diagnoses.length === 0 &&
   (visit.sections.find((s) => s.linkId === COMPLAINT)?.text ?? '').trim() === '';
 
@@ -35,6 +36,13 @@ export const PROBLEM_WORD = {
   failed: 'signFailed',
   stale: 'staleText',
 } as const satisfies Record<SignProblem, ClinicalKey>;
+
+/** What was recorded on the teeth goes first, as the note does. */
+export interface SignedTeeth {
+  readonly saver: { readonly unsaved: boolean; flush: () => Promise<string> };
+  /** Something stands that this visit recorded; also true while that is not known: the server says. */
+  readonly isWritten: boolean;
+}
 
 export interface Signing {
   /** Saving and reading before the question. */
@@ -62,12 +70,14 @@ export function useSigning({
   tenantId,
   visit,
   saver,
+  teeth = null,
   refetch,
   during,
 }: {
   tenantId: string;
   visit: Visit;
   saver: NoteSaver;
+  teeth?: SignedTeeth | null;
   refetch: () => Promise<Visit | null>;
   during: <T>(write: () => Promise<T>) => Promise<T>;
 }): Signing {
@@ -90,13 +100,14 @@ export function useSigning({
   const start = async () => {
     setProblem(null);
     setPreparing(true);
-    const saved = await saver.flush();
-    const fresh = saved === 'saved' ? await refetch() : null;
+    const [saved, sent] = await Promise.all([saver.flush(), teeth?.saver.flush() ?? 'saved']);
+    const fresh = saved === 'saved' && sent === 'saved' ? await refetch() : null;
     setPreparing(false);
-    if (saved === 'conflict') return;
-    if (saved === 'failed') setProblem('unsaved');
+    // The page asks for the choice, or says what was refused.
+    if (saved === 'conflict' || sent === 'conflict' || sent === 'refused') return;
+    if (saved === 'failed' || sent === 'failed') setProblem('unsaved');
     else if (fresh === null) setProblem('failed');
-    else if (isEmpty(fresh)) setProblem('empty');
+    else if (isEmpty(fresh, teeth)) setProblem('empty');
     else if (fresh.allowed.includes('sign')) ask(fresh);
   };
 
@@ -119,7 +130,7 @@ export function useSigning({
   const confirm = async () => {
     if (asked === null) return;
     // Never locked without words on this screen: saved, read and asked again.
-    if (saver.unsaved) {
+    if (saver.unsaved || teeth?.saver.unsaved === true) {
       setAsked(null);
       await start();
       return;
