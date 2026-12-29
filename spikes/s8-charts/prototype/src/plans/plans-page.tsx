@@ -1,4 +1,6 @@
 // The drawings of B-02, one address for each state.
+
+import { CONSENTS, HANDED, TEXTS } from './consent-cases.tsx';
 import { type Case, Preview } from './frame.tsx';
 import { MONEY } from './money-cases.tsx';
 import { PlanScreen } from './plan-screen.tsx';
@@ -93,7 +95,14 @@ export function PlansPage(props: {
         { id: 'plan', name: 'الخطة', cases: PLAN },
         { id: 'desk', name: 'الاستقبال', cases: DESK },
         { id: 'list', name: 'الأسعار', cases: LIST },
-        ...(import.meta.env['VITE_ALL'] ? [{ id: 'money', name: 'الحساب', cases: MONEY }] : []),
+        ...(import.meta.env['VITE_ALL']
+          ? [
+              { id: 'money', name: 'الحساب', cases: MONEY },
+              { id: 'consent', name: 'الموافقات', cases: CONSENTS },
+              { id: 'handed', name: 'عند المريض', cases: HANDED },
+              { id: 'texts', name: 'النصوص', cases: TEXTS },
+            ]
+          : []),
       ]}
     />
   );

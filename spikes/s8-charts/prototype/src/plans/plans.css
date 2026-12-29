@@ -371,3 +371,93 @@
   color: var(--shifa-color-brand-primary);
   text-decoration: underline;
 }
+/* The page a patient holds: large, and nothing else on it */
+.bc {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 100%;
+  padding: 20px clamp(16px, 5vw, 48px);
+  font-size: 20px;
+  line-height: 1.75;
+}
+.bc > * {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.bc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+  border-bottom-width: 1px;
+}
+.bc-text,
+.bc-sign {
+  display: grid;
+  gap: 16px;
+}
+.bc-text h1,
+.bc-end h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.bc-text h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.bc-text ul {
+  margin: 0;
+  padding-inline-start: 24px;
+  list-style: disc;
+}
+.bc-who {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.bc-say {
+  font-weight: 700;
+}
+.bc-sign {
+  padding-top: 18px;
+  border-top: 1px solid var(--shifa-color-border-default);
+}
+.bc-end {
+  display: grid;
+  flex: 1;
+  gap: 14px;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.bc-end > svg {
+  width: 56px;
+  height: 56px;
+  color: var(--shifa-color-brand-primary);
+}
+.bc-foot {
+  margin-top: auto;
+}
+.bc-look {
+  padding: 16px;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.bc-lines {
+  white-space: pre-line;
+}
+.bc-photo {
+  overflow: hidden;
+  padding: 14px;
+  border-radius: 8px;
+  background: #b9b3a6;
+}
+.bc-photo > * {
+  transform: rotate(-0.8deg);
+}
+.b2-paper-sign svg {
+  height: 32px;
+}
