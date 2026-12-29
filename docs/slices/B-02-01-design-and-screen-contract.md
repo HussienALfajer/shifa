@@ -48,5 +48,6 @@ Checkpoint 3 and the slice list wait for the owner.
 ## Evidence
 - Every state opened in a browser without an error, light; the main ones in dark, on a 10-inch tablet's size, on a small phone and with large text. The flows were clicked by script: totals after each answer, stop with refund and with credit, an answer sent, changed and taken back, a signature too small, left or lost.
 - `critic` once on each group: 15, 15 and 12 findings, all fixed but the ones below. The fixes were tried by script and not looked at by a second critic.
+- `reviewer` on the contract: 15 findings, all taken in. The weightiest: work recorded offline must never be refused for a charge or a consent; 423 means "send later"; the patient's page reads itself after a reload; new paper kinds on every route of A-08.
 - Left: the app's plan does not mark a treatment that is no longer possible until the dentist sends again.
 - Not checked: a real tablet or phone, a finger or a pen, a screen reader, the clinical words by a dentist, the texts by a lawyer.

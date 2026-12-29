@@ -8,13 +8,13 @@ Needs: B-02-02.
 What is done is charged by itself and once; a plan can be paid by installments, and stopped without losing a payment.
 
 ## Plan
-1. One draft per visit and currency (expand and contract); `mark_done` with its charge in one transaction, a guard that refuses a second line; undo; offline and late.
+1. One draft per visit and currency (expand and contract); every command that ends `done_here` with its charge in one transaction, asked only with `ask`, both questions passing refusals, a guard that refuses a second line; undo; offline and late.
 2. «اتفاق تقسيط»: invoices with A-06's plans; the share of another dentist.
 3. `InvoiceReduction`: append-only, `due`, the cut of the schedule, excess as refund or credit, the pair of entries that moves what was collected.
 4. «حسابات تحتاج مراجعة» with its ends; the plan's account; overdue on the patient's head.
 5. A-12's reports and checks learn both.
 
-Tests written first: the golden cases of the spec worked by hand; property tests: cash unchanged by a stop, allocations add up; the same command twice, two devices, offline; a payment during a stop; last month's report unchanged.
+Tests written first: today's screen, which sends no `ask`, still records everything; an offline queue is never refused for a charge; two currencies in one visit at the queue; the golden cases of the spec worked by hand; property tests: cash unchanged by a stop, allocations add up; the same command twice, two devices, offline; a payment during a stop; last month's report unchanged.
 Estimated hand-written lines: ~8,000. Parts: charging and undo; agreements and account; reductions, review and reports.
 Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan before the first line.
 

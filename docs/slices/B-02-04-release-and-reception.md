@@ -9,7 +9,7 @@ A plan reaches the patient's app, their answer comes back safely, and reception 
 
 ## Plan
 1. Release of an offered version: preview, send, withdraw, a newer offer not sent; `Paper` kind `plan`, only for an app that knows it.
-2. `POST /patient/plans/:id/answers`: who may, proven phone, lock, one answer for a repeat, each refusal; rate limit.
+2. `POST /patient/papers/:id/answers`: who may, proven phone, lock, one answer for a repeat, each refusal; rate limit.
 3. `DeskPlan` as a type of its own; answers from the app with the phone, `takesBack` first, handled.
 4. Booking: `planItemIds[]` on an appointment, freed when it is cancelled, missed or ends undone.
 
