@@ -322,3 +322,77 @@ describe('a phrase put into the text', () => {
     expect(insertPhrase('حرارة', { start: 5, end: 5 }, 'سعال', 9)).toBeNull();
   });
 });
+
+describe('the tooth records a section names (B-01-07)', () => {
+  const R1 = { recordId: 'r1', version: 1 };
+  const lines = [{ text: 'السن 26: نخر.', records: [R1] }];
+
+  it('go with their lines, stay through later edits, and are all named each time', async () => {
+    const { saver, sent, of, close } = start();
+    saver.edit('examination', 'فم نظيف.');
+    saver.addRecords('examination', lines);
+    expect(of('examination').text).toBe('فم نظيف.\nالسن 26: نخر.');
+    await saver.flush();
+    expect(sent[0]?.sections).toMatchObject([{ linkId: 'examination', dentalRecords: [R1] }]);
+    saver.edit('examination', 'السن 26: نخر عميق.');
+    saver.addRecords('examination', [
+      { text: 'تصحيح أو إضافة، السن 26: تاج.', records: [{ recordId: 'r1', version: 2 }] },
+    ]);
+    await saver.flush();
+    expect(sent[1]?.sections[0]?.dentalRecords).toEqual([{ recordId: 'r1', version: 2 }]);
+    expect(saver.unsaved).toBe(false);
+    close();
+  });
+
+  it('are named no more once the text is emptied or copied over', async () => {
+    const { saver, sent, close } = start();
+    saver.addRecords('examination', lines);
+    await saver.flush();
+    saver.edit('examination', '');
+    await saver.flush();
+    expect(sent[1]?.sections[0]?.dentalRecords).toEqual([]);
+    // A section that never named one says nothing of them.
+    saver.edit('plan', 'راحة تامة');
+    await saver.flush();
+    expect(sent[2]?.sections[0]).not.toHaveProperty('dentalRecords');
+    close();
+  });
+
+  it('are kept on the device with the words, and come back with them', () => {
+    const one = start();
+    one.saver.addRecords('examination', lines);
+    const kept = one.saver.kept();
+    one.close();
+    const two = start();
+    if (kept) two.saver.restore({ ...kept, command: null });
+    expect(two.of('examination').noted).toEqual([R1]);
+    two.close();
+  });
+
+  it('are taken with a newer read, and with the other device’s text', async () => {
+    const other = (body: SaveBody): SaveAnswer => ({
+      kind: 'conflict',
+      sections: [],
+      conflicts: [
+        {
+          linkId: 'examination',
+          server: {
+            text: 'نص اللوح',
+            version: body.sections.length + 2,
+            savedAt: LATER,
+            byName: 'د. سامر',
+            dentalRecords: [R1],
+          },
+        },
+      ],
+    });
+    const { saver, of, close } = start(other);
+    saver.edit('examination', 'فم نظيف.');
+    await saver.flush();
+    saver.keepServer('examination');
+    expect(of('examination').noted).toEqual([R1]);
+    saver.adopt([text('examination', 'نص اللوح', 9)], LATER, []);
+    expect(of('examination').noted).toEqual([]);
+    close();
+  });
+});

@@ -60,6 +60,8 @@ const values = (v: ToothValues) => ({ ...v, surfaces: [...v.surfaces] });
 export class FakeMouth {
   events: Stored[] = [];
   merges: Merge[] = [];
+  photos: Schemas['Mouth']['photos'] = [];
+  mayPrint = false;
   age: number;
   isDraft = true;
   /** The visit's own. */
@@ -155,8 +157,8 @@ export class FakeMouth {
       ...this.#part(() => true, null, writing),
       today: TODAY,
       timeZone: ZONE,
-      photos: [],
-      mayPrint: false,
+      photos: this.photos,
+      mayPrint: this.mayPrint,
       writing,
       diagnosisList: writing?.by === 'dentist' ? this.list : null,
     };

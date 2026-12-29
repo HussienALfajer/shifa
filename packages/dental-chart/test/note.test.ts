@@ -1,7 +1,13 @@
 // The lines of the visit's note (spec B-01b criteria 5, 16, 17), in the words of the texts themselves.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type NotedRecord, noteLines, type SayName, staleInNote } from '../src/index.ts';
+import {
+  type NotedRecord,
+  noteLines,
+  type SayName,
+  staleInNote,
+  stillNoted,
+} from '../src/index.ts';
 import { Chart, DAY } from './chart.ts';
 
 // Read as a file: @shifa/i18n's own packages stand on this one.
@@ -143,5 +149,21 @@ describe('what the note has already', () => {
     const watch = c.record(46, 'watch').id;
     const more = [...noted, ...added(c, noted).flatMap((l) => l.records)];
     expect(stale(c, more, text).map((n) => n.recordId)).toEqual([watch]);
+  });
+});
+
+describe('a line that is no longer in the note', () => {
+  const chart = () => new Chart().caries(3 + 33, ['O']);
+  const noted = (c: Chart) => added(c).flatMap((l) => l.records);
+  const left = (c: Chart, text: string) =>
+    stillNoted(c.mouth, { day: c.day, noted: noted(c), text }, say).length;
+
+  it('is offered again only when nothing of its tooth is left', () => {
+    const c = chart();
+    expect(left(c, 'السن 36: نخر (الإطباقي).')).toBe(1);
+    // Written in other words by the dentist, it is still about that tooth.
+    expect(left(c, 'السن 36 منخور منذ شهر')).toBe(1);
+    expect(left(c, 'فم نظيف.')).toBe(0);
+    expect(left(c, 'السن 361')).toBe(0);
   });
 });

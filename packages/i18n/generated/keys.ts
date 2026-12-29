@@ -4982,6 +4982,7 @@ export type DentalKey =
   | 'sendNothing'
   | 'sendOnlyDoctor'
   | 'sendUnsettled'
+  | 'sendWithdrawn'
   | 'sentAgainAt'
   | 'sentAt'
   | 'sentKept'

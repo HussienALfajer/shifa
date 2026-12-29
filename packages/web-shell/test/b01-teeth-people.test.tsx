@@ -283,7 +283,8 @@ describe('signing', () => {
     await pressIn(document, 'توقيع');
     await flush(80);
     expect(dialog().textContent).toContain('على الأسنان في هذه الزيارة: سجلات: 1');
-    await pressIn(dialog(), 'وقّع الزيارة');
+    // What the note does not say yet may stay out of it (B-01-07).
+    await pressIn(dialog(), 'وقّع من دون إضافتها');
     await flush(80);
     expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(1);
   });

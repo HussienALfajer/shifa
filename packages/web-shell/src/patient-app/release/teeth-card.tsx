@@ -52,7 +52,7 @@ function badgeOf(text: DentalText, words: ClinicAppText, release: Release) {
   const look = (label: string, tone: BadgeTone, icon?: IconName) => ({ label, tone, icon });
   if (version === 0) return look(text('sendNone'), 'neutral');
   if (state === 'waiting_account') return look(words('releaseWaiting'), 'warning', 'clock');
-  if (state !== 'shown') return look(words('releaseWithdrawn'), 'neutral', 'eye-slash');
+  if (state !== 'shown') return look(text('sendWithdrawn'), 'neutral', 'eye-slash');
   return openedAt === null
     ? look(words('releaseShown'), 'info', 'eye')
     : look(words('releaseOpened'), 'success', 'check-circle');
