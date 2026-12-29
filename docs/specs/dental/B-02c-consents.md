@@ -1,6 +1,6 @@
 # Spec B-02c: consents signed at the clinic
 
-Status: Draft, waits for the owner · Date: 2026-12-29 · Risk tier: T0 (signed clinical documents, patient data, RLS, permissions) · Owner: product owner
+Status: Approved (owner, 2026-12-29) · Date: 2026-12-29 · Risk tier: T0 (signed clinical documents, patient data, RLS, permissions) · Owner: product owner
 Last third of part B-02 of the [phase map](B-00-phase-map.md), after [B-02a](B-02a-treatments-and-plans.md). Builds on [A-08](../clinical/A-08-prescriptions-reports-printing.md) (issued documents, lists with a review) and [A-07](../clinical/A-07-visit-and-clinical-record.md) (attachments). Used later by B-03, B-06 and B-07. Decisions: OD-341, OD-342, OD-17.
 
 ## Goal

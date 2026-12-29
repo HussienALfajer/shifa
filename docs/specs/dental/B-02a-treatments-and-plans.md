@@ -1,6 +1,6 @@
 # Spec B-02a: treatments, plans and the priced offer
 
-Status: Draft, waits for the owner · Date: 2026-12-29 · Risk tier: T0 (clinical and money data, RLS, permission keys, a patient's answer from outside the clinic) · Owner: product owner
+Status: Approved (owner, 2026-12-29) · Date: 2026-12-29 · Risk tier: T0 (clinical and money data, RLS, permission keys, a patient's answer from outside the clinic) · Owner: product owner
 First third of part B-02 of the [phase map](B-00-phase-map.md), cut in three by Claude: this spec offers and has it accepted; [B-02b](B-02b-charging-and-installments.md) charges; [B-02c](B-02c-consents.md) has consents signed. Builds on [B-01a](B-01a-dental-chart-recording.md), [B-01b](B-01b-dental-chart-reading.md), [A-06](../billing/A-06-billing-three-currencies.md) (price list), [A-08](../clinical/A-08-prescriptions-reports-printing.md) (issued documents), [A-11b](../patient-app/A-11b-patient-app.md) (release). Decisions: OD-336 to OD-342, OD-17.
 
 ## Goal

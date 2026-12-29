@@ -1,6 +1,6 @@
 # Spec B-02b: charging what was done, and installments
 
-Status: Draft, waits for the owner · Date: 2026-12-29 · Risk tier: T0 (money, clinical records, RLS, permissions) · Owner: product owner
+Status: Approved (owner, 2026-12-29) · Date: 2026-12-29 · Risk tier: T0 (money, clinical records, RLS, permissions) · Owner: product owner
 Second third of part B-02 of the [phase map](B-00-phase-map.md), after [B-02a](B-02a-treatments-and-plans.md). Builds on [A-06](../billing/A-06-billing-three-currencies.md) (invoices, payments, installments), [A-07](../clinical/A-07-visit-and-clinical-record.md) criterion 17 (the doctor's services on the invoice) and [B-01a](B-01a-dental-chart-recording.md) criterion 12 («تم اليوم»). Decisions: OD-336, OD-337, OD-338.
 
 ## Goal
