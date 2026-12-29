@@ -1,8 +1,8 @@
 // The flat mouth: the same records and the same presses as the solid one, for a device that is too
 // weak for it (B-01a criterion 21). Each tooth from the cheek with its roots, and from above.
 import { archOf, type Surface } from '@shifa/dental-chart';
+import { toothArt } from '@shifa/tooth-art';
 import { memo } from 'react';
-import { toothArt } from '../art/tooth.ts';
 import { type Marks, NO_MARKS } from '../marks.ts';
 import type { MouthProps } from '../props.ts';
 import { ToothButton, useToothKeys } from '../tooth-button.tsx';

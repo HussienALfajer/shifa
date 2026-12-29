@@ -5,6 +5,7 @@ The drawing of the dental chart (B-01-04): the solid mouth (three.js, the approv
 ## Rules
 - Both drawings take the same records (`marksOf`, `signsOf`) and give the same presses. A change of what is drawn goes into both, and into the enlarged tooth (`ToothPicture`).
 - Nothing is told by its colour alone: a filling is plain, decay spotted, a plan striped or dashed, and the tooth's button says it in words (`toothLabel`).
+- The shapes of the teeth are `@shifa/tooth-art`, shared with the paper (`packages/print-templates/src/mouth-drawing.ts`), and what lies on a tooth (`marksOf`) is `@shifa/dental-chart`: a change of the flat drawing goes into the paper too.
 - three.js is imported only by `src/solid/mouth-stage.ts` and what it needs; `mouth-solid.tsx` asks for it with `import()`. Its chunk keeps the name `mouth-stage`: the service worker leaves it out by that name (`packages/web-shell/src/vite/service-worker.ts`). `test/loading.test.ts` holds this.
 - This package never imports `@shifa/ui`: the marks come in as `pieces`, or the two would depend on each other (the stories of `@shifa/ui` show this one).
 - `useDrawing()` chooses. No WebGL, a lost context or a part that did not load: flat. A person's wish (`shifa.mouth.drawing` on the device) wins over "slow" (`shifa.mouth.slow`), never over missing WebGL.

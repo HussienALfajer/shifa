@@ -1,7 +1,7 @@
 // One flat tooth from its art and its marks: seen from the cheek, and from above.
 import { SURFACES, type Surface } from '@shifa/dental-chart';
+import type { ToothArt, Top } from '@shifa/tooth-art';
 import { useId } from 'react';
-import type { ToothArt, Top } from '../art/tooth.ts';
 import { type Marks, openGap } from '../marks.ts';
 import { DASH, INK, type Paint } from './paint.tsx';
 import { Cross, CrownMark, Gone, Implant, SurfaceMarks } from './parts.tsx';

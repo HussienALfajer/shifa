@@ -1,5 +1,5 @@
+import type { Kind } from '@shifa/tooth-art';
 import type * as THREE from 'three';
-import type { Kind } from '../art/shape.ts';
 
 /** What changes the gum around a tooth's place; the marks on the tooth are only paint (coats.ts). */
 export interface Form {

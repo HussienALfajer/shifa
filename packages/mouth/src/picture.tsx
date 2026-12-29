@@ -2,8 +2,8 @@
 // tooth for the picker.
 import './mouth.css';
 import type { Item, Surface } from '@shifa/dental-chart';
+import { toothArt } from '@shifa/tooth-art';
 import type { Ref } from 'react';
-import { toothArt } from './art/tooth.ts';
 import { INK, type Paint, usePaints } from './flat/paint.tsx';
 import { CheekView, TopView } from './flat/tooth.tsx';
 import { type Marks, NO_MARKS } from './marks.ts';
