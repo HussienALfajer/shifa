@@ -29,6 +29,8 @@ export interface Queued {
   /** The teeth it touches; `0`: the mouth. */
   readonly teeth: readonly number[];
   readonly draft: Draft;
+  /** Of a choice between two: not a step of the person's own to take back. Kept here, never sent. */
+  readonly ofChoice?: true;
 }
 
 /** Of `after` one command may name (the contract's `TEETH_RULES.namedMax`). */
@@ -39,6 +41,7 @@ export function queued(
   server: Pick<Mouth, 'versions'>,
   before: readonly Queued[],
   deviceTime = new Date().toISOString(),
+  ofChoice = false,
 ): Queued {
   return {
     commandId,
@@ -50,6 +53,7 @@ export function queued(
       .slice(-NAMED_MAX),
     teeth,
     draft,
+    ...(ofChoice ? { ofChoice } : {}),
   };
 }
 export const sharesTooth = (a: Pick<Queued, 'teeth'>, teeth: readonly number[]) =>
@@ -170,6 +174,7 @@ export const recordOf = (draft: Draft): string =>
 export function stepsIn(queue: readonly Queued[]): readonly Queued[] {
   const steps: Queued[] = [];
   for (const q of queue) {
+    if (q.ofChoice) continue;
     if (q.draft.kind !== 'undo') {
       steps.push(q);
       continue;

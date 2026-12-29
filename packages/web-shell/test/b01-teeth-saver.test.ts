@@ -307,6 +307,20 @@ describe('two people on one tooth', () => {
     expect(again.kept()?.clashes).toEqual(kept.clashes);
   });
 
+  it('leaves nothing of the choice to take back after the page was lost', async () => {
+    const { server, own, found } = await clash(hers, [adding('caries', 47, ['O'])]);
+    own.net.on = false;
+    own.saver.choose(found, 'theirs');
+    const again = page(server);
+    again.net.on = false;
+    again.saver.restore(must(own.saver.kept(), 'what waits'));
+    expect(again.saver.undo()).toBeNull();
+    again.net.on = true;
+    expect(await again.saver.flush()).toBe('saved');
+    expect(server.standing()).toContain('47 fracture');
+    expect(server.standing()).not.toContain('47 caries O');
+  });
+
   it('comes back after the page was lost, with the same two sides', async () => {
     const { server, own } = await clash(hers, [adding('caries', 47, ['O'])]);
     const again = page(server);

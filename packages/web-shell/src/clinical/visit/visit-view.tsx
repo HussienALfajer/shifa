@@ -176,6 +176,7 @@ export function VisitView({
           saver: teeth.saver,
           isWritten: () => isWritten({ ...teeth, view: teeth.saver.view() }),
           reread: teeth.reread,
+          elsewhere,
         }
       : null,
     refetch,

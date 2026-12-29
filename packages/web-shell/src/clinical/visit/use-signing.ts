@@ -44,6 +44,8 @@ export interface SignedTeeth {
   readonly isWritten: () => boolean;
   /** Reads the mouth again, so that the question tells of all that is signed; false: it did not come. */
   readonly reread: () => Promise<boolean>;
+  /** Another page of this device has something of it: the bar says so, and nothing is signed. */
+  readonly elsewhere: boolean;
 }
 
 export interface Signing {
@@ -133,6 +135,10 @@ export function useSigning({
 
   const confirm = async () => {
     if (asked === null) return;
+    if (teeth?.elsewhere === true) {
+      setAsked(null);
+      return;
+    }
     // Never locked without words on this screen: saved, read and asked again.
     if (saver.unsaved || teeth?.saver.unsaved === true) {
       setAsked(null);

@@ -5,12 +5,21 @@ import 'fake-indexeddb/auto';
 import { openDB } from 'idb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ClinicalDevice } from '../src/clinical/device/device.ts';
-import { draftsName, type KeptTeethRow } from '../src/clinical/device/store.ts';
+import { sendTeeth } from '../src/clinical/device/send-kept.ts';
+import { draftsName, type KeptTeethRow, teethRow } from '../src/clinical/device/store.ts';
 import type { Draft } from '../src/clinical/teeth/command.ts';
 import { teethSender } from '../src/clinical/teeth/send-teeth.ts';
 import { TeethSaver } from '../src/clinical/teeth/teeth-saver.ts';
 import { must } from './a03-support.ts';
-import { benchOf, closeDevices, deviceOf, NAME, someone, store } from './a07-device-support.ts';
+import {
+  benchOf,
+  closeDevices,
+  deviceOf,
+  NAME,
+  sessionOf,
+  someone,
+  store,
+} from './a07-device-support.ts';
 import { VISIT_ID } from './a07-visit-support.ts';
 import type { FakeMouth } from './b01-teeth-support.ts';
 import { DENTIST, HELPER, nextId, recorded, TEETH_API, withTeeth } from './b01-teeth-support.ts';
@@ -171,6 +180,34 @@ describe('what cannot go by itself', () => {
     });
     return { server, bench, device, row: must(rowsOf(device)[0], 'the row') };
   }
+
+  it('a long row stops where another member signed in, before its next part', async () => {
+    const server = recorded();
+    const { who, bench } = clinic(server);
+    const saver = new TeethSaver({
+      visitId: VISIT_ID,
+      me: DENTIST,
+      send: () => Promise.resolve({ kind: 'none' }),
+    });
+    saver.adopt(server.read());
+    for (let i = 0; i < 60; i += 1) saver.write(note(26, `ملاحظة ${String(i)}`));
+    const answer = must(bench.api.answers[TEETH_API], 'the answer');
+    bench.api.answers[TEETH_API] = (...asked) => {
+      bench.api.session = sessionOf(someone());
+      return answer(...asked);
+    };
+    const row: KeptTeethRow = {
+      kind: 'teeth',
+      id: teethRow(VISIT_ID),
+      at: Date.now(),
+      patientName: NAME,
+      visitId: VISIT_ID,
+      problem: null,
+      teeth: must(saver.kept(), 'what waits'),
+    };
+    expect(await sendTeeth(bench.client, who, row)).toEqual({ kind: 'later' });
+    expect(bench.api.calls.filter((c) => c === `POST ${TEETH_API}`)).toHaveLength(1);
+  });
 
   it('a tooth written on by another waits to be compared; the rest is sent', async () => {
     const { server, bench, row } = await leftWith((s) =>

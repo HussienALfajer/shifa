@@ -22,7 +22,7 @@ export interface TeethPage {
   readonly view: TeethView;
   readonly mouth: MouthState;
   readonly retry: () => void;
-  /** Reads the mouth again, where it was read before; false when it did not come. */
+  /** Reads the mouth now, for the first time too; false when it did not come. */
   readonly reread: () => Promise<boolean>;
   readonly online: boolean;
 }
@@ -70,8 +70,9 @@ function useRead(subject: Subject, saver: TeethSaver, enabled: boolean): TeethPa
   if (read.error instanceof TeethDenied) mouth = 'denied';
   else if (read.isError && view.mouth === null) mouth = isFetching ? 'loading' : 'failed';
   const reread = async () => {
-    if (saver.view().read === null || mouth === 'denied') return true;
     const again = await refetch();
+    // Nothing of it is this member's to see: it holds nothing up.
+    if (again.error instanceof TeethDenied) return true;
     if (again.isError || again.data === undefined) return false;
     saver.adopt(again.data);
     return true;
@@ -154,5 +155,11 @@ export function useVisitTeeth({
       [writes, id, patient.displayName, saver],
     ),
   );
-  return useMemo(() => ({ ...page, kept }), [page, kept]);
+  // Nobody records in the visit of another specialty (`read`): its signing reads no mouth that nobody
+  // opened, for each reading is audited.
+  const isLeft = visit.teeth === null || (visit.teeth === 'read' && !opened);
+  return useMemo(
+    () => ({ ...page, reread: isLeft ? () => Promise.resolve(true) : page.reread, kept }),
+    [page, isLeft, kept],
+  );
 }

@@ -41,8 +41,9 @@ import {
   withTeeth,
 } from './b01-teeth-support.ts';
 import { click, flush, type } from './render.tsx';
-import { errorAnswer, type FakeApi, json } from './support.ts';
+import { deviceKeyOf, errorAnswer, type FakeApi, json } from './support.ts';
 
+const KEY_API = '/api/me/device-key';
 const lost = () => Promise.reject(new TypeError('Failed to fetch'));
 let online: (() => Promise<void>) | undefined;
 
@@ -137,6 +138,34 @@ describe('without a connection', () => {
     await until(() => !buttonNamed(document, 'توقيع').disabled, 'the signing');
   });
 
+  it('is not signed when that is known only once the question is open', async () => {
+    const server = recorded();
+    const api = await open(server);
+    api.answers[TEETH_API] = lost;
+    await root(26);
+    await flush(100);
+    await closePage();
+    const { tenantId, userId } = must(a07Api().session, 'session');
+    const name = `${draftsName({ tenantId: tenantId ?? '', userId })}:${teethRow(VISIT_ID)}`;
+    const release = must(await holdLock(name, new AbortController().signal), 'the lock');
+    const wait = Promise.withResolvers<undefined>();
+    api.answers[KEY_API] = async () => {
+      await wait.promise;
+      return deviceKeyOf(api.session);
+    };
+    await open(server, api);
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(dialog().textContent).toContain('توقيع زيارة');
+    wait.resolve(undefined);
+    await until(() => buttonNamed(document, 'توقيع').disabled, 'the signing to be held');
+    await pressIn(dialog(), 'وقّع الزيارة');
+    await flush(80);
+    expect(noDialog()).toBe(true);
+    expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(0);
+    release();
+  });
+
   it('is told when the chart was taken away, and signed only after it was read', async () => {
     const server = recorded();
     const api = await open(server);
@@ -209,7 +238,7 @@ describe('one tooth that two people wrote on', () => {
 });
 
 describe('two charts that were merged', () => {
-  it('ask which record is true, and one answer is enough', async () => {
+  const merged = () => {
     const server = new FakeMouth()
       .add('filling', 26, { surfaces: ['O'] })
       .add('caries', 26, { surfaces: ['O'] }, { visitId: 'b0000000-0000-4000-8000-000000000001' });
@@ -220,6 +249,22 @@ describe('two charts that were merged', () => {
         last: must(server.events.at(-1), 'an event').id,
       },
     ];
+    return server;
+  };
+
+  it('tell nothing once the mouth is no longer this member’s to read', async () => {
+    const api = await open(merged());
+    expect(document.body.textContent).toContain('في الملفين المدموجين');
+    api.answers[MOUTH_API] = () => errorAnswer(403, 'forbidden');
+    online = await goOffline();
+    await online();
+    online = undefined;
+    await until(() => document.body.textContent.includes('لا يحق لك رؤية مخطط الأسنان'), 'why');
+    expect(document.body.textContent).not.toContain('في الملفين المدموجين');
+  });
+
+  it('ask which record is true, and one answer is enough', async () => {
+    const server = merged();
     await open(server);
     expect(document.body.textContent).toContain('في الملفين المدموجين سجلان مختلفان على السن 26');
     await pressIn(document, 'قارن واختر');

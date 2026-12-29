@@ -296,6 +296,38 @@ describe('signing', () => {
     expect(dialog().textContent).toContain(HELPER);
   });
 
+  it('reads a mouth that never came, or that nobody opened, before it asks', async () => {
+    const server = recorded().add('fracture', 37, {}, { visitId: VISIT_ID, by: HELPER });
+    const api = teethApi(server);
+    const answer = must(api.answers[MOUTH_API], 'the answer');
+    api.answers[MOUTH_API] = () => errorAnswer(500, 'internal');
+    await openPage(api, VISIT_PAGE);
+    await flush(80);
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(noDialog()).toBe(true);
+    api.answers[MOUTH_API] = answer;
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(dialog().textContent).toContain(HELPER);
+    await closePage();
+    // The pack lapsed after the assistant recorded: the visit opens on its note.
+    server.writing = null;
+    const { api: lapsed } = await open(server, { teeth: 'off' });
+    expect(callsTo(lapsed, `GET ${MOUTH_API}`)).toBe(0);
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(dialog().textContent).toContain(HELPER);
+  });
+
+  it('reads no mouth for the visit of another specialty', async () => {
+    const { api } = await open(recorded(), { teeth: 'read' });
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(callsTo(api, `GET ${MOUTH_API}`)).toBe(0);
+    expect(dialog().textContent).toContain('توقيع زيارة');
+  });
+
   it('does not go on when the mouth did not come again', async () => {
     const { api } = await open();
     api.answers[MOUTH_API] = () => errorAnswer(500, 'internal');

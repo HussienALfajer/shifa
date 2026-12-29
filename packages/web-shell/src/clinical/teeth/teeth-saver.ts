@@ -240,7 +240,7 @@ export class TeethSaver {
     if (steps.length === 0 && keep !== 'theirs') return;
     this.#clashes = this.#clashes.filter((c) => c !== found);
     for (const { isMine, ...step } of steps) {
-      const done = this.#put(step, step.deviceTime);
+      const done = this.#put(step, step.deviceTime, !isMine);
       if (isMine) this.#steps = [...this.#steps, done];
     }
     this.#replay();
@@ -384,10 +384,13 @@ export class TeethSaver {
     return stepsOf(clash, keep, { mouth: this.#mouth, server: this.#server, writer }, NOT_CHOSEN);
   }
 
-  #put(step: Pick<Queued, 'commandId' | 'draft' | 'teeth'>, deviceTime?: string): Queued {
-    const versions = this.#server?.mouth.versions ?? new Map<number, number>();
-    const { commandId, draft, teeth } = step;
-    const own = queued({ commandId, draft, teeth }, { versions }, this.#queue, deviceTime);
+  #put(
+    step: Pick<Queued, 'commandId' | 'draft' | 'teeth'>,
+    deviceTime?: string,
+    ofChoice = false,
+  ): Queued {
+    const server = this.#server?.mouth ?? { versions: new Map<number, number>() };
+    const own = queued(step, server, this.#queue, deviceTime, ofChoice);
     this.#queue = [...this.#queue, own];
     return own;
   }
