@@ -32,4 +32,4 @@ Purpose: what cost a session time once and is not visible in the code. Add a lin
 - A document number after Arabic letters shows reversed unless it is isolated (`bdi`).
 
 ## Android build in the cloud
-- Maven Central answers 429. A script in `~/.gradle/init.d` that points to `https://maven-central.storage-download.googleapis.com/maven2/` fixes it, on the machine only.
+- Maven Central answers 429. Copy `apps/patient-app/android/ci-mirror.init.gradle.kts` to `~/.gradle/init.d/`, as CI does: it asks Google's mirror first.
