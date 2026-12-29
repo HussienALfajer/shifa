@@ -32,6 +32,7 @@ Reviewers: `reviewer`, `critic` on screenshots compared with the drawings.
 - **An impacted tooth lies in the bone and leans on the one in front of it** in the solid mouth that is told; the chart itself draws it in its place, with its sign.
 - **A photo tagged or hidden in the patient's files** is read once with the mouth when «الأسنان» is next in front: each reading is audited.
 - **The sentences that say what the patient did follow the patient's sex**; titles and buttons do not.
+- **The first press on the solid mouth is prepared while the mouth opens**, and the gum is tried by a press in parts: CI measured it at 208 ms of the 200 allowed, with work that B-01-04 had left to the first press. About a fifth less now; the limit is as it was.
 - `AlertDialogAction` of `@shifa/ui` takes the variant `secondary`, for «وقّع من دون إضافتها».
 
 ## Locked test changes

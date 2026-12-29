@@ -207,7 +207,11 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     settle();
     if (!first) return;
     const start = performance.now();
+    // With the line around a tooth once, or the first press waits until the card has learnt it.
+    const [place] = made[0]?.places.values() ?? [];
+    const off = place && ringAround(place, line);
     frame();
+    off?.();
     cost();
     busy += performance.now() - start;
     on.ready({ busy, frame: Math.min(cost(), cost()) });

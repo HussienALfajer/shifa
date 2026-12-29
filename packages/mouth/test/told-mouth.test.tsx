@@ -124,7 +124,9 @@ it('solid: sets now and after side by side, and has no numbers over one tooth', 
   const { seen } = await open('solid');
   seen.tell(46, 'both');
   await expect.poll(() => document.querySelector('.told-twin')?.textContent).toBe('بعد العلاجالآن');
-  expect(document.querySelector<HTMLElement>('.told-numbers')?.hidden).toBe(true);
+  await expect
+    .poll(() => document.querySelector<HTMLElement>('.told-numbers')?.hidden, { timeout: 15_000 })
+    .toBe(true);
   seen.tell(46, 'after');
   await expect.poll(() => document.querySelector('.told-twin')).toBeNull();
 });

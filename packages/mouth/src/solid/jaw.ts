@@ -10,6 +10,7 @@ import { type Coats, type ToothCoat, toothCoat } from './coats.ts';
 import { crownOf } from './crown.ts';
 import { buildRidge } from './gum.ts';
 import { implantOf } from './implant.ts';
+import { pressInParts } from './ray-parts.ts';
 import { buildRoof, buildTongue } from './roof.ts';
 import type { Form, Seat } from './types.ts';
 
@@ -105,6 +106,7 @@ export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats): Steps<void> 
   ridge.name = 'ridge';
   ridge.castShadow = true;
   ridge.receiveShadow = true;
+  pressInParts(ridge);
   const roof = buildRoof(upper, inner, upper ? coats.gum : coats.soft);
   clear(soft);
   soft.add(ridge, roof);
