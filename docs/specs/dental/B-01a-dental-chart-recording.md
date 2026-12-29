@@ -20,7 +20,7 @@ The chart and the visit
 1. One chart per patient, for the whole clinic. It is written only inside a draft visit whose doctor's approved specialty is `dental`, in a clinic holding the new entitlement `pack.dental`. The entitlement is off for every clinic until a real dentist has tried the chart (OD-330).
 2. The visit gains «الأسنان» beside the note; the general note stays (CLN-35). The patient's chart shows the mouth, read only.
 3. A record is an event: tooth, surfaces or area, item, layer, details, visit, author, time. A change adds an event; none is updated or deleted.
-4. While the visit is a draft its own records can be undone or removed, which leaves a trace. Signing locks them (409 `visit_signed`). A wrong record of a signed visit is ended in a later visit as «سُجّل خطأً» with a reason; the original stays readable.
+4. While the visit is a draft its own records can be undone or removed, which leaves a trace. Signing locks them (the command is refused with `visit_signed`). A wrong record of a signed visit is ended in a later visit as «سُجّل خطأً» with a reason; the original stays readable.
 
 Teeth
 5. FDI numbers: permanent 11–48, primary 51–85, an extra tooth beside a numbered one. The dentition starts from the patient's age (under 6 primary, 6 to 12 mixed, else permanent; unknown age: permanent) and the dentist changes it, by tooth where mixed.
@@ -51,7 +51,7 @@ Recording
 
 Weak connection
 19. With the visit already open, records are kept on the device and sent on reconnect, encrypted as ADR-0057 says; the screen shows how many wait. Opening a visit and signing need the network.
-20. Two people writing on one mouth: records on different teeth are both kept. On the same tooth, the later save answers 409 `stale_tooth` and shows both; nothing is overwritten silently.
+20. Two people writing on one mouth: records on different teeth are both kept. On the same tooth, the later command is refused with `stale_tooth` and the answer shows both; nothing is overwritten silently.
 
 Speed
 21. On the cheapest supported tablet a press on a tooth answers within 200 ms and the chart opens within 3 s. The solid mouth is made lighter to meet this, or a flat drawing takes its place on weak devices with the same records and presses. A device without WebGL gets the flat drawing.

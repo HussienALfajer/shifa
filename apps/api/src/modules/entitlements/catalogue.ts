@@ -38,6 +38,11 @@ export const PRODUCTION_ENTITLEMENTS = [
     kind: 'feature',
     description: 'Calling by voice on the waiting-room screens (A-10 criterion 28)',
   },
+  {
+    key: 'pack.dental',
+    kind: 'feature',
+    description: 'The dental chart: recording on it; what was recorded is always read (B-01a)',
+  },
 ] as const satisfies readonly EntitlementDefinition[];
 
 /** Injection token of the EntitlementCatalogue. */

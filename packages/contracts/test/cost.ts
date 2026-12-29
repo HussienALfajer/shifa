@@ -1,22 +1,27 @@
 // The cost of a check, judged against another cost measured in the same run, never against the
 // clock: a machine that is busy slows both sides, so a wall-time limit fails on load while these
-// ratios do not. Both sides are sampled for the same wall time, whatever one call of them costs: a
-// pause of the machine is as likely to fall on the one as on the other. Taken in turns, and the
-// fastest sample of each is kept.
+// ratios do not. A sample counts the processor time of this thread alone: while the machine runs
+// something else, neither side is charged. By the wall clock a few pauses made the short side look
+// slow, a square passed for linear, and the length went on doubling until the test timed out. Taken
+// in turns, and the fastest sample of each is kept.
 
-/** One sample repeats a call for this long: long enough to time, short enough to miss a pause. */
+/** One sample repeats a call for this long: long enough to time, short enough to take many. */
 const SAMPLE_MS = 3;
 const SAMPLES = 25;
-/** A cost far out of bounds shows at once: calls that take this long together get few samples. */
+/**
+ * A cost far out of bounds shows at once: calls that take this long together get few samples. By the
+ * wall clock, unlike a sample: this one keeps the test itself short on a busy machine.
+ */
 const FEW = 3;
 const ENOUGH_MS = 1000;
 
-/** The time of one call, over a sample of them. */
+/** The processor time of one call, over a sample of them. */
 function timeOf(run: () => unknown): number {
-  const from = performance.now();
+  const from = process.threadCpuUsage();
   for (let calls = 1; ; calls += 1) {
     run();
-    const spent = performance.now() - from;
+    const { user, system } = process.threadCpuUsage(from);
+    const spent = (user + system) / 1000;
     if (spent >= SAMPLE_MS) return spent / calls;
   }
 }
@@ -27,8 +32,9 @@ export function costAgainst(baseline: () => unknown, run: () => unknown): number
   let cost = Infinity;
   const started = performance.now();
   for (let sample = 0; sample < SAMPLES; sample += 1) {
-    if (sample >= FEW && performance.now() - started > ENOUGH_MS) break;
+    // The baseline gets every sample: it is short, and one read too slow hides the growth.
     base = Math.min(base, timeOf(baseline));
+    if (sample >= FEW && performance.now() - started > ENOUGH_MS) continue;
     cost = Math.min(cost, timeOf(run));
   }
   return cost / base;

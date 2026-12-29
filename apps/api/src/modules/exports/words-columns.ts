@@ -4,10 +4,12 @@
 import { LATE_COLUMN_WORDS, minor } from './words-columns-late.ts';
 import { ONLINE_COLUMN_WORDS, ONLINE_OF_TABLE } from './words-online.ts';
 import { APP_COLUMN_WORDS } from './words-patient-app.ts';
+import { TEETH_COLUMN_WORDS, TEETH_OF_TABLE } from './words-teeth.ts';
 
 export const COLUMN_WORDS: Readonly<Record<string, string>> = {
   ...ONLINE_COLUMN_WORDS,
   ...LATE_COLUMN_WORDS,
+  ...TEETH_COLUMN_WORDS,
   agreed: 'وافق الطبيب على الظهور',
   agreed_at: 'وقت الموافقة',
   branch_name: 'اسم الفرع',
@@ -359,6 +361,7 @@ export const COLUMN_WORDS: Readonly<Record<string, string>> = {
 export const OF_TABLE: Readonly<Record<string, string>> = {
   ...APP_COLUMN_WORDS,
   ...ONLINE_OF_TABLE,
+  ...TEETH_OF_TABLE,
   'chart_problem.code': 'رمز التشخيص (ICD-10)',
   'doctor_diagnosis_favourite.code': 'رمز التشخيص (ICD-10)',
   'visit_condition.code': 'رمز التشخيص (ICD-10)',

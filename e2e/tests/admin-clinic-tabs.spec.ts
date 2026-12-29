@@ -97,6 +97,7 @@ test('(1) an override raises the doctors’ limit and the tab shows the new effe
     'limits.custom_fields',
     'limits.practitioners',
     'messaging.whatsapp',
+    'pack.dental',
     'public.booking',
     'queue.voice',
   ]);

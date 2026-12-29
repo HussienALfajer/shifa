@@ -25,6 +25,7 @@ import { activeHistory } from './history-store.ts';
 import { visitPrescriptions } from './prescription-view.ts';
 import { hasReport } from './reports-store.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
+import { hasTeeth } from './teeth-store.ts';
 import { chartVisits } from './timeline.ts';
 import { alertsWith } from './told-by-patient.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
@@ -102,7 +103,8 @@ export async function visitView(
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
     followUp === null &&
     plannedFollowUp === null &&
-    !(await hasReport(tx, row.id));
+    !(await hasReport(tx, row.id)) &&
+    !(await hasTeeth(tx, row.id));
   return {
     id: row.id,
     patient: headOf(chart, today),

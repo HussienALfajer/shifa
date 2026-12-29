@@ -98,6 +98,12 @@ export const PRODUCTION_PERMISSIONS = [
   // documents and visits, and of a treated patient's files. Sensitive: the doctor by default.
   // Switched on for another member it opens nothing: whose paper it is is checked in the handlers.
   { key: 'clinical.release', sensitive: true },
+  // B-01-02 (spec B-01a Permissions; OD-331, PLT-46): recording on the dental chart what a dentist
+  // calls out, in that dentist's own draft and under one's own name. Sensitive and nobody's by
+  // their role: the owner gives it member by member. It opens nothing without
+  // `clinical.notes.view` in the visit's branch; notes, diagnoses, «سُجّل خطأً» and signing stay the
+  // dentist's (checked in the handler).
+  { key: 'dental.chart.assist', sensitive: true },
   // A-11a-02 (spec A-11a Permissions; PLT-46): the clinic's public page (owner; a support session
   // reads), and what is offered online (owner and receptionist for the doctors of their branches,
   // a doctor their own only, decided in the handlers).

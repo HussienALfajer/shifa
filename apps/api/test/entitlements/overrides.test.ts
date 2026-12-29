@@ -107,6 +107,15 @@ describe('a clinic’s entitlements (criterion 1, row `sub`)', () => {
           effective: true,
           used: null,
         },
+        // B-01-02: in no plan until a real dentist has tried the chart (OD-330).
+        {
+          key: 'pack.dental',
+          kind: 'feature',
+          planValue: false,
+          override: null,
+          effective: false,
+          used: null,
+        },
       ],
     });
     const viewed = (await platformAuditRows()).filter((r) => r.event === 'entitlement.viewed');

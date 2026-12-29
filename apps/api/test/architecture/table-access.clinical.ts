@@ -56,6 +56,9 @@ export const CLINICAL_OWNED: readonly string[] = [
   'patientRelease',
   'patientReleaseVersion',
   'patientAppSetup',
+  // B-01-02: the dental chart's events, a member's favourites bar on it
+  'toothEvent',
+  'dentalFavourite',
   'auditEvent',
 ];
 
@@ -76,7 +79,9 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
 export const CLINICAL_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership: 'read: a visit names its doctor and whether they still work here (A-07 criterion 1)',
   appointment:
-    'read: a follow-up a doctor set counts as booked once the patient has a later appointment with them (A-12 criterion 25)',
+    'read: a follow-up a doctor set counts as booked once the patient has a later appointment with them (A-12 criterion 25); a tooth record says its visit was cancelled (B-01-02)',
+  doctorProfile:
+    'read: the dental chart is written in visits of a verified dentist (B-01a criterion 7)',
   tenant:
     'read: the patient app begins for a clinic no earlier than its first day (A-11b criterion 24)',
   branch: 'read: the app’s settings name the branches without a waiting-room screen (A-11b-03)',

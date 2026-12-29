@@ -10,7 +10,7 @@ import {
 } from '../../src/modules/entitlements/index.ts';
 
 describe('entitlement catalogue', () => {
-  it('holds the three limits of A-02, the public page of A-11a, the WhatsApp of A-09 and the voice of A-10', () => {
+  it('holds the three limits of A-02, the public page of A-11a, the WhatsApp of A-09, the voice of A-10 and the dental chart of B-01', () => {
     expect(PRODUCTION_ENTITLEMENTS.map((d) => [d.key, d.kind])).toEqual([
       ['limits.practitioners', 'limit'],
       ['limits.branches', 'limit'],
@@ -18,6 +18,7 @@ describe('entitlement catalogue', () => {
       ['public.booking', 'feature'],
       ['messaging.whatsapp', 'feature'],
       ['queue.voice', 'feature'],
+      ['pack.dental', 'feature'],
     ]);
   });
 

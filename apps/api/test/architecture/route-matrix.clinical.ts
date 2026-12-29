@@ -83,6 +83,14 @@ export const CLINICAL_ROWS: Matrix = {
   'GET /clinical/history/:id/revisions': noteReaders,
   'POST /clinical/history/:id/end': noteReaders,
   'POST /clinical/history/:id/confirm': noteWriters,
+  // B-01-02: the dental chart. The matrix's clinic does not hold `pack.dental`, so whoever passes
+  // the permission is refused for it (test/clinical/teeth-access.test.ts has the clinic that does,
+  // the assistant's switch and whose visit it is).
+  'GET /clinical/patients/:id/teeth': noteReaders,
+  'POST /clinical/visits/:id/teeth': { ...noteReaders, doctor: 403, assistant: 403 },
+  'GET /me/dental-favourites': { ...noteWriters, doctor: 200 },
+  // The matrix's doctor has no membership row: 403 past the permission.
+  'PUT /me/dental-favourites': { ...noteWriters, doctor: 403 },
   'PUT /me/diagnosis-favourites/:code': noteWriters,
   'POST /me/diagnosis-favourites': { ...noteWriters, doctor: 403 },
   'DELETE /me/diagnosis-favourites/:code': { ...noteWriters, doctor: 403 },
@@ -261,6 +269,22 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/clinical/history/${randomUUID()}/confirm`,
     body: { expectVersion: 1 },
   }),
+  'GET /clinical/patients/:id/teeth': () => ({ url: chart('teeth') }),
+  'POST /clinical/visits/:id/teeth': () => ({
+    url: `/clinical/visits/${randomUUID()}/teeth`,
+    body: {
+      commands: [
+        {
+          commandId: randomUUID(),
+          deviceTime: '2026-12-28T07:00:00.000Z',
+          kind: 'undo',
+          recordId: randomUUID(),
+          baseVersions: [],
+        },
+      ],
+    },
+  }),
+  'PUT /me/dental-favourites': () => ({ body: { adult: ['caries'], child: [] } }),
   'PUT /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),
   'POST /me/diagnosis-favourites': () => ({ body: { text: 'مصفوفة' } }),
   'DELETE /me/diagnosis-favourites/:code': () => ({ url: '/me/diagnosis-favourites/E11.9' }),

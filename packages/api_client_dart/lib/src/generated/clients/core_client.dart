@@ -173,6 +173,8 @@ import '../models/deleted_visits.dart';
 import '../models/deletion_plan.dart';
 import '../models/deletion_proof.dart';
 import '../models/deletion_proof_request.dart';
+import '../models/dental_favourites.dart';
+import '../models/dental_favourites_input.dart';
 import '../models/device_key.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
@@ -272,6 +274,7 @@ import '../models/messaging_events.dart';
 import '../models/mfa_enrolled.dart';
 import '../models/mfa_passed.dart';
 import '../models/mfa_status.dart';
+import '../models/mouth.dart';
 import '../models/move_my_appointment_request.dart';
 import '../models/mute_queue_voice.dart';
 import '../models/my_announcements.dart';
@@ -647,6 +650,8 @@ import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
 import '../models/window_voice_report.dart';
 import '../models/withdraw_summary_request.dart';
+import '../models/write_teeth_request.dart';
+import '../models/write_teeth_result.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
 
@@ -1584,6 +1589,13 @@ abstract class CoreClient {
   @GET('/clinical/patients/{id}/summary')
   Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
 
+  /// The dental chart, ended records too (writes one `dental.chart_viewed` audit row)
+  @GET('/clinical/patients/{id}/teeth')
+  Future<Mouth> clinicalMouth({
+    @Path('id') required String id,
+    @Query('visitId') String? visitId,
+  });
+
   /// The chart’s visits, files and documents newest first, by page, by type and doctor
   @GET('/clinical/patients/{id}/timeline')
   Future<ChartTimeline> clinicalChartTimeline({
@@ -1861,6 +1873,13 @@ abstract class CoreClient {
     @Body() required SignVisitRequest body,
   });
 
+  /// Record on the dental chart in a dentist’s draft visit: each command applied or refused
+  @POST('/clinical/visits/{id}/teeth')
+  Future<WriteTeethResult> clinicalTeethWrite({
+    @Path('id') required String id,
+    @Body() required WriteTeethRequest body,
+  });
+
   /// Record a set of vitals in a draft visit, opening the appointment’s visit if it has none
   @POST('/clinical/vitals')
   Future<VitalsSaved> clinicalVitalsRecord({
@@ -2031,6 +2050,16 @@ abstract class CoreClient {
   /// The signed-in person’s clinics and pending invitations (clinic chooser)
   @GET('/me/clinics')
   Future<MyClinics> meClinics();
+
+  /// The member’s favourites bar in the active clinic; the usual ones until they choose
+  @GET('/me/dental-favourites')
+  Future<DentalFavourites> meDentalFavourites();
+
+  /// Replace the favourites bar
+  @PUT('/me/dental-favourites')
+  Future<DentalFavourites> meDentalFavouritesPut({
+    @Body() required DentalFavouritesInput body,
+  });
 
   /// The key of what this member’s browser keeps until the server takes it (ADR-0057)
   @GET('/me/device-key')

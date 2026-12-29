@@ -90,6 +90,8 @@ describe('the A-01 catalogue and grants', () => {
       ['clinical.documents.print', true],
       // A-11b-03: choosing what the patient sees in the app (spec A-11b Permissions)
       ['clinical.release', true],
+      // B-01-02: recording on the dental chart for its dentist (OD-331); of no role
+      ['dental.chart.assist', true],
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],

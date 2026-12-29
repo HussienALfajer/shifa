@@ -66,6 +66,8 @@ const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
   toggle('clinical.documents.print', print),
   // A-11b-03: what the patient sees in the app; the doctor's alone by role, and no member here is one.
   toggle('clinical.release', false),
+  // B-01-02: recording on the dental chart for its dentist; nobody's by role (OD-331)
+  toggle('dental.chart.assist', false),
   toggle('messages.setup.manage', owner),
   toggle('patients.phone.verify', verify),
   // A-11b-04: linking a chart to the patient's app, of the same roles as vouching for a phone

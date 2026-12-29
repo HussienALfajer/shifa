@@ -61,6 +61,7 @@ describe('GET /clinic/capabilities (criterion 5)', () => {
       expect(Capabilities.parse(res.json())).toEqual({
         entitlements: {
           'messaging.whatsapp': true,
+          'pack.dental': false,
           'public.booking': true,
           'queue.voice': true,
           'test.feature': false,
