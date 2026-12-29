@@ -1,6 +1,6 @@
 # B-01-02 API: the chart core
 
-Status: In review · Tier: T0 (clinical records, RLS, migration, permission key) · PR: waits for the owner (a new permission key) · Branch: the thread's
+Status: Done (#403, 2026-12-29) · Tier: T0 (clinical records, RLS, migration, permission key) · PR: merged on the owner's word (a new permission key) · Branch: the thread's
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), criteria 1, 3–7, 10–18 on the server, Permissions · [contract](../specs/dental/B-01-screen-contract.md), rows owned by B-01-02 · Requirements: DEN-01 to DEN-11, DEN-15, DEN-24, CLN-33 to CLN-36
 Needs: B-01-01 merged. Decisions: ADR-0009, ADR-0047, OD-330 to OD-333.
 
