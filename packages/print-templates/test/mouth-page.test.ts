@@ -51,7 +51,7 @@ describe('the paper of the mouth', () => {
   it('two mouths in one file each keep their own drawing', () => {
     const html = documentsHtml(
       [fullMouth(), new Chart()].map((c) => ({ page: mouthPage(c), images: null })) as never,
-      options as never,
+      options,
     );
     expect(html.match(/<svg class="mouth"/gu)).toHaveLength(2);
   });

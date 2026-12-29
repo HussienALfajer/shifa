@@ -124,6 +124,20 @@ describe('only what signed visits wrote', () => {
     );
     expect(words(c, 36)).not.toContain('نخر');
   });
+  it('counts what a draft calls a mistake for the record in the way alone', () => {
+    const c = new Chart().add(36, 'crown').add(36, 'periapical_lesion');
+    c.open('draft', '2026-12-28').wrong(36, 'crown').wrong(36, 'periapical_lesion');
+    c.open('visit-2', '2026-12-29').add(36, 'crown');
+    const standing = sentRecords(mouthOfVisits(c.mouth, signed)).map((r) => r.item);
+    expect(standing.toSorted()).toEqual(['crown', 'periapical_lesion']);
+  });
+  it('is not the mouth that was looked at once a draft that ended something is signed', () => {
+    const c = new Chart().caries(36, ['M', 'O']);
+    c.open('draft', '2026-12-28').wrong(36, 'caries');
+    c.open('visit-2', '2026-12-29').add(36, 'filling', { surfaces: ['O'], status: 'done_here' });
+    const before = mouthOfVisits(c.mouth, signed).versions.get(36);
+    expect(mouthOfVisits(c.mouth, () => true).versions.get(36)).not.toBe(before);
+  });
   it('is the same mouth when all are signed', () => {
     const c = new Chart().caries(46).plan(46, 'filling', { surfaces: ['O'] });
     expect(sentRecords(mouthOfVisits(c.mouth, () => true))).toEqual(sentRecords(c.mouth));

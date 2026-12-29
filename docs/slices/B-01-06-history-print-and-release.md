@@ -57,7 +57,7 @@ From the critique of the plan (fresh agent, 15 points; 1, 2, 3 and 7 are in the 
 16. Locks of an issue: the chart, its mouth, then the number, as a merge takes them.
 
 From the reviews (at 134b76d; the correctness review found nine things, the security review three low or medium ones, no way across a wall):
-17. What a draft ended stands again in the copy, unless something signed on the tooth since would have ended it too. Where the signed work only makes sense on what the draft did (a bridge over the tooth it took out), the draft's end of what stood there counts.
+17. What a draft ended stands again in the copy, unless something signed on the tooth since would have ended it too. Where the signed work only makes sense on what the draft did (a bridge over the tooth it took out), the draft's end of what stood there counts; what a draft calls a mistake counts for the record in the way alone. The copy's `versions` tell a draft's ends apart, so signing that draft after the preview answers 409 `stale`.
 18. A record of a tooth the dentist says is not there (the dentition changed) leaves the copy and is told as `ended`. A record taken off and said again in the same words is no change.
 19. An extraction another dentist does keeps its reason: «يُحال إلى طبيب آخر من أجل: قلع. والقلع …». The rule is that an extraction is never told without one.
 20. A sender who is no verified dentist any more may only take the mouth back, and is offered only that.
@@ -68,7 +68,7 @@ From the reviews (at 134b76d; the correctness review found nine things, the secu
 No test was locked. Three older tests list what exists and gained the new rows: the conflict of a note (`dentalRecords: []`), the chart's foreign keys, the production paths.
 
 ## Evidence
-- `packages/dental-chart` 460 tests; contracts 654; the TypeScript client 607 and the Dart one 604; print goldens in colour and grey looked at.
+- `packages/dental-chart` 462 tests; contracts 654; the TypeScript client 607 and the Dart one 604; print goldens in colour and grey looked at.
 - API: the slice's own tests (release 18, print 7, photos and note 7, patient paper, leaks) and 1,281 older ones around them; the six that failed were two defects and the three lists above, and pass.
 - Not seen: any screen. B-01-07 and B-01-08 draw what this answers.
 
