@@ -56,9 +56,9 @@ Json mouth(List<Json> told) => {...calmMouth, 'teeth': told};
 
 /// What the server writes for a patient, kept by its own test
 /// (packages/dental-chart/test/app-copies.test.ts).
-Json _written(String name) =>
-    jsonDecode(File('test/support/mouths/$name.json').readAsStringSync())
-        as Json;
+Json _written(String name) => jsonDecode(
+  File('test/support/generated/mouth-$name.json').readAsStringSync(),
+) as Json;
 
 /// Every mark of the legend.
 final Json adultMouth = _written('adult');

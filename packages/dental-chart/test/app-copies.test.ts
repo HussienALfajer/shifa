@@ -1,4 +1,4 @@
-// The mouths the patient app is tested on (apps/patient-app/test/support/mouths/): written by the same
+// The mouths the patient app is tested on (apps/patient-app/test/support/generated/): written by the same
 // code as the copy a patient is sent, so that the app's tests read the words a patient reads.
 // After a change of the words: `vitest run test/app-copies.test.ts -u`, then the app's tests.
 import { expect, it } from 'vitest';
@@ -13,7 +13,7 @@ const written = async (name: string, c: Chart, to: Listener) => {
   };
   const copy = `${JSON.stringify(mouthCopy(c.mouth, { ...head, to }), null, 1)}\n`;
   await expect(copy).toMatchFileSnapshot(
-    `../../../apps/patient-app/test/support/mouths/${name}.json`,
+    `../../../apps/patient-app/test/support/generated/mouth-${name}.json`,
   );
 };
 
