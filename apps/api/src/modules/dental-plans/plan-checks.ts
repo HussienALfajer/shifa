@@ -219,9 +219,13 @@ function givenNow({ stored: { totalDiscounts }, kept, unshared, lines }: PricedD
   const anew = (l: PlanLine) => isAsked(l) && (!kept.has(l.id) || shared.has(l.currency));
   const partBefore = new Map(unshared.map((l) => [l.id, l.part]));
   let share = discountShareOf(unshared.filter(anew), totalDiscounts);
-  /** The money, of several choices the largest: one of them is taken. */
-  const given = new Map<string, { currency: Currency; minor: bigint }>();
-  for (const l of lines.filter(anew)) {
+  const asked = lines.filter(anew);
+  /** Several choices in more than one currency: its money is of that place alone. */
+  const mixed = (l: PlanLine) =>
+    asked.some((o) => o.choice?.groupId === l.choice?.groupId && o.currency !== l.currency);
+  // The money, of several choices the largest: one of them is taken.
+  const given = new Map<string, Off>();
+  for (const l of asked) {
     const before = partBefore.get(l.id) ?? 0n;
     const all = ownDiscountOf(l) + l.part;
     if (before > 0n && l.part > before) {
@@ -232,15 +236,27 @@ function givenNow({ stored: { totalDiscounts }, kept, unshared, lines }: PricedD
       if (alone.greaterThan(share)) share = alone;
     }
     const minor = kept.has(l.id) ? l.part - before : all;
-    const place = `${l.currency} ${l.choice?.groupId ?? l.id}`;
-    if (minor > (given.get(place)?.minor ?? 0n)) given.set(place, { currency: l.currency, minor });
+    const group = l.choice?.groupId ?? null;
+    const place = `${l.currency} ${group ?? l.id}`;
+    if (minor <= (given.get(place)?.minor ?? 0n)) continue;
+    const groupId = group !== null && mixed(l) ? group : null;
+    given.set(place, { currency: l.currency, groupId, minor });
   }
-  const off = new Map<Currency, bigint>();
-  for (const { currency, minor } of given.values()) {
-    off.set(currency, (off.get(currency) ?? 0n) + minor);
+  const off = new Map<string, Off>();
+  for (const one of given.values()) {
+    const minor = (off.get(offKey(one))?.minor ?? 0n) + one.minor;
+    off.set(offKey(one), { ...one, minor });
   }
   return { share, off };
 }
+/** Money given off anew: of a currency, or of one place whose choices are in several. */
+interface Off {
+  readonly currency: Currency;
+  readonly groupId: string | null;
+  readonly minor: bigint;
+}
+const offKey = ({ currency, groupId }: Pick<Off, 'currency' | 'groupId'>) =>
+  `${currency} ${groupId ?? ''}`;
 
 export interface Approver {
   readonly who: ClinicalWho;
@@ -276,10 +292,10 @@ export function approvalOf(
     return { approval: has ? before : null, pct };
   }
   const covers = (approval: Approval) => {
-    const most = new Map(approval.off.map((o) => [o.currency, BigInt(o.minor)]));
+    const most = new Map(approval.off.map((o) => [offKey(o), BigInt(o.minor)]));
     return (
       share.lessThanOrEqualTo(dec(approval.pct)) &&
-      [...off].every(([currency, minor]) => minor <= (most.get(currency) ?? 0n))
+      [...off].every(([key, { minor }]) => minor <= (most.get(key) ?? 0n))
     );
   };
   if (standing && covers(standing)) return { approval: standing, pct };
@@ -290,7 +306,7 @@ export function approvalOf(
     throw error;
   }
   if (reason === null) throw invalid('body.discountReasonCode', 'reason_required');
-  const given = [...off].map(([currency, minor]) => ({ currency, minor: minor.toString() }));
+  const given = [...off.values()].map((o) => ({ ...o, minor: o.minor.toString() }));
   const by = who.scope.userId;
   return { approval: { reason, by, pct: share.toString(), off: given }, pct };
 }

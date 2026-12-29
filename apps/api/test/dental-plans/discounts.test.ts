@@ -11,11 +11,13 @@ import {
   discardRaw,
   item,
   made,
+  mouthWith,
   newChart,
   offered,
   offerRaw,
   type PlanWorld,
   planNow,
+  planned,
   planOf,
   planWorld,
   refusal,
@@ -107,6 +109,22 @@ describe('one above the limit (criterion 8)', () => {
     const mine = planOf(await takeOverRaw(w, me, given));
     const apart = savingItems(mine).map((i) => ({ ...i, choice: null }));
     expect(refusal(await saveRaw(w, me, mine, { items: apart }))).toEqual(LIMIT);
+    // In two currencies neither covers the other.
+    const tooth = planned('crown', 36);
+    const chart = await mouthWith(w, [tooth]);
+    const both = [
+      three[0],
+      fresh('crown_zirconia', {
+        ...{ discount: HALF, recordIds: [tooth.recordId] },
+        choice: { groupId, recommended: false },
+      }),
+    ];
+    const pair = await saved(w, giver, await made(w, giver, chart, []), { items: both, ...reason });
+    const own = planOf(await takeOverRaw(w, me, pair));
+    expect((await saveRaw(w, me, own)).statusCode).toBe(200);
+    const next = { ...own, version: own.version + 1 };
+    const loose = savingItems(own).map((i) => ({ ...i, choice: null }));
+    expect(refusal(await saveRaw(w, me, next, { items: loose }))).toEqual(LIMIT);
 
     const { plan: half } = await approved();
     const first = await offered(w, me, half, WEEK);

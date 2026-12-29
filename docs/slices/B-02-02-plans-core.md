@@ -1,6 +1,6 @@
 # B-02-02 API: treatment list, plans, offers and answers at the clinic
 
-Status: In progress · Tier: T0 (money, clinical records, permission keys, RLS) · PR: waits for the owner (new permission keys) · Branch: the thread's
+Status: Built, its PR waits for the owner · Tier: T0 (money, clinical records, permission keys, RLS) · PR: waits for the owner (new permission keys) · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 1–15, 24 · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-02 · Requirements: DEN-28 to DEN-30, DEN-33, BIL-16
 Needs: B-02-01.
 
@@ -51,4 +51,10 @@ Both expand, nothing is deleted or rewritten: `20261229183658_b02_dental_plans` 
 None was locked. One older test changes with the approved contract: `clinical/prints.test.ts` said «أوراق اليوم» is closed to reception and the owner without the print key; they now get offers alone, and the test says that no other paper is listed or counted. Lists of what exists gained the new rows (keys, grants, paths, foreign keys, table access).
 
 ## Stopped at
-Built; reviews next.
+Built and reviewed. The merge waits for the owner. Next: B-02-03 (screens) and B-02-04 (the app's API), when he says so.
+
+## Evidence
+- Tests: rules 80; database 1,421; API of this slice 72 on a real database and file store; older API suites the change touches about 1,960; contracts 654, TypeScript client 621, Dart client 618; print 94 with the offer's goldens beside its approved drawing.
+- `reviewer`, two parts at `d932bea0`: 13 findings (none blocking, two high: an offer within the limit could not be offered again because its rounded discount was measured anew; an acceptance could not be taken back once another plan had a refused tooth). `security-reviewer`, two parts at `d932bea0`: 9 findings (one blocking: a repeated command read the plan without a trace; two high, the same one: an approved discount covered any amount). Fixed in `c07ee982`, each with a test, but for two, which are decisions here or in the backlog: the plan's name, and repeated billing commands.
+- Second look at `c07ee982`: both reviewers of the second part, no findings; the first part, two ways past the limit through one total's discount after another and through choices, fixed in `e22b12b5` and looked at once more: closed, with a narrower case of choices in two currencies, fixed after it with a test and not looked at again (two rounds are the most).
+- Not checked: a load of many clinics; a real tablet's signature; the printed paper on a real printer.

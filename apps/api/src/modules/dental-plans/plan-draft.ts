@@ -32,7 +32,14 @@ const Approval = z.strictObject({
   reason: DiscountReasonCode,
   by: z.uuid(),
   pct: z.string(),
-  off: z.array(z.strictObject({ currency: BillingCurrency, minor: z.string() })),
+  /** `groupId`: of choices priced in several currencies, one of which is taken. */
+  off: z.array(
+    z.strictObject({
+      currency: BillingCurrency,
+      groupId: z.uuid().nullable(),
+      minor: z.string(),
+    }),
+  ),
 });
 export type Approval = z.infer<typeof Approval>;
 
