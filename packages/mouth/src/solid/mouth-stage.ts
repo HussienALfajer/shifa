@@ -21,7 +21,7 @@ import { copyTo, createLens, turnTo } from './lens.ts';
 import { createLights } from './lights.ts';
 import { type Spots, spotsOf } from './places.ts';
 import { toothAt } from './press.ts';
-import { ringAround } from './ring.ts';
+import { ringAround, ringLine } from './ring.ts';
 
 export interface Look {
   readonly chosen: readonly number[];
@@ -71,13 +71,14 @@ export function createStage(host: HTMLElement, on: StageEvents) {
   const eye = new THREE.PerspectiveCamera(LENS, 1, 20, 1600);
   const lights = createLights(scene, renderer);
   const coats = createCoats();
+  const line = ringLine();
   const lens = createLens(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   let jaws: readonly Jaw[] = [];
   let teeth: Teeth | undefined;
   let marks: MouthMarks = {};
-  /** What the gum was laid for. */
-  let laid: MouthMarks = {};
+  /** What the gum of each jaw was laid for. */
+  const laid = new WeakMap<Jaw, MouthMarks>();
   let look: Look = { chosen: [], picked: [], lens: null };
   let sheet: Sheet = { w: 0, h: 0 };
   let rings: (() => void)[] = [];
@@ -141,10 +142,22 @@ export function createStage(host: HTMLElement, on: StageEvents) {
       for (const [n, place] of jaw.places) {
         const chosen = look.chosen.includes(n);
         place.coat.pick(chosen ? look.picked : []);
-        if (chosen && place.crown.visible) rings.push(ringAround(place));
+        if (chosen && place.crown.visible) rings.push(ringAround(place, line));
       }
     }
     draw();
+  };
+
+  const fits = (jaw: Jaw) => sameForms(laid.get(jaw) ?? {}, marks, listOf(jaw));
+  /** Lays the gum again where it does not fit any more. */
+  const mend = () => {
+    for (const jaw of jaws) {
+      if (fits(jaw)) continue;
+      // In one go: half a mouth is never drawn.
+      const steps = layGum(jaw, marks, coats);
+      while (steps.next().done !== true);
+      laid.set(jaw, marks);
+    }
   };
 
   /** Runs what takes long in slices; false when something newer took its place. */
@@ -174,9 +187,9 @@ export function createStage(host: HTMLElement, on: StageEvents) {
       const jaw = await run(raiseTeeth(next, upper, coats), turn);
       if (!jaw) return;
       made.push(jaw.made);
+      laid.set(jaw.made, marks);
       if (!(await run(layGum(jaw.made, marks, coats), turn))) return;
     }
-    laid = marks;
     for (const jaw of made) paintTeeth(jaw, marks);
     const group = new THREE.Group();
     group.add(...made.map((j) => j.group));
@@ -191,6 +204,8 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     jaws = made;
     scene.add(...made.map((j) => j.group));
     for (const jaw of made) paintTeeth(jaw, marks);
+    // Records may have come while it was built.
+    mend();
     const first = !ready;
     ready = true;
     dress();
@@ -207,14 +222,7 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     await new Promise(requestAnimationFrame);
     await breathe();
     if (ended) return;
-    const now = marks;
-    for (const jaw of jaws) {
-      if (sameForms(laid, now, listOf(jaw))) continue;
-      // In one go: half a mouth is never drawn.
-      const steps = layGum(jaw, now, coats);
-      while (steps.next().done !== true);
-    }
-    laid = now;
+    mend();
     settle();
   }
 
@@ -269,7 +277,7 @@ export function createStage(host: HTMLElement, on: StageEvents) {
       if (!ready) return;
       for (const jaw of jaws) paintTeeth(jaw, marks);
       dress();
-      if (!jaws.every((j) => sameForms(laid, marks, listOf(j)))) void close();
+      if (!jaws.every(fits)) void close();
     },
     end() {
       ended = true;
@@ -280,6 +288,7 @@ export function createStage(host: HTMLElement, on: StageEvents) {
       for (const off of rings) off();
       for (const jaw of jaws) endJaw(jaw);
       for (const coat of Object.values(coats)) coat.dispose();
+      line.dispose();
       lights.end();
       renderer.dispose();
       renderer.forceContextLoss();

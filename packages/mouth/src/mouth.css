@@ -116,6 +116,17 @@
     left: 100%;
   }
 }
+/* The same where the next number stands close below, as in a child's mouth. */
+.mouth-place[data-crowded] .mouth-signs {
+  top: 50%;
+  translate: 0 -50%;
+}
+.mouth-place[data-crowded] [data-side="right"] .mouth-signs {
+  right: 100%;
+}
+.mouth-place[data-crowded] [data-side="left"] .mouth-signs {
+  left: 100%;
+}
 .mouth-wait {
   position: absolute;
   inset: 0;
@@ -222,6 +233,7 @@
 /* On a dark tile a faint shape is lost. */
 [data-theme="dark"] .mouth-item[data-alone] {
   filter: brightness(1.35);
+  --shifa-color-clinical-sheet-bg-light: transparent;
 }
 [data-theme="dark"] .mouth-item[data-alone] [opacity] {
   opacity: 0.45;

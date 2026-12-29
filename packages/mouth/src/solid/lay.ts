@@ -25,7 +25,7 @@ export function lay(jaws: readonly Jaw[], { w, h }: Sheet, size: number): number
     const way = upper ? 1 : -1;
     const at = beside
       ? V((way * w * mm) / 4, upper ? -1 : 0, 0)
-      : V(0, (way * h * mm) / 4 - (upper ? 1 : 0), 0);
+      : V(0, (way * h * mm) / 4 + (upper ? -1 : 3), 0);
     group.position.copy(at.sub(middle.clone().applyEuler(group.rotation)));
     group.updateMatrixWorld(true);
   }

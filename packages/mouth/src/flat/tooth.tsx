@@ -109,13 +109,24 @@ export function TopView({
 }: Props & { picked?: readonly Surface[]; onSurface?: ((s: Surface) => void) | undefined }) {
   const id = useId();
   const size = art.half * 0.75;
+  // From above an implant without its crown is only its head in the gum.
+  if (marks.implant && !marks.crown && !marks.crownPlan) {
+    return (
+      <g fill="none" stroke={INK.existing}>
+        <circle r="17" fill={INK.metal} strokeWidth="4" />
+        <path d="M-9 0h18M0 -9v18" strokeWidth="4" strokeLinecap="round" />
+      </g>
+    );
+  }
   if (marks.gone && openGap(marks) && !marks.crownPlan) {
     return (
       <g fill="none">
         <Gone why={marks.gone} paths={[art.occlusal]} />
         {marks.gone === 'extracted' ? (
           <Cross w={size} top={-size} bottom={size} planned={false} />
-        ) : null}
+        ) : (
+          <circle r={size * 0.8} stroke={INK.gone} strokeWidth="4" strokeDasharray="8 6" />
+        )}
         {marks.implantPlan ? <circle r={size * 0.7} fill={paint('planned')} /> : null}
       </g>
     );
@@ -149,19 +160,23 @@ export function TopView({
           />
         ))}
       </g>
-      {marks.crown ? <CrownMark d={art.occlusal} planned={false} /> : null}
-      {marks.crownPlan ? <CrownMark d={art.occlusal} planned /> : null}
-      {marks.canal || marks.canalPlan ? (
-        <circle
-          r="9"
-          fill={INK.paper}
-          stroke={marks.canalPlan ? INK.planned : INK.existing}
-          strokeWidth="6"
-          {...(marks.canalPlan ? DASH : {})}
-        />
-      ) : null}
-      <path d={art.occlusal} stroke={INK.line} strokeWidth="2.2" />
-      {marks.out ? <Cross w={size} top={-size} bottom={size} planned /> : null}
+      {/* What lies over the surfaces lets a press through to them. */}
+      <g pointerEvents="none">
+        <path d={art.occlusal} stroke={INK.line} strokeWidth="2.2" />
+        {marks.crown ? <CrownMark d={art.occlusal} planned={false} /> : null}
+        {marks.crownPlan ? <CrownMark d={art.occlusal} planned /> : null}
+        {marks.canal || marks.canalPlan ? (
+          <circle
+            r="11"
+            fill={INK.paper}
+            stroke={marks.canalPlan ? INK.planned : INK.existing}
+            strokeWidth="6"
+            // Six even pieces, whatever the browser makes of the circle's length.
+            {...(marks.canalPlan ? { pathLength: 60, strokeDasharray: '6.5 3.5' } : {})}
+          />
+        ) : null}
+        {marks.out ? <Cross w={size} top={-size} bottom={size} planned /> : null}
+      </g>
     </g>
   );
 }

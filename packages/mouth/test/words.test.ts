@@ -46,6 +46,7 @@ describe('words', () => {
     expect(toothLabel(say, 16, records)).toBe(
       'السن 16، الرحى الأولى العلوية اليمنى، نخر على الإطباقي والوحشي، في الخطة: تاج، حركة السن',
     );
+    expect(toothLabel(say, 11, records, [11])).toBe('السن 11، الثنية العلوية اليمنى، ملاحظة');
     expect(toothLabel(say, 11, records)).toBe('السن 11، الثنية العلوية اليمنى');
     expect(toothLabel(say, 11, [rec(11, 'extracted', 'planned')])).toContain('في الخطة: قلع');
     expect(toothLabel(say, 11, [rec(11, 'bridge', 'existing', [], 'pontic')])).toContain(

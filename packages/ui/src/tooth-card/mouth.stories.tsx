@@ -4,7 +4,14 @@ import { Mouth, marksOf, mouthWords } from '@shifa/mouth';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { waitFor, within } from 'storybook/test';
 import { storyStates } from '../../.storybook/story-states.tsx';
-import { ADULT, DentalChart, RECORDS, say } from '../../test/dental-chart.tsx';
+import {
+  ADULT,
+  DentalChart,
+  MIXED,
+  MIXED_RECORDS,
+  RECORDS,
+  say,
+} from '../../test/dental-chart.tsx';
 import { ChartMark, ToothSign } from '../chart-legend/chart-mark.tsx';
 
 const meta = {
@@ -35,6 +42,22 @@ export const Solid: Story = {
       timeout: 20_000,
     });
   },
+};
+
+/** A child's mouth with milk and permanent teeth, solid. */
+export const SolidMixed: Story = {
+  ...Solid,
+  args: { drawing: 'solid', teeth: MIXED, start: MIXED_RECORDS, tooth: 75 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => within(canvasElement).getByRole('button', { name: /^السن 75/ }), {
+      timeout: 20_000,
+    });
+  },
+};
+/** The same mouth, flat. */
+export const FlatMixed: Story = {
+  parameters: { matrix: false },
+  args: { teeth: MIXED, start: MIXED_RECORDS, tooth: 75 },
 };
 
 const states = storyStates((label) => (

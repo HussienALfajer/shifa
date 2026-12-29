@@ -76,7 +76,7 @@ function useFavouriteKeys(
 }
 
 const TILE = cn(
-  'relative flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-end gap-0.5 rounded-control border border-border-default bg-bg-surface px-1 pt-2 pb-1',
+  'relative flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-end gap-0.5 rounded-control border border-border-default bg-bg-surface px-1 pt-4 pb-1 pointer-coarse:pt-2',
   'font-ui text-200 leading-heading text-text-default hover:bg-selection-subtle',
   'focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
   // The edge doubles when it is taken: told by more than the colour, with the word bolder.
@@ -124,13 +124,14 @@ export function ItemPicker({
             </span>
             <span className="max-w-full break-words">{name}</span>
             {key !== undefined && (
-              <kbd
+              <span
                 aria-hidden="true"
-                dir="ltr"
-                className="absolute start-1 top-0.5 font-ui text-100 text-text-muted pointer-coarse:hidden"
+                className="absolute start-1 top-0.5 text-100 leading-none pointer-coarse:hidden"
               >
-                ⇧{key}
-              </kbd>
+                <kbd dir="ltr" className="font-ui text-text-muted">
+                  ⇧{key}
+                </kbd>
+              </span>
             )}
           </button>
         );

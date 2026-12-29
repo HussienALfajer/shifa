@@ -107,7 +107,31 @@ export function pressSolid(n: number, s: Surface, far: number) {
   const at = { clientX: x + (u - x) * far, clientY: y + (v - y) * far };
   canvas().dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
 }
+/** Presses the flat tooth at a point of a surface: whatever lies on top there takes the press. */
 export function pressFlat(n: number, s: Surface) {
-  const side = button(n).closest('.mouth-tooth')?.querySelector(`[data-surface="${s}"]`);
-  side?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const side = button(n)
+    .closest('.mouth-tooth')
+    ?.querySelector<SVGPathElement>(`[data-surface="${s}"]`);
+  if (!side) throw new Error(`${String(n)} has no ${s}`);
+  const { x, y, width, height } = side.getBoundingClientRect();
+  const back = side.getScreenCTM()?.inverse();
+  // Two sides of a front tooth lie a little over each other; the one drawn later is seen.
+  const later = [...(side.parentElement?.querySelectorAll<SVGPathElement>('[data-surface]') ?? [])];
+  later.splice(0, later.indexOf(side) + 1);
+  const seen = (clientX: number, clientY: number) => {
+    const point = new DOMPoint(clientX, clientY).matrixTransform(back);
+    return side.isPointInFill(point) && !later.some((other) => other.isPointInFill(point));
+  };
+  const inside = Array.from({ length: 900 }, (_, i) => ({
+    clientX: x + (width * ((i % 30) + 0.5)) / 30,
+    clientY: y + (height * (Math.floor(i / 30) + 0.5)) / 30,
+  })).filter(({ clientX: a, clientY: b }) =>
+    // Off its edge, where the browser rounds to a neighbour.
+    [-0.8, 0.8].every((d) => seen(a + d, b) && seen(a, b + d)),
+  );
+  const at = inside[Math.floor(inside.length / 2)];
+  if (!at) throw new Error(`${String(n)} ${s} has no inside`);
+  document
+    .elementFromPoint(at.clientX, at.clientY)
+    ?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
 }

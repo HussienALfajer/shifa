@@ -97,7 +97,8 @@ export function ItemPicture({ item, planned }: { item: Item; planned: boolean })
   if (!sample && !bridge) return null;
   const whole = toothArt(SAMPLE);
   // A tooth is the same in both themes; what stands alone on the tile, with no tooth behind it, is not.
-  const alone = item === 'missing' || (item === 'implant' && planned);
+  const alone =
+    item === 'missing' || (item === 'extracted' && !planned) || (item === 'implant' && planned);
   // A planned implant stands in an empty place.
   const art =
     item === 'implant' && planned

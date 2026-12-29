@@ -45,7 +45,7 @@ export interface ToothCardProps {
 }
 
 const CHIP = cn(
-  'relative flex min-h-(--shifa-size-control-md) min-w-0 cursor-pointer flex-col items-center justify-center rounded-control border border-border-default bg-bg-surface px-1 py-0.5',
+  'relative flex min-h-(--shifa-size-control-md) min-w-0 cursor-pointer flex-col items-center justify-center rounded-control border border-border-default bg-bg-surface px-0.5 py-0.5',
   'font-ui text-200 leading-heading text-text-default hover:bg-selection-subtle',
   'focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
   'aria-pressed:border-brand-primary aria-pressed:bg-brand-primary aria-pressed:font-semibold aria-pressed:text-brand-on-primary',
@@ -79,7 +79,7 @@ function Chip({
       <span>{name}</span>{' '}
       <small className={cn('text-100 font-regular', !pressed && 'text-text-muted')}>{plain}</small>
       {held.length > 0 && (
-        <span className="absolute -start-1 -top-1 flex">
+        <span data-theme="light" className="absolute -start-1 -top-1 flex">
           {held.map(({ mark, label: word }) => (
             <ChartMark key={word} tone={mark} className="size-4" />
           ))}
@@ -137,7 +137,10 @@ export function ToothCard({
       </header>
       <div className="flex min-w-0 items-center gap-3">
         {picture !== undefined && (
-          <div data-slot="tooth-picture" className="w-1/4 min-w-16 shrink-0">
+          <div
+            data-slot="tooth-picture"
+            className="w-1/4 max-w-(--shifa-size-illustration-lg) min-w-16 shrink-0"
+          >
             {picture}
           </div>
         )}

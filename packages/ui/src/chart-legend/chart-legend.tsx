@@ -33,7 +33,10 @@ export function ChartLegend({ items, 'aria-label': label, className }: ChartLege
     >
       {items.map(({ label: word, mark, sign }) => (
         <li key={mark ?? sign} className="flex min-w-0 items-center gap-1">
-          {mark === undefined ? <ToothSign sign={sign} /> : <ChartMark tone={mark} />}
+          {/* As on the mouth, whose sheet is light in both themes. */}
+          <span data-theme="light" className="rounded-input dark:bg-clinical-sheet-bg dark:p-0.5">
+            {mark === undefined ? <ToothSign sign={sign} /> : <ChartMark tone={mark} />}
+          </span>
           <span className="min-w-0">{word}</span>
         </li>
       ))}

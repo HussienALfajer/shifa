@@ -39,11 +39,18 @@ function told(say: Say, n: number, { item, status, surfaces, role }: Recorded['v
       : name;
   return planned ? say('planned', { item: where }) : where;
 }
-/** The name of a tooth's button: which tooth it is and everything it has. */
-export const toothLabel = (say: Say, n: number, records: readonly Recorded[]) =>
+/** The name of a tooth's button: which tooth it is and everything it has. `noted`: the teeth with a
+ * note, as `signsOf` takes them. */
+export const toothLabel = (
+  say: Say,
+  n: number,
+  records: readonly Recorded[],
+  noted: readonly number[] = [],
+) =>
   list([
     say('tooth', { number: String(n), name: toothName(say, n) }),
     ...new Set(recordsOn(records, n).map((r) => told(say, n, r.values))),
+    ...(noted.includes(n) ? [say('note')] : []),
   ]);
 
 /** The words that lie on the sheet itself. */

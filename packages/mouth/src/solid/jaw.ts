@@ -127,7 +127,7 @@ export function paintTeeth(jaw: Jaw, marks: MouthMarks) {
   for (const [n, { crown, coat }] of jaw.places) {
     const m = marks[n] ?? NO_MARKS;
     coat.set(m);
-    crown.visible = stands(formOf(m));
+    crown.visible = stands(formOf(m)) || (m.implantPlan && m.crownPlan);
   }
 }
 

@@ -39,8 +39,10 @@ export const TOOTH_BODY = /* glsl */ `
  float a = abs(p.x) * .82, b = top ? abs(p.y) : abs(p.z - uH * .36) * 1.5; float xw = abs(a - b); float xf = fwidth(a - b) + 1e-4;
  float cross = (1. - smoothstep(.5 - xf, .5 + xf, xw)) * (top ? 1. : step(p.z, uH * .62) * step(abs(p.x), abs(p.y) * 1.3)) * uOut;
  c = mix(c, cPlan, cross);
- float r = length(p.xy); float dot1 = (1. - smoothstep(1.15, 1.25, r)) * inn; float dot2 = (1. - smoothstep(.7, .8, r)) * inn;
+ float done = uCanalDone * (1. - uCanal); float r = length(p.xy) / (1. + .45 * done); float dot1 = (1. - smoothstep(1.15, 1.25, r)) * inn; float dot2 = (1. - smoothstep(.7, .8, r)) * inn;
  c = mix(c, vec3(1.), dot1 * max(uCanal, uCanalDone)); c = mix(c, uCanal > .5 ? cPlan : cFill, dot2 * max(uCanal, uCanalDone));
+ // A finished canal is a ring, as in the legend; a plain dot would read as a small filling.
+ c = mix(c, vec3(1.), (1. - smoothstep(.34, .42, r)) * inn * done);
  c = mix(c, cPick, clamp(pick, 0., 1.) * .72);
  diffuseColor.rgb = c;
 }`;

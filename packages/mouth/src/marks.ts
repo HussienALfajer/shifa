@@ -12,7 +12,7 @@ import {
 /** The part of a chart's record a drawing needs; `ToothHeld` fits. */
 export interface Recorded {
   readonly tooth: number | null;
-  readonly beside: number | null;
+  readonly beside: boolean;
   readonly ended: unknown;
   readonly values: Pick<ToothValues, 'item' | 'status' | 'surfaces' | 'role'>;
 }
@@ -80,7 +80,7 @@ export const NO_MARKS: Marks = {
 
 /** What stands on the tooth `n` itself: an extra tooth beside it is not drawn. */
 export const recordsOn = <R extends Recorded>(records: readonly R[], n: number): R[] =>
-  records.filter((r) => r.tooth === n && r.beside === null && r.ended === null);
+  records.filter((r) => r.tooth === n && !r.beside && r.ended === null);
 
 const add = (all: readonly Surface[], more: readonly Surface[]) => [...new Set([...all, ...more])];
 
@@ -204,8 +204,8 @@ export function shownOn(
  * in its middle. */
 export function dotOf(m: Marks, s: Surface): Tone | 'implantPlan' | null {
   if (s === 'O') {
-    // A bridge that is only planned does not fill the gap yet.
-    if (m.implantPlan && m.bridge === 'planned') return 'implantPlan';
+    // A bridge or a crown that is only planned does not fill the gap yet.
+    if (m.implantPlan && (m.bridge === 'planned' || m.crownPlan)) return 'implantPlan';
     if (m.implant) return 'implant';
     return openGap(m) ? m.gone : null;
   }

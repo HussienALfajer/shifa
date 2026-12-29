@@ -30,7 +30,7 @@ export const rec = (
   role: Role | null = null,
 ): Recorded => ({
   tooth,
-  beside: null,
+  beside: false,
   ended: null,
   values: { item, status, surfaces, role },
 });

@@ -101,7 +101,11 @@ export function MouthSolid(props: SolidProps) {
             return own ? (
               <div key={n}>
                 <Dots n={n} spots={own} mouth={props} />
-                <div className="mouth-place" style={at(own.number)}>
+                <div
+                  className="mouth-place"
+                  data-crowded={(props.signs?.[n]?.length ?? 0) <= own.beside ? '' : undefined}
+                  style={at(own.number)}
+                >
                   <ToothButton n={n} mouth={props} stop={keys.stop === n} onFocus={keys.onFocus} />
                 </div>
               </div>

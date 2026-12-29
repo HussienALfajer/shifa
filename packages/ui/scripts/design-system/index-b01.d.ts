@@ -1,6 +1,5 @@
 // The components of B-01 (the dental chart, drawings approved by the owner 2026-12-28), as
 // documentation; bundle.ts appends this file to index.d.ts. The source of truth is packages/ui/src.
-import type { IconProps as _ } from './index.d.ts';
 
 /** One small picture per kind of record. In code also a component of its own: ChartMark. */
 export type ChartMarkTone =

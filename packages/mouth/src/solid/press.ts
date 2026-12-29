@@ -37,10 +37,11 @@ export function toothAt(
   const jaw = jaws.find((j) => j.soft === first.object.parent);
   if (!jaw || first.object.name !== 'ridge') return null;
   const on = jaw.group.worldToLocal(first.point.clone());
+  // The nearest: two front places stand closer to each other than a press may miss.
+  let best: { readonly n: number; readonly far: number } | null = null;
   for (const { crown, seat } of jaw.places.values()) {
-    if (!crown.visible && Math.hypot(seat.at.x - on.x, seat.at.z - on.z) < NEAR) {
-      return { n: seat.n, surface: null };
-    }
+    const far = Math.hypot(seat.at.x - on.x, seat.at.z - on.z);
+    if (!crown.visible && far < (best?.far ?? NEAR)) best = { n: seat.n, far };
   }
-  return null;
+  return best && { n: best.n, surface: null };
 }

@@ -3,17 +3,19 @@ import * as THREE from 'three';
 import type { Place } from './jaw.ts';
 import { PAINT } from './looks.ts';
 
-const line = new THREE.MeshBasicMaterial({
-  color: PAINT.ring,
-  side: THREE.DoubleSide,
-  stencilWrite: true,
-  stencilRef: 1,
-  stencilFunc: THREE.NotEqualStencilFunc,
-});
+/** One for each mouth, which ends it: a shared one would keep every closed mouth in memory. */
+export const ringLine = () =>
+  new THREE.MeshBasicMaterial({
+    color: PAINT.ring,
+    side: THREE.DoubleSide,
+    stencilWrite: true,
+    stencilRef: 1,
+    stencilFunc: THREE.NotEqualStencilFunc,
+  });
 const WIDE = 0.6;
 
 /** Puts it on; what is given back takes it off. */
-export function ringAround({ crown, coat }: Place): () => void {
+export function ringAround({ crown, coat }: Place, line: THREE.Material): () => void {
   const shape = crown.geometry.clone();
   const [p, q] = [shape.getAttribute('position'), shape.getAttribute('normal')];
   for (let i = 0; i < p.count; i++) {

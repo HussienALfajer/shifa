@@ -1,5 +1,5 @@
 // What each record looks like on its tooth; the same for both drawings.
-import { ITEMS } from '@shifa/dental-chart';
+import { ITEMS, mouthOf, type ToothEvent } from '@shifa/dental-chart';
 import { describe, expect, it } from 'vitest';
 import {
   dotOf,
@@ -12,6 +12,7 @@ import {
   toneOf,
 } from '../src/marks.ts';
 import { hasPicture } from '../src/picture.tsx';
+import { besideNumber } from '../src/solid/places.ts';
 import { adult, child, mixed, rec } from './build.ts';
 
 const on = (...records: ReturnType<typeof rec>[]) => marksOf(adult, records)[16] ?? NO_MARKS;
@@ -65,7 +66,7 @@ describe('marksOf', () => {
 
   it('draws neither what ended nor an extra tooth nor an area', () => {
     const ended = { ...rec(16, 'crown'), ended: { how: 'wrong' } };
-    const extra = { ...rec(16, 'crown'), beside: 1 };
+    const extra = { ...rec(16, 'crown'), beside: true };
     expect(on(ended, extra, rec(null, 'denture'))).toEqual(NO_MARKS);
   });
 
@@ -143,5 +144,54 @@ describe('the legend and the dots', () => {
       rec(16, 'implant', 'planned'),
     ];
     expect(dotOf(on(...planned), 'O')).toBe('implantPlan');
+  });
+});
+
+describe('the signs of a tooth', () => {
+  it('go beside its number where the next one stands close below', () => {
+    const at = { x: 300, y: 200 };
+    const next = (x: number, y: number) => besideNumber(at, [at, { x, y }], 700);
+    expect(next(320, 235)).toBeGreaterThan(2);
+    expect(next(320, 245)).toBe(0);
+    expect(next(340, 235)).toBe(0);
+    // Room for one at the sheet's edge, then for none.
+    expect(besideNumber({ x: 40, y: 200 }, [{ x: 40, y: 235 }], 700)).toBe(1);
+    expect(besideNumber({ x: 20, y: 200 }, [{ x: 20, y: 235 }], 700)).toBe(0);
+  });
+});
+
+describe('the records of a chart', () => {
+  it('are taken as the chart keeps them', () => {
+    const crown: ToothEvent = {
+      id: 'e1',
+      commandId: 'c1',
+      command: 'add',
+      visitId: 'v1',
+      recordId: 'r1',
+      version: 1,
+      day: '2026-12-28',
+      tooth: 16,
+      beside: false,
+      area: null,
+      subject: 'tooth',
+      kind: 'added',
+      values: {
+        item: 'crown',
+        status: 'existing',
+        surfaces: [],
+        detail: null,
+        detailText: null,
+        reason: null,
+        reasonText: null,
+        referred: false,
+        groupId: null,
+        role: null,
+        doneOn: null,
+      },
+    };
+    const { teeth, records } = mouthOf([crown], 40);
+    expect(marksOf(teeth, records)[16]?.crown).toBe(true);
+    const extra = mouthOf([{ ...crown, beside: true }], 40);
+    expect(marksOf(teeth, extra.records)[16]?.crown).toBe(false);
   });
 });

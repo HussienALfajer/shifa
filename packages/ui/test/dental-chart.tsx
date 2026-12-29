@@ -7,6 +7,7 @@ import {
   type Status,
   type Surface,
   startingTeeth,
+  type Teeth,
 } from '@shifa/dental-chart';
 import dental from '@shifa/i18n/locales/ar/dental.json' with { type: 'json' };
 import {
@@ -57,9 +58,21 @@ export const rec = (
   status: Status = 'existing',
   surfaces: readonly Surface[] = [],
   role: Role | null = null,
-): Recorded => ({ tooth, beside: null, ended: null, values: { item, status, surfaces, role } });
+): Recorded => ({ tooth, beside: false, ended: null, values: { item, status, surfaces, role } });
 
 export const ADULT = startingTeeth('permanent');
+export const MIXED = startingTeeth('mixed');
+export const MIXED_RECORDS: readonly Recorded[] = [
+  rec(55, 'filling', 'existing', ['O', 'M']),
+  rec(54, 'caries', 'finding', ['O', 'D']),
+  rec(64, 'steel_crown'),
+  rec(75, 'pulpotomy', 'planned'),
+  rec(75, 'steel_crown', 'planned'),
+  rec(85, 'filling', 'planned', ['O']),
+  rec(84, 'extracted'),
+  rec(84, 'space_maintainer', 'planned'),
+  rec(16, 'sealant'),
+];
 /** One of everything the drawing tells apart. */
 export const RECORDS: readonly Recorded[] = [
   rec(14, 'caries', 'finding', ['O', 'D']),
@@ -92,7 +105,9 @@ export const surfacesOf = (n: number, records: readonly Recorded[]): ToothCardSu
     plain: plainSurface(say, n, s),
     held: recordsOn(records, n).flatMap(({ values }) => {
       const mark = values.surfaces.includes(s) ? toneOf(values) : null;
-      return mark === null ? [] : [{ mark, label: itemName(say, values.item, false) }];
+      const planned = values.status === 'planned';
+      const item = itemName(say, values.item, planned);
+      return mark === null ? [] : [{ mark, label: planned ? say('planned', { item }) : item }];
     }),
   }));
 export const cardOf = (
@@ -105,8 +120,8 @@ export const cardOf = (
   together: isFront(n) ? undefined : { label: 'MOD', surfaces: ['M', 'O', 'D'] },
 });
 
-export const legendOf = (records: readonly Recorded[]): ChartLegendItem[] => {
-  const { tones, signs } = shownOn(marksOf(ADULT, records), signsOf(ADULT, records));
+export const legendOf = (records: readonly Recorded[], teeth = ADULT): ChartLegendItem[] => {
+  const { tones, signs } = shownOn(marksOf(teeth, records), signsOf(teeth, records));
   return [
     ...tones.map((mark) => ({ mark, label: toneName(say, mark) })),
     ...signs.map((sign) => ({ sign, label: signName(say, sign) })),
@@ -184,13 +199,23 @@ const isSurface = (s: string): s is Surface => (SHOWN as readonly string[]).incl
 const isItem = (s: string): s is Item => (ITEMS as readonly string[]).includes(s);
 
 /** The whole of it, working: a press on a tooth or a surface, then an item, records a finding. */
-export function DentalChart({ drawing, tooth = 46 }: { drawing: Drawing; tooth?: number | null }) {
-  const [records, setRecords] = useState(RECORDS);
+export function DentalChart({
+  drawing,
+  tooth = 46,
+  teeth = ADULT,
+  start = RECORDS,
+}: {
+  drawing: Drawing;
+  tooth?: number | null;
+  teeth?: Teeth;
+  start?: readonly Recorded[];
+}) {
+  const [records, setRecords] = useState(start);
   const [n, setN] = useState(tooth);
   const [picked, setPicked] = useState<readonly Surface[]>([]);
   const [lens, setLens] = useState<HTMLCanvasElement | null>(null);
   const [mine, setMine] = useState<readonly Item[]>(FAVOURITES);
-  const marks = marksOf(ADULT, records);
+  const marks = marksOf(teeth, records);
   const press = (next: number, s: Surface | null) => {
     setN(next);
     setPicked((held) => {
@@ -205,9 +230,9 @@ export function DentalChart({ drawing, tooth = 46 }: { drawing: Drawing; tooth?:
         <div className="flex min-w-0 flex-2 flex-col gap-3">
           <Mouth
             drawing={drawing}
-            teeth={ADULT}
+            teeth={teeth}
             marks={marks}
-            signs={signsOf(ADULT, records)}
+            signs={signsOf(teeth, records)}
             chosen={n === null ? [] : [n]}
             picked={picked}
             words={mouthWords(say)}
@@ -220,7 +245,7 @@ export function DentalChart({ drawing, tooth = 46 }: { drawing: Drawing; tooth?:
             onFail={() => undefined}
             lens={lens}
           />
-          <ChartLegend items={legendOf(records)} />
+          <ChartLegend items={legendOf(records, teeth)} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <ToothCard
