@@ -54,7 +54,7 @@ export function draftOf(s: Service): ServiceDraft {
     name: s.name,
     code: s.code ?? '',
     currency: s.currency,
-    price: majorText(s.price.minor, s.currency),
+    price: s.price === null ? '' : majorText(s.price.minor, s.currency),
     branchOn: Object.fromEntries(s.branchPrices.map((b) => [b.branchId, true])),
     branchPrice: Object.fromEntries(
       s.branchPrices.map((b) => [b.branchId, majorText(b.price.minor, s.currency)]),
@@ -69,16 +69,23 @@ interface BranchPrice {
   price: { currency: Currency; minor: string };
 }
 
+/** Null: a treatment that was not priced yet, and is not now. */
+interface Checked {
+  price: string | null;
+  branchPrices: BranchPrice[];
+}
+
 /** The draft checked: the minor amounts, or the fields that are wrong. */
 export function checked(
   d: ServiceDraft,
   read: Service | null,
-): { price: string; branchPrices: BranchPrice[] } | Map<ServiceField, string> {
+): Checked | Map<ServiceField, string> {
   const wrong = new Map<ServiceField, string>();
   if (d.name.trim() === '') wrong.set('name', 'nameRequired');
   const price = toMinor(d.price, d.currency);
-  if (price === null) wrong.set('price', 'priceInvalid');
-  else if (read !== null && d.currency !== read.currency && price === read.price.minor) {
+  const unpriced = read?.price === null && d.price.trim() === '';
+  if (price === null && !unpriced) wrong.set('price', 'priceInvalid');
+  else if (read !== null && d.currency !== read.currency && price === read.price?.minor) {
     wrong.set('price', 'priceRequired');
   }
   const branchPrices: BranchPrice[] = [];
@@ -89,7 +96,7 @@ export function checked(
     else branchPrices.push({ branchId, price: { currency: d.currency, minor } });
   }
   if (wrong.size > 0) return wrong;
-  return { price: price ?? '0', branchPrices };
+  return { price: unpriced ? null : price, branchPrices };
 }
 
 const sameBranches = (a: BranchPrice[], b: Service['branchPrices']) =>
@@ -107,13 +114,13 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
 /** POST /billing/services. */
-export function createBody(d: ServiceDraft, ok: { price: string; branchPrices: BranchPrice[] }) {
+export function createBody(d: ServiceDraft, ok: Checked) {
   const code = d.code.trim();
   return {
     name: d.name.trim(),
     ...(code === '' ? {} : { code }),
     currency: d.currency,
-    price: ok.price,
+    price: ok.price ?? '0',
     branchPrices: ok.branchPrices,
     appointmentTypeIds: d.active ? d.typeIds : [],
     active: d.active,
@@ -124,7 +131,7 @@ export function createBody(d: ServiceDraft, ok: { price: string; branchPrices: B
 export function updateBody(
   d: ServiceDraft,
   read: Service,
-  ok: { price: string; branchPrices: BranchPrice[] },
+  ok: Checked,
 ) {
   const code = d.code.trim();
   return {
@@ -132,7 +139,9 @@ export function updateBody(
     ...(d.name.trim() === read.name ? {} : { name: d.name.trim() }),
     ...(code === (read.code ?? '') ? {} : { code: code === '' ? null : code }),
     ...(d.currency === read.currency ? {} : { currency: d.currency }),
-    ...(ok.price === read.price.minor && d.currency === read.currency ? {} : { price: ok.price }),
+    ...(ok.price === null || (ok.price === read.price?.minor && d.currency === read.currency)
+      ? {}
+      : { price: ok.price }),
     ...(sameBranches(ok.branchPrices, read.branchPrices) ? {} : { branchPrices: ok.branchPrices }),
     ...(!d.active || sameIds(d.typeIds, read.appointmentTypeIds)
       ? {}
@@ -144,4 +153,4 @@ export function updateBody(
 /** The price or the currency differs from what was read: a new price for new invoices. */
 export const newPrice = (d: ServiceDraft, read: Service | null) =>
   read !== null &&
-  (d.currency !== read.currency || toMinor(d.price, d.currency) !== read.price.minor);
+  (d.currency !== read.currency || toMinor(d.price, d.currency) !== (read.price?.minor ?? null));

@@ -29,6 +29,8 @@ const CHIPS: Readonly<Record<DocumentHead['kind'], readonly Chip[]>> = {
   medical_report: [CONTENT, PATIENT],
   referral: [CONTENT, PATIENT],
   dental_chart: [CONTENT, PATIENT],
+  // The server offers no cancelling of it: it ends with its plan.
+  dental_offer: [],
 };
 
 export interface Cancelled {

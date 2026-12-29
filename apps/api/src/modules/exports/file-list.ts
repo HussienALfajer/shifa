@@ -11,13 +11,14 @@ const BATCH = 2_000;
 const FOLDERS: Readonly<Partial<Record<StoredPurposeName, string>>> = {
   attachment: 'attachments',
   document: 'documents',
+  plan_signature: 'plan-signatures',
   expense_photo: 'expense-photos',
   logo: 'branding',
   signature: 'branding',
   stamp: 'branding',
 };
 const PLAIN: readonly StoredPurposeName[] = ['expense_photo', 'logo', 'signature', 'stamp'];
-const CLINICAL: readonly StoredPurposeName[] = ['attachment', 'document'];
+const CLINICAL: readonly StoredPurposeName[] = ['attachment', 'document', 'plan_signature'];
 /** What an owner may take: patients' files need the right to read the clinical record. */
 export const purposesOf = (clinical: boolean): readonly StoredPurposeName[] =>
   clinical ? [...CLINICAL, ...PLAIN] : PLAIN;
@@ -57,7 +58,17 @@ const CLINICAL_ABOUT = sql`
     from document_pdf f
     join clinical_document d on d.tenant_id = f.tenant_id and d.id = f.document_id
     join patient p on p.tenant_id = d.tenant_id and p.id = d.patient_id
-   where f.tenant_id = current_tenant_id() and f.file_id is not null`;
+   where f.tenant_id = current_tenant_id() and f.file_id is not null
+  union all
+  select a.signature_file_id::text, p.file_number::text,
+         concat_ws(' ', p.given_name, p.father_name, p.family_name),
+         'stored_file.purpose/plan_signature', o.number,
+         to_char(a.recorded_at at time zone 'UTC', 'YYYY-MM-DD')
+    from dental_answer a
+    join dental_offer o on o.tenant_id = a.tenant_id and o.id = a.offer_id
+    join dental_plan d on d.tenant_id = a.tenant_id and d.id = a.plan_id
+    join patient p on p.tenant_id = d.tenant_id and p.id = d.patient_id
+   where a.tenant_id = current_tenant_id() and a.signature_file_id is not null`;
 
 const PLAIN_ABOUT = sql`
   select h.file_id::text as file_id, null::text as file_number, null::text as patient,

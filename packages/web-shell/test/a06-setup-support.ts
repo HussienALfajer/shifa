@@ -44,6 +44,7 @@ export function settings(extra: Partial<BillingSettings> = {}): BillingSettings 
     overrideMaxPct: '3',
     discountLimitPct: '10',
     closeThresholdUnits: 2,
+    offerDays: 30,
     expenseCategories: [
       { id: ID(50), label: 'قرطاسية', archived: false, useCount: 12 },
       { id: ID(51), label: 'نظافة', archived: false, useCount: 4 },
@@ -109,6 +110,7 @@ export function service(n: number, extra: Partial<Service> = {}): Service {
     branchPrices: [],
     appointmentTypeIds: [],
     active: true,
+    dental: null,
     usedCount: 0,
     updatedAt: '2026-11-28T08:00:00.000Z',
     updatedByName: OWNER,

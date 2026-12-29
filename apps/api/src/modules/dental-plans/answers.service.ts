@@ -87,7 +87,7 @@ export class AnswersService {
     body: AnswerPlanRequest,
     requestId: string,
   ): Promise<PlanAnswered> {
-    const { commandId, ...said } = body;
+    const said = { ...body, commandId: null };
     const asked = { who, id, body, requestId, hash: this.writes.hashOf(['answer', id, said]) };
     const { tenants } = this.writes;
     const repeat = () => tenants.run(who.scope, (tx) => this.#repeated(tx, asked));
@@ -100,8 +100,7 @@ export class AnswersService {
     }
     if (!isSigned(signature)) throw invalid('body.signature', 'signature_short');
     const bytes = await signatureImage(signature);
-    let made: PlanAnswered | null = null;
-    let refused: HttpException | null = null;
+    const done: { made?: PlanAnswered | null; refused?: HttpException } = {};
     // The file is written first and belongs to the answer from its transaction on: a refused answer
     // leaves neither.
     await this.files.keepSignature(
@@ -109,17 +108,17 @@ export class AnswersService {
       { bytes, createdBy: who.scope.userId },
       async (tx, fileId) => {
         try {
-          made = await this.#answerIn(tx, asked, fileId);
-          return made !== null;
+          done.made = await this.#answerIn(tx, asked, fileId);
+          return done.made !== null;
         } catch (err) {
           if (!(err instanceof HttpException)) throw err;
-          refused = err;
+          done.refused = err;
           return false;
         }
       },
     );
-    if (refused) throw refused as HttpException;
-    return made ?? this.#sure(await repeat());
+    if (done.refused) throw done.refused;
+    return done.made ?? this.#sure(await repeat());
   }
 
   /** The same command that came at the same moment was first: it is there now. */

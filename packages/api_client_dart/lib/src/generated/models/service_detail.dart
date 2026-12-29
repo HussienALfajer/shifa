@@ -8,6 +8,7 @@ import 'billing_currency.dart';
 import 'money.dart';
 import 'service_branch_price.dart';
 import 'service_change.dart';
+import 'service_dental.dart';
 
 part 'service_detail.g.dart';
 
@@ -19,6 +20,7 @@ class ServiceDetail {
     required this.branchPrices,
     required this.code,
     required this.currency,
+    required this.dental,
     required this.draftsAffected,
     required this.history,
     required this.id,
@@ -39,11 +41,14 @@ class ServiceDetail {
   @JsonKey(includeIfNull: true)
   final String? code;
   final BillingCurrency currency;
+  @JsonKey(includeIfNull: true)
+  final ServiceDental? dental;
   final int draftsAffected;
   final List<ServiceChange> history;
   final String id;
   final String name;
-  final Money price;
+  @JsonKey(includeIfNull: true)
+  final Money? price;
   final DateTime updatedAt;
   @JsonKey(includeIfNull: true)
   final String? updatedByName;

@@ -116,8 +116,10 @@ export function fittingPlace(
 }
 
 /** What a member asks a draft to be, whole. */
-export interface AskedDraft
-  extends Pick<SavePlanRequest, 'phases' | 'items' | 'totalDiscounts' | 'discountReasonCode'> {}
+export type AskedDraft = Pick<
+  SavePlanRequest,
+  'phases' | 'items' | 'totalDiscounts' | 'discountReasonCode'
+>;
 export interface DraftOn {
   readonly all: ChartPlans;
   /** Null: the plan is made with it. */
@@ -157,7 +159,7 @@ function heldItem(item: PlanItemInput, i: number, { all, plan, facts, at }: Draf
     };
   }
   // As it was, whatever the chart did since: offering tells what became of it.
-  const as = same && before && sameIds(before.recordIds, item.recordIds) ? before : null;
+  const as = before && same && sameIds(before.recordIds, item.recordIds) ? before : null;
   return { held: { ...common, count: as?.count ?? 1 }, changed: as === null };
 }
 

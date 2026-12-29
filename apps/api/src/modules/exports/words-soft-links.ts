@@ -12,6 +12,7 @@ export const SOFT: Readonly<Record<string, string>> = {
   'cash_movement.receipt_id': 'receipt.id',
   'queue_entry.manual_after': 'queue_entry.appointment_id',
   'queue_entry.placed_after': 'queue_entry.appointment_id',
+  'dental_offer_item.record_ids': 'tooth_event.record_id',
   'tooth_event.ended_by_record_id': 'tooth_event.record_id',
   'visit_condition.diagnosis_id': 'visit_diagnosis.id',
   'visit_diagnosis_revision.diagnosis_id': 'visit_diagnosis.id',

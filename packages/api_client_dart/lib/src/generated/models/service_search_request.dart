@@ -10,7 +10,13 @@ part 'service_search_request.g.dart';
 
 @JsonSerializable()
 class ServiceSearchRequest {
-  const ServiceSearchRequest({this.active, this.cursor, this.limit, this.text});
+  const ServiceSearchRequest({
+    this.active,
+    this.cursor,
+    this.dental,
+    this.limit,
+    this.text,
+  });
 
   factory ServiceSearchRequest.fromJson(Map<String, Object?> json) =>
       _$ServiceSearchRequestFromJson(json);
@@ -19,6 +25,8 @@ class ServiceSearchRequest {
   final ServiceActiveFilter? active;
   @JsonKey(includeIfNull: false)
   final String? cursor;
+  @JsonKey(includeIfNull: false)
+  final bool? dental;
   @JsonKey(includeIfNull: false)
   final int? limit;
   @JsonKey(includeIfNull: false)

@@ -9,7 +9,9 @@ enum DocumentMarkKind {
   @JsonValue('copy')
   copy('copy'),
   @JsonValue('cancelled')
-  cancelled('cancelled');
+  cancelled('cancelled'),
+  @JsonValue('over')
+  over('over');
 
   const DocumentMarkKind(this.json);
 

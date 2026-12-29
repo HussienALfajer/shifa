@@ -3,7 +3,7 @@
 // it is after. A repeated command answers the plan as it is now.
 import { Inject, Injectable } from '@nestjs/common';
 import type { DentalPlan } from '@shifa/contracts';
-import type { AuditEventName, clinicalCommand, Tx } from '@shifa/db';
+import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -14,7 +14,7 @@ import { planMember, planToWrite, planWriter } from './plan-access.ts';
 import { ChartPlans, type PlanNow } from './plan-state.ts';
 import { planOne } from './plan-views.ts';
 
-type Command = typeof clinicalCommand.$inferSelect;
+type Command = NonNullable<Awaited<ReturnType<typeof heldCommand>>>;
 type AuditData = Record<string, string | number | boolean | null | readonly string[]>;
 
 /** A plan held for one write of it, by one who may. */

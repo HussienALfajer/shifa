@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'billing_currency.dart';
 import 'price_minor.dart';
 import 'service_branch_price.dart';
+import 'service_dental_input.dart';
 
 part 'update_service_request.g.dart';
 
@@ -19,6 +20,7 @@ class UpdateServiceRequest {
     this.branchPrices,
     this.code,
     this.currency,
+    this.dental,
     this.name,
     this.price,
   });
@@ -36,6 +38,8 @@ class UpdateServiceRequest {
   final String? code;
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
+  @JsonKey(includeIfNull: false)
+  final ServiceDentalInput? dental;
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final String? name;

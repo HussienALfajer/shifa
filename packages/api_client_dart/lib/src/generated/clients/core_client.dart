@@ -42,6 +42,7 @@ import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
+import '../models/answer_plan_request.dart';
 import '../models/app_config.dart';
 import '../models/app_links.dart';
 import '../models/app_platform.dart';
@@ -175,6 +176,7 @@ import '../models/deletion_proof.dart';
 import '../models/deletion_proof_request.dart';
 import '../models/dental_favourites.dart';
 import '../models/dental_favourites_input.dart';
+import '../models/dental_plan.dart';
 import '../models/device_key.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
@@ -259,6 +261,7 @@ import '../models/link_whats_app.dart';
 import '../models/live_statement.dart';
 import '../models/live_statement_request.dart';
 import '../models/lock_setting_request.dart';
+import '../models/make_plan_request.dart';
 import '../models/mark_voice_clip_request.dart';
 import '../models/marked_voice_clip.dart';
 import '../models/member_added.dart';
@@ -297,6 +300,8 @@ import '../models/needs_moving_count.dart';
 import '../models/no_known_allergy_result.dart';
 import '../models/notice_count.dart';
 import '../models/notice_list.dart';
+import '../models/offer_plan_request.dart';
+import '../models/offer_preview.dart';
 import '../models/offline_changes.dart';
 import '../models/offline_commands_request.dart';
 import '../models/offline_commands_result.dart';
@@ -347,6 +352,7 @@ import '../models/patient_merge_preview.dart';
 import '../models/patient_merge_request.dart';
 import '../models/patient_merge_result.dart';
 import '../models/patient_movements.dart';
+import '../models/patient_plans.dart';
 import '../models/patient_realtime_token.dart';
 import '../models/patient_search_request.dart';
 import '../models/patient_search_results.dart';
@@ -372,14 +378,18 @@ import '../models/phone_claim_find.dart';
 import '../models/phone_claim_verified.dart';
 import '../models/phone_proof.dart';
 import '../models/phrase_book.dart';
+import '../models/pick_treatments_request.dart';
 import '../models/place_name_request.dart';
 import '../models/place_review.dart';
+import '../models/plan_answered.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
 import '../models/plan_follow_up_request.dart';
 import '../models/plan_follow_up_result.dart';
 import '../models/plan_reminders_request.dart';
 import '../models/plan_request.dart';
+import '../models/plan_treatments.dart';
+import '../models/plan_write_request.dart';
 import '../models/platform_messaging.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
@@ -440,6 +450,7 @@ import '../models/rate_scope.dart';
 import '../models/rates_now.dart';
 import '../models/read_inbox.dart';
 import '../models/read_notices.dart';
+import '../models/ready_treatments.dart';
 import '../models/realtime_token.dart';
 import '../models/receipt.dart';
 import '../models/receipt_print.dart';
@@ -498,6 +509,7 @@ import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
 import '../models/save_online_rule_request.dart';
 import '../models/save_patient_app_request.dart';
+import '../models/save_plan_request.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
@@ -525,6 +537,7 @@ import '../models/send_summary_request.dart';
 import '../models/send_teeth_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
+import '../models/service_rows.dart';
 import '../models/service_saved.dart';
 import '../models/service_search_request.dart';
 import '../models/session.dart';
@@ -539,6 +552,7 @@ import '../models/set_flag_request.dart';
 import '../models/set_online_booking.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
+import '../models/set_prices_request.dart';
 import '../models/set_release_request.dart';
 import '../models/set_schedule_request.dart';
 import '../models/setting_view.dart';
@@ -561,6 +575,7 @@ import '../models/stop_all_messaging.dart';
 import '../models/stop_app_file.dart';
 import '../models/stop_clinic_messaging.dart';
 import '../models/stop_page_request.dart';
+import '../models/stop_plan_request.dart';
 import '../models/stop_verification_request.dart';
 import '../models/submit_verification_request.dart';
 import '../models/subscription.dart';
@@ -963,6 +978,13 @@ abstract class CoreClient {
     @Body() required PaymentPreviewRequest body,
   });
 
+  /// Record what the patient accepts, refuses or has not decided, signed or said
+  @POST('/billing/plans/{id}/answers')
+  Future<PlanAnswered> billingPlanAnswer({
+    @Path('id') required String id,
+    @Body() required AnswerPlanRequest body,
+  });
+
   /// One scope’s rates, newest first, with each change from the previous one
   @GET('/billing/rates')
   Future<RateHistory> billingRateHistory({
@@ -1018,11 +1040,27 @@ abstract class CoreClient {
     @Body() required CreateServiceRequest body,
   });
 
+  /// Take ready treatments into the price list, with or without a price, all or none
+  @POST('/billing/services/dental')
+  Future<ServiceRows> billingDentalPick({
+    @Body() required PickTreatmentsRequest body,
+  });
+
+  /// Shifa’s ready dental treatments, without prices, and which the clinic has
+  @GET('/billing/services/dental-ready')
+  Future<ReadyTreatments> billingDentalReady();
+
   /// The doctor’s most used services of the last 30 days in a branch
   @GET('/billing/services/frequent')
   Future<BranchServiceList> billingFrequentServices({
     @Query('branchId') required String branchId,
     @Query('doctorMemberId') required String doctorMemberId,
+  });
+
+  /// Price several services at once, all or none; one line of history each
+  @PUT('/billing/services/prices')
+  Future<ServiceRows> billingPricesSet({
+    @Body() required SetPricesRequest body,
   });
 
   /// The clinic’s price list, searched by name or code (the text in the body)
@@ -1435,6 +1473,12 @@ abstract class CoreClient {
     @Body() required ChangeClinicDrugRequest body,
   });
 
+  /// The dental treatments a plan can hold in a branch, with its prices
+  @GET('/clinical/dental-services')
+  Future<PlanTreatments> clinicalDentalServices({
+    @Query('branchId') String? branchId,
+  });
+
   /// Search the live curated list by Arabic name (normalised), English name or code
   @POST('/clinical/diagnoses/search')
   Future<DiagnosisSearchResult> clinicalDiagnosesSearch({
@@ -1583,6 +1627,20 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// The patient’s dental plans, and what a new one can take (writes one `dental.chart_viewed` audit row)
+  @GET('/clinical/patients/{id}/plans')
+  Future<PatientPlans> clinicalPatientPlans({
+    @Path('id') required String id,
+    @Query('branchId') String? branchId,
+  });
+
+  /// A new draft from planned records of the chart, by a dentist; no visit is needed
+  @POST('/clinical/patients/{id}/plans')
+  Future<DentalPlan> clinicalPlanMake({
+    @Path('id') required String id,
+    @Body() required MakePlanRequest body,
+  });
+
   /// Begin a report from a visit or the chart, or go on with one’s open draft of that kind there (writes one `clinical.chart_viewed` audit row)
   @POST('/clinical/patients/{id}/reports')
   Future<ReportDraft> clinicalReportAdd({
@@ -1622,6 +1680,48 @@ abstract class CoreClient {
     @Query('type') TimelineType? type = TimelineType.all,
     @Query('before') String? before,
     @Query('doctorId') String? doctorId,
+  });
+
+  /// Save the whole draft, or the change of what was offered, which stays as it is
+  @PUT('/clinical/plans/{id}')
+  Future<DentalPlan> clinicalPlanSave({
+    @Path('id') required String id,
+    @Body() required SavePlanRequest body,
+  });
+
+  /// Drop the change of an offered plan; the offer stands as it is
+  @POST('/clinical/plans/{id}/draft/discard')
+  Future<DentalPlan> clinicalPlanDiscard({
+    @Path('id') required String id,
+    @Body() required PlanWriteRequest body,
+  });
+
+  /// Offer the plan: a numbered version with its prices, issued as a document
+  @POST('/clinical/plans/{id}/offer')
+  Future<DentalPlan> clinicalPlanOffer({
+    @Path('id') required String id,
+    @Body() required OfferPlanRequest body,
+  });
+
+  /// The draft as it would be printed if it were offered now (one audit row)
+  @GET('/clinical/plans/{id}/paper')
+  Future<OfferPreview> clinicalPlanPaper({
+    @Path('id') required String id,
+    @Query('day') String? day,
+  });
+
+  /// Stop the plan, or take treatments off it, with a reason
+  @POST('/clinical/plans/{id}/stop')
+  Future<DentalPlan> clinicalPlanStop({
+    @Path('id') required String id,
+    @Body() required StopPlanRequest body,
+  });
+
+  /// Become the dentist of the plan
+  @POST('/clinical/plans/{id}/take-over')
+  Future<DentalPlan> clinicalPlanTakeOver({
+    @Path('id') required String id,
+    @Body() required PlanWriteRequest body,
   });
 
   /// Delete one’s own draft

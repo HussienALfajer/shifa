@@ -16,9 +16,14 @@ Service _$ServiceFromJson(Map<String, dynamic> json) => Service(
       .toList(),
   code: json['code'] as String?,
   currency: $enumDecode(_$BillingCurrencyEnumMap, json['currency']),
+  dental: json['dental'] == null
+      ? null
+      : ServiceDental.fromJson(json['dental'] as Map<String, dynamic>),
   id: json['id'] as String,
   name: json['name'] as String,
-  price: Money.fromJson(json['price'] as Map<String, dynamic>),
+  price: json['price'] == null
+      ? null
+      : Money.fromJson(json['price'] as Map<String, dynamic>),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   updatedByName: json['updatedByName'] as String?,
   usedCount: (json['usedCount'] as num).toInt(),
@@ -31,6 +36,7 @@ Map<String, dynamic> _$ServiceToJson(Service instance) => <String, dynamic>{
   'branchPrices': instance.branchPrices,
   'code': instance.code,
   'currency': instance.currency,
+  'dental': instance.dental,
   'id': instance.id,
   'name': instance.name,
   'price': instance.price,
