@@ -1,0 +1,258 @@
+/* The mouth and its single teeth. Drawn in place of utilities because nearly every rule is about
+ * what lies over a picture; colours, radii and text sizes are the tokens'. The sheet is light in
+ * both themes (data-theme="light" on it), like the light on the mouth. */
+.mouth-sheet {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: var(--shifa-shape-radius-overlay);
+  color: var(--shifa-color-text-default);
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    var(--shifa-color-clinical-sheet-bg-light) 0,
+    var(--shifa-color-clinical-sheet-bg) 55%,
+    var(--shifa-color-clinical-sheet-bg-edge) 100%
+  );
+}
+.mouth-number {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A finger's target is larger than the number it aims at. */
+.mouth-number::after {
+  content: "";
+  position: absolute;
+  inset: -9px -5px;
+}
+.mouth-digits {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  border-radius: var(--shifa-shape-radius-pill);
+  font-size: 14px;
+  font-weight: var(--shifa-text-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+.mouth-number[data-gone] .mouth-digits {
+  color: var(--shifa-color-text-muted);
+  font-weight: var(--shifa-text-weight-body);
+}
+.mouth-number[aria-pressed="true"] .mouth-digits {
+  background: var(--shifa-color-brand-primary);
+  color: var(--shifa-color-brand-on-primary);
+}
+.mouth-number:focus-visible {
+  outline: none;
+}
+.mouth-number:focus-visible .mouth-digits {
+  outline: 2px solid var(--shifa-color-border-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shifa-shadow-focus);
+}
+.mouth-signs {
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+}
+
+/* Solid */
+.mouth-solid {
+  height: clamp(440px, calc(100dvh - 330px), 760px);
+}
+.mouth-stage,
+.mouth-over {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.mouth-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.mouth-over {
+  pointer-events: none;
+}
+.mouth-place,
+.mouth-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mouth-place {
+  pointer-events: auto;
+}
+/* The signs hang under the number and do not push it off its place. */
+.mouth-place .mouth-signs {
+  position: absolute;
+  top: 100%;
+}
+.mouth-dot {
+  display: grid;
+}
+/* Before the arches or below them there is no room under a number: beside it, away from the teeth. */
+@container (max-width: 640px) {
+  .mouth-place .mouth-signs {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .mouth-number[data-side="right"] .mouth-signs {
+    right: 100%;
+  }
+  .mouth-number[data-side="left"] .mouth-signs {
+    left: 100%;
+  }
+}
+.mouth-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.mouth-names > div {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  width: 50%;
+  padding: 10px 16px;
+  color: var(--shifa-color-text-muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+.mouth-names b {
+  color: var(--shifa-color-text-default);
+  font-size: var(--shifa-text-size-data);
+}
+.mouth-names [data-jaw="upper"] {
+  top: 0;
+  left: 50%;
+  height: 100%;
+}
+.mouth-names [data-jaw="upper"] b {
+  align-self: flex-end;
+}
+.mouth-names [data-jaw="lower"] {
+  top: 0;
+  left: 0;
+}
+
+/* Flat */
+.mouth-paints {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.mouth-scroll {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.mouth-sides {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-inline: 6px;
+  color: var(--shifa-color-text-muted);
+  font-size: 13px;
+}
+.mouth-row {
+  display: flex;
+  gap: 2px;
+}
+.mouth-tooth {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  border-radius: var(--shifa-shape-radius-input);
+}
+.mouth-tooth .mouth-number {
+  grid-template-rows: 30px 18px;
+  align-items: center;
+}
+.mouth-row[data-jaw="lower"] .mouth-tooth > svg {
+  order: -1;
+}
+.mouth-tooth[data-chosen] {
+  background: var(--shifa-color-brand-primary-soft);
+  box-shadow: inset 0 0 0 2px var(--shifa-color-brand-primary);
+}
+.mouth-tooth > svg {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* One tooth */
+.mouth-lens {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 30%,
+    var(--shifa-color-clinical-sheet-bg-light),
+    var(--shifa-color-clinical-sheet-bg-edge)
+  );
+  cursor: pointer;
+}
+.mouth-item {
+  display: block;
+  width: 100%;
+  height: 42px;
+}
+
+@container (max-width: 640px) {
+  .mouth-digits {
+    min-width: 24px;
+    font-size: 13px;
+  }
+  .mouth-number::after {
+    inset: -9px -2px;
+  }
+  .mouth-row {
+    min-width: 680px;
+  }
+  .mouth-names > div,
+  .mouth-names [data-jaw="upper"] {
+    left: 0;
+    width: 100%;
+  }
+  .mouth-names [data-jaw="lower"] {
+    top: auto;
+    bottom: 0;
+  }
+  .mouth-names b {
+    display: none;
+  }
+}
+/* A tablet held upright, and a phone, where the arches stand one above the other. */
+@media (max-width: 900px) {
+  .mouth-solid {
+    height: 460px;
+  }
+}
+@media (max-width: 680px) {
+  .mouth-solid {
+    height: auto;
+    aspect-ratio: 1 / 1.46;
+  }
+}

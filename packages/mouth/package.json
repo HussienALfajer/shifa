@@ -1,0 +1,42 @@
+{
+  "name": "@shifa/mouth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The drawing of a mouth: solid (three.js) and flat (SVG), one interface (spec B-01a, slice B-01-04).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@shifa/dental-chart": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/i18n": "workspace:*",
+    "@shifa/tokens": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitest/browser-playwright": "5.1.0",
+    "axe-core": "4.14.1",
+    "eslint": "10.14.0",
+    "playwright": "1.65.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0",
+    "vitest-browser-react": "2.3.0"
+  }
+}

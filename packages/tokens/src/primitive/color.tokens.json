@@ -103,6 +103,19 @@
         "900": { "$value": { "colorSpace": "srgb", "components": [0.1451, 0.1725, 0.1961], "hex": "#252c32" } }
       }
     },
+    "tooth": {
+      "$description": "What a drawn tooth is made of, and the sheet a mouth lies on (B-01, approved 2026-12-28). A tooth is ivory in both themes. Only color.clinical points here.",
+      "enamel": { "$value": { "colorSpace": "srgb", "components": [1, 0.9922, 0.9647], "hex": "#fffdf6" } },
+      "enamel-shade": { "$value": { "colorSpace": "srgb", "components": [0.8667, 0.8157, 0.702], "hex": "#ddd0b3" } },
+      "dentine": { "$value": { "colorSpace": "srgb", "components": [0.9529, 0.8941, 0.7529], "hex": "#f3e4c0" } },
+      "dentine-shade": { "$value": { "colorSpace": "srgb", "components": [0.8118, 0.7059, 0.4902], "hex": "#cfb47d" } },
+      "line": { "$value": { "colorSpace": "srgb", "components": [0.4196, 0.3725, 0.2902], "hex": "#6b5f4a" } },
+      "line-soft": { "$value": { "colorSpace": "srgb", "components": [0.6588, 0.5882, 0.4392], "hex": "#a89670" } },
+      "line-root": { "$value": { "colorSpace": "srgb", "components": [0.5412, 0.451, 0.2824], "hex": "#8a7348" } },
+      "crown": { "$value": { "colorSpace": "srgb", "components": [0.5608, 0.7059, 0.9176], "hex": "#8fb4ea" } },
+      "mint": { "$value": { "colorSpace": "srgb", "components": [0.9529, 0.9725, 0.9647], "hex": "#f3f8f6" } },
+      "mint-shade": { "$value": { "colorSpace": "srgb", "components": [0.8745, 0.9216, 0.902], "hex": "#dfebe6" } }
+    },
     "signal": {
       "$description": "Status and clinical hues, kept apart from the brand palette. Steps: 50 soft fill, 200 border, 600 solid, 700 text (light theme); 900 soft fill, 800 border, 400 solid, 300 text (dark theme).",
       "green": {

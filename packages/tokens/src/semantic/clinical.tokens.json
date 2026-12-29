@@ -1,0 +1,58 @@
+{
+  "color": {
+    "$type": "color",
+    "clinical": {
+      "$description": "The dental chart (B-01). Locked: one meaning everywhere, and never the only signal: a pattern and a word say the same.",
+      "finding": {
+        "$description": "Seen in the mouth and not treated: caries.",
+        "$value": "{color.signal.brick.600}",
+        "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.signal.brick.400}" } } }
+      },
+      "existing": {
+        "$description": "A treatment that is in the mouth.",
+        "$value": "{color.signal.blue.600}",
+        "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.signal.blue.400}" } } }
+      },
+      "planned": {
+        "$description": "A treatment that is planned: always striped or dashed too.",
+        "$value": "{color.signal.violet.600}",
+        "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.signal.violet.400}" } } }
+      },
+      "bg-crown": {
+        "$description": "A tooth covered by a crown or a bridge, inside a line of `existing`.",
+        "$value": "{color.tooth.crown}",
+        "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.crown}" } } }
+      },
+      "bg-metal": {
+        "$description": "An implant.",
+        "$value": "{color.signal.slate.200}",
+        "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.signal.slate.200}" } } }
+      },
+      "tooth": {
+        "$description": "The tooth itself, the same in both themes. Draw it inside data-theme=light, so that the marks on it keep their light values too.",
+        "bg-enamel": { "$value": "{color.tooth.enamel}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.enamel}" } } } },
+        "bg-enamel-shade": {
+          "$value": "{color.tooth.enamel-shade}",
+          "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.enamel-shade}" } } }
+        },
+        "bg-dentine": { "$value": "{color.tooth.dentine}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.dentine}" } } } },
+        "bg-dentine-shade": {
+          "$value": "{color.tooth.dentine-shade}",
+          "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.dentine-shade}" } } }
+        },
+        "border-line": { "$value": "{color.tooth.line}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.line}" } } } },
+        "border-line-soft": {
+          "$value": "{color.tooth.line-soft}",
+          "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.line-soft}" } } }
+        },
+        "border-root": { "$value": "{color.tooth.line-root}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.line-root}" } } } }
+      },
+      "sheet": {
+        "$description": "The sheet a mouth lies on: the light on the mouth is the same in both themes, and so is the sheet. Always data-theme=light.",
+        "bg": { "$value": "{color.tooth.mint}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.mint}" } } } },
+        "bg-light": { "$value": "{color.white}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.white}" } } } },
+        "bg-edge": { "$value": "{color.tooth.mint-shade}", "$extensions": { "shifa": { "locked": true, "modes": { "dark": "{color.tooth.mint-shade}" } } } }
+      }
+    }
+  }
+}

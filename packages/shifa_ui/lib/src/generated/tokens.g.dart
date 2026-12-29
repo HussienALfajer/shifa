@@ -250,6 +250,21 @@ abstract final class ShifaDensityCompact {
 
 /// Colours of the light theme.
 abstract final class ShifaColorsLight {
+  static const Color colorClinicalFinding = Color(0xFFC04D1B);
+  static const Color colorClinicalExisting = Color(0xFF2472CC);
+  static const Color colorClinicalPlanned = Color(0xFF8957CE);
+  static const Color colorClinicalBgCrown = Color(0xFF8FB4EA);
+  static const Color colorClinicalBgMetal = Color(0xFFD3D7D9);
+  static const Color colorClinicalToothBgEnamel = Color(0xFFFFFDF6);
+  static const Color colorClinicalToothBgEnamelShade = Color(0xFFDDD0B3);
+  static const Color colorClinicalToothBgDentine = Color(0xFFF3E4C0);
+  static const Color colorClinicalToothBgDentineShade = Color(0xFFCFB47D);
+  static const Color colorClinicalToothBorderLine = Color(0xFF6B5F4A);
+  static const Color colorClinicalToothBorderLineSoft = Color(0xFFA89670);
+  static const Color colorClinicalToothBorderRoot = Color(0xFF8A7348);
+  static const Color colorClinicalSheetBg = Color(0xFFF3F8F6);
+  static const Color colorClinicalSheetBgLight = Color(0xFFFFFFFF);
+  static const Color colorClinicalSheetBgEdge = Color(0xFFDFEBE6);
   static const Color colorBgApp = Color(0xFFFBF8F1);
   static const Color colorBgSurface = Color(0xFFFFFFFF);
   static const Color colorBgSurfaceRaised = Color(0xFFF4EFE3);
@@ -391,6 +406,21 @@ abstract final class ShifaColorsLight {
 
 /// Colours of the dark theme.
 abstract final class ShifaColorsDark {
+  static const Color colorClinicalFinding = Color(0xFFD88562);
+  static const Color colorClinicalExisting = Color(0xFF6C9DD5);
+  static const Color colorClinicalPlanned = Color(0xFFAA8DD3);
+  static const Color colorClinicalBgCrown = Color(0xFF8FB4EA);
+  static const Color colorClinicalBgMetal = Color(0xFFD3D7D9);
+  static const Color colorClinicalToothBgEnamel = Color(0xFFFFFDF6);
+  static const Color colorClinicalToothBgEnamelShade = Color(0xFFDDD0B3);
+  static const Color colorClinicalToothBgDentine = Color(0xFFF3E4C0);
+  static const Color colorClinicalToothBgDentineShade = Color(0xFFCFB47D);
+  static const Color colorClinicalToothBorderLine = Color(0xFF6B5F4A);
+  static const Color colorClinicalToothBorderLineSoft = Color(0xFFA89670);
+  static const Color colorClinicalToothBorderRoot = Color(0xFF8A7348);
+  static const Color colorClinicalSheetBg = Color(0xFFF3F8F6);
+  static const Color colorClinicalSheetBgLight = Color(0xFFFFFFFF);
+  static const Color colorClinicalSheetBgEdge = Color(0xFFDFEBE6);
   static const Color colorBgApp = Color(0xFF0E1513);
   static const Color colorBgSurface = Color(0xFF151E1B);
   static const Color colorBgSurfaceRaised = Color(0xFF1C2824);

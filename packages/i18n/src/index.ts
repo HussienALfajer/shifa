@@ -8,6 +8,7 @@ export type {
   ClinicalSetupKey,
   ClinicExportKey,
   CommonKey,
+  DentalKey,
   DocumentsKey,
   ErrorsKey,
   HomeKey,

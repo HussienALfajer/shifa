@@ -18,6 +18,8 @@ import clinicalSetup from './locales/ar/clinicalSetup.json' with { type: 'json' 
 // A-12-06: «تصدير بيانات العيادة».
 import clinicExport from './locales/ar/clinicExport.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
+// B-01-04: the dental chart: teeth, surfaces, what is recorded.
+import dental from './locales/ar/dental.json' with { type: 'json' };
 // A-08-06: issuing, printing and reading an issued document.
 import documents from './locales/ar/documents.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
@@ -75,6 +77,7 @@ const RESOURCES = {
     clinical,
     clinicalSetup,
     common,
+    dental,
     documents,
     errors,
     home,
@@ -150,6 +153,7 @@ export function createI18n(): i18n {
       'clinical',
       'clinicalSetup',
       'common',
+      'dental',
       'documents',
       'errors',
       'messaging',
