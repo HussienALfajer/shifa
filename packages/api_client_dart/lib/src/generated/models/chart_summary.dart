@@ -8,6 +8,7 @@ import 'chart_visit.dart';
 import 'clinical_action.dart';
 import 'current_medication.dart';
 import 'history_reviewed.dart';
+import 'mouth_access.dart';
 import 'problem.dart';
 import 'vital_trend.dart';
 
@@ -21,6 +22,7 @@ class ChartSummary {
     required this.medications,
     required this.problems,
     required this.reviewedHistory,
+    required this.teeth,
     required this.vitalsTrend,
   });
 
@@ -33,6 +35,8 @@ class ChartSummary {
   final List<Problem> problems;
   @JsonKey(includeIfNull: true)
   final HistoryReviewed? reviewedHistory;
+  @JsonKey(includeIfNull: true)
+  final MouthAccess? teeth;
   final List<VitalTrend> vitalsTrend;
 
   Map<String, Object?> toJson() => _$ChartSummaryToJson(this);

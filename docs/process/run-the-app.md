@@ -7,7 +7,7 @@ One command starts everything with demo data: the clinic web system, the super a
 | Command | What it does |
 |---|---|
 | `pnpm app:up` | Starts it (two to three minutes, over a minute more the first time) and prints the addresses, the accounts and their password. Run again, it only prints them again. |
-| `pnpm app:code <role>` | The authenticator's code for the second step of signing in: `admin`, `owner`, `doctor`, `reception`, `accountant` or `owner-2`. A code works once. |
+| `pnpm app:code <role>` | The authenticator's code for the second step of signing in: `admin`, `owner`, `doctor`, `reception`, `accountant`, `owner-2`, `dentist` or `assistant`. A code works once. |
 | `pnpm app:shot <app> [<path>] --as <role>` | A picture of one page of `clinic`, `admin` or `booking` (no path: its home page), in `~/.shifa/app/shots` or `--out <folder>`; `--dark`, `--phone`. Never inside a repository. |
 | `pnpm app:whatsapp <phone> <words>` | What a patient writes to the platform on WhatsApp, to sign in to the patient app or to «مواعيدي» on the booking site. |
 | `pnpm app:down` | Stops it and deletes its data. It touches nothing it did not start, and refuses when the app was started from another checkout (`--other` stops that one too). |
@@ -26,6 +26,7 @@ All of it answers on this computer only. The desktop app's preview opens clinic 
 - **«عيادات حلب التجريبية»:** two branches, five doctors, a week of appointments, and today's queue of one doctor with every state (done, with the doctor, waiting, emergency, no-show, cancelled, not arrived). Visits, one signed; invoices in pounds, dollars and lira: paid, part-paid, by installments, and one service not yet invoiced.
 - Something waits for each role there (`seed-demo-waiting.ts`): an unsigned visit, a drawer with a difference, an overdue installment, appointments to move, a follow-up nobody booked.
 - **«عيادة إعزاز التجريبية»:** one doctor, two patients waiting (`owner-2`).
+- **«عيادة الأسنان التجريبية»:** a dentist (`dentist`), an assistant who may record on the teeth (`assistant`), and four patients with an open visit each: one with something of every kind in the mouth, one with nothing, a child of eight and one of four (`seed-teeth.ts`).
 - The patient `app:up` prints has no booking of their own yet: «مواعيدي» is empty until you book online with that phone.
 - "Today" is the day it was started: start it again tomorrow for a new day.
 - Every person is synthetic. The accounts are the same each time and exist nowhere else.

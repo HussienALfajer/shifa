@@ -24,6 +24,7 @@ ChartSummary _$ChartSummaryFromJson(Map<String, dynamic> json) => ChartSummary(
       : HistoryReviewed.fromJson(
           json['reviewedHistory'] as Map<String, dynamic>,
         ),
+  teeth: $enumDecodeNullable(_$MouthAccessEnumMap, json['teeth']),
   vitalsTrend: (json['vitalsTrend'] as List<dynamic>)
       .map((e) => VitalTrend.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -36,6 +37,7 @@ Map<String, dynamic> _$ChartSummaryToJson(ChartSummary instance) =>
       'medications': instance.medications,
       'problems': instance.problems,
       'reviewedHistory': instance.reviewedHistory,
+      'teeth': instance.teeth,
       'vitalsTrend': instance.vitalsTrend,
     };
 
@@ -75,4 +77,10 @@ const _$ClinicalActionEnumMap = {
   ClinicalAction.discardReport: 'discard_report',
   ClinicalAction.editBundle: 'edit_bundle',
   ClinicalAction.shareBundle: 'share_bundle',
+};
+
+const _$MouthAccessEnumMap = {
+  MouthAccess.record: 'record',
+  MouthAccess.read: 'read',
+  MouthAccess.off: 'off',
 };

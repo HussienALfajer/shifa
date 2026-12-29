@@ -1,0 +1,68 @@
+// What a page shows of the teeth it records on (slice B-01-05), as its saver draws it.
+import type { Schemas } from '@shifa/api-client-ts';
+import type { Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
+import type { KeptClash } from './clash.ts';
+import type { Draft, Queued } from './command.ts';
+import type { Fact, MouthRead, VisitFact } from './server-mouth.ts';
+
+export type TeethAnswer =
+  | { kind: 'answered'; result: Schemas['WriteTeethResult'] }
+  /** Nothing about the teeth was said: it goes again. */
+  | { kind: 'none' }
+  /** One of them is not what the server can read: the others still go. */
+  | { kind: 'unreadable' }
+  /** This visit takes nothing more from this member. */
+  | { kind: 'refused'; code: string };
+
+/** One the server refused for good: told until it was read. */
+export interface KeptRefusal {
+  readonly commandId: string;
+  readonly code: Schemas['ToothRefusalCode'];
+  readonly reason: Schemas['ToothImpossible'] | null;
+  readonly tooth: number | null;
+  readonly teeth: readonly number[];
+  readonly draft: Draft;
+}
+/** What the server does not have, as the device keeps it. */
+export interface KeptTeeth {
+  readonly queue: readonly Queued[];
+  readonly clashes: readonly KeptClash[];
+  readonly refused: readonly KeptRefusal[];
+}
+
+export type Written =
+  | { readonly done: Queued; readonly ended: readonly string[] }
+  | { readonly refused: Refusal }
+  /** Teeth on which a choice is waited for. */
+  | { readonly held: readonly number[] };
+export type Checked =
+  /** It can be; `ends`: what it would end, to be named by who writes it. */
+  { readonly ends: readonly string[] } | Exclude<Written, { readonly done: Queued }>;
+export type Undone = { readonly undone: Queued } | { readonly refused: Refusal } | null;
+
+export interface Clash extends KeptClash {
+  /** Who else wrote on the teeth; null: no longer a member. */
+  readonly by: readonly (string | null)[];
+  /** What they wrote, in its order. */
+  readonly theirs: readonly ToothEvent[];
+}
+
+export type TeethState =
+  | { kind: 'saved'; at: string | null }
+  | { kind: 'sending' | 'waiting' | 'conflict' | 'refused'; count: number }
+  | { kind: 'closed'; code: string; count: number };
+export type TeethEnd = 'saved' | 'conflict' | 'refused' | 'failed';
+
+export interface TeethView {
+  /** With what waits; null until the mouth was read. */
+  readonly mouth: Mouth | null;
+  /** As it was read last: the day, who writes, the diagnoses. */
+  readonly read: MouthRead | null;
+  /** Of each event, who wrote it and when: the server's, and what waits here. */
+  readonly facts: ReadonlyMap<string, Fact>;
+  readonly visits: ReadonlyMap<string, VisitFact>;
+  readonly state: TeethState;
+  readonly clashes: readonly Clash[];
+  readonly refusals: readonly KeptRefusal[];
+  readonly canUndo: boolean;
+}

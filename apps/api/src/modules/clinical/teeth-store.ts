@@ -98,6 +98,16 @@ export async function eventsOf(tx: Tx, patientId: string): Promise<StoredEvent[]
   return rows.map((r) => eventOf(r.event));
 }
 
+export async function chartHasTeeth(tx: Tx, patientId: string): Promise<boolean> {
+  const rows = await tx
+    .select({ id: toothEvent.id })
+    .from(toothEvent)
+    .innerJoin(visit, ofVisit)
+    .where(eq(visit.patientId, patientId))
+    .limit(1);
+  return rows.length > 0;
+}
+
 /** The merges of charts that both had teeth, the oldest first, with when; `events`: the chart's. */
 export async function mergesOf(
   tx: Tx,

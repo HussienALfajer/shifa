@@ -21,8 +21,13 @@ import { addMember, command } from './seed-a05.ts';
 const random = createRandom(2026_12_27);
 
 /** A doctor who gives numbers from midnight to midnight, so the demo works at any hour. */
-export async function addQueueDoctor(owner: Page, branchId: string): Promise<A04Member> {
-  const doctor = await addMember(owner, 'doctor', null);
+export async function addQueueDoctor(
+  owner: Page,
+  branchId: string,
+  /** Already a member; otherwise one is added. */
+  member?: A04Member,
+): Promise<A04Member> {
+  const doctor = member ?? (await addMember(owner, 'doctor', null));
   await expectCall(owner, 200, 'PUT', `/scheduling/schedules/${doctor.id}`, {
     branchId,
     stepMinutes: 15,
@@ -102,7 +107,7 @@ export async function book(
 }
 
 /** The doctor finishes with one patient and calls the next. */
-async function next(day: Day): Promise<void> {
+export async function next(day: Pick<Day, 'owner' | 'branchId' | 'doctorId'>): Promise<void> {
   const today = await expectCall<QueueToday>(
     day.owner,
     200,

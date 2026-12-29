@@ -1,7 +1,8 @@
-// The demo of `pnpm app:up` (docs/process/run-the-app.md): two clinics as a person would find them on
+// The demo of `pnpm app:up` (docs/process/run-the-app.md): three clinics as a person would find them on
 // a working day, built through the real API with the journeys' own worlds. The first has two
 // branches, the A-04 week, a doctor whose queue is under way today (seed-demo-day.ts) and a
-// published page with online booking; the second is the A-05 world. Synthetic people only
+// published page with online booking; the second is the A-05 world; the third a dentist's
+// (seed-teeth.ts). Synthetic people only
 // (@shifa/testing); the same seeds give the same phones each time, and the accounts exist in this
 // throwaway database alone. Keys and sessions stay in this process's memory.
 import { type Browser, devices, type Page } from '@playwright/test';
@@ -17,6 +18,7 @@ import { command, seedA05World } from './seed-a05.ts';
 import { addSlotDoctor, linkPlatform, openOnline, publish, showDoctor } from './seed-a11.ts';
 import { addQueueDoctor, seedDay } from './seed-demo-day.ts';
 import { seedWaiting } from './seed-demo-waiting.ts';
+import { seedTeeth } from './seed-teeth.ts';
 
 /** Every account's password: typed by a person, worth nothing outside this database. */
 export const DEMO_PASSWORD = 'shifa-local-demo';
@@ -27,6 +29,7 @@ export const DEMO_PATIENT_PHONE = '+963930005627';
 
 const CLINIC = 'عيادات حلب التجريبية';
 const SECOND_CLINIC = 'عيادة إعزاز التجريبية';
+const DENTAL_CLINIC = 'عيادة الأسنان التجريبية';
 const SEED = 2026_12_25;
 const SECOND_SEED = 2026_12_26;
 
@@ -37,6 +40,8 @@ export const DEMO_ROLES = [
   'reception',
   'accountant',
   'owner-2',
+  'dentist',
+  'assistant',
 ] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
 
@@ -145,7 +150,7 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
       branchId: active[0]?.id,
     });
     await registerDevice(page, 'مكتب المالك');
-    return { page, key, ...owner };
+    return { page, key, clinicId: created.clinic.id, ...owner };
   };
 
   say('first clinic: branches, doctors and the week');
@@ -187,6 +192,20 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
     await expectCall(second.page, 200, 'POST', `/appointments/${booking.id}/arrive`, command());
   }
 
+  say('dental clinic: a dentist, an assistant and four mouths');
+  const third = await createClinic(DENTAL_CLINIC, 'multi_doctor');
+  const keys = new Map<string, string>();
+  const dental = await seedTeeth({
+    owner: third.page,
+    admin,
+    clinicId: third.clinicId,
+    join: async (who) => {
+      const { page, key } = await member(who);
+      keys.set(who.id, key);
+      return page;
+    },
+  });
+
   const clinic = CLINIC;
   await keep(admin, {
     role: 'admin',
@@ -211,5 +230,12 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
     key: accountant.key,
   });
   await keep(second.page, { role: 'owner-2', clinic: SECOND_CLINIC, ...second });
+  for (const [role, who, page] of [
+    ['dentist', dental.dentist, dental.dentistPage],
+    ['assistant', dental.assistant, dental.assistantPage],
+  ] as const) {
+    const key = keys.get(who.id) ?? '';
+    await keep(page, { role, clinic: DENTAL_CLINIC, name: who.name, phone: who.phone, key });
+  }
   return accounts;
 }

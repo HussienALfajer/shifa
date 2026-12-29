@@ -12,7 +12,6 @@ import { useRefetchOnSignal } from '../../realtime/index.ts';
 import type { SessionView } from '../../session.ts';
 import type { Visit } from '../data.ts';
 import { useClinicalText } from '../text.ts';
-import type { NoteSaver } from './note-saver.ts';
 
 /** Whose queue it can be: the visit's own doctor, who calls. */
 const calls = (session: SessionView | undefined, visit: Visit) =>
@@ -25,13 +24,14 @@ const calls = (session: SessionView | undefined, visit: Visit) =>
 export function useNext({
   tenantId,
   visit,
-  saver,
+  flush,
   session,
   online,
 }: {
   tenantId: string;
   visit: Visit;
-  saver: NoteSaver;
+  /** Sends what was written here; false when some of it did not arrive. */
+  flush: () => Promise<boolean>;
   session: SessionView | undefined;
   online: boolean;
 }): ReactNode {
@@ -72,9 +72,9 @@ export function useNext({
   const notice = board.notices[card.queueId];
   const press = async () => {
     setSaving(true);
-    const saved = await saver.flush();
+    const saved = await flush();
     setSaving(false);
-    if (saved === 'saved') next.press(read.data, card);
+    if (saved) next.press(read.data, card);
     else toast.show({ type: 'warning', title: text('nextUnsaved') });
   };
   return (

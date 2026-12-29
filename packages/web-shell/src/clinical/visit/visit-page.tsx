@@ -136,7 +136,7 @@ function OneVisit({ id }: { id: string }) {
 
   const own = visit.data?.own === true && visit.data.appointment !== null;
   return (
-    <AppFrame current={own ? 'myQueue' : 'patients'} title="" description="">
+    <AppFrame current={own ? 'myQueue' : 'patients'} title="" description="" sticks>
       <RealtimeProvider fetchToken={fetchToken} off={(session?.branchId ?? null) === null}>
         {body}
       </RealtimeProvider>

@@ -11,6 +11,7 @@ import { AppointmentsCard } from '../../appointments/chart-card/appointments-car
 import { accountAccess, BalanceReadError, usePatientBalance } from '../../billing/account-data.ts';
 import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
 import { BalanceCard } from '../../billing/balance/balance-card.tsx';
+import { useCapabilities } from '../../capabilities.ts';
 import type { Alert } from '../../clinical/alerts.tsx';
 import { ChartAlerts } from '../../clinical/chart/chart-alerts.tsx';
 import { ClinicalTab } from '../../clinical/chart/clinical-tab.tsx';
@@ -21,16 +22,18 @@ import { useChartRecord } from '../../clinical/chart/use-chart-record.ts';
 import { FilesPanel } from '../../clinical/files/files-panel.tsx';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
+import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
 import { useClinicalText } from '../../clinical/text.ts';
 import type { SessionView } from '../../session.ts';
 import { holds, type PatientChart } from '../data.ts';
 
-const TABS = ['data', 'clinical', 'history', 'files', 'appointments', 'billing'] as const;
+const TABS = ['data', 'clinical', 'teeth', 'history', 'files', 'appointments', 'billing'] as const;
 type ChartTab = (typeof TABS)[number];
 
 const TAB_WORD = {
   data: 'chartTabData',
   clinical: 'chartTabClinical',
+  teeth: 'chartTabTeeth',
   history: 'chartTabHistory',
   files: 'attachFiles',
   appointments: 'chartTabAppointments',
@@ -39,11 +42,12 @@ const TAB_WORD = {
 
 const CLINICIANS: ReadonlySet<string> = new Set(['doctor', 'assistant']);
 
-function useTab(session: SessionView | undefined) {
+function useTab(session: SessionView | undefined, hasTeeth: boolean) {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   const shown = TABS.filter(
     (tab) =>
+      (tab !== 'teeth' || hasTeeth || search['tab'] === tab) &&
       (tab !== 'appointments' || holds(session, 'appointments.view')) &&
       (tab !== 'billing' || accountAccess(session).view),
   );
@@ -140,12 +144,19 @@ export function ChartTabs({
   const navigate = useNavigate();
   const tenantId = session?.tenantId ?? '';
   const patientId = chart.id;
-  const { tab, shown, go } = useTab(session);
+  const may = readsRecord(session);
+  // Told by the clinic's features; after they lapsed, by the record itself, once it was read.
+  const { data: features } = useCapabilities(tenantId);
+  const pack = features ? features.entitlements['pack.dental'] === true : undefined;
+  const [recorded, setRecorded] = useState(false);
+  const { tab, shown, go } = useTab(session, pack === true || recorded);
+  const [opened, setOpened] = useState(false);
+  if (tab === 'teeth' && !opened) setOpened(true);
   const tabs = useTabInView(shown.indexOf(tab));
   const [target, setTarget] = useState<HistoryTarget | null>(null);
   const into = chart.mergedInto;
-  const may = readsRecord(session);
   const record = useChartRecord({ tenantId, patientId, reads: may && into === null, tab });
+  if ((record.summary.data?.teeth ?? null) !== null && !recorded) setRecorded(true);
   const closed = !may || record.denied !== undefined;
   const owner = session?.roles.some((r) => r.role === 'owner') === true;
   const why = record.denied?.why ?? (owner ? 'ownerOff' : 'role');
@@ -163,7 +174,7 @@ export function ChartTabs({
     toHistory(itemId === null ? { card: 'allergy' } : { itemId });
   };
   /** A clinical tab, or why there is none. */
-  const clinical = (name: 'clinical' | 'history' | 'files', body: ReactNode) => {
+  const clinical = (name: 'clinical' | 'teeth' | 'history' | 'files', body: ReactNode) => {
     const title = text(TAB_WORD[name]);
     if (closed && !(name === 'files' && attaches && why === 'role'))
       return (
@@ -224,6 +235,20 @@ export function ChartTabs({
             />,
           )}
         </TabPanel>
+        {/* Stays once it was opened: each reading of the mouth is audited. */}
+        {opened && shown.includes('teeth') && (
+          <div role="tabpanel" aria-label={text('chartTabTeeth')} hidden={tab !== 'teeth'}>
+            {clinical(
+              'teeth',
+              <ChartTeeth
+                tenantId={tenantId}
+                patientId={patientId}
+                active={tab === 'teeth'}
+                isOff={pack === false}
+              />,
+            )}
+          </div>
+        )}
         <TabPanel value="history">
           {clinical(
             'history',

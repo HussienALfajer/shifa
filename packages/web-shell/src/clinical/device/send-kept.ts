@@ -9,9 +9,17 @@ import { notTheirs } from '../files/queue-owner.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
 import { draftSender } from '../prescription/data.ts';
 import { DraftSaver } from '../prescription/draft-saver.ts';
+import { teethSender } from '../teeth/send-teeth.ts';
+import { TeethSaver } from '../teeth/teeth-saver.ts';
 import { NoteSaver } from '../visit/note-saver.ts';
 import { noteSender } from '../visit/send-note.ts';
-import type { KeptDiagnosis, KeptDraft, KeptPrescription, KeptVitals } from './store.ts';
+import type {
+  KeptDiagnosis,
+  KeptDraft,
+  KeptPrescription,
+  KeptTeethRow,
+  KeptVitals,
+} from './store.ts';
 
 type Api = ShellClient['api'];
 type QueuedWrite = KeptVitals | KeptDiagnosis;
@@ -86,6 +94,37 @@ export async function sendRx(
   if (state.kind === 'incomplete') return { kind: 'stopped', problem: 'draft_incomplete', draft };
   if (state.kind !== 'refused' || (await notTheirs(api, owner))) return { kind: 'later' };
   return { kind: 'stopped', problem: state.closed ? 'draft_closed' : 'draft_refused', draft };
+}
+
+export type TeethOutcome =
+  | { kind: 'sent' }
+  | { kind: 'later' }
+  | { kind: 'stopped'; problem: string; teeth: KeptTeethRow['teeth'] };
+
+/**
+ * What was recorded on the teeth, as its open visit would send it (B-01-05). A tooth another wrote on
+ * since, or a refusal, stops the row once the rest is sent; a signed visit stops it whole.
+ */
+export async function sendTeeth(
+  api: Api,
+  owner: QueueOwner,
+  row: KeptTeethRow,
+): Promise<TeethOutcome> {
+  const send = teethSender(api, row.visitId);
+  const saver = new TeethSaver({
+    visitId: row.visitId,
+    me: '',
+    // Asked before each part of a long row: somebody else may have signed in meanwhile.
+    send: async (body) => ((await notTheirs(api, owner)) ? { kind: 'none' } : send(body)),
+  });
+  saver.restore(row.teeth);
+  const end = await saver.flush();
+  const teeth = saver.kept();
+  if (teeth === null) return { kind: 'sent' };
+  if (end === 'conflict' || end === 'refused') return { kind: 'stopped', problem: end, teeth };
+  const { state } = saver.view();
+  if (state.kind !== 'closed' || (await notTheirs(api, owner))) return { kind: 'later' };
+  return { kind: 'stopped', problem: state.code, teeth };
 }
 
 const post = (api: Api, row: QueuedWrite): Promise<ClinicalResult<unknown>> =>

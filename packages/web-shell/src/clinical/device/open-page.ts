@@ -1,11 +1,14 @@
 // What is written on an open page, a visit's note (slice A-07-16; spec A-07 criterion 27) or a
-// prescription's draft (A-08-08), kept on the device as it is typed, online too: a closed tab or a
-// lost power loses at most the last moment. One page of the browser keeps the same note or draft at
-// a time (a lock each); another page with it only saves to the server, as before, until the first
-// one closes. What the device held from before is given back to the page first.
+// prescription's draft (A-08-08) or a visit's teeth (B-01-05), kept on the device as it is typed,
+// online too: a closed tab or a lost power loses at most the last moment. One page of the browser
+// keeps the same note or draft at a time (a lock each); another page with it only saves to the
+// server, as before, until the first one closes. What the device held from before is given back to
+// the page first.
+
+import type { KeptTeeth } from '../teeth/teeth-view.ts';
 import type { KeptNote } from '../visit/note-saver.ts';
 import { holdLock, type Release } from './locks.ts';
-import type { DeviceStore, KeptRx } from './store.ts';
+import { type DeviceStore, type KeptRx, teethRow } from './store.ts';
 
 /** How often what is being typed is written to the device. */
 export const KEEP_MS = 300;
@@ -202,6 +205,7 @@ export class OpenPage<Kept> {
 
 export type OpenNote = OpenPage<KeptNote>;
 export type OpenPrescription = OpenPage<KeptRx>;
+export type OpenTeeth = OpenPage<KeptTeeth>;
 
 /** The row of the visit's note. */
 export const notePlace = (visitId: string, patientName: string): Place<KeptNote> => ({
@@ -219,4 +223,23 @@ export const rxPlace = (id: string, visitId: string, patientName: string): Place
   put: ({ writes }, draft, at) =>
     writes.put({ kind: 'prescription', id, at, patientName, visitId, draft, problem: null }),
   remove: ({ writes }) => writes.remove(id),
+});
+
+/** The row of what was recorded on the visit's teeth, among what is sent by itself. */
+export const teethPlace = (visitId: string, patientName: string): Place<KeptTeeth> => ({
+  get: async ({ writes }) => {
+    const row = await writes.get(teethRow(visitId));
+    return row?.kind === 'teeth' ? row.teeth : null;
+  },
+  put: ({ writes }, teeth, at) =>
+    writes.put({
+      kind: 'teeth',
+      id: teethRow(visitId),
+      at,
+      patientName,
+      visitId,
+      teeth,
+      problem: null,
+    }),
+  remove: ({ writes }) => writes.remove(teethRow(visitId)),
 });

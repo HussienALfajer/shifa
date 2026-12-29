@@ -4,8 +4,12 @@
 // `dental.chart.assist` who also reads the visit, since every answer carries the mouth. Never in a
 // support session. The clinic's `pack.dental` is asked by the write's route; here, for what a
 // screen may offer.
+
+import type { MouthAccess } from '@shifa/contracts';
 import { doctorProfile, membership, type Tx } from '@shifa/db';
 import { and, eq } from 'drizzle-orm';
+import { featureOn } from '../entitlements/index.ts';
+import { chartHasTeeth } from './teeth-store.ts';
 import { type ClinicalWho, mayRead, ownWritable, type ReadableVisit } from './visit-access.ts';
 
 export const DENTAL_PACK = 'pack.dental';
@@ -43,4 +47,22 @@ export async function toothWriter(
   if (!own && !mayAssist(who, branchId)) return null;
   if (!(await isDentist(tx, doctorMemberId))) return null;
   return own ? 'dentist' : 'assistant';
+}
+
+/**
+ * What the visit, or the chart alone, has of the dental chart. A clinic without `pack.dental` and
+ * without a record of it says nothing of teeth.
+ */
+export async function mouthAccess(
+  tx: Tx,
+  who: ClinicalWho,
+  patientId: string,
+  visit: ReadableVisit | null,
+  now: Date,
+): Promise<MouthAccess | null> {
+  if (!(await featureOn(tx, who.scope.tenantId, DENTAL_PACK, now))) {
+    return (await chartHasTeeth(tx, patientId)) ? 'off' : null;
+  }
+  const records = visit?.row.state === 'draft' && (await toothWriter(tx, who, visit)) !== null;
+  return records ? 'record' : 'read';
 }

@@ -16,6 +16,7 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { clearUploads, type QueueOwner } from '../files/queue-store.ts';
 import type { UploadQueue } from '../files/upload-queue.ts';
 import { useUploads } from '../files/uploads.tsx';
+import { useDentalText } from '../teeth/text.ts';
 import { useClinicalText } from '../text.ts';
 import type { ClinicalDevice } from './device.ts';
 import { countOf, type Left, linesOf, lostOf, sentShare } from './left.ts';
@@ -87,6 +88,7 @@ export function ClinicalSignOut({
   onAnswer: (answer: ClinicalAnswer) => void;
 }) {
   const text = useClinicalText();
+  const dental = useDentalText();
   const online = useOnline();
   const { device } = useDevice();
   const { queue } = useUploads();
@@ -103,7 +105,7 @@ export function ClinicalSignOut({
     };
   }, []);
   const left = leftOf(device, queue);
-  const lines = linesOf(text, left);
+  const lines = linesOf(text, dental, left);
 
   const send = async () => {
     const { signal } = stop.current;

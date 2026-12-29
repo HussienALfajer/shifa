@@ -22,6 +22,7 @@ describe('«تم اليوم»', () => {
     const c = first().plan(46, 'crown').open('second', '2026-12-22');
     c.today = '2026-12-23';
     expect(c.why(c.doing(46, 'crown', '2026-12-24'))).toBe('future_date');
+    expect(c.why(c.doing(46, 'crown', '1899-12-31'))).toBe('not_allowed');
     c.done(46, 'crown');
     expect(c.record(46, 'crown').values.doneOn).toBe('2026-12-22');
     c.on('undo', 46, 'crown').done(46, 'crown', '2026-12-10');

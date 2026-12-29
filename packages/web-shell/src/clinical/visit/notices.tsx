@@ -25,6 +25,7 @@ export function VisitNotices({
   session,
   kept,
   savedAt,
+  onTeeth = false,
 }: {
   visit: Visit;
   view: NoteView;
@@ -34,6 +35,8 @@ export function VisitNotices({
   kept: KeptOnDevice;
   /** The last save on the server. */
   savedAt: string;
+  /** The teeth are in front, and say of themselves what they wait for and who writes on them. */
+  onTeeth?: boolean;
 }) {
   const text = useClinicalText();
   const conflicts = view.sections.filter((s) => s.conflict !== null);
@@ -41,7 +44,7 @@ export function VisitNotices({
   const signed = visit.state === 'signed';
   return (
     <>
-      {!online && writing && (
+      {!online && writing && !onTeeth && (
         <Callout
           data-testid="visit-offline"
           tone="warning"
@@ -62,7 +65,7 @@ export function VisitNotices({
         </Callout>
       )}
       {view.state.kind === 'refused' && <Refused visit={visit} view={view} kept={kept} />}
-      {!visit.own && !signed && !visit.supportSession && (
+      {!visit.own && !signed && !visit.supportSession && !onTeeth && (
         <Callout tone="info" icon="eye" title={text('otherDoctorTitle', { name: doctor.name })}>
           {text(writesNotes(session) ? 'otherDoctorAddendum' : 'otherDoctorText')}
         </Callout>

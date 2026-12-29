@@ -44,7 +44,7 @@ export function dotAt(
 
 /** How many signs a number takes beside it, up to the sheet's edge; 0: there is room under it. */
 export function besideNumber({ x, y }: Spot, numbers: readonly Spot[], w: number): number {
-  const close = numbers.some((o) => o.y > y && o.y - y < 41 && Math.abs(o.x - x) < 36);
+  const close = numbers.some((o) => o.y > y && o.y - y < 39 && Math.abs(o.x - x) < 36);
   return close ? Math.max(0, Math.floor((Math.min(x, w - x) - 15) / 21)) : 0;
 }
 

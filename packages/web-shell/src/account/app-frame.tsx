@@ -183,6 +183,7 @@ export function AppFrame({
   description,
   actions,
   banner,
+  sticks = false,
   children,
 }: {
   current: Place;
@@ -192,6 +193,11 @@ export function AppFrame({
   actions?: ReactNode;
   /** Above the bar, after the announcements: what is true of the whole page («غير متصل», A-13-03). */
   banner?: ReactNode;
+  /**
+   * Its bars stay in sight while it scrolls (B-01-05). Otherwise `main` is what sticky keeps to, and
+   * it never scrolls itself: a wide child scrolls in it sideways instead.
+   */
+  sticks?: boolean;
   children: ReactNode;
 }) {
   const text = useText();
@@ -358,7 +364,12 @@ export function AppFrame({
             </Button>
           </nav>
         )}
-        <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5 md:px-8 md:py-7">
+        <main
+          className={cn(
+            'flex min-w-0 flex-1 flex-col gap-5 px-4 py-5 md:px-8 md:py-7',
+            sticks ? 'overflow-x-clip' : 'overflow-auto',
+          )}
+        >
           {/* A page whose record header is its heading (a patient's chart, A-03-09) passes none. */}
           {title !== '' && (
             <div className="flex flex-wrap items-start gap-3">

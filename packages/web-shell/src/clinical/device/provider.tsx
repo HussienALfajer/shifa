@@ -19,6 +19,7 @@ import { useShell } from '../../providers.tsx';
 import { queueKey } from '../../queue/data.ts';
 import { type SessionView, useSession } from '../../session.ts';
 import { visitKey } from '../data.ts';
+import { teethKey } from '../teeth/data.ts';
 import type { ClinicalDevice, DeviceView } from './device.ts';
 
 interface Kept {
@@ -32,7 +33,12 @@ const NOTHING: Kept = { device: null, key: undefined };
 const EMPTY: DeviceView = { ready: false, drafts: [], writes: [] };
 const DeviceContext = createContext<Kept>(NOTHING);
 
-const KEYS = ['clinical.notes.write', 'clinical.intake.write', 'clinical.attachments.upload'];
+const KEYS = [
+  'dental.chart.assist',
+  'clinical.notes.write',
+  'clinical.intake.write',
+  'clinical.attachments.upload',
+];
 
 /** Null: a session that writes nothing to keep, or not yet (the second factor is owed). */
 const clinicOf = (app: string, session: SessionView | undefined): string | null =>
@@ -81,6 +87,8 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         const visitId = 'note' in row ? row.id : row.visitId;
         if (visitId !== null)
           void queryClient.invalidateQueries({ queryKey: visitKey(tenantId, visitId) });
+        if ('teeth' in row)
+          void queryClient.invalidateQueries({ queryKey: teethKey(tenantId, row.visitId) });
         if ('body' in row && row.kind === 'vitals')
           void queryClient.invalidateQueries({ queryKey: queueKey(tenantId) });
       });

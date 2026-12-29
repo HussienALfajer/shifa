@@ -70,9 +70,16 @@ function dated(values: ToothValues, { visit }: Context): ToothValues {
   const may = values.status === 'here_before' || values.status === 'elsewhere';
   return may ? values : { ...values, doneOn: null };
 }
+/** Earlier days are not taken (the contract's `DoneOn`): a year typed wrong. */
+export const DONE_FROM = '1900-01-01';
+const whyNotDay = (day: string, today: string): Refusal | null => {
+  if (day > today) return { code: 'future_date' };
+  return day < DONE_FROM ? impossible('not_allowed') : null;
+};
 /** What is said must be true today: a day not to come, a planned extraction's reason. */
 function whyNotTrue(values: ToothValues, { today }: Context): Refusal | null {
-  if (values.doneOn !== null && values.doneOn > today) return { code: 'future_date' };
+  const wrongDay = values.doneOn === null ? null : whyNotDay(values.doneOn, today);
+  if (wrongDay) return wrongDay;
   const why = values.reason ?? values.reasonText;
   return values.item === 'extracted' && isPlanned(values) && why === null
     ? { code: 'missing_reason' }
@@ -152,7 +159,8 @@ function markDone(
 ): Outcome {
   if (!held.every((r) => isPlanned(r.values))) return refused(impossible('not_allowed'));
   const doneOn = command.doneOn ?? context.visit.day;
-  if (doneOn > context.today) return refused({ code: 'future_date' });
+  const wrongDay = whyNotDay(doneOn, context.today);
+  if (wrongDay) return refused(wrongDay);
   const units = held.map((r): Unit => {
     // Of a plan partly done already, what is left is done now. Sent to another dentist, it was
     // done there.

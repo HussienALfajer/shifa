@@ -10,6 +10,7 @@ import { useShell } from '../../providers.tsx';
 import { useQueueSignals } from '../../realtime/index.ts';
 import { type Visit, visitKey } from '../data.ts';
 import { type KeptOnDevice, useOpenPage } from '../device/use-open-page.ts';
+import { teethKey } from '../teeth/data.ts';
 import { NoteSaver } from './note-saver.ts';
 import { noteSender } from './send-note.ts';
 
@@ -68,10 +69,18 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
   const heard = useRef<number[]>([]);
   const held = useRef(0);
   const { id } = visit;
+  const hasTeeth = visit.teeth !== null;
   const reread = useCallback(
     () => queryClient.invalidateQueries({ queryKey: visitKey(tenantId, id) }),
     [queryClient, tenantId, id],
   );
+  /** With the teeth, which are read apart: whoever wrote on either changed the visit's version. */
+  const rereadAll = useCallback(async () => {
+    const teeth = hasTeeth
+      ? queryClient.invalidateQueries({ queryKey: teethKey(tenantId, id) })
+      : undefined;
+    await Promise.all([reread(), teeth]);
+  }, [reread, hasTeeth, queryClient, tenantId, id]);
   const settle = useCallback(() => {
     if (saver.busy || held.current > 0 || heard.current.length === 0) return;
     const versions = heard.current;
@@ -79,32 +88,36 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     const shown = queryClient.getQueryData<Visit>(visitKey(tenantId, id));
     // Nothing of a signed visit moves without its version; a draft's services do (A-07-06).
     const known = shown?.state === 'signed' ? shown.version : 0;
-    if (versions.filter((v) => !saver.takeOwn(v) && v > known).length > 0) void reread();
-  }, [saver, reread, queryClient, tenantId, id]);
+    if (versions.filter((v) => !saver.takeOwn(v) && v > known).length > 0) void rereadAll();
+  }, [saver, rereadAll, queryClient, tenantId, id]);
   // Both channels of the visit say that they missed something, and so does the browser: one read.
   const missed = useRef<ReturnType<typeof setTimeout> | null>(null);
   // So do a file written here and its own signal (A-07-14). A quick one is never made to wait by a
   // slow one after it, as a cancelled document's own signal.
   const waits = useRef(0);
+  const withTeeth = useRef(false);
   const gather = useCallback(
-    (asked: number) => {
+    (asked: number, teeth = false) => {
+      if (teeth) withTeeth.current = true;
       const ms = missed.current === null ? asked : Math.min(asked, waits.current);
       if (missed.current !== null) clearTimeout(missed.current);
       waits.current = ms;
       missed.current = setTimeout(() => {
         missed.current = null;
-        void reread();
+        const all = withTeeth.current;
+        withTeeth.current = false;
+        void (all ? rereadAll() : reread());
       }, ms);
     },
-    [reread],
+    [reread, rereadAll],
   );
   const filesChanged = useCallback(() => {
     gather(MISSED_MS);
   }, [gather]);
   const rereadOnce = useCallback(() => {
     saver.forgetOwn();
-    filesChanged();
-  }, [saver, filesChanged]);
+    gather(MISSED_MS, true);
+  }, [saver, gather]);
   useEffect(
     () => () => {
       if (missed.current !== null) clearTimeout(missed.current);

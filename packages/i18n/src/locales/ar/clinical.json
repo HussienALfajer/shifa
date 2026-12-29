@@ -322,6 +322,7 @@
   "chartTabs": "أقسام الملف",
   "chartTabData": "البيانات",
   "chartTabClinical": "السجل السريري",
+  "chartTabTeeth": "الأسنان",
   "chartTabHistory": "التاريخ المرضي",
   "chartTabAppointments": "المواعيد",
   "chartTabBilling": "الفواتير",
@@ -933,6 +934,10 @@
   "keptDiagnosis": "تشخيص: {name}",
   "keptRx": "وصفة: {drugs}",
   "keptRxAdvice": "نصائح الوصفة",
+  "keptTeethCount": "{count, plural, zero {لا شيء على الأسنان} one {تسجيل على الأسنان} two {تسجيلان على الأسنان} few {{count} تسجيلات على الأسنان} many {{count} تسجيلًا على الأسنان} other {{count} تسجيل على الأسنان}}",
+  "keptTeethConflict": "سُجّل على السن نفسه من جهاز آخر. افتح الزيارة واختر ما يبقى.",
+  "keptTeethRefused": "لم يُقبل بعض ما سُجّل على الأسنان. افتح الزيارة واقرأ السبب.",
+  "keptTeethSigned": "وُقّعت الزيارة قبل وصوله. سجّل ما يلزم في زيارة جديدة.",
   "keptOpenRx": "افتح الوصفة",
   "keptOpenRxOf": "افتح وصفة {name}",
   "keptDraftChanged": "تغيّرت الوصفة على جهاز آخر. افتحها واختر النسخة التي تبقى.",
@@ -967,6 +972,7 @@
   "signOutRowVitals": "علامات لم تُرسل",
   "signOutRowDiagnosis": "تشخيص لم يُرسل",
   "signOutRowRx": "وصفة لم تُرسل",
+  "signOutRowTeeth": "تسجيل على الأسنان لم يُرسل",
   "signOutRowOf": "زيارة {name}",
   "signOutRowFiles": "ملفات في الطابور",
   "signOutRowFilesOf": "ملف {name}",
@@ -985,5 +991,6 @@
   "signOutLostVitals": "علامات {name}",
   "signOutLostDiagnosis": "تشخيص «{diagnosis}» في زيارة {name}",
   "signOutLostRx": "أسطر وصفة {name}",
+  "signOutLostTeeth": "ما سُجّل على أسنان {name}",
   "signOutLostFiles": "{count, plural, zero {لا ملفات} one {ملف لم يُرفع} two {ملفان لم يُرفعا} few {{count} ملفات لم تُرفع} many {{count} ملفًا لم يُرفع} other {{count} ملف لم يُرفع}}"
 }

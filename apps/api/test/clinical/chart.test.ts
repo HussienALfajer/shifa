@@ -159,6 +159,7 @@ describe('the cards (criteria 16, 48)', () => {
       vitalsTrend: [],
       reviewedHistory: null,
       allowed: ['edit_history', 'mark_reviewed', 'resolve_problem', 'attach'],
+      teeth: null,
     });
   });
 

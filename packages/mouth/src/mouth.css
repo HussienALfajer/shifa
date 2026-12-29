@@ -69,7 +69,8 @@
 
 /* Solid */
 .mouth-solid {
-  height: clamp(440px, calc(100dvh - 330px), 760px);
+  /* What stands over it on the page of a visit, and the bar under it. */
+  height: clamp(440px, calc(100dvh - 410px), 760px);
 }
 .mouth-stage,
 .mouth-over {
@@ -120,6 +121,9 @@
 .mouth-place[data-crowded] .mouth-signs {
   top: 50%;
   translate: 0 -50%;
+}
+.mouth-place[data-crowded="column"] .mouth-signs {
+  flex-direction: column;
 }
 .mouth-place[data-crowded] [data-side="right"] .mouth-signs {
   right: 100%;

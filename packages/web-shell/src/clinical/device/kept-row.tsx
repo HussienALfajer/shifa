@@ -19,6 +19,12 @@ const PROBLEM: Readonly<Record<string, ClinicalKey>> = {
   draft_closed: 'keptDraftClosed',
   draft_incomplete: 'keptDraftIncomplete',
 };
+/** Of what was recorded on the teeth. */
+const TEETH_PROBLEM: Readonly<Record<string, ClinicalKey>> = {
+  conflict: 'keptTeethConflict',
+  refused: 'keptTeethRefused',
+  visit_signed: 'keptTeethSigned',
+};
 /** The same row again would only hear the same. */
 const FINAL = new Set([
   'visit_signed',
@@ -34,6 +40,7 @@ const FINAL = new Set([
 export function KeptRow({
   name,
   problem,
+  teeth = false,
   children,
   onRetry,
   onRemove,
@@ -41,6 +48,7 @@ export function KeptRow({
   /** What it is, in words, for the buttons' labels. */
   name: string;
   problem: string | null;
+  teeth?: boolean;
   children: ReactNode;
   onRetry?: (() => void) | undefined;
   /** Asks first (`useKeptRemoval`). */
@@ -64,11 +72,15 @@ export function KeptRow({
         ) : (
           <span className="flex items-start gap-1 text-caption leading-body text-status-danger-fg">
             <Icon name="warning" />
-            <span>{text(PROBLEM[problem] ?? 'keptRefused')}</span>
+            <span>
+              {text(
+                (teeth ? TEETH_PROBLEM[problem] : undefined) ?? PROBLEM[problem] ?? 'keptRefused',
+              )}
+            </span>
           </span>
         )}
       </span>
-      {problem !== null && !FINAL.has(problem) && onRetry && (
+      {problem !== null && !FINAL.has(problem) && !(teeth && problem === 'refused') && onRetry && (
         <Button variant="ghost" size="sm" onClick={onRetry}>
           {text('retry')}
         </Button>

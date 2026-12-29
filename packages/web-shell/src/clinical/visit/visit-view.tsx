@@ -2,21 +2,31 @@
 // 20, 29–35, 38): the note is written or read by what `allowed` says, never by the role; beside it
 // what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are each
 // written by their own card (A-07-12), through `around`: one read of the visit after each write.
-import { Callout } from '@shifa/ui';
+import { Callout, Tab, TabList, Tabs } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { useIsPhone } from '../../auth/media.ts';
 import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
 import { type Visit, writesNotes } from '../data.ts';
+import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
+import { useFavourites } from '../teeth/data.ts';
+import { TeethMark } from '../teeth/mark.tsx';
+import { AccessNotice, ClashNotices, LostNotices, MergedNotices } from '../teeth/notices.tsx';
+import { barOf, isElsewhere, isWritten } from '../teeth/signing.ts';
+import { TeethTab } from '../teeth/teeth-tab.tsx';
+import { useDentalText } from '../teeth/text.ts';
+import { useRecording } from '../teeth/use-recording.ts';
+import { useVisitTeeth, type VisitTeeth } from '../teeth/use-teeth.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
@@ -30,7 +40,7 @@ import { ServicesCard } from './services-card.tsx';
 import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
 import { VisitBar } from './visit-bar.tsx';
-import { AlertsAndSave, VisitHeader } from './visit-head.tsx';
+import { AlertsAndSave, SlimHead, VisitHeader } from './visit-head.tsx';
 import { VitalsCard } from './vitals-card.tsx';
 
 function VisitCrumbs({ visit, canOpen }: { visit: Visit; canOpen: boolean }) {
@@ -88,6 +98,35 @@ function SignNotice({ problem }: { problem: SignProblem }) {
 }
 
 const COMPLAINT = 'chief_complaint';
+type VisitTab = 'note' | 'teeth';
+
+/** Everything recorded on the teeth of this visit, whichever tab is open. */
+function useTeethOf({
+  tenantId,
+  visit,
+  tab,
+  during,
+  made,
+}: {
+  tenantId: string;
+  visit: Visit;
+  tab: VisitTab;
+  during: <T>(write: () => Promise<T>) => Promise<T>;
+  made: (version: number) => void;
+}) {
+  const text = useDentalText();
+  const phone = useIsPhone();
+  const active = tab === 'teeth';
+  const records = visit.teeth === 'record';
+  // Each reading of the mouth is audited: it is read once somebody looks at it.
+  const [opened, setOpened] = useState(active);
+  if (active && !opened) setOpened(true);
+  const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made });
+  const rec = useRecording({ page: teeth, writes: records, text, phone, active });
+  // An assistant records with those everybody starts from.
+  const favourites = useFavourites(tenantId, records && opened && visit.own);
+  return { text, phone, active, records, teeth, rec, favourites };
+}
 
 export function VisitView({
   tenantId,
@@ -111,9 +150,47 @@ export function VisitView({
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
-  const signing = useSigning({ tenantId, visit, saver, refetch, during });
+  // The dentist's own place in the visit opens first (criterion 1).
+  const [picked, setTab] = useState<VisitTab>(visit.teeth === 'record' ? 'teeth' : 'note');
+  const hasTeeth = visit.teeth !== null;
+  const tab = hasTeeth ? picked : 'note';
+  const dental = useTeethOf({
+    tenantId,
+    visit,
+    tab,
+    during,
+    made: (version) => {
+      saver.made(version);
+    },
+  });
+  const { teeth, rec } = dental;
+  const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
+  // Also when the chart was taken away while something of it waits: it is told, never signed past.
+  const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
+  const signing = useSigning({
+    tenantId,
+    visit,
+    saver,
+    teeth: owesTeeth
+      ? {
+          saver: teeth.saver,
+          isWritten: () => isWritten({ ...teeth, view: teeth.saver.view() }),
+          reread: teeth.reread,
+          elsewhere,
+        }
+      : null,
+    refetch,
+    during,
+  });
   const [copying, setCopying] = useState(false);
-  const next = useNext({ tenantId, visit, saver, session, online });
+  const next = useNext({
+    tenantId,
+    visit,
+    flush: async () =>
+      (await Promise.all([saver.flush(), teeth.saver.flush()])).every((end) => end === 'saved'),
+    session,
+    online,
+  });
   // Why the note is taken no more is on the server: signed elsewhere, or no longer one's own.
   useEffect(() => {
     if (refused) void reread();
@@ -133,6 +210,21 @@ export function VisitView({
   const diagnosing = visit.allowed.includes('add_diagnosis');
   const start = useDiagnosisStart(tenantId, visit.patient.id, diagnosing);
   const canOpen = holds(session, 'patients.view');
+  // The complaint that signing asks for is on the note.
+  useEffect(() => {
+    if (problem === 'empty') setTab('note');
+  }, [problem]);
+  const leaving = (
+    <LeaveQuestion
+      parts={[
+        { saver, kept },
+        { saver: teeth.saver, kept: teeth.kept },
+      ]}
+      begun={Object.keys(rec.drafts).length > 0}
+      online={online}
+      writing={writing}
+    />
+  );
   const bundles = useBundles({
     tenantId,
     visit,
@@ -147,20 +239,48 @@ export function VisitView({
       <div className="flex flex-col gap-5">
         {gone}
         <UnsavedText view={view} kept={kept} />
-        <LeaveQuestion saver={saver} view={view} online={online} kept={kept} writing={writing} />
+        <LostNotices visit={visit} teeth={teeth} text={dental.text} />
+        {leaving}
       </div>
     );
+  const onTeeth = tab === 'teeth';
+  const { text: words } = dental;
   return (
     <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
       <VisitCrumbs visit={visit} canOpen={canOpen} />
-      <VisitHeader visit={visit} />
-      <AlertsAndSave
-        visit={visit}
-        state={view.state}
-        writing={writing}
-        online={online}
-        keeps={kept.keeps}
-      />
+      {onTeeth ? (
+        <SlimHead visit={visit} identity={words('identity')} />
+      ) : (
+        <VisitHeader visit={visit} />
+      )}
+      {hasTeeth && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Tabs
+            value={tab}
+            onValueChange={(to) => {
+              setTab(to === 'teeth' ? 'teeth' : 'note');
+            }}
+          >
+            <TabList aria-label={words('tabs')}>
+              <Tab value="note">{words('tabNote')}</Tab>
+              <Tab value="teeth">{words('tabTeeth')}</Tab>
+            </TabList>
+          </Tabs>
+          {/* Over the note it is told only when it is not simply saved: the note says its own. */}
+          {(onTeeth || (dental.records && teeth.view.state.kind !== 'saved')) && (
+            <TeethMark visit={visit} teeth={teeth} text={words} />
+          )}
+        </div>
+      )}
+      {!onTeeth && (
+        <AlertsAndSave
+          visit={visit}
+          state={view.state}
+          writing={writing}
+          online={online}
+          keeps={kept.keeps}
+        />
+      )}
       <VisitNotices
         visit={visit}
         view={view}
@@ -169,11 +289,41 @@ export function VisitView({
         session={session}
         kept={kept}
         savedAt={saver.savedAt}
+        onTeeth={onTeeth}
       />
+      {owesTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
+      {owesTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
+      {onTeeth && <MergedNotices page={teeth} rec={rec} text={words} />}
+      {onTeeth && (
+        <AccessNotice
+          access={visit.teeth}
+          isOpen={visit.state === 'draft'}
+          offline={online ? null : { kept: teeth.kept.keeps }}
+          text={words}
+        />
+      )}
       {writing && problem !== null && <SignNotice problem={problem} />}
       {bundles.applied}
       {writing && bundles.dialog}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+      {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
+      {hasTeeth && (
+        <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
+          <TeethTab
+            page={teeth}
+            rec={rec}
+            text={words}
+            phone={dental.phone}
+            active={onTeeth}
+            alerts={visit.alerts}
+            favourites={dental.favourites}
+          />
+        </div>
+      )}
+      <div
+        {...(hasTeeth ? { role: 'tabpanel', 'aria-label': words('tabNote') } : {})}
+        hidden={onTeeth}
+        className={onTeeth ? undefined : 'grid grid-cols-1 items-start gap-5 lg:grid-cols-3'}
+      >
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           {writing ? (
             <NoteCard
@@ -241,8 +391,13 @@ export function VisitView({
         signing={signing}
         problem={problem}
         next={next}
+        teeth={
+          owesTeeth
+            ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
+            : null
+        }
       />
-      <LeaveQuestion saver={saver} view={view} online={online} kept={kept} writing={writing} />
+      {leaving}
     </div>
   );
 }

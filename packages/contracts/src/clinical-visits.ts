@@ -14,6 +14,7 @@ import { VisitPrescription } from './clinical-prescription-shapes.ts';
 import {
   Addendum,
   ClinicalAction,
+  MouthAccess,
   PatientHead,
   VisitAppointment,
   VisitDoctor,
@@ -95,6 +96,8 @@ export const Visit = z
     updatedAt: Stamp,
     allowed: z.array(ClinicalAction),
     supportSession: z.boolean(),
+    /** «الأسنان» beside the note (B-01-05); null: this clinic has no dental chart. */
+    teeth: MouthAccess.nullable(),
   })
   .meta({ id: 'Visit' });
 export type Visit = z.infer<typeof Visit>;

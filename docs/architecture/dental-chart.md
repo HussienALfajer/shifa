@@ -1,7 +1,7 @@
 # Dental chart
 
-Status: Living · Last updated: 2026-12-28 · Owner: product owner
-Sources: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [screen contract](../specs/dental/B-01-screen-contract.md), slices [B-01-02](../slices/B-01-02-chart-core.md) and [B-01-03](../slices/B-01-03-weak-connection-and-conflicts.md)
+Status: Living · Last updated: 2026-12-29 · Owner: product owner
+Sources: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [screen contract](../specs/dental/B-01-screen-contract.md), slices [B-01-02](../slices/B-01-02-chart-core.md), [B-01-03](../slices/B-01-03-weak-connection-and-conflicts.md) and [B-01-05](../slices/B-01-05-ui-recording.md)
 
 How the teeth are stored, decided on and written: `packages/dental-chart` (the rules), the table `tooth_event`, and the files `teeth*` of the API's module `clinical`. The rules themselves are in the spec; "the trial" is the [automated one](../spikes/s8-automated-trial.md), "the critic" the critique of the slice's plan.
 
@@ -51,3 +51,9 @@ How the teeth are stored, decided on and written: `packages/dental-chart` (the r
 - Two charts that say the same are not asked about: both lines stay, and `settle` is accepted there too, for one of two equal plans. Other commands work as always; one that ends what one side had leaves no question. On a tooth with records of both sides, taking something back may leave a conflict the merge made (`newProblem` allows it): no new record may.
 
 **The list `dental_diagnoses`.** Versions in `packages/clinical-templates`, reviewed, enabled and hidden on the platform's page as the other lists. While a version is live the mouth read in a dentist's open visit carries it (`diagnosisList`), so it is there without a connection. A `diagnosis` command holds a kind and typed words, or a `diagnosisCode` with its `listVersion`: the server writes the code, the version, and the item's kind and Arabic name, so the record reads the same whatever becomes of the list. A version never enabled answers `unknown_diagnosis`; one enabled before is still taken, for what was picked before the hiding.
+
+**On the screen and on the device (B-01-05).** `packages/web-shell/src/clinical/teeth`.
+- `teeth-saver.ts`, apart from React, is the one writer: a press is decided at once by the package on the mouth last read plus what waits, shown, and sent in its order. The answers are joined to the mouth by the ids of their events (`server-mouth.ts`), so one that comes late takes nothing away.
+- What is not on the server is one row (`teeth`) of the visit in A-07's encrypted store: the queue, the conflicts waiting for a choice and the refusals not read yet. The page of the visit holds its lock; what no page has open is sent by `device.ts` as the other rows are.
+- `stale_tooth` sets the tooth's commands aside as a `clash` (`clash.ts`), which holds that tooth alone; the choice becomes the new commands above. A visit signed or a right taken away meanwhile ends the queue, and what did not arrive stays to be read. One the contract cannot read (`400`) is found by sending one by one, and only it is refused.
+- Signing waits until nothing waits, on the page or in the device's row of the visit, and reads the mouth again after the visit, so that its question names all that is signed. The favourites are read on the dentist's own visit only; an assistant starts from those everybody has.

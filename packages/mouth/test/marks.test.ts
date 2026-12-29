@@ -12,6 +12,7 @@ import {
   toneOf,
 } from '../src/marks.ts';
 import { hasPicture } from '../src/picture.tsx';
+import { crowdedOf } from '../src/solid/crowded.ts';
 import { besideNumber } from '../src/solid/places.ts';
 import { adult, child, mixed, rec } from './build.ts';
 
@@ -154,6 +155,12 @@ describe('the signs of a tooth', () => {
     expect(next(320, 235)).toBeGreaterThan(2);
     expect(next(320, 245)).toBe(0);
     expect(next(340, 235)).toBe(0);
+    // Two signs where one fits stand one over the other, and never on the next number.
+    expect([crowdedOf(1, 1), crowdedOf(2, 1), crowdedOf(2, 0)]).toEqual([
+      'row',
+      'column',
+      undefined,
+    ]);
     // Room for one at the sheet's edge, then for none.
     expect(besideNumber({ x: 40, y: 200 }, [{ x: 40, y: 235 }], 700)).toBe(1);
     expect(besideNumber({ x: 20, y: 200 }, [{ x: 20, y: 235 }], 700)).toBe(0);

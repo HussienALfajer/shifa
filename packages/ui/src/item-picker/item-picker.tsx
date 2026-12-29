@@ -156,7 +156,7 @@ export function ItemPicker({
       >
         <TabList aria-label={words.groups} className="gap-0">
           {all.map((g) => (
-            <Tab key={g.id} value={g.id} className="flex-auto justify-center px-2 text-200">
+            <Tab key={g.id} value={g.id} className="flex-auto justify-center px-1 text-200">
               {g.title}
             </Tab>
           ))}

@@ -10625,6 +10625,7 @@ export interface components {
             medications: components["schemas"]["CurrentMedication"][];
             problems: components["schemas"]["Problem"][];
             reviewedHistory: components["schemas"]["HistoryReviewed"] | null;
+            teeth: components["schemas"]["MouthAccess"] | null;
             vitalsTrend: components["schemas"]["VitalTrend"][];
         };
         ChartTimeline: {
@@ -13149,6 +13150,8 @@ export interface components {
             versions: components["schemas"]["ToothVersion"][];
             writing: components["schemas"]["MouthWriting"] | null;
         };
+        /** @enum {string} */
+        MouthAccess: "record" | "read" | "off";
         /** @enum {string} */
         MouthArea: "mouth" | "upper" | "lower" | "q1" | "q2" | "q3" | "q4";
         MouthDentition: {
@@ -18872,6 +18875,7 @@ export interface components {
             state: components["schemas"]["VisitState"];
             summary: components["schemas"]["VisitChartSummary"];
             supportSession: boolean;
+            teeth: components["schemas"]["MouthAccess"] | null;
             template: components["schemas"]["VisitTemplate"];
             timeZone: string;
             /** Format: date-time */

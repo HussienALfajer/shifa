@@ -44,7 +44,7 @@ export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** One key per member and clinic, as the server derives it; synthetic. */
-function deviceKeyOf(session: SessionView | null): Response {
+export function deviceKeyOf(session: SessionView | null): Response {
   if (!session?.tenantId) return json(403, { error: { code: 'forbidden', message: 'Forbidden' } });
   const { tenantId, userId } = session;
   const seed = `${userId}${tenantId}`.replaceAll('-', '');

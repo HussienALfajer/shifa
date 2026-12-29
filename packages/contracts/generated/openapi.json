@@ -7487,6 +7487,16 @@
               }
             ]
           },
+          "teeth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "vitalsTrend": {
             "items": {
               "$ref": "#/components/schemas/VitalTrend"
@@ -7500,7 +7510,8 @@
           "lastVisits",
           "vitalsTrend",
           "reviewedHistory",
-          "allowed"
+          "allowed",
+          "teeth"
         ],
         "type": "object"
       },
@@ -20295,6 +20306,14 @@
           "diagnosisList"
         ],
         "type": "object"
+      },
+      "MouthAccess": {
+        "enum": [
+          "record",
+          "read",
+          "off"
+        ],
+        "type": "string"
       },
       "MouthArea": {
         "enum": [
@@ -49215,6 +49234,16 @@
           "supportSession": {
             "type": "boolean"
           },
+          "teeth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "template": {
             "$ref": "#/components/schemas/VisitTemplate"
           },
@@ -49272,7 +49301,8 @@
           "createdAt",
           "updatedAt",
           "allowed",
-          "supportSession"
+          "supportSession",
+          "teeth"
         ],
         "type": "object"
       },

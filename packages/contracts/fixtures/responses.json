@@ -6946,7 +6946,8 @@
         "createdAt": "2026-12-23T07:06:00.000Z",
         "updatedAt": "2026-12-23T07:09:00.000Z",
         "allowed": ["edit_note", "add_diagnosis", "edit_diagnosis", "add_vitals"],
-        "supportSession": false
+        "supportSession": false,
+        "teeth": null
       }
     },
     {
@@ -7082,7 +7083,8 @@
         "createdAt": "2026-12-22T07:06:00.000Z",
         "updatedAt": "2026-12-22T07:06:00.000Z",
         "allowed": [],
-        "supportSession": true
+        "supportSession": true,
+        "teeth": "off"
       }
     },
     {
@@ -7977,6 +7979,7 @@
       "name": "a chart's cards",
       "schema": "ChartSummary",
       "body": {
+        "teeth": "read",
         "problems": [],
         "medications": [
           {
