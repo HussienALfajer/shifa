@@ -68,7 +68,14 @@ export const ToothValues = z
 export type ToothValues = z.infer<typeof ToothValues>;
 export const ToothNoteValues = z.object({ text: z.string() }).meta({ id: 'ToothNoteValues' });
 export const ToothDiagnosisValues = z
-  .object({ kind: ToothDiagnosisKind, text: z.string() })
+  .object({
+    kind: ToothDiagnosisKind,
+    /** Typed, or the item's Arabic name when it was picked. */
+    text: z.string(),
+    /** The item of the list `dental_diagnoses` and the version it was picked from; null: typed. */
+    code: z.string().nullable(),
+    listVersion: z.string().nullable(),
+  })
   .meta({ id: 'ToothDiagnosisValues' });
 /** `milkTeeth`: those that stand where the dentition is not `primary`. */
 export const DentitionValues = z
@@ -122,6 +129,8 @@ export const ToothDiagnosisEvent = z
 export const DentitionEvent = z
   .object({ ...event, values: DentitionValues.nullable() })
   .meta({ id: 'DentitionEvent' });
+
+export const MouthSettlementEvent = z.object(event).meta({ id: 'MouthSettlementEvent' });
 
 export const ToothRecordEnded = z
   .object({
@@ -185,9 +194,47 @@ export const MouthDentition = DentitionValues.extend({
 }).meta({ id: 'MouthDentition' });
 export type MouthDentition = z.infer<typeof MouthDentition>;
 
+const Tooth0 = z.union([z.literal(0), ToothNumber]);
+/** A dentist's answer to what two merged charts disagree on; `tooth` null: of the whole mouth. */
+export const MouthSettlement = z
+  .object({ ...record, tooth: ToothNumber.nullable(), events: z.array(MouthSettlementEvent) })
+  .meta({ id: 'MouthSettlement' });
+export type MouthSettlement = z.infer<typeof MouthSettlement>;
+/**
+ * Another chart that was merged into this one: the visits of each that had written on the teeth,
+ * and the last event of either before it. For @shifa/dental-chart's `mouthOf`.
+ */
+export const MouthMerge = z
+  .object({ kept: z.array(z.uuid()), other: z.array(z.uuid()), lastEventId: z.uuid() })
+  .meta({ id: 'MouthMerge' });
+export type MouthMerge = z.infer<typeof MouthMerge>;
+/**
+ * A tooth on which merged charts disagree (`0`: the kind of teeth, or a denture): the records in
+ * question, by the chart they came from, the kept one's first.
+ */
+export const ToothQuestion = z
+  .object({ tooth: Tooth0, charts: z.array(z.array(z.uuid())) })
+  .meta({ id: 'ToothQuestion' });
+export type ToothQuestion = z.infer<typeof ToothQuestion>;
+
+export const DentalDiagnosisItem = z
+  .object({
+    /** `<kind>:<slug>`. */
+    code: z.string(),
+    kind: ToothDiagnosisKind,
+    nameAr: z.string(),
+    nameEn: z.string(),
+  })
+  .meta({ id: 'DentalDiagnosisItem' });
+/** The live version of the platform's list `dental_diagnoses`. */
+export const DentalDiagnosisList = z
+  .object({ version: z.string(), items: z.array(DentalDiagnosisItem) })
+  .meta({ id: 'DentalDiagnosisList' });
+export type DentalDiagnosisList = z.infer<typeof DentalDiagnosisList>;
+
 /** A tooth's version moves with every event on it; tooth `0`: the areas and the dentition. */
 export const ToothVersion = z
-  .object({ tooth: z.union([z.literal(0), ToothNumber]), version: z.int().min(0) })
+  .object({ tooth: Tooth0, version: z.int().min(0) })
   .meta({ id: 'ToothVersion' });
 export type ToothVersion = z.infer<typeof ToothVersion>;
 
@@ -211,4 +258,12 @@ export const mouthRecords = {
   notes: z.array(ToothNote),
   diagnoses: z.array(ToothDiagnosis),
   dentitions: z.array(MouthDentition),
+  settlements: z.array(MouthSettlement),
+};
+/** What the merges of charts left. */
+export const mouthMerges = {
+  /** The oldest first. */
+  merges: z.array(MouthMerge),
+  /** Every tooth a dentist is asked about, also in a write's answer, in the order of their numbers. */
+  settle: z.array(ToothQuestion),
 };

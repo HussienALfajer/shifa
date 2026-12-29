@@ -23,7 +23,11 @@ enum ToothCommandKind {
   @JsonValue('dentition')
   dentition('dentition'),
   @JsonValue('undo')
-  undo('undo');
+  undo('undo'),
+  @JsonValue('set_aside')
+  setAside('set_aside'),
+  @JsonValue('settle')
+  settle('settle');
 
   const ToothCommandKind(this.json);
 

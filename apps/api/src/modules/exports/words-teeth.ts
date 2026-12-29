@@ -17,6 +17,8 @@ export const TEETH_COLUMN_WORDS: Words = {
   detail_text: 'التفصيل بالكلمات',
   diagnosis_kind: 'نوع التشخيص',
   done_on: 'تاريخ تنفيذه',
+  diagnosis_code: 'رمز التشخيص في القائمة (فارغ: مكتوب بالكلمات)',
+  diagnosis_list_version: 'نسخة القائمة التي اختير منها',
   ended_by_record_id: 'السجل الذي حلّ مكانه',
   ended_how: 'كيف انتهى',
   ended_reason: 'لماذا سُجّل خطأً',
@@ -34,6 +36,10 @@ export const TEETH_COLUMN_WORDS: Words = {
 };
 /** Columns another table means something else by. */
 export const TEETH_OF_TABLE: Words = {
+  'tooth_merge.kept': 'من الملف الذي بقي',
+  'tooth_merge.merge_id': 'الدمج: كل زيارات الدمج الواحد تحمل الرقم نفسه',
+  'tooth_merge.merged_at': 'وقت الدمج',
+  'tooth_merge.merged_by': 'من دمج الملفين',
   'tooth_event.day': 'اليوم الذي يُحسب منه في الفم',
   'tooth_event.item': 'ما سُجّل',
   'tooth_event.kind': 'ما حدث للسجل',
@@ -126,12 +132,15 @@ export const TEETH_CODE_WORDS: Readonly<Record<string, Words>> = {
     diagnosis: 'تشخيص',
     dentition: 'تحديد الأسنان الموجودة',
     undo: 'تراجع',
+    set_aside: 'لم يُختر حين كتب اثنان على السن',
+    settle: 'اختيار ما يبقى بعد دمج ملفين',
   },
   'tooth_event.subject': {
     tooth: 'سن أو منطقة',
     note: 'ملاحظة على سن',
     diagnosis: 'تشخيص سن',
     dentition: 'الأسنان الموجودة',
+    settled: 'جواب الطبيب بعد دمج ملفين',
   },
   'tooth_event.kind': {
     added: 'سُجّل',

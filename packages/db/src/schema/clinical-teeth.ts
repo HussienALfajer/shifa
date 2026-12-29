@@ -7,6 +7,9 @@
 //   @shifa/dental-chart, never kept. It hangs off the visit it was written in and holds no chart,
 //   so a chart merge moves it with the visit. The triggers of the custom migration refuse a row for
 //   a signed or deleted visit, and any change of a row.
+// * tooth_merge: append-only; when two charts that both wrote on the teeth were merged, the visits
+//   of each side (B-01-03). It too hangs off the visit and holds no chart. What the charts disagree
+//   on is computed from it and the events.
 // * dental_favourite: a member's favourites bar, for adults and for milk teeth.
 // The keys of `item`, `detail` and `reason` are that package's; here only their shape is checked, so
 // a new one needs no migration.
@@ -32,7 +35,7 @@ import { membership } from './tenancy.ts';
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-export const TOOTH_SUBJECTS = ['tooth', 'note', 'diagnosis', 'dentition'] as const;
+export const TOOTH_SUBJECTS = ['tooth', 'note', 'diagnosis', 'dentition', 'settled'] as const;
 export type ToothSubjectName = (typeof TOOTH_SUBJECTS)[number];
 export const TOOTH_EVENT_KINDS = ['added', 'changed', 'marked_done', 'ended', 'undone'] as const;
 export type ToothEventKindName = (typeof TOOTH_EVENT_KINDS)[number];
@@ -46,6 +49,8 @@ export const TOOTH_COMMANDS = [
   'diagnosis',
   'dentition',
   'undo',
+  'set_aside',
+  'settle',
 ] as const;
 export type ToothCommandName = (typeof TOOTH_COMMANDS)[number];
 export const TOOTH_STATUSES = [
@@ -114,6 +119,9 @@ export const toothEvent = pgTable(
     // … a note or a diagnosis, …
     text: text('text'),
     diagnosisKind: text('diagnosis_kind').$type<ToothDiagnosisKindName>(),
+    /** The item of the platform's list it was picked from, and that list's version. */
+    diagnosisCode: text('diagnosis_code'),
+    diagnosisListVersion: text('diagnosis_list_version'),
     // … or which teeth stand.
     dentition: text('dentition').$type<ToothDentitionName>(),
     milkTeeth: integer('milk_teeth').array(),
@@ -156,12 +164,16 @@ export const toothEvent = pgTable(
     ),
     check(
       'tooth_event_place_check',
-      sql`(${t.tooth} is null or (${t.tooth} / 10 between 1 and 8 and ${t.tooth} % 10 between 1 and case when ${t.tooth} > 50 then 5 else 8 end)) and (${t.area} is null or ${t.area} in (${words(TOOTH_AREAS)})) and case ${t.subject} when 'tooth' then (${t.tooth} is null) <> (${t.area} is null) when 'dentition' then ${t.tooth} is null and ${t.area} is null else ${t.tooth} is not null and ${t.area} is null end and (not ${t.beside} or (${t.subject} = 'tooth' and ${t.tooth} is not null))`,
+      sql`(${t.tooth} is null or (${t.tooth} / 10 between 1 and 8 and ${t.tooth} % 10 between 1 and case when ${t.tooth} > 50 then 5 else 8 end)) and (${t.area} is null or ${t.area} in (${words(TOOTH_AREAS)})) and case ${t.subject} when 'tooth' then (${t.tooth} is null) <> (${t.area} is null) when 'dentition' then ${t.tooth} is null and ${t.area} is null when 'settled' then ${t.area} is null else ${t.tooth} is not null and ${t.area} is null end and (not ${t.beside} or (${t.subject} = 'tooth' and ${t.tooth} is not null))`,
     ),
     // What it says is there with the three kinds that say something, of its own subject only.
     check(
       'tooth_event_values_check',
       sql`(${t.item} is not null) = (${t.subject} = 'tooth' and ${t.kind} in ('added', 'changed', 'marked_done')) and (${t.item} is null) = (${t.status} is null) and (${t.item} is null) = (${t.surfaces} is null) and (${t.item} is null) = (${t.referred} is null) and (${t.item} is not null or (${t.detail} is null and ${t.detailText} is null and ${t.reason} is null and ${t.reasonText} is null and ${t.groupId} is null and ${t.role} is null and ${t.doneOn} is null)) and (${t.groupId} is null) = (${t.role} is null) and (${t.text} is not null) = (${t.subject} in ('note', 'diagnosis') and ${t.kind} in ('added', 'changed')) and (${t.diagnosisKind} is not null) = (${t.subject} = 'diagnosis' and ${t.kind} in ('added', 'changed')) and (${t.dentition} is not null) = (${t.subject} = 'dentition' and ${t.kind} = 'added') and (${t.dentition} is null) = (${t.milkTeeth} is null)`,
+    ),
+    check(
+      'tooth_event_picked_check',
+      sql`(${t.diagnosisCode} is null) = (${t.diagnosisListVersion} is null) and (${t.diagnosisCode} is null or (${t.diagnosisKind} is not null and ${t.diagnosisCode} ~ '^[a-z]+:[a-z-]{1,50}$' and ${t.diagnosisListVersion} ~ '^[0-9a-z.]{1,20}$'))`,
     ),
     check(
       'tooth_event_shape_check',
@@ -171,6 +183,29 @@ export const toothEvent = pgTable(
       'tooth_event_end_check',
       sql`(${t.endedHow} is not null) = (${t.kind} = 'ended') and (${t.endedHow} is null or ${t.endedHow} in (${words(TOOTH_ENDS)})) and (${t.endedHow} is not null or (${t.endedReason} is null and ${t.endedSurfaces} is null and ${t.endedByRecordId} is null)) and (${t.endedReason} is null or char_length(${t.endedReason}) between 1 and 200) and (${t.endedSurfaces} is null or ${t.endedSurfaces} <@ array[${words(TOOTH_SURFACES)}]::text[]) and (${t.undoes} is not null) = (${t.kind} = 'undone')`,
     ),
+  ],
+);
+
+export const toothMerge = pgTable(
+  'tooth_merge',
+  {
+    tenantId: tenantId(),
+    mergeId: uuid('merge_id').notNull(),
+    visitId: uuid('visit_id').notNull(),
+    /** Of the chart that was kept; false: of the one merged into it. */
+    kept: boolean('kept').notNull(),
+    mergedBy: uuid('merged_by').notNull(),
+    /** After every event the two charts had. */
+    mergedAt: at('merged_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'tooth_merge_pkey', columns: [t.tenantId, t.mergeId, t.visitId] }),
+    index('tooth_merge_tenant_id_visit_id_idx').on(t.tenantId, t.visitId),
+    foreignKey({
+      name: 'tooth_merge_visit_fk',
+      columns: [t.tenantId, t.visitId],
+      foreignColumns: [visit.tenantId, visit.id],
+    }),
   ],
 );
 

@@ -4,13 +4,17 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'dental_diagnosis_list.dart';
 import 'dentition.dart';
 import 'dentition_by.dart';
 import 'mouth_dentition.dart';
+import 'mouth_merge.dart';
+import 'mouth_settlement.dart';
 import 'mouth_writing.dart';
 import 'tooth_diagnosis.dart';
 import 'tooth_note.dart';
 import 'tooth_number.dart';
+import 'tooth_question.dart';
 import 'tooth_record.dart';
 import 'tooth_version.dart';
 
@@ -24,10 +28,14 @@ class Mouth {
     required this.dentitionBy,
     required this.dentitions,
     required this.diagnoses,
+    required this.diagnosisList,
+    required this.merges,
     required this.milkTeeth,
     required this.notes,
     required this.patientId,
     required this.records,
+    required this.settle,
+    required this.settlements,
     required this.timeZone,
     required this.today,
     required this.versions,
@@ -41,10 +49,15 @@ class Mouth {
   final DentitionBy dentitionBy;
   final List<MouthDentition> dentitions;
   final List<ToothDiagnosis> diagnoses;
+  @JsonKey(includeIfNull: true)
+  final DentalDiagnosisList? diagnosisList;
+  final List<MouthMerge> merges;
   final List<ToothNumber> milkTeeth;
   final List<ToothNote> notes;
   final String patientId;
   final List<ToothRecord> records;
+  final List<ToothQuestion> settle;
+  final List<MouthSettlement> settlements;
   final String timeZone;
   final String today;
   final List<ToothVersion> versions;

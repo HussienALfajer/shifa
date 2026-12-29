@@ -68,6 +68,8 @@ enum ToothImpossible {
   notAllowed('not_allowed'),
   @JsonValue('nothing_to_undo')
   nothingToUndo('nothing_to_undo'),
+  @JsonValue('nothing_to_settle')
+  nothingToSettle('nothing_to_settle'),
   @JsonValue('changed_elsewhere')
   changedElsewhere('changed_elsewhere'),
   @JsonValue('recorded_tooth_lost')

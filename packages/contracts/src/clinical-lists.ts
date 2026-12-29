@@ -4,10 +4,11 @@
 // hidden (a kill switch). Every list answers with the same item shape, so one screen shows them all.
 // Since A-08-02 (spec A-08 criteria 2, 57, 58) also the drugs, Shifa's prescription templates and
 // the reports' wording: their review names a pharmacist or a doctor, and the templates are never
-// live without the drugs.
+// live without the drugs. Since B-01-03 the diagnoses of the tooth card (spec B-01a criterion 17).
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
 import { Dose, DrugForm, DrugRoute, ReviewerRole } from './clinical-drug-shapes.ts';
+import { ToothDiagnosisKind } from './clinical-teeth-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
@@ -32,6 +33,7 @@ export const ClinicalListKey = z
     'drugs',
     'rx_templates',
     'report_wording',
+    'dental_diagnoses',
   ])
   .meta({ id: 'ClinicalListKey' });
 export type ClinicalListKey = z.infer<typeof ClinicalListKey>;
@@ -126,10 +128,10 @@ export const ClinicalListRxLine = z
   .meta({ id: 'ClinicalListRxLine' });
 
 /**
- * One item of any list; the fields a list does not have are null, and `drug` and `lines` are there
- * only for the drugs and the prescription templates. `code` is its stable key: an ICD-10 code,
- * `<vital>:<band>` with the range's `low` and `high`, a drug's id, or `<kind>:<field>:<slug>` of a
- * report's sentence.
+ * One item of any list; the fields a list does not have are null, and `drug`, `lines` and
+ * `diagnosisKind` are there only for the drugs, the prescription templates and the teeth. `code` is its stable key: an ICD-10 code,
+ * `<vital>:<band>` with the range's `low` and `high`, a drug's id, `<kind>:<field>:<slug>` of a
+ * report's sentence, or `<kind>:<slug>` of a tooth's diagnosis.
  */
 export const ClinicalListItem = z
   .object({
@@ -141,6 +143,7 @@ export const ClinicalListItem = z
     high: z.string().nullable(),
     drug: ClinicalListDrug.optional(),
     lines: z.array(ClinicalListRxLine).optional(),
+    diagnosisKind: ToothDiagnosisKind.optional(),
   })
   .meta({ id: 'ClinicalListItem' });
 export type ClinicalListItem = z.infer<typeof ClinicalListItem>;
