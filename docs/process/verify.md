@@ -14,7 +14,8 @@ Purpose: the internals of `pnpm verify`, for work on the checks themselves or wh
 | `pnpm verify:full` | Every step, no Turborepo cache | CI on every PR, on a push to main that its PR did not prove, and at night, as parallel jobs ([what runs when](ci.md)) |
 | `node scripts/verify.mjs docs` | Repository checks only (format, instruction sizes, protected files, root lint, script tests, file length) | CI on a PR or a push to main that changes only `docs/`; documents that code reads (`scripts/lib/doc-inputs.mjs`) count as code |
 
-- Each prints a short summary; full logs are in `.verify/logs/`. One run at a time: a lock refuses the second.
+- Each prints a short summary; full logs are in `.verify/logs/`. One run at a time in a worktree: a lock refuses the second.
+- **One heavy check at a time on a computer**, across worktrees and the owner's other projects: `fast` and `full` wait their turn, up to 30 minutes, then run anyway (`scripts/lib/machine-queue.mjs`). The Stop hook skips its check instead of waiting. `docs`, CI and tests run by path never wait.
 - **Affected** means since the branch left main: the newest merge base of HEAD with `origin/main` (fetched first) and the local `main`, which can be far behind in a cloud session (`scripts/lib/base-ref.mjs`). Review agents diff against `origin/main` for the same reason.
 - **Steps** run in parallel unless they share a resource; `scripts/lib/verify-steps.mjs` says which waits for which and why. Times overlap, so they do not add up.
 - **Green tree:** an all-green fast or full run records the tree (`scripts/lib/green-tree.mjs`), and the Stop hook skips a tree that already passed. The slice's bookkeeping is left out of the record.

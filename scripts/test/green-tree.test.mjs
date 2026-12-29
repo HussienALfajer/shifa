@@ -177,6 +177,15 @@ describe('green tree record (verify and the Stop hook)', () => {
 });
 
 describe('verify modes', () => {
+  it('the Stop hook says so when verify could not run because another check does', () => {
+    const dir = repoWithCodeChange();
+    mkdirSync(join(dir, 'scripts'));
+    writeFileSync(join(dir, 'scripts', 'verify.mjs'), 'process.exit(3);\n');
+    const run = stopHook(dir);
+    assert.equal(run.status, 0);
+    assert.match(JSON.parse(run.stdout).systemMessage, /unchecked/);
+  });
+
   it('refuses an unknown mode before taking the lock', () => {
     const run = spawnSync(process.execPath, [verify, 'everything'], { encoding: 'utf8' });
     assert.equal(run.status, 2);
