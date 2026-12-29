@@ -161,11 +161,12 @@ describe('verifySteps', () => {
     // the step (scripts/lib/e2e.mjs); full mode always runs them.
     assert.ok(!names('fast').includes('e2e'));
     assert.ok(verifySteps('fast', { e2e: true }).some((s) => s.name === 'e2e'));
-    assert.deepEqual(names('full').slice(-8), [
+    assert.deepEqual(names('full').slice(-9), [
       'build',
       'boot',
       'site-image',
       'ui-browser',
+      'mouth-browser',
       'ui-storybook',
       'ui-storybook-build',
       'ui-screenshots',

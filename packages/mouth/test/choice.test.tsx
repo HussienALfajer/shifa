@@ -10,14 +10,18 @@ function Device() {
     <>
       <Page drawing={drawing} onFail={onFail} width={420} />
       <output>{canChoose ? drawing : 'only flat'}</output>
-      <button
-        type="button"
-        onClick={() => {
-          choose(drawing === 'solid' ? 'flat' : 'solid');
-        }}
-      >
-        turn
-      </button>
+      {/* Each by its name: a slow device may turn to the flat one at the very moment of a press. */}
+      {(['solid', 'flat'] as const).map((wish) => (
+        <button
+          key={wish}
+          type="button"
+          onClick={() => {
+            choose(wish);
+          }}
+        >
+          {`ask ${wish}`}
+        </button>
+      ))}
       <button
         type="button"
         onClick={() => {
@@ -38,8 +42,8 @@ beforeEach(() => {
 
 it('keeps the person’s own choice on the device', async () => {
   const page = await render(<Device />);
-  await expect.poll(told).toBe('solid');
-  await page.getByText('turn').click();
+  expect(told()).toBe('solid');
+  await page.getByText('ask flat').click();
   await expect.poll(drawing).toBe('flat');
   expect(localStorage.getItem(WISH_KEY)).toBe('flat');
   await page.unmount();
@@ -52,7 +56,7 @@ it('goes flat on a device that was too slow, unless the person asks for the soli
   await page.getByText('slow').click();
   await expect.poll(drawing).toBe('flat');
   expect(localStorage.getItem(SLOW_KEY)).toBe('yes');
-  await page.getByText('turn').click();
+  await page.getByText('ask solid').click();
   await expect.poll(drawing).toBe('solid');
 });
 

@@ -107,8 +107,9 @@ export function pressSolid(n: number, s: Surface, far: number) {
   const at = { clientX: x + (u - x) * far, clientY: y + (v - y) * far };
   canvas().dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
 }
-/** Presses the flat tooth at a point of a surface: whatever lies on top there takes the press. */
-export function pressFlat(n: number, s: Surface) {
+/** Finds a point of a surface on the flat tooth; what is given back presses there, and whatever lies
+ * on top takes the press. */
+export function aimFlat(n: number, s: Surface): () => void {
   const side = button(n)
     .closest('.mouth-tooth')
     ?.querySelector<SVGPathElement>(`[data-surface="${s}"]`);
@@ -131,7 +132,12 @@ export function pressFlat(n: number, s: Surface) {
   );
   const at = inside[Math.floor(inside.length / 2)];
   if (!at) throw new Error(`${String(n)} ${s} has no inside`);
-  document
-    .elementFromPoint(at.clientX, at.clientY)
-    ?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
+  return () => {
+    document
+      .elementFromPoint(at.clientX, at.clientY)
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
+  };
 }
+export const pressFlat = (n: number, s: Surface) => {
+  aimFlat(n, s)();
+};

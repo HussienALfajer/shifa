@@ -19,6 +19,9 @@ const meta = {
   component: DentalChart,
   args: { drawing: 'flat' },
   parameters: {
+    // Once, not in eight combinations: the mouth lies on a light sheet from left to right in all of
+    // them, and the parts around it have a story each.
+    matrix: false,
     docs: {
       description: {
         component:
@@ -36,7 +39,6 @@ export const Flat: Story = {};
 /** The approved, solid drawing. Checked by its play, not by its pixels: a graphics card draws it. */
 export const Solid: Story = {
   args: { drawing: 'solid' },
-  parameters: { matrix: false },
   play: async ({ canvasElement }) => {
     await waitFor(() => within(canvasElement).getByRole('button', { name: /^السن 46/ }), {
       timeout: 20_000,
@@ -56,7 +58,6 @@ export const SolidMixed: Story = {
 };
 /** The same mouth, flat. */
 export const FlatMixed: Story = {
-  parameters: { matrix: false },
   args: { teeth: MIXED, start: MIXED_RECORDS, tooth: 75 },
 };
 

@@ -1,8 +1,9 @@
 // The flat mouth: the same records and the same presses as the solid one, for a device that is too
 // weak for it (B-01a criterion 21). Each tooth from the cheek with its roots, and from above.
-import { archOf } from '@shifa/dental-chart';
+import { archOf, type Surface } from '@shifa/dental-chart';
+import { memo } from 'react';
 import { toothArt } from '../art/tooth.ts';
-import { NO_MARKS } from '../marks.ts';
+import { type Marks, NO_MARKS } from '../marks.ts';
 import type { MouthProps } from '../props.ts';
 import { ToothButton, useToothKeys } from '../tooth-button.tsx';
 import { type Paint, usePaints } from './paint.tsx';
@@ -13,13 +14,39 @@ const CROWN = 100;
 const TOP = 60;
 const HIGH = ROOTS + CROWN + TOP * 2 + 10;
 
+/** The picture of one tooth. A press or a new record changes one of them: the others are not drawn
+ * again, whether or not the caller keeps its `marks`. */
+const Views = memo(
+  function Views({ n, marks, picked, paint }: ViewsProps) {
+    const art = toothArt(n);
+    const top = art.upper ? CROWN + TOP + 5 : -(CROWN + TOP + 5);
+    return (
+      <>
+        <CheekView art={art} marks={marks} paint={paint} />
+        <g transform={`translate(0 ${String(top)})`}>
+          <TopView art={art} marks={marks} paint={paint} picked={picked} />
+        </g>
+      </>
+    );
+  },
+  (a, b) =>
+    a.n === b.n &&
+    a.paint === b.paint &&
+    a.picked.join() === b.picked.join() &&
+    (a.marks === b.marks || JSON.stringify(a.marks) === JSON.stringify(b.marks)),
+);
+interface ViewsProps {
+  n: number;
+  marks: Marks;
+  picked: readonly Surface[];
+  paint: Paint;
+}
+
 function Tooth({ n, mouth, paint }: { n: number; mouth: MouthProps; paint: Paint }) {
   const art = toothArt(n);
-  const marks = mouth.marks[n] ?? NO_MARKS;
   const w = Math.max(art.half + 6, 44);
   // Roots point away from the bite, the chewing sides meet in the middle.
   const from = art.upper ? -ROOTS : -(HIGH - ROOTS);
-  const top = art.upper ? CROWN + TOP + 5 : -(CROWN + TOP + 5);
   return (
     // The number above is the tooth's button; the picture only makes it larger for a finger.
     <svg
@@ -31,15 +58,12 @@ function Tooth({ n, mouth, paint }: { n: number; mouth: MouthProps; paint: Paint
       }}
     >
       <rect x={-w} y={from} width={w * 2} height={HIGH} fill="transparent" />
-      <CheekView art={art} marks={marks} paint={paint} />
-      <g transform={`translate(0 ${String(top)})`}>
-        <TopView
-          art={art}
-          marks={marks}
-          paint={paint}
-          picked={mouth.chosen.includes(n) ? (mouth.picked ?? []) : []}
-        />
-      </g>
+      <Views
+        n={n}
+        marks={mouth.marks[n] ?? NO_MARKS}
+        picked={mouth.chosen.includes(n) ? (mouth.picked ?? []) : []}
+        paint={paint}
+      />
     </svg>
   );
 }

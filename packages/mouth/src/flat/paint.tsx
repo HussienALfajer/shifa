@@ -1,6 +1,6 @@
 // The paints of the flat drawings, on the light values of the tokens: a flat tooth always lies on a
 // light sheet (data-theme="light").
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useCallback, useId } from 'react';
 
 export const INK = {
   finding: 'var(--shifa-color-clinical-finding)',
@@ -56,7 +56,7 @@ export function usePaints(): readonly [ReactNode, Paint] {
         <circle cx="11" cy="11" r="1.9" fill={INK.cross} opacity=".6" />
       </pattern>
     </defs>,
-    (name) => `url(#${id}${name})`,
+    useCallback<Paint>((name) => `url(#${id}${name})`, [id]),
   ];
 }
 

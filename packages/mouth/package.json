@@ -10,7 +10,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run --project node",
+    "test:browser": "vitest run --project browser"
   },
   "dependencies": {
     "@shifa/dental-chart": "workspace:*",
