@@ -4841,6 +4841,12 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientFileMouthFailedText => 'لم يصل الرد من الخادم. ملفك محفوظ.';
+
+  @override
+  String get patientFileMouthFailedTitle => 'تعذّر فتح المخطط';
+
+  @override
   String get patientFileMouthFetching => 'يُفتح مخطط الأسنان';
 
   @override
@@ -5046,6 +5052,7 @@ class AppWordsAr extends AppWords {
   String patientFilePaperTeeth({required String name, required String to}) {
     String _temp0 = intl.Intl.selectLogic(to, {
       'self': 'مخطط أسناني',
+      'unknown': 'مخطط الأسنان',
       'other': 'مخطط أسنان $name',
     });
     return '$_temp0';

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/booking.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/opened_paper.dart';
@@ -76,6 +77,18 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       ),
     );
     _listed = listed ?? _listed;
+    // It left the list while it is open: the clinic is asked about it.
+    ref.listen(papersProvider, (before, now) {
+      bool names(Loaded<PaperList>? loaded) =>
+          loaded?.value?.items.any((paper) => paper.id == widget.id) ?? false;
+      final view = ref.read(openedPaperProvider(widget.id));
+      if (view.paper?.mouth != null &&
+          view.trouble == null &&
+          names(before) &&
+          !names(now)) {
+        unawaited(_again());
+      }
+    });
     final opened = view.paper;
     final paper = opened?.paper ?? _listed;
     final title = paper == null
@@ -108,8 +121,8 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       );
     }
     if (opened.mouth case final mouth?) {
-      final hasNewer =
-          view.newer != null || _isNewer(listed, opened.paper) && !online;
+      final isListed = listed?.isAfter(opened.paper) ?? false;
+      final hasNewer = view.newer != null || isListed && !view.loading;
       return AppPage(
         title: title,
         fallback: Routes.file,
@@ -119,7 +132,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
           mouth: mouth,
           newer: hasNewer
               ? NewerMouth(
-                  onShow: view.newer == null
+                  onShow: view.newer == null && !online
                       ? null
                       : ref
                             .read(openedPaperProvider(widget.id).notifier)
@@ -177,10 +190,6 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
         .ignore();
     context.go(Routes.search);
   }
-
-  /// Whether the list already names a copy that was sent after [kept].
-  static bool _isNewer(Paper? listed, Paper kept) =>
-      listed != null && listed.editedAt != kept.editedAt;
 
   FamilyPerson? _person(Paper paper) =>
       ref.watch(familyProvider).value?.person(paper.personId);

@@ -20,6 +20,8 @@ const tooth = (
   beside: false,
   dot: null,
   has: [],
+  plan: [],
+  kinds: { plan: 'plan' },
   marks: { ...NO_MARKS, ...marks },
   ...more,
 });
@@ -91,12 +93,15 @@ describe('the badges', () => {
     [tooth(46, { crown: true }, { has: ['x'] }), []],
     [tooth(46, { gone: 'missing' }, { has: ['x'] }), ['gone']],
     [tooth(46, { gone: 'missing', implant: true }, { has: ['x'] }), []],
-    [tooth(46, { gone: 'missing', implantPlan: true }), ['gone', 'plan']],
+    [tooth(46, { gone: 'missing', implantPlan: true }, { plan: ['x'] }), ['gone', 'plan']],
     [tooth(46, { caries: ['O'] }), []],
     [tooth(46, { caries: ['V'] }), ['found']],
-    [tooth(46, { caries: ['O'], crownPlan: true }), ['plan']],
+    [tooth(46, { caries: ['O'], crownPlan: true }, { plan: ['x'] }), ['plan']],
+    // A treatment without a shape of its own, and an extraction, which is crossed out.
+    [tooth(46, {}, { plan: ['x'] }), ['plan']],
+    [tooth(46, { out: true, implantPlan: true }, { plan: ['x'], kinds: { plan: 'out' } }), []],
     [tooth(46, { out: true }, { dot: 'watch' }), ['watch']],
-    [tooth(46, { bridge: 'planned' }, { dot: 'found' }), ['plan', 'found']],
+    [tooth(46, { bridge: 'planned' }, { dot: 'found', plan: ['x'] }), ['plan', 'found']],
   ])('%#', (t, expected) => {
     expect(kinds(t)).toEqual(expected);
   });

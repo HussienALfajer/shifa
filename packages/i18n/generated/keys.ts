@@ -7780,6 +7780,8 @@ export type PatientFileKey =
   | 'lockedText'
   | 'lockedTitle'
   | 'mouthBy'
+  | 'mouthFailedText'
+  | 'mouthFailedTitle'
   | 'mouthFetching'
   | 'mouthGoneTitle'
   | 'mouthHas'

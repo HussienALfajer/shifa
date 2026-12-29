@@ -71,8 +71,14 @@ void main() {
       find.textContaining('السن\u00A047', findRichText: true),
       findsNothing,
     );
-    expect(find.text('إزالة القلح والتلميع'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('مخطط له: سحب عصب، تاج')), findsOne);
+    expect(
+      find.text('مخطط له: تنظيف الأسنان من القلح وتلميعها'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('مخطط له: تنظيف الجذور وحشوها، تاج')),
+      findsOne,
+    );
     expect(find.semantics.byLabel('يمينك'), findsNothing);
     expect(find.bySemanticsLabel('مشاركة'), findsNothing);
     semantics.dispose();
@@ -97,14 +103,22 @@ void main() {
     );
     await tester.tapAt(jaw.topCenter + const Offset(-14, 34));
     await tester.pumpAndSettle();
-    expect(find.text('على هذا السن تاج.'), findsOneWidget);
-    expect(find.textContaining('هنا سن زائد'), findsNothing);
+    expect(
+      tester.widget<ShifaToothTold>(find.byType(ShifaToothTold)).words,
+      'مغطى بتاج.',
+    );
     await tester.tapAt(jaw.topCenter + const Offset(14, 34));
     await tester.pumpAndSettle();
     expect(find.text('لا شيء مسجّل على هذا السن.'), findsOneWidget);
 
-    await press(tester, 'سن زائد');
-    expect(find.text('هنا سن زائد.'), findsOneWidget);
+    await tester.tap(
+      find.textContaining('سن زائد قرب', findRichText: true).first,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ShifaToothTold>(find.byType(ShifaToothTold)).words,
+      'فيه حشوة.',
+    );
     expect(tester.widget<ShifaMouth>(find.byType(ShifaMouth)).chosen, isNull);
     await press(tester, 'نخر (تسوّس) على وجه المضغ');
     expect(find.textContaining('نغطي السن بتاج يحميه'), findsOneWidget);
@@ -120,11 +134,11 @@ void main() {
       final app = mouthApp();
       await app.pump(tester, at: Routes.paper(teeth), textScale: scale);
       await decoded(tester, app);
-      await press(tester, 'عليه تاج');
+      await press(tester, 'عولجت جذوره');
       final told = tester.getRect(find.byType(ShifaToothTold));
       expect(told.top, greaterThan(0), reason: '×$scale');
       expect(told.bottom, lessThan(844), reason: '×$scale');
-      expect(find.text('على هذا السن تاج، وسُحب عصبه.'), findsOneWidget);
+      expect(find.text('عولجت جذوره. مغطى بتاج.'), findsOneWidget);
     }
   });
 
@@ -133,7 +147,7 @@ void main() {
   ) async {
     await mouthApp(calmMouth).pump(tester, at: Routes.paper(teeth));
     expect(find.text('لا علاج مخطط له الآن.'), findsOneWidget);
-    await mouthApp(mouth(const [])).pump(tester, at: Routes.paper(teeth));
+    await mouthApp(emptyMouth).pump(tester, at: Routes.paper(teeth));
     expect(find.text('لا شيء مسجّل على الأسنان.'), findsOneWidget);
     expect(find.text('لا علاج مخطط له الآن.'), findsNothing);
   });
@@ -175,6 +189,78 @@ void main() {
     await press(tester, 'اعرض الأحدث');
     expect(find.textContaining('18/12/2026'), findsOneWidget);
     expect(find.byType(NewerMouth), findsNothing);
+  });
+
+  testWidgets('taken back and sent again, the first one leaves the phone', (
+    tester,
+  ) async {
+    final app = mouthApp();
+    await app.pump(tester, at: Routes.file);
+    await first(tester, 'مخطط أسناني');
+    await androidBack(tester);
+    // The server calls it a first one again: new, and changed never.
+    app.container.read(resumedProvider.notifier).returned();
+    await TestApp.settleScreen(tester);
+    expect(await kept(tester, app), isEmpty);
+    await goOffline(tester, app);
+    await first(tester, 'مخطط أسناني');
+    expect(find.byType(MouthPage), findsNothing);
+    expect(find.text('يحتاج المخطط اتصالًا'), findsOneWidget);
+  });
+
+  testWidgets('the newest one is not called an older one', (tester) async {
+    final app = mouthApp();
+    await app.pump(tester, at: Routes.file);
+    // Sent after the list was read.
+    final row = {...teethRow, 'editedAt': '2026-12-18T09:00:00.000Z'};
+    app.api.answers['$papersPath/$teeth'] = (200, mouthDetail(row, calmMouth));
+    await first(tester, 'مخطط أسناني');
+    await androidBack(tester);
+    await goOffline(tester, app);
+    await first(tester, 'مخطط أسناني');
+    expect(find.byType(MouthPage), findsOneWidget);
+    expect(find.byType(NewerMouth), findsNothing);
+  });
+
+  testWidgets('says that there is a newer one, while it is open or refused', (
+    tester,
+  ) async {
+    final app = mouthApp();
+    await app.pump(tester, at: Routes.file);
+    await first(tester, 'مخطط أسناني');
+    sendNewer(app);
+    final newer = app.api.answers['$papersPath/$teeth']!;
+    app.api.answers['$papersPath/$teeth'] = (500, null);
+    app.container.read(resumedProvider.notifier).returned();
+    await TestApp.settleScreen(tester);
+    expect(find.byType(NewerMouth), findsOneWidget);
+    await press(tester, 'اعرض الأحدث');
+    expect(find.textContaining('16/12/2026'), findsOneWidget);
+    app.api.answers['$papersPath/$teeth'] = newer;
+    await press(tester, 'اعرض الأحدث');
+    expect(find.textContaining('18/12/2026'), findsOneWidget);
+    expect(find.byType(NewerMouth), findsNothing);
+  });
+
+  testWidgets('taken back while it is open, it leaves the screen', (
+    tester,
+  ) async {
+    final app = mouthApp();
+    await app.pump(tester, at: Routes.file);
+    await first(tester, 'مخطط أسناني');
+    app.api.answers[papersPath] = (200, paperList([rxRow]));
+    app.api.answers['$papersPath/$teeth'] = (410, refusal('withdrawn'));
+    app.container.read(resumedProvider.notifier).returned();
+    await TestApp.settleScreen(tester);
+    expect(find.byType(MouthPage), findsNothing);
+    expect(find.text('لم يعد هذا المخطط متاحًا'), findsOneWidget);
+  });
+
+  testWidgets('is nobody’s own while the family is unknown', (tester) async {
+    final app = mouthApp()..api.answers[personsPath] = (500, null);
+    await app.pump(tester, at: Routes.paper(salmaTeeth));
+    expect(find.text('مخطط الأسنان'), findsWidgets);
+    expect(find.text('مخطط أسناني'), findsNothing);
   });
 
   testWidgets('taken back leaves the phone', (tester) async {
@@ -225,6 +311,7 @@ void main() {
             tooth(
               25,
               'ضرس',
+              plan: [if (bridge == 'planned') 'جسر'],
               marks: {'gone': 'missing', 'bridge': bridge, 'pontic': true},
             ),
           ]),

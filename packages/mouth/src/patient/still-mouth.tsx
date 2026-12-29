@@ -44,13 +44,19 @@ function faded(image: ImageBitmap, { at: [x, y, w, h] }: Cut, out: ImageBitmap, 
   return sheet;
 }
 
-async function draw(canvas: HTMLCanvasElement, still: Still, teeth: readonly DrawnTooth[]) {
+async function draw(
+  canvas: HTMLCanvasElement,
+  still: Still,
+  teeth: readonly DrawnTooth[],
+  isStale: () => boolean,
+) {
   const cuts = [{ cut: still.base, place: null }, ...cutsOf(still, teeth)];
   const pictures = await Promise.all(
     cuts.map(({ cut, place }) => Promise.all([picture(cut), place && picture(place)])),
   );
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  // Another copy is drawn meanwhile: this one does not go over it.
+  if (!ctx || isStale()) return;
   ctx.setTransform(FINE, 0, 0, FINE, 0, 0);
   ctx.clearRect(0, 0, WIDE, still.high);
   for (const [i, { cut, place }] of cuts.entries()) {
@@ -107,7 +113,7 @@ function Jaw({
   useEffect(() => {
     if (!still || !canvas.current) return;
     let gone = false;
-    draw(canvas.current, still, JSON.parse(seen) as DrawnTooth[])
+    draw(canvas.current, still, JSON.parse(seen) as DrawnTooth[], () => gone)
       .then(() => {
         if (!gone) setReady(true);
       })

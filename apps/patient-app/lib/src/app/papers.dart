@@ -160,14 +160,26 @@ class PapersNotifier extends CachedNotifier<PaperList> {
       final listed = ids[doc.id];
       final copy = doc.body['paper']! as Json;
       // Taken back; or void or changed since, and then the copy would still
-      // pass for good without a connection. A mouth says its day, and stays
-      // until the newer one is seen.
+      // pass for good without a connection.
       if (listed?['state'] != copy['state'] ||
-          (listed?['editedAt'] != copy['editedAt'] && copy['mouth'] == null)) {
+          (listed?['editedAt'] != copy['editedAt'] &&
+              !_isKeptMouth(listed!, copy)) ||
+          _isAnotherMouth(listed!, copy)) {
         await _erase(store, doc);
       }
     }
   }
+
+  /// A mouth says its day, and stays until the one sent after it is seen.
+  static bool _isKeptMouth(Json listed, Json copy) =>
+      copy['mouth'] != null && Paper.ofJson(listed).isAfter(Paper.ofJson(copy));
+
+  /// The copy was taken back and another sent: that one is a first one again,
+  /// so only that it is new, or its day, tells it from the copy.
+  static bool _isAnotherMouth(Json listed, Json copy) =>
+      copy['mouth'] != null &&
+      listed['editedAt'] == null &&
+      (listed['isNew'] == true || listed['date'] != copy['date']);
 
   Future<void> _erase(PatientStore store, StoredDoc opened) async {
     final part = StorePart.tryParse(opened.body['part']! as String);

@@ -319,7 +319,8 @@ export function patientTooth(mouth: Mouth, place: ToothPlace, to: Listener): Pat
     place: placeName(place, to),
     kinds: {
       found: watched ? 'watch' : 'found',
-      has: lost ? 'gone' : 'has',
+      // What fills the gap was made: it is drawn as treated, and so it is marked.
+      has: lost && !is('bridge') && !is('implant') ? 'gone' : 'has',
       plan: will('extracted') ? 'out' : 'plan',
     },
     dot: found.length === 0 || rot.length > 0 ? null : watched ? 'watch' : 'found',

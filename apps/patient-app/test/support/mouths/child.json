@@ -1,0 +1,849 @@
+{
+  "takenOn": "2026-12-16",
+  "doctorName": "د. سامر حداد",
+  "clinicName": "مجمع النجار الطبي",
+  "to": "daughter",
+  "teeth": [
+    {
+      "tooth": 17,
+      "beside": false,
+      "place": "ضرس فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 16,
+      "beside": false,
+      "place": "ضرس فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 55,
+      "beside": false,
+      "place": "ضرس لبني فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 54,
+      "beside": false,
+      "place": "ضرس لبني فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": ["فيه حشوة"],
+      "plan": [],
+      "words": "فيه حشوة.",
+      "marks": {
+        "fill": ["O"],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 53,
+      "beside": false,
+      "place": "سن لبني فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 12,
+      "beside": false,
+      "place": "سن أمامي فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 11,
+      "beside": false,
+      "place": "سن أمامي فوق، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 21,
+      "beside": false,
+      "place": "سن أمامي فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 22,
+      "beside": false,
+      "place": "سن أمامي فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 63,
+      "beside": false,
+      "place": "سن لبني فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 64,
+      "beside": false,
+      "place": "ضرس لبني فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 65,
+      "beside": false,
+      "place": "ضرس لبني فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 26,
+      "beside": false,
+      "place": "ضرس فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 27,
+      "beside": false,
+      "place": "ضرس فوق، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 47,
+      "beside": false,
+      "place": "ضرس تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 46,
+      "beside": false,
+      "place": "ضرس تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 85,
+      "beside": false,
+      "place": "ضرس لبني تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": ["نخر (تسوّس) على وجه المضغ وبينه وبين السن المجاور"],
+      "has": [],
+      "plan": [],
+      "words": "هنا نخر في السن، على وجه المضغ وبينه وبين السن المجاور. لم يُحدَّد علاجه بعد، ويُناقش مع الطبيب.",
+      "marks": {
+        "fill": [],
+        "caries": ["O", "D"],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 84,
+      "beside": false,
+      "place": "ضرس لبني تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 83,
+      "beside": false,
+      "place": "سن لبني تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 42,
+      "beside": false,
+      "place": "سن أمامي تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 41,
+      "beside": false,
+      "place": "سن أمامي تحت، يمين ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 31,
+      "beside": false,
+      "place": "سن أمامي تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 32,
+      "beside": false,
+      "place": "سن أمامي تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 73,
+      "beside": false,
+      "place": "سن لبني تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 74,
+      "beside": false,
+      "place": "ضرس لبني تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "out"
+      },
+      "dot": null,
+      "found": ["نخر (تسوّس) بينه وبين السن المجاور وعلى وجه المضغ"],
+      "has": [],
+      "plan": ["قلع"],
+      "words": "هنا نخر في السن، بينه وبين السن المجاور وعلى وجه المضغ. نقلع هذا السن لأن النخر كبير ولم يبقَ ما يكفي من السن لترميمه.",
+      "marks": {
+        "fill": [],
+        "caries": ["O", "M"],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": true
+      }
+    },
+    {
+      "tooth": 75,
+      "beside": false,
+      "place": "ضرس لبني تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 36,
+      "beside": false,
+      "place": "ضرس تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": ["عليه مادة تحميه من النخر"],
+      "plan": [],
+      "words": "عليه مادة تحميه من النخر.",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    },
+    {
+      "tooth": 37,
+      "beside": false,
+      "place": "ضرس تحت، يسار ابنتك",
+      "kinds": {
+        "found": "found",
+        "has": "has",
+        "plan": "plan"
+      },
+      "dot": null,
+      "found": [],
+      "has": [],
+      "plan": [],
+      "words": "",
+      "marks": {
+        "fill": [],
+        "caries": [],
+        "planFill": [],
+        "crown": false,
+        "crownPlan": false,
+        "canal": false,
+        "canalPlan": false,
+        "implant": false,
+        "implantPlan": false,
+        "pontic": false,
+        "bridge": null,
+        "gone": null,
+        "out": false
+      }
+    }
+  ],
+  "whole": []
+}

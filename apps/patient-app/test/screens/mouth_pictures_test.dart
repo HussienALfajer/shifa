@@ -49,12 +49,7 @@ void main() => takeShots([
   }),
   Shot('mouth-child', Routes.paper(salmaTeeth), mouthApp, decoded),
   Shot('mouth-calm', Routes.paper(teeth), () => mouthApp(calmMouth), decoded),
-  Shot(
-    'mouth-empty',
-    Routes.paper(teeth),
-    () => mouthApp(mouth(const [])),
-    decoded,
-  ),
+  Shot('mouth-empty', Routes.paper(teeth), () => mouthApp(emptyMouth), decoded),
   Shot('mouth-newer', Routes.file, mouthApp, (tester, app) async {
     await seenBefore(tester, app, () async => sendNewer(app));
   }),

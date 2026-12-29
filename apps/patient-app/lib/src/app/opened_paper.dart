@@ -114,8 +114,11 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     await _open(store, run);
   }
 
-  /// From the kept mouth to the one that was sent after it.
-  void showNewer() {
+  /// From the kept mouth to the one that was sent after it, which is asked
+  /// for if only the list knows of it.
+  Future<void> showNewer() async {
+    if (state.newer == null) await retry();
+    if (!ref.mounted) return;
     if (state.newer case final newer?) state = PaperView(paper: newer);
   }
 
@@ -212,11 +215,12 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     return false;
   }
 
-  /// Whether another mouth was sent since the one shown.
+  /// Whether another mouth was sent since the one shown; one that was taken
+  /// back meanwhile is not left on the screen beside the news of it.
   static bool _isNewer(OpenedPaper paper, OpenedPaper? before) =>
       paper.mouth != null &&
       before?.mouth != null &&
-      paper.paper.editedAt != before!.paper.editedAt;
+      paper.paper.isAfter(before!.paper);
 
   /// The file's bytes; null while the clinic's server makes them.
   Future<Uint8List?> _file() async {

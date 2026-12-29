@@ -8,6 +8,7 @@ import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
 import 'package:patient_app/src/screens/page.dart';
+import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/system/gate_screens.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -112,7 +113,12 @@ class PaperTroubleNotice extends ConsumerWidget {
           text: isMouth
               ? words.patientFileMouthOfflineText
               : words.patientFileOfflinePaperText,
-          action: again,
+          action: isMouth
+              ? MainButton.second(
+                  words.patientAppRetry,
+                  () => unawaited(onRetry()),
+                )
+              : again,
         );
       case PaperTrouble.broken || PaperTrouble.slow:
         return ShifaEmptyState(
@@ -134,6 +140,19 @@ class PaperTroubleNotice extends ConsumerWidget {
           ),
         );
       case PaperTrouble.failed:
+        if (isMouth) {
+          return ShifaEmptyState(
+            glyph: ShifaGlyphs.warning,
+            title: words.patientFileMouthFailedTitle,
+            text:
+                '${words.patientFileMouthFailedText} '
+                '${errorWords(words, error ?? const ServerError())}',
+            action: MainButton(
+              words.patientAppRetry,
+              () => unawaited(onRetry()),
+            ),
+          );
+        }
         return FailedNotice(
           error: error ?? const ServerError(),
           onRetry: onRetry,

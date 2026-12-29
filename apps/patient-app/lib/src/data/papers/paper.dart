@@ -127,8 +127,16 @@ class Paper {
   /// The paper that took a void one's place.
   final String? replacedBy;
 
-  /// When a summary was last changed after it was sent.
+  /// When a summary was last changed after it was sent, or a mouth sent again.
   final DateTime? editedAt;
+
+  /// Whether this is what was sent after [kept], which the patient had. Null
+  /// is the first one, and also the first after one was taken back.
+  bool isAfter(Paper kept) => switch ((editedAt, kept.editedAt)) {
+    (null, _) => false,
+    (_, null) => true,
+    (final now?, final before?) => now.isAfter(before),
+  };
 }
 
 /// The file of a paper.

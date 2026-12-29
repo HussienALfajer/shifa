@@ -5813,6 +5813,14 @@
       }
     }
   },
+  "patientFileMouthFailedText": "لم يصل الرد من الخادم. ملفك محفوظ.",
+  "@patientFileMouthFailedText": {
+    "description": "patientFile.mouthFailedText"
+  },
+  "patientFileMouthFailedTitle": "تعذّر فتح المخطط",
+  "@patientFileMouthFailedTitle": {
+    "description": "patientFile.mouthFailedTitle"
+  },
   "patientFileMouthFetching": "يُفتح مخطط الأسنان",
   "@patientFileMouthFetching": {
     "description": "patientFile.mouthFetching"
@@ -6049,7 +6057,7 @@
   "@patientFilePaperSummary": {
     "description": "patientFile.paperSummary"
   },
-  "patientFilePaperTeeth": "{to, select, self {مخطط أسناني} other {مخطط أسنان {name}}}",
+  "patientFilePaperTeeth": "{to, select, self {مخطط أسناني} unknown {مخطط الأسنان} other {مخطط أسنان {name}}}",
   "@patientFilePaperTeeth": {
     "description": "patientFile.paperTeeth",
     "placeholders": {

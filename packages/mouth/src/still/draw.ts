@@ -16,6 +16,9 @@ export interface DrawnTooth {
   /** What was found and has no shape of its own. */
   readonly dot: 'found' | 'watch' | null;
   readonly has: readonly string[];
+  readonly plan: readonly string[];
+  /** Whether that is a treatment or an extraction. */
+  readonly kinds: { readonly plan: 'plan' | 'out' };
 }
 export interface Badge {
   readonly kind: Exclude<PatientKind, 'out'>;
@@ -81,7 +84,10 @@ const between = (a: Point, b: Point, by: number): Point => [
 const SIDES = ['M', 'D', 'B', 'L'] as const satisfies readonly Surface[];
 
 /** What cannot be read off the paint, as badges inside the tooth's own edge. */
-export function badgesOf({ marks: m, dot, has }: DrawnTooth, tooth: StillTooth): Badge[] {
+export function badgesOf(
+  { marks: m, dot, has, plan, kinds }: DrawnTooth,
+  tooth: StillTooth,
+): Badge[] {
   const missing = isMissing(m);
   const middle = missing || isBarePost(m) ? tooth.gap : tooth.middle;
   const { M, D, B, L } = tooth.sides;
@@ -92,8 +98,8 @@ export function badgesOf({ marks: m, dot, has }: DrawnTooth, tooth: StillTooth):
       at: middle,
       size: (Math.hypot(M[0] - D[0], M[1] - D[1]) / 0.62) * 0.86,
     });
-  const planned =
-    m.planFill.length > 0 || m.crownPlan || m.canalPlan || m.implantPlan || m.bridge === 'planned';
+  // As the key says it, also of a treatment that has no shape of its own.
+  const planned = plan.length > 0 && kinds.plan === 'plan';
   const onTop = m.caries.includes('O');
   const side =
     SIDES.find((s) => m.caries.includes(s)) ?? (m.caries.includes('V') ? 'B' : undefined);

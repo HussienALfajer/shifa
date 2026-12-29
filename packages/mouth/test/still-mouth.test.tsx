@@ -12,6 +12,8 @@ it('draws both jaws, rings the chosen tooth and tells the pressed one', async ()
       beside: false,
       dot: tooth === 37 ? ('found' as const) : null,
       has: [],
+      plan: [],
+      kinds: { plan: 'plan' as const },
       marks: tooth === 36 ? { ...NO_MARKS, gone: 'missing' as const } : NO_MARKS,
     })),
   );

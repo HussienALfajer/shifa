@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
@@ -244,7 +246,7 @@ class NewerMouth extends StatelessWidget {
   const new({required this.onShow, super.key});
 
   /// Shows it.
-  final VoidCallback? onShow;
+  final Future<void> Function()? onShow;
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +261,8 @@ class NewerMouth extends StatelessWidget {
           ? null
           : ShifaButton(
               label: words.patientFileMouthShowNewer,
-              onPressed: onShow,
+              variant: ShifaButtonVariant.primary,
+              onPressed: () => unawaited(onShow()),
             ),
     );
   }

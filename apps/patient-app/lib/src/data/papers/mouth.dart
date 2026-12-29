@@ -187,12 +187,8 @@ ShifaToothMarks _marksOf(api.MouthCopyTooth tooth, {required bool isTreated}) {
     isMissing: marks.gone != null && !isBridge && !marks.implant,
     isImplant: marks.implant,
     isOut: marks.out,
-    isPlanned:
-        marks.planFill.isNotEmpty ||
-        marks.crownPlan ||
-        marks.canalPlan ||
-        marks.implantPlan ||
-        marks.bridge == api.MouthBridge.planned,
+    // As the key says it, also of a treatment that has no shape of its own.
+    isPlanned: tooth.plan.isNotEmpty && tooth.kinds.plan == api.PlanKind.plan,
     isTreated: isTreated && tooth.has.isNotEmpty,
     dot: switch (tooth.dot) {
       null => null,

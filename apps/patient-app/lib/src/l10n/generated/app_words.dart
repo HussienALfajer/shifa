@@ -6342,6 +6342,18 @@ abstract class AppWords {
     required String doctor,
   });
 
+  /// patientFile.mouthFailedText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الرد من الخادم. ملفك محفوظ.'**
+  String get patientFileMouthFailedText;
+
+  /// patientFile.mouthFailedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح المخطط'**
+  String get patientFileMouthFailedTitle;
+
   /// patientFile.mouthFetching
   ///
   /// In ar, this message translates to:
@@ -6606,7 +6618,7 @@ abstract class AppWords {
   /// patientFile.paperTeeth
   ///
   /// In ar, this message translates to:
-  /// **'{to, select, self {مخطط أسناني} other {مخطط أسنان {name}}}'**
+  /// **'{to, select, self {مخطط أسناني} unknown {مخطط الأسنان} other {مخطط أسنان {name}}}'**
   String patientFilePaperTeeth({required String name, required String to});
 
   /// patientFile.paperUnknown

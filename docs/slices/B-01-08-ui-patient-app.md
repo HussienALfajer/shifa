@@ -29,12 +29,22 @@ Reviewers: `reviewer`, `critic`. Not provable here: a real phone and TalkBack.
 - **The app is 0.2.0**, the first version the server sends the kind `teeth` to.
 - **The tooth beside the row is the Healthicons one** the clinic's web already uses, now generated for Flutter too.
 
+- **A mouth that was taken back never waits beside a newer one.** The server calls the first copy after a withdrawal a first one again, so the phone erases its copy when the list says that it is new, or of another day. An open mouth that leaves the list is asked about at once.
+- **A gap that a bridge or an implant fills is marked "treated"**, as it is drawn, in the app, the preview and the paper's data.
+- **A tooth's plan mark follows its words**, also for a treatment without a shape of its own (fluoride, a sealant).
+
 ## Locked test changes
+- `packages/dental-chart/test/tell.test.ts`: a bridged gap has the kind `has`, not `gone`: the list called it missing beside a drawing that shows it treated.
 - `packages/mouth/test/patient.test.ts` went with the flat arches it tested; `still.test.ts` and `still-mouth.test.tsx` hold the same promises for the still picture.
 - `packages/web-shell/test/b01-send.test.tsx`: the tooth is pressed in the list there, because the simulated page draws no picture; the press on the picture moved to the journey `clinic-web-b01-reading.spec.ts`, on the built app.
 
 ## Evidence
-EVIDENCE
+- `packages/mouth/test/still.test.ts` (the six files, cuts and badges) and `still-mouth.test.tsx` (Chromium); `packages/shifa_ui/test/mouth_test.dart` with its goldens; `apps/patient-app/test/screens/mouth_test.dart` and `mouth_pictures_test.dart`: thirteen states, each on a phone, in the dark, and on a small phone at twice the text.
+- `packages/dental-chart/test/app-copies.test.ts` writes the mouths the app is tested on, by the code that writes a patient's copy: the app's tests read the words a patient reads.
+- `e2e/tests/clinic-web-b01-reading.spec.ts`, seven journeys on the built product: the preview draws both jaws and a press on tooth 36 tells it; sent, read through the app's API, changed, sent again, taken back.
+- `critic`, one round on the built pictures beside the approved drawing: every tooth, side and treatment agrees. Ten points, five fixed (a bridged gap marked as missing, invented words in the test mouths, the offline button, the words of a failed opening, the button of the newer copy); the rest are in the [backlog](../backlog/from-B-01-08.md) or stand as approved.
+- `reviewer` on `1aa2b36c`: one high, three medium, two low, all fixed, those of the app each with a test: a mouth taken back and sent again stayed on the phone, a newer one was not named while online, a child's mouth was called the reader's own while the family was unknown, the newest was called old, a plan without a shape had no mark, an older drawing could finish last in the preview.
+- Not seen here: a real phone, TalkBack, an emulator, and one journey from the clinic to the Flutter screen.
 
 ## Stopped at
 Merged. B-01 is finished in code.

@@ -20,7 +20,12 @@ extension FileWords on AppWords {
         PaperKind.summary => patientFilePaperSummary,
         PaperKind.attachment => paper.title ?? patientFilePaperAttachment,
         PaperKind.teeth => patientFilePaperTeeth(
-          to: of == null || of.isHolder ? 'self' : 'other',
+          // Until the family is known it is not called the reader's own.
+          to: switch (of?.isHolder) {
+            null => 'unknown',
+            true => 'self',
+            false => 'other',
+          },
           name: of?.name.given ?? '',
         ),
         PaperKind.unknown => patientFilePaperUnknown,
