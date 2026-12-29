@@ -10,6 +10,7 @@ import 'applied_bundle.dart';
 import 'attachment_summary.dart';
 import 'clinical_action.dart';
 import 'diagnosis.dart';
+import 'mouth_access.dart';
 import 'patient_head.dart';
 import 'visit_appointment.dart';
 import 'visit_chart_summary.dart';
@@ -55,6 +56,7 @@ class Visit {
     required this.state,
     required this.summary,
     required this.supportSession,
+    required this.teeth,
     required this.template,
     required this.timeZone,
     required this.updatedAt,
@@ -95,6 +97,8 @@ class Visit {
   final VisitState state;
   final VisitChartSummary summary;
   final bool supportSession;
+  @JsonKey(includeIfNull: true)
+  final MouthAccess? teeth;
   final VisitTemplate template;
   final String timeZone;
   final DateTime updatedAt;

@@ -25,6 +25,7 @@ import { activeHistory } from './history-store.ts';
 import { visitPrescriptions } from './prescription-view.ts';
 import { hasReport } from './reports-store.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
+import { mouthAccess } from './teeth-access.ts';
 import { hasTeeth } from './teeth-store.ts';
 import { chartVisits } from './timeline.ts';
 import { alertsWith } from './told-by-patient.ts';
@@ -150,6 +151,7 @@ export async function visitView(
     updatedAt: row.updatedAt.toISOString(),
     allowed: allowedOn(who, visit, { copyable: await hasCopyable(tx, last), empty }),
     supportSession: who.principal.support !== undefined,
+    teeth: await mouthAccess(tx, who, chart.id, visit, clock.now()),
   };
 }
 

@@ -664,6 +664,7 @@ export 'models/mfa_status.dart';
 export 'models/minor_units.dart';
 export 'models/money.dart';
 export 'models/mouth.dart';
+export 'models/mouth_access.dart';
 export 'models/mouth_area.dart';
 export 'models/mouth_dentition.dart';
 export 'models/mouth_merge.dart';

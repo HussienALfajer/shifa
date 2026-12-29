@@ -9,7 +9,7 @@ import { Problem } from './clinical-diagnosis-shapes.ts';
 import { ClinicalChartParams, HistoryReviewed } from './clinical-history.ts';
 import { AlertChip, ChartVisit, CurrentMedication } from './clinical-history-shapes.ts';
 import { DocumentHead } from './clinical-prescription-shapes.ts';
-import { ClinicalAction, PatientHead } from './clinical-shapes.ts';
+import { ClinicalAction, MouthAccess, PatientHead } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { VitalMark, VitalsSet } from './clinical-vital-shapes.ts';
 import { defineContract } from './define.ts';
@@ -66,6 +66,8 @@ export const ChartSummary = z
     vitalsTrend: z.array(VitalTrend),
     reviewedHistory: HistoryReviewed.nullable(),
     allowed: z.array(ClinicalAction),
+    /** «الأسنان» on the chart (B-01-05); null: this clinic has no dental chart. */
+    teeth: MouthAccess.nullable(),
   })
   .meta({ id: 'ChartSummary' });
 export type ChartSummary = z.infer<typeof ChartSummary>;

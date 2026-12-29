@@ -1265,6 +1265,9 @@ importers:
       '@shifa/clinical-templates':
         specifier: workspace:*
         version: link:../clinical-templates
+      '@shifa/dental-chart':
+        specifier: workspace:*
+        version: link:../dental-chart
       '@shifa/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -1274,6 +1277,9 @@ importers:
       '@shifa/money':
         specifier: workspace:*
         version: link:../money
+      '@shifa/mouth':
+        specifier: workspace:*
+        version: link:../mouth
       '@shifa/print-templates':
         specifier: workspace:*
         version: link:../print-templates

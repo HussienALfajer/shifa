@@ -35,6 +35,7 @@ import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { type DocumentRow, documentHeads } from './documents-store.ts';
 import { activeHistory, lastReview } from './history-store.ts';
 import { drugsIn } from './rx-lines.ts';
+import { mouthAccess } from './teeth-access.ts';
 import {
   type Cursor,
   chartDoctors,
@@ -117,6 +118,7 @@ export class ChartService {
         vitalsTrend: await trendOf(tx, chart.id, ageBand, ranges),
         reviewedHistory: await lastReview(tx, chart.id),
         allowed,
+        teeth: await mouthAccess(tx, who, chart.id, null, this.clock.now()),
       };
       return { answer, row: recordViewRow(who, chart.id, 'summary', requestId) };
     });

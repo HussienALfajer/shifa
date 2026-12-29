@@ -60,6 +60,7 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
   state: $enumDecode(_$VisitStateEnumMap, json['state']),
   summary: VisitChartSummary.fromJson(json['summary'] as Map<String, dynamic>),
   supportSession: json['supportSession'] as bool,
+  teeth: $enumDecodeNullable(_$MouthAccessEnumMap, json['teeth']),
   template: VisitTemplate.fromJson(json['template'] as Map<String, dynamic>),
   timeZone: json['timeZone'] as String,
   updatedAt: DateTime.parse(json['updatedAt'] as String),
@@ -96,6 +97,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'state': instance.state,
   'summary': instance.summary,
   'supportSession': instance.supportSession,
+  'teeth': instance.teeth,
   'template': instance.template,
   'timeZone': instance.timeZone,
   'updatedAt': instance.updatedAt.toIso8601String(),
@@ -145,4 +147,10 @@ const _$ClinicalActionEnumMap = {
 const _$VisitStateEnumMap = {
   VisitState.draft: 'draft',
   VisitState.signed: 'signed',
+};
+
+const _$MouthAccessEnumMap = {
+  MouthAccess.record: 'record',
+  MouthAccess.read: 'read',
+  MouthAccess.off: 'off',
 };
