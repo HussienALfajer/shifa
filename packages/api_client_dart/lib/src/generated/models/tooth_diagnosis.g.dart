@@ -11,6 +11,7 @@ ToothDiagnosis _$ToothDiagnosisFromJson(Map<String, dynamic> json) =>
       allowed: (json['allowed'] as List<dynamic>)
           .map((e) => $enumDecode(_$ToothRecordActionEnumMap, e))
           .toList(),
+      code: json['code'] as String?,
       ended: json['ended'] == null
           ? null
           : ToothRecordEnded.fromJson(json['ended'] as Map<String, dynamic>),
@@ -19,6 +20,7 @@ ToothDiagnosis _$ToothDiagnosisFromJson(Map<String, dynamic> json) =>
           .toList(),
       id: json['id'] as String,
       kind: $enumDecode(_$ToothDiagnosisKindEnumMap, json['kind']),
+      listVersion: json['listVersion'] as String?,
       recordedAt: DateTime.parse(json['recordedAt'] as String),
       recordedByName: json['recordedByName'] as String?,
       since: json['since'] as String,
@@ -33,10 +35,12 @@ ToothDiagnosis _$ToothDiagnosisFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ToothDiagnosisToJson(ToothDiagnosis instance) =>
     <String, dynamic>{
       'allowed': instance.allowed,
+      'code': instance.code,
       'ended': instance.ended,
       'events': instance.events,
       'id': instance.id,
       'kind': instance.kind,
+      'listVersion': instance.listVersion,
       'recordedAt': instance.recordedAt.toIso8601String(),
       'recordedByName': instance.recordedByName,
       'since': instance.since,

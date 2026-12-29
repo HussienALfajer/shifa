@@ -56,9 +56,13 @@ export function ItemRow({ item, before }: { item: ListItem; before?: ListItem })
         ]
           .filter((part) => part !== null)
           .join(' · ');
-  // The names say it for a drug, a template and a report's sentence; a machine alone reads its key.
+  // The names say it for a drug, a template, a report's sentence and a tooth's diagnosis; a machine
+  // alone reads its key.
   const coded =
-    item.drug === undefined && item.lines === undefined && item.code.split(':').length < 3;
+    item.drug === undefined &&
+    item.lines === undefined &&
+    item.diagnosisKind === undefined &&
+    item.code.split(':').length < 3;
   return (
     <li className="flex flex-col gap-0.5 border-t border-border-default py-2 first:border-t-0">
       <span className="flex flex-wrap items-center gap-2 text-data leading-body">

@@ -57,6 +57,10 @@ describe('service worker', () => {
     expect(precacheList([...files, ...map])).toEqual(precacheList(files));
   });
 
+  it('leaves out the solid mouth, loaded when a mouth is shown (B-01-04)', () => {
+    expect(precacheList([...files, 'assets/mouth-stage-abc.js'])).toEqual(precacheList(files));
+  });
+
   it('answers navigations and precached files', () => {
     const handles = load(files);
     expect(handles('https://clinic.test/', 'navigate')).toBe(true);

@@ -2,7 +2,7 @@
 // the slice's review (docs/slices/B-01-02-chart-core.md).
 import { describe, expect, it } from 'vitest';
 import { mouthOf, mouthOn, type Said, standing, teethIn } from '../src/index.ts';
-import { Chart, line } from './chart.ts';
+import { Chart, every, line, refusal } from './chart.ts';
 
 const first = (age: number | null = 40) => new Chart(age).open('first', '2026-12-01');
 const DONE = { status: 'done_here' } as const;
@@ -307,5 +307,23 @@ describe('what another visit found to be wrong', () => {
     }
     expect(c.on('remove', 26, 'fluoride_varnish').lines(26)).toEqual([]);
     expect(c.record(16, 'fluoride_varnish').ended?.how).toBe('wrong');
+  });
+});
+
+describe('`set_aside`', () => {
+  it('takes off this visit’s version and says why', () => {
+    const c = first().caries(47);
+    const { id: recordId } = c.record(47, 'caries');
+    c.go({ kind: 'set_aside', recordId }).add(47, 'crown');
+    expect(c.lines(47)).toEqual(['crown']);
+    const held = c.record(47, 'caries');
+    expect(held.ended?.how).toBe('undone');
+    expect(held.events.at(-1)?.command).toBe('set_aside');
+    c.on('undo', 47, 'caries');
+    expect(c.lines(47)).toEqual(['caries O', 'crown']);
+    second(c);
+    expect(refusal(c.ask({ kind: 'set_aside', recordId }, { baseVersions: every(c.mouth) }))).toBe(
+      'not_allowed',
+    );
   });
 });

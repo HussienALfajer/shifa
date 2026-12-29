@@ -82,6 +82,8 @@ export const CLINICAL_TABLES = {
   // and each member's favourites bar.
   tooth_event: { kind: 'tenant', access: 'append-only' },
   dental_favourite: { kind: 'tenant' },
+  // B-01-03: which chart each visit's teeth came from, at a merge of two charts.
+  tooth_merge: { kind: 'tenant', access: 'append-only' },
   doctor_phrase: {
     kind: 'global',
     reason:

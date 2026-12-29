@@ -2,13 +2,14 @@
 // open it: every table of the export's decisions with the rows the database has, every link leading
 // to a row that is there, the hashes of the manifest, the clinic's files as they were sent, and
 // nothing of the secrets, of another clinic, or written after the start.
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { branch, branchPlaceCheck, exportPlan, permissionOverride } from '@shifa/db';
 import { ObjectMissingError } from '@shifa/storage';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ExportStorage } from '../../src/modules/files/index.ts';
+import { typeId } from '../appointments/support.ts';
 import { placeOf } from '../architecture/route-matrix.fixtures.ts';
 import {
   issued,
@@ -20,8 +21,11 @@ import {
 import { attachNow } from '../clinical/attachments-support.ts';
 import { signedNow } from '../clinical/signing-support.ts';
 import { inRoom, noted, saveOf, section } from '../clinical/support.ts';
+import { add, ask, dentalPack, dentist, draftOf, note, wrote } from '../clinical/teeth-support.ts';
 import { fileRow, sha256 } from '../files/support.ts';
+import { merged } from '../patients/merge-support.ts';
 import { registered } from '../patients/support.ts';
+import { activeMember, type DayWorld } from '../queue/support.ts';
 import { sheetsOf, valuesOf } from '../reports/xlsx-reader.ts';
 import {
   ARCHIVE,
@@ -47,6 +51,8 @@ let w: PaymentWorld;
 let owner: Owner;
 let entries: Map<string, OpenEntry>;
 let attachmentFile: string;
+/** The visits of another clinic's dental charts. */
+let foreignTeeth: string[];
 
 const team = () => w.day.world;
 const clinicId = () => w.day.clinic.clinicId;
@@ -63,6 +69,20 @@ const table = (name: string, from = entries) => {
 interface Manifest {
   clinic: { id: string; name: string };
   entries: { path: string; bytes: number; sha256: string; rows?: number }[];
+}
+
+/** Two charts with teeth, merged and answered about: every kind of row the dental chart has. */
+async function teethOf(day: DayWorld): Promise<string[]> {
+  const doctor = await dentist(day);
+  await dentalPack(day, true);
+  const [keep, left] = [await draftOf(day, doctor), await draftOf(day, doctor)];
+  const crown = add('crown', 16, 0, { status: 'planned' });
+  await wrote(day, doctor.cookie, keep.visitId, crown.sent, note(26, 0, 'حساس للبارد').sent);
+  await wrote(day, doctor.cookie, left.visitId, add('caries', 16, 0, { surfaces: ['O'] }).sent);
+  await merged(day.world, day.owner, keep.patientId, left.patientId);
+  const answer = { tooth: 16, keep: [crown.recordId] };
+  await wrote(day, doctor.cookie, keep.visitId, ask('settle', randomUUID(), 16, 2, answer));
+  return [keep.visitId, left.visitId];
 }
 
 beforeAll(async () => {
@@ -89,6 +109,16 @@ beforeAll(async () => {
   await db()
     .insert(branchPlaceCheck)
     .values({ tenantId, branchId: at.id, branchName: at.name, cityId, place, changedAt });
+  await teethOf(w.day);
+  // Another clinic with a dental chart of its own.
+  const { cookie } = w.foreign.owner;
+  foreignTeeth = await teethOf({
+    ...w.day,
+    clinic: w.foreign,
+    owner: cookie,
+    typeId: await typeId(team(), cookie, { durationMinutes: 10, bufferMinutes: 0 }),
+    doctor: () => activeMember(team(), w.foreign, [{ role: 'doctor', branchId: null }]),
+  });
   // Another clinic's chart, whose name and phone nobody else may read.
   await registered(team(), w.foreign.owner.cookie, { contactPhone: PHONE_OF_FOREIGN });
   const ready = await made(team(), owner);
@@ -121,6 +151,42 @@ describe('the tables', () => {
     for (const name of ['patient', 'visit', 'invoice', 'receipt', 'attachment', 'membership']) {
       expect(table(name).length, name).toBeGreaterThan(0);
     }
+  });
+
+  it('the dental chart whole, every event of every record, and nothing of another clinic’s', async () => {
+    for (const name of ['tooth_event', 'tooth_merge'] as const) {
+      const rows = table(name);
+      const visits = new Set(table('visit').map((r) => r['id']));
+      expect(
+        rows.every((r) => visits.has(r['visit_id'] ?? '')),
+        name,
+      ).toBe(true);
+      expect(
+        rows.some((r) => foreignTeeth.includes(r['visit_id'] ?? '')),
+        name,
+      ).toBe(false);
+      // The other clinic has as many in the database.
+      const { rows: theirs } = await db().execute<{ n: string }>(
+        sql`select count(*) as n from ${sql.identifier(name)} where ${inArray(sql`visit_id`, foreignTeeth)}`,
+      );
+      expect(rows.length, name).toBe(Number(theirs[0]?.n));
+    }
+    const said = table('tooth_event').map((r) => [r['subject'], r['kind'], r['tooth']].join(' '));
+    expect(said.toSorted()).toEqual(
+      [
+        'tooth added 16',
+        'note added 26',
+        'tooth added 16',
+        'settled added 16',
+        'tooth ended 16',
+      ].toSorted(),
+    );
+    expect(
+      table('tooth_merge')
+        .map((r) => r['kept'])
+        .toSorted(),
+    ).toHaveLength(2);
+    expect(entry('csv/tooth_event.csv').toString('utf8')).toContain('حساس للبارد');
   });
 
   it('every link leads to a row of the archive', () => {

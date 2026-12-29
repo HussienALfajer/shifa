@@ -142,7 +142,7 @@ describe('the line', () => {
     await ended(w.app);
     expect(await partRows(id)).toEqual([]);
     expect((await rowOf(id)).purgeOwed).toBe(false);
-    expect(await objectCount(garage, c.clinicId)).toBe(0);
+    await expect.poll(() => objectCount(garage, c.clinicId), { timeout: 15_000 }).toBe(0);
     expect((await made(w, c.owner)).state).toBe('ready');
   });
 });
@@ -342,7 +342,10 @@ describe('72 hours', () => {
   it('then its parts are deleted, whoever looks or not; its line stays', async () => {
     const c = { ...next, owner: { ...next.owner, ...(await nextDay(w, next, next.owner, 0)) } };
     const ready = await made(w, c.owner);
-    expect(await objectCount(garage, c.clinicId)).toBeGreaterThan(0);
+    // Garage counts what a bucket holds a moment after it holds it.
+    await expect
+      .poll(() => objectCount(garage, c.clinicId), { timeout: 15_000 })
+      .toBeGreaterThan(0);
     const owner = await nextDay(w, c, c.owner, 71);
     expect(await stateOf({ ...c, owner: { ...c.owner, ...owner } }, ready.id)).toBe('ready');
     w.clock.advanceBy(3_600_000 - 30_000);
@@ -353,7 +356,7 @@ describe('72 hours', () => {
     expect((await partRows(ready.id)).map((p) => [p.wrappedKey, p.sha256])).toEqual(
       ready.parts.map((p) => [null, p.sha256]),
     );
-    expect(await objectCount(garage, c.clinicId)).toBe(0);
+    await expect.poll(() => objectCount(garage, c.clinicId), { timeout: 15_000 }).toBe(0);
     expect(await deletions(c)).toEqual([{ why: 'expired' }]);
     const back = await nextDay(w, c, owner, 0);
     const [line] = (await pageOf(w, back.cookie)).log;

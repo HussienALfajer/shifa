@@ -17,6 +17,7 @@ import {
 } from './events.ts';
 import { type Mouth, mouthOf, standing, type ToothHeld, unitsWith } from './mouth.ts';
 import { afterIn, orderOf, retaken } from './order.ts';
+import { apartIn, mergeProblems } from './questions.ts';
 import { impossible } from './reasons.ts';
 import { conflicts, type Problem, whyNot } from './refuse.ts';
 import type { Surface } from './teeth.ts';
@@ -75,7 +76,7 @@ export function writer(mouth: Mouth, command: Pick<Command, 'commandId' | 'kind'
       const left = all.filter((s) => surfaces.includes(s) || others.includes(s));
       this.said(unit, 'changed', [...new Set(left)]);
     },
-    /** A note, a diagnosis or the dentition. */
+    /** A note, a diagnosis, the dentition or an answer. */
     write<E extends ToothEvent>(
       at: Pick<ToothEvent, 'recordId' | 'tooth'>,
       rest: E extends unknown ? Pick<E, Extract<keyof E, 'subject' | 'kind' | 'values'>> : never,
@@ -122,18 +123,29 @@ const near = (r: ToothHeld) => (x: ToothHeld) => {
   return x.tooth === r.tooth && x.beside === r.beside;
 };
 
-/** What of the records given back a later one treats: ended again by it, on its day. */
-function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth {
+/**
+ * What of the records given back a later one treats: ended again by it, on its day. `whole`: the
+ * mouth with all its events, where `mouth` is without some.
+ */
+function endAgain(
+  w: Writer,
+  mouth: Mouth,
+  given: readonly ToothEvent[],
+  whole: Mouth = mouth,
+): Mouth {
   const order = orderOf(mouth.events);
-  const now = mouthOf([...mouth.events, ...w.events], mouth.age);
+  const now = mouthOf([...mouth.events, ...w.events], mouth.age, mouth.merges);
   if (given.length === 0) return now;
   const records = new Map(now.records.map((r) => [r.id, r]));
   const live = standing(now.records);
+  const apart = apartIn(
+    whole === mouth ? now : mouthOf([...whole.events, ...w.events], whole.age, whole.merges),
+  );
   for (const id of new Set(given.map((e) => e.recordId))) {
     const back = records.get(id);
     if (!back || back.ended) continue;
     // Asked of each only for this record: a mouth can hold thousands of treatments of one area.
-    const at = live.filter(near(back));
+    const at = live.filter((x) => near(back)(x) && !apart(back, x));
     const beside = back.tooth === null ? [] : at.filter((r) => r.id !== id);
     const after = afterIn(order, at);
     let left: ToothHeld = back;
@@ -150,27 +162,30 @@ function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth 
     records.set(id, left);
   }
   // One note stands on a tooth: the last said.
-  const notes = standing(now.notes);
+  const notes = new Set(standing(now.notes));
   for (const e of given) {
-    const back = notes.find((n) => n.id === e.recordId);
-    const other = notes.find((n) => n.tooth === back?.tooth && n.id !== e.recordId);
-    if (!back || !other) continue;
+    const back = [...notes].find((n) => n.id === e.recordId);
+    if (!back) continue;
+    const other = [...notes].find((n) => n.tooth === back.tooth && n !== back && !apart(back, n));
+    if (!other) continue;
     const end = { how: 'replaced', surfaces: null, reason: null, byRecordId: other.id } as const;
     w.ended(back, end, other.since);
+    notes.delete(back);
   }
   return { ...now, records: [...records.values()] };
 }
 
-/** A problem the mouth did not have before the command. */
+/** A problem the mouth did not have before the command, nor from a merge of charts. */
 export function newProblem(before: Mouth, after: Mouth): Problem | null {
   const had = conflicts(before.records, before.teeth);
-  for (const [key, problem] of conflicts(after.records, after.teeth)) {
-    if (!had.has(key)) return problem;
-  }
-  return null;
+  const fresh = [...conflicts(after.records, after.teeth)].filter(([key]) => !had.has(key));
+  if (fresh.length === 0) return null;
+  const merged = mergeProblems(after);
+  return fresh.find(([key]) => !merged.has(key))?.[1] ?? null;
 }
 export function settled(mouth: Mouth, events: readonly ToothEvent[]): Outcome {
-  const problem = newProblem(mouth, mouthOf([...mouth.events, ...events], mouth.age));
+  const after = mouthOf([...mouth.events, ...events], mouth.age, mouth.merges);
+  const problem = newProblem(mouth, after);
   return problem ? { refused: impossible(problem.reason, problem.tooth) } : { events };
 }
 
@@ -195,7 +210,7 @@ export function rewrite(
   const without: Mouth = { ...mouth, events: mouth.events.filter((e) => !ids.has(e.recordId)) };
   const back = writer(mouth, command, context);
   for (const e of old) back.undone(e);
-  const base = { ...endAgain(back, without, old), teeth: mouth.teeth };
+  const base = { ...endAgain(back, without, old, mouth), teeth: mouth.teeth };
 
   const problem = whyNot(base, units);
   if (problem) return { refused: impossible(problem.reason, problem.tooth) };
@@ -238,7 +253,7 @@ export function rewrite(
   const w = writer(mouth, command, context);
   const given = old.filter((e) => !stays.has(e.id));
   for (const e of given) w.undone(e);
-  endAgain(w, without, given);
+  endAgain(w, without, given, mouth);
   for (const unit of units) {
     const r = was.get(unit.id);
     if (kind === 'changed' && r) w.changed(r, unit);
@@ -274,17 +289,25 @@ function endsLost(mouth: Mouth, events: readonly ToothEvent[], context: Context)
   });
 }
 
-/** Takes back `events`; with `wrong`, its records are ended as wrong and all they ended returns. */
+/** Records that end whole and give back all they had ended. */
+interface Ending {
+  readonly held: readonly Held[];
+  readonly how: Extract<EventEnd['how'], 'wrong' | 'replaced'>;
+  readonly reason: string | null;
+  /** The dentist's answer that this is, and on which tooth. */
+  readonly settled?: { readonly recordId: string; readonly tooth: number | null };
+}
+/** Takes back `events`; with `ending`, its records end and all they ended returns. */
 export function takeBack(
   mouth: Mouth,
   command: Command,
   context: Context,
   events: readonly ToothEvent[],
-  wrong?: { readonly held: readonly Held[]; readonly reason: string },
+  ending?: Ending,
 ): Outcome {
   const w = writer(mouth, command, context);
-  const old = wrong
-    ? endsBy(mouth, new Set(wrong.held.map((r) => r.id)))
+  const old = ending
+    ? endsBy(mouth, new Set(ending.held.map((r) => r.id)))
     : endsLost(mouth, events, context);
   // A surface that a change took back is treated again by what stands there now, if anything does.
   const changes = events.filter((e) => e.kind === 'changed');
@@ -292,9 +315,12 @@ export function takeBack(
   const left = new Set(regained.map((e) => e.id));
   const isLeft = (e: ToothEvent) => e.kind === 'undone' && left.has(e.undoes);
   for (const e of [...events, ...old].filter((e) => !isLeft(e)).toReversed()) w.undone(e);
-  for (const record of wrong?.held ?? []) {
-    const reason = wrong?.reason ?? null;
-    w.ended(record, { how: 'wrong', reason, surfaces: null, byRecordId: null }, context.today);
+  if (ending?.settled) w.write(ending.settled, { subject: 'settled', kind: 'added', values: {} });
+  if (ending) {
+    const { how, reason } = ending;
+    for (const record of ending.held) {
+      w.ended(record, { how, reason, surfaces: null, byRecordId: null }, context.today);
+    }
   }
   // Also what goes back to what it was before: a treatment made since may have treated that.
   const given = [...events, ...old, ...regained].filter((e) => e.kind !== 'undone');

@@ -54,6 +54,8 @@ const _$ToothCommandKindEnumMap = {
   ToothCommandKind.diagnosis: 'diagnosis',
   ToothCommandKind.dentition: 'dentition',
   ToothCommandKind.undo: 'undo',
+  ToothCommandKind.setAside: 'set_aside',
+  ToothCommandKind.settle: 'settle',
 };
 
 const _$ToothEventKindEnumMap = {

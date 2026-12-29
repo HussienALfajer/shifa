@@ -64,6 +64,7 @@ const optimizeDeps = {
       '@tanstack/react-table',
       '@tanstack/react-virtual',
       'uqr',
+      '@shifa/mouth > three',
     ]),
 };
 

@@ -17,7 +17,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Specs approved 2026-12-28 ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); drawings and contract approved the same day; the seven code slices B-01-02 to B-01-08 follow in five steps; the first, B-01-02, is merged (#403), and the work has stopped until the owner says to go on.
+- Phase B, part B-01: the dental chart in the visit ([map](specs/dental/B-00-phase-map.md)). Specs approved 2026-12-28 ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); drawings and contract approved the same day; the seven code slices B-01-02 to B-01-08 follow in five steps; the first two steps, B-01-02 (#403), B-01-03 (#407) and B-01-04, are merged, and the work has stopped until the owner says to go on with B-01-05.
 - Spike S8 ([spec](specs/spikes/0.3-s8-charts.md)): the prototypes are built; the sessions with dentists have no date and no longer hold phase B back (OD-330), and the skeleton chart is postponed.
 - The clinic's home page: [spec A-13](specs/platform/A-13-clinic-home.md) is built (A-13-01 to A-13-04) and [audited](audits/A-13-2026-12-27.md).
 

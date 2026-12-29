@@ -2,7 +2,7 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · Generated CSS holds resolved colours, so a clinic brand colour set at runtime does not reach the buttons. Emit `var()` references and add light and comfortable blocks. · When clinic brand colours (PLT-41) are built · 0.4-01
+- **medium** · Generated CSS holds resolved colours, so a clinic brand colour set at runtime does not reach the buttons. Emit `var()` references and add a comfortable block (the light one is there since B-01-04). · When clinic brand colours (PLT-41) are built · 0.4-01
 - **medium** · owner question · The compact AlertChip shows «بنسلين» with an icon and a colour only, so an allergy and a medicine the patient takes look alike. Show the owner one that keeps the word «حساسية». · When a compact AlertChip is first placed on a screen · A-07-10
 - **medium** · On a phone a toast covers the visit's «توقيع» and «التالي» until it closes, and an error toast stays until pressed. Keep the toast region clear of a sticky bottom bar. · When Toast or a sticky bottom bar is next touched · A-07-11
 - **low** · A new announcement arriving while someone works is not read out by a screen reader when the banner first appears; the approved sheet says it is read once. · When the announcement banner is next touched · A-02-10

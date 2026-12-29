@@ -10942,6 +10942,7 @@ export interface components {
         };
         ClinicalListItem: {
             code: string;
+            diagnosisKind?: components["schemas"]["ToothDiagnosisKind"];
             drug?: components["schemas"]["ClinicalListDrug"];
             high: string | null;
             lateral: boolean | null;
@@ -10955,7 +10956,7 @@ export interface components {
             next: number | null;
         };
         /** @enum {string} */
-        ClinicalListKey: "diagnoses" | "allergens" | "phrases" | "vital_ranges" | "drugs" | "rx_templates" | "report_wording";
+        ClinicalListKey: "diagnoses" | "allergens" | "phrases" | "vital_ranges" | "drugs" | "rx_templates" | "report_wording" | "dental_diagnoses";
         ClinicalListReasonRequest: {
             reason: string;
         };
@@ -11399,6 +11400,16 @@ export interface components {
         };
         DeletionProofRequest: {
             way?: components["schemas"]["ProofWay"];
+        };
+        DentalDiagnosisItem: {
+            code: string;
+            kind: components["schemas"]["ToothDiagnosisKind"];
+            nameAr: string;
+            nameEn: string;
+        };
+        DentalDiagnosisList: {
+            items: components["schemas"]["DentalDiagnosisItem"][];
+            version: string;
         };
         DentalFavourites: {
             adult: components["schemas"]["ToothItem"][];
@@ -13124,11 +13135,15 @@ export interface components {
             dentitionBy: components["schemas"]["DentitionBy"];
             dentitions: components["schemas"]["MouthDentition"][];
             diagnoses: components["schemas"]["ToothDiagnosis"][];
+            diagnosisList: components["schemas"]["DentalDiagnosisList"] | null;
+            merges: components["schemas"]["MouthMerge"][];
             milkTeeth: components["schemas"]["ToothNumber"][];
             notes: components["schemas"]["ToothNote"][];
             /** Format: uuid */
             patientId: string;
             records: components["schemas"]["ToothRecord"][];
+            settle: components["schemas"]["ToothQuestion"][];
+            settlements: components["schemas"]["MouthSettlement"][];
             timeZone: string;
             today: string;
             versions: components["schemas"]["ToothVersion"][];
@@ -13154,15 +13169,59 @@ export interface components {
             visitId: string;
             visitState: components["schemas"]["VisitState"];
         };
+        MouthMerge: {
+            kept: string[];
+            /** Format: uuid */
+            lastEventId: string;
+            other: string[];
+        };
         MouthPart: {
             dentition: components["schemas"]["Dentition"];
             dentitionBy: components["schemas"]["DentitionBy"];
             dentitions: components["schemas"]["MouthDentition"][];
             diagnoses: components["schemas"]["ToothDiagnosis"][];
+            merges: components["schemas"]["MouthMerge"][];
             milkTeeth: components["schemas"]["ToothNumber"][];
             notes: components["schemas"]["ToothNote"][];
             records: components["schemas"]["ToothRecord"][];
+            settle: components["schemas"]["ToothQuestion"][];
+            settlements: components["schemas"]["MouthSettlement"][];
             versions: components["schemas"]["ToothVersion"][];
+        };
+        MouthSettlement: {
+            allowed: components["schemas"]["ToothRecordAction"][];
+            ended: components["schemas"]["ToothRecordEnded"] | null;
+            events: components["schemas"]["MouthSettlementEvent"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName: string | null;
+            since: string;
+            tooth: components["schemas"]["ToothNumber"] | null;
+            version: number;
+            visitCancelled: boolean;
+            /** Format: uuid */
+            visitId: string;
+            visitState: components["schemas"]["VisitState"];
+        };
+        MouthSettlementEvent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            command: components["schemas"]["ToothCommandKind"];
+            /** Format: uuid */
+            commandId: string;
+            day: string;
+            end: components["schemas"]["ToothEventEnd"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothEventKind"];
+            order: number;
+            undoes: string | null;
+            version: number;
+            /** Format: uuid */
+            visitId: string;
         };
         MouthWriting: {
             by: components["schemas"]["ToothWriter"];
@@ -18119,13 +18178,16 @@ export interface components {
             detailText?: string | null;
             /** Format: date-time */
             deviceTime: string;
+            diagnosisCode?: string;
             diagnosisKind?: components["schemas"]["ToothDiagnosisKind"];
             doneOn?: string | null;
             /** @default [] */
             ends: string[];
             groupId?: string | null;
             item?: components["schemas"]["ToothItem"];
+            keep?: string[];
             kind: components["schemas"]["ToothCommandKind"];
+            listVersion?: string;
             milkTeeth?: components["schemas"]["ToothNumber"][];
             parts?: components["schemas"]["ToothPart"][];
             reason?: components["schemas"]["ExtractionReason"] | null;
@@ -18140,16 +18202,18 @@ export interface components {
             wrongReason?: string;
         };
         /** @enum {string} */
-        ToothCommandKind: "add" | "change" | "remove" | "mark_done" | "mark_wrong" | "note" | "diagnosis" | "dentition" | "undo";
+        ToothCommandKind: "add" | "change" | "remove" | "mark_done" | "mark_wrong" | "note" | "diagnosis" | "dentition" | "undo" | "set_aside" | "settle";
         /** @enum {string} */
         ToothDetail: "shallow" | "medium" | "deep" | "composite" | "amalgam" | "glass_ionomer" | "temporary" | "zirconia" | "porcelain_metal" | "emax" | "metal" | "porcelain" | "in_crown" | "in_root" | "in_both" | "grade_1" | "grade_2" | "grade_3" | "in_bone" | "in_gum" | "fibre" | "cast_metal" | "full" | "partial";
         ToothDiagnosis: {
             allowed: components["schemas"]["ToothRecordAction"][];
+            code: string | null;
             ended: components["schemas"]["ToothRecordEnded"] | null;
             events: components["schemas"]["ToothDiagnosisEvent"][];
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["ToothDiagnosisKind"];
+            listVersion: string | null;
             /** Format: date-time */
             recordedAt: string;
             recordedByName: string | null;
@@ -18184,7 +18248,9 @@ export interface components {
         /** @enum {string} */
         ToothDiagnosisKind: "pulp" | "apical" | "caries" | "gum";
         ToothDiagnosisValues: {
+            code: string | null;
             kind: components["schemas"]["ToothDiagnosisKind"];
+            listVersion: string | null;
             text: string;
         };
         /** @enum {string} */
@@ -18198,7 +18264,7 @@ export interface components {
         /** @enum {string} */
         ToothEventKind: "added" | "changed" | "marked_done" | "ended" | "undone";
         /** @enum {string} */
-        ToothImpossible: "no_tooth" | "implant_here" | "extraction_planned" | "plan_replacement_first" | "tooth_still_there" | "milk_tooth" | "canal_already_treated" | "no_space" | "already_recorded" | "needs_surfaces" | "needs_detail" | "not_for_dentition" | "not_beside" | "not_plannable" | "wrong_place" | "wrong_status" | "wrong_detail" | "tooth_in_bridge" | "needs_two_teeth" | "not_adjacent" | "no_gap" | "no_abutment" | "gap_is_abutment" | "tooth_is_pontic" | "implant_not_placed" | "wrong_role" | "still_needed" | "unknown_record" | "id_taken" | "not_allowed" | "nothing_to_undo" | "changed_elsewhere" | "recorded_tooth_lost" | "chart_full";
+        ToothImpossible: "no_tooth" | "implant_here" | "extraction_planned" | "plan_replacement_first" | "tooth_still_there" | "milk_tooth" | "canal_already_treated" | "no_space" | "already_recorded" | "needs_surfaces" | "needs_detail" | "not_for_dentition" | "not_beside" | "not_plannable" | "wrong_place" | "wrong_status" | "wrong_detail" | "tooth_in_bridge" | "needs_two_teeth" | "not_adjacent" | "no_gap" | "no_abutment" | "gap_is_abutment" | "tooth_is_pontic" | "implant_not_placed" | "wrong_role" | "still_needed" | "unknown_record" | "id_taken" | "not_allowed" | "nothing_to_undo" | "nothing_to_settle" | "changed_elsewhere" | "recorded_tooth_lost" | "chart_full";
         /** @enum {string} */
         ToothItem: "caries" | "fracture" | "root_remnant" | "periapical_lesion" | "mobility" | "impacted" | "partly_erupted" | "watch" | "missing" | "extracted" | "filling" | "crown" | "steel_crown" | "veneer" | "root_canal" | "post_core" | "implant" | "bridge" | "denture" | "pulpotomy" | "sealant" | "fluoride_varnish" | "space_maintainer" | "scaling";
         ToothNote: {
@@ -18253,6 +18319,10 @@ export interface components {
             role: components["schemas"]["BridgeRole"] | null;
             /** @default null */
             tooth: components["schemas"]["ToothNumber"] | null;
+        };
+        ToothQuestion: {
+            charts: string[][];
+            tooth: 0 | components["schemas"]["ToothNumber"];
         };
         ToothRecord: {
             allowed: components["schemas"]["ToothRecordAction"][];
@@ -18313,7 +18383,7 @@ export interface components {
             visitId: string;
         };
         /** @enum {string} */
-        ToothRefusalCode: "stale_tooth" | "would_end" | "impossible" | "missing_reason" | "future_date" | "already_ended" | "earlier_refused" | "visit_signed" | "forbidden" | "command_id_taken";
+        ToothRefusalCode: "stale_tooth" | "would_end" | "impossible" | "missing_reason" | "future_date" | "already_ended" | "earlier_refused" | "earlier_missing" | "visit_signed" | "forbidden" | "command_id_taken" | "unknown_diagnosis";
         /** @enum {string} */
         ToothStatus: "finding" | "planned" | "done_here" | "existing" | "here_before" | "elsewhere";
         /** @enum {string} */

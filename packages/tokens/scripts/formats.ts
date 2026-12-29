@@ -13,8 +13,13 @@ function changed(light: BuiltToken[], mode: BuiltToken[]): BuiltToken[] {
 
 const declarations = (tokens: BuiltToken[]) => tokens.map((t) => `  --${t.name}: ${t.value};`);
 
-/** CSS custom properties: every token on :root, then only what a theme or a density changes. */
+/**
+ * CSS custom properties: every token on :root, then only what a theme or a density changes. The
+ * light block says again what dark changed, for a light sheet inside a dark page (the mouth, B-01).
+ */
 export function css(modes: BuiltModes): string {
+  const dark = changed(modes.light, modes.dark);
+  const themed = new Set(dark.map((t) => t.path));
   return [
     `/* ${HEADER} */`,
     ':root {',
@@ -24,7 +29,12 @@ export function css(modes: BuiltModes): string {
     '',
     "[data-theme='dark'] {",
     '  color-scheme: dark;',
-    ...declarations(changed(modes.light, modes.dark)),
+    ...declarations(dark),
+    '}',
+    '',
+    "[data-theme='light'] {",
+    '  color-scheme: light;',
+    ...declarations(modes.light.filter((t) => themed.has(t.path))),
     '}',
     '',
     "[data-density='compact'] {",

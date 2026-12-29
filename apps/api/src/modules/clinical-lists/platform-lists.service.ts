@@ -75,11 +75,13 @@ function versionView(
 }
 
 /** Everything a list says of an item but its drug group, which has its own part of the diff. */
-const said = ({ nameAr, nameEn, lateral, low, high, drug, lines }: ClinicalListItem) =>
-  JSON.stringify([
-    [nameAr, nameEn, lateral, low, high, lines ?? null],
+const said = (item: ClinicalListItem) => {
+  const { nameAr, nameEn, lateral, low, high, drug, lines, diagnosisKind } = item;
+  return JSON.stringify([
+    [nameAr, nameEn, lateral, low, high, lines ?? null, diagnosisKind ?? null],
     drug ? [drug.strength, drug.form, drug.route, drug.tradeNames, drug.special] : null,
   ]);
+};
 const same = (a: ClinicalListItem, b: ClinicalListItem) => said(a) === said(b);
 
 /** The words an item is found by. */

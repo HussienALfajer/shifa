@@ -163,5 +163,11 @@
 
   { "text": "color.status.danger.on-solid", "surface": "color.status.danger.fg", "class": "body" },
   { "text": "color.brand.primary", "surface": "color.selection.subtle", "class": "body" },
-  { "text": "color.brand.primary", "surface": "color.selection.default", "class": "body" }
+  { "text": "color.brand.primary", "surface": "color.selection.default", "class": "body" },
+  { "text": "color.clinical.finding", "surface": "color.bg.surface", "class": "ui" },
+  { "text": "color.clinical.finding", "surface": "color.bg.app", "class": "ui" },
+  { "text": "color.clinical.existing", "surface": "color.bg.surface", "class": "ui" },
+  { "text": "color.clinical.existing", "surface": "color.bg.app", "class": "ui" },
+  { "text": "color.clinical.planned", "surface": "color.bg.surface", "class": "ui" },
+  { "text": "color.clinical.planned", "surface": "color.bg.app", "class": "ui" }
 ]

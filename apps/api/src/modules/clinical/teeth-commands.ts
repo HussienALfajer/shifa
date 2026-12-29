@@ -1,11 +1,12 @@
 // The commands of a request on the dental chart, decided one after the other in memory (spec B-01a
-// criteria 12–16; slice B-01-02): each is a repeat of one made before, refused, or becomes events on
+// criteria 12–16, 19; slices B-01-02, B-01-03): each is a repeat of one made before, refused, or becomes events on
 // which the next is decided. The rules are @shifa/dental-chart's; here is what only the server knows.
 import type { ToothCommand } from '@shifa/contracts';
 import type { ClinicalCommandResult, clinicalCommand } from '@shifa/db';
 import {
   type Command,
   type Context,
+  type DiagnosisValues,
   decide,
   type Mouth,
   type Refusal,
@@ -14,7 +15,13 @@ import {
   versionKey,
 } from '@shifa/dental-chart';
 
-export type RefusalCode = Refusal['code'] | 'earlier_refused' | 'visit_signed' | 'command_id_taken';
+export type RefusalCode =
+  | Refusal['code']
+  | 'earlier_refused'
+  | 'earlier_missing'
+  | 'visit_signed'
+  | 'command_id_taken'
+  | 'unknown_diagnosis';
 export interface Refused {
   readonly code: RefusalCode;
   readonly reason?: Extract<Refusal, { code: 'impossible' }>['reason'];
@@ -27,6 +34,8 @@ export interface Decided {
   /** The teeth it wrote on, with nothing refused. */
   readonly teeth: readonly number[];
   readonly refused: Refused | null;
+  /** Of a refused one, the teeth it was about: what was made after it there follows it. */
+  readonly about?: readonly number[] | undefined;
   /** Answered as the first time: nothing is written now. */
   readonly repeat: boolean;
 }
@@ -52,7 +61,10 @@ function saidOf(c: ToothCommand): Partial<Said> {
   };
 }
 
-export function commandOf(c: ToothCommand): Command {
+/** What was picked from the list, as the server knows it; undefined: typed, or not a diagnosis. */
+export type PickedDiagnosis = Omit<DiagnosisValues, 'code' | 'listVersion'>;
+
+export function commandOf(c: ToothCommand, picked?: PickedDiagnosis): Command {
   const common = {
     commandId: c.commandId,
     baseVersions: new Map(c.baseVersions.map((v) => [v.tooth, v.version] as const)),
@@ -75,20 +87,27 @@ export function commandOf(c: ToothCommand): Command {
   if (kind === 'change') return { ...common, kind, recordId, said: saidOf(c) };
   if (kind === 'mark_done') return { ...common, kind, recordId, doneOn: c.doneOn ?? null };
   if (kind === 'mark_wrong') return { ...common, kind, recordId, reason: must(c.wrongReason) };
-  if (kind === 'remove' || kind === 'undo') return { ...common, kind, recordId };
+  if (kind === 'remove' || kind === 'set_aside') return { ...common, kind, recordId };
+  if (kind === 'undo') return { ...common, kind, recordId };
+  if (kind === 'settle') {
+    return { ...common, kind, recordId, tooth: c.tooth ?? null, keep: must(c.keep) };
+  }
   if (kind === 'dentition') {
     const teeth = { dentition: must(c.dentition), milkTeeth: must(c.milkTeeth) };
     return { ...common, kind, recordId, teeth };
   }
-  const [tooth, text] = [must(c.tooth), must(c.text)];
-  if (kind === 'note') return { ...common, kind, recordId, tooth, text };
-  return { ...common, kind, recordId, tooth, diagnosis: { kind: must(c.diagnosisKind), text } };
+  const tooth = must(c.tooth);
+  if (kind === 'note') return { ...common, kind, recordId, tooth, text: must(c.text) };
+  const diagnosis = picked
+    ? { ...picked, code: must(c.diagnosisCode), listVersion: must(c.listVersion) }
+    : { kind: must(c.diagnosisKind), text: must(c.text), code: null, listVersion: null };
+  return { ...common, kind, recordId, tooth, diagnosis };
 }
 
 /** The ids of the records a command makes. */
 export const newRecords = (c: ToothCommand): string[] => {
   if (c.kind === 'add') return (c.parts ?? []).map((p) => p.recordId);
-  const makes = c.kind === 'note' || c.kind === 'diagnosis' || c.kind === 'dentition';
+  const makes = ['note', 'diagnosis', 'dentition', 'settle'].includes(c.kind);
   return makes && c.recordId !== undefined ? [c.recordId] : [];
 };
 
@@ -97,19 +116,21 @@ const NAMED = 80;
 type Held = typeof clinicalCommand.$inferSelect;
 
 /** What is kept of a command, for its repeat. */
-export function keptResult(body: string, { teeth, refused }: Decided): ClinicalCommandResult {
+export function keptResult(
+  body: string,
+  { teeth, refused, about }: Decided,
+): ClinicalCommandResult {
   if (!refused) return { body, teeth };
   const { recordIds, ...rest } = refused;
-  return { body, refused: { ...rest, ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) } };
+  return {
+    body,
+    ...(about && { about }),
+    refused: { ...rest, ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) },
+  };
 }
 
-/** A refusal about the person, the visit or another command may pass later: it is not kept. */
-const PASSING: readonly RefusalCode[] = [
-  'earlier_refused',
-  'visit_signed',
-  'command_id_taken',
-  'forbidden',
-];
+/** No answer to what was asked: the same command may still get one, so it is not kept. */
+const PASSING: readonly RefusalCode[] = ['earlier_missing', 'visit_signed', 'command_id_taken'];
 export const isKept = ({ repeat, refused }: Decided) =>
   !repeat && !(refused && PASSING.includes(refused.code));
 
@@ -125,6 +146,8 @@ export interface Batch {
   readonly userId: string;
   readonly isDraft: boolean;
   readonly context: Context;
+  /** What an item of a version clinics were ever given says; null: none. */
+  readonly picked: (command: ToothCommand) => PickedDiagnosis | null;
 }
 
 function repeated(held: Held, command: ToothCommand, batch: Batch): Decided {
@@ -139,6 +162,26 @@ function repeated(held: Held, command: ToothCommand, batch: Batch): Decided {
   return { commandId, teeth, refused: refused ? (refused as Refused) : null, repeat: true };
 }
 
+/**
+ * The teeth a command is about: those it names itself and those of the records it names; and whether
+ * it names a record the mouth does not hold, so that nobody can say which.
+ */
+function aboutOf(mouth: Mouth, c: ToothCommand): { teeth: Set<number>; isUnknown: boolean } {
+  const placed = new Map(mouth.events.map((e) => [e.recordId, versionKey(e)]));
+  const made = new Set(newRecords(c));
+  const named = [...(c.recordId === undefined ? [] : [c.recordId]), ...c.ends, ...(c.keep ?? [])];
+  const known = named.flatMap((id) => placed.get(id) ?? []);
+  return {
+    teeth: new Set([
+      ...c.baseVersions.map((v) => v.tooth),
+      ...(c.parts ?? []).map(versionKey),
+      ...(c.tooth === undefined ? [] : [c.tooth]),
+      ...known,
+    ]),
+    isUnknown: named.some((id) => !placed.has(id) && !made.has(id)),
+  };
+}
+
 /** Each command's answer, in order, and the events to be written. */
 export function decideAll(
   start: Mouth,
@@ -148,17 +191,31 @@ export function decideAll(
   const decided = new Map<string, Decided>();
   const events: ToothEvent[] = [];
   let mouth = start;
-  const passed = (id: string) => {
+  /** The person's own command as it was answered, now or before; null: it has no answer. */
+  const answered = (id: string): Pick<Decided, 'refused' | 'about'> | null => {
     const now = decided.get(id);
-    if (now) return now.refused === null;
+    if (now && !now.repeat) return now.refused && PASSING.includes(now.refused.code) ? null : now;
     const before = held.get(id);
-    return before?.kind === 'teeth_write' && before.result.refused === undefined;
+    if (before?.kind !== 'teeth_write' || before.userId !== batch.userId) return null;
+    const { refused, about } = before.result;
+    return { refused: refused ? (refused as Refused) : null, about };
+  };
+  /** What stands in the way of a command among those it was made after. */
+  const earlier = (command: ToothCommand, { teeth, isUnknown }: ReturnType<typeof aboutOf>) => {
+    const all = command.after.map(answered);
+    if (all.includes(null)) return 'earlier_missing' as const;
+    const follows = all.some(
+      (a) => a?.refused && (isUnknown || !a.about || a.about.some((n) => teeth.has(n))),
+    );
+    return follows ? ('earlier_refused' as const) : null;
   };
   for (const command of batch.commands) {
     const { commandId } = command;
     const before = held.get(commandId);
+    const place = aboutOf(mouth, command);
     const no = (refused: Refused): void => {
-      decided.set(commandId, { commandId, teeth: [], refused, repeat: false });
+      const about = [...place.teeth];
+      decided.set(commandId, { commandId, teeth: [], refused, about, repeat: false });
     };
     if (before) {
       decided.set(commandId, repeated(before, command, batch));
@@ -168,8 +225,9 @@ export function decideAll(
       no({ code: 'visit_signed' });
       continue;
     }
-    if (!command.after.every(passed)) {
-      no({ code: 'earlier_refused' });
+    const code = earlier(command, place);
+    if (code) {
+      no({ code });
       continue;
     }
     const known = new Set(mouth.events.map((e) => e.recordId));
@@ -178,7 +236,12 @@ export function decideAll(
       no({ code: 'impossible', reason: 'id_taken' });
       continue;
     }
-    const outcome = decide(mouth, commandOf(command), context);
+    const picked = command.diagnosisCode === undefined ? undefined : batch.picked(command);
+    if (picked === null) {
+      no({ code: 'unknown_diagnosis' });
+      continue;
+    }
+    const outcome = decide(mouth, commandOf(command, picked), context);
     if ('refused' in outcome) {
       no(outcome.refused);
       continue;

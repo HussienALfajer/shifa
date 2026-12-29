@@ -4,7 +4,7 @@
 // clinical module's (`clinical.visit_viewed`), so this writes none. In the caller's transaction.
 import { patientDisplayName } from '@shifa/contracts';
 import { patient, type Tx } from '@shifa/db';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { findChart } from './charts.ts';
 import { viewerOf } from './visibility.ts';
 
@@ -72,6 +72,13 @@ export async function holdKeptChart(
     next = row?.next ?? null;
   }
   return clinicalChart(tx, scope, roles, kept);
+}
+
+/** One writer of a chart's teeth at a time, whichever visits they write in (B-01-02). */
+export async function holdMouth(tx: Tx, chartId: string): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext('tooth_event'), hashtext(${chartId}))`,
+  );
 }
 
 /** The file numbers of these charts, to name where a merge brought something from (gap 17). */

@@ -2,6 +2,7 @@
 // B-01-02): every record with its events, what stands of it, and what the member may do with it in
 // the visit they have open.
 import type {
+  MouthMerge,
   MouthPart,
   MouthWriting,
   ToothVersion as Version,
@@ -9,6 +10,7 @@ import type {
   ToothDiagnosis as ViewDiagnosis,
   ToothNote as ViewNote,
   ToothRecord as ViewRecord,
+  MouthSettlement as ViewSettlement,
 } from '@shifa/contracts';
 import {
   allowedOn,
@@ -18,6 +20,7 @@ import {
   type ExtractionReason,
   type Held,
   type Mouth,
+  questionsOf,
   type Subject,
   type ToothValues,
 } from '@shifa/dental-chart';
@@ -137,6 +140,24 @@ const dentitionView = (r: Stored<'dentition'>, facts: MouthFacts): ViewDentition
   };
 };
 
+const settlementView = (r: Stored<'settled'>, facts: MouthFacts): ViewSettlement => ({
+  ...recordView(r, facts),
+  tooth: r.tooth,
+  events: r.events.map((e) => eventView(e, facts)),
+});
+
+/** The merges by what the answer holds: a record taken off again leaves none of its events there. */
+function mergesView(mouth: Mouth<StoredEvent>, { order }: MouthFacts): MouthMerge[] {
+  const placeOf = (id: string) => order.get(id) ?? -1;
+  const told = allRecords(mouth)
+    .flatMap((r) => r.events.map((e) => e.id))
+    .toSorted((a, b) => placeOf(a) - placeOf(b));
+  return mouth.merges.flatMap(({ kept, other, last }) => {
+    const lastEventId = told.findLast((id) => placeOf(id) <= placeOf(last));
+    return lastEventId ? [{ kept: [...kept], other: [...other], lastEventId }] : [];
+  });
+}
+
 export const orderOf = (events: readonly StoredEvent[]) =>
   new Map(events.map((e, i) => [e.id, i] as const));
 
@@ -145,7 +166,10 @@ export const authorsOf = (events: readonly StoredEvent[]) => [
   ...new Set(events.map((e) => e.writtenBy)),
 ];
 
-/** The mouth, or the records `shown` takes of it and the versions of the teeth `teeth` names. */
+/**
+ * The mouth, or the records `shown` takes of it and the versions of the teeth `teeth` names. What
+ * merged charts disagree on is always told whole: an answer about one tooth may settle another.
+ */
 export function mouthPart(
   mouth: Mouth<StoredEvent>,
   facts: MouthFacts,
@@ -163,6 +187,11 @@ export function mouthPart(
     notes: mouth.notes.filter(shown).map((r) => noteView(r, facts)),
     diagnoses: mouth.diagnoses.filter(shown).map((r) => diagnosisView(r, facts)),
     dentitions: mouth.dentitions.filter(shown).map((r) => dentitionView(r, facts)),
+    settlements: mouth.settlements.filter(shown).map((r) => settlementView(r, facts)),
+    merges: mergesView(mouth, facts),
+    settle: questionsOf(mouth)
+      .filter((q) => !q.same)
+      .map(({ tooth, charts }) => ({ tooth, charts: charts.map((c) => [...c]) })),
     versions: versions.sort((a, b) => a.tooth - b.tooth),
   };
 }
@@ -172,4 +201,5 @@ export const allRecords = (mouth: Mouth<StoredEvent>): Stored<Subject>[] => [
   ...mouth.notes,
   ...mouth.diagnoses,
   ...mouth.dentitions,
+  ...mouth.settlements,
 ];

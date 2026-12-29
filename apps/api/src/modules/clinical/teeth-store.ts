@@ -4,7 +4,7 @@
 // deleted empty ones too: the versions of its teeth count them. Nothing of a row leaves but in the
 // answer of a member who reads the chart: never into audit data, logs, signals or errors.
 
-import { appointment, type Tx, toothEvent, visit } from '@shifa/db';
+import { appointment, type Tx, toothEvent, toothMerge, visit } from '@shifa/db';
 import {
   type Area,
   type DiagnosisKind,
@@ -12,10 +12,11 @@ import {
   ITEMS,
   type Item,
   inForce,
+  type Merge,
   type ToothEvent,
   type ToothValues,
 } from '@shifa/dental-chart';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 type Row = typeof toothEvent.$inferSelect;
 /** An event with who wrote it, and when. */
@@ -75,10 +76,12 @@ function eventOf(row: Row): StoredEvent {
     const values = { dentition: row.dentition ?? 'permanent', milkTeeth: row.milkTeeth ?? [] };
     return { ...base, subject, kind, values };
   }
+  if (subject === 'settled') return { ...base, subject, kind, values: {} };
   const text = row.text ?? '';
   if (subject === 'note') return { ...base, subject, kind, values: { text } };
+  const { diagnosisCode: code, diagnosisListVersion: listVersion } = row;
   const diagnosis: DiagnosisKind = row.diagnosisKind ?? 'pulp';
-  return { ...base, subject, kind, values: { kind: diagnosis, text } };
+  return { ...base, subject, kind, values: { kind: diagnosis, text, code, listVersion } };
 }
 
 const ofVisit = and(eq(visit.tenantId, toothEvent.tenantId), eq(visit.id, toothEvent.visitId));
@@ -93,6 +96,36 @@ export async function eventsOf(tx: Tx, patientId: string): Promise<StoredEvent[]
     .where(eq(visit.patientId, patientId))
     .orderBy(...inOrder);
   return rows.map((r) => eventOf(r.event));
+}
+
+/** The merges of charts that both had teeth, the oldest first, with when; `events`: the chart's. */
+export async function mergesOf(
+  tx: Tx,
+  patientId: string,
+  events: readonly StoredEvent[],
+): Promise<{ merges: Merge[]; lastAt: Date | null }> {
+  const rows = await tx
+    .select({
+      mergeId: toothMerge.mergeId,
+      visitId: toothMerge.visitId,
+      kept: toothMerge.kept,
+      mergedAt: toothMerge.mergedAt,
+    })
+    .from(toothMerge)
+    .innerJoin(
+      visit,
+      and(eq(visit.tenantId, toothMerge.tenantId), eq(visit.id, toothMerge.visitId)),
+    )
+    .where(eq(visit.patientId, patientId))
+    .orderBy(asc(toothMerge.mergedAt), asc(toothMerge.mergeId));
+  const visitsOf = (own: typeof rows, kept: boolean) =>
+    new Set(own.flatMap((r) => (r.kept === kept ? [r.visitId] : [])));
+  const merges = [...Map.groupBy(rows, (r) => r.mergeId).values()].flatMap((own): Merge[] => {
+    const [first] = own;
+    const last = first && events.findLast((e) => e.writtenAt < first.mergedAt);
+    return last ? [{ kept: visitsOf(own, true), other: visitsOf(own, false), last: last.id }] : [];
+  });
+  return { merges, lastAt: rows.at(-1)?.mergedAt ?? null };
 }
 
 /** A visit as its records show it. */
@@ -116,13 +149,6 @@ export async function visitMarks(tx: Tx, patientId: string): Promise<Map<string,
       id,
       { state, cancelled: status === 'cancelled' || status === 'no_show' },
     ]),
-  );
-}
-
-/** One writer of a chart's teeth at a time, whichever visits they write in. */
-export async function holdMouth(tx: Tx, patientId: string): Promise<void> {
-  await tx.execute(
-    sql`select pg_advisory_xact_lock(hashtext('tooth_event'), hashtext(${patientId}))`,
   );
 }
 
@@ -150,6 +176,8 @@ const NOTHING = {
   doneOn: null,
   text: null,
   diagnosisKind: null,
+  diagnosisCode: null,
+  diagnosisListVersion: null,
   dentition: null,
   milkTeeth: null,
   endedHow: null,
@@ -174,8 +202,10 @@ function saidIn(event: ToothEvent): Partial<Row> {
   if (event.subject === 'tooth') return { ...event.values, surfaces: [...event.values.surfaces] };
   if (event.subject === 'note') return { text: event.values.text };
   if (event.subject === 'diagnosis') {
-    return { text: event.values.text, diagnosisKind: event.values.kind };
+    const { text, kind, code, listVersion } = event.values;
+    return { text, diagnosisKind: kind, diagnosisCode: code, diagnosisListVersion: listVersion };
   }
+  if (event.subject === 'settled') return {};
   const { dentition, milkTeeth } = event.values;
   return { dentition, milkTeeth: [...milkTeeth] };
 }

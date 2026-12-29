@@ -20,12 +20,16 @@ enum ToothRefusalCode {
   alreadyEnded('already_ended'),
   @JsonValue('earlier_refused')
   earlierRefused('earlier_refused'),
+  @JsonValue('earlier_missing')
+  earlierMissing('earlier_missing'),
   @JsonValue('visit_signed')
   visitSigned('visit_signed'),
   @JsonValue('forbidden')
   forbidden('forbidden'),
   @JsonValue('command_id_taken')
-  commandIdTaken('command_id_taken');
+  commandIdTaken('command_id_taken'),
+  @JsonValue('unknown_diagnosis')
+  unknownDiagnosis('unknown_diagnosis');
 
   const ToothRefusalCode(this.json);
 

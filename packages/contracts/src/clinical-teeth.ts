@@ -15,10 +15,12 @@ import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
 import {
   BridgeRole,
+  DentalDiagnosisList,
   Dentition,
   ExtractionReason,
   MouthArea,
   MouthWriting,
+  mouthMerges,
   mouthRecords,
   mouthState,
   ToothCommandKind,
@@ -81,6 +83,7 @@ export const Mouth = z
     ...mouthState,
     /** All of them, the ended ones too, in the order they were added. */
     ...mouthRecords,
+    ...mouthMerges,
     /** Of every tooth with an event; the others are at 0. */
     versions: z.array(ToothVersion),
     /** Today in the branch of `visitId`; without one, in the product's default zone. */
@@ -88,6 +91,8 @@ export const Mouth = z
     timeZone: z.string(),
     /** Null: read only. */
     writing: MouthWriting.nullable(),
+    /** For the dentist who records now; null: hidden, and a diagnosis is typed. */
+    diagnosisList: DentalDiagnosisList.nullable(),
   })
   .meta({ id: 'Mouth' });
 export type Mouth = z.infer<typeof Mouth>;
@@ -137,6 +142,18 @@ const own = {
   tooth: ToothNumber.optional(),
   text: typed(TEETH_RULES.noteMax).optional(),
   diagnosisKind: ToothDiagnosisKind.optional(),
+  /** An item of `diagnosisList` and that list's version, in place of its kind and words. */
+  diagnosisCode: z
+    .string()
+    .regex(/^[a-z]+:[a-z]+(-[a-z]+)*$/)
+    .max(60)
+    .optional(),
+  listVersion: z
+    .string()
+    .regex(/^[0-9a-z.]{1,20}$/)
+    .optional(),
+  // No default: a command sent before a release answers as the first time after it.
+  keep: ids.optional(),
   dentition: Dentition.optional(),
   milkTeeth: z
     .array(ToothNumber)
@@ -160,9 +177,14 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
     mark_done: [['recordId'], ['doneOn']],
     mark_wrong: [['recordId', 'wrongReason'], []],
     note: [['recordId', 'tooth', 'text'], []],
-    diagnosis: [['recordId', 'tooth', 'diagnosisKind', 'text'], []],
+    diagnosis: [
+      ['recordId', 'tooth'],
+      ['diagnosisKind', 'text', 'diagnosisCode', 'listVersion'],
+    ],
     dentition: [['recordId', 'dentition', 'milkTeeth'], []],
     undo: [['recordId'], []],
+    set_aside: [['recordId'], []],
+    settle: [['recordId', 'keep'], ['tooth']],
   };
 
 /**
@@ -170,7 +192,9 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
  * `groupId`) and what is said of it; without a status, a finding, or a treatment found in the
  * mouth. `change`: only what changes. `mark_done`: `doneOn`, today without it. `note` and
  * `diagnosis`: a new record, or one of this visit written over. `undo`: takes back the last command
- * on the record in this visit.
+ * on the record in this visit. `set_aside`: `remove`, of the version not chosen when two people
+ * wrote on one tooth. `settle`: what stays (`keep`) of what `Mouth.settle` asks about a tooth, or
+ * without `tooth` about the whole mouth; the rest ends as `replaced`.
  */
 export const ToothCommand = z
   .strictObject({
@@ -200,6 +224,17 @@ export const ToothCommand = z
     if (c.kind === 'diagnosis' && (c.text ?? '').length > TEETH_RULES.diagnosisMax) {
       ctx.addIssue({ code: 'custom', path: ['text'] });
     }
+    // Typed, or picked from the list.
+    const picked = c.diagnosisCode !== undefined;
+    for (const [field, belongs] of [
+      ['diagnosisKind', !picked],
+      ['text', !picked],
+      ['listVersion', picked],
+    ] as const) {
+      if (c.kind === 'diagnosis' && (c[field] !== undefined) !== belongs) {
+        ctx.addIssue({ code: 'custom', path: [field] });
+      }
+    }
     const isBridge = c.item === 'bridge';
     const isGroup = typeof c.groupId === 'string';
     if (c.kind === 'add' && isBridge !== isGroup) {
@@ -223,8 +258,10 @@ export type WriteTeethRequest = z.infer<typeof WriteTeethRequest>;
 /**
  * `stale_tooth`: written on since; `teeth` and their records in `mouth`. `would_end`: `recordIds`
  * the command did not name. `impossible`: with its `reason`. `earlier_refused`: one it was made
- * `after` was. `visit_signed`: not saved, the visit was signed first. `forbidden`: the dentist's
- * alone.
+ * `after` was, on a tooth of both. `earlier_missing`: one it was made `after` was never answered; the
+ * same command is sent again after it. `visit_signed`: not saved, the visit was signed first.
+ * `forbidden`: the dentist's alone. `unknown_diagnosis`: a list version no clinic was ever given, or
+ * a code it does not hold.
  */
 export const ToothRefusalCode = z
   .enum([
@@ -235,9 +272,11 @@ export const ToothRefusalCode = z
     'future_date',
     'already_ended',
     'earlier_refused',
+    'earlier_missing',
     'visit_signed',
     'forbidden',
     'command_id_taken',
+    'unknown_diagnosis',
   ])
   .meta({ id: 'ToothRefusalCode' });
 export type ToothRefusalCode = z.infer<typeof ToothRefusalCode>;
@@ -263,7 +302,7 @@ export type RefusedToothCommand = z.infer<typeof RefusedToothCommand>;
 
 /** The mouth after the request, as far as its commands touched or named it. */
 export const MouthPart = z
-  .object({ ...mouthState, ...mouthRecords, versions: z.array(ToothVersion) })
+  .object({ ...mouthState, ...mouthRecords, ...mouthMerges, versions: z.array(ToothVersion) })
   .meta({ id: 'MouthPart' });
 export type MouthPart = z.infer<typeof MouthPart>;
 

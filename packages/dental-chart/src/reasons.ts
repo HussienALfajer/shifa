@@ -40,6 +40,8 @@ export const IMPOSSIBLE = [
   'id_taken',
   'not_allowed',
   'nothing_to_undo',
+  /** No two charts disagree there, or a dentist answered already. */
+  'nothing_to_settle',
   'changed_elsewhere',
   // the dentition
   'recorded_tooth_lost',

@@ -59,9 +59,16 @@ export async function visitOfAppointment(
  * for it, so it cannot wait in a circle with a doctor's add.
  */
 export async function lockVisit(tx: Tx, id: string): Promise<VisitRow | undefined> {
-  const found = await findVisit(tx, id);
+  // The chart it is in once that is held: a merge may have moved it while it was waited for. The
+  // charts come before the visit, so that no merge waits for one who waits for it.
+  let held: string | null = null;
+  let found = await findVisit(tx, id);
+  while (found && found.patientId !== held) {
+    held = found.patientId;
+    await holdChart(tx, held);
+    found = await findVisit(tx, id);
+  }
   if (!found) return undefined;
-  await holdChart(tx, found.patientId);
   const [row] = await tx
     .select()
     .from(visit)

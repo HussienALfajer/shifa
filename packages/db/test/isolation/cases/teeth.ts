@@ -1,7 +1,7 @@
-// Isolation cases of the B-01-02 tables: `tooth_event` (append-only) and `dental_favourite` (its
-// bar replaced in place, never deleted). The same ids in both clinics: unique within a clinic only.
+// Isolation cases of the B-01-02 and B-01-03 tables: `tooth_event` and `tooth_merge` (append-only),
+// and `dental_favourite` (its bar replaced in place, never deleted). The same ids in both clinics: unique within a clinic only.
 import { and, eq, inArray } from 'drizzle-orm';
-import { dentalFavourite, toothEvent, visit } from '../../../src/index.ts';
+import { dentalFavourite, toothEvent, toothMerge, visit } from '../../../src/index.ts';
 import { fixtureId } from '../../../test-harness/index.ts';
 import { defineIsolationCase } from '../define.ts';
 import { parentsOf, prepareMemberships } from './parents.ts';
@@ -62,6 +62,41 @@ export const toothEventCase = defineIsolationCase({
         .select()
         .from(toothEvent)
         .where(inArray(toothEvent.visitId, [VISIT])),
+  },
+});
+
+/** The visit as the kept chart's side of a merge. */
+export const toothMergeRow = (tenantId: string) => ({
+  tenantId,
+  mergeId: fixtureId('isolation tooth merge'),
+  visitId: VISIT,
+  kept: true,
+  mergedBy: ACTOR,
+  mergedAt: AT,
+});
+
+export const toothMergeCase = defineIsolationCase({
+  table: 'tooth_merge',
+  prepare: prepareVisit,
+  seed: async (tx, tenantId) => {
+    await tx.insert(toothMerge).values(toothMergeRow(tenantId));
+  },
+  paths: {
+    'the merges of a chart': (tx) =>
+      tx
+        .select({ tenantId: toothMerge.tenantId, mergeId: toothMerge.mergeId })
+        .from(toothMerge)
+        .innerJoin(
+          visit,
+          and(eq(visit.tenantId, toothMerge.tenantId), eq(visit.id, toothMerge.visitId)),
+        )
+        .where(eq(visit.patientId, chartId(0)))
+        .orderBy(toothMerge.mergedAt),
+    'the merges of its visits': (tx) =>
+      tx
+        .select()
+        .from(toothMerge)
+        .where(inArray(toothMerge.visitId, [VISIT])),
   },
 });
 

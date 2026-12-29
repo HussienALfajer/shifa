@@ -9,7 +9,13 @@ import { dayIn, fullDate } from '../../appointments/time.ts';
 import { type ClinicalResult, clinicalResult } from '../../clinical/data.ts';
 import { type SetupText, useSetupText } from '../../clinical/setup/text.ts';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalList, LIST_WORDS, type ListVersion, ROLE_WORD } from './data.ts';
+import {
+  type ClinicalList,
+  LIST_WORDS,
+  type ListVersion,
+  REVIEWER_HINT,
+  ROLE_WORD,
+} from './data.ts';
 import { FormDialog, overtaken, type WriteProps } from './form-dialog.tsx';
 
 const { reasonMin, reasonMax, reviewerMax, noteMax } = CLINICAL_LIST_RULES;
@@ -98,7 +104,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
     >
       <Input
         label={text('reviewer')}
-        {...(asksRole ? {} : { hint: text('reviewerHint') })}
+        {...(asksRole ? {} : { hint: text(REVIEWER_HINT[list] ?? 'reviewerHint') })}
         required
         maxLength={reviewerMax}
         value={reviewer}

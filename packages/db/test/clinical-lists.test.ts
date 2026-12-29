@@ -89,6 +89,23 @@ describe('the super admin’s writes', () => {
     }
   });
 
+  it('of the tooth card’s diagnoses need no profession: a dentist reviews them (B-01-03)', async () => {
+    const recorded = testPlatformDb().withPlatformAdmin(
+      { actorId: ADMIN, event: 'clinical_list.reviewed' },
+      (tx) =>
+        tx.insert(clinicalListReview).values({
+          listKey: 'dental_diagnoses',
+          version: '2026.1',
+          reviewerName: 'د. مراجع تجريبي',
+          reviewedOn: '2026-12-20',
+          recordedBy: ADMIN,
+          recordedByName: 'مشرف تجريبي',
+          recordedAt: new Date(),
+        }),
+    );
+    expect(await refused(() => recorded)).toBeUndefined();
+  });
+
   it('enable a reviewed version only, each action in its own', async () => {
     expect(await refused(() => change('clinical_list.enabled', 'enable'))).toBe('42501');
     await review('clinical_list.reviewed');
