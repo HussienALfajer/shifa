@@ -6,9 +6,13 @@ export function SignPad({ label, onSigned }: { label: string; onSigned: (ok: boo
   const [paths, setPaths] = useState<readonly string[]>([]);
   const drawing = useRef(false);
   const length = useRef(0);
+  const last = useRef({ x: 0, y: 0 });
   const at = (e: PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    return `${(((e.clientX - box.left) / box.width) * 600).toFixed(0)} ${(((e.clientY - box.top) / box.height) * 180).toFixed(0)}`;
+    return {
+      x: Math.round(((e.clientX - box.left) / box.width) * 600),
+      y: Math.round(((e.clientY - box.top) / box.height) * 180),
+    };
   };
   return (
     <div className="b2-pad">
@@ -20,17 +24,22 @@ export function SignPad({ label, onSigned }: { label: string; onSigned: (ok: boo
           e.currentTarget.setPointerCapture(e.pointerId);
           drawing.current = true;
           const start = at(e);
-          setPaths((p) => [...p, `M${start}`]);
+          last.current = start;
+          setPaths((p) => [...p, `M${String(start.x)} ${String(start.y)}`]);
         }}
         onPointerMove={(e) => {
           if (!drawing.current) return;
           const next = at(e);
-          length.current += 1;
-          setPaths((p) => [...p.slice(0, -1), `${p.at(-1) ?? ''}L${next}`]);
+          length.current += Math.hypot(next.x - last.current.x, next.y - last.current.y);
+          last.current = next;
+          setPaths((p) => [
+            ...p.slice(0, -1),
+            `${p.at(-1) ?? ''}L${String(next.x)} ${String(next.y)}`,
+          ]);
         }}
         onPointerUp={() => {
           drawing.current = false;
-          onSigned(length.current > 8);
+          onSigned(length.current > 120);
         }}
       >
         <line x1="40" x2="560" y1="142" y2="142" />

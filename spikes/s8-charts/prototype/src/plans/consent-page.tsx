@@ -2,7 +2,7 @@
 import { Button, Callout, Checkbox, Icon, Input, PasswordInput, Select } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Ask } from './ask.tsx';
-import { PULL_TEXT, TEETH_WORDS } from './consent-text.ts';
+import { DOCTOR_LINE, PULL_TEXT, TEETH_WORDS } from './consent-text.ts';
 import { Line } from './frame.tsx';
 import { DOCTOR } from './model.ts';
 import { SignPad } from './sign-pad.tsx';
@@ -62,7 +62,7 @@ export function ConsentPage({ id }: { id: PageCase }) {
       text="اكتب كلمة مرور د. سمر العلي لتعود إلى شفاء."
       ok="عد إلى الزيارة"
       off={word === ''}
-      no="أكمل القراءة"
+      no={step === 'read' ? 'أكمل القراءة' : 'إلغاء'}
       onOk={() => {
         setWrong(true);
       }}
@@ -77,7 +77,11 @@ export function ConsentPage({ id }: { id: PageCase }) {
         onValueChange={setWord}
         error={wrong ? 'في هذه الرسوم لا تُقبل كلمة مرور. في البرنامج تعود إلى الزيارة.' : undefined}
       />
-      <Line icon="info">نسيتها؟ سجّل الخروج، وتبقى الموافقة غير الموقّعة مسودة في الزيارة.</Line>
+      <Line icon="info">
+        {step === 'thanks'
+          ? 'الموافقة محفوظة. نسيت الكلمة؟ سجّل الخروج.'
+          : 'نسيتها؟ سجّل الخروج، وتبقى الموافقة غير الموقّعة مسودة في الزيارة.'}
+      </Line>
       <div>
         <Button size="sm" variant="ghost" startIcon="sign-out">
           سجّل الخروج
@@ -154,7 +158,7 @@ export function ConsentPage({ id }: { id: PageCase }) {
         <p className="bc-who bg-bg-surface-raised">
           <b>{child ? 'طفل تجريبي' : 'مريض تجريبي'}</b>
           <br />
-          {TEETH_WORDS}
+          {child ? 'السن 75: الرحى اللبنية الثانية السفلية اليسرى' : TEETH_WORDS}
         </p>
         {PULL_TEXT.parts.map(([title, lines]) => (
           <section key={title}>
@@ -170,15 +174,23 @@ export function ConsentPage({ id }: { id: PageCase }) {
             )}
           </section>
         ))}
-        <section>
-          <h2>كلمة من طبيبتك</h2>
-          <p>تتناول مميّعًا للدم. سننسّق مع طبيبك قبل القلع، ولا توقفه من نفسك.</p>
-        </section>
+        {child ? null : (
+          <section>
+            <h2>كلمة من طبيبتك</h2>
+            <p>{DOCTOR_LINE}</p>
+          </section>
+        )}
       </article>
       <div className="bc-sign" ref={pad}>
         <p className="bc-say">{PULL_TEXT.say}</p>
         {child ? null : (
-          <Checkbox checked={other} onCheckedChange={setOther}>
+          <Checkbox
+            checked={other}
+            onCheckedChange={(on) => {
+              setOther(on);
+              setName(on ? '' : 'مريض تجريبي');
+            }}
+          >
             يوقّع عني شخص آخر لأني لا أستطيع التوقيع
           </Checkbox>
         )}
@@ -214,7 +226,7 @@ export function ConsentPage({ id }: { id: PageCase }) {
             />
           ) : null}
         </div>
-        <SignPad label="وقّع هنا بإصبعك أو بالقلم" onSigned={setSigned} />
+        <SignPad key={String(online)} label="وقّع هنا بإصبعك أو بالقلم" onSigned={setSigned} />
         <div ref={end} />
         {online ? null : (
           <Callout
@@ -226,6 +238,7 @@ export function ConsentPage({ id }: { id: PageCase }) {
                 size="sm"
                 onClick={() => {
                   setOnline(true);
+                  setSigned(false);
                 }}
               >
                 حاول من جديد
@@ -256,6 +269,7 @@ export function ConsentPage({ id }: { id: PageCase }) {
           <Button
             size="lg"
             onClick={() => {
+              setSigned(false);
               setStep('left');
             }}
           >

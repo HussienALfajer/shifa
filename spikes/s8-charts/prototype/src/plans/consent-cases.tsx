@@ -1,9 +1,11 @@
 // The consents of B-02's drawings.
 
-import { Consents, ConsentView } from './consent.tsx';
+import { AdminTexts } from './admin-texts.tsx';
+import { Consents } from './consent.tsx';
 import { ConsentPage } from './consent-page.tsx';
+import { ConsentView } from './consent-view.tsx';
 import type { Case } from './frame.tsx';
-import { AdminTexts, ClinicTexts } from './texts.tsx';
+import { ClinicTexts } from './texts.tsx';
 import { Today } from './today.tsx';
 
 export const CONSENTS: readonly Case[] = [

@@ -11,16 +11,47 @@ import {
   Textarea,
 } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
-import { Ask, Box, Pairs } from './ask.tsx';
+import { Ask, Box } from './ask.tsx';
 import { ConsentPaper, NUMBER } from './consent-paper.tsx';
-import { Crumbs, Line, PatientHead } from './frame.tsx';
-import { DOCTOR } from './model.ts';
+import { GENERAL_TEXT, PULL_TEXT, TEETH_WORDS } from './consent-text.ts';
+import { Crumbs, Line, openCase, PatientHead } from './frame.tsx';
 
-const WORK = [
-  { id: 'pull', name: 'قلع بسيط، 18', kind: 'قلع', state: 'دون موافقة' },
-  { id: 'root', name: 'معالجة لبّية لرحى، 46', kind: 'سحب عصب', state: 'دون موافقة' },
-  { id: 'implant', name: 'زرعة مع تاجها، 36', kind: 'زرع', state: 'وُقّعت 02/01/2027' },
-] as const;
+interface Need {
+  id: string;
+  name: string;
+  words: string;
+  kind: string;
+}
+const WORK: readonly Need[] = [
+  { id: 'pull', name: 'قلع بسيط، 18', words: `قلع بسيط. ${TEETH_WORDS}`, kind: 'قلع' },
+  {
+    id: 'pull2',
+    name: 'قلع بسيط، 28',
+    words: 'قلع بسيط. السن 28: الرحى الثالثة العلوية اليسرى (ضرس العقل)',
+    kind: 'قلع',
+  },
+  {
+    id: 'root',
+    name: 'معالجة لبّية لرحى، 46',
+    words: 'معالجة لبّية لرحى. السن 46: الرحى الأولى السفلية اليمنى',
+    kind: 'سحب عصب',
+  },
+  {
+    id: 'implant',
+    name: 'زرعة مع تاجها، 36',
+    words: 'زرعة مع تاجها. السن 36: الرحى الأولى السفلية اليسرى',
+    kind: 'زرع',
+  },
+];
+const NONE = 'دون موافقة';
+type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+const TONE: Readonly<Record<string, Tone>> = {
+  [NONE]: 'warning',
+  'رفضها المريض': 'danger',
+  'سُحبت الموافقة': 'danger',
+  'مسودة عند المريض': 'info',
+  'أُلغيت الموافقة': 'warning',
+};
 type StartCase =
   | 'start'
   | 'no-text'
@@ -33,7 +64,15 @@ type StartCase =
 
 export function Consents({ id }: { id: StartCase }) {
   const [show, setShow] = useState<StartCase>(id);
-  const [picked, setPicked] = useState<readonly string[]>([id === 'no-text' ? 'root' : 'pull']);
+  const [picked, setPicked] = useState<readonly string[]>([
+    id === 'no-text' ? 'root' : ['withdraw', 'cancel'].includes(id) ? 'implant' : 'pull',
+  ]);
+  const [states, setStates] = useState<Readonly<Record<string, string>>>({
+    pull: NONE,
+    pull2: NONE,
+    root: NONE,
+    implant: 'وُقّعت 02/01/2027',
+  });
   const [line, setLine] = useState('');
   const [text, setText] = useState('');
   const [day, setDay] = useState<string | null>('2027-01-12');
@@ -44,8 +83,18 @@ export function Consents({ id }: { id: StartCase }) {
   const close = () => {
     setShow('list');
   };
-  const kinds = [...new Set(WORK.filter((w) => picked.includes(w.id)).map((w) => w.kind))];
-  const missing = kinds.includes('سحب عصب');
+  const chosen = WORK.filter((w) => picked.includes(w.id));
+  const names = chosen.map((w) => w.name).join('، و');
+  const mark = (state: string, says: string) => {
+    setStates({ ...states, ...Object.fromEntries(chosen.map((w) => [w.id, state])) });
+    setSaid(says);
+    setSure(false);
+    setPhoto(false);
+    setText('');
+    close();
+  };
+  const kinds = [...new Set(chosen.map((w) => w.kind))];
+  const missing = kinds.length === 1 && kinds[0] !== 'قلع';
   const several = kinds.length > 1;
   let ask: ReactNode = null;
   if (show === 'start' || show === 'no-text')
@@ -54,11 +103,20 @@ export function Consents({ id }: { id: StartCase }) {
         title="موافقة جديدة"
         text="الأسماء والأسنان من سجل المريض، ولا تُكتب باليد."
         wide
-        ok={missing && !instead ? 'اختر نصًا' : 'سلّم الجهاز للمريض'}
+        ok={
+          missing && !instead
+            ? 'اختر ما تستعمل'
+            : missing && instead === 'paper'
+              ? 'اطبعها للتوقيع على الورق'
+              : missing && instead === 'write'
+                ? 'افتح «نصوص الموافقات»'
+                : 'سلّم الجهاز للمريض'
+        }
         off={picked.length === 0 || several || (missing && !instead)}
         onOk={() => {
-          setSaid('سُلّم الجهاز للمريض. ترى شاشته في «عند المريض».');
-          close();
+          if (missing && instead === 'paper') setShow('paper');
+          else if (missing && instead === 'write') openCase('texts');
+          else mark('مسودة عند المريض', 'سُلّم الجهاز للمريض. ترى شاشته في «عند المريض».');
         }}
         onClose={close}
       >
@@ -68,7 +126,7 @@ export function Consents({ id }: { id: StartCase }) {
             <Checkbox
               key={w.id}
               checked={picked.includes(w.id)}
-              description={`نص «${w.kind}» · ${w.state}`}
+              description={`نص «${w.kind}» · ${states[w.id] ?? NONE}`}
               onCheckedChange={(on) => {
                 setPicked(on ? [...picked, w.id] : picked.filter((p) => p !== w.id));
                 setInstead(null);
@@ -79,12 +137,12 @@ export function Consents({ id }: { id: StartCase }) {
           ))}
         </div>
         {several ? (
-          <Callout tone="warning" title="لكل نوع نصه">
-            {`اخترت ${kinds.map((k) => `«${k}»`).join(' و')}. وقّع المريض على كل نوع وحده.`}
+          <Callout tone="warning" title="لكل نوع موافقته">
+            {`اخترت ${kinds.map((k) => `«${k}»`).join(' و')}. علاجات من نوع واحد تكفيها موافقة واحدة، ولكل نوع آخر موافقته.`}
           </Callout>
         ) : null}
         {missing && !several ? (
-          <Callout tone="warning" title="لا نص جاهز لسحب العصب">
+          <Callout tone="warning" title={`لا نص جاهز لنوع «${kinds[0] ?? ''}»`}>
             نص شفاء ينتظر مراجعة طبيب ومحامٍ، ولم تكتب العيادة نصها بعد.
           </Callout>
         ) : null}
@@ -112,17 +170,21 @@ export function Consents({ id }: { id: StartCase }) {
           <Line icon="file-text">نص العيادة «قلع»، نسخة 3. لم تراجعه شفاء.</Line>
         ) : null}
         <div className="v-acts">
+          {missing && instead === 'paper' ? null : (
+            <Button
+              size="sm"
+              startIcon="printer"
+              disabled={several || chosen.length === 0}
+              onClick={() => {
+                setShow('paper');
+              }}
+            >
+              اطبعها للتوقيع على الورق
+            </Button>
+          )}
           <Button
             size="sm"
-            startIcon="printer"
-            onClick={() => {
-              setShow('paper');
-            }}
-          >
-            اطبعها للتوقيع على الورق
-          </Button>
-          <Button
-            size="sm"
+            disabled={chosen.length === 0}
             onClick={() => {
               setShow('refuse');
             }}
@@ -148,7 +210,12 @@ export function Consents({ id }: { id: StartCase }) {
           لم يُجب محامٍ بعد عن قيمة التوقيع على الشاشة في سوريا. إن خفت نزاعًا فاختر الورق.
         </Callout>
         <DocumentPreview label="ورقة الموافقة" size="a4" wide>
-          <ConsentPaper state="empty" />
+          <ConsentPaper
+            state="empty"
+            text={missing ? GENERAL_TEXT : PULL_TEXT}
+            what={chosen.map((w) => w.words)}
+            line={line}
+          />
         </DocumentPreview>
       </Ask>
     );
@@ -159,8 +226,7 @@ export function Consents({ id }: { id: StartCase }) {
         ok="احفظ الموافقة"
         off={!photo || !sure || !day}
         onOk={() => {
-          setSaid('حُفظت الموافقة الموقّعة على الورق مع صورتها.');
-          close();
+          mark('موقّعة على الورق', 'حُفظت الموافقة الموقّعة على الورق مع صورتها.');
         }}
         onClose={close}
       >
@@ -171,11 +237,11 @@ export function Consents({ id }: { id: StartCase }) {
             setPhoto(!photo);
           }}
         >
-          {photo ? 'أُرفقت الصورة: موافقة-قلع.jpg' : 'صوّر الورقة أو اختر صورة'}
+          {photo ? 'أُرفقت الصورة: موافقة.jpg' : 'صوّر الورقة أو اختر صورة'}
         </Button>
         <DatePicker label="يوم التوقيع" value={day} onValueChange={setDay} required />
         <Checkbox checked={sure} onCheckedChange={setSure}>
-          رأيت الورقة موقّعة: قلع بسيط، السن 18
+          {`رأيت الورقة موقّعة: ${names}`}
         </Checkbox>
       </Ask>
     );
@@ -183,11 +249,10 @@ export function Consents({ id }: { id: StartCase }) {
     ask = (
       <Ask
         title="رفض المريض الموافقة"
-        text="قلع بسيط، السن 18."
+        text={`${names}.`}
         ok="سجّل الرفض"
         onOk={() => {
-          setSaid('سُجّل الرفض. يُذكّرك به البرنامج إن أنجزت العلاج.');
-          close();
+          mark('رفضها المريض', 'سُجّل الرفض. يُذكّرك به البرنامج إن أنجزت العلاج.');
         }}
         onClose={close}
       >
@@ -209,15 +274,15 @@ export function Consents({ id }: { id: StartCase }) {
         title={show === 'withdraw' ? 'سحب المريض موافقته' : 'إلغاء الموافقة'}
         text={
           show === 'withdraw'
-            ? `تبقى الموافقة ${NUMBER} محفوظة ويُكتب عليها أنها سُحبت.`
+            ? `${names}. تبقى الموافقة ${NUMBER} محفوظة ويُكتب عليها أنها سُحبت.`
             : 'لخطأ في الورقة نفسها، كأن يوقّع مريض آخر. تبقى محفوظة ملغاة، ولا تغطي أي علاج.'
         }
         ok={show === 'withdraw' ? 'سجّل السحب' : 'ألغ الموافقة'}
         danger
         off={show === 'withdraw' ? !day : text.trim() === ''}
         onOk={() => {
-          setSaid(show === 'withdraw' ? 'سُجّل سحب الموافقة.' : 'أُلغيت الموافقة.');
-          close();
+          if (show === 'withdraw') mark('سُحبت الموافقة', 'سُجّل سحب الموافقة.');
+          else mark('أُلغيت الموافقة', 'أُلغيت الموافقة. يحتاج العلاج موافقة جديدة.');
         }}
         onClose={close}
         no="رجوع"
@@ -259,10 +324,12 @@ export function Consents({ id }: { id: StartCase }) {
               <div className="b2-what">
                 <b>{w.name}</b>
                 <span className="b2-tags">
-                  <Badge tone={w.state === 'دون موافقة' ? 'warning' : 'success'}>{w.state}</Badge>
+                  <Badge tone={TONE[states[w.id] ?? NONE] ?? 'success'}>
+                    {states[w.id] ?? NONE}
+                  </Badge>
                 </span>
               </div>
-              {w.state === 'دون موافقة' ? (
+              {TONE[states[w.id] ?? NONE] ? (
                 <Button
                   size="sm"
                   onClick={() => {
@@ -270,10 +337,17 @@ export function Consents({ id }: { id: StartCase }) {
                     setShow('start');
                   }}
                 >
-                  وقّع الآن
+                  {states[w.id] === NONE ? 'وقّع الآن' : 'موافقة جديدة'}
                 </Button>
               ) : (
-                <Button size="sm">افتحها</Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    openCase(states[w.id] === 'موقّعة على الورق' ? 'view-paper' : 'view');
+                  }}
+                >
+                  افتحها
+                </Button>
               )}
             </li>
           ))}
@@ -287,74 +361,6 @@ export function Consents({ id }: { id: StartCase }) {
         ) : null}
       </Box>
       {ask}
-    </div>
-  );
-}
-
-const VIEW = {
-  signed: ['موقّعة', 'success'],
-  paper: ['موقّعة على الورق', 'success'],
-  withdrawn: ['سُحبت الموافقة', 'danger'],
-  cancelled: ['ملغاة', 'neutral'],
-} as const;
-export function ConsentView({ id }: { id: keyof typeof VIEW }) {
-  const [sent, setSent] = useState(false);
-  const live = id === 'signed' || id === 'paper';
-  return (
-    <div className="v-visit">
-      <Crumbs way={['المرضى', 'مريض تجريبي', 'السجل', 'موافقة على قلع سن']} />
-      <PatientHead />
-      <div className="b2-plan">
-        {id === 'paper' ? (
-          <Box title="صورة الورقة الموقّعة">
-            <div className="bc-photo" role="img" aria-label="صورة موافقة موقّعة باليد">
-              <ConsentPaper state="signed" />
-            </div>
-          </Box>
-        ) : (
-          <DocumentPreview label="الموافقة الموقّعة" size="a4" wide>
-            <ConsentPaper state={id} />
-          </DocumentPreview>
-        )}
-        <Box title={`الموافقة ${NUMBER}`} end={<Badge tone={VIEW[id][1]}>{VIEW[id][0]}</Badge>}>
-          <Pairs
-            rows={[
-              ['العلاج', 'قلع بسيط'],
-              ['السن', '18'],
-              ['وقّعها', 'المريض'],
-              ['اليوم', '02/01/2027'],
-              ['بحضور', DOCTOR],
-              ...(live ? ([['تصلح حتى', '02/07/2027']] as const) : []),
-            ]}
-          />
-          {id === 'withdrawn' ? (
-            <Line icon="warning" tone="warn">
-              سجّلت السحب د. سمر العلي في 10/01/2027. لا تغطي أي علاج بعد هذا اليوم.
-            </Line>
-          ) : null}
-          {id === 'cancelled' ? (
-            <Line icon="warning" tone="warn">
-              ألغتها د. سمر العلي في 02/01/2027: وقّعها مريض آخر.
-            </Line>
-          ) : null}
-          <div className="b2-acts">
-            <Button startIcon="printer">اطبع نسخة</Button>
-            {live ? (
-              <Button
-                startIcon={sent ? 'check' : 'phone'}
-                disabled={sent}
-                onClick={() => {
-                  setSent(true);
-                }}
-              >
-                {sent ? 'أُرسلت إلى المريض' : 'أرسلها إلى تطبيق المريض'}
-              </Button>
-            ) : null}
-            {live ? <Button variant="ghost">سحب المريض موافقته</Button> : null}
-            {live ? <Button variant="ghost">ألغها لخطأ فيها</Button> : null}
-          </div>
-        </Box>
-      </div>
     </div>
   );
 }

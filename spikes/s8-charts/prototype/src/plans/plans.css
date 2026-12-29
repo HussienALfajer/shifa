@@ -37,12 +37,18 @@
 .v-frame[data-size="tablet"] .b2-plan > :last-child {
   order: -1;
 }
+.v-frame[data-size="tablet"] .b2-plan[data-last] > :last-child {
+  order: 1;
+}
 @media (max-width: 999px) {
   .b2-plan {
     grid-template-columns: minmax(0, 1fr);
   }
   .b2-plan > :last-child {
     order: -1;
+  }
+  .b2-plan[data-last] > :last-child {
+    order: 1;
   }
 }
 .b2-rows {
@@ -259,7 +265,7 @@
 }
 .pb-item > div:first-child {
   display: grid;
-  flex: 1 1 60%;
+  flex: 1 1 45%;
   min-width: 0;
 }
 .pb-item small {
@@ -460,4 +466,125 @@
 }
 .b2-paper-sign svg {
   height: 32px;
+}
+/* The patient's app */
+.pb-app.pa-frame {
+  height: min(100dvh, 844px);
+}
+.pb-app.pa-frame main {
+  overflow-y: auto;
+}
+.pb-app nav {
+  display: flex;
+  border-top: 1px solid var(--shifa-color-border-default);
+  background: var(--shifa-color-bg-surface);
+}
+.pb-app nav span {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  padding: 8px 0;
+  color: var(--shifa-color-text-muted);
+  font-size: 12px;
+}
+.pb-app nav svg {
+  width: 22px;
+  height: 22px;
+}
+.pb-app nav [data-on="true"] {
+  color: var(--shifa-color-brand-primary);
+  font-weight: 700;
+}
+.pb-foot {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--shifa-color-border-default);
+  background: var(--shifa-color-bg-surface);
+}
+.pb-foot > p {
+  text-align: center;
+  font-size: 0.875em;
+}
+.pa .pb-go {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 20px;
+  border-radius: 24px;
+  background: var(--shifa-color-brand-primary);
+  color: var(--shifa-color-brand-on-primary);
+  font-weight: 700;
+}
+.pa .pb-go[data-soft="true"] {
+  border: 1px solid var(--shifa-color-border-strong);
+  background: transparent;
+  color: var(--shifa-color-text-default);
+}
+.pa .pb-go:disabled {
+  background: var(--shifa-color-bg-surface-raised);
+  color: var(--shifa-color-text-muted);
+}
+.pb-go svg {
+  width: 22px;
+  height: 22px;
+}
+.pb-band[data-tone="warning"] {
+  background: var(--shifa-color-status-warning-bg);
+  color: var(--shifa-color-status-warning-fg);
+}
+.pb-band[data-tone="success"] {
+  background: var(--shifa-color-status-success-bg);
+  color: var(--shifa-color-status-success-fg);
+}
+.pb-item strong {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+}
+.pb-item strong small {
+  font-weight: 400;
+}
+.pb-item em[data-mark] {
+  color: var(--shifa-color-status-info-fg);
+  font-weight: 600;
+}
+.pb-ask button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.pb-last,
+.pb-last ul,
+.pb-not {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-last li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.pb-last small {
+  color: var(--shifa-color-text-muted);
+}
+.pb-not {
+  padding: 12px 14px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 16px;
+}
+.pb-not li {
+  display: flex;
+  gap: 10px;
+}
+.pb-not svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  color: var(--shifa-color-brand-primary);
 }

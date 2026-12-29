@@ -286,6 +286,7 @@ export const PLANS: Readonly<Record<string, Plan>> = {
       {
         root: { state: 'done', doneOn: '05/01/2027', charged: true },
         fill: { state: 'done', doneOn: '05/01/2027', charged: true },
+        crown: { off: 10 },
       },
       { state: 'cancelled' },
     ),

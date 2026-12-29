@@ -14,97 +14,10 @@ import {
 } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { Ask, Box } from './ask.tsx';
-import { Crumbs, Line, PatientHead } from './frame.tsx';
+import { Crumbs, Line, openCase, PatientHead } from './frame.tsx';
 import { type Cur, money } from './model.ts';
+import { ASKS, KEPT, STANDS, type TodayCase, WORK } from './today-data.ts';
 
-export type TodayCase =
-  | 'plan'
-  | 'bare'
-  | 'several'
-  | 'unpriced'
-  | 'count'
-  | 'agreed'
-  | 'unaccepted'
-  | 'offline'
-  | 'no-prices'
-  | 'consent'
-  | 'refused'
-  | 'withdrawn'
-  | 'old'
-  | 'consent-offline';
-interface Work {
-  at: string;
-  place: string;
-  sign: string;
-  plan?: string;
-  price?: number;
-  cur?: Cur;
-  note?: string;
-}
-const CROWN: Work = {
-  at: '46',
-  place: 'الرحى الأولى السفلية اليمنى',
-  sign: 'تاج زيركون',
-  plan: 'في الخطة بسعر 108 دولار، قبله المريض',
-  price: 108,
-  cur: 'USD',
-};
-const FILL: Work = {
-  at: '25',
-  place: 'الضاحك الثاني العلوي الأيسر',
-  sign: 'حشوة كومبوزيت، سطحان',
-  note: 'ليست في خطة. سُجّلت في هذه الزيارة.',
-};
-const PULL: Work = {
-  at: '18',
-  place: 'الرحى الثالثة العلوية اليمنى',
-  sign: 'قلع بسيط',
-  plan: 'في الخطة بسعر 500 ل.ت، قبله المريض',
-  price: 500,
-  cur: 'TRY',
-};
-const WORK: Readonly<Record<TodayCase, Work>> = {
-  plan: CROWN,
-  bare: FILL,
-  several: { ...FILL, sign: 'تاج، ولم يُسجَّل نوعه' },
-  unpriced: { ...FILL, at: '11', place: 'الثنية العلوية اليمنى', sign: 'وجه خزفي' },
-  count: {
-    at: '35 إلى 37',
-    place: 'السفلي الأيسر',
-    sign: 'جسر زيركون، 3 وحدات',
-    plan: 'في الخطة: 3 وحدات × 120 دولار، قبلها المريض',
-    price: 480,
-    cur: 'USD',
-  },
-  agreed: { ...CROWN, plan: 'محسوب في اتفاق التقسيط، الفاتورة 000412' },
-  unaccepted: { ...CROWN, plan: 'في خطة معروضة بسعر 108 دولار، لم يردّ المريض بعد' },
-  offline: CROWN,
-  'no-prices': { ...CROWN, plan: 'في الخطة، قبله المريض' },
-  consent: PULL,
-  refused: PULL,
-  withdrawn: PULL,
-  old: PULL,
-  'consent-offline': PULL,
-};
-const ASKS: Partial<Record<TodayCase, readonly [string, string]>> = {
-  consent: ['لا موافقة موقّعة على قلع السن 18', 'توقيعها قبل القلع يحمي المريض ويحميك.'],
-  refused: [
-    'رفض المريض الموافقة على قلع السن 18',
-    'سُجّل رفضه اليوم 10:05: «أريد أن أفكر». تأكد منه قبل أن تتابع.',
-  ],
-  withdrawn: [
-    'سحب المريض موافقته على قلع السن 18',
-    'وقّعها في 02/01/2027، وسحبها في 10/01/2027. تأكد منه قبل أن تتابع.',
-  ],
-  old: [
-    'الموافقة على قلع السن 18 قديمة',
-    'وُقّعت قبل أكثر من 6 أشهر، في 03/06/2026. الأفضل أن يوقّع من جديد.',
-  ],
-  'consent-offline': [
-    'لا موافقة على قلع السن 18 في هذا الجهاز',
-    'لا اتصال الآن، فقد تكون موقّعة على جهاز آخر. التوقيع على الشاشة يحتاج اتصالًا.',
-  ],
-};
 interface Charge {
   name: string;
   price: number;
@@ -114,26 +27,42 @@ function Confirm({ id, onDone }: { id: TodayCase; onDone: (c: Charge | undefined
   const [which, setWhich] = useState<string | null>(id === 'bare' ? 'f2' : null);
   const [units, setUnits] = useState<number | null>(4);
   const [other, setOther] = useState(false);
-  if (id === 'count') {
+  if (id === 'count' || id === 'count-agreed') {
     const n = units ?? 3;
+    const more = Math.max(n - 3, 0);
+    const agreed = id === 'count-agreed';
     return (
       <Ask
         title="كم وحدة أنجزت؟"
         text="سجّلت على المخطط 4 وحدات، وقبل المريض 3."
-        ok={`أضف ${money(n * 120, 'USD')} إلى الحساب`}
+        ok={
+          agreed
+            ? n > 3
+              ? `أضف ${money(more * 120, 'USD')} إلى الحساب`
+              : 'احفظ دون إضافة'
+            : `أضف ${money(n * 120, 'USD')} إلى الحساب`
+        }
         off={!units}
         onClose={() => {
           onDone(undefined);
         }}
         onOk={() => {
-          onDone({ name: `جسر زيركون، ${String(n)} وحدات`, price: n * 120, cur: 'USD' });
+          onDone(
+            agreed
+              ? { name: `جسر زيركون، ${String(more)} وحدة زائدة`, price: more * 120, cur: 'USD' }
+              : { name: `جسر زيركون، ${String(n)} وحدات`, price: n * 120, cur: 'USD' },
+          );
         }}
       >
         <NumberInput label="الوحدات" min={1} max={14} value={units} onValueChange={setUnits} />
         <Line icon="info">
-          {n === 3
-            ? 'كما قبلها المريض: 360 دولار.'
-            : `سعر الوحدة كما قبله المريض: 120 دولار. الفرق عن الخطة ${money((n - 3) * 120, 'USD')}.`}
+          {agreed && n < 3
+            ? 'أُنجز أقل مما حُسب. تنتظر الوحدة الناقصة تخفيضًا في «حسابات تحتاج مراجعة».'
+            : agreed && n > 3
+              ? 'ثلاث وحدات محسوبة في الاتفاق. الزائدة وحدها سطر جديد بسعر الوحدة نفسه.'
+              : n === 3
+                ? 'كما قبلها المريض: 360 دولار.'
+                : `سعر الوحدة كما قبله المريض: 120 دولار. الفرق عن الخطة ${money((n - 3) * 120, 'USD')}.`}
         </Line>
       </Ask>
     );
@@ -204,7 +133,15 @@ function Confirm({ id, onDone }: { id: TodayCase; onDone: (c: Charge | undefined
   );
 }
 
-function Invoice({ added, hidden }: { added: Charge | undefined; hidden: boolean }) {
+function Invoice({
+  added,
+  hidden,
+  issued,
+}: {
+  added: Charge | undefined;
+  hidden: boolean;
+  issued: boolean;
+}) {
   const usd = added?.cur === 'USD' ? added.price : 0;
   const tl = 350 + (added?.cur === 'TRY' ? added.price : 0);
   if (hidden)
@@ -216,7 +153,10 @@ function Invoice({ added, hidden }: { added: Charge | undefined; hidden: boolean
       </Box>
     );
   return (
-    <Box title="حساب الزيارة" end={<Badge>لم يصدر بعد</Badge>}>
+    <Box
+      title="حساب الزيارة"
+      end={<Badge>{issued ? 'صدرت الفاتورة 000431' : 'لم يصدر بعد'}</Badge>}
+    >
       <ul className="b2-rows">
         <li className="b2-row">
           <span className="b2-what">كشف أسنان</span>
@@ -226,7 +166,9 @@ function Invoice({ added, hidden }: { added: Charge | undefined; hidden: boolean
           <li className="b2-row" data-new="true">
             <span className="b2-what">
               {added.name}
-              <small className="text-caption text-text-muted">أضيف الآن</small>
+              <small className="text-caption text-text-muted">
+                {issued ? 'صدرت في الفاتورة' : 'أضيف الآن'}
+              </small>
             </span>
             <bdi>{money(added.price, added.cur)}</bdi>
           </li>
@@ -255,12 +197,15 @@ function Invoice({ added, hidden }: { added: Charge | undefined; hidden: boolean
 export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
   const work = WORK[id];
   const [step, setStep] = useState<'todo' | 'price' | 'consent' | 'done'>(
-    first ? (ASKS[id] ? 'consent' : 'price') : 'todo',
+    id === 'issued' ? 'done' : first ? (ASKS[id] ? 'consent' : 'price') : 'todo',
   );
-  const [added, setAdded] = useState<Charge>();
+  const [added, setAdded] = useState<Charge | undefined>(
+    id === 'issued' ? { name: 'تاج زيركون، 46', price: 108, cur: 'USD' } : undefined,
+  );
+  const [undone, setUndone] = useState(false);
   const [went, setWent] = useState(false);
   const ask = ASKS[id];
-  const asksPrice = ['bare', 'several', 'count'].includes(id);
+  const asksPrice = ['bare', 'several', 'count', 'count-agreed'].includes(id);
   const finish = () => {
     if (work.price && !['agreed', 'no-prices', 'offline'].includes(id))
       setAdded({ name: `${work.sign}، ${work.at}`, price: work.price, cur: work.cur ?? 'USD' });
@@ -271,6 +216,10 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
     offline: 'حُفظ على هذا الجهاز. يُضاف إلى الحساب حين يعود الاتصال، مرة واحدة.',
     unpriced: 'لا علاج مسعّر لهذا في قائمة العيادة. ينتظر سعرًا في «حسابات تحتاج مراجعة».',
     'no-prices': 'أُضيف إلى الحساب.',
+    issued: 'أُضيف 108 دولار، ثم أصدر الاستقبال فاتورة الزيارة.',
+    ...(id === 'count-agreed' && added?.price === 0
+      ? { 'count-agreed': 'لم يُضف شيء: ما أُنجز محسوب في اتفاق التقسيط.' }
+      : {}),
   };
   return (
     <div className="v-visit">
@@ -307,7 +256,7 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
                       <Badge tone="warning">أُنجز دون قبول مسجّل</Badge>
                     ) : null}
                     {went || (ask && step !== 'done') ? (
-                      <Badge tone="warning">{went ? 'أُنجز دون موافقة' : 'دون موافقة'}</Badge>
+                      <Badge tone="warning">{went ? KEPT[id] : (STANDS[id] ?? 'دون موافقة')}</Badge>
                     ) : null}
                   </span>
                 </div>
@@ -316,7 +265,8 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
                     startIcon="restart"
                     onClick={() => {
                       setStep('todo');
-                      setAdded(undefined);
+                      if (id === 'issued') setUndone(true);
+                      else setAdded(undefined);
                       setWent(false);
                     }}
                   >
@@ -345,8 +295,13 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
                       : 'أُنجز دون حساب. لا يدفع المريض عنه شيئًا.')}
                 </Callout>
               ) : null}
+              {undone ? (
+                <Callout tone="warning" title="تراجعت على المخطط وحده">
+                  صدرت الفاتورة قبل التراجع، فبقي التاج فيها. ينتظر قرارًا في «حسابات تحتاج مراجعة».
+                </Callout>
+              ) : null}
             </Box>
-            <Invoice added={added} hidden={id === 'no-prices'} />
+            <Invoice added={added} hidden={id === 'no-prices'} issued={id === 'issued'} />
           </div>
         </TabPanel>
       </Tabs>
@@ -368,7 +323,7 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
           ok={id === 'consent-offline' ? 'اطبع موافقة فارغة' : 'وقّع الآن'}
           no="متابعة دون موافقة"
           onOk={() => {
-            setStep('todo');
+            openCase(id === 'consent-offline' ? 'consent-paper' : 'consent-new');
           }}
           onNo={() => {
             setWent(true);
@@ -379,7 +334,7 @@ export function Today({ id, first }: { id: TodayCase; first?: 'ask' }) {
           }}
         >
           <Line icon="info">
-            المتابعة ممكنة دائمًا. يُحفظ مع العلاج أنه أُنجز دون موافقة، واسمك والوقت.
+            {`المتابعة ممكنة دائمًا. يُحفظ مع العلاج: «${KEPT[id] ?? ''}»، واسمك والوقت.`}
           </Line>
         </Ask>
       ) : null}

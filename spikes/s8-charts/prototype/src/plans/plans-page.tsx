@@ -3,6 +3,7 @@
 import { CONSENTS, HANDED, TEXTS } from './consent-cases.tsx';
 import { type Case, Preview } from './frame.tsx';
 import { MONEY } from './money-cases.tsx';
+import { PHONE } from './phone-cases.tsx';
 import { PlanScreen } from './plan-screen.tsx';
 import { AppAnswers, DeskHome, ReceptionPlan } from './reception.tsx';
 import { Services } from './services.tsx';
@@ -84,6 +85,8 @@ const LIST: readonly Case[] = [
   { id: 'list-pick', name: 'الاختيار من قائمة شفاء', draw: () => <Services id="pick" /> },
   { id: 'list-empty', name: 'عيادة لم تبدأ بعد', draw: () => <Services id="empty" /> },
 ];
+/** The owner sees the drawings in three groups: a build may stop at one of them. */
+const UPTO = Number(import.meta.env['VITE_UPTO'] ?? 3);
 export function PlansPage(props: {
   theme: 'light' | 'dark';
   onTheme: (t: 'light' | 'dark') => void;
@@ -95,7 +98,7 @@ export function PlansPage(props: {
         { id: 'plan', name: 'الخطة', cases: PLAN },
         { id: 'desk', name: 'الاستقبال', cases: DESK },
         { id: 'list', name: 'الأسعار', cases: LIST },
-        ...(import.meta.env['VITE_ALL']
+        ...(UPTO >= 2
           ? [
               { id: 'money', name: 'الحساب', cases: MONEY },
               { id: 'consent', name: 'الموافقات', cases: CONSENTS },
@@ -103,6 +106,7 @@ export function PlansPage(props: {
               { id: 'texts', name: 'النصوص', cases: TEXTS },
             ]
           : []),
+        ...(UPTO >= 3 ? [{ id: 'app', name: 'التطبيق', cases: PHONE }] : []),
       ]}
     />
   );

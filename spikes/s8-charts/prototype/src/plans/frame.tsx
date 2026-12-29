@@ -1,6 +1,6 @@
 // What stands around every drawing: the preview's bar, the patient's head and the clinic's menu.
 import { Badge, Button, cn, Icon, type IconName, SegmentedControl, Select } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 export type Size = 'laptop' | 'tablet' | 'phone';
 export interface Case {
@@ -10,6 +10,11 @@ export interface Case {
 }
 /** `#case=offered` opens one state directly, for a picture of it. */
 const asked = new URLSearchParams(location.hash.slice(1));
+
+/** From one drawing to another, where a button leads to a page of its own. */
+export const openCase = (id: string) => {
+  location.hash = `case=${id}`;
+};
 
 export function Preview({
   groups,
@@ -27,6 +32,18 @@ export function Preview({
   const [size, setSize] = useState<Size>(() =>
     window.innerWidth < 640 ? 'phone' : real ? 'tablet' : 'laptop',
   );
+  useEffect(() => {
+    const moved = () => {
+      const next = new URLSearchParams(location.hash.slice(1)).get('case');
+      if (!next) return;
+      setId(next);
+      setTurn((t) => t + 1);
+    };
+    addEventListener('hashchange', moved);
+    return () => {
+      removeEventListener('hashchange', moved);
+    };
+  }, []);
   const group = groups.find((g) => g.cases.some((c) => c.id === id)) ?? groups[0];
   const found = all.find((c) => c.id === id) ?? all[0];
   if (!found || !group) return null;
@@ -35,18 +52,30 @@ export function Preview({
     setTurn(turn + 1);
     history.replaceState(null, '', `#case=${next}`);
   };
+  const toGroup = (v: string | null) => {
+    const first = groups.find((g) => g.id === v)?.cases[0];
+    if (first) go(first.id);
+  };
   return (
     <div className="v-demo bg-bg-app text-text-default">
       <header className="v-demo-bar" aria-label="للمعاينة فقط">
-        <SegmentedControl
-          aria-label="المجموعة"
-          items={groups.map((g) => ({ value: g.id, label: g.name }))}
-          value={group.id}
-          onValueChange={(v) => {
-            const first = groups.find((g) => g.id === v)?.cases[0];
-            if (first) go(first.id);
-          }}
-        />
+        {real ? (
+          <div className="v-demo-case">
+            <Select
+              label="المجموعة"
+              items={groups.map((g) => ({ value: g.id, label: g.name }))}
+              value={group.id}
+              onValueChange={toGroup}
+            />
+          </div>
+        ) : (
+          <SegmentedControl
+            aria-label="المجموعة"
+            items={groups.map((g) => ({ value: g.id, label: g.name }))}
+            value={group.id}
+            onValueChange={toGroup}
+          />
+        )}
         <div className="v-demo-case">
           <Select
             label="للمعاينة فقط: اختر الحالة"

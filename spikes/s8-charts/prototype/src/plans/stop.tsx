@@ -65,19 +65,28 @@ export function StopLight({
   );
 }
 
-export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' | 'clash' }) {
+export function Stop({
+  id,
+}: {
+  id: 'plan' | 'one' | 'light' | 'denied' | 'done' | 'clash' | 'mixed' | 'no-refund';
+}) {
   const [off, setOff] = useState<readonly string[]>(
     id === 'one' ? ['crown'] : OFF.map((o) => o.id),
   );
-  const [reason, setReason] = useState<string | null>(id === 'plan' ? 'سافر المريض' : null);
+  const [reason, setReason] = useState<string | null>(
+    ['plan', 'mixed', 'no-refund'].includes(id) ? 'سافر المريض' : null,
+  );
   const [other, setOther] = useState('');
-  const [back, setBack] = useState<string | null>(null);
+  const [back, setBack] = useState<string | null>(id === 'done' ? 'cash' : null);
   const [sure, setSure] = useState(false);
   const [done, setDone] = useState(id === 'done');
   const [clash, setClash] = useState(id === 'clash');
+  const [loose, setLoose] = useState(id === 'mixed');
+  /** The payment of a moment ago counts once the new amounts are shown. */
+  const paid = id === 'clash' && !clash ? PAID + 100 : PAID;
   const less = OFF.filter((o) => off.includes(o.id)).reduce((n, o) => n + o.price, 0);
   const now = TOTAL - less;
-  const excess = Math.max(PAID - now, 0);
+  const excess = Math.max(paid - now, 0);
   const all = off.length === OFF.length;
   const said = reason !== null && (reason !== 'سبب آخر' || other.trim() !== '');
   const head = (
@@ -107,9 +116,16 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
       <div className="v-visit">
         {head}
         <Callout tone="success" title={all ? 'توقفت الخطة' : 'خرج العلاج من الخطة'}>
-          {`خُفّضت الفاتورة ${INVOICE} بمبلغ ${money(less, 'USD')}، بالتخفيض رقم ${numbered('2027-000019')}.`}
+          {`خُفّضت الفاتورة ${INVOICE} بمبلغ ${money(less, 'USD')}، بالتخفيض رقم ${numbered('2027-000019')}.${loose ? ' وأُلغيت حشوة السن 25، ولم تكن محسوبة.' : ''}`}
         </Callout>
-        <Box title={`الفاتورة ${INVOICE}`} end={<Badge tone="success">مدفوعة</Badge>}>
+        <Box
+          title={`الفاتورة ${INVOICE}`}
+          end={
+            <Badge tone={now > paid ? 'warning' : 'success'}>
+              {now > paid ? 'مدفوعة جزئيًا' : 'مدفوعة'}
+            </Badge>
+          }
+        >
           <p className="text-caption text-text-muted">خطة العلاج، د. سمر العلي · 05/01/2027</p>
           <ul className="b2-rows">
             {[
@@ -139,10 +155,15 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
               ['المجموع عند الإصدار', money(TOTAL, 'USD')],
               ['التخفيض، 20/03/2027', `− ${money(less, 'USD')}`],
               ['المجموع الآن', money(now, 'USD'), true],
-              ['دُفع', money(PAID, 'USD')],
+              ['دُفع', money(paid, 'USD')],
               ...(excess > 0
-                ? ([['رُدّ إلى المريض نقدًا', money(excess, 'USD')]] as const)
-                : ([['بقي على المريض', money(now - PAID, 'USD')]] as const)),
+                ? ([
+                    [
+                      back === 'keep' ? 'بقي رصيدًا له في العيادة' : 'رُدّ إلى المريض نقدًا',
+                      money(excess, 'USD'),
+                    ],
+                  ] as const)
+                : ([['بقي على المريض', money(now - paid, 'USD')]] as const)),
             ]}
           />
           <div className="v-acts">
@@ -173,7 +194,7 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
           لم يتوقف شيء. راجع المبالغ بعد الدفعة ثم أكّد من جديد.
         </Callout>
       ) : null}
-      <div className="b2-plan">
+      <div className="b2-plan" data-last="true">
         <div className="b2-stack">
           <Box title="1. ما يخرج من الخطة">
             <Checkbox
@@ -196,6 +217,15 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
                 {o.name}
               </Checkbox>
             ))}
+            {id === 'mixed' ? (
+              <Checkbox
+                checked={loose}
+                onCheckedChange={setLoose}
+                description={`900 ل.ت · قبلها المريض لاحقًا ولم تُحسب، ${loose ? 'فتُلغى فورًا دون تخفيض' : 'تبقى'}`}
+              >
+                حشوة ضوئية، سطحان، 25
+              </Checkbox>
+            ) : null}
             <Line icon="info">علّم كل علاج لن يُنجز.</Line>
           </Box>
           <Box title="2. السبب">
@@ -213,7 +243,15 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
           {excess > 0 ? (
             <Box title={`3. دفع المريض ${money(excess, 'USD')} زيادة`}>
               <RadioGroup label="ماذا نفعل بها؟" value={back} onValueChange={setBack}>
-                <Radio value="cash" description="من صندوق اليوم، ويُطبع إيصال بها.">
+                <Radio
+                  value="cash"
+                  disabled={id === 'no-refund'}
+                  description={
+                    id === 'no-refund'
+                      ? 'لا يحق لك رد المال. يردّه صاحب العيادة أو المحاسب.'
+                      : 'من صندوق اليوم، ويُطبع إيصال بها.'
+                  }
+                >
                   {`تُردّ إليه الآن: ${money(excess, 'USD')}`}
                 </Radio>
                 <Radio value="keep" description="تُستعمل في فاتورة قادمة، أو تُردّ لاحقًا.">
@@ -251,10 +289,10 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
               ['المجموع الآن', money(TOTAL, 'USD')],
               ['التخفيض', `− ${money(less, 'USD')}`],
               ['المجموع بعده', money(now, 'USD'), true],
-              ['دفع المريض', money(PAID, 'USD')],
+              ['دفع المريض', money(paid, 'USD')],
               excess > 0
                 ? ['زيادة للمريض', money(excess, 'USD'), true]
-                : ['يبقى عليه', money(now - PAID, 'USD'), true],
+                : ['يبقى عليه', money(now - paid, 'USD'), true],
             ]}
           />
           <Line icon="info">فاتورة الليرة التركية لا تتغيّر: أُنجز كل ما فيها ودُفع، 1,600 ل.ت.</Line>
@@ -277,7 +315,9 @@ export function Stop({ id }: { id: 'plan' | 'one' | 'light' | 'denied' | 'done' 
           text={
             back === 'cash'
               ? `ويُردّ إلى المريض ${money(excess, 'USD')} نقدًا. لا يمكن التراجع عن التخفيض بعد تأكيده.`
-              : 'لا يمكن التراجع عن التخفيض بعد تأكيده.'
+              : back === 'keep'
+                ? `ويبقى للمريض ${money(excess, 'USD')} رصيدًا في العيادة. لا يمكن التراجع عن التخفيض بعد تأكيده.`
+                : 'لا يمكن التراجع عن التخفيض بعد تأكيده.'
           }
           ok="أكّد التخفيض"
           danger

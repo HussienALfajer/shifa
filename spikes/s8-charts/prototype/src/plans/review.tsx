@@ -1,8 +1,18 @@
 // «حسابات تحتاج مراجعة»: where the chart and the invoices disagree, until someone ends each row.
-import { Badge, Button, DecimalField, EmptyState, SegmentedControl, Textarea } from '@shifa/ui';
+import {
+  Badge,
+  Button,
+  DecimalField,
+  EmptyState,
+  Radio,
+  RadioGroup,
+  SegmentedControl,
+  Textarea,
+} from '@shifa/ui';
 import { useState } from 'react';
-import { Ask } from './ask.tsx';
+import { Ask, Pairs } from './ask.tsx';
 import { Crumbs, Line } from './frame.tsx';
+import { type Cur, money } from './model.ts';
 
 interface Case {
   id: string;
@@ -12,6 +22,8 @@ interface Case {
   mark: string;
   add?: string;
   cut?: string;
+  /** The invoice before its reduction. */
+  bill?: { no: string; sum: number; paid: number; less: number; cur: Cur };
   keep: string;
 }
 const CASES: readonly Case[] = [
@@ -40,6 +52,7 @@ const CASES: readonly Case[] = [
     why: 'أُلغي إنجازها بعد صدور الفاتورة 000398 بمبلغ 900 ل.ت.',
     mark: 'محسوب ولم يُنجز',
     cut: 'خفّض الفاتورة 900 ل.ت',
+    bill: { no: '000398', sum: 1250, paid: 1250, less: 900, cur: 'TRY' },
     keep: 'أبق الحساب كما هو',
   },
   {
@@ -49,22 +62,28 @@ const CASES: readonly Case[] = [
     why: 'قُلع السن 10/01/2027، والعلاج محسوب في اتفاق تقسيط بمبلغ 60 دولار.',
     mark: 'لم يعد ممكنًا',
     cut: 'خفّض الفاتورة 60 دولار',
+    bill: { no: '000405', sum: 510, paid: 210, less: 60, cur: 'USD' },
     keep: 'أبق الحساب كما هو',
   },
 ];
 export function Review({ id }: { id: 'usual' | 'empty' | 'limited' }) {
   const [left, setLeft] = useState<readonly string[]>(id === 'empty' ? [] : CASES.map((c) => c.id));
-  const [ask, setAsk] = useState<{ row: Case; how: 'keep' | 'price' }>();
+  const [ask, setAsk] = useState<{ row: Case; how: 'keep' | 'price' | 'cut' }>();
   const [text, setText] = useState('');
   const [price, setPrice] = useState('');
   const [cur, setCur] = useState('USD');
   const [last, setLast] = useState('');
+  const [back, setBack] = useState<string | null>(null);
   const end = (row: Case, how: string) => {
     setLeft(left.filter((x) => x !== row.id));
     setLast(`${row.what}: ${how}`);
     setAsk(undefined);
     setText('');
+    setBack(null);
   };
+  const bill = ask?.how === 'cut' ? ask.row.bill : undefined;
+  const now = bill ? bill.sum - bill.less : 0;
+  const excess = bill ? Math.max(bill.paid - now, 0) : 0;
   const rows = CASES.filter((c) => left.includes(c.id));
   return (
     <div className="v-visit">
@@ -109,7 +128,7 @@ export function Review({ id }: { id: 'usual' | 'empty' | 'limited' }) {
                     size="sm"
                     variant="primary"
                     onClick={() => {
-                      end(c, 'خُفّضت الفاتورة');
+                      setAsk({ row: c, how: 'cut' });
                     }}
                   >
                     {c.cut}
@@ -153,6 +172,44 @@ export function Review({ id }: { id: 'usual' | 'empty' | 'limited' }) {
             setAsk(undefined);
           }}
         >
+          <Textarea label="السبب" required maxLength={200} value={text} onValueChange={setText} />
+        </Ask>
+      ) : null}
+      {ask && bill ? (
+        <Ask
+          title={`تخفيض الفاتورة ${bill.no}`}
+          text={`${ask.row.what}. لا يمكن التراجع عن التخفيض بعد تأكيده.`}
+          ok={`خفّضها ${money(bill.less, bill.cur)}`}
+          danger
+          off={text.trim() === '' || (excess > 0 && !back)}
+          onOk={() => {
+            end(
+              ask.row,
+              `خُفّضت الفاتورة ${money(bill.less, bill.cur)}${excess > 0 ? (back === 'cash' ? '، ورُدّت إلى المريض نقدًا' : '، وبقيت رصيدًا للمريض') : ''}`,
+            );
+          }}
+          onClose={() => {
+            setAsk(undefined);
+            setText('');
+            setBack(null);
+          }}
+        >
+          <Pairs
+            rows={[
+              ['المجموع الآن', money(bill.sum, bill.cur)],
+              ['المجموع بعده', money(now, bill.cur), true],
+              ['دفع المريض', money(bill.paid, bill.cur)],
+              excess > 0
+                ? ['زيادة للمريض', money(excess, bill.cur), true]
+                : ['يبقى عليه', money(now - bill.paid, bill.cur), true],
+            ]}
+          />
+          {excess > 0 ? (
+            <RadioGroup label="ماذا نفعل بالزيادة؟" value={back} onValueChange={setBack}>
+              <Radio value="cash">تُردّ إليه الآن نقدًا</Radio>
+              <Radio value="keep">تبقى رصيدًا له في العيادة</Radio>
+            </RadioGroup>
+          ) : null}
           <Textarea label="السبب" required maxLength={200} value={text} onValueChange={setText} />
         </Ask>
       ) : null}

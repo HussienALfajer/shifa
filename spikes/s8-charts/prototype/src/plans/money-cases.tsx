@@ -1,5 +1,6 @@
 // The second group of B-02's drawings: money.
-import { Account, Agreement } from './agreement.tsx';
+import { Account } from './account.tsx';
+import { Agreement } from './agreement.tsx';
 import type { Case } from './frame.tsx';
 import { Review } from './review.tsx';
 import { Stop } from './stop.tsx';
@@ -16,6 +17,12 @@ export const MONEY: readonly Case[] = [
   { id: 'today-unpriced', name: 'تم اليوم: لا سعر له', draw: () => <Today id="unpriced" /> },
   { id: 'today-count', name: 'تم اليوم: وحدة زائدة', draw: () => <Today id="count" first="ask" /> },
   { id: 'today-agreed', name: 'تم اليوم: محسوب بالتقسيط', draw: () => <Today id="agreed" /> },
+  {
+    id: 'today-count-agreed',
+    name: 'تم اليوم: وحدة زائدة على التقسيط',
+    draw: () => <Today id="count-agreed" first="ask" />,
+  },
+  { id: 'today-issued', name: 'تراجع بعد صدور الفاتورة', draw: () => <Today id="issued" /> },
   {
     id: 'today-unaccepted',
     name: 'تم اليوم: لم يقبله المريض',
@@ -36,6 +43,8 @@ export const MONEY: readonly Case[] = [
   { id: 'account-none', name: 'حساب الخطة: لا فاتورة بعد', draw: () => <Account id="empty" /> },
   { id: 'stop', name: 'إيقاف خطة دفع منها أكثر', draw: () => <Stop id="plan" /> },
   { id: 'stop-one', name: 'إخراج علاج واحد', draw: () => <Stop id="one" /> },
+  { id: 'stop-mixed', name: 'إيقاف: بعضها لم يُحسب', draw: () => <Stop id="mixed" /> },
+  { id: 'stop-no-refund', name: 'إيقاف: لا يحق له الرد', draw: () => <Stop id="no-refund" /> },
   { id: 'stop-light', name: 'إيقاف خطة لم تُحسب', draw: () => <Stop id="light" /> },
   { id: 'stop-clash', name: 'دُفع وأنت توقفها', draw: () => <Stop id="clash" /> },
   { id: 'stop-denied', name: 'لا يحق له إيقافها', draw: () => <Stop id="denied" /> },
