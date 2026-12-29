@@ -40,7 +40,7 @@ import {
   fittingPlace,
   invalid,
 } from './plan-checks.ts';
-import { type PlanLine, type PricedDraft, priceHolds } from './plan-lines.ts';
+import { type PlanLine, type PricedDraft, priceHolds, renewalOf } from './plan-lines.ts';
 import { offerFrozen, paperOf } from './plan-paper.ts';
 import { askedOf, ChartPlans, type PlanNow, toOffer } from './plan-state.ts';
 import { PlanWrites, type Writing } from './plan-writes.ts';
@@ -137,7 +137,10 @@ export class OffersService {
     const { approval, pct } = approvalOf(
       next,
       { who, branchId: row.branchId, limitPct },
-      { standing: stored.approval, reason: stored.approval?.reason },
+      {
+        ...{ standing: stored.approval, reason: undefined },
+        before: renewalOf(now.kept)?.approval ?? null,
+      },
     );
     const nets = new Map(seen.map((s) => [s.id, `${s.net.currency} ${s.net.minor}`]));
     const unseen = asked.some((l) => nets.get(l.id) !== `${l.currency} ${netOf(l).toString()}`);

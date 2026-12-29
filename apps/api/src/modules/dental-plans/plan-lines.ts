@@ -126,6 +126,14 @@ export function draftItemOf({ id, phase, terms }: KeptItem): DraftItem {
   };
 }
 
+/** The place now of a phase that was offered; of one that is gone, that of the one before it. */
+function phaseNow(phases: Draft['phases'], was: number): number {
+  const before = phases.flatMap((p, at) =>
+    p.was !== null && p.was <= was ? [{ at, was: p.was }] : [],
+  );
+  return before.toSorted((a, b) => b.was - a.was)[0]?.at ?? 0;
+}
+
 const sameChange = (item: DraftItem, prior: KeptItem) =>
   sameTerms(
     { ...item, currency: prior.terms.currency, unitPrice: 0n },
@@ -135,6 +143,10 @@ const sameChange = (item: DraftItem, prior: KeptItem) =>
       ...{ discount: discountIn(prior.terms), choice: choiceIn(prior.terms) },
     },
   );
+
+/** Refused and not changed since: it stays refused, at what it was offered for, and is not asked. */
+export const staysRefused = (item: DraftItem, prior: KeptItem | undefined): boolean =>
+  prior?.answer === 'no' && !item.again && sameChange(item, prior);
 
 function listedTerms(item: DraftItem, treatment: ListedTreatment) {
   const { dental, priceMinor } = treatment;
@@ -152,8 +164,7 @@ function draftLine(
   plan: Offered,
   facts: PlanFacts,
 ): PlanLine {
-  // Refused and not changed since: it stays refused, at what it was offered for.
-  if (prior?.answer === 'no' && !item.again && sameChange(item, prior)) {
+  if (prior && staysRefused(item, prior)) {
     return { ...offeredLine(prior, plan, facts), phase: item.phase };
   }
   const treatment = facts.listed.get(item.serviceId);
@@ -186,6 +197,8 @@ function draftLine(
 
 export interface PricedDraft {
   readonly stored: Draft;
+  /** On the very terms it was offered on: what it has off was given then, and is not given again. */
+  readonly kept: ReadonlySet<string>;
   /** What it holds, in its order. */
   readonly lines: readonly PlanLine[];
   /** The same beside what is settled, taken off or done: what the sums are made of. */
@@ -199,30 +212,30 @@ export function pricedDraft(stored: Draft, plan: Offered, facts: PlanFacts): Pri
   const rest = plan.items
     .filter((i) => i.droppedAt === null && !waiting.has(i.id))
     .map((i) => offeredLine(i, plan, facts))
-    .map((l) => ({ ...l, phase: Math.min(l.phase, stored.phases.length - 1) }));
-  const own = stored.items.map((item) =>
-    draftLine(
-      item,
-      plan.items.find((i) => i.id === item.id),
-      plan,
-      facts,
-    ),
-  );
+    .map((l) => ({ ...l, phase: phaseNow(stored.phases, l.phase) }));
+  const priorOf = (id: string) => plan.items.find((i) => i.id === id);
+  const own = stored.items.map((item) => draftLine(item, priorOf(item.id), plan, facts));
+  const kept = own.filter((l) => {
+    const prior = priorOf(l.id);
+    return prior && sameTerms(l, offeredLine(prior, plan, facts));
+  });
   const unshared = [...rest, ...own];
   const parts = spread(unshared, stored.totalDiscounts);
   const lines = own.map((l) => ({ ...l, part: l.part + (parts.get(l.id) ?? 0n) }));
-  return { stored, lines, all: [...rest, ...lines], unshared };
+  const all = [...rest, ...lines];
+  return { stored, kept: new Set(kept.map((l) => l.id)), lines, all, unshared };
 }
 
 /** What an offer after the last day would hold with nothing changed (criterion 12). */
 export function renewalOf({ items, offer }: Offered): Draft | null {
   if (!offer) return null;
   const { discountReasonCode: reason, discountApprovedBy: by, discountPct: pct } = offer;
+  // Of what was offered then, for its reason to be read: it covers nothing new.
   return {
-    phases: offer.phases.map((name) => ({ name })),
+    phases: offer.phases.map((name, was) => ({ name, was })),
     items: waitingOf(items).map((i) => draftItemOf(i)),
     totalDiscounts: [],
-    approval: reason === null || by === null ? null : { reason, by, pct },
+    approval: reason === null || by === null ? null : { reason, by, pct, off: [] },
   };
 }
 
@@ -240,12 +253,36 @@ export function reconciled(
   const waits = waitingOf(after);
   const waiting = new Set(waits.map((i) => i.id));
   const offered = new Set(after.map((i) => i.id));
-  const last = draft.phases.length - 1;
+  // The choices of a place where one is settled now, those only the draft has too.
+  const settled = new Set(after.filter(isSettled).map((i) => i.id));
+  const taken = takenChoices(after);
+  for (const { id, choice } of draft.items)
+    if (choice && settled.has(id)) taken.add(choice.groupId);
   const items = [
-    ...draft.items.filter((i) => !offered.has(i.id) || waiting.has(i.id)),
+    ...draft.items.filter(
+      (i) =>
+        (!offered.has(i.id) || waiting.has(i.id)) && !(i.choice && taken.has(i.choice.groupId)),
+    ),
     ...waits
       .filter((i) => !waited.has(i.id))
-      .map((i) => ({ ...draftItemOf(i), phase: Math.min(i.phase, last) })),
+      .map((i) => ({ ...draftItemOf(i), phase: phaseNow(draft.phases, i.phase) })),
   ];
-  return items.length === 0 && waits.length === 0 ? null : { ...draft, items };
+  if (items.length === 0 && waits.length === 0) return null;
+  const known = new Set(after.flatMap((i) => i.terms.choiceId ?? []));
+  return { ...draft, items: items.map((i, at) => wholeChoice(i, at, items, known)) };
+}
+
+/** One of a group only the draft has, after others of it went: alone it is no choice, and one is recommended. */
+function wholeChoice(
+  item: DraftItem,
+  at: number,
+  items: readonly DraftItem[],
+  known: ReadonlySet<string>,
+): DraftItem {
+  const { choice } = item;
+  if (!choice || known.has(choice.groupId)) return item;
+  const group = items.filter((o) => o.choice?.groupId === choice.groupId);
+  if (group.length === 1) return { ...item, choice: null };
+  if (group.some((o) => o.choice?.recommended)) return item;
+  return { ...item, choice: { ...choice, recommended: items.indexOf(group[0] ?? item) === at } };
 }

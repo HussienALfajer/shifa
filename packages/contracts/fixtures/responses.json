@@ -11531,7 +11531,7 @@
             },
             "answersVersion": 1,
             "draftOf": {
-              "phases": [{ "name": null }, { "name": "بعد شهر" }],
+              "phases": [{ "name": null, "was": 0 }, { "name": "بعد شهر", "was": 1 }],
               "items": [
                 {
                   "id": "01960000-0000-7000-8000-00000000b206",

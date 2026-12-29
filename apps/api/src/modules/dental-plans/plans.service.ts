@@ -13,7 +13,14 @@ import type {
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
 import { billingValues } from '../billing/index.ts';
-import { type ClinicalWho, heldCommand, visibleRecord, writableRecord } from '../clinical/index.ts';
+import {
+  type ClinicalWho,
+  heldCommand,
+  plansViewRow,
+  visibleRecord,
+  writableRecord,
+  writeView,
+} from '../clinical/index.ts';
 import { holdMouth } from '../patients/index.ts';
 import { planWriter } from './plan-access.ts';
 import { type AskedDraft, type At, checkedDraft, conflict, type DraftOn } from './plan-checks.ts';
@@ -48,6 +55,7 @@ export class PlansService {
         if (!made) throw new NotFoundException();
         const chart = await visibleRecord(tx, who, made.patientId);
         await planWriter(tx, who, made.branchId, at);
+        await writeView(tx, who, plansViewRow(who, chart.id, requestId, made.id));
         const all = await ChartPlans.read(tx, this.writes.clock, chart);
         return this.writes.answer(tx, who, all, made.id, at);
       }
@@ -59,7 +67,7 @@ export class PlansService {
       if (!branch) throw new NotFoundException();
       const { today, listed } = branch;
       const asked: AskedDraft = {
-        phases: [{ name: null }],
+        phases: [{ name: null, was: null }],
         items: records.map((r) => ({
           ...{ id: randomUUID(), serviceId: r.serviceId, recordIds: r.recordIds },
           ...{ phase: 0, discount: null, choice: null },
@@ -198,7 +206,10 @@ export class PlansService {
     await changePlan(tx, row, at, { draft: left }, { answers: true });
     return {
       event: 'dental.plan_stopped' as const,
-      data: { version: row.version + 1, whole: false, treatmentIds: ids.slice(0, AUDITED) },
+      data: {
+        ...{ version: row.version + 1, whole: false, treatments: ids.length },
+        treatmentIds: ids.slice(0, AUDITED),
+      },
     };
   }
 }

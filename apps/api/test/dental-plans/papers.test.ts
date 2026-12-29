@@ -17,6 +17,7 @@ import {
   offered,
   type PlanWorld,
   planned,
+  planOf,
   planWorld,
   refusal,
   said,
@@ -55,7 +56,9 @@ describe('the page of an offer', () => {
   it('is looked at before it is offered, and then kept as it was', async () => {
     const root = planned('root_canal', 37);
     const patientId = await mouthWith(w, [root]);
-    const plan = await made(w, me, patientId, [[root.recordId, 'root_molar']]);
+    const totalDiscounts = [{ currency: 'SYP', kind: 'percent', value: '10' }];
+    const draft = await made(w, me, patientId, [[root.recordId, 'root_molar']]);
+    const plan = await saved(w, me, draft, { totalDiscounts });
     const seen = OfferPreview.parse(okBody(await paperRaw(me, plan.id, `?day=${WEEK}`)));
     expect(seen.page).toMatchObject({ kind: 'dental_offer', number: null, mark: null });
     const past = await paperRaw(me, plan.id, `?day=${addDays(DAY, -1)}`);
@@ -63,7 +66,25 @@ describe('the page of an offer', () => {
     const first = await offered(w, me, plan, WEEK);
     const kept = await documentOf(w, me, first.offer?.documentId ?? '');
     expect(kept.document).toMatchObject({ kind: 'dental_offer', number: first.offer?.number });
-    expect(kept.page.content).toEqual(seen.page.content);
+    expect(kept.page.offer).toEqual(seen.page.offer);
+    // What the member saw on the plan is what the paper says.
+    const [line] = first.items;
+    expect(kept.page.offer).toEqual({
+      validUntil: WEEK,
+      phases: [{ name: null }],
+      items: [
+        {
+          ...{ phase: 0, name: line?.name, teeth: [37], area: null, per: line?.per, count: 1 },
+          unitPrice: { currency: 'SYP', minor: '300000' },
+          discount: { currency: 'SYP', minor: '30000' },
+          net: line?.net,
+          ...{ choice: null, accepted: false },
+        },
+      ],
+      totals: [
+        { currency: 'SYP', before: line?.unitPrice, net: { currency: 'SYP', minor: '270000' } },
+      ],
+    });
     // Nothing is left to ask; and the list's new price does not reach the paper.
     expect(refusal(await paperRaw(me, plan.id))).toEqual([400, 'validation_failed', 'empty_plan']);
     expect((await setPrice(w, 'root_molar', '310000')).statusCode).toBe(200);
@@ -78,8 +99,8 @@ describe('the page of an offer', () => {
     }
     expect((await printOf(w, w.desk.cookie, documentId)).page.mark).toBeNull();
     const blind = await w.member('assistant');
-    expect((await documentRaw(w, blind.cookie, documentId)).statusCode).toBeGreaterThanOrEqual(403);
-    expect((await printRaw(w, blind.cookie, documentId)).statusCode).toBeGreaterThanOrEqual(403);
+    expect(refusal(await documentRaw(w, blind.cookie, documentId))).toEqual([403, 'forbidden']);
+    expect(refusal(await printRaw(w, blind.cookie, documentId))).toEqual([403, 'forbidden']);
     const shown = timeline(await timelineOf(w, me, patientId));
     expect(JSON.stringify(shown)).toContain(documentId);
   });
@@ -114,6 +135,16 @@ describe('one that no longer stands', () => {
     expect(await markOf(latest)).toBeNull();
     await stopRaw(w, me, second, { reason: 'انتهى' });
     expect(await markOf(latest)).toBe('over');
+  });
+
+  it('and once each of its treatments was taken off, not before', async () => {
+    const { plan, documentId } = await offer();
+    const reason = 'عدل عنه';
+    const one = planOf(await stopRaw(w, me, plan, { items: [item(plan).id], reason }));
+    expect(await markOf(documentId)).toBeNull();
+    const none = planOf(await stopRaw(w, me, one, { items: [item(plan, 1).id], reason }));
+    expect(none).toMatchObject({ state: 'stopped', stopped: null });
+    expect(await markOf(documentId)).toBe('over');
   });
 
   it('and once its last day passed', async () => {

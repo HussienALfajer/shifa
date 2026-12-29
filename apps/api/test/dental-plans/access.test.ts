@@ -19,6 +19,7 @@ import {
   offerRaw,
   type PlanWorld,
   planned,
+  planOf,
   plansOf,
   plansRaw,
   planWorld,
@@ -112,8 +113,11 @@ describe('who reads it, and its prices', () => {
     const listed = PlanTreatments.parse(okBody(await servicesRaw(blind)));
     expect(listed.items.length).toBeGreaterThan(0);
     expect(JSON.stringify(listed)).not.toContain('"price"');
-    const paper = await get(w.world.app, `/clinical/plans/${plan.id}/paper`, blind);
-    expect(paper.statusCode).toBeGreaterThanOrEqual(400);
+    // One that has something to show: only the prices are missing.
+    const { plan: open } = await draft();
+    const paper = `/clinical/plans/${open.id}/paper`;
+    expect((await get(w.world.app, paper, me)).statusCode).toBe(200);
+    expect(refusal(await get(w.world.app, paper, blind))).toEqual([403, 'forbidden']);
   });
 
   it('nobody without the notes: the desk, accounting; one read is one row', async () => {
@@ -129,6 +133,29 @@ describe('who reads it, and its prices', () => {
     const before = await views();
     await plansOf(w, me, patientId);
     expect(await views()).toBe(before + 1);
+  });
+
+  it('a write sent again, or with nothing to change, reads the plan: a row each time', async () => {
+    const root = planned('root_canal', 36);
+    const patientId = await mouthWith(w, [root]);
+    const make = { commandId: randomUUID() };
+    const plan = await made(w, me, patientId, [[root.recordId, 'root_molar']], make);
+    const save = { commandId: randomUUID(), name: 'خطة' };
+    const once = planOf(await saveRaw(w, me, plan, save));
+    const views = async () =>
+      (await dentalAudit(w.clinic.clinicId, 'dental.chart_viewed'))
+        .filter((r) => r.targetId === patientId)
+        .map((r) => r.data);
+    const before = (await views()).length;
+    const taken = planOf(await takeOverRaw(w, w.other.cookie, once));
+    expect((await views()).length).toBe(before);
+    // By the dentist who has it no more, and by its own.
+    expect((await saveRaw(w, me, plan, save)).statusCode).toBe(200);
+    await made(w, me, patientId, [[root.recordId, 'root_molar']], make);
+    expect((await takeOverRaw(w, w.other.cookie, taken)).statusCode).toBe(200);
+    const rows = await views();
+    expect(rows).toHaveLength(before + 3);
+    expect(rows.at(-1)).toMatchObject({ part: 'plans' });
   });
 
   it('«مرضاي فقط», another clinic and what is not there: 404, which reveals nothing', async () => {

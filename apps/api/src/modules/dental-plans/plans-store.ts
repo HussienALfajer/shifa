@@ -127,13 +127,14 @@ export async function lastChosen(tx: Tx, dentistMemberId: string): Promise<strin
   const offered = await tx
     .select({ planId: dentalOfferItem.planId, serviceId: dentalOfferItem.serviceId })
     .from(dentalOfferItem)
+    .innerJoin(dentalOffer, eq(dentalOffer.id, dentalOfferItem.offerId))
     .where(
       inArray(
         dentalOfferItem.planId,
         plans.map((p) => p.id),
       ),
     )
-    .orderBy(desc(dentalOfferItem.id));
+    .orderBy(desc(dentalOffer.version), desc(dentalOfferItem.position));
   return [
     ...new Set(
       plans.flatMap((p) => [

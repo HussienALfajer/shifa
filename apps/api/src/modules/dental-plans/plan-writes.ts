@@ -7,7 +7,14 @@ import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { auditVisit, type ClinicalWho, heldCommand, keepCommand } from '../clinical/index.ts';
+import {
+  auditVisit,
+  type ClinicalWho,
+  heldCommand,
+  keepCommand,
+  plansViewRow,
+  writeView,
+} from '../clinical/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { planMember, planToWrite, planWriter } from './plan-access.ts';
@@ -70,6 +77,7 @@ export class PlanWrites {
       }
       if (command) this.assertSame(who, command, hash, id);
       const all = await ChartPlans.read(tx, this.clock, chart);
+      let written = false;
       if (!command) {
         if (row.stoppedAt !== null) throw new ApiError(409, 'plan_stopped');
         if (row.version !== expectVersion) throw new ApiError(409, 'stale');
@@ -77,7 +85,10 @@ export class PlanWrites {
         const done = await act(w);
         await this.keep(tx, who, commandId, id, hash);
         if (done) await this.audit(w, id, done);
+        written = done !== null;
       }
+      // The plan is read all the same.
+      if (!written) await writeView(tx, who, plansViewRow(who, chart.id, requestId, id));
       return this.answer(tx, who, all, id, at);
     });
   }

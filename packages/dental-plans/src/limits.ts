@@ -11,6 +11,8 @@ export const PLAN_LIMITS = {
 
 /** The box a signature is drawn in, and the least it may measure: a fifth of the box's width. */
 export const SIGNATURE_BOX = { width: 600, height: 180, least: 120 } as const;
+/** Of all its strokes together: more than a slow hand makes, less than costs the server a moment. */
+export const SIGNATURE_POINTS = 5_000;
 /** How long the strokes of a signature are together. */
 export const inkOf = (strokes: readonly (readonly (readonly [number, number])[])[]): number =>
   strokes.reduce(

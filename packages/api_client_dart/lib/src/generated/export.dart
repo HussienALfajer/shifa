@@ -984,6 +984,7 @@ export 'models/plan_choice.dart';
 export 'models/plan_dentist.dart';
 export 'models/plan_down_payment.dart';
 export 'models/plan_draft.dart';
+export 'models/plan_draft_phase.dart';
 export 'models/plan_follow_up_request.dart';
 export 'models/plan_follow_up_result.dart';
 export 'models/plan_guardian.dart';

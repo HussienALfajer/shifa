@@ -31238,7 +31238,7 @@
           },
           "phases": {
             "items": {
-              "$ref": "#/components/schemas/PlanPhase"
+              "$ref": "#/components/schemas/PlanDraftPhase"
             },
             "type": "array"
           },
@@ -31259,6 +31259,39 @@
           "phases",
           "items",
           "discountReasonCode"
+        ],
+        "type": "object"
+      },
+      "PlanDraftPhase": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "was": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "was"
         ],
         "type": "object"
       },
@@ -41719,7 +41752,7 @@
           },
           "phases": {
             "items": {
-              "$ref": "#/components/schemas/PlanPhase"
+              "$ref": "#/components/schemas/PlanDraftPhase"
             },
             "maxItems": 10,
             "minItems": 1,
@@ -58477,6 +58510,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           },
           "503": {
             "content": {

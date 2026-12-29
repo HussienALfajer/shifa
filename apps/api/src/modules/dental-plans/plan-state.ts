@@ -5,7 +5,14 @@
 
 import type { HeldRecord } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import { heldRecords, isAsked, type PlanState, stateOfPlan } from '@shifa/dental-plans';
+import {
+  type Held,
+  heldRecords,
+  heldTogether,
+  isAsked,
+  type PlanState,
+  stateOfPlan,
+} from '@shifa/dental-plans';
 import type { Clock } from '../../platform/clock.ts';
 import { type ListedTreatment, listedTreatments } from '../billing/index.ts';
 import { mouthOfChart } from '../clinical/index.ts';
@@ -33,7 +40,8 @@ export interface PlanNow {
   readonly draft: PricedDraft | null;
   /** After the last day and without a change: what a new offer would ask. */
   readonly renewal: PricedDraft | null;
-  readonly held: ReadonlySet<string>;
+  /** Of the chart, before the other plans are looked at: `ChartPlans.held()` says who has what. */
+  readonly holds: Held;
 }
 
 export interface BranchFacts {
@@ -96,7 +104,10 @@ export class ChartPlans {
     return {
       ...{ kept, today: facts.today, lines, state, draft },
       renewal: renewal && pricedDraft(renewal, kept, facts),
-      held: heldRecords({ stopped, state, items: lines, draft: kept.draft?.items ?? [] }),
+      holds: heldRecords({
+        ...{ stopped, state, items: lines },
+        draft: draft?.lines.filter((l) => l.state !== 'declined') ?? [],
+      }),
     };
   }
 
@@ -105,8 +116,9 @@ export class ChartPlans {
     return this.held().filter((h) => h.planId !== planId && recordIds.includes(h.recordId));
   }
   held(): HeldRecord[] {
-    return this.plans.flatMap(({ kept: { row }, held }) =>
-      [...held].map((recordId) => ({ recordId, planId: row.id, planName: row.name })),
+    const held = heldTogether(this.plans.map((p) => p.holds));
+    return this.plans.flatMap(({ kept: { row } }, i) =>
+      [...(held[i] ?? [])].map((recordId) => ({ recordId, planId: row.id, planName: row.name })),
     );
   }
 

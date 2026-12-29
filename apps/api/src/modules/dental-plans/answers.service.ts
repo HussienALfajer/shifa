@@ -18,7 +18,7 @@ import {
   writeView,
 } from '../clinical/index.ts';
 import { StoredFiles } from '../files/index.ts';
-import { type ClinicalChart, isMinor } from '../patients/index.ts';
+import { type ClinicalChart, isMinor, MemberLimit } from '../patients/index.ts';
 import { planMember, planToAnswer } from './plan-access.ts';
 import { conflict, invalid } from './plan-checks.ts';
 import { reconciled } from './plan-lines.ts';
@@ -27,6 +27,9 @@ import { deskPlan, planOne } from './plan-views.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { changeItems, changePlan, type KeptItem } from './plans-store.ts';
 import { isSigned, signatureImage } from './signature-image.ts';
+
+/** Of one member: a desk asks one patient at a time. */
+const ANSWERS_PER_MINUTE = 30;
 
 interface Request {
   readonly who: ClinicalWho;
@@ -76,10 +79,14 @@ function answersNow(
 
 @Injectable()
 export class AnswersService {
+  readonly #limit: MemberLimit;
+
   constructor(
     @Inject(PlanWrites) private readonly writes: PlanWrites,
     @Inject(StoredFiles) private readonly files: StoredFiles,
-  ) {}
+  ) {
+    this.#limit = new MemberLimit({ max: ANSWERS_PER_MINUTE, windowMs: 60_000 }, writes.clock);
+  }
 
   async answer(
     who: ClinicalWho,
@@ -87,6 +94,7 @@ export class AnswersService {
     body: AnswerPlanRequest,
     requestId: string,
   ): Promise<PlanAnswered> {
+    if (!this.#limit.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const said = { ...body, commandId: null };
     const asked = { who, id, body, requestId, hash: this.writes.hashOf(['answer', id, said]) };
     const { tenants } = this.writes;
@@ -99,6 +107,8 @@ export class AnswersService {
       return made ?? this.#sure(await repeat());
     }
     if (!isSigned(signature)) throw invalid('body.signature', 'signature_short');
+    // Drawing and storing it costs more than all the rest: not for a plan that will not take it.
+    await tenants.run(who.scope, (tx) => this.#asked(tx, asked));
     const bytes = await signatureImage(signature);
     const done: { made?: PlanAnswered | null; refused?: HttpException } = {};
     // The file is written first and belongs to the answer from its transaction on: a refused answer
@@ -139,21 +149,29 @@ export class AnswersService {
     return this.#view(tx, who, chart, all.of(id));
   }
 
+  /** The plan held, if it is still what the member saw. */
+  async #asked(tx: Tx, { who, id, body }: Request) {
+    const { row, chart } = await planToAnswer(tx, who, id);
+    if (row.stoppedAt !== null) throw new ApiError(409, 'plan_stopped');
+    const all = await ChartPlans.read(tx, this.writes.clock, chart);
+    const now = all.of(id);
+    const { offer } = now.kept;
+    // One never offered is the dentist's alone (criterion 22).
+    if (!offer) throw new ApiError(404, 'not_found');
+    if (offer.number !== body.offerNumber) throw new ApiError(409, 'offer_changed');
+    if (row.answersVersion !== body.answersVersion) throw new ApiError(409, 'stale');
+    return { all, now, offer };
+  }
+
   /** Null, and nothing written, when the command is answered already. */
   async #answerIn(tx: Tx, asked: Request, fileId: string | null): Promise<PlanAnswered | null> {
     const { who, id, body, requestId, hash } = asked;
     const { tenantId, userId } = who.scope;
     const at = this.writes.clock.now();
     if (await heldCommand(tx, tenantId, body.commandId)) return null;
-    const { row, chart } = await planToAnswer(tx, who, id);
-    if (row.stoppedAt !== null) throw new ApiError(409, 'plan_stopped');
-    const all = await ChartPlans.read(tx, this.writes.clock, chart);
-    const now = all.of(id);
-    const { offer, items, draft } = now.kept;
-    // One never offered is the dentist's alone (criterion 22).
-    if (!offer) throw new ApiError(404, 'not_found');
-    if (offer.number !== body.offerNumber) throw new ApiError(409, 'offer_changed');
-    if (row.answersVersion !== body.answersVersion) throw new ApiError(409, 'stale');
+    const { all, now, offer } = await this.#asked(tx, asked);
+    const { chart } = all;
+    const { row, items, draft } = now.kept;
     const { guardian, how } = body;
     if (guardian === null && isMinor(chart, now.today)) {
       throw invalid('body.guardian', 'guardian_needed');
@@ -184,8 +202,15 @@ export class AnswersService {
     await changePlan(tx, row, at, { draft: reconciled(draft, items, after) }, { answers: true });
     const then = await all.again(id);
     // A treatment refused long ago may be taken back while another plan has its tooth.
-    const held = all.heldElsewhere([...then.held], id);
-    if (held.length > 0) throw conflict('record_held', { held });
+    const back = [...answers].filter(([i, answer]) => i.answer === 'no' && answer !== 'no');
+    const held = all.heldElsewhere(
+      back.flatMap(([i]) => i.terms.recordIds),
+      id,
+    );
+    if (held.length > 0) {
+      // Which plan is of who reads the notes: it may be a draft (criterion 22).
+      throw conflict('record_held', mayRead(who, row.branchId) ? { held } : {});
+    }
     await this.writes.keep(tx, who, body.commandId, id, hash);
     const count = (of: DentalAnswerName) => [...answers.values()].filter((a) => a === of).length;
     await this.writes.audit({ tx, who, at, requestId, chart }, id, {

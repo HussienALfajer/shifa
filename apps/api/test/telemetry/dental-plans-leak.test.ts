@@ -41,7 +41,9 @@ const FAILED = 'اسم خطة لم يصل إلى القاعدة';
 const PLAIN = 'سحب عصب';
 const PRICE = '76543100';
 const POINTS = '431,97,163';
-const SECRETS = [NAME, PHASE, REASON, GUARDIAN, FAILED, PLAIN, PRICE, 'root_canal', POINTS];
+/** Written where a number belongs. */
+const TYPED = 'مريض تجريبي';
+const SECRETS = [TYPED, NAME, PHASE, REASON, GUARDIAN, FAILED, PLAIN, PRICE, 'root_canal', POINTS];
 
 let test: TestTelemetry;
 let errors: ErrorSink;
@@ -90,7 +92,15 @@ beforeAll(async () => {
   expect((await send('POST', plans, make)).status).toBe(201);
   expect((await send('POST', plans, { ...make, commandId: randomUUID() })).status).toBe(409);
   const path = `/clinical/plans/${first.plan().id}`;
-  const body = saving(first.plan(), { phases: [{ name: PHASE }] });
+  const body = saving(first.plan(), { phases: [{ name: PHASE, was: null }] });
+  const [asked] = body.items;
+  for (const kind of ['amount', 'percent']) {
+    const wrong = { discount: { kind, value: TYPED } };
+    const items = [{ ...asked, ...wrong }];
+    const totalDiscounts = [{ currency: 'SYP', ...wrong.discount }];
+    expect((await send('PUT', path, { ...body, items })).status).toBe(400);
+    expect((await send('PUT', path, { ...body, totalDiscounts })).status).toBe(400);
+  }
   expect((await send('PUT', path, { ...body, name: NAME.repeat(9) })).status).toBe(400);
   const draft = (await send('PUT', path, body)).plan();
   expect((await send('PUT', path, { ...body, commandId: randomUUID() })).status).toBe(409);

@@ -95,17 +95,40 @@ export interface Holding {
   readonly stopped: boolean;
   readonly state: PlanState;
   readonly items: readonly { readonly state: ItemState; readonly recordIds: readonly string[] }[];
-  /** What is not offered yet: the first draft, or a change of what was offered. */
+  /** What the draft would ask: the first one, or a change of what was offered. */
   readonly draft: readonly { readonly recordIds: readonly string[] }[];
 }
-/** The planned records no other plan may take now (criteria 5, 10). */
-export function heldRecords({ stopped, state, items, draft }: Holding): Set<string> {
-  if (stopped) return new Set();
-  const held = (item: ItemState) =>
+export interface Held {
+  readonly firm: ReadonlySet<string>;
+  /** Of what was refused in a plan that still waits: kept until another plan takes it. */
+  readonly loose: ReadonlySet<string>;
+}
+/** The planned records a plan keeps from the others now (criteria 5, 10). */
+export function heldRecords({ stopped, state, items, draft }: Holding): Held {
+  const of = (list: Holding['draft']) => new Set(list.flatMap(({ recordIds }) => recordIds));
+  if (stopped) return { firm: of([]), loose: of([]) };
+  const waits: readonly ItemState[] =
     state === 'offered'
-      ? ['offered', 'declined'].includes(item)
-      : ['accepted', 'part'].includes(state) && ['accepted', 'offered'].includes(item);
-  return new Set(
-    [...items.filter((i) => held(i.state)), ...draft].flatMap(({ recordIds }) => recordIds),
-  );
+      ? ['offered']
+      : ['accepted', 'part'].includes(state)
+        ? ['accepted', 'offered']
+        : [];
+  const refused = state === 'offered' ? items.filter((i) => i.state === 'declined') : [];
+  return {
+    firm: of([...items.filter((i) => waits.includes(i.state)), ...draft]),
+    loose: of(refused),
+  };
+}
+/**
+ * What each plan of a chart holds beside the others, the newest plan first. A record refused in one
+ * plan was free for another while something else was accepted there; when that is taken back, the
+ * plan that took it keeps it.
+ */
+export function heldTogether(plans: readonly Held[]): Set<string>[] {
+  return plans.map(({ firm, loose }, at) => {
+    const free = [...loose].filter(
+      (id) => !plans.some((o, i) => i !== at && (o.firm.has(id) || (i < at && o.loose.has(id)))),
+    );
+    return new Set([...firm, ...free]);
+  });
 }

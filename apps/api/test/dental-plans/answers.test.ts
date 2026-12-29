@@ -7,10 +7,12 @@ import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { documentOf } from '../clinical/prescriptions-support.ts';
 import { dentalAudit } from '../clinical/teeth-support.ts';
 import { DAY } from '../queue/support.ts';
 import {
   answered,
+  answerNow,
   answerRaw,
   answerRows,
   bornOn,
@@ -29,6 +31,7 @@ import {
   said,
   saidAtDesk,
   saved,
+  saveRaw,
   savingItems,
   setBilling,
   states,
@@ -80,6 +83,29 @@ const signatures = () =>
   );
 
 describe('yes, no and not yet', () => {
+  it('a third choice refused: the first left counts, and the paper recommends it', async () => {
+    const crown = planned('crown', 45);
+    const patientId = await mouthWith(w, [crown]);
+    const draft = await made(w, me, patientId, []);
+    const groupId = randomUUID();
+    const items = (['crown_zirconia', 'crown_metal', 'crown_metal'] as const).map((key, i) => ({
+      ...{ id: randomUUID(), serviceId: w.service[key], recordIds: [crown.recordId], phase: 0 },
+      ...{ discount: null, choice: { groupId, recommended: i === 0 } },
+    }));
+    const first = await offered(w, me, await saved(w, me, draft, { items }), WEEK);
+    const plan = await said(w, me, first, [[item(first).id, 'no']]);
+    const second = await offered(w, me, await saved(w, me, plan), WEEK);
+    const { page } = await documentOf(w, me, second.offer?.documentId ?? '');
+    expect(page.offer?.items.map((i) => i.choice?.recommended)).toEqual([true, false]);
+    expect(page.offer?.totals[0]?.net.minor).toBe('6000');
+    // Its recommended one taken off instead: what is left is saved as it is.
+    const off = planOf(
+      await stopRaw(w, me, second, { items: [item(second).id], reason: 'لا يلزم' }),
+    );
+    expect(savingItems(off)).toHaveLength(2);
+    expect((await saveRaw(w, me, off)).statusCode).toBe(200);
+  });
+
   it('each is of one treatment, stays until it is said again, and is kept with who recorded it', async () => {
     const { plan, a, b } = await offer();
     const one = await said(w, me, plan, [[a, 'yes']]);
@@ -196,6 +222,24 @@ describe('what refuses an answer', () => {
     const other = await answerRaw(w, me, plan, [[a, 'no']], { commandId });
     expect(refusal(other)).toEqual([409, 'command_id_taken']);
     expect(await answerRows(plan.id)).toHaveLength(2);
+  });
+});
+
+describe('how much of it the server takes', () => {
+  it('thirty answers a minute of a member, and a signature of a hand’s length', async () => {
+    const { plan, a } = await offer();
+    const many = { points: Array.from({ length: 200 }, (_, i) => (i % 2 === 0 ? i : 90)) };
+    const long = { how: 'signed', signature: { strokes: Array.from({ length: 51 }, () => many) } };
+    expect((await answerRaw(w, me, plan, [[a, 'yes']], long)).statusCode).toBe(400);
+    const before = await signatures();
+    const { cookie } = await w.member('receptionist');
+    const none = { ...plan, id: randomUUID() };
+    const said = [];
+    for (let i = 0; i < 31; i += 1) {
+      said.push((await answerNow(w, cookie, none, [[a, 'yes']], SIGNED)).statusCode);
+    }
+    expect(said).toEqual([...Array.from({ length: 30 }, () => 404), 429]);
+    expect(await signatures()).toBe(before);
   });
 });
 

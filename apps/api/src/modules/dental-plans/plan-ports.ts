@@ -3,9 +3,9 @@
 // switches it off.
 import { Inject, Injectable } from '@nestjs/common';
 import type { CurrencyPlan } from '@shifa/contracts';
-import { branch, dentalOffer, dentalPlan, type Tx } from '@shifa/db';
+import { branch, dentalOffer, dentalPlan, dentalPlanItem, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import type { PlanCurrenciesPort } from '../billing/index.ts';
 import type { OffersPort } from '../clinical/index.ts';
@@ -27,6 +27,8 @@ export class OffersOver implements OffersPort {
         latest: dentalPlan.offered,
         stoppedAt: dentalPlan.stoppedAt,
         zone: branch.timeZone,
+        // Every treatment of it was taken off, one by one.
+        empty: sql<boolean>`not exists (select 1 from ${dentalPlanItem} i where i.tenant_id = ${dentalPlan.tenantId} and i.plan_id = ${dentalPlan.id} and i.cancelled_at is null and i.dropped_at is null)`,
       })
       .from(dentalOffer)
       .innerJoin(dentalPlan, eq(dentalPlan.id, dentalOffer.planId))
@@ -38,6 +40,7 @@ export class OffersOver implements OffersPort {
           (r) =>
             r.version < r.latest ||
             r.stoppedAt !== null ||
+            r.empty ||
             todayIn(r.zone, this.clock) > r.validUntil,
         )
         .map((r) => r.documentId),

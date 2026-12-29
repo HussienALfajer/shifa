@@ -15625,9 +15625,13 @@ export interface components {
         PlanDraft: {
             discountReasonCode: components["schemas"]["DiscountReasonCode"] | null;
             items: components["schemas"]["PlanItem"][];
-            phases: components["schemas"]["PlanPhase"][];
+            phases: components["schemas"]["PlanDraftPhase"][];
             totalDiscounts?: components["schemas"]["PlanTotalDiscount"][];
             totals?: components["schemas"]["PlanTotal"][];
+        };
+        PlanDraftPhase: {
+            name: string | null;
+            was: number | null;
         };
         PlanFollowUpRequest: {
             /** Format: uuid */
@@ -17738,7 +17742,7 @@ export interface components {
             expectVersion: number;
             items: components["schemas"]["PlanItemInput"][];
             name: string;
-            phases: components["schemas"]["PlanPhase"][];
+            phases: components["schemas"]["PlanDraftPhase"][];
             totalDiscounts: components["schemas"]["PlanTotalDiscount"][];
         };
         SavePrescriptionRequest: {
@@ -23326,6 +23330,15 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

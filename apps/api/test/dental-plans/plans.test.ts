@@ -140,7 +140,10 @@ describe('the draft saved whole (criteria 6–8)', () => {
     const clean = fresh('scaling', { discount: { kind: 'amount', value: '5000' } });
     const next = await saved(w, w.dentist.cookie, plan, {
       name: 'تاج وتنظيف',
-      phases: [{ name: null }, { name: 'بعد شهر' }],
+      phases: [
+        { name: null, was: null },
+        { name: 'بعد شهر', was: null },
+      ],
       items: [clean, { ...savingItems(plan)[0], phase: 1 }],
       totalDiscounts: [{ currency: 'USD', kind: 'percent', value: '10' }],
     });
@@ -208,7 +211,10 @@ describe('the draft saved whole (criteria 6–8)', () => {
       [zirconia, { ...metal, ...choice(true) }],
       [zirconia, { ...metal, phase: 1 }],
     ]) {
-      const phases = [{ name: null }, { name: null }];
+      const phases = [
+        { name: null, was: null },
+        { name: null, was: null },
+      ];
       const res = await saveRaw(w, w.dentist.cookie, both, { items, phases });
       expect(refusal(res)).toEqual([400, 'validation_failed', 'choice_size']);
     }

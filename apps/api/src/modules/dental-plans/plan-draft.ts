@@ -1,7 +1,12 @@
 // What a plan holds that is not offered yet, as its row keeps it (`dental_plan.draft`; B-02-02): no
 // price, name or tooth, so what is read from it is priced from today's list each time. Read through
 // its schema: a row that does not fit it is an error, never a plan with something left out.
-import { BillingCurrency, DiscountKind, DiscountReasonCode } from '@shifa/contracts';
+import {
+  BillingCurrency,
+  DiscountKind,
+  DiscountReasonCode,
+  PlanDraftPhase,
+} from '@shifa/contracts';
 import { z } from 'zod';
 
 const discount = { kind: DiscountKind, value: z.string() };
@@ -19,12 +24,20 @@ const DraftItem = z.strictObject({
 });
 export type DraftItem = z.infer<typeof DraftItem>;
 
-/** A discount above the clinic's limit: it stands for a share up to `pct`, whoever saves or offers. */
-const Approval = z.strictObject({ reason: DiscountReasonCode, by: z.uuid(), pct: z.string() });
+/**
+ * A discount above the clinic's limit, as A-06 keeps one: it stands while neither the share nor the
+ * money taken off in any currency is more than it was given for. Whoever saves or offers.
+ */
+const Approval = z.strictObject({
+  reason: DiscountReasonCode,
+  by: z.uuid(),
+  pct: z.string(),
+  off: z.array(z.strictObject({ currency: BillingCurrency, minor: z.string() })),
+});
 export type Approval = z.infer<typeof Approval>;
 
 const Draft = z.strictObject({
-  phases: z.array(z.strictObject({ name: z.string().nullable() })).min(1),
+  phases: z.array(PlanDraftPhase).min(1),
   /** Of an offered plan: only what the patient has not settled. */
   items: z.array(DraftItem),
   totalDiscounts: z.array(z.strictObject({ ...discount, currency: BillingCurrency })),

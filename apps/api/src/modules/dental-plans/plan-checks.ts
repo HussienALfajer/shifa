@@ -9,10 +9,12 @@ import {
   discountShareOf,
   fitsRecords,
   grossOf,
+  isAsked,
   needsNoRecord,
+  ownDiscountOf,
   PLAN_LIMITS,
 } from '@shifa/dental-plans';
-import { dec, discountFits } from '@shifa/money';
+import { type Currency, type Discount, dec, discountFits } from '@shifa/money';
 import { type ErrorFigures, RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { ListedTreatment } from '../billing/index.ts';
@@ -22,10 +24,12 @@ import type { Approval, Draft, DraftItem } from './plan-draft.ts';
 import {
   draftItemOf,
   type PlanFacts,
+  type PlanLine,
   type PricedDraft,
   pricedDraft,
   priceHolds,
   renewalOf,
+  staysRefused,
   takenChoices,
   waitingOf,
 } from './plan-lines.ts';
@@ -66,23 +70,36 @@ export function assertChoices(
     const group = items.filter((o) => o.choice?.groupId === choice.groupId);
     const recommended = group.filter((o) => o.choice?.recommended).length;
     const alone = group.length === 1 && offered.has(choice.groupId);
-    const whole = group.length >= min && group.length <= max && recommended === 1;
+    // Of one that lost its recommended choice the first counts.
+    const one = recommended === 1 || (recommended === 0 && offered.has(choice.groupId));
+    const whole = group.length >= min && group.length <= max && one;
     if (!(alone || whole) || group.some((o) => o.phase !== phase)) {
       throw invalid(at(i, 'choice'), 'choice_size');
     }
   });
 }
 
-/** 409 for a record another plan holds, or this one twice, but for the choices of one place. */
+/**
+ * 409 for a record of what is asked that another plan holds, or one this plan has twice, but for the
+ * choices of one place.
+ */
 export function assertFree(
   all: ChartPlans,
   plan: PlanNow | null,
-  items: readonly Pick<DraftItem, 'recordIds' | 'choice'>[],
+  items: readonly DraftItem[],
   at: At,
 ): void {
   const id = plan?.kept.row.id ?? null;
   const held: HeldRecord[] = all.heldElsewhere(
-    items.flatMap((i) => i.recordIds),
+    items
+      .filter(
+        (i) =>
+          !staysRefused(
+            i,
+            plan?.kept.items.find((k) => k.id === i.id),
+          ),
+      )
+      .flatMap((i) => i.recordIds),
     id,
   );
   // What stands beside the draft: accepted, or the other choices of it.
@@ -163,7 +180,19 @@ function heldItem(item: PlanItemInput, i: number, { all, plan, facts, at }: Draf
   return { held: { ...common, count: as?.count ?? 1 }, changed: as === null };
 }
 
-/** 400 for a discount that is not well formed, or more than what it is taken from. */
+/** 400 for a discount that is not well formed: asked before anything is worked out from it. */
+function assertFormed(items: readonly DraftItem[], totals: Draft['totalDiscounts'], at: At): void {
+  const formed = (discount: Discount) => discountFits(discount, MOST);
+  items.forEach(({ discount }, i) => {
+    if (discount && !formed(discount)) throw invalid(at(i, 'discount.value'), 'discount_value');
+  });
+  totals.forEach((discount, i) => {
+    if (!formed(discount)) throw invalid(totalAt(i), 'discount_value');
+  });
+}
+const MOST = 10n ** 18n;
+const totalAt = (i: number) => `body.totalDiscounts.${String(i)}.value`;
+/** 400 for one that is more than what it is taken from. */
 function assertDiscounts({ stored, lines, unshared }: PricedDraft, at: At): void {
   stored.items.forEach(({ discount }, i) => {
     const line = lines[i];
@@ -173,9 +202,26 @@ function assertDiscounts({ stored, lines, unshared }: PricedDraft, at: At): void
   });
   stored.totalDiscounts.forEach((discount, i) => {
     if (!discountFits(discount, askedTotal(unshared, discount.currency))) {
-      throw invalid(`body.totalDiscounts.${String(i)}.value`, 'discount_value');
+      throw invalid(totalAt(i), 'discount_value');
     }
   });
+}
+
+/**
+ * What a draft gives off anew: all it asks, but for treatments on the terms they were offered on, whose
+ * discount was measured then (its part of a total is rounded, so measured again it could be more than
+ * it was). A new discount on a total reaches every treatment of its currency.
+ */
+function givenNow({ stored: { totalDiscounts }, kept, unshared, lines }: PricedDraft) {
+  const shared = new Set(
+    totalDiscounts.filter((d) => !dec(d.value).isZero()).map((d) => d.currency),
+  );
+  const anew = (l: PlanLine) => isAsked(l) && (!kept.has(l.id) || shared.has(l.currency));
+  const off = new Map<Currency, bigint>();
+  for (const l of lines.filter(anew)) {
+    off.set(l.currency, (off.get(l.currency) ?? 0n) + ownDiscountOf(l) + l.part);
+  }
+  return { share: discountShareOf(unshared.filter(anew), totalDiscounts), off };
 }
 
 export interface Approver {
@@ -184,23 +230,41 @@ export interface Approver {
   readonly limitPct: string;
 }
 /**
- * The approval of the discounts of `draft` (criterion 8; A-06 12): none within the clinic's limit;
- * above it the one that stands covers a share up to its own, and a larger one needs
- * `billing.discount.above_limit` and a reason.
+ * The approval of the discounts of `draft` (criterion 8; A-06 12), and how large they are. Within the
+ * clinic's limit none is needed. Above it the draft's own stands while neither the share nor the money
+ * grew, for whoever saves or offers; anything more needs `billing.discount.above_limit` and a reason.
  */
 export function approvalOf(
-  { stored: { totalDiscounts }, unshared }: PricedDraft,
+  draft: PricedDraft,
   { who, branchId, limitPct }: Approver,
   /** `reason` null: none was given; undefined: none can be, on offering. */
   {
     standing,
+    before,
     reason,
-  }: { standing: Approval | null; reason: Approval['reason'] | null | undefined },
+  }: {
+    standing: Approval | null;
+    /** Of the offer in force: read on beside what it was given for. */
+    before: Approval | null;
+    reason: Approval['reason'] | null | undefined;
+  },
 ): { approval: Approval | null; pct: string } {
-  const share = discountShareOf(unshared, totalDiscounts);
-  const pct = share.toString();
-  if (!share.greaterThan(dec(limitPct))) return { approval: null, pct };
-  if (standing && share.lessThanOrEqualTo(dec(standing.pct))) return { approval: standing, pct };
+  const { share, off } = givenNow(draft);
+  const pct = discountShareOf(draft.unshared, draft.stored.totalDiscounts).toString();
+  if (!share.greaterThan(dec(limitPct))) {
+    const has = draft.lines.some(
+      (l) => isAsked(l) && draft.kept.has(l.id) && ownDiscountOf(l) + l.part > 0n,
+    );
+    return { approval: has ? before : null, pct };
+  }
+  const covers = (approval: Approval) => {
+    const most = new Map(approval.off.map((o) => [o.currency, BigInt(o.minor)]));
+    return (
+      share.lessThanOrEqualTo(dec(approval.pct)) &&
+      [...off].every(([currency, minor]) => minor <= (most.get(currency) ?? 0n))
+    );
+  };
+  if (standing && covers(standing)) return { approval: standing, pct };
   const may = who.permissions.holdsIn(who.principal, 'billing.discount.above_limit', branchId);
   if (!may || reason === undefined) {
     const error = new ApiError(403, 'discount_limit');
@@ -208,7 +272,9 @@ export function approvalOf(
     throw error;
   }
   if (reason === null) throw invalid('body.discountReasonCode', 'reason_required');
-  return { approval: { reason, by: who.scope.userId, pct }, pct };
+  const given = [...off].map(([currency, minor]) => ({ currency, minor: minor.toString() }));
+  const by = who.scope.userId;
+  return { approval: { reason, by, pct: share.toString(), off: given }, pct };
 }
 
 const UNWRITTEN = { row: { stoppedAt: null }, items: [], offer: null };
@@ -241,11 +307,19 @@ export async function checkedDraft(
   assertChoices(items, kept?.items ?? [], at);
   assertFree(on.all, plan, items, at);
   const { phases, totalDiscounts } = asked;
+  phases.forEach(({ was }, i) => {
+    if (was === null || was < (kept?.offer?.phases.length ?? 0)) return;
+    const path = `body.phases.${String(i)}.was`;
+    throw new RequestValidationError([{ path, code: 'invalid_value' }]);
+  });
+  assertFormed(items, totalDiscounts, at);
   const draft: Draft = { phases, items, totalDiscounts, approval: null };
   const priced = pricedDraft(draft, kept ?? UNWRITTEN, facts);
   assertDiscounts(priced, at);
-  const standing = kept?.draft?.approval ?? (kept && renewalOf(kept)?.approval) ?? null;
-  const reason = asked.discountReasonCode;
-  const { approval } = approvalOf(priced, approver, { standing, reason });
+  const { approval } = approvalOf(priced, approver, {
+    standing: kept?.draft?.approval ?? null,
+    before: (kept && renewalOf(kept)?.approval) ?? null,
+    reason: asked.discountReasonCode,
+  });
   return { ...draft, approval };
 }

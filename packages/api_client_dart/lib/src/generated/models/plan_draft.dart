@@ -5,8 +5,8 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'discount_reason_code.dart';
+import 'plan_draft_phase.dart';
 import 'plan_item.dart';
-import 'plan_phase.dart';
 import 'plan_total.dart';
 import 'plan_total_discount.dart';
 
@@ -28,7 +28,7 @@ class PlanDraft {
   @JsonKey(includeIfNull: true)
   final DiscountReasonCode? discountReasonCode;
   final List<PlanItem> items;
-  final List<PlanPhase> phases;
+  final List<PlanDraftPhase> phases;
   @JsonKey(includeIfNull: false)
   final List<PlanTotalDiscount>? totalDiscounts;
   @JsonKey(includeIfNull: false)

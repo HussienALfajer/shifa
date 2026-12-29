@@ -5,7 +5,7 @@
 // * A request never says a price. `seen[]` of an offer is what the member saw; a price that moved
 //   since answers `stale`, so nothing is offered unseen.
 // * Refusals name plans, records and treatments by id, and the plan that holds a record by its name.
-import { PLAN_LIMITS, SIGNATURE_BOX } from '@shifa/dental-plans/kinds';
+import { PLAN_LIMITS, SIGNATURE_BOX, SIGNATURE_POINTS } from '@shifa/dental-plans/kinds';
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
 import { DiscountInput, DiscountReasonCode } from './billing-invoices.ts';
@@ -20,7 +20,7 @@ import {
   PatientPlans,
   PlanAnswer,
   PlanChoice,
-  PlanPhase,
+  PlanDraftPhase,
   PlanTotalDiscount,
 } from './dental-plan-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -85,7 +85,11 @@ export const SavePlanRequest = z
   .strictObject({
     ...write,
     name: planName,
-    phases: z.array(PlanPhase).min(1).max(phases),
+    phases: z
+      .array(PlanDraftPhase)
+      .min(1)
+      .max(phases)
+      .refine((all) => distinct(all.flatMap((p) => p.was ?? []))),
     /** All of it that is not accepted, in its order; what is left out leaves the plan. */
     items: z.array(PlanItemInput).max(items).refine(eachOnce),
     /** New ones, shared over what the next offer asks. */
@@ -137,7 +141,13 @@ export const SignatureStroke = z
   })
   .meta({ id: 'SignatureStroke' });
 export const PlanSignature = z
-  .strictObject({ strokes: z.array(SignatureStroke).min(1).max(60) })
+  .strictObject({
+    strokes: z
+      .array(SignatureStroke)
+      .min(1)
+      .max(60)
+      .refine((all) => all.reduce((n, s) => n + s.points.length / 2, 0) <= SIGNATURE_POINTS),
+  })
   .meta({ id: 'PlanSignature' });
 export type PlanSignature = z.infer<typeof PlanSignature>;
 export const PlanGuardianInput = z
@@ -282,12 +292,14 @@ export const billingPlanAnswer = defineContract({
   summary: 'Record what the patient accepts, refuses or has not decided, signed or said',
   // 409 `stale` (another answer came first, or a treatment was taken off or is no longer possible),
   // `offer_changed`, `offer_expired`, `plan_stopped`, `item_done`, `record_held`, `currency_off`;
-  // 400 `one_of_choice`, `guardian_needed`, `signature_short`; 503 while files cannot be kept.
+  // `held` only for who reads the notes; 400 `one_of_choice`, `guardian_needed`, `signature_short`;
+  // 429 `rate_limited`; 503 while files cannot be kept.
   request: { params: PlanParams, body: AnswerPlanRequest },
   responses: {
     200: PlanAnswered,
     404: ErrorEnvelope,
     409: ErrorEnvelope,
+    429: ErrorEnvelope,
     503: ErrorEnvelope,
   },
 });

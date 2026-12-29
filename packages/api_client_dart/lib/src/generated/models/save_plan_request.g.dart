@@ -19,7 +19,7 @@ SavePlanRequest _$SavePlanRequestFromJson(Map<String, dynamic> json) =>
           .toList(),
       name: json['name'] as String,
       phases: (json['phases'] as List<dynamic>)
-          .map((e) => PlanPhase.fromJson(e as Map<String, dynamic>))
+          .map((e) => PlanDraftPhase.fromJson(e as Map<String, dynamic>))
           .toList(),
       totalDiscounts: (json['totalDiscounts'] as List<dynamic>)
           .map((e) => PlanTotalDiscount.fromJson(e as Map<String, dynamic>))

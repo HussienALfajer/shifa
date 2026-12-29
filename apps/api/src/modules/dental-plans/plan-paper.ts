@@ -3,7 +3,7 @@
 // of its dentist, signed by hand. It says nothing of a diagnosis, a refusal or what was taken off.
 import type { Frozen, PlanPaper } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import { isAsked, netOf, ownDiscountOf, totalsOf } from '@shifa/dental-plans';
+import { counted, isAsked, netOf, ownDiscountOf, totalsOf } from '@shifa/dental-plans';
 import type { Clock } from '../../platform/clock.ts';
 import { paperFrame } from '../clinical/index.ts';
 import type { StoredFiles } from '../files/index.ts';
@@ -21,6 +21,12 @@ export function paperOf({ stored, all }: PricedDraft, validUntil: string): PlanP
   /** The others of its place were refused or taken off: it is no choice any more. */
   const alone = ({ id, choice }: PlanLine) =>
     !shown.some((o) => o.id !== id && o.choice?.groupId === choice?.groupId);
+  // The recommended one was refused or taken off: the one that counts is recommended now.
+  const inSums = new Set(counted(shown).map((l) => l.id));
+  const led = (group: string) =>
+    shown.some((o) => o.choice?.groupId === group && o.choice.recommended);
+  const choiceOf = ({ id, choice }: PlanLine) =>
+    choice && { ...choice, recommended: led(choice.groupId) ? choice.recommended : inSums.has(id) };
   return {
     validUntil,
     phases: stored.phases.map(({ name }) => ({ name })),
@@ -30,7 +36,7 @@ export function paperOf({ stored, all }: PricedDraft, validUntil: string): PlanP
       unitPrice: moneyOf(l.currency, l.unitPrice),
       discount: moneyOf(l.currency, ownDiscountOf(l) + l.part),
       net: moneyOf(l.currency, netOf(l)),
-      choice: l.choice && !alone(l) ? { ...l.choice } : null,
+      choice: alone(l) ? null : choiceOf(l),
       accepted: l.state === 'accepted',
     })),
     totals: totalsOf(shown).map(({ currency, before, net }) => ({

@@ -25,6 +25,14 @@ export const PlanAnswer = z.enum(ANSWERS).meta({ id: 'PlanAnswer' });
 export const PlanPhase = z
   .object({ name: z.string().trim().min(1).max(80).nullable() })
   .meta({ id: 'PlanPhase' });
+/** A phase of what is not offered yet. Accepted treatments go where the phase they were offered in goes. */
+export const PlanDraftPhase = z
+  .object({
+    ...PlanPhase.shape,
+    /** Its place in `phases[]` of the plan as it was offered; null: a new one, or never offered. */
+    was: z.int().min(0).nullable(),
+  })
+  .meta({ id: 'PlanDraftPhase' });
 /** One of several treatments for one place, of which one is taken. */
 export const PlanChoice = z
   .object({ groupId: z.uuid(), recommended: z.boolean() })
@@ -80,7 +88,7 @@ export const PlanTotalDiscount = z
 /** What is not offered yet, at today's prices: only what the patient has not accepted. */
 export const PlanDraft = z
   .object({
-    phases: z.array(PlanPhase),
+    phases: z.array(PlanDraftPhase),
     items: z.array(PlanItem),
     /** Of the whole plan as it would be then, what is accepted already in it. */
     totals: z.array(PlanTotal).optional(),

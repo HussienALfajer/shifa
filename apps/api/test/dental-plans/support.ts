@@ -150,7 +150,7 @@ export function saving(plan: DentalPlan, body: Body = {}) {
   const from = plan.draftOf ?? plan.renewal ?? plan;
   return {
     ...{ commandId: randomUUID(), expectVersion: plan.version, name: plan.name },
-    phases: from.phases,
+    phases: from.phases.map((p, i) => ({ was: plan.offer ? i : null, ...p })),
     items: from.items.filter((i) => ['draft', 'offered', 'declined'].includes(i.state)).map(holds),
     totalDiscounts: [],
     discountReasonCode: null,
@@ -195,7 +195,8 @@ export const SIGNED = {
   how: 'signed',
   signature: { strokes: [{ points: [40, 90, 160, 40, 280, 120, 420, 60] }] },
 };
-export const answerRaw = (
+/** With the clock as it stands: a member has thirty answers a minute. */
+export const answerNow = (
   w: DayWorld,
   cookie: string,
   plan: DentalPlan,
@@ -215,6 +216,10 @@ export const answerRaw = (
     },
     cookie,
   );
+export const answerRaw = (...asked: Parameters<typeof answerNow>) => {
+  asked[0].clock.advanceBy(3_000);
+  return answerNow(...asked);
+};
 export const answered = (res: LightMyRequestResponse) => PlanAnswered.parse(okBody(res));
 /** Answered by the dentist of the plan, who reads it whole. */
 export async function said(...asked: Parameters<typeof answerRaw>): Promise<DentalPlan> {

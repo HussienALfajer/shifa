@@ -5,8 +5,8 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'discount_reason_code.dart';
+import 'plan_draft_phase.dart';
 import 'plan_item_input.dart';
-import 'plan_phase.dart';
 import 'plan_total_discount.dart';
 
 part 'save_plan_request.g.dart';
@@ -32,7 +32,7 @@ class SavePlanRequest {
   final int expectVersion;
   final List<PlanItemInput> items;
   final String name;
-  final List<PlanPhase> phases;
+  final List<PlanDraftPhase> phases;
   final List<PlanTotalDiscount> totalDiscounts;
 
   Map<String, Object?> toJson() => _$SavePlanRequestToJson(this);

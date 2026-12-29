@@ -31,9 +31,11 @@ Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan bef
 - **A record planned as «يُحال»** (sent elsewhere) is not offered to a plan.
 - **A treatment without a record** is one counted by mouth or visit; every other one needs its planned record, as drawn.
 - **Neither new key is sensitive:** the spec gives them by role, and a switch for each member has no drawing.
-- **A refused treatment of a freed plan** taken back when another plan holds its tooth answers 409 `record_held`.
+- **A refused treatment of a freed plan** taken back when another plan holds its tooth answers 409 `record_held`; when only the rest of its plan waits again, the plan that took the tooth keeps it.
+- **The name of a plan** is no part of its offer: a new one shows at once, as a label does.
+- **A paper some of whose treatments were taken off** still stands for the others and does not say so; a yes to one that was taken off is refused. Once all are off it says it is over.
+- **When the recommended choice was refused or taken off,** the first one left counts, and the new paper recommends it.
 - **A plan with nothing left** (all taken off or impossible, none done) reads «متوقفة»: the table of criterion 10 has no line for it.
-
 - **The last of several choices** may stay alone when its partners were refused or left the plan: it is asked like any other treatment.
 - **A guardian given for an adult** is kept as said (a patient may need one); under 18 it is required.
 - **Discarding a first draft** answers 409 `stale`: there is no offer to go back to. Such a plan is stopped.

@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Answer,
+  type Held,
   heldRecords,
+  heldTogether,
   type ItemState,
   type OfferedItem,
   type PlanState,
@@ -44,6 +46,7 @@ describe('a treatment', () => {
   });
 });
 
+const all = ({ firm, loose }: Held) => [...firm, ...loose];
 /** `16 accepted`, with `/g` for one of the choices `g`. */
 const items = (...of: string[]) =>
   of.map((text) => {
@@ -87,7 +90,7 @@ describe('a plan and what it holds', () => {
   ])('%s', (_, of, state, held) => {
     const known = items(...of);
     expect(stateOfPlan(known, { stopped: false, offered: true })).toBe(state);
-    expect([...heldRecords({ stopped: false, state, items: known, draft: [] })]).toEqual(held);
+    expect(all(heldRecords({ stopped: false, state, items: known, draft: [] }))).toEqual(held);
   });
 
   it('stopped by a member holds nothing, whatever was accepted', () => {
@@ -95,19 +98,31 @@ describe('a plan and what it holds', () => {
     const state = stateOfPlan(known, { stopped: true, offered: true });
     expect(state).toBe('stopped');
     const draft = [{ recordIds: ['c'] }];
-    expect(heldRecords({ stopped: true, state, items: known, draft }).size).toBe(0);
+    expect(all(heldRecords({ stopped: true, state, items: known, draft }))).toEqual([]);
     // One with nothing left that nobody stopped holds what is added to it.
-    expect([...heldRecords({ stopped: false, state, items: known, draft })]).toEqual(['c']);
+    expect(all(heldRecords({ stopped: false, state, items: known, draft }))).toEqual(['c']);
   });
 
   it('a draft holds its records, and so does a change of what was offered', () => {
     expect(stateOfPlan([], { stopped: false, offered: false })).toBe('draft');
     const draft = [{ recordIds: ['a', 'b'] }];
-    expect([...heldRecords({ stopped: false, state: 'draft', items: [], draft })]).toEqual([
+    expect(all(heldRecords({ stopped: false, state: 'draft', items: [], draft }))).toEqual([
       'a',
       'b',
     ]);
     const over = { stopped: false, state: 'expired', items: items('c expired'), draft } as const;
-    expect([...heldRecords(over)]).toEqual(['a', 'b']);
+    expect(all(heldRecords(over))).toEqual(['a', 'b']);
+  });
+
+  it('what was refused gives way to the plan that took it, however it waits again', () => {
+    const plan = (state: PlanState, ...of: string[]) =>
+      heldRecords({ stopped: false, state, items: items(...of), draft: [] });
+    const waits = plan('offered', 'a offered', 'b declined');
+    const took = plan('offered', 'b offered');
+    expect(heldTogether([took, waits]).map((h) => [...h])).toEqual([['b'], ['a']]);
+    expect(heldTogether([waits, took]).map((h) => [...h])).toEqual([['a'], ['b']]);
+    // Refused in both: with the newer one.
+    const both = [plan('offered', 'c offered', 'b declined'), waits];
+    expect(heldTogether(both).map((h) => [...h])).toEqual([['c', 'b'], ['a']]);
   });
 });
