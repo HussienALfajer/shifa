@@ -118,7 +118,8 @@ describe('sending', () => {
     const mine = rows.filter((r) => JSON.stringify(r.data).includes(patientId));
     expect(mine).toHaveLength(1);
     expect(mine[0]?.data).toMatchObject({ subject: 'teeth', state: 'shown', version: 1 });
-    expect(JSON.stringify(mine[0]?.data)).not.toMatch(/caries|46|نخر/);
+    // The tooth as a value of its own: any id may hold its two digits.
+    expect(JSON.stringify(mine[0]?.data)).not.toMatch(/caries|\b46\b|نخر/);
   });
 
   it('is of the mouth that was looked at: recorded since, 409; two who send at once, one does', async () => {
