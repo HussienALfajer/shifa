@@ -22,8 +22,8 @@ afterEach(async () => {
 /** The card is told everything and draws nothing. */
 const noCard = () => {
   const gl = WebGL2RenderingContext.prototype;
-  vi.spyOn(gl, 'drawElements').mockReturnValue(undefined);
   vi.spyOn(gl, 'drawArrays').mockReturnValue(undefined);
+  return vi.spyOn(gl, 'drawElements').mockReturnValue(undefined);
 };
 const RECORDS = [rec(16, 'caries', 'finding', ['O', 'M', 'D', 'B', 'L'])];
 const pressed = (n: number) => button(n).getAttribute('aria-pressed') === 'true';
@@ -45,7 +45,7 @@ it('opens flat within 3 seconds, and answers a press within 200 ms', async () =>
 it('opens solid within 3 seconds, and answers a press within 200 ms', async () => {
   // The part itself is on the device already, as after the first visit.
   await import('../src/solid/mouth-stage.ts');
-  noCard();
+  const told = noCard();
   const start = performance.now();
   await render(<Page drawing="solid" records={RECORDS} width={240} />);
   await expect.poll(isReady, { timeout: 30_000, interval: 10 }).toBe(true);
@@ -55,7 +55,7 @@ it('opens solid within 3 seconds, and answers a press within 200 ms', async () =
   await expect.poll(() => pressed(16), { interval: 5 }).toBe(true);
   const answered = performance.now() - before;
 
-  expect(vi.mocked(WebGL2RenderingContext.prototype.drawElements)).toHaveBeenCalled();
+  expect(told).toHaveBeenCalled();
   expect(opened).toBeLessThan(3000);
   expect(answered).toBeLessThan(200);
 });
