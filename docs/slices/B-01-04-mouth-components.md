@@ -1,6 +1,6 @@
 # B-01-04 Components: the mouth and the tooth card
 
-Status: Built, PR open · Tier: T1 · PR: auto-merge · Branch: the thread's
+Status: Done (#408, 2026-12-29) · Tier: T1 · PR: auto-merge · Branch: the thread's
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), criteria 5, 7–10, 21, 22 · [contract](../specs/dental/B-01-screen-contract.md), rows owned by B-01-04 · Requirements: DEN-01 to DEN-07
 Needs: B-01-02 (the chart package). Approved drawings: [`design/screens/dental-chart/`](../../design/screens/dental-chart/README.md).
 
