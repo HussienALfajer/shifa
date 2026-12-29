@@ -1,6 +1,6 @@
 # B-01-06 API: photo tags, note text, print and release to the app
 
-Status: In progress · Tier: T0 (clinical content leaves the clinic; migration) · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T0 (clinical content leaves the clinic; migration) · PR: auto-merge · Branch: the thread's
 Specs: [B-01b](../specs/dental/B-01b-dental-chart-reading.md), criteria 2–6, 11–13, 15, 17, 18 on the server · [contract](../specs/dental/B-01-screen-contract.md), rows owned by B-01-06 · Requirements: DEN-13, DEN-14, DEN-25, DEN-57, PAT-25
 Needs: B-01-03. Runs after B-01-05 (one thread on the contract at a time). Decisions: ADR-0058, ADR-0062, OD-334.
 
@@ -56,8 +56,21 @@ From the critique of the plan (fresh agent, 15 points; 1, 2, 3 and 7 are in the 
 15. A notice about a mouth is written only for an account with a device that knows the kind; without one it is dropped, and the paper is «جديد» in the list after the update. The count of papers beside an appointment does not include it.
 16. Locks of an issue: the chart, its mouth, then the number, as a merge takes them.
 
+From the reviews (at 134b76d; the correctness review found nine things, the security review three low or medium ones, no way across a wall):
+17. What a draft ended stands again in the copy, unless something signed on the tooth since would have ended it too. Where the signed work only makes sense on what the draft did (a bridge over the tooth it took out), the draft's end of what stood there counts.
+18. A record of a tooth the dentist says is not there (the dentition changed) leaves the copy and is told as `ended`. A record taken off and said again in the same words is no change.
+19. An extraction another dentist does keeps its reason: «يُحال إلى طبيب آخر من أجل: قلع. والقلع …». The rule is that an extraction is never told without one.
+20. A sender who is no verified dentist any more may only take the mouth back, and is offered only that.
+21. A merge that hands a sent mouth to the kept chart writes `clinical.release_changed` under that chart, with the chart it came from.
+22. An explicit `copiedFrom: null` takes the mark of a copied section off, whatever its text.
+
 ## Locked test changes
-None.
+No test was locked. Three older tests list what exists and gained the new rows: the conflict of a note (`dentalRecords: []`), the chart's foreign keys, the production paths.
+
+## Evidence
+- `packages/dental-chart` 460 tests; contracts 654; the TypeScript client 607 and the Dart one 604; print goldens in colour and grey looked at.
+- API: the slice's own tests (release 18, print 7, photos and note 7, patient paper, leaks) and 1,281 older ones around them; the six that failed were two defects and the three lists above, and pass.
+- Not seen: any screen. B-01-07 and B-01-08 draw what this answers.
 
 ## Stopped at
-Not started.
+Built and reviewed. Left over: [from-B-01-06](../backlog/from-B-01-06.md).
