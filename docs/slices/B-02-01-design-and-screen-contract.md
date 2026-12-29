@@ -1,6 +1,6 @@
 # B-02-01 Design slice: treatments, plans, money and consents, drawn and with their contract
 
-Status: In review · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-ifp3j7`
+Status: Done · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-ifp3j7`
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [B-02b](../specs/dental/B-02b-charging-and-installments.md), [B-02c](../specs/dental/B-02c-consents.md) · Requirements: DEN-27 to DEN-33, BIL-16, CLN-22, PAT-25
 
 ## Goal
@@ -38,12 +38,13 @@ Slices of one step may run side by side: they touch different packages.
 ## Answers of the owner
 - Checkpoint 1, 2026-12-29: approved with both additions: a treatment not decided yet stays offered, and the patient's phone beside the answers from the app (B-02a 24, 25).
 - Checkpoint 2, 2026-12-29: approved.
+- Checkpoint 3 and the list of slices, 2026-12-29: approved.
 
 ## Locked test changes
 None.
 
 ## Stopped at
-Checkpoint 3 and the slice list wait for the owner.
+Nothing. B-02-02 starts when the owner says so.
 
 ## Evidence
 - Every state opened in a browser without an error, light; the main ones in dark, on a 10-inch tablet's size, on a small phone and with large text. The flows were clicked by script: totals after each answer, stop with refund and with credit, an answer sent, changed and taken back, a signature too small, left or lost.

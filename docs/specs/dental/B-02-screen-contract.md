@@ -1,6 +1,6 @@
 # B-02 screen-to-API contract
 
-Status: Draft (clinic parts approved by the owner on 2026-12-29; the app's part waits) · Date: 2026-12-29 · Owner: product owner
+Status: Final (drawings approved by the owner on 2026-12-29) · Date: 2026-12-29 · Owner: product owner
 Companion of [B-02a](B-02a-treatments-and-plans.md), [B-02b](B-02b-charging-and-installments.md) and [B-02c](B-02c-consents.md). Drawn in [B-02-01](../../slices/B-02-01-design-and-screen-contract.md). A row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it
