@@ -23,7 +23,8 @@ final bothThemes = [
 /// right to left. [whilePerforming] holds an interaction (a press) while the
 /// image is taken; [keyboardFocus] shows focus as a keyboard user sees it.
 /// Animations are off, so the frame shows each state's final look.
-/// [textScales] draws every state again at each text size.
+/// [textScales] draws every state again at each text size; [pumpBefore] waits
+/// for what takes longer than a few frames.
 ///
 /// Like alchemist's `goldenTest`, it registers a test while `main` runs.
 ///
@@ -41,6 +42,7 @@ void shifaGoldenTest(
   bool keyboardFocus = false,
   List<(String, ShifaThemeData)>? themes,
   List<double> textScales = const [1],
+  PumpAction? pumpBefore,
 }) {
   final config = AlchemistConfig.current();
   final goldensOn =
@@ -59,6 +61,7 @@ void shifaGoldenTest(
     keyboardFocus: keyboardFocus,
     themes: themes,
     textScales: textScales,
+    pumpBefore: pumpBefore,
   );
 }
 
@@ -77,12 +80,13 @@ void _register(
   required bool keyboardFocus,
   required List<(String, ShifaThemeData)>? themes,
   required List<double> textScales,
+  required PumpAction? pumpBefore,
 }) => unawaited(
   goldenTest(
     description,
     fileName: fileName,
     // A spinner would turn for ever: a few frames, not "until it settles".
-    pumpBeforeTest: pumpNTimes(3),
+    pumpBeforeTest: pumpBefore ?? pumpNTimes(3),
     whilePerforming: whilePerforming,
     builder: () {
       if (keyboardFocus) {

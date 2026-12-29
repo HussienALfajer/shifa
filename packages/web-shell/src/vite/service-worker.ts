@@ -20,7 +20,9 @@ export function precacheList(files: readonly string[]): string[] {
         !f.endsWith('.map') &&
         !/^api(?:\/|$)/.test(f) &&
         !f.includes('maplibre') &&
-        !f.includes('mouth-stage'),
+        !f.includes('mouth-stage') &&
+        // The parts of the still mouth (B-01-08): seen only before a mouth is sent.
+        !f.endsWith('.bin'),
     )
     .map((f) => `/${f}`)
     .sort();

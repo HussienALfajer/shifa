@@ -137,17 +137,19 @@ export interface RidgeShape {
   /** The last line on the tongue side, where the palate or the floor of the mouth begins. */
   inner: THREE.Vector3[];
 }
+/** `keepsEnds`: the ridge goes on where its last teeth are gone, as a still picture needs it. */
 export function buildRidge(
   upper: boolean,
   seats: readonly Seat[],
   formOf: (n: number) => Form,
   way: (s: number) => Way,
   told = false,
+  keepsEnds = false,
 ): RidgeShape {
   const dir = upper ? -1 : 1;
   const first = seats[0]!;
   const last = seats.at(-1)!;
-  const tail = (x: Seat) => (formOf(x.n).gone ? -1.5 : x.half + 4);
+  const tail = (x: Seat) => (formOf(x.n).gone && !keepsEnds ? -1.5 : x.half + 4);
   const from = first.s - tail(first);
   const to = last.s + tail(last);
   const between = (s: number, f: (x: Seat) => number) => {

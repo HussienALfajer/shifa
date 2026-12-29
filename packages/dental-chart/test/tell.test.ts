@@ -152,7 +152,7 @@ describe('what is planned', () => {
     expect(listed(c, 15)).toMatchObject({
       has: ['سن غير موجود، يملأ مكانه جسر'],
       words: 'سن غير موجود، يملأ مكانه جسر.',
-      kinds: { has: 'gone' },
+      kinds: { has: 'has' },
     });
     expect(tellTooth(c.mouth, on(15), 'self')).toBeNull();
   });

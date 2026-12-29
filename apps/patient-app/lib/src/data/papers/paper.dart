@@ -1,5 +1,6 @@
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter/foundation.dart';
+import 'package:patient_app/src/data/papers/mouth.dart';
 
 /// What a paper is.
 enum PaperKind {
@@ -20,6 +21,12 @@ enum PaperKind {
 
   /// A picture or a document the clinic added.
   attachment,
+
+  /// «مخطط أسناني»: a mouth, not a file.
+  teeth,
+
+  /// Of a newer app: this one can only say so.
+  unknown,
 }
 
 /// A paper of «ملفي» as the list shows it.
@@ -57,6 +64,35 @@ class Paper {
     editedAt: paper.editedAt,
   );
 
+  /// From a row of the list as the server sent it. A kind that came after
+  /// this version is a paper too: it never costs the patient the others.
+  factory ofJson(Map<String, Object?> json) {
+    if (isKnown(json)) return Paper.of(api.Paper.fromJson(json));
+    // Read as an attachment, whose fields every kind has.
+    final paper = Paper.of(
+      api.Paper.fromJson({
+        ...json,
+        'kind': api.MyPaperKind.attachment.json,
+        'title': null,
+      }),
+    );
+    return Paper(
+      id: paper.id,
+      kind: PaperKind.unknown,
+      personId: paper.personId,
+      linkId: paper.linkId,
+      clinicName: paper.clinicName,
+      doctorName: paper.doctorName,
+      day: paper.day,
+      fresh: paper.fresh,
+      cancelled: paper.cancelled,
+    );
+  }
+
+  /// Whether this version knows the kind of a paper the server sent.
+  static bool isKnown(Map<String, Object?> json) =>
+      api.MyPaperKind.values.any((kind) => kind.json == json['kind']);
+
   /// Its id.
   final String id;
 
@@ -91,8 +127,16 @@ class Paper {
   /// The paper that took a void one's place.
   final String? replacedBy;
 
-  /// When a summary was last changed after it was sent.
+  /// When a summary was last changed after it was sent, or a mouth sent again.
   final DateTime? editedAt;
+
+  /// Whether this is what was sent after [kept], which the patient had. Null
+  /// is the first one, and also the first after one was taken back.
+  bool isAfter(Paper kept) => switch ((editedAt, kept.editedAt)) {
+    (null, _) => false,
+    (_, null) => true,
+    (final now?, final before?) => now.isAfter(before),
+  };
 }
 
 /// The file of a paper.
@@ -193,6 +237,7 @@ class OpenedPaper {
     this.file,
     this.lines = const [],
     this.summary,
+    this.mouth,
   });
 
   /// From the server's model.
@@ -250,6 +295,10 @@ class OpenedPaper {
         ],
       ),
     },
+    mouth: switch (detail.mouth) {
+      null => null,
+      final copy => MouthCopy.of(copy),
+    },
   );
 
   /// The paper.
@@ -261,7 +310,7 @@ class OpenedPaper {
   /// Where the clinic answers.
   final String? clinicPhone;
 
-  /// Null of a summary.
+  /// Null of a summary and a mouth.
   final PaperFile? file;
 
   /// Of a prescription.
@@ -269,6 +318,9 @@ class OpenedPaper {
 
   /// Of a summary.
   final VisitSummary? summary;
+
+  /// Of the kind [PaperKind.teeth].
+  final MouthCopy? mouth;
 }
 
 /// Everything clinics released to the account.
@@ -302,8 +354,7 @@ PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
   api.MyPaperKind.referral => PaperKind.referral,
   api.MyPaperKind.summary => PaperKind.summary,
   api.MyPaperKind.attachment => PaperKind.attachment,
-  // Never answered to this version; B-01-08 brings its screen.
-  api.MyPaperKind.teeth => throw UnsupportedError('teeth'),
+  api.MyPaperKind.teeth => PaperKind.teeth,
 };
 
 DateTime _dayOf(String date) => DateTime.parse('${date}T00:00:00Z');

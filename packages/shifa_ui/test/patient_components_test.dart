@@ -7,6 +7,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import 'support/account_samples.dart';
 import 'support/harness.dart';
+import 'support/mouth_samples.dart';
 import 'support/patient_samples.dart';
 
 /// The two phones of the drawings.
@@ -37,6 +38,7 @@ void main() {
   for (final MapEntry(key: name, value: states) in {
     ...samples,
     ...accountSamples,
+    ...mouthSamples,
   }.entries) {
     group(name, () {
       for (final MapEntry(key: state, value: widget) in states.entries) {

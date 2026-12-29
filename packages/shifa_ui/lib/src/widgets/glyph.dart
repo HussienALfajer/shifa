@@ -77,6 +77,9 @@ abstract final class ShifaGlyphs {
   /// One person: «حسابي».
   static const person = ShifaGlyphData('person', paintPerson);
 
+  /// A tooth: a dental chart (Healthicons, CC0; Solar has none).
+  static const tooth = ShifaGlyphData('tooth', paintTooth);
+
   /// Several people: the family.
   static const people = ShifaGlyphData('people', paintPeople);
 

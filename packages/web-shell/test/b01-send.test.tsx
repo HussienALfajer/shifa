@@ -73,10 +73,10 @@ describe('sending', () => {
     expect(phone.textContent).toContain('مخطط أسناني');
     expect(phone.textContent).toContain('يحتاج متابعة أو علاجًا');
     expect(phone.textContent).toContain('إزالة القلح والتلميع');
-    // Pressed on the drawing or in the list, a tooth says all of itself.
-    const drawn = phone.querySelector('[data-tooth="46"]');
-    drawn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await flush(20);
+    // In the list; a press on the picture is seen in the journey and in packages/mouth.
+    const row = one('[data-testid="patient-mouth"] button[aria-expanded]');
+    expect(row.textContent).toContain('ضرس تحت، يمينك');
+    await click(row);
     expect(one('[data-testid="patient-mouth"] [aria-live]').textContent).toContain('نضع له تاجًا');
     expect(callsTo(api, `PUT ${TEETH}`)).toBe(0);
     await click(buttonNamed(dialog(), 'أرسله إلى المريض'));

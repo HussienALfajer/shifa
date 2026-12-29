@@ -29,8 +29,10 @@ dev_dependencies:
 # fonts/ is written by the tokens build (packages/tokens/scripts/build.ts) from
 # packages/tokens/fonts: the unmodified upstream TTFs and their OFL. "Shifa Sans Arabic" is the
 # family name the tokens use (OD-59); the files themselves are IBM Plex Sans Arabic.
+# assets/mouth/ is baked from the solid mouth: node packages/mouth/scripts/still.mjs.
 flutter:
   assets:
+    - assets/mouth/
     - fonts/ibm-plex-sans-arabic-OFL.txt
     - fonts/noto-naskh-arabic-OFL.txt
   fonts:

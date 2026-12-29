@@ -30,6 +30,9 @@ enum PaperTrouble {
   /// The clinic's server still makes it.
   slow,
 
+  /// Of a kind that came after this version of the app.
+  newer,
+
   /// The server failed.
   failed,
 }
@@ -43,6 +46,7 @@ class PaperView {
     this.bytes,
     this.trouble,
     this.error,
+    this.newer,
     this.loading = false,
   });
 
@@ -57,6 +61,10 @@ class PaperView {
 
   /// The error behind [PaperTrouble.failed].
   final AppError? error;
+
+  /// The mouth that was sent after [paper], which the phone kept: shown when
+  /// the patient asks for it.
+  final OpenedPaper? newer;
 
   /// Whether something is still on its way.
   final bool loading;
@@ -106,6 +114,14 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     await _open(store, run);
   }
 
+  /// From the kept mouth to the one that was sent after it, which is asked
+  /// for if only the list knows of it.
+  Future<void> showNewer() async {
+    if (state.newer == null) await retry();
+    if (!ref.mounted) return;
+    if (state.newer case final newer?) state = PaperView(paper: newer);
+  }
+
   PaperRepository get _papers => ref.read(paperRepositoryProvider);
 
   Future<void> _open(PatientStore store, Object run) async {
@@ -146,6 +162,10 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       OpenedPaper.of(api.PaperDetail.fromJson(json));
 
   Future<void> _fromServer(PatientStore store, Object run) async {
+    if (await _isOfNewerKind(store)) {
+      if (_current(run)) state = const PaperView(trouble: PaperTrouble.newer);
+      return;
+    }
     for (var left = _tries; ; left--) {
       final detail = await _papers.paper(id);
       if (!_current(run)) return;
@@ -154,7 +174,10 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       final same = hash != null && hash == state.paper?.file?.sha256;
       final kept = same ? state.bytes : null;
       if (paper.file == null || kept != null) {
-        state = PaperView(paper: paper, bytes: kept);
+        final before = state.paper;
+        state = _isNewer(paper, before)
+            ? PaperView(paper: before, newer: paper)
+            : PaperView(paper: paper, bytes: kept);
         return await _keep(store, detail, kept);
       }
       // A copy of a version that is no longer this one is not shown, and not
@@ -183,6 +206,21 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       if (!_current(run)) return;
     }
   }
+
+  /// The list says what this version cannot read.
+  Future<bool> _isOfNewerKind(PatientStore store) async {
+    for (final doc in await store.docs(paperKind)) {
+      if (doc.id == id) return !Paper.isKnown(doc.body['paper']! as Json);
+    }
+    return false;
+  }
+
+  /// Whether another mouth was sent since the one shown; one that was taken
+  /// back meanwhile is not left on the screen beside the news of it.
+  static bool _isNewer(OpenedPaper paper, OpenedPaper? before) =>
+      paper.mouth != null &&
+      before?.mouth != null &&
+      paper.paper.isAfter(before!.paper);
 
   /// The file's bytes; null while the clinic's server makes them.
   Future<Uint8List?> _file() async {
@@ -235,6 +273,7 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     state = PaperView(
       paper: state.paper,
       bytes: state.bytes,
+      newer: state.newer,
       error: error,
       trouble: readable
           ? null

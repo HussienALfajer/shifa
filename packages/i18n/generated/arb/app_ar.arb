@@ -5778,6 +5778,10 @@
   "@patientFileKindSummaries": {
     "description": "patientFile.kindSummaries"
   },
+  "patientFileKindTeeth": "الأسنان",
+  "@patientFileKindTeeth": {
+    "description": "patientFile.kindTeeth"
+  },
   "patientFileKindsLabel": "نوع الورقة",
   "@patientFileKindsLabel": {
     "description": "patientFile.kindsLabel"
@@ -5793,6 +5797,138 @@
   "patientFileLockedTitle": "ملفك مقفل",
   "@patientFileLockedTitle": {
     "description": "patientFile.lockedTitle"
+  },
+  "patientFileMouthBy": "كما سجّله الطبيب يوم {date} · {doctor} · {clinic}",
+  "@patientFileMouthBy": {
+    "description": "patientFile.mouthBy",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthFailedText": "لم يصل الرد من الخادم. ملفك محفوظ.",
+  "@patientFileMouthFailedText": {
+    "description": "patientFile.mouthFailedText"
+  },
+  "patientFileMouthFailedTitle": "تعذّر فتح المخطط",
+  "@patientFileMouthFailedTitle": {
+    "description": "patientFile.mouthFailedTitle"
+  },
+  "patientFileMouthFetching": "يُفتح مخطط الأسنان",
+  "@patientFileMouthFetching": {
+    "description": "patientFile.mouthFetching"
+  },
+  "patientFileMouthGoneTitle": "لم يعد هذا المخطط متاحًا",
+  "@patientFileMouthGoneTitle": {
+    "description": "patientFile.mouthGoneTitle"
+  },
+  "patientFileMouthHas": "ما في الفم من قبل",
+  "@patientFileMouthHas": {
+    "description": "patientFile.mouthHas"
+  },
+  "patientFileMouthHint": "اضغط أي سن لتعرف ما فيه وما هو مخطط له.",
+  "@patientFileMouthHint": {
+    "description": "patientFile.mouthHint"
+  },
+  "patientFileMouthKind": "{kind, select, found {يحتاج علاجًا} watch {نراقبه} has {عولج} gone {سن غير موجود} plan {علاج مخطط له} other {قلع مخطط له}}",
+  "@patientFileMouthKind": {
+    "description": "patientFile.mouthKind",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthLeft": "{to, select, son {يسار ابنك} daughter {يسار ابنتك} other {يسارك}}",
+  "@patientFileMouthLeft": {
+    "description": "patientFile.mouthLeft",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthNeeds": "يحتاج متابعة أو علاجًا",
+  "@patientFileMouthNeeds": {
+    "description": "patientFile.mouthNeeds"
+  },
+  "patientFileMouthNewer": "أرسل طبيبك نسخة أحدث من هذا المخطط.",
+  "@patientFileMouthNewer": {
+    "description": "patientFile.mouthNewer"
+  },
+  "patientFileMouthNewerOffline": "أرسل طبيبك نسخة أحدث من هذا المخطط. اتصل بالإنترنت لتراها.",
+  "@patientFileMouthNewerOffline": {
+    "description": "patientFile.mouthNewerOffline"
+  },
+  "patientFileMouthNoPlan": "لا علاج مخطط له الآن.",
+  "@patientFileMouthNoPlan": {
+    "description": "patientFile.mouthNoPlan"
+  },
+  "patientFileMouthNote": "هذا ما سُجّل حتى ذلك اليوم. إن كان عندك سؤال فاسأل طبيبك في موعدك القادم.",
+  "@patientFileMouthNote": {
+    "description": "patientFile.mouthNote"
+  },
+  "patientFileMouthNothing": "لا شيء مسجّل على الأسنان.",
+  "@patientFileMouthNothing": {
+    "description": "patientFile.mouthNothing"
+  },
+  "patientFileMouthNothingOn": "لا شيء مسجّل على هذا السن.",
+  "@patientFileMouthNothingOn": {
+    "description": "patientFile.mouthNothingOn"
+  },
+  "patientFileMouthOfflineText": "لم تفتح هذا المخطط من قبل على هذا الهاتف. افتحه مرة مع اتصال، فيبقى محفوظًا عندك.",
+  "@patientFileMouthOfflineText": {
+    "description": "patientFile.mouthOfflineText"
+  },
+  "patientFileMouthOfflineTitle": "يحتاج المخطط اتصالًا",
+  "@patientFileMouthOfflineTitle": {
+    "description": "patientFile.mouthOfflineTitle"
+  },
+  "patientFileMouthPlan": "مخطط له: {what}",
+  "@patientFileMouthPlan": {
+    "description": "patientFile.mouthPlan",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthRight": "{to, select, son {يمين ابنك} daughter {يمين ابنتك} other {يمينك}}",
+  "@patientFileMouthRight": {
+    "description": "patientFile.mouthRight",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthShowNewer": "اعرض الأحدث",
+  "@patientFileMouthShowNewer": {
+    "description": "patientFile.mouthShowNewer"
+  },
+  "patientFileMouthTooth": "السن {number}",
+  "@patientFileMouthTooth": {
+    "description": "patientFile.mouthTooth",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileMouthWhole": "الفم كله",
+  "@patientFileMouthWhole": {
+    "description": "patientFile.mouthWhole"
+  },
+  "patientFileMouthWithdrawnText": "سحبته العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.",
+  "@patientFileMouthWithdrawnText": {
+    "description": "patientFile.mouthWithdrawnText"
   },
   "patientFileNeedsConnection": "تحتاج اتصالًا",
   "@patientFileNeedsConnection": {
@@ -5920,6 +6056,22 @@
   "patientFilePaperSummary": "ملخص الزيارة",
   "@patientFilePaperSummary": {
     "description": "patientFile.paperSummary"
+  },
+  "patientFilePaperTeeth": "{to, select, self {مخطط أسناني} unknown {مخطط الأسنان} other {مخطط أسنان {name}}}",
+  "@patientFilePaperTeeth": {
+    "description": "patientFile.paperTeeth",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePaperUnknown": "حدّث التطبيق لترى هذه الورقة",
+  "@patientFilePaperUnknown": {
+    "description": "patientFile.paperUnknown"
   },
   "patientFilePartClosed": "أوراق {clinics} تُفتح بعد موافقة صاحب الملف.",
   "@patientFilePartClosed": {
@@ -6130,6 +6282,14 @@
   "patientFileUnlockReason": "افتح ملفك الطبي",
   "@patientFileUnlockReason": {
     "description": "patientFile.unlockReason"
+  },
+  "patientFileUpdateGo": "حدّث التطبيق",
+  "@patientFileUpdateGo": {
+    "description": "patientFile.updateGo"
+  },
+  "patientFileUpdateText": "نسخة التطبيق على هاتفك أقدم من أن تعرض هذا النوع من الأوراق. بقية ملفك تعمل كالمعتاد.",
+  "@patientFileUpdateText": {
+    "description": "patientFile.updateText"
   },
   "patientFileWhoOpened": "من فتحه؟",
   "@patientFileWhoOpened": {

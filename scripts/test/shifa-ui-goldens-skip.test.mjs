@@ -31,8 +31,8 @@ describe('shifa_ui golden tests outside Linux (0.4-10 F1)', () => {
     );
   });
 
-  it('finds the six golden files', () => {
-    assert.equal(goldenFiles.length, 6, goldenFiles.join(', '));
+  it('finds the seven golden files', () => {
+    assert.equal(goldenFiles.length, 7, goldenFiles.join(', '));
   });
 
   for (const file of goldenFiles) {

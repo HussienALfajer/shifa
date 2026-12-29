@@ -160,7 +160,8 @@ class _PapersState extends ConsumerState<_Papers> {
           ],
           online: online,
           kept: value.kept,
-          whose: person == null ? family : null,
+          family: family,
+          isNamed: person == null,
         ),
         Say.small(
           online ? words.patientFileListNote : words.patientFileOfflineNote,
@@ -178,6 +179,7 @@ class _PapersState extends ConsumerState<_Papers> {
     PaperKind.leave,
     PaperKind.referral,
     PaperKind.summary,
+    PaperKind.teeth,
     PaperKind.attachment,
   ];
 
@@ -185,7 +187,8 @@ class _PapersState extends ConsumerState<_Papers> {
     List<Paper> papers, {
     required bool online,
     required Set<String> kept,
-    required Family? whose,
+    required Family family,
+    required bool isNamed,
   }) {
     final words = context.words;
     if (papers.isEmpty) {
@@ -214,7 +217,8 @@ class _PapersState extends ConsumerState<_Papers> {
                     // A void one says that it is void, before anything else.
                     needsConnection:
                         !online && !paper.cancelled && !kept.contains(paper.id),
-                    whose: whose?.person(paper.personId)?.name.given,
+                    person: family.person(paper.personId),
+                    isNamed: isNamed,
                   ),
               ],
             ),
@@ -228,23 +232,30 @@ class _PaperRow extends StatelessWidget {
   const new({
     required this.paper,
     required this.needsConnection,
-    required this.whose,
+    required this.person,
+    required this.isNamed,
   });
 
   final Paper paper;
   final bool needsConnection;
 
-  /// The person's first name, where everybody's papers are listed.
-  final String? whose;
+  /// Whose it is.
+  final FamilyPerson? person;
+
+  /// Where everybody's papers are listed, with the person's first name.
+  final bool isNamed;
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final place = [paper.clinicName, ?whose].join(' · ');
+    final place = [
+      paper.clinicName,
+      if (isNamed) ?person?.name.given,
+    ].join(' · ');
     void open() => unawaited(context.push(Routes.paper(paper.id)));
     if (needsConnection) {
       return ShifaRow(
-        title: words.paperTitle(paper),
+        title: words.paperTitle(paper, of: person),
         subtitle: paper.doctorName,
         detail: place,
         leading: ShifaIconBox(paperGlyph(paper.kind)),
@@ -254,7 +265,7 @@ class _PaperRow extends StatelessWidget {
       );
     }
     return ShifaPaperRow(
-      title: words.paperTitle(paper),
+      title: words.paperTitle(paper, of: person),
       doctor: paper.doctorName ?? '',
       clinic: place,
       glyph: paperGlyph(paper.kind),

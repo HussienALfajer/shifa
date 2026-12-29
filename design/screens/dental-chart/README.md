@@ -2,7 +2,7 @@
 
 Pictures of the working prototype `spikes/s8-charts/prototype` (`vite build --mode visit`), approved by the owner on 2026-12-28. Invented patients only. The bar at the top with the list of states is the preview's, not the product's. The contract is [B-01](../../../docs/specs/dental/B-01-screen-contract.md).
 
-The clinic's screens use the solid mouth; `flat` is its stand-in on a weak device. Whether the app shows the solid mouth too is open (OD-335).
+The clinic's screens use the solid mouth; `flat` is its stand-in on a weak device. The app shows a still picture of the solid mouth (OD-335), whose drawing the owner approved on 2026-12-29; its pictures here are of the built screen (B-01-08) and replace the flat drawings of 2026-12-28. `send-preview` still shows the flat one: the built preview has the same still picture.
 
 | Pictures | What |
 |---|---|

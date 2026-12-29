@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/account_samples.dart';
+import '../support/mouth_samples.dart';
 import '../support/patient_samples.dart';
 import 'support.dart';
 
@@ -12,6 +13,7 @@ void main() {
     for (final MapEntry(key: file, value: states) in {
       ...samples,
       ...accountSamples,
+      ...mouthSamples,
     }.entries) {
       shifaGoldenTest(
         '$file at three text sizes, RTL, light and dark',

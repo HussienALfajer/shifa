@@ -6,10 +6,21 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:patient_app/src/api/answers.dart';
 import 'package:patient_app/src/api/app_error.dart';
+import 'package:patient_app/src/data/papers/paper.dart';
+import 'package:patient_app/src/data/store/patient_store.dart';
 
 /// Whether [bytes] are exactly those the hash [sha256Hex] was made of.
 bool isWhole(Uint8List bytes, String sha256Hex) =>
     sha256.convert(bytes).toString() == sha256Hex;
+
+/// A page of the list. Its rows are plain JSON: one of a kind that came after
+/// this version is still a row.
+typedef PaperPage = ({
+  List<Json> items,
+  String? next,
+  List<String> closed,
+  List<String> unavailable,
+});
 
 /// The papers clinics released.
 class PaperRepository {
@@ -20,8 +31,26 @@ class PaperRepository {
   final Dio _dio;
 
   /// A page of everybody's papers, newest first.
-  Future<api.PaperList> page(String? cursor) =>
-      answerOf(_api.patientPapers(cursor: cursor));
+  Future<PaperPage> page(String? cursor) => answerOf(_page(cursor));
+
+  Future<PaperPage> _page(String? cursor) async {
+    // By hand: the generated client reads the kinds strictly, and one new
+    // kind would cost the patient the whole list.
+    final answer = await _dio.get<Json>(
+      '/patient/papers',
+      queryParameters: {'cursor': ?cursor},
+    );
+    final json = answer.data!;
+    return (
+      items: [
+        for (final row in (json['items']! as List).cast<Json>())
+          if (Paper.isKnown(row)) plainJson(api.Paper.fromJson(row)) else row,
+      ],
+      next: json['nextCursor'] as String?,
+      closed: (json['closed']! as List).cast<String>(),
+      unavailable: (json['unavailable']! as List).cast<String>(),
+    );
+  }
 
   /// One paper. Refused with `withdrawn` when its clinic took it back.
   Future<api.PaperDetail> paper(String id) =>

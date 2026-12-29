@@ -69,11 +69,7 @@ class UpdateScreen extends ConsumerWidget {
           label: words.patientAppUpdateNow,
           variant: ShifaButtonVariant.primary,
           expand: true,
-          onPressed: () async {
-            // Installed from our site, the phone may have no app store.
-            if (await ref.read(phoneProvider).openAppStore()) return;
-            await _openSite(ref);
-          },
+          onPressed: () => updateApp(ref),
         ),
         saved,
       ],
@@ -83,6 +79,13 @@ class UpdateScreen extends ConsumerWidget {
   static Future<void> _openSite(WidgetRef ref) async {
     await ref.read(phoneProvider).open(ref.read(environmentProvider).siteUrl);
   }
+}
+
+/// To where the newest version is: the phone's app store, or our site when
+/// it was installed from there and the phone has none.
+Future<void> updateApp(WidgetRef ref) async {
+  if (await ref.read(phoneProvider).openAppStore()) return;
+  await UpdateScreen._openSite(ref);
 }
 
 /// «نعود بعد قليل».

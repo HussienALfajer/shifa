@@ -338,6 +338,9 @@ test('(6) sent as the preview showed it, read, changed, sent again and taken bac
   await bar().getByRole('button', { name: 'أرسل المخطط إلى المريض' }).click();
   const shown = dentist.getByTestId('patient-mouth');
   await expect(shown).toContainText('مخطط أسناني');
+  await expect(shown.locator('.patient-jaw[data-ready]')).toHaveCount(2);
+  await shown.locator('[data-tooth="36"]').click();
+  await expect(shown.locator('[aria-live]')).toContainText('السن 36');
   await look(dentist, 'b01-send-preview');
   expect(await papers()).toEqual([]);
   await dialog().getByRole('button', { name: 'أرسله إلى المريض' }).click();

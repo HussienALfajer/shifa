@@ -12,6 +12,7 @@
 *.ttf binary
 *.dcm binary
 *.riv binary
+packages/shifa_ui/assets/mouth/*.bin binary
 
 # Generated Dart (also refused by the edit hook)
 *.g.dart linguist-generated

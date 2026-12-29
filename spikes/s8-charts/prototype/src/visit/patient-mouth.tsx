@@ -1,12 +1,9 @@
-// «مخطط أسناني» as the patient sees it on the phone: a flat drawing and under it everything in words.
+// «مخطط أسناني» as the patient sees it on the phone: the solid mouth, still (OD-335), and under it everything in words.
 // The clinic's preview before sending is the same piece.
 import { useState } from 'react';
-import { toothArt } from '../art/tooth.ts';
-import { bridgesAt, type Chart, record } from '../dental/model.ts';
-import { TopView } from '../dental/tooth-view.tsx';
-import { archOf } from './arch.ts';
 import { drawn } from './drawn.ts';
 import type { Mouth } from './mouth.ts';
+import { StillMouth } from './still-mouth.tsx';
 import {
   KIND,
   type Kind,
@@ -21,56 +18,6 @@ const SIDES = {
   son: ['يمين ابنك', 'يسار ابنك'],
   daughter: ['يمين ابنتك', 'يسار ابنتك'],
 } as const;
-const ROOM = 62;
-
-function Arch({
-  chart,
-  upper,
-  chosen,
-  dots,
-  onTooth,
-}: {
-  chart: Chart;
-  upper: boolean;
-  chosen: number | undefined;
-  dots: ReadonlyMap<number, string>;
-  onTooth: (n: number) => void;
-}) {
-  const { teeth, w, h } = archOf(chart, upper);
-  const top = upper ? -h - ROOM : -ROOM;
-  return (
-    <svg
-      viewBox={`${String(-w / 2 - ROOM)} ${String(top)} ${String(w + ROOM * 2)} ${String(h + ROOM * 2)}`}
-      aria-hidden="true"
-    >
-      {teeth.map(({ n, x, y, turn }) => (
-        // biome-ignore lint/a11y/noStaticElementInteractions: every tooth is a button of the list below
-        // biome-ignore lint/a11y/useKeyWithClickEvents: every tooth is a button of the list below
-        <g
-          key={n}
-          data-tooth={n}
-          transform={`translate(${String(x)} ${String(y)}) rotate(${String(turn)})`}
-          onClick={() => {
-            onTooth(n);
-          }}
-        >
-          <circle
-            r="56"
-            fill={chosen === n ? 'var(--pa-ring)' : 'transparent'}
-            className="pa-ring"
-          />
-          <TopView
-            art={toothArt(n)}
-            tooth={record(chart, n)}
-            units={bridgesAt(chart, n).map((b) => ({ layer: b.bridge.layer, role: b.role }))}
-          />
-          {dots.has(n) ? <circle r="13" className="pa-dot" data-dot={dots.get(n)} /> : null}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 function Rows({
   title,
   teeth,
@@ -125,7 +72,12 @@ export function PatientMouth({ mouth, to }: { mouth: Mouth; to: Listener }) {
     setChosen(chosen === n ? undefined : n);
   };
   const wide = patientWide(mouth);
-  const dots = new Map(teeth.flatMap((t) => (t.dot ? [[t.n, t.dot] as const] : [])));
+  const dots = new Map<number, string>(
+    teeth.flatMap((t) => {
+      const dot = t.dot ?? (t.has.length > 0 && t.kind.has === 'has' ? 'has' : undefined);
+      return dot ? [[t.n, dot] as const] : [];
+    }),
+  );
   const there = new Set<Kind>([
     ...teeth.flatMap((t) => [
       ...(t.found.length > 0 ? [t.kind.found] : []),
@@ -156,8 +108,7 @@ export function PatientMouth({ mouth, to }: { mouth: Mouth; to: Listener }) {
           <span>{SIDES[to][0]}</span>
           <span>{SIDES[to][1]}</span>
         </p>
-        <Arch chart={chart} upper chosen={chosen} dots={dots} onTooth={pick} />
-        <Arch chart={chart} upper={false} chosen={chosen} dots={dots} onTooth={pick} />
+        <StillMouth chart={chart} chosen={chosen} dots={dots} onTooth={pick} />
         <ul className="pa-key" aria-label="معنى الألوان">
           {(Object.keys(KIND) as Kind[])
             .filter((k) => there.has(k))

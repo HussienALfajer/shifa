@@ -6302,6 +6302,12 @@ abstract class AppWords {
   /// **'ملخصات'**
   String get patientFileKindSummaries;
 
+  /// patientFile.kindTeeth
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسنان'**
+  String get patientFileKindTeeth;
+
   /// patientFile.kindsLabel
   ///
   /// In ar, this message translates to:
@@ -6325,6 +6331,154 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'ملفك مقفل'**
   String get patientFileLockedTitle;
+
+  /// patientFile.mouthBy
+  ///
+  /// In ar, this message translates to:
+  /// **'كما سجّله الطبيب يوم {date} · {doctor} · {clinic}'**
+  String patientFileMouthBy({
+    required String clinic,
+    required String date,
+    required String doctor,
+  });
+
+  /// patientFile.mouthFailedText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الرد من الخادم. ملفك محفوظ.'**
+  String get patientFileMouthFailedText;
+
+  /// patientFile.mouthFailedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح المخطط'**
+  String get patientFileMouthFailedTitle;
+
+  /// patientFile.mouthFetching
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح مخطط الأسنان'**
+  String get patientFileMouthFetching;
+
+  /// patientFile.mouthGoneTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا المخطط متاحًا'**
+  String get patientFileMouthGoneTitle;
+
+  /// patientFile.mouthHas
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في الفم من قبل'**
+  String get patientFileMouthHas;
+
+  /// patientFile.mouthHint
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط أي سن لتعرف ما فيه وما هو مخطط له.'**
+  String get patientFileMouthHint;
+
+  /// patientFile.mouthKind
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, found {يحتاج علاجًا} watch {نراقبه} has {عولج} gone {سن غير موجود} plan {علاج مخطط له} other {قلع مخطط له}}'**
+  String patientFileMouthKind({required String kind});
+
+  /// patientFile.mouthLeft
+  ///
+  /// In ar, this message translates to:
+  /// **'{to, select, son {يسار ابنك} daughter {يسار ابنتك} other {يسارك}}'**
+  String patientFileMouthLeft({required String to});
+
+  /// patientFile.mouthNeeds
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج متابعة أو علاجًا'**
+  String get patientFileMouthNeeds;
+
+  /// patientFile.mouthNewer
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل طبيبك نسخة أحدث من هذا المخطط.'**
+  String get patientFileMouthNewer;
+
+  /// patientFile.mouthNewerOffline
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل طبيبك نسخة أحدث من هذا المخطط. اتصل بالإنترنت لتراها.'**
+  String get patientFileMouthNewerOffline;
+
+  /// patientFile.mouthNoPlan
+  ///
+  /// In ar, this message translates to:
+  /// **'لا علاج مخطط له الآن.'**
+  String get patientFileMouthNoPlan;
+
+  /// patientFile.mouthNote
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا ما سُجّل حتى ذلك اليوم. إن كان عندك سؤال فاسأل طبيبك في موعدك القادم.'**
+  String get patientFileMouthNote;
+
+  /// patientFile.mouthNothing
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء مسجّل على الأسنان.'**
+  String get patientFileMouthNothing;
+
+  /// patientFile.mouthNothingOn
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء مسجّل على هذا السن.'**
+  String get patientFileMouthNothingOn;
+
+  /// patientFile.mouthOfflineText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تفتح هذا المخطط من قبل على هذا الهاتف. افتحه مرة مع اتصال، فيبقى محفوظًا عندك.'**
+  String get patientFileMouthOfflineText;
+
+  /// patientFile.mouthOfflineTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج المخطط اتصالًا'**
+  String get patientFileMouthOfflineTitle;
+
+  /// patientFile.mouthPlan
+  ///
+  /// In ar, this message translates to:
+  /// **'مخطط له: {what}'**
+  String patientFileMouthPlan({required String what});
+
+  /// patientFile.mouthRight
+  ///
+  /// In ar, this message translates to:
+  /// **'{to, select, son {يمين ابنك} daughter {يمين ابنتك} other {يمينك}}'**
+  String patientFileMouthRight({required String to});
+
+  /// patientFile.mouthShowNewer
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الأحدث'**
+  String get patientFileMouthShowNewer;
+
+  /// patientFile.mouthTooth
+  ///
+  /// In ar, this message translates to:
+  /// **'السن {number}'**
+  String patientFileMouthTooth({required String number});
+
+  /// patientFile.mouthWhole
+  ///
+  /// In ar, this message translates to:
+  /// **'الفم كله'**
+  String get patientFileMouthWhole;
+
+  /// patientFile.mouthWithdrawnText
+  ///
+  /// In ar, this message translates to:
+  /// **'سحبته العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.'**
+  String get patientFileMouthWithdrawnText;
 
   /// patientFile.needsConnection
   ///
@@ -6460,6 +6614,18 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'ملخص الزيارة'**
   String get patientFilePaperSummary;
+
+  /// patientFile.paperTeeth
+  ///
+  /// In ar, this message translates to:
+  /// **'{to, select, self {مخطط أسناني} unknown {مخطط الأسنان} other {مخطط أسنان {name}}}'**
+  String patientFilePaperTeeth({required String name, required String to});
+
+  /// patientFile.paperUnknown
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث التطبيق لترى هذه الورقة'**
+  String get patientFilePaperUnknown;
 
   /// patientFile.partClosed
   ///
@@ -6700,6 +6866,18 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'افتح ملفك الطبي'**
   String get patientFileUnlockReason;
+
+  /// patientFile.updateGo
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث التطبيق'**
+  String get patientFileUpdateGo;
+
+  /// patientFile.updateText
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة التطبيق على هاتفك أقدم من أن تعرض هذا النوع من الأوراق. بقية ملفك تعمل كالمعتاد.'**
+  String get patientFileUpdateText;
 
   /// patientFile.whoOpened
   ///
