@@ -11,6 +11,7 @@ ServiceSearchRequest _$ServiceSearchRequestFromJson(
 ) => ServiceSearchRequest(
   active: $enumDecodeNullable(_$ServiceActiveFilterEnumMap, json['active']),
   cursor: json['cursor'] as String?,
+  dental: json['dental'] as bool?,
   limit: (json['limit'] as num?)?.toInt(),
   text: json['text'] as String?,
 );
@@ -20,6 +21,7 @@ Map<String, dynamic> _$ServiceSearchRequestToJson(
 ) => <String, dynamic>{
   'active': ?instance.active,
   'cursor': ?instance.cursor,
+  'dental': ?instance.dental,
   'limit': ?instance.limit,
   'text': ?instance.text,
 };

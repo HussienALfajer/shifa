@@ -89,6 +89,14 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   tooth_event: ['SELECT', 'INSERT'],
   tooth_merge: ['SELECT', 'INSERT'],
   dental_favourite: ['SELECT', 'INSERT'],
+  // B-02-02: a dental plan and its treatments change by column (privileges-columns.test.ts); what was
+  // offered and answered is added only
+  dental_plan: ['SELECT', 'INSERT'],
+  dental_plan_item: ['SELECT', 'INSERT'],
+  dental_offer: ['SELECT', 'INSERT'],
+  dental_offer_item: ['SELECT', 'INSERT'],
+  dental_answer: ['SELECT', 'INSERT'],
+  dental_answer_item: ['SELECT', 'INSERT'],
   // A-08-02: what documents are printed with; a layout's version is written once
   clinic_branding: ['SELECT', 'INSERT'],
   branch_branding: ['SELECT', 'INSERT'],

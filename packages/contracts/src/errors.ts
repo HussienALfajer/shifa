@@ -13,11 +13,14 @@ import {
 import { ReportDraft } from './clinical-report-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
+import { DENTAL_PLAN_ERRORS } from './dental-plan-errors.ts';
 import {
   AccessReason,
   AlreadyDecided,
   BookingLimit,
+  CurrencyPlan,
   ExistingDrug,
+  HeldRecord,
   LimitReached,
   PlaceKind,
   PublicPageCheck,
@@ -411,6 +414,8 @@ export const ErrorCode = z
     'request_expired',
     'original_closed',
     'has_visit',
+    // dental plans (B-02-02)
+    ...DENTAL_PLAN_ERRORS,
     // the patient app (A-11b-04)
     ...PATIENT_APP_ERRORS,
   ])
@@ -487,7 +492,7 @@ export const ErrorBody = z
     serviceId: z.uuid().optional(),
     /** That service's code, or null: only with `name_taken`, `code_taken` (A-06-04a). */
     serviceCode: z.string().nullable().optional(),
-    /** The clinic's discount limit: only with `discount_above_limit` (A-06-04b). */
+    /** The clinic's discount limit: only with `discount_above_limit` (A-06-04b), `discount_limit` (B-02-02). */
     limitPct: z.string().optional(),
     /** Why the currency is fixed: only with `currency_locked` (A-06-04b). */
     lockReason: CurrencyLockReason.optional(),
@@ -575,6 +580,18 @@ export const ErrorBody = z
     bookingLimit: BookingLimit.optional(),
     /** Whom to call: with `call_clinic` (A-11a-04) and `reception_needed` (A-11b-04). */
     clinicPhone: z.string().nullable().optional(),
+    /** The records and the plans that hold them: only with `record_held` (B-02-02). */
+    held: z.array(HeldRecord).optional(),
+    /** Only with `record_changed` (B-02-02). */
+    recordIds: z.array(z.uuid()).optional(),
+    /** Only with `record_ended`, `service_off`, `item_done` (B-02-02). */
+    itemIds: z.array(z.uuid()).optional(),
+    /** The plans whose accepted treatments hold the currency: only with `currency_in_use` (B-02-02). */
+    plans: z.array(CurrencyPlan).optional(),
+    /** The services saved since: only with `stale` on many prices (B-02-02). */
+    serviceIds: z.array(z.uuid()).optional(),
+    /** The pick refused: only with `name_taken` on ready treatments (B-02-02). */
+    readyKey: z.string().optional(),
     /** Who answered the request first: only with `request_handled` (A-11a-04). */
     requestHandled: RequestHandled.optional(),
   })

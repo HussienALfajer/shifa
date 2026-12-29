@@ -35,6 +35,7 @@ import {
   PermissionCheck,
   type Principal,
   type RequestScope,
+  RequireAnyPermission,
   RequirePermission,
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
@@ -66,7 +67,7 @@ export class PrintsController {
     return this.printing.print(who, params.id, body.commandId, request.requestId);
   }
 
-  @RequirePermission('clinical.documents.print')
+  @RequireAnyPermission('clinical.documents.print', 'dental.plans.view')
   @NotInSupportSession()
   @Contract(clinicalDocumentFile)
   @Header('content-security-policy', "default-src 'none'")
@@ -88,7 +89,7 @@ export class PrintsController {
     });
   }
 
-  @RequirePermission('clinical.documents.print')
+  @RequireAnyPermission('clinical.documents.print', 'dental.plans.view')
   @Contract(clinicalDocumentsToday)
   @HttpCode(200)
   @Post('documents/today')

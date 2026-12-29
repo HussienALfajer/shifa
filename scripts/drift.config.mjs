@@ -39,8 +39,10 @@ export default [
   // 84,285 lines; raised to about 1.2 × that, for the rest of A-09 to A-12. A-11a-04 (booking
   // online and the patient's account: 26 routes) took it to 2,571 files and 102,179 lines; raised
   // to about 1.1 × that, for the rest of A-11. A-11b-04 (the patient app: 60 routes and their named
-  // schemas) took it to 111,260 lines; raised to about 1.1 × that.
-  apiClientDartCheck({ budget: { files: 3200, lines: 122000 } }),
+  // schemas) took it to 111,260 lines; raised to about 1.1 × that. B-02-02 (dental plans, offers and
+  // answers: 14 routes and their named schemas) took it to 122,826 lines; raised to about 1.1 × that,
+  // for the rest of B-02's routes.
+  apiClientDartCheck({ budget: { files: 3400, lines: 135000 } }),
   i18nCheck(),
   // Reads the ARB that `i18n` writes.
   appL10nCheck(),

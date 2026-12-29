@@ -4,6 +4,7 @@
 // billing screen reads (`GET /billing/context`). Money on the wire: an amount is
 // `{ currency, minor }` with minor units as an integer string; a rate, a cash unit and a
 // percentage are decimal strings; never a JSON number for money (contract, "Money on the wire").
+import { PLAN_LIMITS } from '@shifa/dental-plans/kinds';
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -91,6 +92,8 @@ export const BillingSettings = z
     overrideMaxPct: z.string(),
     discountLimitPct: z.string(),
     closeThresholdUnits: z.int(),
+    /** How many days a dental offer holds when nothing else is said (B-02-02). */
+    offerDays: z.int(),
     expenseCategories: z.array(BillingExpenseCategory),
     updatedAt: z.iso.datetime().nullable(),
     updatedByName: z.string().nullable(),
@@ -141,6 +144,7 @@ export const UpdateBillingSettingsRequest = z
     overrideMaxPct: PercentText.optional(),
     discountLimitPct: PercentText.optional(),
     closeThresholdUnits: z.int().min(0).max(BILLING_SETTING_RULES.closeThresholdMax).optional(),
+    offerDays: z.int().min(PLAN_LIMITS.offerDays.min).max(PLAN_LIMITS.offerDays.max).optional(),
     expenseCategories: z.array(BillingExpenseCategoryInput).max(100).optional(),
   })
   .meta({ id: 'UpdateBillingSettingsRequest' });
@@ -220,7 +224,8 @@ export const billingSettingsUpdate = defineContract({
   summary: 'Save billing settings (what is absent is kept)',
   // 400 `validation_failed` (`last_currency`, `override_max_bound`, `max_categories`, `cash_unit`,
   // `percent`); 404 (a branch or category the clinic does not have); 409 `stale`,
-  // `setting_locked`, `currency_in_open_session` (with `sessionIds`; A-06-05, gap 55).
+  // `setting_locked`, `currency_in_open_session` (with `sessionIds`; A-06-05, gap 55),
+  // `currency_in_use` (with `plans`; B-02-02).
   request: { body: UpdateBillingSettingsRequest },
   responses: { 200: BillingSettings, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

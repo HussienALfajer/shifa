@@ -1473,6 +1473,73 @@
         ],
         "type": "string"
       },
+      "AnswerHow": {
+        "enum": [
+          "signed",
+          "spoken",
+          "app"
+        ],
+        "type": "string"
+      },
+      "AnswerPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answersVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "guardian": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanGuardianInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "how": {
+            "$ref": "#/components/schemas/ClinicAnswerHow"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAnswerInput"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "offerNumber": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "offerNumber",
+          "answersVersion",
+          "items",
+          "how",
+          "signature",
+          "guardian"
+        ],
+        "type": "object"
+      },
       "AppConfig": {
         "properties": {
           "latest": {
@@ -3873,6 +3940,11 @@
             },
             "type": "array"
           },
+          "offerDays": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
           "overrideMaxPct": {
             "type": "string"
           },
@@ -3922,6 +3994,7 @@
           "overrideMaxPct",
           "discountLimitPct",
           "closeThresholdUnits",
+          "offerDays",
           "expenseCategories",
           "updatedAt",
           "updatedByName",
@@ -7816,6 +7889,13 @@
         ],
         "type": "object"
       },
+      "ClinicAnswerHow": {
+        "enum": [
+          "signed",
+          "spoken"
+        ],
+        "type": "string"
+      },
       "ClinicArea": {
         "properties": {
           "archived": {
@@ -10164,6 +10244,17 @@
         ],
         "type": "object"
       },
+      "ConsentKind": {
+        "enum": [
+          "general",
+          "extraction",
+          "root_canal",
+          "implant",
+          "orthodontics",
+          "whitening"
+        ],
+        "type": "string"
+      },
       "ConsentWay": {
         "enum": [
           "in_person",
@@ -11107,6 +11198,39 @@
         ],
         "type": "string"
       },
+      "CurrencyPlan": {
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "fileNumber": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "planId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "planName",
+          "fileNumber",
+          "branchId",
+          "currency"
+        ],
+        "type": "object"
+      },
       "CurrentMedication": {
         "properties": {
           "anticoagulant": {
@@ -11587,6 +11711,144 @@
         ],
         "type": "object"
       },
+      "DentalPlan": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAction"
+            },
+            "type": "array"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAnswerRow"
+            },
+            "type": "array"
+          },
+          "answersVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "dentist": {
+            "$ref": "#/components/schemas/PlanDentist"
+          },
+          "discountReasonCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiscountReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draftOf": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanOffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPhase"
+            },
+            "type": "array"
+          },
+          "renewal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanState"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanStopped"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totalDiscounts": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotalDiscount"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotal"
+            },
+            "type": "array"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "name",
+          "state",
+          "dentist",
+          "branchId",
+          "phases",
+          "items",
+          "discountReasonCode",
+          "offer",
+          "answersVersion",
+          "draftOf",
+          "renewal",
+          "answers",
+          "stopped",
+          "allowed"
+        ],
+        "type": "object"
+      },
       "Dentition": {
         "enum": [
           "primary",
@@ -11715,6 +11977,143 @@
         "required": [
           "dentition",
           "milkTeeth"
+        ],
+        "type": "object"
+      },
+      "DeskItem": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "phase": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanItemState"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "teeth",
+          "area",
+          "phase",
+          "choice",
+          "state",
+          "minutes"
+        ],
+        "type": "object"
+      },
+      "DeskPlan": {
+        "properties": {
+          "answersVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "dentistName": {
+            "type": "string"
+          },
+          "documentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeskItem"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offerNumber": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPhase"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanState"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotal"
+            },
+            "type": "array"
+          },
+          "validUntil": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state",
+          "dentistName",
+          "branchId",
+          "offerNumber",
+          "documentId",
+          "answersVersion",
+          "validUntil",
+          "phases",
+          "items"
         ],
         "type": "object"
       },
@@ -12436,7 +12835,8 @@
           "sick_leave",
           "medical_report",
           "referral",
-          "dental_chart"
+          "dental_chart",
+          "dental_offer"
         ],
         "type": "string"
       },
@@ -12480,7 +12880,8 @@
       "DocumentMarkKind": {
         "enum": [
           "copy",
-          "cancelled"
+          "cancelled",
+          "over"
         ],
         "type": "string"
       },
@@ -13555,6 +13956,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
           },
+          "held": {
+            "items": {
+              "$ref": "#/components/schemas/HeldRecord"
+            },
+            "type": "array"
+          },
           "holds": {
             "$ref": "#/components/schemas/Money"
           },
@@ -13565,6 +13972,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "itemIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
           },
           "limit": {
             "maximum": 9007199254740991,
@@ -13649,6 +14064,12 @@
           "place": {
             "$ref": "#/components/schemas/PlaceKind"
           },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyPlan"
+            },
+            "type": "array"
+          },
           "prescription": {
             "$ref": "#/components/schemas/Prescription"
           },
@@ -13661,8 +14082,19 @@
           "rates": {
             "$ref": "#/components/schemas/RatesNow"
           },
+          "readyKey": {
+            "type": "string"
+          },
           "reason": {
             "$ref": "#/components/schemas/SessionEndReason"
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
           },
           "replyHandled": {
             "$ref": "#/components/schemas/ReplyHandled"
@@ -13694,6 +14126,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "serviceIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
           },
           "sessionId": {
             "format": "uuid",
@@ -14026,6 +14466,17 @@
           "request_expired",
           "original_closed",
           "has_visit",
+          "record_held",
+          "record_changed",
+          "record_ended",
+          "service_off",
+          "discount_limit",
+          "offer_changed",
+          "offer_expired",
+          "plan_stopped",
+          "item_done",
+          "currency_off",
+          "currency_in_use",
           "session_ended",
           "app_too_old",
           "being_deleted",
@@ -15354,6 +15805,64 @@
         ],
         "type": "object"
       },
+      "FreeRecord": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToothDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/ToothItem"
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "serviceIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "recordIds",
+          "item",
+          "detail",
+          "teeth",
+          "area",
+          "serviceIds"
+        ],
+        "type": "object"
+      },
       "FreeSlot": {
         "properties": {
           "freeRoomIds": {
@@ -15683,6 +16192,14 @@
         ],
         "type": "object"
       },
+      "GuardianRelation": {
+        "enum": [
+          "father",
+          "mother",
+          "guardian"
+        ],
+        "type": "string"
+      },
       "HasKind": {
         "enum": [
           "has",
@@ -15769,6 +16286,29 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "HeldRecord": {
+        "properties": {
+          "planId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "recordId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "planId",
+          "planName"
         ],
         "type": "object"
       },
@@ -19084,6 +19624,40 @@
         },
         "required": [
           "value"
+        ],
+        "type": "object"
+      },
+      "MakePlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRecord"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "name",
+          "branchId",
+          "records"
         ],
         "type": "object"
       },
@@ -23122,6 +23696,61 @@
         ],
         "type": "object"
       },
+      "OfferPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seen": {
+            "items": {
+              "$ref": "#/components/schemas/SeenPrice"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "validUntil": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "validUntil",
+          "seen"
+        ],
+        "type": "object"
+      },
+      "OfferPreview": {
+        "properties": {
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageImages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageData"
+          }
+        },
+        "required": [
+          "page",
+          "images"
+        ],
+        "type": "object"
+      },
       "OfflineAppointment": {
         "properties": {
           "approval": {
@@ -25692,6 +26321,17 @@
               }
             ]
           },
+          "offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPaper"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "patient": {
             "$ref": "#/components/schemas/FrozenPatient"
           },
@@ -25737,6 +26377,7 @@
           "content",
           "report",
           "mouth",
+          "offer",
           "diagnosis",
           "customFields",
           "signing",
@@ -26206,6 +26847,97 @@
           "todo",
           "followUp",
           "changed"
+        ],
+        "type": "object"
+      },
+      "PaperTotal": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "currency",
+          "before",
+          "net"
+        ],
+        "type": "object"
+      },
+      "PaperTreatment": {
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "per": {
+            "$ref": "#/components/schemas/TreatmentPer"
+          },
+          "phase": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "phase",
+          "name",
+          "teeth",
+          "area",
+          "per",
+          "count",
+          "unitPrice",
+          "discount",
+          "net",
+          "choice",
+          "accepted"
         ],
         "type": "object"
       },
@@ -28387,6 +29119,45 @@
         ],
         "type": "object"
       },
+      "PatientPlans": {
+        "properties": {
+          "free": {
+            "items": {
+              "$ref": "#/components/schemas/FreeRecord"
+            },
+            "type": "array"
+          },
+          "held": {
+            "items": {
+              "$ref": "#/components/schemas/HeldRecord"
+            },
+            "type": "array"
+          },
+          "mayWrite": {
+            "type": "boolean"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/DentalPlan"
+            },
+            "type": "array"
+          },
+          "treatments": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTreatment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plans",
+          "treatments",
+          "free",
+          "held",
+          "mayWrite"
+        ],
+        "type": "object"
+      },
       "PatientRealtimeToken": {
         "properties": {
           "channels": {
@@ -29966,6 +30737,29 @@
         ],
         "type": "object"
       },
+      "PickTreatmentsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentPick"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "picks"
+        ],
+        "type": "object"
+      },
       "PlaceCheck": {
         "properties": {
           "note": {
@@ -30166,6 +30960,117 @@
         ],
         "type": "object"
       },
+      "PlanAction": {
+        "enum": [
+          "write",
+          "offer",
+          "answer",
+          "stop",
+          "take_over"
+        ],
+        "type": "string"
+      },
+      "PlanAnswer": {
+        "enum": [
+          "yes",
+          "no",
+          "open"
+        ],
+        "type": "string"
+      },
+      "PlanAnswerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/PlanAnswer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "PlanAnswerRow": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guardian": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanGuardian"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "how": {
+            "$ref": "#/components/schemas/AnswerHow"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemAnswer"
+            },
+            "type": "array"
+          },
+          "offerNumber": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          }
+        },
+        "required": [
+          "at",
+          "offerNumber",
+          "how",
+          "byName",
+          "guardian",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PlanAnswered": {
+        "properties": {
+          "desk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeskPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DentalPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "desk"
+        ],
+        "type": "object"
+      },
       "PlanBundle": {
         "properties": {
           "allowed": {
@@ -30251,6 +31156,44 @@
         ],
         "type": "object"
       },
+      "PlanChoice": {
+        "properties": {
+          "groupId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "recommended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "groupId",
+          "recommended"
+        ],
+        "type": "object"
+      },
+      "PlanDentist": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ],
+        "type": "object"
+      },
       "PlanDownPayment": {
         "properties": {
           "amount": {
@@ -30272,6 +31215,83 @@
         "required": [
           "amount",
           "paidReceiptId"
+        ],
+        "type": "object"
+      },
+      "PlanDraft": {
+        "properties": {
+          "discountReasonCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiscountReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "type": "array"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDraftPhase"
+            },
+            "type": "array"
+          },
+          "totalDiscounts": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotalDiscount"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotal"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "phases",
+          "items",
+          "discountReasonCode"
+        ],
+        "type": "object"
+      },
+      "PlanDraftPhase": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "was": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "was"
         ],
         "type": "object"
       },
@@ -30322,6 +31342,39 @@
         ],
         "type": "object"
       },
+      "PlanGuardian": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/GuardianRelation"
+          }
+        },
+        "required": [
+          "name",
+          "relation"
+        ],
+        "type": "object"
+      },
+      "PlanGuardianInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/GuardianRelation"
+          }
+        },
+        "required": [
+          "name",
+          "relation"
+        ],
+        "type": "object"
+      },
       "PlanInstallmentInput": {
         "additionalProperties": false,
         "properties": {
@@ -30340,12 +31393,353 @@
         ],
         "type": "object"
       },
+      "PlanItem": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemAction"
+            },
+            "type": "array"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "discount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDiscount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doneOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "part": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "per": {
+            "$ref": "#/components/schemas/TreatmentPer"
+          },
+          "phase": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "plain": {
+            "type": "string"
+          },
+          "priceSource": {
+            "$ref": "#/components/schemas/ServicePriceSource"
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanItemState"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "teeth",
+          "area",
+          "phase",
+          "choice",
+          "state",
+          "minutes",
+          "serviceId",
+          "plain",
+          "recordIds",
+          "count",
+          "per",
+          "doneOn",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "PlanItemAction": {
+        "enum": [
+          "answer",
+          "stop"
+        ],
+        "type": "string"
+      },
+      "PlanItemAnswer": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/PlanAnswer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "PlanItemInput": {
+        "additionalProperties": false,
+        "properties": {
+          "again": {
+            "type": "boolean"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "discount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiscountInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "phase": {
+            "maximum": 9,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "serviceId",
+          "recordIds",
+          "phase",
+          "discount",
+          "choice"
+        ],
+        "type": "object"
+      },
+      "PlanItemState": {
+        "enum": [
+          "draft",
+          "offered",
+          "accepted",
+          "declined",
+          "expired",
+          "done",
+          "cancelled",
+          "impossible"
+        ],
+        "type": "string"
+      },
       "PlanKind": {
         "enum": [
           "plan",
           "out"
         ],
         "type": "string"
+      },
+      "PlanOffer": {
+        "properties": {
+          "documentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "offeredAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "validUntil": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "offeredAt",
+          "validUntil",
+          "documentId"
+        ],
+        "type": "object"
+      },
+      "PlanPaper": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperTreatment"
+            },
+            "type": "array"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPhase"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/PaperTotal"
+            },
+            "type": "array"
+          },
+          "validUntil": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "validUntil",
+          "phases",
+          "items",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "PlanPhase": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "PlanRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordIds",
+          "serviceId"
+        ],
+        "type": "object"
       },
       "PlanReminders": {
         "properties": {
@@ -30411,6 +31805,164 @@
           "expectVersion",
           "downPayment",
           "installments"
+        ],
+        "type": "object"
+      },
+      "PlanSignature": {
+        "additionalProperties": false,
+        "properties": {
+          "strokes": {
+            "items": {
+              "$ref": "#/components/schemas/SignatureStroke"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "strokes"
+        ],
+        "type": "object"
+      },
+      "PlanState": {
+        "enum": [
+          "draft",
+          "offered",
+          "accepted",
+          "part",
+          "declined",
+          "expired",
+          "completed",
+          "stopped"
+        ],
+        "type": "string"
+      },
+      "PlanStopped": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "byName",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "PlanTotal": {
+        "properties": {
+          "accepted": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "currency",
+          "before",
+          "net",
+          "accepted"
+        ],
+        "type": "object"
+      },
+      "PlanTotalDiscount": {
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DiscountKind"
+          },
+          "value": {
+            "maxLength": 18,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "PlanTreatment": {
+        "properties": {
+          "dental": {
+            "$ref": "#/components/schemas/ServiceDental"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "priceSource": {
+            "$ref": "#/components/schemas/ServicePriceSource"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serviceId",
+          "name",
+          "dental"
+        ],
+        "type": "object"
+      },
+      "PlanTreatments": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTreatment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "PlanWriteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion"
         ],
         "type": "object"
       },
@@ -35386,6 +36938,64 @@
         },
         "type": "object"
       },
+      "ReadyGroup": {
+        "enum": [
+          "fillings",
+          "roots",
+          "crowns",
+          "dentures",
+          "cosmetic",
+          "surgery",
+          "implants",
+          "gums",
+          "children",
+          "orthodontics",
+          "xray",
+          "other"
+        ],
+        "type": "string"
+      },
+      "ReadyTreatment": {
+        "properties": {
+          "dental": {
+            "$ref": "#/components/schemas/ServiceDental"
+          },
+          "group": {
+            "$ref": "#/components/schemas/ReadyGroup"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taken": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "group",
+          "name",
+          "dental",
+          "taken"
+        ],
+        "type": "object"
+      },
+      "ReadyTreatments": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadyTreatment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "RealtimeToken": {
         "properties": {
           "channels": {
@@ -40105,6 +41715,68 @@
         ],
         "type": "object"
       },
+      "SavePlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "discountReasonCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiscountReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemInput"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDraftPhase"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "totalDiscounts": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTotalDiscount"
+            },
+            "maxItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "name",
+          "phases",
+          "items",
+          "totalDiscounts",
+          "discountReasonCode"
+        ],
+        "type": "object"
+      },
       "SavePrescriptionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -41505,6 +43177,24 @@
         ],
         "type": "object"
       },
+      "SeenPrice": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "net"
+        ],
+        "type": "object"
+      },
       "SeenSafety": {
         "additionalProperties": false,
         "properties": {
@@ -41654,6 +43344,16 @@
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
+          "dental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDental"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -41663,7 +43363,14 @@
             "type": "string"
           },
           "price": {
-            "$ref": "#/components/schemas/Money"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "updatedAt": {
             "format": "date-time",
@@ -41694,6 +43401,7 @@
           "currency",
           "price",
           "branchPrices",
+          "dental",
           "appointmentTypeIds",
           "active",
           "usedCount",
@@ -41798,6 +43506,148 @@
         ],
         "type": "string"
       },
+      "ServiceDental": {
+        "properties": {
+          "consentKind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fits": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentFit"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "lab": {
+            "type": "boolean"
+          },
+          "minutes": {
+            "maximum": 480,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "nameEn": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "per": {
+            "$ref": "#/components/schemas/TreatmentPer"
+          },
+          "plain": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "readyKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothKind"
+            },
+            "maxItems": 4,
+            "type": "array"
+          }
+        },
+        "required": [
+          "readyKey",
+          "fits",
+          "teeth",
+          "per",
+          "minutes",
+          "lab",
+          "consentKind",
+          "nameEn",
+          "plain"
+        ],
+        "type": "object"
+      },
+      "ServiceDentalInput": {
+        "additionalProperties": false,
+        "properties": {
+          "consentKind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fits": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentFit"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "lab": {
+            "type": "boolean"
+          },
+          "minutes": {
+            "maximum": 480,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "nameEn": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "per": {
+            "$ref": "#/components/schemas/TreatmentPer"
+          },
+          "plain": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothKind"
+            },
+            "maxItems": 4,
+            "type": "array"
+          }
+        },
+        "required": [
+          "fits",
+          "teeth",
+          "per",
+          "minutes",
+          "lab",
+          "consentKind",
+          "nameEn",
+          "plain"
+        ],
+        "type": "object"
+      },
       "ServiceDetail": {
         "properties": {
           "active": {
@@ -41826,6 +43676,16 @@
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
+          "dental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDental"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "draftsAffected": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -41846,7 +43706,14 @@
             "type": "string"
           },
           "price": {
-            "$ref": "#/components/schemas/Money"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "updatedAt": {
             "format": "date-time",
@@ -41877,6 +43744,7 @@
           "currency",
           "price",
           "branchPrices",
+          "dental",
           "appointmentTypeIds",
           "active",
           "usedCount",
@@ -41915,12 +43783,54 @@
         ],
         "type": "object"
       },
+      "ServicePriceRow": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceMinor"
+          }
+        },
+        "required": [
+          "id",
+          "expectVersion",
+          "price",
+          "currency"
+        ],
+        "type": "object"
+      },
       "ServicePriceSource": {
         "enum": [
           "branch",
           "clinic"
         ],
         "type": "string"
+      },
+      "ServiceRows": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Service"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
       },
       "ServiceSaved": {
         "properties": {
@@ -41950,6 +43860,16 @@
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
+          "dental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDental"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -41965,7 +43885,14 @@
             "type": "string"
           },
           "price": {
-            "$ref": "#/components/schemas/Money"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "updatedAt": {
             "format": "date-time",
@@ -41996,6 +43923,7 @@
           "currency",
           "price",
           "branchPrices",
+          "dental",
           "appointmentTypeIds",
           "active",
           "usedCount",
@@ -42015,6 +43943,9 @@
           "cursor": {
             "pattern": "^\\d{1,9}$",
             "type": "string"
+          },
+          "dental": {
+            "type": "boolean"
           },
           "limit": {
             "maximum": 100,
@@ -42931,6 +44862,29 @@
         ],
         "type": "object"
       },
+      "SetPricesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ServicePriceRow"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "rows"
+        ],
+        "type": "object"
+      },
       "SetReleaseRequest": {
         "additionalProperties": false,
         "properties": {
@@ -43348,6 +45302,25 @@
         "required": [
           "expectVersion",
           "expectServices"
+        ],
+        "type": "object"
+      },
+      "SignatureStroke": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "items": {
+              "maximum": 600,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 2000,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
         ],
         "type": "object"
       },
@@ -44410,6 +46383,42 @@
         "required": [
           "commandId",
           "expectVersion"
+        ],
+        "type": "object"
+      },
+      "StopPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "reason"
         ],
         "type": "object"
       },
@@ -46370,6 +48379,15 @@
         ],
         "type": "string"
       },
+      "ToothKind": {
+        "enum": [
+          "front",
+          "premolar",
+          "molar",
+          "milk"
+        ],
+        "type": "string"
+      },
       "ToothMarks": {
         "properties": {
           "bridge": {
@@ -47373,6 +49391,65 @@
         ],
         "type": "object"
       },
+      "TreatmentFit": {
+        "properties": {
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ToothDetail"
+            },
+            "maxItems": 24,
+            "type": "array"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ToothItem"
+          }
+        },
+        "required": [
+          "item",
+          "details"
+        ],
+        "type": "object"
+      },
+      "TreatmentPer": {
+        "enum": [
+          "tooth",
+          "unit",
+          "quadrant",
+          "arch",
+          "mouth",
+          "visit"
+        ],
+        "type": "string"
+      },
+      "TreatmentPick": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceMinor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readyKey": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "readyKey",
+          "price",
+          "currency"
+        ],
+        "type": "object"
+      },
       "TrendVital": {
         "enum": [
           "systolic",
@@ -48069,6 +50146,11 @@
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "offerDays": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer"
           },
           "overrideMaxPct": {
             "$ref": "#/components/schemas/PercentText"
@@ -48836,6 +50918,9 @@
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
+          "dental": {
+            "$ref": "#/components/schemas/ServiceDentalInput"
+          },
           "expectVersion": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -49235,7 +51320,17 @@
           "archive_password_easy",
           "placeholder_missing",
           "link_not_allowed",
-          "unknown_placeholder"
+          "unknown_placeholder",
+          "per_without_chart",
+          "no_price",
+          "record_needed",
+          "item_settled",
+          "choice_size",
+          "choice_taken",
+          "one_of_choice",
+          "empty_plan",
+          "guardian_needed",
+          "signature_short"
         ],
         "type": "string"
       },
@@ -56330,6 +58425,117 @@
         "x-permission": "billing.charge"
       }
     },
+    "/billing/plans/{id}/answers": {
+      "post": {
+        "operationId": "billingPlanAnswer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAnswered"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "Record what the patient accepts, refuses or has not decided, signed or said",
+        "x-permission": "dental.plans.accept"
+      }
+    },
     "/billing/rates": {
       "get": {
         "operationId": "billingRateHistory",
@@ -57031,6 +59237,114 @@
         "x-permission": "billing.setup.manage"
       }
     },
+    "/billing/services/dental": {
+      "post": {
+        "operationId": "billingDentalPick",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickTreatmentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRows"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Take ready treatments into the price list, with or without a price, all or none",
+        "x-permission": "billing.setup.manage"
+      }
+    },
+    "/billing/services/dental-ready": {
+      "get": {
+        "operationId": "billingDentalReady",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyTreatments"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Shifa’s ready dental treatments, without prices, and which the clinic has",
+        "x-permission": "billing.setup.manage"
+      }
+    },
     "/billing/services/frequent": {
       "get": {
         "operationId": "billingFrequentServices",
@@ -57110,6 +59424,85 @@
         },
         "summary": "The doctor’s most used services of the last 30 days in a branch",
         "x-permission": "billing.charge"
+      }
+    },
+    "/billing/services/prices": {
+      "put": {
+        "operationId": "billingPricesSet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPricesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRows"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Price several services at once, all or none; one line of history each",
+        "x-permission": "billing.setup.manage"
       }
     },
     "/billing/services/search": {
@@ -62365,6 +64758,77 @@
         "x-permission": "clinic.capabilities.view"
       }
     },
+    "/clinical/dental-services": {
+      "get": {
+        "operationId": "clinicalDentalServices",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanTreatments"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The dental treatments a plan can hold in a branch, with its prices",
+        "x-permission": "clinical.notes.view"
+      }
+    },
     "/clinical/diagnoses/search": {
       "post": {
         "operationId": "clinicalDiagnosesSearch",
@@ -62581,7 +65045,7 @@
           }
         },
         "summary": "Papers issued today in the active branch, without their content",
-        "x-permission": "clinical.documents.print"
+        "x-permission": "clinical.documents.print | dental.plans.view"
       }
     },
     "/clinical/documents/{id}": {
@@ -62662,7 +65126,7 @@
           }
         },
         "summary": "An issued document (writes one `clinical.document_opened` audit row)",
-        "x-permission": "clinical.notes.view"
+        "x-permission": "clinical.notes.view | dental.plans.view"
       }
     },
     "/clinical/documents/{id}/cancel": {
@@ -62855,7 +65319,7 @@
           }
         },
         "summary": "The stored PDF; of a cancelled document, a PDF that says so",
-        "x-permission": "clinical.documents.print"
+        "x-permission": "clinical.documents.print | dental.plans.view"
       }
     },
     "/clinical/documents/{id}/prints": {
@@ -64363,6 +66827,176 @@
         "x-permission": "clinical.notes.write"
       }
     },
+    "/clinical/patients/{id}/plans": {
+      "get": {
+        "operationId": "clinicalPatientPlans",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientPlans"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The patient’s dental plans, and what a new one can take (writes one `dental.chart_viewed` audit row)",
+        "x-permission": "clinical.notes.view"
+      },
+      "post": {
+        "operationId": "clinicalPlanMake",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakePlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "A new draft from planned records of the chart, by a dentist; no visit is needed",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/clinical/patients/{id}/reports": {
       "post": {
         "operationId": "clinicalReportAdd",
@@ -64905,6 +67539,571 @@
         },
         "summary": "The chart’s visits, files and documents newest first, by page, by type and doctor",
         "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/plans/{id}": {
+      "put": {
+        "operationId": "clinicalPlanSave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Save the whole draft, or the change of what was offered, which stays as it is",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/plans/{id}/draft/discard": {
+      "post": {
+        "operationId": "clinicalPlanDiscard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Drop the change of an offered plan; the offer stands as it is",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/plans/{id}/offer": {
+      "post": {
+        "operationId": "clinicalPlanOffer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Offer the plan: a numbered version with its prices, issued as a document",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/plans/{id}/paper": {
+      "get": {
+        "operationId": "clinicalPlanPaper",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "The draft as it would be printed if it were offered now (one audit row)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/plans/{id}/stop": {
+      "post": {
+        "operationId": "clinicalPlanStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Stop the plan, or take treatments off it, with a reason",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/plans/{id}/take-over": {
+      "post": {
+        "operationId": "clinicalPlanTakeOver",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Become the dentist of the plan",
+        "x-permission": "clinical.notes.write"
       }
     },
     "/clinical/prescriptions/{id}": {

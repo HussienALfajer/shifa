@@ -3,19 +3,12 @@
 // no two marks may look the same.
 
 import { Chart } from '@shifa/dental-chart/testing';
-import { PNG } from 'pngjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { documentHtml } from '../src/index.ts';
 import { convertToPdf, fontAssets, SERVER_FONT_CSS } from '../src/node.ts';
-import {
-  type PdfPage,
-  readPdf,
-  squash,
-  startPdfService,
-  type TestPdfService,
-} from '../test-harness/index.ts';
+import { readPdf, squash, startPdfService, type TestPdfService } from '../test-harness/index.ts';
 import { IMAGES, LOGO_ONLY } from './fixtures.ts';
-import { matchesGolden, UPDATE } from './golden.ts';
+import { grey, matchesGolden, UPDATE } from './golden.ts';
 import { fullMouth, longMouth, mouthPage } from './mouth-fixtures.ts';
 
 let service: TestPdfService;
@@ -29,17 +22,6 @@ const made = async (page: ReturnType<typeof mouthPage>, images = LOGO_ONLY) => {
   const html = documentHtml(page, images, { fontCss: SERVER_FONT_CSS });
   return readPdf(await convertToPdf(service.config, html, fontAssets(), { timeoutMs: 60_000 }));
 };
-
-/** What a black and white printer makes of it. */
-function grey({ png, ...rest }: PdfPage): PdfPage {
-  const out = new PNG({ width: png.width, height: png.height });
-  for (let i = 0; i < png.data.length; i += 4) {
-    const [r = 0, g = 0, b = 0, a = 0] = png.data.subarray(i, i + 4);
-    const y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-    out.data.set([y, y, y, a], i);
-  }
-  return { ...rest, png: out };
-}
 
 const PAPERS: readonly [string, () => ReturnType<typeof mouthPage>, typeof IMAGES, number][] = [
   ['a4-mouth', () => mouthPage(fullMouth()), LOGO_ONLY, 2],

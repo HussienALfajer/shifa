@@ -2,13 +2,14 @@
 // of the database's own checks: a test compares both, so a code without a meaning fails it.
 import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
+import { CURRENCY, DISCOUNT, DISCOUNT_REASON } from './words-money.ts';
 import { ONLINE_CODE_WORDS } from './words-online.ts';
 import { APP_CODE_WORDS } from './words-patient-app.ts';
+import { DENTAL_PAPERS, PLAN_CODE_WORDS } from './words-plans.ts';
 import { TEETH_CODE_WORDS } from './words-teeth.ts';
 
 type Words = Readonly<Record<string, string>>;
 
-const CURRENCY: Words = { SYP: 'ليرة سورية', TRY: 'ليرة تركية', USD: 'دولار أمريكي' };
 const SIDE: Words = { right: 'أيمن', left: 'أيسر', both: 'الجانبان' };
 const CERTAINTY: Words = { confirmed: 'مؤكد', provisional: 'مبدئي' };
 const PROBLEM: Words = { active: 'مستمر', resolved: 'انتهى' };
@@ -21,7 +22,6 @@ const VITAL: Words = {
   bmi: 'مؤشر كتلة الجسم',
 };
 const AGE: Words = { infant: 'رضيع', child: 'طفل', adult: 'بالغ' };
-const DISCOUNT: Words = { amount: 'مبلغ', percent: 'نسبة' };
 const FOLLOW_UP: Words = {
   '1w': 'بعد أسبوع',
   '2w': 'بعد أسبوعين',
@@ -55,6 +55,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   ...MESSAGE_CODE_WORDS,
   ...APP_CODE_WORDS,
   ...TEETH_CODE_WORDS,
+  ...PLAN_CODE_WORDS,
   ...ONLINE_CODE_WORDS,
   'visit_follow_up_plan.interval': { ...FOLLOW_UP, other: 'تاريخ اختاره الطبيب' },
   'appointment.status': {
@@ -133,7 +134,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   'cash_session_currency.currency': CURRENCY,
   'chart_problem.laterality': SIDE,
   'chart_problem.certainty': CERTAINTY,
-  'clinical_document.kind': { prescription: 'وصفة', dental_chart: 'مخطط الأسنان', ...REPORT_KIND },
+  'clinical_document.kind': { prescription: 'وصفة', ...DENTAL_PAPERS, ...REPORT_KIND },
   'clinical_document.state': { issued: 'صادرة', cancelled: 'ملغاة' },
   'clinical_document.signing': SIGNING,
   'clinical_document.cancel_reason': {
@@ -192,12 +193,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   'invoice.base_currency': CURRENCY,
   'invoice.currency_lock': { payment: 'ثبّتها قبض', deposit: 'ثبّتها إيداع' },
   'invoice.discount_kind': DISCOUNT,
-  'invoice.discount_reason_code': {
-    humanitarian: 'حالة إنسانية',
-    relative_or_staff: 'قريب أو من الفريق',
-    price_correction: 'تصحيح سعر',
-    other: 'غير ذلك',
-  },
+  'invoice.discount_reason_code': DISCOUNT_REASON,
   'invoice.void_reason_code': {
     wrong_service: 'خدمة خاطئة',
     wrong_patient: 'مريض آخر',
@@ -354,6 +350,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     signature: 'توقيع',
     stamp: 'ختم',
     document: 'وثيقة صادرة',
+    plan_signature: 'توقيع مريض على خطة علاج',
     report: 'تقرير',
   },
   'stored_file.mime': {

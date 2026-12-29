@@ -230,9 +230,7 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
             value={draft.price}
             disabled={readOnly}
             hint={
-              read !== null && priced
-                ? text('priceWas', { price: formatPrice(read.price) })
-                : symbol
+              read?.price && priced ? text('priceWas', { price: formatPrice(read.price) }) : symbol
             }
             onValueChange={(v) => {
               change({ price: v });
@@ -295,7 +293,7 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
           >
             {text('serviceActive')}
           </Switch>
-          {read !== null && priced && (
+          {read?.price && priced && (
             <p className="m-0 text-caption text-text-muted">
               {read.draftsAffected > 0
                 ? text('draftsKeep', {

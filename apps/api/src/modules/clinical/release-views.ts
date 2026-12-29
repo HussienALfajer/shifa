@@ -90,13 +90,17 @@ export const showOrHide = (row: ReleaseRow | undefined, chart: ChartState): Rele
 export const summaryActions = (row: ReleaseRow | undefined, chart: ChartState): ReleaseAction[] =>
   row?.state === 'shown' && chart === 'active' ? ['edit', 'hide'] : showOrHide(row, chart);
 
-/** A document cancelled as another patient's is never shown again, a printed mouth never at all. */
+/** Whether the patient may ever get the paper itself: not a printed mouth, nor an offer of a plan. */
+export const isReleased = ({ kind }: Pick<DocumentRow, 'kind'>): boolean =>
+  kind !== 'dental_chart' && kind !== 'dental_offer';
+
+/** A document cancelled as another patient's is never shown again. */
 export const actionsOn = (
-  { cancelReason, kind }: Pick<DocumentRow, 'cancelReason' | 'kind'>,
+  document: Pick<DocumentRow, 'cancelReason' | 'kind'>,
   row: ReleaseRow | undefined,
   chart: ChartState,
 ): ReleaseAction[] =>
-  cancelReason === 'wrong_patient' || kind === 'dental_chart' ? [] : showOrHide(row, chart);
+  document.cancelReason === 'wrong_patient' || !isReleased(document) ? [] : showOrHide(row, chart);
 
 /** Whether an issued document is shown now otherwise than its doctor asks at a second press. */
 export const tickedOtherwise = (

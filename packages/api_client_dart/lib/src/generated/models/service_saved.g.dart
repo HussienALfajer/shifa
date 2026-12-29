@@ -16,12 +16,17 @@ ServiceSaved _$ServiceSavedFromJson(Map<String, dynamic> json) => ServiceSaved(
       .toList(),
   code: json['code'] as String?,
   currency: $enumDecode(_$BillingCurrencyEnumMap, json['currency']),
+  dental: json['dental'] == null
+      ? null
+      : ServiceDental.fromJson(json['dental'] as Map<String, dynamic>),
   id: json['id'] as String,
   moved: (json['moved'] as List<dynamic>)
       .map((e) => ServiceTypeMoved.fromJson(e as Map<String, dynamic>))
       .toList(),
   name: json['name'] as String,
-  price: Money.fromJson(json['price'] as Map<String, dynamic>),
+  price: json['price'] == null
+      ? null
+      : Money.fromJson(json['price'] as Map<String, dynamic>),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   updatedByName: json['updatedByName'] as String?,
   usedCount: (json['usedCount'] as num).toInt(),
@@ -35,6 +40,7 @@ Map<String, dynamic> _$ServiceSavedToJson(ServiceSaved instance) =>
       'branchPrices': instance.branchPrices,
       'code': instance.code,
       'currency': instance.currency,
+      'dental': instance.dental,
       'id': instance.id,
       'moved': instance.moved,
       'name': instance.name,

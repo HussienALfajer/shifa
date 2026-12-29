@@ -179,6 +179,7 @@ export {
   vitalSet,
   vitalSetRevision,
 } from './clinical-vitals.ts';
+export * from './dental-plans.ts';
 export {
   ADDON_MODES,
   type AddonMode,
@@ -193,12 +194,7 @@ export {
   tenantOverride,
   tenantOverrideEvent,
 } from './entitlements.ts';
-export {
-  type ClinicExportState,
-  type ClinicExportStep,
-  clinicExport,
-  clinicExportPart,
-} from './exports.ts';
+export * from './exports.ts';
 export {
   FILE_PURPOSES,
   FILE_TYPES,

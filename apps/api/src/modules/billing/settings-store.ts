@@ -43,6 +43,7 @@ export interface BillingValues {
   overrideMaxPct: string;
   discountLimitPct: string;
   closeThresholdUnits: number;
+  offerDays: number;
   cashUnits: Record<Currency, string>;
 }
 
@@ -62,6 +63,7 @@ export async function billingValues(tx: Tx, tenantId: string): Promise<BillingVa
     overrideMaxPct: text(BILLING_KEYS.overrideMaxPct),
     discountLimitPct: text(BILLING_KEYS.discountLimitPct),
     closeThresholdUnits: v.get(BILLING_KEYS.closeThresholdUnits) as number,
+    offerDays: v.get(BILLING_KEYS.offerDays) as number,
     cashUnits: {
       SYP: text(CASH_UNIT_KEYS.SYP),
       TRY: text(CASH_UNIT_KEYS.TRY),
@@ -190,6 +192,7 @@ export async function settingsView(tx: Tx, tenantId: string, now: Date): Promise
     overrideMaxPct: values.overrideMaxPct,
     discountLimitPct: values.discountLimitPct,
     closeThresholdUnits: values.closeThresholdUnits,
+    offerDays: values.offerDays,
     expenseCategories: await expenseCategories(tx),
     updatedAt: setup?.updatedAt?.toISOString() ?? null,
     updatedByName: await nameOfUser(tx, setup?.updatedBy ?? null),

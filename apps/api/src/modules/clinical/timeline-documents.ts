@@ -24,7 +24,7 @@ export async function documentBranches(
 
 /** The kinds each filter shows; none for the filters of other rows. */
 export const KINDS_SHOWN: Readonly<Record<string, readonly DocumentKind[] | undefined>> = {
-  all: ['prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart'],
+  all: ['prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart', 'dental_offer'],
   prescriptions: ['prescription'],
   reports: ['sick_leave', 'medical_report', 'referral'],
 };

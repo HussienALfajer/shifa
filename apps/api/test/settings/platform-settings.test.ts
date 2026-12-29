@@ -118,6 +118,7 @@ describe('GET /platform/clinics/:id/settings (rows `set`, `setClinic`)', () => {
             ['billing.override_max_pct', '3', null],
             ['billing.discount_limit_pct', '10', null],
             ['billing.close_threshold_units', 2, null],
+            ['billing.offer_days', 30, null],
             ['billing.cash_unit.syp', '10', null],
             ['billing.cash_unit.try', '5', null],
             ['billing.cash_unit.usd', '1', null],

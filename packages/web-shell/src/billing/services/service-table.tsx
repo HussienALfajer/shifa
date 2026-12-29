@@ -63,7 +63,9 @@ export function ServiceTable({ items, branchName, typeName, onOpen }: TableProps
                 </td>
                 <td className={cell}>{text(CURRENCY_SHORT[s.currency])}</td>
                 <td className={`${cell} tabular-nums`}>
-                  {formatPrice(s.price)} {text(CURRENCY_SYMBOL[s.currency])}
+                  {s.price === null
+                    ? '—'
+                    : `${formatPrice(s.price)} ${text(CURRENCY_SYMBOL[s.currency])}`}
                 </td>
                 <td className={cell}>
                   {s.branchPrices.length === 0

@@ -70,6 +70,8 @@ export const CLINICAL_COMMAND_KINDS = [
   'teeth_write',
   'teeth_issue',
   'release_teeth',
+  // Every write on a dental plan, its target the plan (B-02-02)
+  'dental_plan',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 

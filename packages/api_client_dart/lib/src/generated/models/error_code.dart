@@ -549,6 +549,28 @@ enum ErrorCode {
   originalClosed('original_closed'),
   @JsonValue('has_visit')
   hasVisit('has_visit'),
+  @JsonValue('record_held')
+  recordHeld('record_held'),
+  @JsonValue('record_changed')
+  recordChanged('record_changed'),
+  @JsonValue('record_ended')
+  recordEnded('record_ended'),
+  @JsonValue('service_off')
+  serviceOff('service_off'),
+  @JsonValue('discount_limit')
+  discountLimit('discount_limit'),
+  @JsonValue('offer_changed')
+  offerChanged('offer_changed'),
+  @JsonValue('offer_expired')
+  offerExpired('offer_expired'),
+  @JsonValue('plan_stopped')
+  planStopped('plan_stopped'),
+  @JsonValue('item_done')
+  itemDone('item_done'),
+  @JsonValue('currency_off')
+  currencyOff('currency_off'),
+  @JsonValue('currency_in_use')
+  currencyInUse('currency_in_use'),
   @JsonValue('session_ended')
   sessionEnded('session_ended'),
   @JsonValue('app_too_old')

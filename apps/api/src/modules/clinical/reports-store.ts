@@ -157,7 +157,12 @@ export async function beginReplacement(
 ): Promise<ReportRow> {
   const { report } = Frozen.parse(document.content);
   const { id, kind, patientId, visitId, branchId, doctorMemberId } = document;
-  if (kind === 'prescription' || kind === 'dental_chart' || report === null)
+  if (
+    kind === 'prescription' ||
+    kind === 'dental_chart' ||
+    kind === 'dental_offer' ||
+    report === null
+  )
     throw new Error('not a report');
   const template = reportTemplate(kind);
   const row = await insertReport(tx, actor, {

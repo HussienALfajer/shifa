@@ -14,7 +14,8 @@ import { describe, expect, it } from 'vitest';
 import { BILLING_EXCEPTIONS, BILLING_OWNED } from './table-access.billing.ts';
 import {
   CLINICAL_EXCEPTIONS,
-  CLINICAL_OWNED,
+  CLINICAL_SIDE_OWNED,
+  DENTAL_PLANS_EXCEPTIONS,
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
@@ -128,7 +129,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   // A-06: billing (table-access.billing.ts)
   billing: BILLING_OWNED,
   // A-07: visits and the clinical record (table-access.clinical.ts)
-  clinical: CLINICAL_OWNED,
+  ...CLINICAL_SIDE_OWNED,
   // A-07-08: the clinic's bucket, uploads on their way, stored files
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
   // A-08-02: the letterhead, the layouts by version, each doctor's print profile
@@ -219,6 +220,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,
   clinical: { ...CLINICAL_EXCEPTIONS, ...CLINICAL_OF_PATIENTS },
+  'dental-plans': DENTAL_PLANS_EXCEPTIONS,
   reports: REPORTS_EXCEPTIONS,
   // The archive itself reads every table that @shifa/db's export decisions name, by their names
   exports: {

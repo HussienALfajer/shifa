@@ -82,6 +82,12 @@ export type ErrorFigures = Pick<
   | 'nextAllowedAt'
   | 'taken'
   | 'replyHandled'
+  | 'held'
+  | 'recordIds'
+  | 'itemIds'
+  | 'plans'
+  | 'serviceIds'
+  | 'readyKey'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

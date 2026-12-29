@@ -9,9 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  firstPostingAt: json['firstPostingAt'] == null
+  holds: json['holds'] == null
       ? null
-      : DateTime.parse(json['firstPostingAt'] as String),
+      : Money.fromJson(json['holds'] as Map<String, dynamic>),
   call: json['call'] == null
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
@@ -31,9 +31,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   clinicPhone: json['clinicPhone'] as String?,
   attemptsLeft: (json['attemptsLeft'] as num?)?.toInt(),
   confirmPct: json['confirmPct'] as String?,
-  conflicts: (json['conflicts'] as List<dynamic>?)
-      ?.map((e) => VisitConflict.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  bookingLimit: json['bookingLimit'] == null
+      ? null
+      : BookingLimit.fromJson(json['bookingLimit'] as Map<String, dynamic>),
   currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
   dailyLimit: (json['dailyLimit'] as num?)?.toInt(),
   decided: json['decided'] == null
@@ -59,17 +59,23 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   fields: (json['fields'] as List<dynamic>?)
       ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
       .toList(),
+  firstPostingAt: json['firstPostingAt'] == null
+      ? null
+      : DateTime.parse(json['firstPostingAt'] as String),
+  held: (json['held'] as List<dynamic>?)
+      ?.map((e) => HeldRecord.fromJson(e as Map<String, dynamic>))
+      .toList(),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
-  holds: json['holds'] == null
-      ? null
-      : Money.fromJson(json['holds'] as Map<String, dynamic>),
   invoice: json['invoice'] == null
       ? null
       : Invoice.fromJson(json['invoice'] as Map<String, dynamic>),
   invoiceId: json['invoiceId'] as String?,
+  itemIds: (json['itemIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   limit: (json['limit'] as num?)?.toInt(),
   limitPct: json['limitPct'] as String?,
   limitReached: json['limitReached'] == null
@@ -87,9 +93,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   ),
   maxBytes: (json['maxBytes'] as num?)?.toInt(),
   maxPct: json['maxPct'] as String?,
-  bookingLimit: json['bookingLimit'] == null
-      ? null
-      : BookingLimit.fromJson(json['bookingLimit'] as Map<String, dynamic>),
+  conflicts: (json['conflicts'] as List<dynamic>?)
+      ?.map((e) => VisitConflict.fromJson(e as Map<String, dynamic>))
+      .toList(),
   missing: (json['missing'] as num?)?.toInt(),
   month: json['month'] as StatementMonth?,
   nearest: (json['nearest'] as List<dynamic>?)
@@ -111,12 +117,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   payoutPreview: json['payoutPreview'] == null
       ? null
       : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  plans: (json['plans'] as List<dynamic>?)
+      ?.map((e) => CurrencyPlan.fromJson(e as Map<String, dynamic>))
+      .toList(),
   voice: json['voice'] == null
       ? null
       : VoiceSettings.fromJson(json['voice'] as Map<String, dynamic>),
-  prescription: json['prescription'] == null
-      ? null
-      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
   previous: json['previous'] as String?,
   printSettings: json['printSettings'] == null
       ? null
@@ -124,7 +131,11 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   rates: json['rates'] == null
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
+  readyKey: json['readyKey'] as String?,
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
+  recordIds: (json['recordIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   replyHandled: json['replyHandled'] == null
       ? null
       : ReplyHandled.fromJson(json['replyHandled'] as Map<String, dynamic>),
@@ -140,6 +151,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       .toList(),
   serviceCode: json['serviceCode'] as String?,
   serviceId: json['serviceId'] as String?,
+  serviceIds: (json['serviceIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   sessionId: json['sessionId'] as String?,
   sessionIds: (json['sessionIds'] as List<dynamic>?)
       ?.map((e) => e as String)
@@ -165,7 +179,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
+  prescription: json['prescription'] == null
+      ? null
+      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -194,9 +210,11 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'fieldKeys': ?instance.fieldKeys,
   'fields': ?instance.fields,
   'firstPostingAt': ?instance.firstPostingAt?.toIso8601String(),
+  'held': ?instance.held,
   'holds': ?instance.holds,
   'invoice': ?instance.invoice,
   'invoiceId': ?instance.invoiceId,
+  'itemIds': ?instance.itemIds,
   'limit': ?instance.limit,
   'limitPct': ?instance.limitPct,
   'limitReached': ?instance.limitReached,
@@ -216,11 +234,14 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'paid': ?instance.paid,
   'payoutPreview': ?instance.payoutPreview,
   'place': ?instance.place,
+  'plans': ?instance.plans,
   'prescription': ?instance.prescription,
   'previous': ?instance.previous,
   'printSettings': ?instance.printSettings,
   'rates': ?instance.rates,
+  'readyKey': ?instance.readyKey,
   'reason': ?instance.reason,
+  'recordIds': ?instance.recordIds,
   'replyHandled': ?instance.replyHandled,
   'reportDraft': ?instance.reportDraft,
   'requestHandled': ?instance.requestHandled,
@@ -228,6 +249,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'savedSections': ?instance.savedSections,
   'serviceCode': ?instance.serviceCode,
   'serviceId': ?instance.serviceId,
+  'serviceIds': ?instance.serviceIds,
   'sessionId': ?instance.sessionId,
   'sessionIds': ?instance.sessionIds,
   'shiftOverlap': ?instance.shiftOverlap,
@@ -514,6 +536,17 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.requestExpired: 'request_expired',
   ErrorCode.originalClosed: 'original_closed',
   ErrorCode.hasVisit: 'has_visit',
+  ErrorCode.recordHeld: 'record_held',
+  ErrorCode.recordChanged: 'record_changed',
+  ErrorCode.recordEnded: 'record_ended',
+  ErrorCode.serviceOff: 'service_off',
+  ErrorCode.discountLimit: 'discount_limit',
+  ErrorCode.offerChanged: 'offer_changed',
+  ErrorCode.offerExpired: 'offer_expired',
+  ErrorCode.planStopped: 'plan_stopped',
+  ErrorCode.itemDone: 'item_done',
+  ErrorCode.currencyOff: 'currency_off',
+  ErrorCode.currencyInUse: 'currency_in_use',
   ErrorCode.sessionEnded: 'session_ended',
   ErrorCode.appTooOld: 'app_too_old',
   ErrorCode.beingDeleted: 'being_deleted',
@@ -558,6 +591,8 @@ const _$CurrencyLockReasonEnumMap = {
   CurrencyLockReason.deposit: 'deposit',
 };
 
+const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};
+
 const _$SessionEndReasonEnumMap = {
   SessionEndReason.idle: 'idle',
   SessionEndReason.absolute: 'absolute',
@@ -582,5 +617,3 @@ const _$AppointmentStatusEnumMap = {
   AppointmentStatus.noShow: 'no_show',
   AppointmentStatus.cancelled: 'cancelled',
 };
-
-const _$PlaceKindEnumMap = {PlaceKind.city: 'city', PlaceKind.area: 'area'};

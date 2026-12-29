@@ -807,6 +807,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/plans/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record what the patient accepts, refuses or has not decided, signed or said */
+        post: operations["billingPlanAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/rates": {
         parameters: {
             query?: never;
@@ -928,6 +945,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/services/dental": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take ready treatments into the price list, with or without a price, all or none */
+        post: operations["billingDentalPick"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/services/dental-ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shifa’s ready dental treatments, without prices, and which the clinic has */
+        get: operations["billingDentalReady"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/services/frequent": {
         parameters: {
             query?: never;
@@ -938,6 +989,23 @@ export interface paths {
         /** The doctor’s most used services of the last 30 days in a branch */
         get: operations["billingFrequentServices"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/services/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Price several services at once, all or none; one line of history each */
+        put: operations["billingPricesSet"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1975,6 +2043,23 @@ export interface paths {
         patch: operations["clinicalClinicDrugChange"];
         trace?: never;
     };
+    "/clinical/dental-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The dental treatments a plan can hold in a branch, with its prices */
+        get: operations["clinicalDentalServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/diagnoses/search": {
         parameters: {
             query?: never;
@@ -2368,6 +2453,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinical/patients/{id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patient’s dental plans, and what a new one can take (writes one `dental.chart_viewed` audit row) */
+        get: operations["clinicalPatientPlans"];
+        put?: never;
+        /** A new draft from planned records of the chart, by a dentist; no visit is needed */
+        post: operations["clinicalPlanMake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/patients/{id}/reports": {
         parameters: {
             query?: never;
@@ -2464,6 +2567,108 @@ export interface paths {
         get: operations["clinicalChartTimeline"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the whole draft, or the change of what was offered, which stays as it is */
+        put: operations["clinicalPlanSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/draft/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drop the change of an offered plan; the offer stands as it is */
+        post: operations["clinicalPlanDiscard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer the plan: a numbered version with its prices, issued as a document */
+        post: operations["clinicalPlanOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/paper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The draft as it would be printed if it were offered now (one audit row) */
+        get: operations["clinicalPlanPaper"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop the plan, or take treatments off it, with a reason */
+        post: operations["clinicalPlanStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Become the dentist of the plan */
+        post: operations["clinicalPlanTakeOver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9569,6 +9774,18 @@ export interface components {
         AnnouncementStatus: "scheduled" | "active" | "ended";
         /** @enum {string} */
         AnnouncementTarget: "all" | "selected";
+        /** @enum {string} */
+        AnswerHow: "signed" | "spoken" | "app";
+        AnswerPlanRequest: {
+            answersVersion: number;
+            /** Format: uuid */
+            commandId: string;
+            guardian: components["schemas"]["PlanGuardianInput"] | null;
+            how: components["schemas"]["ClinicAnswerHow"];
+            items: components["schemas"]["PlanAnswerInput"][];
+            offerNumber: components["schemas"]["DocumentNumber"];
+            signature: components["schemas"]["PlanSignature"] | null;
+        };
         AppConfig: {
             latest: string;
             maintenanceUntil: string | null;
@@ -10032,6 +10249,7 @@ export interface components {
             confirmChangePct: string;
             discountLimitPct: string;
             expenseCategories: components["schemas"]["BillingExpenseCategory"][];
+            offerDays: number;
             overrideMaxPct: string;
             rounding: components["schemas"]["BillingRounding"];
             staleHours: number;
@@ -10776,6 +10994,8 @@ export interface components {
         CityList: {
             cities: components["schemas"]["City"][];
         };
+        /** @enum {string} */
+        ClinicAnswerHow: "signed" | "spoken";
         ClinicArea: {
             archived: boolean;
             /** Format: uuid */
@@ -11240,6 +11460,8 @@ export interface components {
             commandId: string;
         };
         /** @enum {string} */
+        ConsentKind: "general" | "extraction" | "root_canal" | "implant" | "orthodontics" | "whitening";
+        /** @enum {string} */
         ConsentWay: "in_person" | "own_phone";
         CopyBundleRequest: {
             /** Format: uuid */
@@ -11405,6 +11627,15 @@ export interface components {
         CreditMinor: string;
         /** @enum {string} */
         CurrencyLockReason: "payment" | "deposit";
+        CurrencyPlan: {
+            /** Format: uuid */
+            branchId: string;
+            currency: components["schemas"]["BillingCurrency"];
+            fileNumber: number;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+        };
         CurrentMedication: {
             anticoagulant: boolean;
             documentId: string | null;
@@ -11514,6 +11745,28 @@ export interface components {
             recordId: string;
             version: number;
         };
+        DentalPlan: {
+            allowed: components["schemas"]["PlanAction"][];
+            answers: components["schemas"]["PlanAnswerRow"][];
+            answersVersion: number;
+            /** Format: uuid */
+            branchId: string;
+            dentist: components["schemas"]["PlanDentist"];
+            discountReasonCode: components["schemas"]["DiscountReasonCode"] | null;
+            draftOf: components["schemas"]["PlanDraft"] | null;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["PlanItem"][];
+            name: string;
+            offer: components["schemas"]["PlanOffer"] | null;
+            phases: components["schemas"]["PlanPhase"][];
+            renewal: components["schemas"]["PlanDraft"] | null;
+            state: components["schemas"]["PlanState"];
+            stopped: components["schemas"]["PlanStopped"] | null;
+            totalDiscounts?: components["schemas"]["PlanTotalDiscount"][];
+            totals?: components["schemas"]["PlanTotal"][];
+            version: number;
+        };
         /** @enum {string} */
         Dentition: "primary" | "mixed" | "permanent";
         /** @enum {string} */
@@ -11540,6 +11793,35 @@ export interface components {
         DentitionValues: {
             dentition: components["schemas"]["Dentition"];
             milkTeeth: components["schemas"]["ToothNumber"][];
+        };
+        DeskItem: {
+            area: components["schemas"]["MouthArea"] | null;
+            choice: components["schemas"]["PlanChoice"] | null;
+            /** Format: uuid */
+            id: string;
+            minutes: number;
+            name: string;
+            net?: components["schemas"]["Money"];
+            phase: number;
+            state: components["schemas"]["PlanItemState"];
+            teeth: components["schemas"]["ToothNumber"][];
+        };
+        DeskPlan: {
+            answersVersion: number;
+            /** Format: uuid */
+            branchId: string;
+            dentistName: string;
+            /** Format: uuid */
+            documentId: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["DeskItem"][];
+            name: string;
+            offerNumber: components["schemas"]["DocumentNumber"];
+            phases: components["schemas"]["PlanPhase"][];
+            state: components["schemas"]["PlanState"];
+            totals?: components["schemas"]["PlanTotal"][];
+            validUntil: string;
         };
         /** @enum {string} */
         DeviceBattery: "free" | "restricted" | "unknown";
@@ -11697,14 +11979,14 @@ export interface components {
             storedCopy: components["schemas"]["StoredCopyState"];
         };
         /** @enum {string} */
-        DocumentKind: "prescription" | "sick_leave" | "medical_report" | "referral" | "dental_chart";
+        DocumentKind: "prescription" | "sick_leave" | "medical_report" | "referral" | "dental_chart" | "dental_offer";
         DocumentMark: {
             cancelledAt: string | null;
             kind: components["schemas"]["DocumentMarkKind"];
             printedAt: string | null;
         };
         /** @enum {string} */
-        DocumentMarkKind: "copy" | "cancelled";
+        DocumentMarkKind: "copy" | "cancelled" | "over";
         DocumentNumber: string;
         DocumentPrint: {
             /** Format: date-time */
@@ -11914,10 +12196,12 @@ export interface components {
             fields?: components["schemas"]["VitalOutsideLimits"][];
             /** Format: date-time */
             firstPostingAt?: string;
+            held?: components["schemas"]["HeldRecord"][];
             holds?: components["schemas"]["Money"];
             invoice?: components["schemas"]["Invoice"];
             /** Format: uuid */
             invoiceId?: string;
+            itemIds?: string[];
             limit?: number;
             limitPct?: string;
             limitReached?: components["schemas"]["LimitReached"];
@@ -11939,11 +12223,14 @@ export interface components {
             paid?: components["schemas"]["Money"];
             payoutPreview?: components["schemas"]["PayoutPreview"];
             place?: components["schemas"]["PlaceKind"];
+            plans?: components["schemas"]["CurrencyPlan"][];
             prescription?: components["schemas"]["Prescription"];
             previous?: string;
             printSettings?: components["schemas"]["PrintSettings"];
             rates?: components["schemas"]["RatesNow"];
+            readyKey?: string;
             reason?: components["schemas"]["SessionEndReason"];
+            recordIds?: string[];
             replyHandled?: components["schemas"]["ReplyHandled"];
             reportDraft?: components["schemas"]["ReportDraft"];
             requestHandled?: components["schemas"]["RequestHandled"];
@@ -11952,6 +12239,7 @@ export interface components {
             serviceCode?: string | null;
             /** Format: uuid */
             serviceId?: string;
+            serviceIds?: string[];
             /** Format: uuid */
             sessionId?: string;
             sessionIds?: string[];
@@ -11971,7 +12259,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "teeth_unsettled" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "teeth_unsettled" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "record_held" | "record_changed" | "record_ended" | "service_off" | "discount_limit" | "offer_changed" | "offer_expired" | "plan_stopped" | "item_done" | "currency_off" | "currency_in_use" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -12256,6 +12544,14 @@ export interface components {
             cause: components["schemas"]["UncheckedCause"] | null;
             state: components["schemas"]["SafetyState"];
         };
+        FreeRecord: {
+            area: components["schemas"]["MouthArea"] | null;
+            detail: components["schemas"]["ToothDetail"] | null;
+            item: components["schemas"]["ToothItem"];
+            recordIds: string[];
+            serviceIds: string[];
+            teeth: components["schemas"]["ToothNumber"][];
+        };
         FreeSlot: {
             freeRoomIds: string[];
             shiftId: components["schemas"]["WallTime"];
@@ -12324,6 +12620,8 @@ export interface components {
             lng: number;
         };
         /** @enum {string} */
+        GuardianRelation: "father" | "mother" | "guardian";
+        /** @enum {string} */
         HasKind: "has" | "gone";
         HealthAnswer: {
             items: string[];
@@ -12344,6 +12642,13 @@ export interface components {
         HealthStatus: {
             /** @constant */
             status: "ok";
+        };
+        HeldRecord: {
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** Format: uuid */
+            recordId: string;
         };
         HiddenClinicalList: {
             alsoHidden: components["schemas"]["ClinicalListKey"][];
@@ -12991,6 +13296,14 @@ export interface components {
         };
         LockSettingRequest: {
             value: number | string | boolean;
+        };
+        MakePlanRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            commandId: string;
+            name: string;
+            records: components["schemas"]["PlanRecord"][];
         };
         MarkVoiceClipRequest: {
             playedToEnd: boolean;
@@ -13798,6 +14111,17 @@ export interface components {
             patientName: string | null;
             startsAt: string | null;
         };
+        OfferPlanRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            seen: components["schemas"]["SeenPrice"][];
+            validUntil: string;
+        };
+        OfferPreview: {
+            images: components["schemas"]["PageImages"] | null;
+            page: components["schemas"]["PageData"];
+        };
         OfflineAppointment: {
             approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: date-time */
@@ -14363,6 +14687,8 @@ export interface components {
             /** @default null */
             mouth: components["schemas"]["MouthCopy"] | null;
             number: components["schemas"]["DocumentNumber"] | null;
+            /** @default null */
+            offer: components["schemas"]["PlanPaper"] | null;
             patient: components["schemas"]["FrozenPatient"];
             replacesNumber: components["schemas"]["DocumentNumber"] | null;
             /** @default null */
@@ -14450,6 +14776,24 @@ export interface components {
             followUp: string;
             found: string;
             todo: string;
+        };
+        PaperTotal: {
+            before: components["schemas"]["Money"];
+            currency: components["schemas"]["BillingCurrency"];
+            net: components["schemas"]["Money"];
+        };
+        PaperTreatment: {
+            accepted: boolean;
+            area: components["schemas"]["MouthArea"] | null;
+            choice: components["schemas"]["PlanChoice"] | null;
+            count: number;
+            discount: components["schemas"]["Money"];
+            name: string;
+            net: components["schemas"]["Money"];
+            per: components["schemas"]["TreatmentPer"];
+            phase: number;
+            teeth: components["schemas"]["ToothNumber"][];
+            unitPrice: components["schemas"]["Money"];
         };
         PasswordResetComplete: {
             password: string;
@@ -14854,6 +15198,13 @@ export interface components {
             items: components["schemas"]["PatientMovement"][];
             nextCursor: string | null;
         };
+        PatientPlans: {
+            free: components["schemas"]["FreeRecord"][];
+            held: components["schemas"]["HeldRecord"][];
+            mayWrite: boolean;
+            plans: components["schemas"]["DentalPlan"][];
+            treatments: components["schemas"]["PlanTreatment"][];
+        };
         PatientRealtimeToken: {
             channels: string[];
             /** Format: date-time */
@@ -15171,6 +15522,11 @@ export interface components {
             mine: components["schemas"]["DoctorPhrase"][];
             platform: components["schemas"]["PlatformPhrase"][];
         };
+        PickTreatmentsRequest: {
+            /** Format: uuid */
+            commandId: string;
+            picks: components["schemas"]["TreatmentPick"][];
+        };
         PlaceCheck: {
             note: string | null;
             state: components["schemas"]["PlaceCheckState"];
@@ -15212,6 +15568,28 @@ export interface components {
             reminders: components["schemas"]["PlanReminders"];
             version: number;
         };
+        /** @enum {string} */
+        PlanAction: "write" | "offer" | "answer" | "stop" | "take_over";
+        /** @enum {string} */
+        PlanAnswer: "yes" | "no" | "open";
+        PlanAnswerInput: {
+            answer: components["schemas"]["PlanAnswer"];
+            /** Format: uuid */
+            id: string;
+        };
+        PlanAnswerRow: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            guardian: components["schemas"]["PlanGuardian"] | null;
+            how: components["schemas"]["AnswerHow"];
+            items: components["schemas"]["PlanItemAnswer"][];
+            offerNumber: components["schemas"]["DocumentNumber"];
+        };
+        PlanAnswered: {
+            desk: components["schemas"]["DeskPlan"] | null;
+            plan: components["schemas"]["DentalPlan"] | null;
+        };
         PlanBundle: {
             allowed: components["schemas"]["ClinicalAction"][];
             /** Format: uuid */
@@ -15229,9 +15607,31 @@ export interface components {
             items: components["schemas"]["PlanBundle"][];
             limit: number;
         };
+        PlanChoice: {
+            /** Format: uuid */
+            groupId: string;
+            recommended: boolean;
+        };
+        PlanDentist: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         PlanDownPayment: {
             amount: components["schemas"]["Money"];
             paidReceiptId: string | null;
+        };
+        PlanDraft: {
+            discountReasonCode: components["schemas"]["DiscountReasonCode"] | null;
+            items: components["schemas"]["PlanItem"][];
+            phases: components["schemas"]["PlanDraftPhase"][];
+            totalDiscounts?: components["schemas"]["PlanTotalDiscount"][];
+            totals?: components["schemas"]["PlanTotal"][];
+        };
+        PlanDraftPhase: {
+            name: string | null;
+            was: number | null;
         };
         PlanFollowUpRequest: {
             /** Format: uuid */
@@ -15242,12 +15642,87 @@ export interface components {
         PlanFollowUpResult: {
             plannedFollowUp: components["schemas"]["VisitPlannedFollowUp"] | null;
         };
+        PlanGuardian: {
+            name: string;
+            relation: components["schemas"]["GuardianRelation"];
+        };
+        PlanGuardianInput: {
+            name: string;
+            relation: components["schemas"]["GuardianRelation"];
+        };
         PlanInstallmentInput: {
             amount: string;
             dueDate: string;
         };
+        PlanItem: {
+            allowed: components["schemas"]["PlanItemAction"][];
+            area: components["schemas"]["MouthArea"] | null;
+            choice: components["schemas"]["PlanChoice"] | null;
+            count: number;
+            discount?: components["schemas"]["InvoiceDiscount"] | null;
+            doneOn: string | null;
+            /** Format: uuid */
+            id: string;
+            minutes: number;
+            name: string;
+            net?: components["schemas"]["Money"];
+            part?: components["schemas"]["Money"];
+            per: components["schemas"]["TreatmentPer"];
+            phase: number;
+            plain: string;
+            priceSource?: components["schemas"]["ServicePriceSource"];
+            recordIds: string[];
+            /** Format: uuid */
+            serviceId: string;
+            state: components["schemas"]["PlanItemState"];
+            teeth: components["schemas"]["ToothNumber"][];
+            unitPrice?: components["schemas"]["Money"];
+        };
+        /** @enum {string} */
+        PlanItemAction: "answer" | "stop";
+        PlanItemAnswer: {
+            answer: components["schemas"]["PlanAnswer"];
+            /** Format: uuid */
+            id: string;
+        };
+        PlanItemInput: {
+            again?: boolean;
+            choice: components["schemas"]["PlanChoice"] | null;
+            count?: number;
+            discount: components["schemas"]["DiscountInput"] | null;
+            /** Format: uuid */
+            id: string;
+            phase: number;
+            recordIds: string[];
+            /** Format: uuid */
+            serviceId: string;
+        };
+        /** @enum {string} */
+        PlanItemState: "draft" | "offered" | "accepted" | "declined" | "expired" | "done" | "cancelled" | "impossible";
         /** @enum {string} */
         PlanKind: "plan" | "out";
+        PlanOffer: {
+            /** Format: uuid */
+            documentId: string;
+            number: components["schemas"]["DocumentNumber"];
+            /** Format: date-time */
+            offeredAt: string;
+            validUntil: string;
+        };
+        PlanPaper: {
+            items: components["schemas"]["PaperTreatment"][];
+            phases: components["schemas"]["PlanPhase"][];
+            totals: components["schemas"]["PaperTotal"][];
+            validUntil: string;
+        };
+        PlanPhase: {
+            name: string | null;
+        };
+        PlanRecord: {
+            recordIds: string[];
+            /** Format: uuid */
+            serviceId: string;
+        };
         PlanReminders: {
             clinicOn: boolean;
             on: boolean;
@@ -15262,6 +15737,44 @@ export interface components {
             downPayment: string;
             expectVersion: number;
             installments: components["schemas"]["PlanInstallmentInput"][];
+        };
+        PlanSignature: {
+            strokes: components["schemas"]["SignatureStroke"][];
+        };
+        /** @enum {string} */
+        PlanState: "draft" | "offered" | "accepted" | "part" | "declined" | "expired" | "completed" | "stopped";
+        PlanStopped: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            reason: string;
+        };
+        PlanTotal: {
+            accepted: components["schemas"]["Money"];
+            before: components["schemas"]["Money"];
+            currency: components["schemas"]["BillingCurrency"];
+            net: components["schemas"]["Money"];
+        };
+        PlanTotalDiscount: {
+            currency: components["schemas"]["BillingCurrency"];
+            kind: components["schemas"]["DiscountKind"];
+            value: string;
+        };
+        PlanTreatment: {
+            dental: components["schemas"]["ServiceDental"];
+            name: string;
+            price?: components["schemas"]["Money"];
+            priceSource?: components["schemas"]["ServicePriceSource"];
+            /** Format: uuid */
+            serviceId: string;
+        };
+        PlanTreatments: {
+            items: components["schemas"]["PlanTreatment"][];
+        };
+        PlanWriteRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
         };
         PlannedFollowUp: {
             date: string;
@@ -16274,6 +16787,18 @@ export interface components {
             /** Format: uuid */
             upTo?: string;
         };
+        /** @enum {string} */
+        ReadyGroup: "fillings" | "roots" | "crowns" | "dentures" | "cosmetic" | "surgery" | "implants" | "gums" | "children" | "orthodontics" | "xray" | "other";
+        ReadyTreatment: {
+            dental: components["schemas"]["ServiceDental"];
+            group: components["schemas"]["ReadyGroup"];
+            key: string;
+            name: string;
+            taken: boolean;
+        };
+        ReadyTreatments: {
+            items: components["schemas"]["ReadyTreatment"][];
+        };
         RealtimeToken: {
             channels: string[];
             /** Format: date-time */
@@ -17210,6 +17735,16 @@ export interface components {
             nearDefault: number;
             selfCheckIn: boolean;
         };
+        SavePlanRequest: {
+            /** Format: uuid */
+            commandId: string;
+            discountReasonCode: components["schemas"]["DiscountReasonCode"] | null;
+            expectVersion: number;
+            items: components["schemas"]["PlanItemInput"][];
+            name: string;
+            phases: components["schemas"]["PlanDraftPhase"][];
+            totalDiscounts: components["schemas"]["PlanTotalDiscount"][];
+        };
         SavePrescriptionRequest: {
             advice: string | null;
             /** Format: uuid */
@@ -17468,6 +18003,11 @@ export interface components {
             historyItemId: string;
             revision: number;
         };
+        SeenPrice: {
+            /** Format: uuid */
+            id: string;
+            net: components["schemas"]["Money"];
+        };
         SeenSafety: {
             allergies: components["schemas"]["SeenAllergy"][];
             state: components["schemas"]["SafetyState"];
@@ -17503,10 +18043,11 @@ export interface components {
             branchPrices: components["schemas"]["ServiceBranchPrice"][];
             code: string | null;
             currency: components["schemas"]["BillingCurrency"];
+            dental: components["schemas"]["ServiceDental"] | null;
             /** Format: uuid */
             id: string;
             name: string;
-            price: components["schemas"]["Money"];
+            price: components["schemas"]["Money"] | null;
             /** Format: date-time */
             updatedAt: string;
             updatedByName: string | null;
@@ -17531,18 +18072,40 @@ export interface components {
         };
         /** @enum {string} */
         ServiceChangeKind: "created" | "price" | "branch_price" | "currency" | "deactivated" | "reactivated";
+        ServiceDental: {
+            consentKind: components["schemas"]["ConsentKind"] | null;
+            fits: components["schemas"]["TreatmentFit"][];
+            lab: boolean;
+            minutes: number;
+            nameEn: string | null;
+            per: components["schemas"]["TreatmentPer"];
+            plain: string;
+            readyKey: string | null;
+            teeth: components["schemas"]["ToothKind"][];
+        };
+        ServiceDentalInput: {
+            consentKind: components["schemas"]["ConsentKind"] | null;
+            fits: components["schemas"]["TreatmentFit"][];
+            lab: boolean;
+            minutes: number;
+            nameEn: string | null;
+            per: components["schemas"]["TreatmentPer"];
+            plain: string;
+            teeth: components["schemas"]["ToothKind"][];
+        };
         ServiceDetail: {
             active: boolean;
             appointmentTypeIds: string[];
             branchPrices: components["schemas"]["ServiceBranchPrice"][];
             code: string | null;
             currency: components["schemas"]["BillingCurrency"];
+            dental: components["schemas"]["ServiceDental"] | null;
             draftsAffected: number;
             history: components["schemas"]["ServiceChange"][];
             /** Format: uuid */
             id: string;
             name: string;
-            price: components["schemas"]["Money"];
+            price: components["schemas"]["Money"] | null;
             /** Format: date-time */
             updatedAt: string;
             updatedByName: string | null;
@@ -17554,19 +18117,30 @@ export interface components {
             nextCursor: string | null;
             total: number;
         };
+        ServicePriceRow: {
+            currency: components["schemas"]["BillingCurrency"];
+            expectVersion: number;
+            /** Format: uuid */
+            id: string;
+            price: components["schemas"]["PriceMinor"];
+        };
         /** @enum {string} */
         ServicePriceSource: "branch" | "clinic";
+        ServiceRows: {
+            items: components["schemas"]["Service"][];
+        };
         ServiceSaved: {
             active: boolean;
             appointmentTypeIds: string[];
             branchPrices: components["schemas"]["ServiceBranchPrice"][];
             code: string | null;
             currency: components["schemas"]["BillingCurrency"];
+            dental: components["schemas"]["ServiceDental"] | null;
             /** Format: uuid */
             id: string;
             moved: components["schemas"]["ServiceTypeMoved"][];
             name: string;
-            price: components["schemas"]["Money"];
+            price: components["schemas"]["Money"] | null;
             /** Format: date-time */
             updatedAt: string;
             updatedByName: string | null;
@@ -17576,6 +18150,7 @@ export interface components {
         ServiceSearchRequest: {
             active?: components["schemas"]["ServiceActiveFilter"];
             cursor?: string;
+            dental?: boolean;
             limit?: number;
             text?: string;
         };
@@ -17772,6 +18347,11 @@ export interface components {
             password: string;
             token: components["schemas"]["SetupLinkToken"];
         };
+        SetPricesRequest: {
+            /** Format: uuid */
+            commandId: string;
+            rows: components["schemas"]["ServicePriceRow"][];
+        };
         SetReleaseRequest: {
             /** Format: uuid */
             commandId: string;
@@ -17857,6 +18437,9 @@ export interface components {
         SignVisitRequest: {
             expectServices: string;
             expectVersion: number;
+        };
+        SignatureStroke: {
+            points: number[];
         };
         SignedAmountMinor: string;
         /** @enum {string} */
@@ -18073,6 +18656,13 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             expectVersion: number;
+        };
+        StopPlanRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            items?: string[];
+            reason: string;
         };
         StopVerificationRequest: {
             /** Format: uuid */
@@ -18464,6 +19054,8 @@ export interface components {
         ToothImpossible: "no_tooth" | "implant_here" | "extraction_planned" | "plan_replacement_first" | "tooth_still_there" | "milk_tooth" | "canal_already_treated" | "no_space" | "already_recorded" | "needs_surfaces" | "needs_detail" | "not_for_dentition" | "not_beside" | "not_plannable" | "wrong_place" | "wrong_status" | "wrong_detail" | "tooth_in_bridge" | "needs_two_teeth" | "not_adjacent" | "no_gap" | "no_abutment" | "gap_is_abutment" | "tooth_is_pontic" | "implant_not_placed" | "wrong_role" | "still_needed" | "unknown_record" | "id_taken" | "not_allowed" | "nothing_to_undo" | "nothing_to_settle" | "changed_elsewhere" | "recorded_tooth_lost" | "chart_full";
         /** @enum {string} */
         ToothItem: "caries" | "fracture" | "root_remnant" | "periapical_lesion" | "mobility" | "impacted" | "partly_erupted" | "watch" | "missing" | "extracted" | "filling" | "crown" | "steel_crown" | "veneer" | "root_canal" | "post_core" | "implant" | "bridge" | "denture" | "pulpotomy" | "sealant" | "fluoride_varnish" | "space_maintainer" | "scaling";
+        /** @enum {string} */
+        ToothKind: "front" | "premolar" | "molar" | "milk";
         ToothMarks: {
             bridge: components["schemas"]["MouthBridge"] | null;
             canal: boolean;
@@ -18651,6 +19243,17 @@ export interface components {
             memberId: string;
             name: string;
         };
+        TreatmentFit: {
+            details: components["schemas"]["ToothDetail"][];
+            item: components["schemas"]["ToothItem"];
+        };
+        /** @enum {string} */
+        TreatmentPer: "tooth" | "unit" | "quadrant" | "arch" | "mouth" | "visit";
+        TreatmentPick: {
+            currency: components["schemas"]["BillingCurrency"];
+            price: components["schemas"]["PriceMinor"] | null;
+            readyKey: string;
+        };
         /** @enum {string} */
         TrendVital: "systolic" | "diastolic" | "pulse" | "temperature" | "spo2" | "weight" | "height" | "bmi";
         TurnAlerts: {
@@ -18802,6 +19405,7 @@ export interface components {
             discountLimitPct?: components["schemas"]["PercentText"];
             expectVersion: number;
             expenseCategories?: components["schemas"]["BillingExpenseCategoryInput"][];
+            offerDays?: number;
             overrideMaxPct?: components["schemas"]["PercentText"];
             staleHours?: number;
             sypDisplay?: boolean;
@@ -18926,6 +19530,7 @@ export interface components {
             branchPrices?: components["schemas"]["ServiceBranchPrice"][];
             code?: string | null;
             currency?: components["schemas"]["BillingCurrency"];
+            dental?: components["schemas"]["ServiceDentalInput"];
             expectVersion: number;
             name?: string;
             price?: components["schemas"]["PriceMinor"];
@@ -18980,7 +19585,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "unknown_tooth" | "teeth_not_allowed" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "unknown_tooth" | "teeth_not_allowed" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder" | "per_without_chart" | "no_price" | "record_needed" | "item_settled" | "choice_size" | "choice_taken" | "one_of_choice" | "empty_plan" | "guardian_needed" | "signature_short";
         /** @enum {string} */
         VerificationAction: "upload" | "send";
         VerificationCounts: {
@@ -22663,6 +23268,95 @@ export interface operations {
             };
         };
     };
+    billingPlanAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanAnswered"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingRateHistory: {
         parameters: {
             query: {
@@ -23226,6 +23920,104 @@ export interface operations {
             };
         };
     };
+    billingDentalPick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickTreatmentsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRows"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingDentalReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyTreatments"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingFrequentServices: {
         parameters: {
             query: {
@@ -23276,6 +24068,75 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingPricesSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPricesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRows"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27615,6 +28476,64 @@ export interface operations {
             };
         };
     };
+    clinicalDentalServices: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTreatments"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalDiagnosesSearch: {
         parameters: {
             query?: never;
@@ -29241,6 +30160,137 @@ export interface operations {
             };
         };
     };
+    clinicalPatientPlans: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientPlans"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanMake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MakePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalReportAdd: {
         parameters: {
             query?: never;
@@ -29643,6 +30693,448 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanDiscard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanPaper: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferPreview"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanTakeOver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalPlan"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

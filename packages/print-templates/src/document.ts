@@ -2,6 +2,7 @@
 // the PDF kept on the server (ADR-0034, ADR-0058; spec A-08 criteria 22, 23).
 import type { PageData, PageImages } from '@shifa/contracts';
 import { mouthSheet } from './mouth-page.ts';
+import { offerSheet } from './offer-page.ts';
 import { type PageOptions, pageHtml, type Sheet } from './parts.ts';
 import { prescriptionSheet } from './prescription.ts';
 import { reportSheet } from './report.ts';
@@ -18,6 +19,10 @@ function sheetOf({ page, images }: PrintedPage): Sheet {
   if (page.kind === 'dental_chart') {
     if (page.mouth === null) throw new Error('a dental_chart without its mouth');
     return mouthSheet(page, page.mouth, images);
+  }
+  if (page.kind === 'dental_offer') {
+    if (page.offer === null) throw new Error('a dental_offer without its plan');
+    return offerSheet(page, page.offer, images);
   }
   // A paper of a report without its words would print as a true one.
   if (page.report === null) throw new Error(`a ${page.kind} without its content`);

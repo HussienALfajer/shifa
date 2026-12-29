@@ -1,0 +1,28 @@
+{
+  "name": "@shifa/dental-plans",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The rules of dental plans (spec B-02a criteria 1–3, 5–12, 15, 24): Shifa's ready treatments, which fit a record of the chart, amounts and the spread of a discount, the state of a treatment and of a plan, the records a plan holds and the order of printing. Pure, shared by the API and the clinic web.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kinds": "./src/kinds.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@shifa/dental-chart": "workspace:*",
+    "@shifa/money": "workspace:*"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

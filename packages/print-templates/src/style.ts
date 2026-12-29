@@ -105,6 +105,20 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .keys .grey{border:0;background:#cfd6d3}
 .lines.words.two{columns:2;column-gap:7mm;font-size:.82em}
 .lines.words.two li{padding-block:.6mm;break-inside:avoid}
+.offered{margin-top:3mm}
+.offered h1{margin:0 0 1mm;font-size:1.3em;line-height:1.4;font-weight:700}
+.offered p,.sums p,.until{margin:0}
+.offered p{font-size:.86em}
+.row{display:grid;grid-template-columns:19mm minmax(0,1fr) 35mm 25mm 30mm;gap:0 2mm;padding-block:1.4mm;border-bottom:.2mm solid #76857e;font-size:.86em}
+.row span:not(.nb){display:block}
+.row.cols{padding-block:.6mm;border-bottom:.4mm solid #1d2a26;font-size:.78em;font-weight:700}
+[data-next]:has(>.cols):has(+.lines>.opens:first-child){display:none}
+.lines.offer li{display:block;padding:0;border:0}
+.lines.offer h2{margin:3mm 0 .5mm;font-size:1em;line-height:1.4}
+.sums{margin-top:3mm;padding:1.5mm 3mm;border:.25mm solid #76857e;border-radius:1mm;font-size:.9em}
+.until{margin-top:3mm;font-size:.86em}
+.signs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6mm;margin-top:7mm;font-size:.86em}
+.signs span{height:13mm;border-bottom:.25mm solid #1d2a26}
 .made{margin:2mm 0 0;font-size:.78em;color:#5b6a63}
 .space{flex:1!important}
 .sign{display:flex;justify-content:flex-end}

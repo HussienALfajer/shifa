@@ -104,6 +104,12 @@ export const PRODUCTION_PERMISSIONS = [
   // `clinical.notes.view` in the visit's branch; notes, diagnoses, «سُجّل خطأً» and signing stay the
   // dentist's (checked in the handler).
   { key: 'dental.chart.assist', sensitive: true },
+  // B-02-02 (spec B-02a Permissions; PLT-46): the reduced view of a patient's dental plans, without
+  // the chart, a note or a draft, and printing an offer (receptionist, owner, accountant); recording
+  // what the patient says of an offer (doctor, receptionist, owner). Amounts also need
+  // `billing.view`; who writes a plan is its dentist, by `clinical.notes.write`.
+  { key: 'dental.plans.view', sensitive: false },
+  { key: 'dental.plans.accept', sensitive: false },
   // A-11a-02 (spec A-11a Permissions; PLT-46): the clinic's public page (owner; a support session
   // reads), and what is offered online (owner and receptionist for the doctors of their branches,
   // a doctor their own only, decided in the handlers).

@@ -279,7 +279,27 @@ enum ValidationIssueReason {
   @JsonValue('link_not_allowed')
   linkNotAllowed('link_not_allowed'),
   @JsonValue('unknown_placeholder')
-  unknownPlaceholder('unknown_placeholder');
+  unknownPlaceholder('unknown_placeholder'),
+  @JsonValue('per_without_chart')
+  perWithoutChart('per_without_chart'),
+  @JsonValue('no_price')
+  noPrice('no_price'),
+  @JsonValue('record_needed')
+  recordNeeded('record_needed'),
+  @JsonValue('item_settled')
+  itemSettled('item_settled'),
+  @JsonValue('choice_size')
+  choiceSize('choice_size'),
+  @JsonValue('choice_taken')
+  choiceTaken('choice_taken'),
+  @JsonValue('one_of_choice')
+  oneOfChoice('one_of_choice'),
+  @JsonValue('empty_plan')
+  emptyPlan('empty_plan'),
+  @JsonValue('guardian_needed')
+  guardianNeeded('guardian_needed'),
+  @JsonValue('signature_short')
+  signatureShort('signature_short');
 
   const ValidationIssueReason(this.json);
 

@@ -21,6 +21,7 @@ class UpdateBillingSettingsRequest {
     this.confirmChangePct,
     this.discountLimitPct,
     this.expenseCategories,
+    this.offerDays,
     this.overrideMaxPct,
     this.staleHours,
     this.sypDisplay,
@@ -42,6 +43,8 @@ class UpdateBillingSettingsRequest {
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final List<BillingExpenseCategoryInput>? expenseCategories;
+  @JsonKey(includeIfNull: false)
+  final int? offerDays;
   @JsonKey(includeIfNull: false)
   final PercentText? overrideMaxPct;
   @JsonKey(includeIfNull: false)

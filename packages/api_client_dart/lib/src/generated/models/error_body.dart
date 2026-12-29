@@ -10,9 +10,11 @@ import 'appointment_status.dart';
 import 'billing_currency.dart';
 import 'booking_limit.dart';
 import 'currency_lock_reason.dart';
+import 'currency_plan.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'existing_drug.dart';
+import 'held_record.dart';
 import 'invoice.dart';
 import 'invoice_state.dart';
 import 'limit_reached.dart';
@@ -52,7 +54,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.firstPostingAt,
+    this.holds,
     this.call,
     this.candidates,
     this.cap,
@@ -62,7 +64,7 @@ class ErrorBody {
     this.clinicPhone,
     this.attemptsLeft,
     this.confirmPct,
-    this.conflicts,
+    this.bookingLimit,
     this.currency,
     this.dailyLimit,
     this.decided,
@@ -74,10 +76,12 @@ class ErrorBody {
     this.existingName,
     this.fieldKeys,
     this.fields,
+    this.firstPostingAt,
+    this.held,
     this.accessReason,
-    this.holds,
     this.invoice,
     this.invoiceId,
+    this.itemIds,
     this.limit,
     this.limitPct,
     this.limitReached,
@@ -86,7 +90,7 @@ class ErrorBody {
     this.lockReason,
     this.maxBytes,
     this.maxPct,
-    this.bookingLimit,
+    this.conflicts,
     this.missing,
     this.month,
     this.nearest,
@@ -96,12 +100,15 @@ class ErrorBody {
     this.pageChecks,
     this.paid,
     this.payoutPreview,
+    this.place,
+    this.plans,
     this.voice,
-    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
+    this.readyKey,
     this.reason,
+    this.recordIds,
     this.replyHandled,
     this.reportDraft,
     this.requestHandled,
@@ -109,6 +116,7 @@ class ErrorBody {
     this.savedSections,
     this.serviceCode,
     this.serviceId,
+    this.serviceIds,
     this.sessionId,
     this.sessionIds,
     this.shiftOverlap,
@@ -120,7 +128,7 @@ class ErrorBody {
     this.taken,
     this.until,
     this.visitIds,
-    this.place,
+    this.prescription,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -176,11 +184,15 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
+  final List<HeldRecord>? held;
+  @JsonKey(includeIfNull: false)
   final Money? holds;
   @JsonKey(includeIfNull: false)
   final Invoice? invoice;
   @JsonKey(includeIfNull: false)
   final String? invoiceId;
+  @JsonKey(includeIfNull: false)
+  final List<String>? itemIds;
   @JsonKey(includeIfNull: false)
   final int? limit;
   @JsonKey(includeIfNull: false)
@@ -219,6 +231,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
   @JsonKey(includeIfNull: false)
+  final List<CurrencyPlan>? plans;
+  @JsonKey(includeIfNull: false)
   final Prescription? prescription;
   @JsonKey(includeIfNull: false)
   final String? previous;
@@ -227,7 +241,11 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final RatesNow? rates;
   @JsonKey(includeIfNull: false)
+  final String? readyKey;
+  @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
+  @JsonKey(includeIfNull: false)
+  final List<String>? recordIds;
   @JsonKey(includeIfNull: false)
   final ReplyHandled? replyHandled;
   @JsonKey(includeIfNull: false)
@@ -242,6 +260,8 @@ class ErrorBody {
   final String? serviceCode;
   @JsonKey(includeIfNull: false)
   final String? serviceId;
+  @JsonKey(includeIfNull: false)
+  final List<String>? serviceIds;
   @JsonKey(includeIfNull: false)
   final String? sessionId;
   @JsonKey(includeIfNull: false)

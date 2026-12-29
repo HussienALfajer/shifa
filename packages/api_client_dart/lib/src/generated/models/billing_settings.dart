@@ -22,6 +22,7 @@ class BillingSettings {
     required this.confirmChangePct,
     required this.discountLimitPct,
     required this.expenseCategories,
+    required this.offerDays,
     required this.overrideMaxPct,
     required this.rounding,
     required this.staleHours,
@@ -43,6 +44,7 @@ class BillingSettings {
   final String confirmChangePct;
   final String discountLimitPct;
   final List<BillingExpenseCategory> expenseCategories;
+  final int offerDays;
   final String overrideMaxPct;
   final BillingRounding rounding;
   final int staleHours;

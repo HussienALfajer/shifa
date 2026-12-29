@@ -26,6 +26,7 @@ UpdateBillingSettingsRequest _$UpdateBillingSettingsRequestFromJson(
         (e) => BillingExpenseCategoryInput.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
+  offerDays: (json['offerDays'] as num?)?.toInt(),
   overrideMaxPct: json['overrideMaxPct'] as PercentText?,
   staleHours: (json['staleHours'] as num?)?.toInt(),
   sypDisplay: json['sypDisplay'] as bool?,
@@ -41,6 +42,7 @@ Map<String, dynamic> _$UpdateBillingSettingsRequestToJson(
   'discountLimitPct': ?instance.discountLimitPct,
   'expectVersion': instance.expectVersion,
   'expenseCategories': ?instance.expenseCategories,
+  'offerDays': ?instance.offerDays,
   'overrideMaxPct': ?instance.overrideMaxPct,
   'staleHours': ?instance.staleHours,
   'sypDisplay': ?instance.sypDisplay,

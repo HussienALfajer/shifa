@@ -59,6 +59,8 @@ describe('`permissions[]` in the session', () => {
       // A-12-03: the doctors' statements, read and paid.
       'commissions.pay',
       'commissions.view',
+      // B-02-02: a dental plan without the notes, to charge what was accepted.
+      'dental.plans.view',
       // A-07-08: every role sends files for its own purposes (here a receipt's photo).
       'files.use',
       'patients.view',

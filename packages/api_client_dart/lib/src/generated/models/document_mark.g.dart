@@ -26,4 +26,5 @@ Map<String, dynamic> _$DocumentMarkToJson(DocumentMark instance) =>
 const _$DocumentMarkKindEnumMap = {
   DocumentMarkKind.copy: 'copy',
   DocumentMarkKind.cancelled: 'cancelled',
+  DocumentMarkKind.over: 'over',
 };

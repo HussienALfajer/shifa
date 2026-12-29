@@ -9,6 +9,7 @@ import {
   placeKey,
   type Service,
   type ServiceChange,
+  ServiceDental,
 } from '@shifa/contracts';
 import { membership, service, serviceBranchPrice, servicePriceEvent, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
@@ -19,6 +20,10 @@ import { activeBranches } from './settings-store.ts';
 
 export type ServiceRow = typeof service.$inferSelect;
 export type BranchPriceRow = typeof serviceBranchPrice.$inferSelect;
+
+/** What it treats on the teeth, as it was written (B-02-02); null: no dental treatment. */
+export const dentalOf = (row: Pick<ServiceRow, 'dental'>): ServiceDental | null =>
+  row.dental === null ? null : ServiceDental.parse(row.dental);
 
 export const money = (currency: Currency, minor: bigint): Money => ({
   currency,
@@ -78,7 +83,8 @@ export async function serviceViews(tx: Tx, rows: readonly ServiceRow[]): Promise
     name: r.name,
     code: r.code,
     currency: r.currency,
-    price: money(r.currency, r.priceMinor),
+    price: r.priceMinor === null ? null : money(r.currency, r.priceMinor),
+    dental: dentalOf(r),
     branchPrices: prices
       .filter((p) => p.serviceId === r.id && open.has(p.branchId))
       .map((p) => ({ branchId: p.branchId, price: money(p.currency, p.priceMinor) })),
@@ -105,9 +111,11 @@ export function matches(row: ServiceRow, text: string | undefined): boolean {
   return placeKey(row.name).includes(term) || (row.code?.toLowerCase().startsWith(start) ?? false);
 }
 
-/** The active services as one branch charges them, by name. */
+/** The active services as one branch charges them, by name; without those that wait for a price. */
 export async function branchServices(tx: Tx, branchId: string): Promise<BranchService[]> {
-  const rows = (await tx.select().from(service).where(eq(service.active, true))).sort(byName);
+  const rows = (await tx.select().from(service).where(eq(service.active, true)))
+    .flatMap((r) => (r.priceMinor === null ? [] : [{ ...r, priceMinor: r.priceMinor }]))
+    .sort(byName);
   const ids = rows.map((r) => r.id);
   const own = new Map(
     (await branchPricesOf(tx, ids))

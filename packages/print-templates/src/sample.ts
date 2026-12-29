@@ -106,6 +106,7 @@ export const samplePage = (
   },
   report: null,
   mouth: null,
+  offer: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

@@ -1,0 +1,181 @@
+// Shifa's ready treatments: fillings, roots, crowns and dentures.
+import { GROWN, type ReadyTreatment, ready } from './ready-kinds.ts';
+
+const root = 'root_canal';
+
+export const REPAIRS: readonly ReadyTreatment[] = [
+  ready(
+    'filling_one',
+    'fillings',
+    ['حشوة ضوئية، سطح واحد', 'حشوة بيضاء صغيرة', 'Composite filling, one surface'],
+    30,
+    { on: ['filling', 'composite'], teeth: GROWN },
+  ),
+  ready(
+    'filling_two',
+    'fillings',
+    ['حشوة ضوئية، سطحان', 'حشوة بيضاء', 'Composite filling, two surfaces'],
+    45,
+    { on: ['filling', 'composite'], teeth: GROWN },
+  ),
+  ready(
+    'filling_large',
+    'fillings',
+    ['حشوة ضوئية، 3 سطوح أو أكثر', 'حشوة بيضاء كبيرة', 'Composite filling, three or more surfaces'],
+    60,
+    { on: ['filling', 'composite'], teeth: GROWN },
+  ),
+  ready('filling_amalgam', 'fillings', ['حشوة أملغم', 'حشوة معدنية', 'Amalgam filling'], 40, {
+    on: ['filling', 'amalgam'],
+  }),
+  ready(
+    'filling_glass',
+    'fillings',
+    ['حشوة زجاجية', 'حشوة بيضاء تطلق الفلورايد', 'Glass ionomer filling'],
+    30,
+    { on: ['filling', 'glass_ionomer'] },
+  ),
+  ready('filling_temporary', 'fillings', ['حشوة مؤقتة', 'حشوة مؤقتة', 'Temporary filling'], 20, {
+    on: ['filling', 'temporary'],
+  }),
+  ready(
+    'post_fibre',
+    'fillings',
+    ['قلب ووتد ليفي', 'دعامة داخل السن تحمل التاج', 'Fibre post and core'],
+    45,
+    { on: ['post_core', 'fibre'], teeth: GROWN },
+  ),
+  ready(
+    'post_metal',
+    'fillings',
+    ['قلب ووتد معدني مصبوب', 'دعامة معدنية داخل السن تحمل التاج', 'Cast post and core'],
+    45,
+    { on: ['post_core', 'cast_metal'], teeth: GROWN, lab: true },
+  ),
+  ready(
+    'root_front',
+    'roots',
+    ['معالجة لبّية لسن أمامي', 'سحب عصب', 'Root canal treatment, front tooth'],
+    60,
+    { on: ['root_canal'], teeth: ['front'], consent: root },
+  ),
+  ready(
+    'root_premolar',
+    'roots',
+    ['معالجة لبّية لضاحك', 'سحب عصب', 'Root canal treatment, premolar'],
+    75,
+    { on: ['root_canal'], teeth: ['premolar'], consent: root },
+  ),
+  ready('root_molar', 'roots', ['معالجة لبّية لرحى', 'سحب عصب', 'Root canal treatment, molar'], 90, {
+    on: ['root_canal'],
+    teeth: ['molar'],
+    consent: root,
+  }),
+  ready(
+    'root_again',
+    'roots',
+    ['إعادة معالجة لبّية', 'إعادة سحب العصب', 'Root canal retreatment'],
+    90,
+    {
+      on: ['root_canal'],
+      teeth: GROWN,
+      consent: root,
+    },
+  ),
+  ready('crown_zirconia', 'crowns', ['تاج زيركون', 'تاج أبيض يغطي السن', 'Zirconia crown'], 60, {
+    on: ['crown', 'zirconia'],
+    teeth: GROWN,
+    per: 'unit',
+    lab: true,
+  }),
+  ready(
+    'crown_porcelain_metal',
+    'crowns',
+    ['تاج خزف على معدن', 'تاج أبيض فوق معدن', 'Porcelain-fused-to-metal crown'],
+    60,
+    { on: ['crown', 'porcelain_metal'], teeth: GROWN, per: 'unit', lab: true },
+  ),
+  ready('crown_emax', 'crowns', ['تاج إيماكس', 'تاج خزفي أبيض', 'E.max crown'], 60, {
+    on: ['crown', 'emax'],
+    teeth: GROWN,
+    per: 'unit',
+    lab: true,
+  }),
+  ready('crown_metal', 'crowns', ['تاج معدني', 'تاج معدني يغطي السن', 'Metal crown'], 60, {
+    on: ['crown', 'metal'],
+    teeth: GROWN,
+    per: 'unit',
+    lab: true,
+  }),
+  ready(
+    'crown_temporary',
+    'crowns',
+    ['تاج مؤقت', 'تاج مؤقت حتى يجهز الدائم', 'Temporary crown'],
+    30,
+    {
+      on: ['crown', 'temporary'],
+      teeth: GROWN,
+      per: 'unit',
+    },
+  ),
+  ready(
+    'bridge_zirconia',
+    'crowns',
+    ['جسر زيركون', 'جسر أبيض يستند إلى السنين المجاورين', 'Zirconia bridge'],
+    60,
+    { on: ['bridge', 'zirconia'], per: 'unit', lab: true },
+  ),
+  ready(
+    'bridge_porcelain_metal',
+    'crowns',
+    [
+      'جسر خزف على معدن',
+      'جسر أبيض فوق معدن يستند إلى السنين المجاورين',
+      'Porcelain-fused-to-metal bridge',
+    ],
+    60,
+    { on: ['bridge', 'porcelain_metal'], per: 'unit', lab: true },
+  ),
+  ready(
+    'bridge_metal',
+    'crowns',
+    ['جسر معدني', 'جسر معدني يستند إلى السنين المجاورين', 'Metal bridge'],
+    60,
+    { on: ['bridge', 'metal'], per: 'unit', lab: true },
+  ),
+  ready(
+    'bridge_temporary',
+    'crowns',
+    ['جسر مؤقت', 'جسر مؤقت حتى يجهز الدائم', 'Temporary bridge'],
+    45,
+    { on: ['bridge', 'temporary'], per: 'unit' },
+  ),
+  ready(
+    'crown_recement',
+    'crowns',
+    ['إعادة إلصاق تاج أو جسر', 'إعادة لصق التاج أو الجسر', 'Recementing a crown or bridge'],
+    30,
+    { per: 'visit' },
+  ),
+  ready(
+    'denture_full',
+    'dentures',
+    ['طقم أسنان كامل للفك', 'أسنان متحركة لفك كامل', 'Full denture, one arch'],
+    60,
+    { on: ['denture', 'full'], per: 'arch', lab: true },
+  ),
+  ready(
+    'denture_partial',
+    'dentures',
+    ['طقم أسنان جزئي للفك', 'أسنان متحركة تعوّض بعض الأسنان', 'Partial denture, one arch'],
+    60,
+    { on: ['denture', 'partial'], per: 'arch', lab: true },
+  ),
+  ready(
+    'denture_repair',
+    'dentures',
+    ['إصلاح طقم أسنان', 'إصلاح الأسنان المتحركة', 'Denture repair'],
+    30,
+    { per: 'visit', lab: true },
+  ),
+];

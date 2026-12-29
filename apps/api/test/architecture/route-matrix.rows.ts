@@ -10,6 +10,7 @@ import { FILE_ROWS } from './route-matrix.files.ts';
 import { MESSAGING_ROWS } from './route-matrix.messaging.ts';
 import { MONEY_REPORT_ROWS } from './route-matrix.money-reports.ts';
 import { ONLINE_ROWS } from './route-matrix.online.ts';
+import { PLAN_ROWS } from './route-matrix.plans.ts';
 import { PRESCRIPTION_ROWS } from './route-matrix.prescriptions.ts';
 import { PUBLIC_ROWS } from './route-matrix.public.ts';
 import { RELEASE_ROWS } from './route-matrix.releases.ts';
@@ -64,6 +65,7 @@ export const CLINIC_ROWS: Matrix = {
   ...PRESCRIPTION_ROWS,
   ...REPORT_ROWS,
   // A-11b-03: what the clinic releases to the patient (route-matrix.releases.ts)
+  ...PLAN_ROWS,
   ...RELEASE_ROWS,
   // A-12-02: financial and activity reports (route-matrix.money-reports.ts)
   ...MONEY_REPORT_ROWS,

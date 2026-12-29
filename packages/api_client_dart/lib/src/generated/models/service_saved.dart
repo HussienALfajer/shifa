@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'billing_currency.dart';
 import 'money.dart';
 import 'service_branch_price.dart';
+import 'service_dental.dart';
 import 'service_type_moved.dart';
 
 part 'service_saved.g.dart';
@@ -19,6 +20,7 @@ class ServiceSaved {
     required this.branchPrices,
     required this.code,
     required this.currency,
+    required this.dental,
     required this.id,
     required this.moved,
     required this.name,
@@ -38,10 +40,13 @@ class ServiceSaved {
   @JsonKey(includeIfNull: true)
   final String? code;
   final BillingCurrency currency;
+  @JsonKey(includeIfNull: true)
+  final ServiceDental? dental;
   final String id;
   final List<ServiceTypeMoved> moved;
   final String name;
-  final Money price;
+  @JsonKey(includeIfNull: true)
+  final Money? price;
   final DateTime updatedAt;
   @JsonKey(includeIfNull: true)
   final String? updatedByName;

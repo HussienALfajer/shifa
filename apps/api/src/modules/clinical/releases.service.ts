@@ -41,6 +41,7 @@ import {
 } from './release-store.ts';
 import {
   actionsOn,
+  isReleased,
   mayRelease,
   mayReleaseFiles,
   releasedDocuments,
@@ -263,8 +264,8 @@ export class ReleasesService {
       if (!mine && !(await inStead(document.doctorMemberId))) {
         throw new ApiError(403, 'forbidden');
       }
-      // The mouth goes to the patient as a copy in their words, never as this paper.
-      if (document.kind === 'dental_chart') throw new ApiError(403, 'forbidden');
+      // The mouth, and a plan (B-02-04), go to the patient as copies in their words, never as papers.
+      if (!isReleased(document)) throw new ApiError(403, 'forbidden');
       const of = { documentId: id };
       const row = await changeRelease(tx, who, change, command, of, (before) => {
         if (shown && document.cancelReason === 'wrong_patient') {

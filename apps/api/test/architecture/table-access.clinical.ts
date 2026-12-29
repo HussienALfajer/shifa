@@ -2,7 +2,7 @@
 // first), kept beside it as table-access.billing.ts is.
 
 /** The tables the clinical module owns. */
-export const CLINICAL_OWNED: readonly string[] = [
+const CLINICAL_OWNED: readonly string[] = [
   // A-07-02: visits, their note by section, the texts a save replaced, kept command ids
   'visit',
   'visitSection',
@@ -64,6 +64,24 @@ export const CLINICAL_OWNED: readonly string[] = [
   'auditEvent',
 ];
 
+/** The tables the dental plans own (B-02-02): plans, what was offered, what the patient said. */
+const OWNED_BY_PLANS: readonly string[] = [
+  'dentalPlan',
+  'dentalPlanItem',
+  'dentalOffer',
+  'dentalOfferItem',
+  'dentalAnswer',
+  'dentalAnswerItem',
+  'auditEvent',
+];
+
+export const DENTAL_PLANS_EXCEPTIONS: Readonly<Record<string, string>> = {
+  membership: 'read: a plan and an answer name who wrote them (B-02a criteria 4, 12)',
+  branch: 'read: an offer ends with its last day in the zone of its branch (B-02a criterion 9)',
+};
+/** The two modules of the clinical side, by what they own. */
+export const CLINICAL_SIDE_OWNED = { clinical: CLINICAL_OWNED, 'dental-plans': OWNED_BY_PLANS };
+
 /** The clinical tables a chart merge of the patients module moves, each with its reason. */
 export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
   visit: 'a merge moves the other chart’s visits to the kept chart (A-03 criterion 8, A-07-02)',
@@ -79,6 +97,7 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
   clinicalDocument: 'a merge moves the other chart’s issued documents, as printed (A-08-03)',
   toothEvent: 'read: whether both charts have something on the teeth (B-01-03)',
   toothMerge: 'a merge keeps which visit’s teeth were whose (B-01-03)',
+  dentalPlan: 'a merge moves the other chart’s dental plans to the kept chart (B-02-02)',
   reportDraft: 'a merge moves the other chart’s open reports to the kept chart (A-08-05)',
 };
 

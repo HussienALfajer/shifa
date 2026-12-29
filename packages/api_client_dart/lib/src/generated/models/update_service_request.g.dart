@@ -19,6 +19,9 @@ UpdateServiceRequest _$UpdateServiceRequestFromJson(
       .toList(),
   code: json['code'] as String?,
   currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
+  dental: json['dental'] == null
+      ? null
+      : ServiceDentalInput.fromJson(json['dental'] as Map<String, dynamic>),
   name: json['name'] as String?,
   price: json['price'] as PriceMinor?,
 );
@@ -31,6 +34,7 @@ Map<String, dynamic> _$UpdateServiceRequestToJson(
   'branchPrices': ?instance.branchPrices,
   'code': ?instance.code,
   'currency': ?instance.currency,
+  'dental': ?instance.dental,
   'expectVersion': instance.expectVersion,
   'name': ?instance.name,
   'price': ?instance.price,

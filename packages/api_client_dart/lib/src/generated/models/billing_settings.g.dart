@@ -22,6 +22,7 @@ BillingSettings _$BillingSettingsFromJson(
   expenseCategories: (json['expenseCategories'] as List<dynamic>)
       .map((e) => BillingExpenseCategory.fromJson(e as Map<String, dynamic>))
       .toList(),
+  offerDays: (json['offerDays'] as num).toInt(),
   overrideMaxPct: json['overrideMaxPct'] as String,
   rounding: $enumDecode(_$BillingRoundingEnumMap, json['rounding']),
   staleHours: (json['staleHours'] as num).toInt(),
@@ -42,6 +43,7 @@ Map<String, dynamic> _$BillingSettingsToJson(BillingSettings instance) =>
       'confirmChangePct': instance.confirmChangePct,
       'discountLimitPct': instance.discountLimitPct,
       'expenseCategories': instance.expenseCategories,
+      'offerDays': instance.offerDays,
       'overrideMaxPct': instance.overrideMaxPct,
       'rounding': instance.rounding,
       'staleHours': instance.staleHours,
