@@ -104,8 +104,8 @@ const wordsOf = (text: DentalText, r: Held): string => {
   return `${text(r.subject === 'note' ? 'noteLabel' : 'diagnosisLabel')} ${words}`;
 };
 
-function Ended({ n, mouth, view, text }: Pick<Shared, 'n' | 'mouth' | 'view' | 'text'>) {
-  return [...mouth.records, ...mouth.diagnoses, ...mouth.notes]
+const endedOf = ({ n, mouth, view, text }: Pick<Shared, 'n' | 'mouth' | 'view' | 'text'>) =>
+  [...mouth.records, ...mouth.diagnoses, ...mouth.notes]
     .filter((r) => r.tooth === n)
     .flatMap((r) => {
       const why = whyEnded(text, r);
@@ -118,7 +118,6 @@ function Ended({ n, mouth, view, text }: Pick<Shared, 'n' | 'mouth' | 'view' | '
         </p>,
       ];
     });
-}
 
 function NoteField({ n, rec, text, old }: Pick<Shared, 'n' | 'rec' | 'text'> & { old: string }) {
   const key = noteKey(n);
@@ -255,6 +254,11 @@ export function ToothWords({ n, mouth, rec, text, view }: Shared) {
   const kept = other !== null && mouth.teeth.dentition !== 'primary' ? recordsAt(mouth, other) : [];
   const writes = rec.writing?.by === 'dentist';
   const open = rec.wordsOpen(n);
+  const ended = endedOf({ n, mouth, view, text });
+  const acts = rec.writing !== null && (writes || canSwap(mouth, n));
+  // Everything on it is above, among what was just recorded.
+  const held = rest.length + diagnoses.length + notes.length + ended.length + kept.length;
+  if (!acts && all.length > 0 && held === 0) return null;
   return (
     <section aria-label={text('recordedOn', { number: String(n) })} className={CARD}>
       {rest.length > 0 && <Records records={rest} rec={rec} text={text} view={view} />}
@@ -283,7 +287,7 @@ export function ToothWords({ n, mouth, rec, text, view }: Shared) {
           {r.values.text}
         </Word>
       ))}
-      <Ended n={n} mouth={mouth} view={view} text={text} />
+      {ended}
       {kept.length > 0 && (
         <p className={QUIET}>
           {text(isMilk(n) ? 'keptPermanent' : 'keptMilk', {
@@ -292,7 +296,7 @@ export function ToothWords({ n, mouth, rec, text, view }: Shared) {
           })}
         </p>
       )}
-      {rec.writing !== null && (writes || canSwap(mouth, n)) && (
+      {acts && (
         <div className={ROW}>
           {writes && (
             <>

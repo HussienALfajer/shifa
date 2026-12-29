@@ -52,6 +52,9 @@ export const drugsOf = (text: ClinicalText, { draft }: KeptPrescription): string
     ? text('keptRxAdvice')
     : draft.content.lines.map((l) => isolated(drugOf(l))).join('، ');
 
+/** How many of them there are: one row holds all of a visit's. */
+export const teethCount = ({ teeth: { queue, clashes, refused } }: KeptTeethRow): number =>
+  clashes.reduce((all, c) => all + c.mine.length, queue.length + refused.length);
 /** What was recorded on the teeth, in its order; what was taken back again tells nothing. */
 export const teethLines = (dental: DentalText, { teeth }: KeptTeethRow): string[] =>
   [...teeth.queue, ...teeth.clashes.flatMap((c) => c.mine), ...teeth.refused]

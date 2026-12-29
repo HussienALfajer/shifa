@@ -269,7 +269,6 @@
   "didSettledMouth": "اختير ما يبقى من الملفين المدموجين على الفم كله",
   "didRecord": "سجل على السن {number}",
   "didMouth": "سجل على الفم كله",
-  "dentitionWords": "نوع الأسنان",
   "undo": "تراجع",
   "layer": "ماذا تسجّل",
   "layerExisting": "موجود في الفم",
@@ -447,7 +446,6 @@
   "signWords": "ملاحظات وتشخيصات: {count}",
   "signHers": "منها بيد {name}: {count}، وتوقيعك يؤكدها.",
   "identity": "هوية المريض",
-  "fileOf": "ملف {number}",
   "drawing": "رسم الفم مجسّمًا أو مسطّحًا",
   "drawSolid": "مجسّم",
   "drawFlat": "مسطّح"

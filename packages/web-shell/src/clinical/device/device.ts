@@ -1,7 +1,8 @@
 // What this member keeps on this device in this clinic (slice A-07-16; spec A-07 criteria 27, 39, 43,
 // 58), apart from React: one per session, above every page.
 // * The note of each open visit and the draft of each open prescription (A-08-08) are kept as they are
-//   typed (`open-page.ts`), and so is what is recorded on the teeth of an open visit (B-01-05); vitals and diagnoses recorded without a connection join a queue.
+//   typed (`open-page.ts`), and so is what is recorded on the teeth of an open visit (B-01-05);
+//   vitals and diagnoses recorded without a connection join a queue.
 // * What no page has open goes by itself: at the start of the session, when the connection is back,
 //   and every 2 s to 60 s after a lost answer; oldest first, one tab at a time.
 // * A conflict or a refusal stops its row, which waits for its member (`problem`).

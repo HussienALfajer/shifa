@@ -1,8 +1,9 @@
 // What is written on an open page, a visit's note (slice A-07-16; spec A-07 criterion 27) or a
-// prescription's draft (A-08-08) or a visit's teeth (B-01-05), kept on the device as it is typed, online too: a closed tab or a
-// lost power loses at most the last moment. One page of the browser keeps the same note or draft at
-// a time (a lock each); another page with it only saves to the server, as before, until the first
-// one closes. What the device held from before is given back to the page first.
+// prescription's draft (A-08-08) or a visit's teeth (B-01-05), kept on the device as it is typed,
+// online too: a closed tab or a lost power loses at most the last moment. One page of the browser
+// keeps the same note or draft at a time (a lock each); another page with it only saves to the
+// server, as before, until the first one closes. What the device held from before is given back to
+// the page first.
 
 import type { KeptTeeth } from '../teeth/teeth-saver.ts';
 import type { KeptNote } from '../visit/note-saver.ts';

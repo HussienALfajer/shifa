@@ -5,7 +5,8 @@
 // of a patient on an anticoagulant; (4) the network goes, the page is lost, and what was recorded
 // comes back and goes by itself, unreadable on the disk; (5) two browsers on one tooth, compared;
 // (6) the assistant the owner allowed; (7) a phone; (8) the patient's file, read only; (9) signing;
-// (10) the solid mouth, once, without a graphics card. In order (the links are one-time). Every
+// (10) the solid mouth, once, without a graphics card; (11) the
+// assistant's switch on the team page, and the entitlement and the diagnoses in admin web. In order (the links are one-time). Every
 // screen looked at is axe clean in light and dark. The flat mouth is pressed: it draws at once.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import type { Mouth, TotpEnrolStart, Visit } from '@shifa/contracts';
@@ -29,6 +30,8 @@ const DESKTOP = {
 };
 const contexts: BrowserContext[] = [];
 let world: DentalWorld;
+let owner: Page;
+let admin: Page;
 let dentist: Page;
 /** The same dentist in another browser. */
 let tablet: Page;
@@ -119,7 +122,7 @@ test.beforeAll(async ({ browser }) => {
   };
   const clinic = seeded().clinics[39];
   if (!clinic) throw new Error('the fortieth seeded clinic is missing');
-  const [owner, admin] = [await page(), await page()];
+  [owner, admin] = [await page(), await page()];
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.owner.token, PASSWORD);
   await enrol(owner);
@@ -148,9 +151,10 @@ test.beforeAll(async ({ browser }) => {
   await tablet.goto(`${urls().clinic}/sign-in`);
   await expect(tablet.getByRole('heading', { level: 1 })).toBeVisible();
   await signInInPage(tablet, world.dentist.phone, PASSWORD);
-  await expectCall(tablet, 200, 'POST', '/auth/mfa/challenge', {
-    code: await nextCode(dentistKey),
-  });
+  if (dentistKey !== '')
+    await expectCall(tablet, 200, 'POST', '/auth/mfa/challenge', {
+      code: await nextCode(dentistKey),
+    });
 });
 
 test.afterAll(async () => {
@@ -214,14 +218,14 @@ test('(1) the tasks of the trial, on a mouth with nothing recorded, and one undo
   await saved(page);
   expect((await standing(world.fresh)).sort()).toEqual(
     [
-      '36 caries O existing',
+      '36 caries O finding',
       '16 filling MOD existing',
-      '12 missing  existing',
+      '12 missing  finding',
       '46 extracted  elsewhere',
       '26 root_canal  existing',
       '26 crown  planned',
-      '45 missing  existing',
-      '35 missing  existing',
+      '45 missing  finding',
+      '35 missing  finding',
       '34 bridge  planned',
       '35 bridge  planned',
       '36 bridge  planned',
@@ -241,7 +245,7 @@ test('(2) a child: the milk tooth, with the favourites that are for it', async (
   await pick(page, 'الإطباقي');
   await item(page, 'نخر').click();
   await saved(page);
-  expect(await standing(world.child)).toEqual(['75 caries O existing']);
+  expect(await standing(world.child)).toEqual(['75 caries O finding']);
   await look(page, 'b01-teeth-child');
 });
 
@@ -282,6 +286,7 @@ test('(4) without a network it is kept here unreadable, survives the page, and g
   await item(page, 'نخر').click();
   await expect(state(page)).toHaveText(/محفوظ على الجهاز، ينتظر الإرسال: 2/);
   await expect(page.getByRole('button', { name: 'توقيع' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'اثنان بانتظار الإرسال' })).toBeVisible();
   await look(page, 'b01-teeth-offline');
   const disk = await onDisk(page);
   expect(disk.length).toBeGreaterThan(0);
@@ -300,7 +305,7 @@ test('(4) without a network it is kept here unreadable, survives the page, and g
   await dentist.goto(urls().clinic);
   await expect
     .poll(async () => (await standing(world.records)).filter((r) => /^3[12] /.test(r)))
-    .toEqual(['31 crown  existing', '32 caries M existing']);
+    .toEqual(['31 crown  existing', '32 caries M finding']);
   await expect.poll(async () => (await onDisk(dentist)).length).toBe(0);
 });
 
@@ -330,7 +335,7 @@ test('(5) two browsers on one tooth: nothing is lost, and the dentist chooses', 
   await saved(page);
   await expect
     .poll(async () => (await standing(world.records)).filter((r) => r.startsWith('33 ')))
-    .toEqual(['33 caries M existing']);
+    .toEqual(['33 caries M finding']);
 });
 
 test('(6) the assistant the owner allowed records under their own name', async () => {
@@ -408,4 +413,21 @@ test('(10) the solid mouth comes up, and a tooth of it is chosen', async () => {
   await tooth(page, 46).click();
   await expect(card(page)).toContainText('46');
   await look(page, 'b01-teeth-solid');
+});
+
+test('(11) the switch on the team page, the entitlement and the list of diagnoses', async () => {
+  await owner.goto(`${urls().clinic}/team`);
+  await owner.getByText(world.assistant.name).click();
+  const allowed = owner.getByRole('switch', { name: /^التسجيل على مخطط الأسنان/ });
+  await expect(allowed).toBeChecked();
+  await look(owner, 'b01-teeth-team');
+
+  await admin.goto(`${urls().admin}/clinics/${seeded().clinics[39]?.tenantId ?? ''}`);
+  await admin.getByRole('tab', { name: 'الاشتراك والحدود' }).click();
+  await expect(admin.getByText('مخطط الأسنان', { exact: true })).toBeVisible();
+  await look(admin, 'b01-teeth-entitlement');
+  await admin.goto(`${urls().admin}/clinical-lists`);
+  await admin.getByRole('tab', { name: 'تشخيصات الأسنان' }).click();
+  await expect(admin.getByText('يكتب أطباء الأسنان التشخيص نصًا حرًا')).toBeVisible();
+  await look(admin, 'b01-teeth-lists');
 });

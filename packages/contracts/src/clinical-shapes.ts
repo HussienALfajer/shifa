@@ -80,7 +80,6 @@ export const MergedInto = z
   .object({ id: z.uuid(), fileNumber: z.int().min(1) })
   .meta({ id: 'MergedInto' });
 
-/** The chart in the header of every clinical screen; `mergedInto` on a merged chart (gap 17). */
 /**
  * What a visit or a chart has of the dental chart, told without reading it (that read is audited).
  * `record`: the member records in this visit now; `read`: read only; `off`: the clinic holds
@@ -89,6 +88,7 @@ export const MergedInto = z
 export const MouthAccess = z.enum(['record', 'read', 'off']).meta({ id: 'MouthAccess' });
 export type MouthAccess = z.infer<typeof MouthAccess>;
 
+/** The chart in the header of every clinical screen; `mergedInto` on a merged chart (gap 17). */
 export const PatientHead = z
   .object({
     id: z.uuid(),

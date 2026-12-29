@@ -14,7 +14,7 @@ import { type ClinicalText, useClinicalText } from '../text.ts';
 import { sentValues } from '../vitals/model.ts';
 import { NamedValues } from '../vitals/named-values.tsx';
 import { KeptRow } from './kept-row.tsx';
-import { drugsOf, momentOf, sectionsOf, teethLines } from './left.ts';
+import { drugsOf, momentOf, sectionsOf, teethCount, teethLines } from './left.ts';
 import { useDevice } from './provider.tsx';
 import { useKeptRemoval } from './removal.tsx';
 import {
@@ -35,11 +35,8 @@ function writeName(text: ClinicalText, row: KeptWrite): string {
       return text('keptDiagnosis', { name: nameOf(row.named) });
     case 'prescription':
       return text('keptRx', { drugs: drugsOf(text, row) });
-    case 'teeth': {
-      const { queue, clashes, refused } = row.teeth;
-      const count = clashes.reduce((all, c) => all + c.mine.length, queue.length + refused.length);
-      return text('keptTeethCount', { count });
-    }
+    case 'teeth':
+      return text('keptTeethCount', { count: teethCount(row) });
   }
 }
 
@@ -98,9 +95,11 @@ export function KeptTray() {
   const rows = [...drafts, ...writes];
   if (rows.length === 0) return null;
   const stopped = rows.filter((row) => row.problem !== null).length;
+  // As the page of the teeth counts them.
+  const waiting = rows.reduce((all, row) => all + ('teeth' in row ? teethCount(row) : 1), 0);
   const words = stopped
     ? text('keptTrayStopped', { count: stopped })
-    : text('keptTrayWaiting', { count: rows.length });
+    : text('keptTrayWaiting', { count: waiting });
   const visit = (id: string | null, name: string) =>
     id !== null && (
       <Link
@@ -121,7 +120,7 @@ export function KeptTray() {
       >
         {phone ? (
           <>
-            <span aria-hidden="true">{stopped || rows.length}</span>
+            <span aria-hidden="true">{stopped || waiting}</span>
             <span className="sr-only">{words}</span>
           </>
         ) : (

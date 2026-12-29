@@ -25,7 +25,7 @@ What `apps/clinic-web` and `apps/admin-web` share: the client, session, routing 
 - What waits on a device is encrypted, its key in memory only (ADR-0057, `clinical/device/`). A verification paper is never kept.
 
 ## One writer each
-- `clinical/visit/note-saver.ts` saves a note, `draft-saver.ts` and `report-saver.ts` a draft, `clinical/files/upload-queue.ts` sends a file, `voice/send-pack.ts` a pack, `messaging/proof.tsx` proves a phone. Do not write a second path beside them.
+- `clinical/visit/note-saver.ts` saves a note, `draft-saver.ts` and `report-saver.ts` a draft, `clinical/files/upload-queue.ts` sends a file, `voice/send-pack.ts` a pack, `messaging/proof.tsx` proves a phone, `clinical/teeth/teeth-saver.ts` records on the teeth. Do not write a second path beside them.
 - After a lost answer the same command is sent again with the same id (`patient-app/use-write.ts`).
 - `reporting/` shows the server's figures and computes none.
 - `voice/player.ts` says `onEnd` only when a clip was heard whole.

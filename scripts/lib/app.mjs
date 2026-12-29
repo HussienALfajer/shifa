@@ -12,7 +12,16 @@ const PORT_NAMES = {
   site: 'the booking site',
 };
 export const APPS = ['clinic', 'admin', 'booking'];
-export const ROLES = ['admin', 'owner', 'doctor', 'reception', 'accountant', 'owner-2'];
+export const ROLES = [
+  'admin',
+  'owner',
+  'doctor',
+  'reception',
+  'accountant',
+  'owner-2',
+  'dentist',
+  'assistant',
+];
 /** The iPhone 14 of the drawings' phone frame, and a desktop. */
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };

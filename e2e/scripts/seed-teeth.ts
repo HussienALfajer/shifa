@@ -61,7 +61,7 @@ interface Part {
 export async function teethOf(page: Page, patientId: string, visitId: string) {
   const mouth = `/clinical/patients/${patientId}/teeth?visitId=${visitId}`;
   const now = await expectCall<Mouth>(page, 200, 'GET', mouth);
-  const versions = new Map(now.versions.map((v) => [v.tooth as number, v.version] as const));
+  const versions = new Map(now.versions.map((v) => [v.tooth, v.version] as const));
   const send = async (kind: string, teeth: readonly number[], body: Said) => {
     const sent = {
       ...command(),

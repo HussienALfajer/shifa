@@ -241,6 +241,8 @@ describe('an assistant the owner allowed', () => {
     await take('معالجة لبّية');
     await flush(50);
     expect(server.events.at(-1)?.byName).toBe(HELPER);
+    // It stands above; under the picker there is no empty card.
+    expect(document.querySelector('section[aria-label="المسجّل على السن 26"]')).toBeNull();
     expect(one('[data-testid="visit-bar"]').textContent).toContain('ما تسجّله يحمل اسمك');
     expect(hasButton(document, 'توقيع')).toBe(false);
   });
