@@ -88,6 +88,9 @@ export const CLINICAL_ROWS: Matrix = {
   // the assistant's switch and whose visit it is).
   'GET /clinical/patients/:id/teeth': noteReaders,
   'POST /clinical/visits/:id/teeth': { ...noteReaders, doctor: 403, assistant: 403 },
+  // B-01-06: on paper by a dentist alone, which the matrix's doctor and assistant are not.
+  'POST /clinical/patients/:id/teeth/preview': { ...noteReaders, doctor: 403, assistant: 403 },
+  'POST /clinical/patients/:id/teeth/issue': { ...noteReaders, doctor: 403, assistant: 403 },
   'GET /me/dental-favourites': { ...noteWriters, doctor: 200 },
   // The matrix's doctor has no membership row: 403 past the permission.
   'PUT /me/dental-favourites': { ...noteWriters, doctor: 403 },
@@ -270,6 +273,20 @@ export const CLINICAL_SAMPLES: Readonly<Record<string, Sample>> = {
     body: { expectVersion: 1 },
   }),
   'GET /clinical/patients/:id/teeth': () => ({ url: chart('teeth') }),
+  'POST /clinical/patients/:id/teeth/preview': () => ({
+    url: chart('teeth/preview'),
+    body: { day: '2026-12-01', branchId: randomUUID() },
+  }),
+  'POST /clinical/patients/:id/teeth/issue': () => ({
+    url: chart('teeth/issue'),
+    body: {
+      commandId: randomUUID(),
+      day: '2026-12-01',
+      branchId: randomUUID(),
+      signing: 'hand',
+      versions: [],
+    },
+  }),
   'POST /clinical/visits/:id/teeth': () => ({
     url: `/clinical/visits/${randomUUID()}/teeth`,
     body: {
