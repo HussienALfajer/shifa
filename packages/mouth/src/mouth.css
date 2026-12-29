@@ -453,6 +453,14 @@
 }
 
 /* The mouth as the patient gets it: a light sheet in both themes, and the marks beside the words. */
+.patient-sheet {
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    var(--shifa-color-clinical-sheet-bg-light) 0,
+    var(--shifa-color-clinical-sheet-bg) 55%,
+    var(--shifa-color-clinical-sheet-bg-edge) 100%
+  );
+}
 .patient-arches {
   display: grid;
   gap: 4px;
@@ -464,29 +472,36 @@
   margin: 0;
   font-size: 14px;
 }
-.patient-arches svg {
-  display: block;
-  width: min(100%, 300px);
+.patient-jaw {
+  position: relative;
+  width: min(100%, 350px);
   margin-inline: auto;
 }
-.patient-arches [data-tooth] {
+.patient-jaw canvas {
+  display: block;
+  width: 100%;
+  opacity: 0;
+}
+.patient-jaw[data-ready] canvas {
+  opacity: 1;
+}
+.patient-jaw svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.patient-jaw [data-tooth] {
   cursor: pointer;
 }
-.patient-ring {
+.patient-cell {
   fill: transparent;
 }
-.patient-ring[data-chosen] {
-  fill: color-mix(in srgb, var(--shifa-color-brand-primary) 40%, transparent);
-}
-.patient-dot {
-  fill: var(--shifa-color-clinical-sheet-bg-light);
-  stroke: var(--shifa-color-status-info-fg);
-  stroke-width: 7;
-}
-.patient-dot[data-dot="found"] {
-  fill: var(--shifa-color-clinical-finding);
-  stroke: var(--shifa-color-clinical-sheet-bg-light);
-  stroke-width: 4;
+.patient-ring {
+  fill: none;
+  stroke: var(--shifa-color-brand-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 .patient-mark {
   display: inline-block;
@@ -495,7 +510,12 @@
   width: 0.7em;
   height: 0.7em;
   margin-inline-end: 0.45em;
-  border-radius: 3px;
+  border-radius: 50%;
+}
+.patient-mark[data-badge] {
+  display: block;
+  margin: 2px;
+  box-shadow: 0 0 0 1.5px var(--shifa-color-clinical-sheet-bg-light);
 }
 .patient-mark[data-kind="found"] {
   background: var(--shifa-color-clinical-finding);
@@ -504,18 +524,24 @@
   background: var(--shifa-color-clinical-existing);
 }
 .patient-mark[data-kind="plan"] {
+  border: 1.5px solid var(--shifa-color-clinical-planned);
   background: repeating-linear-gradient(
     45deg,
-    var(--shifa-color-bg-surface) 0 2px,
+    var(--shifa-color-clinical-sheet-bg-light) 0 2px,
     var(--shifa-color-clinical-planned) 2px 5px
   );
 }
 .patient-mark[data-kind="watch"] {
-  border: 2px solid var(--shifa-color-status-info-fg);
-  border-radius: 50%;
+  border: 0.22em solid currentcolor;
+  background: var(--shifa-color-clinical-sheet-bg-light);
 }
 .patient-mark[data-kind="gone"] {
-  border: 1px dashed var(--shifa-color-text-muted);
+  border: 1.5px dashed currentcolor;
+  border-radius: 38%;
+}
+.patient-mark[data-kind="gone"][data-badge] {
+  background: color-mix(in srgb, var(--shifa-color-clinical-sheet-bg-light) 35%, transparent);
+  box-shadow: none;
 }
 .patient-mark[data-kind="out"] {
   background:

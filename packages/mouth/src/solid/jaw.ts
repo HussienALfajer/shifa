@@ -57,9 +57,22 @@ export function* raiseTeeth(
   }
   const scale = jawScale(teeth.dentition);
   const way = archWay(upper, scale);
+  return raiseSeats(seatTeeth(list, way), { upper, scale, way, soft, told });
+}
+/** The teeth on these seats, and the tongue. */
+export function raiseSeats(
+  seats: readonly Seat[],
+  {
+    upper,
+    scale,
+    way,
+    soft,
+    told = false,
+  }: Pick<Jaw, 'upper' | 'way'> & { scale: number; soft: THREE.Material; told?: boolean },
+): Jaw {
   const group = new THREE.Group();
   const places = new Map(
-    seatTeeth(list, way).map((seat): [number, Place] => {
+    seats.map((seat): [number, Place] => {
       const coat = toothCoat(seat.height, seat.kind, told);
       const crown = new THREE.Mesh(crownOf(seat.n).geometry, coat.material);
       crown.applyMatrix4(seat.basis);
@@ -96,11 +109,11 @@ export const clear = (group: THREE.Group) => {
 };
 
 /** The gum for these marks, in place of the one that is there. */
-export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats): Steps<void> {
+export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats, keepsEnds = false): Steps<void> {
   const { upper, places, way, soft } = jaw;
   const formAt = (n: number) => formOf(marks[n] ?? NO_MARKS);
   const seats = [...places.values()].map((p) => p.seat);
-  const { geometry, inner } = buildRidge(upper, seats, formAt, way);
+  const { geometry, inner } = buildRidge(upper, seats, formAt, way, false, keepsEnds);
   yield;
   const ridge = new THREE.Mesh(geometry, coats.gum);
   ridge.name = 'ridge';

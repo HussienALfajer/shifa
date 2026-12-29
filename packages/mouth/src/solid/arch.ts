@@ -84,18 +84,27 @@ export function seatTeeth(list: readonly number[], way: (s: number) => Way): Sea
   }
   return seats.sort((a, b) => a.s - b.s);
 }
-/** One tooth that begins at `from` along the arch. */
-function seatOf(n: number, from: number, way: (s: number) => Way): Seat {
+/** How far along the arch a tooth reaches. */
+function wideOf(n: number): number {
+  const xs = shapeOf(n).occlusal.map((p) => p[0]);
+  return (Math.max(...xs) - Math.min(...xs)) * TOUCH;
+}
+/** The tooth `n` in the place of another, not wider than that one. */
+export function seatInstead(n: number, place: Seat, way: (s: number) => Way): Seat {
+  const size = Math.min(1, (place.half * 2) / wideOf(n));
+  return seatOf(n, Math.abs(place.s) - (wideOf(n) * size) / 2, way, size);
+}
+/** One tooth that begins at `from` along the arch; `size`: drawn smaller than it is. */
+function seatOf(n: number, from: number, way: (s: number) => Way, size = 1): Seat {
   const upper = isUpper(n);
   const dir = upper ? -1 : 1;
   const i = n % 10;
   const shape = shapeOf(n);
-  const xs = shape.occlusal.map((p) => p[0]);
   const ys = shape.occlusal.map((p) => p[1]);
-  const w = (Math.max(...xs) - Math.min(...xs)) * TOUCH;
+  const w = wideOf(n) * size;
   const mid = (from + w / 2) * (isRight(n) ? -1 : 1);
   const { p, t, n: out } = way(mid);
-  const { height } = crownOf(n);
+  const height = crownOf(n).height * size;
   // Milk teeth stand upright.
   const lean = LEAN[upper ? 'upper' : 'lower'][i] ?? 0;
   const tilt = THREE.MathUtils.degToRad(isMilk(n) ? lean * 0.4 : lean);
@@ -121,8 +130,11 @@ function seatOf(n: number, from: number, way: (s: number) => Way): Seat {
     s: mid,
     half: w / 2,
     height,
-    deepB: -Math.min(...ys),
-    deepL: Math.max(...ys),
-    basis: new THREE.Matrix4().makeBasis(t.clone().multiplyScalar(-1), o, up).setPosition(neck),
+    deepB: -Math.min(...ys) * size,
+    deepL: Math.max(...ys) * size,
+    basis: new THREE.Matrix4()
+      .makeBasis(t.clone().multiplyScalar(-1), o, up)
+      .scale(V(size, size, size))
+      .setPosition(neck),
   };
 }

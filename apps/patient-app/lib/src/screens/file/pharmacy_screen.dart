@@ -81,7 +81,7 @@ class _PharmacyState extends ConsumerState<_Pharmacy> {
     final paper = opened.paper;
     final person = ref.watch(familyProvider).value?.person(paper.personId);
     return AppPage(
-      title: words.paperTitle(paper),
+      title: words.paperTitle(paper, of: null),
       fallback: fallback,
       children: [
         // Whose it is, whole: the bar cuts a long name.

@@ -3,24 +3,25 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/booking.dart';
+import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/opened_paper.dart';
 import 'package:patient_app/src/app/papers.dart';
-import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/phone_screen.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/search.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
+import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
 import 'package:patient_app/src/screens/file/file_words.dart';
 import 'package:patient_app/src/screens/file/medical_page.dart';
+import 'package:patient_app/src/screens/file/mouth_page.dart';
 import 'package:patient_app/src/screens/file/paper_pages.dart';
-import 'package:patient_app/src/screens/loaded_view.dart';
+import 'package:patient_app/src/screens/file/paper_trouble.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/sheets.dart';
@@ -65,6 +66,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
   Widget build(BuildContext context) {
     final words = context.words;
     final view = ref.watch(openedPaperProvider(widget.id));
+    final online = ref.watch(onlineProvider);
     // The list already knows what it is, before its words are here.
     final listed = ref.watch(
       papersProvider.select(
@@ -78,15 +80,16 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
     final paper = opened?.paper ?? _listed;
     final title = paper == null
         ? words.patientFileTitle
-        : words.paperTitle(paper);
+        : words.paperTitle(paper, of: _person(paper));
     final trouble = _unreadable ? PaperTrouble.broken : view.trouble;
     if (trouble != null) {
       return AppPage(
         title: title,
         fallback: Routes.file,
         children: [
-          _Trouble(
+          PaperTroubleNotice(
             trouble,
+            isMouth: paper?.kind == PaperKind.teeth,
             error: view.error,
             phone: opened?.clinicPhone ?? _clinicPhone(paper),
             onRetry: _again,
@@ -98,7 +101,32 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       return AppPage(
         title: title,
         fallback: Routes.file,
-        children: [if (view.loading) const _Fetching()],
+        children: [
+          if (view.loading)
+            PaperFetching(isMouth: paper?.kind == PaperKind.teeth),
+        ],
+      );
+    }
+    if (opened.mouth case final mouth?) {
+      final hasNewer =
+          view.newer != null || _isNewer(listed, opened.paper) && !online;
+      return AppPage(
+        title: title,
+        fallback: Routes.file,
+        body: MouthPage(
+          // Another copy is another mouth: nothing of it is pressed yet.
+          key: ObjectKey(mouth),
+          mouth: mouth,
+          newer: hasNewer
+              ? NewerMouth(
+                  onShow: view.newer == null
+                      ? null
+                      : ref
+                            .read(openedPaperProvider(widget.id).notifier)
+                            .showNewer,
+                )
+              : null,
+        ),
       );
     }
     final share = [
@@ -150,14 +178,17 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
     context.go(Routes.search);
   }
 
+  /// Whether the list already names a copy that was sent after [kept].
+  static bool _isNewer(Paper? listed, Paper kept) =>
+      listed != null && listed.editedAt != kept.editedAt;
+
+  FamilyPerson? _person(Paper paper) =>
+      ref.watch(familyProvider).value?.person(paper.personId);
+
   /// By the link the paper came through.
   String? _clinicPhone(Paper? paper) => paper == null
       ? null
-      : ref
-            .read(familyProvider)
-            .value
-            ?.person(paper.personId)
-            ?.links
+      : _person(paper)?.links
             .where((link) => link.id == paper.linkId)
             .firstOrNull
             ?.clinicPhone;
@@ -252,7 +283,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
   String _summaryText(Paper paper, VisitSummary summary) {
     final words = context.words;
     return [
-      '${words.paperTitle(paper)} · ${dateText(paper.day)}',
+      '${words.paperTitle(paper, of: null)} · ${dateText(paper.day)}',
       [paper.doctorName, paper.clinicName].nonNulls.join(' · '),
       for (final (title, text) in _parts(words, summary)) '$title\n$text',
     ].join('\n\n');
@@ -333,96 +364,4 @@ class _Edited extends StatelessWidget {
       ].join('\n'),
     );
   }
-}
-
-class _Fetching extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.shifa.spacing;
-    return Semantics(
-      liveRegion: true,
-      child: ShifaCard(
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            spacing: spacing.space3,
-            children: [
-              ShifaSpinner(size: spacing.space6),
-              Say(context.words.patientFileFetching, centred: true),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Why a paper is not shown, and what can be done about it.
-class _Trouble extends ConsumerWidget {
-  const new(
-    this.trouble, {
-    required this.error,
-    required this.phone,
-    required this.onRetry,
-  });
-
-  final PaperTrouble trouble;
-  final AppError? error;
-
-  /// The clinic's, when it is known.
-  final String? phone;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.words;
-    final again = MainButton(
-      words.patientFileDownloadAgain,
-      () => unawaited(onRetry()),
-    );
-    switch (trouble) {
-      case PaperTrouble.withdrawn || PaperTrouble.gone:
-        final phone = this.phone;
-        return ShifaEmptyState(
-          glyph: ShifaGlyphs.eyeOff,
-          title: words.patientFileGoneTitle,
-          text: trouble == PaperTrouble.withdrawn
-              ? words.patientFileWithdrawnText
-              : words.patientFileGoneText,
-          action: phone == null
-              ? null
-              : MainButton.second(
-                  words.patientFileCallClinic,
-                  () => unawaited(_call(ref.read(phoneProvider), phone)),
-                  glyph: ShifaGlyphs.phone,
-                ),
-        );
-      case PaperTrouble.offline:
-        return ShifaEmptyState(
-          glyph: ShifaGlyphs.offline,
-          title: words.patientFileOfflinePaperTitle,
-          text: words.patientFileOfflinePaperText,
-          action: again,
-        );
-      case PaperTrouble.broken || PaperTrouble.slow:
-        return ShifaEmptyState(
-          glyph: ShifaGlyphs.warning,
-          title: words.patientFileBrokenTitle,
-          text: trouble == PaperTrouble.broken
-              ? words.patientFileBrokenText
-              : words.patientFileSlowText,
-          action: again,
-        );
-      case PaperTrouble.failed:
-        return FailedNotice(
-          error: error ?? const ServerError(),
-          onRetry: onRetry,
-        );
-    }
-  }
-
-  static Future<void> _call(Phone phone, String number) =>
-      phone.open(Uri(scheme: 'tel', path: number));
 }

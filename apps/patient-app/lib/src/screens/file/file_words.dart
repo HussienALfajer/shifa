@@ -1,5 +1,6 @@
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
+import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -8,18 +9,27 @@ const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /// What the app says of papers and their days.
 extension FileWords on AppWords {
-  /// «وصفة طبية»; an attachment by the name its clinic gave it.
-  String paperTitle(Paper paper) => switch (paper.kind) {
-    PaperKind.prescription => patientFilePaperPrescription,
-    PaperKind.leave => patientFilePaperLeave,
-    PaperKind.report => patientFilePaperReport,
-    PaperKind.referral => patientFilePaperReferral,
-    PaperKind.summary => patientFilePaperSummary,
-    PaperKind.attachment => paper.title ?? patientFilePaperAttachment,
-  };
+  /// «وصفة طبية»; an attachment by the name its clinic gave it, and a mouth
+  /// by the person it is [of].
+  String paperTitle(Paper paper, {required FamilyPerson? of}) =>
+      switch (paper.kind) {
+        PaperKind.prescription => patientFilePaperPrescription,
+        PaperKind.leave => patientFilePaperLeave,
+        PaperKind.report => patientFilePaperReport,
+        PaperKind.referral => patientFilePaperReferral,
+        PaperKind.summary => patientFilePaperSummary,
+        PaperKind.attachment => paper.title ?? patientFilePaperAttachment,
+        PaperKind.teeth => patientFilePaperTeeth(
+          to: of == null || of.isHolder ? 'self' : 'other',
+          name: of?.name.given ?? '',
+        ),
+        PaperKind.unknown => patientFilePaperUnknown,
+      };
 
   /// «وصفات»: many of them.
   String paperKinds(PaperKind kind) => switch (kind) {
+    PaperKind.teeth => patientFileKindTeeth,
+    PaperKind.unknown => '',
     PaperKind.prescription => patientFileKindPrescriptions,
     PaperKind.leave => patientFileKindLeaves,
     PaperKind.report => patientFileKindReports,
@@ -53,4 +63,6 @@ ShifaGlyphData paperGlyph(PaperKind kind) => switch (kind) {
   PaperKind.referral => ShifaGlyphs.arrowForward,
   PaperKind.summary => ShifaGlyphs.stethoscope,
   PaperKind.attachment => ShifaGlyphs.picture,
+  PaperKind.teeth => ShifaGlyphs.tooth,
+  PaperKind.unknown => ShifaGlyphs.download,
 };

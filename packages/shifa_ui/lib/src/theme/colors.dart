@@ -38,6 +38,12 @@ class ShifaColors {
     required this.inputBorder,
     required this.cardBg,
     required this.cardBorder,
+    required this.toothFinding,
+    required this.toothExisting,
+    required this.toothPlanned,
+    required this.mouthSheet,
+    required this.mouthSheetLight,
+    required this.mouthSheetEdge,
   });
 
   /// The colours of the light theme.
@@ -70,6 +76,12 @@ class ShifaColors {
     inputBorder: ShifaColorsLight.inputBorder,
     cardBg: ShifaColorsLight.cardBg,
     cardBorder: ShifaColorsLight.cardBorder,
+    toothFinding: ShifaColorsLight.colorClinicalFinding,
+    toothExisting: ShifaColorsLight.colorClinicalExisting,
+    toothPlanned: ShifaColorsLight.colorClinicalPlanned,
+    mouthSheet: ShifaColorsLight.colorClinicalSheetBg,
+    mouthSheetLight: ShifaColorsLight.colorClinicalSheetBgLight,
+    mouthSheetEdge: ShifaColorsLight.colorClinicalSheetBgEdge,
   );
 
   /// The colours of the dark theme.
@@ -102,6 +114,12 @@ class ShifaColors {
     inputBorder: ShifaColorsDark.inputBorder,
     cardBg: ShifaColorsDark.cardBg,
     cardBorder: ShifaColorsDark.cardBorder,
+    toothFinding: ShifaColorsDark.colorClinicalFinding,
+    toothExisting: ShifaColorsDark.colorClinicalExisting,
+    toothPlanned: ShifaColorsDark.colorClinicalPlanned,
+    mouthSheet: ShifaColorsDark.colorClinicalSheetBg,
+    mouthSheetLight: ShifaColorsDark.colorClinicalSheetBgLight,
+    mouthSheetEdge: ShifaColorsDark.colorClinicalSheetBgEdge,
   );
 
   /// The screen behind everything.
@@ -188,6 +206,24 @@ class ShifaColors {
   /// A card's outline.
   final Color cardBorder;
 
+  /// What a dentist found on a tooth.
+  final Color toothFinding;
+
+  /// What was done to a tooth.
+  final Color toothExisting;
+
+  /// What is planned for a tooth.
+  final Color toothPlanned;
+
+  /// The sheet a mouth lies on.
+  final Color mouthSheet;
+
+  /// Its lightest place, and what divides a mark from a tooth.
+  final Color mouthSheetLight;
+
+  /// Its edge.
+  final Color mouthSheetEdge;
+
   List<Color> get _values => [
     bgApp,
     bgSurface,
@@ -217,6 +253,12 @@ class ShifaColors {
     inputBorder,
     cardBg,
     cardBorder,
+    toothFinding,
+    toothExisting,
+    toothPlanned,
+    mouthSheet,
+    mouthSheetLight,
+    mouthSheetEdge,
   ];
 
   /// The colours a fraction [t] of the way from these to [other].
@@ -255,6 +297,12 @@ class ShifaColors {
       inputBorder: next(),
       cardBg: next(),
       cardBorder: next(),
+      toothFinding: next(),
+      toothExisting: next(),
+      toothPlanned: next(),
+      mouthSheet: next(),
+      mouthSheetLight: next(),
+      mouthSheetEdge: next(),
     );
   }
 

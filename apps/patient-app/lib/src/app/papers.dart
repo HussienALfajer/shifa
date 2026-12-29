@@ -1,6 +1,4 @@
-import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:patient_app/src/api/answers.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/phone_screen.dart';
@@ -44,13 +42,13 @@ class PapersNotifier extends CachedNotifier<PaperList> {
 
   @override
   Future<Json> ask() async {
-    final pages = <api.PaperList>[];
+    final pages = <PaperPage>[];
     String? cursor;
     do {
       final page = await ref.read(paperRepositoryProvider).page(cursor);
       if (!ref.mounted) return const {};
       pages.add(page);
-      cursor = page.nextCursor;
+      cursor = page.next;
       // The newest are read while the older ones are still on their way.
       if (cursor != null && state.value == null) {
         final json = await _json(pages);
@@ -61,7 +59,7 @@ class PapersNotifier extends CachedNotifier<PaperList> {
     return await _json(pages);
   }
 
-  Future<Json> _json(List<api.PaperList> pages) async {
+  Future<Json> _json(List<PaperPage> pages) async {
     final store = _storeNow;
     final failed = {for (final page in pages) ...page.unavailable};
     final before = store == null
@@ -69,20 +67,12 @@ class PapersNotifier extends CachedNotifier<PaperList> {
         : await store.docs(paperKind);
     final fresh = {
       for (final page in pages)
-        for (final paper in page.items) paper.id,
+        for (final row in page.items) row['id'],
     };
     final rows = [
       for (final page in pages)
-        for (final paper in page.items)
-          // The server names a mouth to an app from 0.2.0 on (B-01-08).
-          if (paper.kind != api.MyPaperKind.teeth)
-            {
-              'paper': plainJson(paper),
-              'part': LinkPart(
-                personId: paper.personId,
-                linkId: paper.linkId,
-              ).path,
-            },
+        for (final row in page.items)
+          {'paper': row, 'part': partOf(Paper.ofJson(row)).path},
       // A clinic that did not answer has not taken anything back.
       for (final doc in before)
         // Clinics are named here, and two may share a name: what one of them
@@ -103,8 +93,7 @@ class PapersNotifier extends CachedNotifier<PaperList> {
     for (final doc in await store.docs(openedPaperKind)) doc.id,
   ];
 
-  static Paper _paperOf(Json row) =>
-      Paper.of(api.Paper.fromJson(row['paper']! as Json));
+  static Paper _paperOf(Json row) => Paper.ofJson(row['paper']! as Json);
 
   @override
   PaperList read(Json json) {
@@ -171,9 +160,10 @@ class PapersNotifier extends CachedNotifier<PaperList> {
       final listed = ids[doc.id];
       final copy = doc.body['paper']! as Json;
       // Taken back; or void or changed since, and then the copy would still
-      // pass for good without a connection.
+      // pass for good without a connection. A mouth says its day, and stays
+      // until the newer one is seen.
       if (listed?['state'] != copy['state'] ||
-          listed?['editedAt'] != copy['editedAt']) {
+          (listed?['editedAt'] != copy['editedAt'] && copy['mouth'] == null)) {
         await _erase(store, doc);
       }
     }

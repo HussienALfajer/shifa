@@ -1,7 +1,7 @@
 // «مخطط أسناني» as the patient's phone shows it (slice B-01-07; spec B-01b criterion 12;
-// design/screens/dental-chart/send-preview): the copy's two arches, and under them all of it in words.
+// design/screens/dental-chart/send-preview): the still mouth, and under them all of it in words.
 import type { Schemas } from '@shifa/api-client-ts';
-import { PatientArches, type PatientKind, PatientMark } from '@shifa/mouth';
+import { type PatientKind, PatientMark, PatientMouthPicture } from '@shifa/mouth';
 import { Button, cn } from '@shifa/ui';
 import { type ReactNode, useId, useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
@@ -154,9 +154,9 @@ export function PatientMouth({
       </div>
       <div
         data-theme="light"
-        className="rounded-overlay border border-border-default bg-clinical-sheet-bg-light p-3 text-text-default"
+        className="patient-sheet rounded-overlay border border-border-default p-3 text-text-default"
       >
-        <PatientArches
+        <PatientMouthPicture
           teeth={copy.teeth}
           chosen={pressed}
           right={text('patientRight', { to })}

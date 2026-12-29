@@ -410,4 +410,5 @@ const List<ShifaGlyphData> newGlyphs = [
   ShifaGlyphs.download,
   ShifaGlyphs.rotate,
   ShifaGlyphs.banknote,
+  ShifaGlyphs.tooth,
 ];

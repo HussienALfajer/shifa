@@ -4816,6 +4816,9 @@ class AppWordsAr extends AppWords {
   String get patientFileKindSummaries => 'ملخصات';
 
   @override
+  String get patientFileKindTeeth => 'الأسنان';
+
+  @override
   String get patientFileKindsLabel => 'نوع الورقة';
 
   @override
@@ -4827,6 +4830,110 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientFileLockedTitle => 'ملفك مقفل';
+
+  @override
+  String patientFileMouthBy({
+    required String clinic,
+    required String date,
+    required String doctor,
+  }) {
+    return 'كما سجّله الطبيب يوم $date · $doctor · $clinic';
+  }
+
+  @override
+  String get patientFileMouthFetching => 'يُفتح مخطط الأسنان';
+
+  @override
+  String get patientFileMouthGoneTitle => 'لم يعد هذا المخطط متاحًا';
+
+  @override
+  String get patientFileMouthHas => 'ما في الفم من قبل';
+
+  @override
+  String get patientFileMouthHint => 'اضغط أي سن لتعرف ما فيه وما هو مخطط له.';
+
+  @override
+  String patientFileMouthKind({required String kind}) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'found': 'يحتاج علاجًا',
+      'watch': 'نراقبه',
+      'has': 'عولج',
+      'gone': 'سن غير موجود',
+      'plan': 'علاج مخطط له',
+      'other': 'قلع مخطط له',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String patientFileMouthLeft({required String to}) {
+    String _temp0 = intl.Intl.selectLogic(to, {
+      'son': 'يسار ابنك',
+      'daughter': 'يسار ابنتك',
+      'other': 'يسارك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientFileMouthNeeds => 'يحتاج متابعة أو علاجًا';
+
+  @override
+  String get patientFileMouthNewer => 'أرسل طبيبك نسخة أحدث من هذا المخطط.';
+
+  @override
+  String get patientFileMouthNewerOffline =>
+      'أرسل طبيبك نسخة أحدث من هذا المخطط. اتصل بالإنترنت لتراها.';
+
+  @override
+  String get patientFileMouthNoPlan => 'لا علاج مخطط له الآن.';
+
+  @override
+  String get patientFileMouthNote =>
+      'هذا ما سُجّل حتى ذلك اليوم. إن كان عندك سؤال فاسأل طبيبك في موعدك القادم.';
+
+  @override
+  String get patientFileMouthNothing => 'لا شيء مسجّل على الأسنان.';
+
+  @override
+  String get patientFileMouthNothingOn => 'لا شيء مسجّل على هذا السن.';
+
+  @override
+  String get patientFileMouthOfflineText =>
+      'لم تفتح هذا المخطط من قبل على هذا الهاتف. افتحه مرة مع اتصال، فيبقى محفوظًا عندك.';
+
+  @override
+  String get patientFileMouthOfflineTitle => 'يحتاج المخطط اتصالًا';
+
+  @override
+  String patientFileMouthPlan({required String what}) {
+    return 'مخطط له: $what';
+  }
+
+  @override
+  String patientFileMouthRight({required String to}) {
+    String _temp0 = intl.Intl.selectLogic(to, {
+      'son': 'يمين ابنك',
+      'daughter': 'يمين ابنتك',
+      'other': 'يمينك',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientFileMouthShowNewer => 'اعرض الأحدث';
+
+  @override
+  String patientFileMouthTooth({required String number}) {
+    return 'السن $number';
+  }
+
+  @override
+  String get patientFileMouthWhole => 'الفم كله';
+
+  @override
+  String get patientFileMouthWithdrawnText =>
+      'سحبته العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.';
 
   @override
   String get patientFileNeedsConnection => 'تحتاج اتصالًا';
@@ -4934,6 +5041,18 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientFilePaperSummary => 'ملخص الزيارة';
+
+  @override
+  String patientFilePaperTeeth({required String name, required String to}) {
+    String _temp0 = intl.Intl.selectLogic(to, {
+      'self': 'مخطط أسناني',
+      'other': 'مخطط أسنان $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientFilePaperUnknown => 'حدّث التطبيق لترى هذه الورقة';
 
   @override
   String patientFilePartClosed({required String clinics}) {
@@ -5086,6 +5205,13 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientFileUnlockReason => 'افتح ملفك الطبي';
+
+  @override
+  String get patientFileUpdateGo => 'حدّث التطبيق';
+
+  @override
+  String get patientFileUpdateText =>
+      'نسخة التطبيق على هاتفك أقدم من أن تعرض هذا النوع من الأوراق. بقية ملفك تعمل كالمعتاد.';
 
   @override
   String get patientFileWhoOpened => 'من فتحه؟';
