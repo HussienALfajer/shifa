@@ -15,6 +15,7 @@ import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from './exam
 import { MouthScreen } from './mouth/mouth-screen.tsx';
 import type { Exam } from './perio/model.ts';
 import type { Before } from './perio/use-entry.ts';
+import { PlansPage } from './plans/plans-page.tsx';
 import { kept } from './session/log.ts';
 import { SessionPage } from './session/session-page.tsx';
 import { boneFindings } from './skeleton/example.ts';
@@ -60,6 +61,9 @@ const inSession = () => location.hash === '#session' || kept() !== undefined;
 /** The drawings of B-01: built with `vite build --mode visit`, or opened at `#visit`. */
 const inVisit = () => import.meta.env.MODE === 'visit' || location.hash === '#visit';
 
+/** The drawings of B-02: built with `vite build --mode plans`, or opened at `#case=…` there. */
+const inPlans = import.meta.env.MODE === 'plans';
+
 export function App() {
   const [session, setSession] = useState(inSession);
   const [start, setStart] = useState<Start>('example');
@@ -73,6 +77,15 @@ export function App() {
     document.documentElement.dataset['theme'] = theme;
   }, [theme]);
 
+  if (inPlans) {
+    return (
+      <DirectionProvider dir="rtl" lang="ar">
+        <ThemeProvider theme={theme}>
+          <PlansPage theme={theme} onTheme={setTheme} />
+        </ThemeProvider>
+      </DirectionProvider>
+    );
+  }
   if (inVisit()) {
     return (
       <DirectionProvider dir="rtl" lang="ar">
