@@ -217,11 +217,29 @@ function givenNow({ stored: { totalDiscounts }, kept, unshared, lines }: PricedD
     totalDiscounts.filter((d) => !dec(d.value).isZero()).map((d) => d.currency),
   );
   const anew = (l: PlanLine) => isAsked(l) && (!kept.has(l.id) || shared.has(l.currency));
-  const off = new Map<Currency, bigint>();
+  const partBefore = new Map(unshared.map((l) => [l.id, l.part]));
+  let share = discountShareOf(unshared.filter(anew), totalDiscounts);
+  /** The money, of several choices the largest: one of them is taken. */
+  const given = new Map<string, { currency: Currency; minor: bigint }>();
   for (const l of lines.filter(anew)) {
-    off.set(l.currency, (off.get(l.currency) ?? 0n) + ownDiscountOf(l) + l.part);
+    const before = partBefore.get(l.id) ?? 0n;
+    const all = ownDiscountOf(l) + l.part;
+    if (before > 0n && l.part > before) {
+      // Discounts on one total after another add up here, however large the total beside it is.
+      const alone = dec(all)
+        .times(100)
+        .dividedBy(dec(grossOf(l)));
+      if (alone.greaterThan(share)) share = alone;
+    }
+    const minor = kept.has(l.id) ? l.part - before : all;
+    const place = `${l.currency} ${l.choice?.groupId ?? l.id}`;
+    if (minor > (given.get(place)?.minor ?? 0n)) given.set(place, { currency: l.currency, minor });
   }
-  return { share: discountShareOf(unshared.filter(anew), totalDiscounts), off };
+  const off = new Map<Currency, bigint>();
+  for (const { currency, minor } of given.values()) {
+    off.set(currency, (off.get(currency) ?? 0n) + minor);
+  }
+  return { share, off };
 }
 
 export interface Approver {

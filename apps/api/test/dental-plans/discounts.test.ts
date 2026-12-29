@@ -96,6 +96,29 @@ describe('one above the limit (criterion 8)', () => {
     expect(second).toMatchObject({ discountReasonCode: 'humanitarian' });
   });
 
+  it('of several choices covers the one that is taken; of one offered before, what is new', async () => {
+    const reason = { discountReasonCode: 'humanitarian' };
+    const groupId = randomUUID();
+    const three = [0, 1, 2].map((i) =>
+      fresh('scaling', { discount: HALF, choice: { groupId, recommended: i === 0 } }),
+    );
+    const plan = await made(w, giver, await newChart(w), []);
+    const given = await saved(w, giver, plan, { items: three, ...reason });
+    const mine = planOf(await takeOverRaw(w, me, given));
+    const apart = savingItems(mine).map((i) => ({ ...i, choice: null }));
+    expect(refusal(await saveRaw(w, me, mine, { items: apart }))).toEqual(LIMIT);
+
+    const { plan: half } = await approved();
+    const first = await offered(w, me, half, WEEK);
+    const theirs = planOf(await takeOverRaw(w, giver, first));
+    const totalDiscounts = [{ currency: 'SYP', kind: 'percent', value: '1' }];
+    const more = await saved(w, giver, theirs, { totalDiscounts, ...reason });
+    const back = planOf(await takeOverRaw(w, me, more));
+    const items = [...savingItems(back), fresh('scaling', { discount: HALF })];
+    expect(refusal(await saveRaw(w, me, back, { items }))).toEqual(LIMIT);
+    expect((await saveRaw(w, me, back, { totalDiscounts })).statusCode).toBe(200);
+  });
+
   it('is asked again when the price it was given for went up before the offer', async () => {
     const { plan, patientId } = await approved();
     expect((await setPrice(w, 'scaling', '60000')).statusCode).toBe(200);
@@ -131,6 +154,21 @@ describe('what is no discount', () => {
 
 describe('one within the limit, offered already (criteria 11, 12)', () => {
   const TEN = [{ currency: 'USD', kind: 'percent', value: '10' }];
+
+  it('is not given again on the next total, however much stands beside it', async () => {
+    const plan = await made(w, me, await newChart(w), []);
+    const one = fresh('scaling');
+    const totalDiscounts = [{ currency: 'SYP', kind: 'percent', value: '9' }];
+    const beside = () => fresh('scaling', { count: 50 });
+    const change = await saved(w, me, plan, { items: [one, beside()], totalDiscounts });
+    const first = await offered(w, me, change, WEEK);
+    expect(item(first).net?.minor).toBe('45500');
+    const next = { items: [one, beside()], totalDiscounts };
+    expect(refusal(await saveRaw(w, me, first, next))).toEqual(LIMIT);
+    // A discount on what is new alone is given to it.
+    const own = fresh('scaling', { discount: { kind: 'percent', value: '9' } });
+    expect((await saveRaw(w, me, first, { items: [one, own] })).statusCode).toBe(200);
+  });
 
   it('is not measured again: not what is left beside an accepted one, nor its rounding', async () => {
     // 10% of 33.35 is 3.335, taken off as 3.34: 10.015% when measured again.

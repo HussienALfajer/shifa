@@ -108,7 +108,12 @@ export class AnswersService {
     }
     if (!isSigned(signature)) throw invalid('body.signature', 'signature_short');
     // Drawing and storing it costs more than all the rest: not for a plan that will not take it.
-    await tenants.run(who.scope, (tx) => this.#asked(tx, asked));
+    const meanwhile = await tenants.run(who.scope, async (tx) => {
+      if (await heldCommand(tx, who.scope.tenantId, body.commandId)) return true;
+      await this.#asked(tx, asked);
+      return false;
+    });
+    if (meanwhile) return this.#sure(await repeat());
     const bytes = await signatureImage(signature);
     const done: { made?: PlanAnswered | null; refused?: HttpException } = {};
     // The file is written first and belongs to the answer from its transaction on: a refused answer
