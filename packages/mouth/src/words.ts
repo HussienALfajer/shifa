@@ -1,7 +1,7 @@
 // What is said of a tooth, a surface and a record, from the texts of the namespace `dental`
 // (@shifa/i18n). The drawings take ready words, so this is for whoever shows them.
 import { type Item, isUpper, type Surface } from '@shifa/dental-chart';
-import { isFront, type Recorded, recordsOn } from './marks.ts';
+import { isFront, type Recorded, recordsOn, type Sign, type Tone } from './marks.ts';
 
 /** A translator bound to `dental`: `t` of react-i18next fits. */
 export type Say = (key: string, values?: Record<string, string>) => string;
@@ -22,6 +22,11 @@ export const plainSurface = (say: Say, n: number, s: Surface) => say(`plain_${SI
 /** As the plan says it, an extraction is a thing to do and not a state. */
 export const itemName = (say: Say, item: Item, planned: boolean) =>
   say(planned && item === 'extracted' ? 'extraction' : `item_${item}`);
+
+/** What a mark and a sign mean, for the legend. */
+export const toneName = (say: Say, tone: Tone) => say(`mark_${tone}`);
+export const signName = (say: Say, sign: Sign['sign']) =>
+  sign === 'note' ? say('note') : itemName(say, sign, false);
 
 const list = (words: readonly string[]) => words.join('، ');
 

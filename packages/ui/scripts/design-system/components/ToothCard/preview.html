@@ -1,0 +1,34 @@
+<!-- @dsCard group="Clinical" height=240 subtitle="A back tooth, a surface chosen, one holding a filling · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 440px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"><div></div></section>
+  <section class="panel" data-theme="dark"><div></div></section>
+</div>
+<script>
+  var props = {
+    tooth: { number: '16', name: 'الرحى الأولى العلوية اليمنى' },
+    picked: ['B'],
+    together: { label: 'MOD', surfaces: ['M', 'O', 'D'] },
+    surfaces: [
+      { id: 'O', name: 'الإطباقي', plain: 'وجه المضغ', held: [{ mark: 'fill', label: 'حشوة' }] },
+      { id: 'B', name: 'الدهليزي', plain: 'جهة الخد' },
+      { id: 'L', name: 'الحنكي', plain: 'جهة الحنك' },
+      { id: 'M', name: 'الإنسي', plain: 'نحو المنتصف' },
+      { id: 'D', name: 'الوحشي', plain: 'بعيدًا عنه' }
+    ]
+  };
+  document.querySelectorAll('.panel > div').forEach(function (at) { window.Shifa.mount(at, 'ToothCard', props); });
+</script>
+</body>
+</html>

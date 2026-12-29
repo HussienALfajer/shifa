@@ -39,7 +39,9 @@ export {
   mouthWords,
   plainSurface,
   type Say,
+  signName,
   surfaceName,
+  toneName,
   toothLabel,
   toothName,
 } from './words.ts';

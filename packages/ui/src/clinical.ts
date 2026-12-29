@@ -1,4 +1,4 @@
-// The clinical components of A-07 and A-08 (slices A-07-10, A-08-06), part of the public API: index.ts exports all of
+// The clinical components of A-07, A-08 and B-01 (slices A-07-10, A-08-06, B-01-04), part of the public API: index.ts exports all of
 // this file, so apps import from '@shifa/ui' as for every other component.
 export {
   AlertChip,
@@ -15,6 +15,19 @@ export {
   AttachmentThumb,
   type AttachmentThumbProps,
 } from './attachment-thumb/attachment-thumb.tsx';
+export {
+  ChartLegend,
+  type ChartLegendItem,
+  type ChartLegendProps,
+} from './chart-legend/chart-legend.tsx';
+export {
+  ChartMark,
+  type ChartMarkProps,
+  type ChartMarkTone,
+  ToothSign,
+  type ToothSignName,
+  type ToothSignProps,
+} from './chart-legend/chart-mark.tsx';
 export {
   DecimalField,
   type DecimalFieldProps,
@@ -44,6 +57,12 @@ export {
   type ImageUploadState,
 } from './image-upload-field/image-upload-field.tsx';
 export {
+  ItemPicker,
+  type ItemPickerGroup,
+  type ItemPickerItem,
+  type ItemPickerProps,
+} from './item-picker/item-picker.tsx';
+export {
   type NotePhrase,
   NoteSection,
   type NoteSectionProps,
@@ -56,6 +75,11 @@ export {
   type PrescriptionLineProps,
 } from './prescription-line/prescription-line.tsx';
 export { ToggleChip, type ToggleChipProps } from './toggle-chip/toggle-chip.tsx';
+export {
+  ToothCard,
+  type ToothCardProps,
+  type ToothCardSurface,
+} from './tooth-card/tooth-card.tsx';
 export { UploadRow, type UploadRowProps, type UploadState } from './upload-row/upload-row.tsx';
 export {
   Sparkline,

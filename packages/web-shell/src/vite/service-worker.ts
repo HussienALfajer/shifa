@@ -8,13 +8,19 @@ import type { Plugin } from 'vite';
 
 /**
  * The precache: every emitted file but source maps, the worker itself, anything under api/ and the
- * map (A-11a-03: 1.5 MB one owner's page asks for, and of no use without a line for its tiles).
+ * map (A-11a-03: 1.5 MB one owner's page asks for, and of no use without a line for its tiles). The
+ * solid mouth with its three.js stays out too (B-01-04: most clinics have no dentist); offline
+ * without it, the flat mouth is shown.
  */
 export function precacheList(files: readonly string[]): string[] {
   return files
     .filter(
       (f) =>
-        f !== 'sw.js' && !f.endsWith('.map') && !/^api(?:\/|$)/.test(f) && !f.includes('maplibre'),
+        f !== 'sw.js' &&
+        !f.endsWith('.map') &&
+        !/^api(?:\/|$)/.test(f) &&
+        !f.includes('maplibre') &&
+        !f.includes('mouth-stage'),
     )
     .map((f) => `/${f}`)
     .sort();

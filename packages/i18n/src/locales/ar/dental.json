@@ -105,5 +105,15 @@
   "mouthLeft": "يسار المريض",
   "mouthUpper": "الفك العلوي",
   "mouthLower": "الفك السفلي",
-  "mouthBuilding": "يُبنى الفم…"
+  "mouthBuilding": "يُبنى الفم…",
+  "mark_caries": "نخر",
+  "mark_fill": "حشوة",
+  "mark_crown": "تاج أو جسر",
+  "mark_canal": "معالجة لبّية",
+  "mark_implant": "زرعة",
+  "mark_extracted": "مقلوع",
+  "mark_missing": "غير موجود",
+  "mark_planned": "علاج مخطط له",
+  "mark_out": "قلع مخطط له",
+  "note": "ملاحظة"
 }
