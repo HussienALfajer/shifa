@@ -10,6 +10,7 @@ import 'attachment_uploader.dart';
 import 'clinical_action.dart';
 import 'file_type.dart';
 import 'release.dart';
+import 'tooth_number.dart';
 
 part 'released_attachment.g.dart';
 
@@ -28,6 +29,7 @@ class ReleasedAttachment {
     required this.paperDate,
     required this.release,
     required this.size,
+    required this.teeth,
     required this.type,
     required this.uploadedAt,
     required this.uploadedBy,
@@ -56,6 +58,7 @@ class ReleasedAttachment {
   final String paperDate;
   final Release release;
   final int size;
+  final List<ToothNumber> teeth;
   final AttachmentType type;
   final DateTime uploadedAt;
   final AttachmentUploader uploadedBy;

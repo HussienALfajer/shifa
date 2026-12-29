@@ -3130,6 +3130,15 @@
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
           },
+          "teeth": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "maxItems": 52,
+            "type": "array"
+          },
           "type": {
             "$ref": "#/components/schemas/AttachmentType"
           },
@@ -3329,6 +3338,12 @@
             "minimum": 1,
             "type": "integer"
           },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
           "type": {
             "$ref": "#/components/schemas/AttachmentType"
           },
@@ -3385,6 +3400,7 @@
           "uploadedAt",
           "afterSigning",
           "fromFileNumber",
+          "teeth",
           "hidden",
           "allowed",
           "version"
@@ -6902,6 +6918,15 @@
           "paperDate": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            "maxItems": 52,
+            "type": "array"
           },
           "type": {
             "$ref": "#/components/schemas/AttachmentType"
@@ -11551,6 +11576,29 @@
         ],
         "type": "object"
       },
+      "DentalInNote": {
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "recordId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recordId",
+          "version",
+          "linkId"
+        ],
+        "type": "object"
+      },
       "Dentition": {
         "enum": [
           "primary",
@@ -12399,7 +12447,8 @@
           "prescription",
           "sick_leave",
           "medical_report",
-          "referral"
+          "referral",
+          "dental_chart"
         ],
         "type": "string"
       },
@@ -13935,6 +13984,7 @@
           "changed_since",
           "not_signed",
           "file_hidden",
+          "teeth_unsettled",
           "not_ready",
           "address_taken",
           "address_fixed",
@@ -15287,6 +15337,13 @@
         ],
         "type": "object"
       },
+      "FoundKind": {
+        "enum": [
+          "found",
+          "watch"
+        ],
+        "type": "string"
+      },
       "FoundSafety": {
         "properties": {
           "cause": {
@@ -15637,6 +15694,13 @@
           "lng"
         ],
         "type": "object"
+      },
+      "HasKind": {
+        "enum": [
+          "has",
+          "gone"
+        ],
+        "type": "string"
       },
       "HealthAnswer": {
         "properties": {
@@ -20221,6 +20285,9 @@
               }
             ]
           },
+          "mayPrint": {
+            "type": "boolean"
+          },
           "merges": {
             "items": {
               "$ref": "#/components/schemas/MouthMerge"
@@ -20243,6 +20310,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentSummary"
+            },
+            "type": "array"
           },
           "records": {
             "items": {
@@ -20303,7 +20376,9 @@
           "today",
           "timeZone",
           "writing",
-          "diagnosisList"
+          "diagnosisList",
+          "photos",
+          "mayPrint"
         ],
         "type": "object"
       },
@@ -20324,6 +20399,155 @@
           "q2",
           "q3",
           "q4"
+        ],
+        "type": "string"
+      },
+      "MouthBridge": {
+        "enum": [
+          "existing",
+          "planned"
+        ],
+        "type": "string"
+      },
+      "MouthCopy": {
+        "properties": {
+          "clinicName": {
+            "type": "string"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "takenOn": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/MouthCopyTooth"
+            },
+            "type": "array"
+          },
+          "to": {
+            "$ref": "#/components/schemas/MouthListener"
+          },
+          "whole": {
+            "items": {
+              "$ref": "#/components/schemas/MouthCopyWide"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "takenOn",
+          "doctorName",
+          "clinicName",
+          "to",
+          "teeth",
+          "whole"
+        ],
+        "type": "object"
+      },
+      "MouthCopyKinds": {
+        "properties": {
+          "found": {
+            "$ref": "#/components/schemas/FoundKind"
+          },
+          "has": {
+            "$ref": "#/components/schemas/HasKind"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanKind"
+          }
+        },
+        "required": [
+          "found",
+          "has",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "MouthCopyTooth": {
+        "properties": {
+          "beside": {
+            "type": "boolean"
+          },
+          "dot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoundKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "found": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "has": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kinds": {
+            "$ref": "#/components/schemas/MouthCopyKinds"
+          },
+          "marks": {
+            "$ref": "#/components/schemas/ToothMarks"
+          },
+          "place": {
+            "type": "string"
+          },
+          "plan": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tooth": {
+            "$ref": "#/components/schemas/ToothNumber"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tooth",
+          "beside",
+          "place",
+          "marks",
+          "kinds",
+          "dot",
+          "found",
+          "has",
+          "plan",
+          "words"
+        ],
+        "type": "object"
+      },
+      "MouthCopyWide": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MouthCopyWideKind"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "MouthCopyWideKind": {
+        "enum": [
+          "has",
+          "plan"
         ],
         "type": "string"
       },
@@ -20413,6 +20637,21 @@
           "events"
         ],
         "type": "object"
+      },
+      "MouthGap": {
+        "enum": [
+          "missing",
+          "extracted"
+        ],
+        "type": "string"
+      },
+      "MouthListener": {
+        "enum": [
+          "self",
+          "son",
+          "daughter"
+        ],
+        "type": "string"
       },
       "MouthMerge": {
         "properties": {
@@ -21599,7 +21838,8 @@
           "report",
           "referral",
           "summary",
-          "attachment"
+          "attachment",
+          "teeth"
         ],
         "type": "string"
       },
@@ -22636,6 +22876,13 @@
               }
             ]
           },
+          "dentalRecords": {
+            "items": {
+              "$ref": "#/components/schemas/NotedToothRecord"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
           "linkId": {
             "maxLength": 64,
             "minLength": 1,
@@ -22650,6 +22897,25 @@
           "linkId",
           "text",
           "baseVersion"
+        ],
+        "type": "object"
+      },
+      "NotedToothRecord": {
+        "properties": {
+          "recordId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recordId",
+          "version"
         ],
         "type": "object"
       },
@@ -25380,6 +25646,17 @@
               }
             ]
           },
+          "mouth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthCopy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "number": {
             "anyOf": [
               {
@@ -25434,6 +25711,7 @@
           "patient",
           "content",
           "report",
+          "mouth",
           "diagnosis",
           "customFields",
           "signing",
@@ -25653,6 +25931,16 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "mouth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "number": {
             "type": [
               "string",
@@ -25713,7 +26001,8 @@
           "clinicPhone",
           "file",
           "lines",
-          "summary"
+          "summary",
+          "mouth"
         ],
         "type": "object"
       },
@@ -30025,6 +30314,13 @@
           "amount"
         ],
         "type": "object"
+      },
+      "PlanKind": {
+        "enum": [
+          "plan",
+          "out"
+        ],
+        "type": "string"
       },
       "PlanReminders": {
         "properties": {
@@ -36392,6 +36688,12 @@
             "minimum": 1,
             "type": "integer"
           },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
           "type": {
             "$ref": "#/components/schemas/AttachmentType"
           },
@@ -36448,10 +36750,29 @@
           "uploadedAt",
           "afterSigning",
           "fromFileNumber",
+          "teeth",
           "hidden",
           "allowed",
           "version",
           "release"
+        ],
+        "type": "object"
+      },
+      "ReleasedTeeth": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TeethChange"
+            },
+            "type": "array"
+          },
+          "release": {
+            "$ref": "#/components/schemas/Release"
+          }
+        },
+        "required": [
+          "release",
+          "changes"
         ],
         "type": "object"
       },
@@ -44738,6 +45059,59 @@
         ],
         "type": "string"
       },
+      "TeethChange": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beside": {
+            "type": "boolean"
+          },
+          "how": {
+            "$ref": "#/components/schemas/TeethChangeHow"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ToothItem"
+          },
+          "planned": {
+            "type": "boolean"
+          },
+          "tooth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToothNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tooth",
+          "beside",
+          "area",
+          "item",
+          "planned",
+          "how"
+        ],
+        "type": "object"
+      },
+      "TeethChangeHow": {
+        "enum": [
+          "wrong",
+          "ended",
+          "new"
+        ],
+        "type": "string"
+      },
       "TestPush": {
         "properties": {
           "messageId": {
@@ -45863,6 +46237,88 @@
           "scaling"
         ],
         "type": "string"
+      },
+      "ToothMarks": {
+        "properties": {
+          "bridge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthBridge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canal": {
+            "type": "boolean"
+          },
+          "canalPlan": {
+            "type": "boolean"
+          },
+          "caries": {
+            "items": {
+              "$ref": "#/components/schemas/ToothSurface"
+            },
+            "type": "array"
+          },
+          "crown": {
+            "type": "boolean"
+          },
+          "crownPlan": {
+            "type": "boolean"
+          },
+          "fill": {
+            "items": {
+              "$ref": "#/components/schemas/ToothSurface"
+            },
+            "type": "array"
+          },
+          "gone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthGap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "implant": {
+            "type": "boolean"
+          },
+          "implantPlan": {
+            "type": "boolean"
+          },
+          "out": {
+            "type": "boolean"
+          },
+          "planFill": {
+            "items": {
+              "$ref": "#/components/schemas/ToothSurface"
+            },
+            "type": "array"
+          },
+          "pontic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fill",
+          "caries",
+          "planFill",
+          "crown",
+          "crownPlan",
+          "canal",
+          "canalPlan",
+          "implant",
+          "implantPlan",
+          "pontic",
+          "bridge",
+          "gone",
+          "out"
+        ],
+        "type": "object"
       },
       "ToothNote": {
         "properties": {
@@ -48601,6 +49057,8 @@
           "paper_date_future",
           "include_hidden_not_allowed",
           "missing_note",
+          "unknown_tooth",
+          "teeth_not_allowed",
           "reviewer_role_required",
           "unknown_group",
           "top_range",
@@ -49145,6 +49603,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
           },
+          "dentalInNote": {
+            "items": {
+              "$ref": "#/components/schemas/DentalInNote"
+            },
+            "type": "array"
+          },
           "diagnoses": {
             "items": {
               "$ref": "#/components/schemas/Diagnosis"
@@ -49302,7 +49766,8 @@
           "updatedAt",
           "allowed",
           "supportSession",
-          "teeth"
+          "teeth",
+          "dentalInNote"
         ],
         "type": "object"
       },
@@ -49688,6 +50153,16 @@
                 "type": "null"
               }
             ]
+          },
+          "teeth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleasedTeeth"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -49696,7 +50171,8 @@
           "attachments",
           "older",
           "account",
-          "addendumAfter"
+          "addendumAfter",
+          "teeth"
         ],
         "type": "object"
       },
@@ -49740,6 +50216,12 @@
               "null"
             ]
           },
+          "dentalRecords": {
+            "items": {
+              "$ref": "#/components/schemas/NotedToothRecord"
+            },
+            "type": "array"
+          },
           "savedAt": {
             "anyOf": [
               {
@@ -49765,7 +50247,8 @@
           "text",
           "version",
           "savedAt",
-          "byName"
+          "byName",
+          "dentalRecords"
         ],
         "type": "object"
       },

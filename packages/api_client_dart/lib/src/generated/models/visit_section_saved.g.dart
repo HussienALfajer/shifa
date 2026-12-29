@@ -9,6 +9,9 @@ part of 'visit_section_saved.dart';
 VisitSectionSaved _$VisitSectionSavedFromJson(Map<String, dynamic> json) =>
     VisitSectionSaved(
       byName: json['byName'] as String?,
+      dentalRecords: (json['dentalRecords'] as List<dynamic>)
+          .map((e) => NotedToothRecord.fromJson(e as Map<String, dynamic>))
+          .toList(),
       savedAt: json['savedAt'] == null
           ? null
           : DateTime.parse(json['savedAt'] as String),
@@ -19,6 +22,7 @@ VisitSectionSaved _$VisitSectionSavedFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$VisitSectionSavedToJson(VisitSectionSaved instance) =>
     <String, dynamic>{
       'byName': instance.byName,
+      'dentalRecords': instance.dentalRecords,
       'savedAt': instance.savedAt?.toIso8601String(),
       'text': instance.text,
       'version': instance.version,

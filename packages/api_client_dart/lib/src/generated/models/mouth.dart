@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'attachment_summary.dart';
 import 'dental_diagnosis_list.dart';
 import 'dentition.dart';
 import 'dentition_by.dart';
@@ -29,10 +30,12 @@ class Mouth {
     required this.dentitions,
     required this.diagnoses,
     required this.diagnosisList,
+    required this.mayPrint,
     required this.merges,
     required this.milkTeeth,
     required this.notes,
     required this.patientId,
+    required this.photos,
     required this.records,
     required this.settle,
     required this.settlements,
@@ -51,10 +54,12 @@ class Mouth {
   final List<ToothDiagnosis> diagnoses;
   @JsonKey(includeIfNull: true)
   final DentalDiagnosisList? diagnosisList;
+  final bool mayPrint;
   final List<MouthMerge> merges;
   final List<ToothNumber> milkTeeth;
   final List<ToothNote> notes;
   final String patientId;
+  final List<AttachmentSummary> photos;
   final List<ToothRecord> records;
   final List<ToothQuestion> settle;
   final List<MouthSettlement> settlements;

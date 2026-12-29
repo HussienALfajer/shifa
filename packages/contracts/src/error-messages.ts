@@ -185,6 +185,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   event_locked: 'Patients are always told of a moved or cancelled appointment',
   not_signed: 'The summary is prepared from a signed visit',
   file_hidden: 'The file is hidden in the chart',
+  teeth_unsettled: 'Two merged charts still disagree on a tooth',
   taken: 'Another member is sending this',
   task_closed: 'The task is closed',
   reply_handled: 'Someone dealt with this reply already',

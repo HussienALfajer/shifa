@@ -45,6 +45,7 @@ const _$MyPaperKindEnumMap = {
   MyPaperKind.referral: 'referral',
   MyPaperKind.summary: 'summary',
   MyPaperKind.attachment: 'attachment',
+  MyPaperKind.teeth: 'teeth',
 };
 
 const _$MyPaperStateEnumMap = {

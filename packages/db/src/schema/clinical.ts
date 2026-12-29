@@ -68,6 +68,8 @@ export const CLINICAL_COMMAND_KINDS = [
   'release_summary',
   'release_withdraw',
   'teeth_write',
+  'teeth_issue',
+  'release_teeth',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -167,6 +169,11 @@ export const visit = pgTable(
 
 const linkId = () => text('link_id').notNull();
 
+export interface NotedToothRecordRow {
+  readonly recordId: string;
+  readonly version: number;
+}
+
 export const visitSection = pgTable(
   'visit_section',
   {
@@ -178,6 +185,8 @@ export const visitSection = pgTable(
     version: integer('version').notNull(),
     /** The signed visit «نفس الزيارة السابقة» copied it from, until its first edit (A-07-06). */
     copiedFromVisitId: uuid('copied_from_visit_id'),
+    /** The dental chart's records whose words the text has (B-01-06): `[{ recordId, version }]`. */
+    dentalRecords: jsonb('dental_records').$type<readonly NotedToothRecordRow[]>(),
     savedAt: at('saved_at').notNull(),
     savedBy: uuid('saved_by').notNull(),
   },
@@ -197,6 +206,10 @@ export const visitSection = pgTable(
     check(
       'visit_section_check',
       sql`${t.linkId} ~ '^[a-z][a-z0-9_]{0,63}$' and char_length(${t.text}) <= 20000 and ${t.version} >= 1`,
+    ),
+    check(
+      'visit_section_dental_records_check',
+      sql`${t.dentalRecords} is null or (jsonb_typeof(${t.dentalRecords}) = 'array' and octet_length(${t.dentalRecords}::text) <= 131072)`,
     ),
   ],
 );

@@ -131,6 +131,12 @@ export const VisitNoteSection = VisitSection.extend({ addendaCount: z.int().min(
 });
 export type VisitNoteSection = z.infer<typeof VisitNoteSection>;
 
+/** A record of the dental chart whose words are in the note, as it was when they were added. */
+export const NotedToothRecord = z
+  .object({ recordId: z.uuid(), version: z.int().min(1) })
+  .meta({ id: 'NotedToothRecord' });
+export type NotedToothRecord = z.infer<typeof NotedToothRecord>;
+
 /** What the server holds for a section saved from an older version (criterion 31). */
 export const VisitSectionSaved = z
   .object({
@@ -139,6 +145,8 @@ export const VisitSectionSaved = z
     /** Null, both, for a section never written. */
     savedAt: Stamp.nullable(),
     byName: z.string().nullable(),
+    /** The tooth records its text names (B-01-06). */
+    dentalRecords: z.array(NotedToothRecord),
   })
   .meta({ id: 'VisitSectionSaved' });
 

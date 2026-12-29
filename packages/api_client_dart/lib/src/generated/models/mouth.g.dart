@@ -21,6 +21,7 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
       : DentalDiagnosisList.fromJson(
           json['diagnosisList'] as Map<String, dynamic>,
         ),
+  mayPrint: json['mayPrint'] as bool,
   merges: (json['merges'] as List<dynamic>)
       .map((e) => MouthMerge.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -31,6 +32,9 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
       .map((e) => ToothNote.fromJson(e as Map<String, dynamic>))
       .toList(),
   patientId: json['patientId'] as String,
+  photos: (json['photos'] as List<dynamic>)
+      .map((e) => AttachmentSummary.fromJson(e as Map<String, dynamic>))
+      .toList(),
   records: (json['records'] as List<dynamic>)
       .map((e) => ToothRecord.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -57,10 +61,12 @@ Map<String, dynamic> _$MouthToJson(Mouth instance) => <String, dynamic>{
   'dentitions': instance.dentitions,
   'diagnoses': instance.diagnoses,
   'diagnosisList': instance.diagnosisList,
+  'mayPrint': instance.mayPrint,
   'merges': instance.merges,
   'milkTeeth': instance.milkTeeth,
   'notes': instance.notes,
   'patientId': instance.patientId,
+  'photos': instance.photos,
   'records': instance.records,
   'settle': instance.settle,
   'settlements': instance.settlements,

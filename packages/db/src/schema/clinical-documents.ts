@@ -35,7 +35,14 @@ import { branch, membership } from './tenancy.ts';
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-export const DOCUMENT_KINDS = ['prescription', 'sick_leave', 'medical_report', 'referral'] as const;
+/** `dental_chart`: the mouth of a day (B-01-06), which the patient's app never shows. */
+export const DOCUMENT_KINDS = [
+  'prescription',
+  'sick_leave',
+  'medical_report',
+  'referral',
+  'dental_chart',
+] as const;
 export type DocumentKindName = (typeof DOCUMENT_KINDS)[number];
 export const DOCUMENT_STATES = ['issued', 'cancelled'] as const;
 export type DocumentStateName = (typeof DOCUMENT_STATES)[number];
@@ -56,7 +63,7 @@ export const clinicalDocument = pgTable(
     patientId: uuid('patient_id').notNull(),
     /** The chart it was issued on, once a merge moved it. */
     fromPatientId: uuid('from_patient_id'),
-    /** Null for a report written from the chart (A-08-05). */
+    /** Null for a report written from the chart (A-08-05), and for the mouth (B-01-06). */
     visitId: uuid('visit_id'),
     branchId: uuid('branch_id').notNull(),
     /** Who issued it: only they cancel it (OD-263). */

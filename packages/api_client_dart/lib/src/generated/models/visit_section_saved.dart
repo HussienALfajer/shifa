@@ -4,12 +4,15 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'noted_tooth_record.dart';
+
 part 'visit_section_saved.g.dart';
 
 @JsonSerializable()
 class VisitSectionSaved {
   const VisitSectionSaved({
     required this.byName,
+    required this.dentalRecords,
     required this.savedAt,
     required this.text,
     required this.version,
@@ -20,6 +23,7 @@ class VisitSectionSaved {
 
   @JsonKey(includeIfNull: true)
   final String? byName;
+  final List<NotedToothRecord> dentalRecords;
   @JsonKey(includeIfNull: true)
   final DateTime? savedAt;
   final String text;

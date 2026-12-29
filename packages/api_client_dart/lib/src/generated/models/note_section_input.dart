@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'noted_tooth_record.dart';
+
 part 'note_section_input.g.dart';
 
 @JsonSerializable()
@@ -13,6 +15,7 @@ class NoteSectionInput {
     required this.linkId,
     required this.text,
     this.copiedFrom,
+    this.dentalRecords,
   });
 
   factory NoteSectionInput.fromJson(Map<String, Object?> json) =>
@@ -21,6 +24,8 @@ class NoteSectionInput {
   final int baseVersion;
   @JsonKey(includeIfNull: false)
   final String? copiedFrom;
+  @JsonKey(includeIfNull: false)
+  final List<NotedToothRecord>? dentalRecords;
   final String linkId;
   final String text;
 

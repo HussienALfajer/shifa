@@ -15,6 +15,7 @@ class AttachRequest {
     required this.fileId,
     required this.paperDate,
     required this.type,
+    this.teeth,
     this.visitId,
   });
 
@@ -24,6 +25,8 @@ class AttachRequest {
   final String commandId;
   final String fileId;
   final String paperDate;
+  @JsonKey(includeIfNull: false)
+  final List<int>? teeth;
   final AttachmentType type;
   @JsonKey(includeIfNull: false)
   final String? visitId;

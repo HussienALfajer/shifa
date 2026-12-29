@@ -441,6 +441,8 @@ enum ErrorCode {
   notSigned('not_signed'),
   @JsonValue('file_hidden')
   fileHidden('file_hidden'),
+  @JsonValue('teeth_unsettled')
+  teethUnsettled('teeth_unsettled'),
   @JsonValue('not_ready')
   notReady('not_ready'),
   @JsonValue('address_taken')

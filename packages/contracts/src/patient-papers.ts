@@ -4,13 +4,16 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { MouthCopy } from './mouth-copy.ts';
 import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 const Cursor = z.string().min(1).max(500);
 
 export const MyPaperKind = z
-  .enum(['prescription', 'sick_leave', 'report', 'referral', 'summary', 'attachment'])
+  // `teeth`: the mouth (B-01-06), answered only to an app that says in `x-shifa-app` that it is new
+  // enough to know it.
+  .enum(['prescription', 'sick_leave', 'report', 'referral', 'summary', 'attachment', 'teeth'])
   .meta({ id: 'MyPaperKind' });
 export type MyPaperKind = z.infer<typeof MyPaperKind>;
 export const MyPaperState = z.enum(['valid', 'cancelled']).meta({ id: 'MyPaperState' });
@@ -33,7 +36,7 @@ export const Paper = z
     state: MyPaperState,
     /** The paper that took a cancelled one's place; null when it is not shown to the patient. */
     replacedBy: z.uuid().nullable(),
-    /** A summary the doctor changed after it was sent. */
+    /** A summary the doctor changed after it was sent, a mouth sent again. */
     editedAt: Stamp.nullable(),
   })
   .meta({ id: 'Paper' });
@@ -100,16 +103,18 @@ export const PaperFile = z
   })
   .meta({ id: 'PaperFile' });
 
-/** Reading it marks a summary opened; the other kinds are opened by their file. */
+/** Reading it marks a summary and a mouth opened; the other kinds are opened by their file. */
 export const PaperDetail = Paper.extend({
-  /** `2026-000123`; null of a summary and an attachment. */
+  /** `2026-000123`; null of a summary, an attachment and a mouth. */
   number: z.string().nullable(),
   clinicPhone: z.string().nullable(),
-  /** Null of a summary, which is words. */
+  /** Null of a summary and a mouth. */
   file: PaperFile.nullable(),
   /** Of a prescription; else empty. */
   lines: z.array(PaperLine),
   summary: PaperSummary.nullable(),
+  /** Of the kind `teeth` alone. */
+  mouth: MouthCopy.nullable(),
 }).meta({ id: 'PaperDetail' });
 export type PaperDetail = z.infer<typeof PaperDetail>;
 

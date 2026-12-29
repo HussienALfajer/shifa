@@ -10,6 +10,7 @@ import {
 } from '../../../src/index.ts';
 import { fixtureId } from '../../../test-harness/index.ts';
 import { defineIsolationCase, type PrepareContext } from '../define.ts';
+import { chartId } from './patients.ts';
 import { DOCUMENT, documentRow } from './prescriptions.ts';
 import { prepareVisit, VISIT } from './visit.ts';
 
@@ -24,6 +25,19 @@ export const releaseRow = (tenantId: string) => ({
   documentId: DOCUMENT,
   state: 'shown' as const,
   how: 'by_itself' as const,
+  at: AT,
+  by: ACTOR,
+});
+
+/** The mouth of a chart (B-01-06). */
+export const MOUTH_RELEASE = fixtureId('isolation mouth release');
+export const mouthRow = (tenantId: string) => ({
+  tenantId,
+  id: MOUTH_RELEASE,
+  subject: 'teeth' as const,
+  patientId: chartId(0),
+  state: 'shown' as const,
+  how: 'by_doctor' as const,
   at: AT,
   by: ACTOR,
 });
@@ -48,9 +62,14 @@ export const patientReleaseCase = defineIsolationCase({
   updatable: { column: 'version', value: '2' },
   withoutPrivilege: ['delete'],
   seed: async (tx, tenantId) => {
-    await tx.insert(patientRelease).values(releaseRow(tenantId));
+    await tx.insert(patientRelease).values([releaseRow(tenantId), mouthRow(tenantId)]);
   },
   paths: {
+    'a chart’s mouth': (tx) =>
+      tx
+        .select()
+        .from(patientRelease)
+        .where(eq(patientRelease.patientId, chartId(0))),
     'the releases of documents': (tx) =>
       tx
         .select()

@@ -12,6 +12,7 @@ import { RealDate } from './billing-dates.ts';
 import { AttachmentSummary, AttachmentType, HideReason } from './clinical-attachment-shapes.ts';
 import { ClinicalChartParams } from './clinical-history.ts';
 import { ClinicalAction } from './clinical-shapes.ts';
+import { TaggedTeeth } from './clinical-teeth-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { FileLink } from './files.ts';
@@ -62,6 +63,8 @@ export const AttachRequest = z
      * (criterion 2). Null: the chart, with no visit.
      */
     visitId: z.uuid().nullable().optional(),
+    /** The teeth it shows (B-01-06); only by who reads the notes. */
+    teeth: TaggedTeeth.optional(),
   })
   .meta({ id: 'AttachRequest' });
 export type AttachRequest = z.infer<typeof AttachRequest>;
@@ -73,6 +76,8 @@ export const ChangeAttachmentRequest = z
     type: AttachmentType.optional(),
     paperDate: PaperDate.optional(),
     visitId: z.uuid().nullable().optional(),
+    /** All of them; empty: none. */
+    teeth: TaggedTeeth.optional(),
   })
   .meta({ id: 'ChangeAttachmentRequest' });
 export type ChangeAttachmentRequest = z.infer<typeof ChangeAttachmentRequest>;
@@ -128,7 +133,7 @@ export const clinicalAttach = defineContract({
   summary: 'Attach a sent file to the chart, with its type, date and perhaps its visit',
   // 404 `not_found` (the chart, or a visit not of it or not the member's to read), `file_not_found`
   // (not theirs, expired, attached already or sent for another chart); 400 `validation_failed`
-  // (`paper_date_future`); 409 `patient_archived`, `patient_merged`, `command_id_taken`.
+  // (`paper_date_future`, `unknown_tooth`, `teeth_not_allowed`); 409 `patient_archived`, `patient_merged`, `command_id_taken`.
   request: { params: ClinicalChartParams, body: AttachRequest },
   responses: { 200: AttachmentSummary, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

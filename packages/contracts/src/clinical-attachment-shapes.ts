@@ -3,6 +3,7 @@
 // a URL, a log or an audit row.
 import { z } from 'zod';
 import { ClinicalAction } from './clinical-shapes.ts';
+import { ToothNumber } from './clinical-teeth-shapes.ts';
 import { FileType } from './files.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -51,6 +52,8 @@ export const AttachmentSummary = z
     afterSigning: z.boolean(),
     /** The merged chart it came from, by its file number; null for one attached here. */
     fromFileNumber: z.int().min(1).nullable(),
+    /** The teeth it shows (B-01-06); empty for a member who does not read the notes. */
+    teeth: z.array(ToothNumber),
     /** Null unless hidden: seen only with `view_hidden`, and by the member who hid it. */
     hidden: AttachmentHidden.nullable(),
     allowed: z.array(ClinicalAction),

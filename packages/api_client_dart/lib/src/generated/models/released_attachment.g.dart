@@ -24,6 +24,9 @@ ReleasedAttachment _$ReleasedAttachmentFromJson(Map<String, dynamic> json) =>
       paperDate: json['paperDate'] as String,
       release: Release.fromJson(json['release'] as Map<String, dynamic>),
       size: (json['size'] as num).toInt(),
+      teeth: (json['teeth'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
       type: $enumDecode(_$AttachmentTypeEnumMap, json['type']),
       uploadedAt: DateTime.parse(json['uploadedAt'] as String),
       uploadedBy: AttachmentUploader.fromJson(
@@ -48,6 +51,7 @@ Map<String, dynamic> _$ReleasedAttachmentToJson(ReleasedAttachment instance) =>
       'paperDate': instance.paperDate,
       'release': instance.release,
       'size': instance.size,
+      'teeth': instance.teeth,
       'type': instance.type,
       'uploadedAt': instance.uploadedAt.toIso8601String(),
       'uploadedBy': instance.uploadedBy,

@@ -24,6 +24,7 @@ import { FrozenField, ReportContent } from './clinical-report-shapes.ts';
 import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { MouthCopy } from './mouth-copy.ts';
 import { DoctorTitle, LicenceKind, SigningChoice } from './my-print-profile.ts';
 import { PageImages } from './page-images.ts';
 import { Sex } from './patient-card.ts';
@@ -78,10 +79,12 @@ const frozen = {
   clinic: FrozenClinic,
   doctor: FrozenDoctor,
   patient: FrozenPatient,
-  /** Of a prescription; empty for a report. */
+  /** Of a prescription; empty for the other kinds. */
   content: PrescriptionContent,
   /** Of a report; null for a prescription, and for one issued before there were reports. */
   report: ReportContent.nullable().default(null),
+  /** Of a `dental_chart` (B-01-06); null for every other kind. */
+  mouth: MouthCopy.nullable().default(null),
   /** Of a prescription, printed only when the doctor ticked it; a report's is in its answers. */
   diagnosis: z.string().nullable(),
   /** Reports only. */

@@ -23,6 +23,9 @@ AttachmentSummary _$AttachmentSummaryFromJson(Map<String, dynamic> json) =>
       pages: (json['pages'] as num?)?.toInt(),
       paperDate: json['paperDate'] as String,
       size: (json['size'] as num).toInt(),
+      teeth: (json['teeth'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
       type: $enumDecode(_$AttachmentTypeEnumMap, json['type']),
       uploadedAt: DateTime.parse(json['uploadedAt'] as String),
       uploadedBy: AttachmentUploader.fromJson(
@@ -46,6 +49,7 @@ Map<String, dynamic> _$AttachmentSummaryToJson(AttachmentSummary instance) =>
       'pages': instance.pages,
       'paperDate': instance.paperDate,
       'size': instance.size,
+      'teeth': instance.teeth,
       'type': instance.type,
       'uploadedAt': instance.uploadedAt.toIso8601String(),
       'uploadedBy': instance.uploadedBy,

@@ -15,6 +15,7 @@ import {
   Addendum,
   ClinicalAction,
   MouthAccess,
+  NotedToothRecord,
   PatientHead,
   VisitAppointment,
   VisitDoctor,
@@ -39,7 +40,14 @@ export const CLINICAL_RULES = {
   sectionsMax: 20,
   /** A hard cap on a section's text in a request; the template's own limit is the rule. */
   textMax: 20_000,
+  /** Tooth records one section may name. */
+  dentalRecordsMax: 500,
 } as const;
+
+export const DentalInNote = NotedToothRecord.extend({ linkId: z.string() }).meta({
+  id: 'DentalInNote',
+});
+export type DentalInNote = z.infer<typeof DentalInNote>;
 
 /**
  * One visit (criterion 1). `reasonForVisit` is reception's note on the appointment, a hint and
@@ -98,6 +106,11 @@ export const Visit = z
     supportSession: z.boolean(),
     /** «الأسنان» beside the note (B-01-05); null: this clinic has no dental chart. */
     teeth: MouthAccess.nullable(),
+    /**
+     * The tooth records whose words are in the note, by their sections (B-01-06): what is offered
+     * next is what is not among them, and a line whose record changed since is pointed at.
+     */
+    dentalInNote: z.array(DentalInNote),
   })
   .meta({ id: 'Visit' });
 export type Visit = z.infer<typeof Visit>;
@@ -138,6 +151,17 @@ export const NoteSectionInput = z
      * change of the text clears the mark; null clears it too («تراجع عن النسخ»).
      */
     copiedFrom: z.uuid().nullable().optional(),
+    /**
+     * All the tooth records whose words `text` has (B-01-06). Absent: as they were while the text
+     * only goes on from the one before, else none.
+     */
+    dentalRecords: z
+      .array(NotedToothRecord)
+      .max(CLINICAL_RULES.dentalRecordsMax)
+      .refine(
+        (all) => new Set(all.map((r) => `${r.recordId} ${String(r.version)}`)).size === all.length,
+      )
+      .optional(),
   })
   .meta({ id: 'NoteSectionInput' });
 

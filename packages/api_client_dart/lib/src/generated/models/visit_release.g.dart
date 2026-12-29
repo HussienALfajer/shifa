@@ -23,6 +23,9 @@ VisitRelease _$VisitReleaseFromJson(Map<String, dynamic> json) => VisitRelease(
   summary: json['summary'] == null
       ? null
       : SentSummary.fromJson(json['summary'] as Map<String, dynamic>),
+  teeth: json['teeth'] == null
+      ? null
+      : ReleasedTeeth.fromJson(json['teeth'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$VisitReleaseToJson(VisitRelease instance) =>
@@ -33,6 +36,7 @@ Map<String, dynamic> _$VisitReleaseToJson(VisitRelease instance) =>
       'documents': instance.documents,
       'older': instance.older,
       'summary': instance.summary,
+      'teeth': instance.teeth,
     };
 
 const _$PatientAppAccountEnumMap = {

@@ -12,6 +12,7 @@ import 'frozen_clinic.dart';
 import 'frozen_doctor.dart';
 import 'frozen_field.dart';
 import 'frozen_patient.dart';
+import 'mouth_copy.dart';
 import 'prescription_content.dart';
 import 'print_layout.dart';
 import 'report_content.dart';
@@ -32,6 +33,7 @@ class PageData {
     required this.layout,
     required this.layoutVersion,
     required this.mark,
+    required this.mouth,
     required this.number,
     required this.patient,
     required this.replacesNumber,
@@ -57,6 +59,8 @@ class PageData {
   final int layoutVersion;
   @JsonKey(includeIfNull: true)
   final DocumentMark? mark;
+  @JsonKey(includeIfNull: true)
+  final MouthCopy? mouth;
   @JsonKey(includeIfNull: true)
   final DocumentNumber? number;
   final FrozenPatient patient;

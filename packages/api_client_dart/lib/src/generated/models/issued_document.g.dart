@@ -95,6 +95,7 @@ const _$DocumentKindEnumMap = {
   DocumentKind.sickLeave: 'sick_leave',
   DocumentKind.medicalReport: 'medical_report',
   DocumentKind.referral: 'referral',
+  DocumentKind.dentalChart: 'dental_chart',
 };
 
 const _$DocumentStateEnumMap = {

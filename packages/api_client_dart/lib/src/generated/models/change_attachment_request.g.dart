@@ -11,6 +11,9 @@ ChangeAttachmentRequest _$ChangeAttachmentRequestFromJson(
 ) => ChangeAttachmentRequest(
   expectVersion: (json['expectVersion'] as num).toInt(),
   paperDate: json['paperDate'] as String?,
+  teeth: (json['teeth'] as List<dynamic>?)
+      ?.map((e) => (e as num).toInt())
+      .toList(),
   type: $enumDecodeNullable(_$AttachmentTypeEnumMap, json['type']),
   visitId: json['visitId'] as String?,
 );
@@ -20,6 +23,7 @@ Map<String, dynamic> _$ChangeAttachmentRequestToJson(
 ) => <String, dynamic>{
   'expectVersion': instance.expectVersion,
   'paperDate': ?instance.paperDate,
+  'teeth': ?instance.teeth,
   'type': ?instance.type,
   'visitId': ?instance.visitId,
 };

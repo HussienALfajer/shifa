@@ -9796,6 +9796,7 @@ export interface components {
             /** Format: uuid */
             fileId: string;
             paperDate: string;
+            teeth?: number[];
             type: components["schemas"]["AttachmentType"];
             visitId?: string | null;
         };
@@ -9830,6 +9831,7 @@ export interface components {
             pages: number | null;
             paperDate: string;
             size: number;
+            teeth: components["schemas"]["ToothNumber"][];
             type: components["schemas"]["AttachmentType"];
             /** Format: date-time */
             uploadedAt: string;
@@ -10522,6 +10524,7 @@ export interface components {
         ChangeAttachmentRequest: {
             expectVersion: number;
             paperDate?: string;
+            teeth?: number[];
             type?: components["schemas"]["AttachmentType"];
             visitId?: string | null;
         };
@@ -11420,6 +11423,12 @@ export interface components {
             adult: components["schemas"]["ToothItem"][];
             child: components["schemas"]["ToothItem"][];
         };
+        DentalInNote: {
+            linkId: string;
+            /** Format: uuid */
+            recordId: string;
+            version: number;
+        };
         /** @enum {string} */
         Dentition: "primary" | "mixed" | "permanent";
         /** @enum {string} */
@@ -11603,7 +11612,7 @@ export interface components {
             storedCopy: components["schemas"]["StoredCopyState"];
         };
         /** @enum {string} */
-        DocumentKind: "prescription" | "sick_leave" | "medical_report" | "referral";
+        DocumentKind: "prescription" | "sick_leave" | "medical_report" | "referral" | "dental_chart";
         DocumentMark: {
             cancelledAt: string | null;
             kind: components["schemas"]["DocumentMarkKind"];
@@ -11877,7 +11886,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "teeth_unsettled" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -12156,6 +12165,8 @@ export interface components {
             title: components["schemas"]["PublicTitle"];
             verified: boolean;
         };
+        /** @enum {string} */
+        FoundKind: "found" | "watch";
         FoundSafety: {
             cause: components["schemas"]["UncheckedCause"] | null;
             state: components["schemas"]["SafetyState"];
@@ -12227,6 +12238,8 @@ export interface components {
             lat: number;
             lng: number;
         };
+        /** @enum {string} */
+        HasKind: "has" | "gone";
         HealthAnswer: {
             items: string[];
             says: components["schemas"]["HealthSays"];
@@ -13137,11 +13150,13 @@ export interface components {
             dentitions: components["schemas"]["MouthDentition"][];
             diagnoses: components["schemas"]["ToothDiagnosis"][];
             diagnosisList: components["schemas"]["DentalDiagnosisList"] | null;
+            mayPrint: boolean;
             merges: components["schemas"]["MouthMerge"][];
             milkTeeth: components["schemas"]["ToothNumber"][];
             notes: components["schemas"]["ToothNote"][];
             /** Format: uuid */
             patientId: string;
+            photos: components["schemas"]["AttachmentSummary"][];
             records: components["schemas"]["ToothRecord"][];
             settle: components["schemas"]["ToothQuestion"][];
             settlements: components["schemas"]["MouthSettlement"][];
@@ -13154,6 +13169,39 @@ export interface components {
         MouthAccess: "record" | "read" | "off";
         /** @enum {string} */
         MouthArea: "mouth" | "upper" | "lower" | "q1" | "q2" | "q3" | "q4";
+        /** @enum {string} */
+        MouthBridge: "existing" | "planned";
+        MouthCopy: {
+            clinicName: string;
+            doctorName: string;
+            takenOn: string;
+            teeth: components["schemas"]["MouthCopyTooth"][];
+            to: components["schemas"]["MouthListener"];
+            whole: components["schemas"]["MouthCopyWide"][];
+        };
+        MouthCopyKinds: {
+            found: components["schemas"]["FoundKind"];
+            has: components["schemas"]["HasKind"];
+            plan: components["schemas"]["PlanKind"];
+        };
+        MouthCopyTooth: {
+            beside: boolean;
+            dot: components["schemas"]["FoundKind"] | null;
+            found: string[];
+            has: string[];
+            kinds: components["schemas"]["MouthCopyKinds"];
+            marks: components["schemas"]["ToothMarks"];
+            place: string;
+            plan: string[];
+            tooth: components["schemas"]["ToothNumber"];
+            words: string;
+        };
+        MouthCopyWide: {
+            kind: components["schemas"]["MouthCopyWideKind"];
+            text: string;
+        };
+        /** @enum {string} */
+        MouthCopyWideKind: "has" | "plan";
         MouthDentition: {
             allowed: components["schemas"]["ToothRecordAction"][];
             dentition: components["schemas"]["Dentition"];
@@ -13172,6 +13220,10 @@ export interface components {
             visitId: string;
             visitState: components["schemas"]["VisitState"];
         };
+        /** @enum {string} */
+        MouthGap: "missing" | "extracted";
+        /** @enum {string} */
+        MouthListener: "self" | "son" | "daughter";
         MouthMerge: {
             kept: string[];
             /** Format: uuid */
@@ -13413,7 +13465,7 @@ export interface components {
         /** @enum {string} */
         MyMoveState: "waiting" | "declined" | "unanswered";
         /** @enum {string} */
-        MyPaperKind: "prescription" | "sick_leave" | "report" | "referral" | "summary" | "attachment";
+        MyPaperKind: "prescription" | "sick_leave" | "report" | "referral" | "summary" | "attachment" | "teeth";
         /** @enum {string} */
         MyPaperState: "valid" | "cancelled";
         MyPatientsImpact: {
@@ -13616,8 +13668,14 @@ export interface components {
         NoteSectionInput: {
             baseVersion: number;
             copiedFrom?: string | null;
+            dentalRecords?: components["schemas"]["NotedToothRecord"][];
             linkId: string;
             text: string;
+        };
+        NotedToothRecord: {
+            /** Format: uuid */
+            recordId: string;
+            version: number;
         };
         Notice: {
             /** Format: date-time */
@@ -14208,6 +14266,8 @@ export interface components {
             layout: components["schemas"]["PrintLayout"];
             layoutVersion: number;
             mark: components["schemas"]["DocumentMark"] | null;
+            /** @default null */
+            mouth: components["schemas"]["MouthCopy"] | null;
             number: components["schemas"]["DocumentNumber"] | null;
             patient: components["schemas"]["FrozenPatient"];
             replacesNumber: components["schemas"]["DocumentNumber"] | null;
@@ -14257,6 +14317,7 @@ export interface components {
             lines: components["schemas"]["PaperLine"][];
             /** Format: uuid */
             linkId: string;
+            mouth: components["schemas"]["MouthCopy"] | null;
             number: string | null;
             /** Format: uuid */
             personId: string;
@@ -15091,6 +15152,8 @@ export interface components {
             amount: string;
             dueDate: string;
         };
+        /** @enum {string} */
+        PlanKind: "plan" | "out";
         PlanReminders: {
             clinicOn: boolean;
             on: boolean;
@@ -16382,6 +16445,7 @@ export interface components {
             paperDate: string;
             release: components["schemas"]["Release"];
             size: number;
+            teeth: components["schemas"]["ToothNumber"][];
             type: components["schemas"]["AttachmentType"];
             /** Format: date-time */
             uploadedAt: string;
@@ -16389,6 +16453,10 @@ export interface components {
             version: number;
             visitId: string | null;
             width: number | null;
+        };
+        ReleasedTeeth: {
+            changes: components["schemas"]["TeethChange"][];
+            release: components["schemas"]["Release"];
         };
         RemindFollowUps: {
             /** Format: uuid */
@@ -18062,6 +18130,16 @@ export interface components {
         };
         /** @enum {string} */
         TaskWay: "whatsapp" | "call";
+        TeethChange: {
+            area: components["schemas"]["MouthArea"] | null;
+            beside: boolean;
+            how: components["schemas"]["TeethChangeHow"];
+            item: components["schemas"]["ToothItem"];
+            planned: boolean;
+            tooth: components["schemas"]["ToothNumber"] | null;
+        };
+        /** @enum {string} */
+        TeethChangeHow: "wrong" | "ended" | "new";
         TestPush: {
             /** Format: uuid */
             messageId: string;
@@ -18270,6 +18348,21 @@ export interface components {
         ToothImpossible: "no_tooth" | "implant_here" | "extraction_planned" | "plan_replacement_first" | "tooth_still_there" | "milk_tooth" | "canal_already_treated" | "no_space" | "already_recorded" | "needs_surfaces" | "needs_detail" | "not_for_dentition" | "not_beside" | "not_plannable" | "wrong_place" | "wrong_status" | "wrong_detail" | "tooth_in_bridge" | "needs_two_teeth" | "not_adjacent" | "no_gap" | "no_abutment" | "gap_is_abutment" | "tooth_is_pontic" | "implant_not_placed" | "wrong_role" | "still_needed" | "unknown_record" | "id_taken" | "not_allowed" | "nothing_to_undo" | "nothing_to_settle" | "changed_elsewhere" | "recorded_tooth_lost" | "chart_full";
         /** @enum {string} */
         ToothItem: "caries" | "fracture" | "root_remnant" | "periapical_lesion" | "mobility" | "impacted" | "partly_erupted" | "watch" | "missing" | "extracted" | "filling" | "crown" | "steel_crown" | "veneer" | "root_canal" | "post_core" | "implant" | "bridge" | "denture" | "pulpotomy" | "sealant" | "fluoride_varnish" | "space_maintainer" | "scaling";
+        ToothMarks: {
+            bridge: components["schemas"]["MouthBridge"] | null;
+            canal: boolean;
+            canalPlan: boolean;
+            caries: components["schemas"]["ToothSurface"][];
+            crown: boolean;
+            crownPlan: boolean;
+            fill: components["schemas"]["ToothSurface"][];
+            gone: components["schemas"]["MouthGap"] | null;
+            implant: boolean;
+            implantPlan: boolean;
+            out: boolean;
+            planFill: components["schemas"]["ToothSurface"][];
+            pontic: boolean;
+        };
         ToothNote: {
             allowed: components["schemas"]["ToothRecordAction"][];
             ended: components["schemas"]["ToothRecordEnded"] | null;
@@ -18771,7 +18864,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "unknown_tooth" | "teeth_not_allowed" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder";
         /** @enum {string} */
         VerificationAction: "upload" | "send";
         VerificationCounts: {
@@ -18857,6 +18950,7 @@ export interface components {
             bundles: components["schemas"]["AppliedBundle"][];
             /** Format: date-time */
             createdAt: string;
+            dentalInNote: components["schemas"]["DentalInNote"][];
             diagnoses: components["schemas"]["Diagnosis"][];
             doctor: components["schemas"]["VisitDoctor"];
             empty: boolean;
@@ -18957,6 +19051,7 @@ export interface components {
             documents: components["schemas"]["IssuedDocument"][];
             older: components["schemas"]["IssuedDocument"][];
             summary: components["schemas"]["SentSummary"] | null;
+            teeth: components["schemas"]["ReleasedTeeth"] | null;
         };
         VisitSection: {
             copiedFrom: components["schemas"]["SectionCopiedFrom"] | null;
@@ -18966,6 +19061,7 @@ export interface components {
         };
         VisitSectionSaved: {
             byName: string | null;
+            dentalRecords: components["schemas"]["NotedToothRecord"][];
             savedAt: string | null;
             text: string;
             version: number;

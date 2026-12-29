@@ -13,6 +13,7 @@ class ChangeAttachmentRequest {
   const ChangeAttachmentRequest({
     required this.expectVersion,
     this.paperDate,
+    this.teeth,
     this.type,
     this.visitId,
   });
@@ -23,6 +24,8 @@ class ChangeAttachmentRequest {
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final String? paperDate;
+  @JsonKey(includeIfNull: false)
+  final List<int>? teeth;
   @JsonKey(includeIfNull: false)
   final AttachmentType? type;
   @JsonKey(includeIfNull: false)

@@ -158,7 +158,7 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'shifa_patient',
     'patient_release',
     'SELECT',
-    'tenant_id id subject document_id attachment_id visit_id state version at',
+    'tenant_id id subject document_id attachment_id visit_id patient_id state version at',
   ],
 ];
 
