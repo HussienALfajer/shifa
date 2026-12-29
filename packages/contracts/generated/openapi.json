@@ -9118,6 +9118,9 @@
           "code": {
             "type": "string"
           },
+          "diagnosisKind": {
+            "$ref": "#/components/schemas/ToothDiagnosisKind"
+          },
           "drug": {
             "$ref": "#/components/schemas/ClinicalListDrug"
           },
@@ -9203,7 +9206,8 @@
           "vital_ranges",
           "drugs",
           "rx_templates",
-          "report_wording"
+          "report_wording",
+          "dental_diagnoses"
         ],
         "type": "string"
       },
@@ -11446,6 +11450,47 @@
             "$ref": "#/components/schemas/ProofWay"
           }
         },
+        "type": "object"
+      },
+      "DentalDiagnosisItem": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ToothDiagnosisKind"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "nameAr",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "DentalDiagnosisList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DentalDiagnosisItem"
+            },
+            "type": "array"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "items"
+        ],
         "type": "object"
       },
       "DentalFavourites": {
@@ -20155,6 +20200,22 @@
             },
             "type": "array"
           },
+          "diagnosisList": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DentalDiagnosisList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merges": {
+            "items": {
+              "$ref": "#/components/schemas/MouthMerge"
+            },
+            "type": "array"
+          },
           "milkTeeth": {
             "items": {
               "$ref": "#/components/schemas/ToothNumber"
@@ -20175,6 +20236,18 @@
           "records": {
             "items": {
               "$ref": "#/components/schemas/ToothRecord"
+            },
+            "type": "array"
+          },
+          "settle": {
+            "items": {
+              "$ref": "#/components/schemas/ToothQuestion"
+            },
+            "type": "array"
+          },
+          "settlements": {
+            "items": {
+              "$ref": "#/components/schemas/MouthSettlement"
             },
             "type": "array"
           },
@@ -20212,10 +20285,14 @@
           "notes",
           "diagnoses",
           "dentitions",
+          "settlements",
+          "merges",
+          "settle",
           "versions",
           "today",
           "timeZone",
-          "writing"
+          "writing",
+          "diagnosisList"
         ],
         "type": "object"
       },
@@ -20318,6 +20395,37 @@
         ],
         "type": "object"
       },
+      "MouthMerge": {
+        "properties": {
+          "kept": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastEventId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "other": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kept",
+          "other",
+          "lastEventId"
+        ],
+        "type": "object"
+      },
       "MouthPart": {
         "properties": {
           "dentition": {
@@ -20335,6 +20443,12 @@
           "diagnoses": {
             "items": {
               "$ref": "#/components/schemas/ToothDiagnosis"
+            },
+            "type": "array"
+          },
+          "merges": {
+            "items": {
+              "$ref": "#/components/schemas/MouthMerge"
             },
             "type": "array"
           },
@@ -20356,6 +20470,18 @@
             },
             "type": "array"
           },
+          "settle": {
+            "items": {
+              "$ref": "#/components/schemas/ToothQuestion"
+            },
+            "type": "array"
+          },
+          "settlements": {
+            "items": {
+              "$ref": "#/components/schemas/MouthSettlement"
+            },
+            "type": "array"
+          },
           "versions": {
             "items": {
               "$ref": "#/components/schemas/ToothVersion"
@@ -20371,7 +20497,184 @@
           "notes",
           "diagnoses",
           "dentitions",
+          "settlements",
+          "merges",
+          "settle",
           "versions"
+        ],
+        "type": "object"
+      },
+      "MouthSettlement": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ToothRecordAction"
+            },
+            "type": "array"
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToothRecordEnded"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/MouthSettlementEvent"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "recordedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "tooth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToothNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "visitCancelled": {
+            "type": "boolean"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "visitState": {
+            "$ref": "#/components/schemas/VisitState"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "since",
+          "recordedAt",
+          "recordedByName",
+          "visitId",
+          "visitState",
+          "visitCancelled",
+          "ended",
+          "allowed",
+          "tooth",
+          "events"
+        ],
+        "type": "object"
+      },
+      "MouthSettlementEvent": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "command": {
+            "$ref": "#/components/schemas/ToothCommandKind"
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "day": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToothEventEnd"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ToothEventKind"
+          },
+          "order": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "undoes": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "visitId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "commandId",
+          "command",
+          "visitId",
+          "version",
+          "kind",
+          "day",
+          "at",
+          "byName",
+          "end",
+          "undoes"
         ],
         "type": "object"
       },
@@ -44989,6 +45292,11 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
           },
+          "diagnosisCode": {
+            "maxLength": 60,
+            "pattern": "^[a-z]+:[a-z]+(-[a-z]+)*$",
+            "type": "string"
+          },
           "diagnosisKind": {
             "$ref": "#/components/schemas/ToothDiagnosisKind"
           },
@@ -45028,8 +45336,21 @@
           "item": {
             "$ref": "#/components/schemas/ToothItem"
           },
+          "keep": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
           "kind": {
             "$ref": "#/components/schemas/ToothCommandKind"
+          },
+          "listVersion": {
+            "pattern": "^[0-9a-z.]{1,20}$",
+            "type": "string"
           },
           "milkTeeth": {
             "items": {
@@ -45118,7 +45439,9 @@
           "note",
           "diagnosis",
           "dentition",
-          "undo"
+          "undo",
+          "set_aside",
+          "settle"
         ],
         "type": "string"
       },
@@ -45159,6 +45482,12 @@
             },
             "type": "array"
           },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "ended": {
             "anyOf": [
               {
@@ -45182,6 +45511,12 @@
           },
           "kind": {
             "$ref": "#/components/schemas/ToothDiagnosisKind"
+          },
+          "listVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "recordedAt": {
             "format": "date-time",
@@ -45224,6 +45559,8 @@
         "required": [
           "kind",
           "text",
+          "code",
+          "listVersion",
           "id",
           "version",
           "since",
@@ -45348,8 +45685,20 @@
       },
       "ToothDiagnosisValues": {
         "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "kind": {
             "$ref": "#/components/schemas/ToothDiagnosisKind"
+          },
+          "listVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "text": {
             "type": "string"
@@ -45357,7 +45706,9 @@
         },
         "required": [
           "kind",
-          "text"
+          "text",
+          "code",
+          "listVersion"
         ],
         "type": "object"
       },
@@ -45458,6 +45809,7 @@
           "id_taken",
           "not_allowed",
           "nothing_to_undo",
+          "nothing_to_settle",
           "changed_elsewhere",
           "recorded_tooth_lost",
           "chart_full"
@@ -45739,6 +46091,37 @@
         },
         "required": [
           "recordId"
+        ],
+        "type": "object"
+      },
+      "ToothQuestion": {
+        "properties": {
+          "charts": {
+            "items": {
+              "items": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "tooth": {
+            "anyOf": [
+              {
+                "const": 0,
+                "type": "number"
+              },
+              {
+                "$ref": "#/components/schemas/ToothNumber"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tooth",
+          "charts"
         ],
         "type": "object"
       },
@@ -46094,9 +46477,11 @@
           "future_date",
           "already_ended",
           "earlier_refused",
+          "earlier_missing",
           "visit_signed",
           "forbidden",
-          "command_id_taken"
+          "command_id_taken",
+          "unknown_diagnosis"
         ],
         "type": "string"
       },

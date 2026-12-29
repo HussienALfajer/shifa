@@ -16,6 +16,14 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
   diagnoses: (json['diagnoses'] as List<dynamic>)
       .map((e) => ToothDiagnosis.fromJson(e as Map<String, dynamic>))
       .toList(),
+  diagnosisList: json['diagnosisList'] == null
+      ? null
+      : DentalDiagnosisList.fromJson(
+          json['diagnosisList'] as Map<String, dynamic>,
+        ),
+  merges: (json['merges'] as List<dynamic>)
+      .map((e) => MouthMerge.fromJson(e as Map<String, dynamic>))
+      .toList(),
   milkTeeth: (json['milkTeeth'] as List<dynamic>)
       .map((e) => (e as num).toInt())
       .toList(),
@@ -25,6 +33,12 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
   patientId: json['patientId'] as String,
   records: (json['records'] as List<dynamic>)
       .map((e) => ToothRecord.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  settle: (json['settle'] as List<dynamic>)
+      .map((e) => ToothQuestion.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  settlements: (json['settlements'] as List<dynamic>)
+      .map((e) => MouthSettlement.fromJson(e as Map<String, dynamic>))
       .toList(),
   timeZone: json['timeZone'] as String,
   today: json['today'] as String,
@@ -42,10 +56,14 @@ Map<String, dynamic> _$MouthToJson(Mouth instance) => <String, dynamic>{
   'dentitionBy': instance.dentitionBy,
   'dentitions': instance.dentitions,
   'diagnoses': instance.diagnoses,
+  'diagnosisList': instance.diagnosisList,
+  'merges': instance.merges,
   'milkTeeth': instance.milkTeeth,
   'notes': instance.notes,
   'patientId': instance.patientId,
   'records': instance.records,
+  'settle': instance.settle,
+  'settlements': instance.settlements,
   'timeZone': instance.timeZone,
   'today': instance.today,
   'versions': instance.versions,

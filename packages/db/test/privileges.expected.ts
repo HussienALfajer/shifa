@@ -87,6 +87,7 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // B-01-02: the dental chart's events are added only; a member's favourites bar is replaced by
   // column (privileges-columns.test.ts)
   tooth_event: ['SELECT', 'INSERT'],
+  tooth_merge: ['SELECT', 'INSERT'],
   dental_favourite: ['SELECT', 'INSERT'],
   // A-08-02: what documents are printed with; a layout's version is written once
   clinic_branding: ['SELECT', 'INSERT'],

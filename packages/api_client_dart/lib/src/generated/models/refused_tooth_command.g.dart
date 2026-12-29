@@ -37,9 +37,11 @@ const _$ToothRefusalCodeEnumMap = {
   ToothRefusalCode.futureDate: 'future_date',
   ToothRefusalCode.alreadyEnded: 'already_ended',
   ToothRefusalCode.earlierRefused: 'earlier_refused',
+  ToothRefusalCode.earlierMissing: 'earlier_missing',
   ToothRefusalCode.visitSigned: 'visit_signed',
   ToothRefusalCode.forbidden: 'forbidden',
   ToothRefusalCode.commandIdTaken: 'command_id_taken',
+  ToothRefusalCode.unknownDiagnosis: 'unknown_diagnosis',
 };
 
 const _$ToothImpossibleEnumMap = {
@@ -74,6 +76,7 @@ const _$ToothImpossibleEnumMap = {
   ToothImpossible.idTaken: 'id_taken',
   ToothImpossible.notAllowed: 'not_allowed',
   ToothImpossible.nothingToUndo: 'nothing_to_undo',
+  ToothImpossible.nothingToSettle: 'nothing_to_settle',
   ToothImpossible.changedElsewhere: 'changed_elsewhere',
   ToothImpossible.recordedToothLost: 'recorded_tooth_lost',
   ToothImpossible.chartFull: 'chart_full',

@@ -6,7 +6,8 @@ import type { Area, Dentition, Surface } from './teeth.ts';
 
 export const EVENT_KINDS = ['added', 'changed', 'marked_done', 'ended', 'undone'] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
-export const SUBJECTS = ['tooth', 'note', 'diagnosis', 'dentition'] as const;
+/** `settled`: a dentist's answer to what two merged charts disagree on. */
+export const SUBJECTS = ['tooth', 'note', 'diagnosis', 'dentition', 'settled'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 export const COMMAND_KINDS = [
   'add',
@@ -18,6 +19,9 @@ export const COMMAND_KINDS = [
   'diagnosis',
   'dentition',
   'undo',
+  /** `remove`, of what was not chosen when two people wrote on one tooth. */
+  'set_aside',
+  'settle',
 ] as const;
 export type CommandKind = (typeof COMMAND_KINDS)[number];
 /**
@@ -57,7 +61,11 @@ export interface NoteValues {
 }
 export interface DiagnosisValues {
   readonly kind: DiagnosisKind;
+  /** Typed, or the item's name in the list. */
   readonly text: string;
+  /** The item of the list `dental_diagnoses` and the version it was picked from; null: typed. */
+  readonly code: string | null;
+  readonly listVersion: string | null;
 }
 export interface DentitionValues {
   readonly dentition: Dentition;
@@ -68,6 +76,7 @@ export interface ValuesOf {
   note: NoteValues;
   diagnosis: DiagnosisValues;
   dentition: DentitionValues;
+  settled: Readonly<Record<string, never>>;
 }
 
 export interface EventEnd {

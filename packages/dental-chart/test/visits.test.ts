@@ -205,7 +205,12 @@ describe('notes and diagnoses', () => {
   it('several diagnoses stand side by side', () => {
     const c = first();
     const say = (recordId: string, text: string) =>
-      ({ kind: 'diagnosis', recordId, tooth: 36, diagnosis: { kind: 'pulp', text } }) as const;
+      ({
+        kind: 'diagnosis',
+        recordId,
+        tooth: 36,
+        diagnosis: { code: null, listVersion: null, kind: 'pulp', text },
+      }) as const;
     c.go(say('a', 'التهاب لب')).go(say('b', 'خراج'));
     expect(c.mouth.diagnoses).toHaveLength(2);
     expect(c.why(say('c', 'خراج'))).toBe('already_recorded');

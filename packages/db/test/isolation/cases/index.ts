@@ -158,7 +158,7 @@ import {
   reportFileCase,
 } from './statements.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
-import { dentalFavouriteCase, toothEventCase } from './teeth.ts';
+import { dentalFavouriteCase, toothEventCase, toothMergeCase } from './teeth.ts';
 import {
   clinicalCommandCase,
   visitCase,
@@ -293,6 +293,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   visitAddendumCase,
   visitAddendumNoticeCase,
   toothEventCase,
+  toothMergeCase,
   dentalFavouriteCase,
   tenantStorageCase,
   uploadSessionCase,

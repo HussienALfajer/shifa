@@ -1,4 +1,4 @@
-// The dental chart read and written (spec B-01a criteria 1–17; slice B-01-02; the B-01 screen
+// The dental chart read and written (spec B-01a criteria 1–17, 19; slices B-01-02, B-01-03; the B-01 screen
 // contract's «The mouth in the visit» rows). A write is one transaction: the locks of its command
 // ids, of the visit and of the chart's mouth; the events read once; the commands decided one after
 // the other in memory (teeth-commands.ts); what they made written together. The visit moves to a new
@@ -21,11 +21,17 @@ import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { featureOn } from '../entitlements/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import type { ClinicalChart } from '../patients/index.ts';
+import { type ClinicalChart, holdMouth } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { appointmentBranch, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { clinicalAge } from './age.ts';
 import { auditedRead, keptRecord, mouthViewRow, visibleRecord } from './chart-access.ts';
+import {
+  DENTAL_DIAGNOSIS_LISTS,
+  type DentalDiagnosisLists,
+  liveDentalDiagnoses,
+  pickedDiagnoses,
+} from './dental-diagnosis-list.ts';
 import { DENTAL_PACK, toothWriter } from './teeth-access.ts';
 import {
   type Decided,
@@ -38,8 +44,8 @@ import {
 } from './teeth-commands.ts';
 import {
   eventsOf,
-  holdMouth,
   insertEvents,
+  mergesOf,
   type StoredEvent,
   takenRecords,
   visitMarks,
@@ -95,6 +101,7 @@ export class TeethService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
+    @Inject(DENTAL_DIAGNOSIS_LISTS) private readonly lists: DentalDiagnosisLists,
   ) {}
 
   /** The mouth of the chart, with what the member may do in `visitId`, where that is of it. */
@@ -113,6 +120,7 @@ export class TeethService {
       };
       const writing = open && { visitId: open.visitId, day: open.days.day, by: open.by };
       const events = await eventsOf(tx, chart.id);
+      const { merges } = await mergesOf(tx, chart.id, events);
       const visits = await visitMarks(tx, chart.id);
       const ageYears = ageOf(chart, today);
       const names = await namesByUser(tx, authorsOf(events));
@@ -121,10 +129,11 @@ export class TeethService {
         answer: {
           patientId: chart.id,
           ageYears,
-          ...mouthPart(mouthOf(events, ageYears), facts),
+          ...mouthPart(mouthOf(events, ageYears, merges), facts),
           today,
           timeZone,
           writing,
+          diagnosisList: open?.by === 'dentist' ? await liveDentalDiagnoses(tx, this.lists) : null,
         },
         row: mouthViewRow(who, chart.id, open?.visitId ?? null, requestId),
       };
@@ -180,13 +189,14 @@ export class TeethService {
     // Now, not before: one that a command was made after may have been on its way until here.
     const held = await heldCommands(tx, [...own, ...commands.flatMap((c) => c.after)]);
     const before = await eventsOf(tx, row.patientId);
+    const { merges, lastAt } = await mergesOf(tx, row.patientId, before);
     const { day, today } = await daysOf(tx, row, this.clock);
     const age = ageOf(chart, today);
     const context: Context = { visit: { id, day }, today, by, newId: randomUUID };
     // The device's clock is no part of what was asked.
     const hashOf = (command: ToothCommand) =>
       this.hashes.of([id, { ...command, deviceTime: undefined }]);
-    const { decided, events } = decideAll(mouthOf(before, age), {
+    const { decided, events } = decideAll(mouthOf(before, age, merges), {
       commands,
       hashOf,
       held,
@@ -195,9 +205,10 @@ export class TeethService {
       userId,
       isDraft: row.state === 'draft',
       context,
+      picked: await pickedDiagnoses(tx, this.lists, commands),
     });
-    // After the chart's last event, whatever this server's clock says.
-    const last = before.at(-1)?.writtenAt.getTime() ?? 0;
+    // After the chart's last event and its last merge, whatever this server's clock says.
+    const last = Math.max(before.at(-1)?.writtenAt.getTime() ?? 0, lastAt?.getTime() ?? 0);
     const at = new Date(Math.max(this.clock.now().getTime(), last + 1));
     const written = events.map((e): StoredEvent => ({ ...e, writtenBy: userId, writtenAt: at }));
     const actor = { tenantId, userId, requestId, at };
@@ -214,7 +225,7 @@ export class TeethService {
     if (kept.length > 0) await tx.insert(clinicalCommand).values(kept);
     const now = written.length > 0 ? await this.#changed(tx, actor, row, by, written) : row;
     const all = [...before, ...written];
-    const mouth = mouthOf(all, age);
+    const mouth = mouthOf(all, age, merges);
     const facts: MouthFacts = {
       visits: await visitMarks(tx, row.patientId),
       names: await namesByUser(tx, authorsOf(all)),
@@ -293,6 +304,10 @@ function partOf(mouth: Mouth<StoredEvent>, decided: readonly Decided[], visitId:
       ...chosen.map((r) => r.tooth ?? 0),
     ]),
     others:
-      refusals.length > 0 || repeats || chosen.some((r) => r.visitId !== visitId || !wrote(r)),
+      refusals.length > 0 ||
+      repeats ||
+      // Told whole: what merged charts disagree on, whichever teeth were written on.
+      mouth.merges.length > 0 ||
+      chosen.some((r) => r.visitId !== visitId || !wrote(r)),
   };
 }

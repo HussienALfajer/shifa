@@ -19,7 +19,9 @@ enum ClinicalListKey {
   @JsonValue('rx_templates')
   rxTemplates('rx_templates'),
   @JsonValue('report_wording')
-  reportWording('report_wording');
+  reportWording('report_wording'),
+  @JsonValue('dental_diagnoses')
+  dentalDiagnoses('dental_diagnoses');
 
   const ClinicalListKey(this.json);
 

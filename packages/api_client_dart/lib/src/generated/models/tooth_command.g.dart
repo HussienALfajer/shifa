@@ -16,6 +16,7 @@ ToothCommand _$ToothCommandFromJson(Map<String, dynamic> json) => ToothCommand(
   dentition: $enumDecodeNullable(_$DentitionEnumMap, json['dentition']),
   detail: $enumDecodeNullable(_$ToothDetailEnumMap, json['detail']),
   detailText: json['detailText'] as String?,
+  diagnosisCode: json['diagnosisCode'] as String?,
   diagnosisKind: $enumDecodeNullable(
     _$ToothDiagnosisKindEnumMap,
     json['diagnosisKind'],
@@ -23,6 +24,8 @@ ToothCommand _$ToothCommandFromJson(Map<String, dynamic> json) => ToothCommand(
   doneOn: json['doneOn'] as String?,
   groupId: json['groupId'] as String?,
   item: $enumDecodeNullable(_$ToothItemEnumMap, json['item']),
+  keep: (json['keep'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  listVersion: json['listVersion'] as String?,
   milkTeeth: (json['milkTeeth'] as List<dynamic>?)
       ?.map((e) => (e as num).toInt())
       .toList(),
@@ -57,12 +60,15 @@ Map<String, dynamic> _$ToothCommandToJson(ToothCommand instance) =>
       'detail': ?instance.detail,
       'detailText': ?instance.detailText,
       'deviceTime': instance.deviceTime.toIso8601String(),
+      'diagnosisCode': ?instance.diagnosisCode,
       'diagnosisKind': ?instance.diagnosisKind,
       'doneOn': ?instance.doneOn,
       'ends': instance.ends,
       'groupId': ?instance.groupId,
       'item': ?instance.item,
+      'keep': ?instance.keep,
       'kind': instance.kind,
+      'listVersion': ?instance.listVersion,
       'milkTeeth': ?instance.milkTeeth,
       'parts': ?instance.parts,
       'reason': ?instance.reason,
@@ -86,6 +92,8 @@ const _$ToothCommandKindEnumMap = {
   ToothCommandKind.diagnosis: 'diagnosis',
   ToothCommandKind.dentition: 'dentition',
   ToothCommandKind.undo: 'undo',
+  ToothCommandKind.setAside: 'set_aside',
+  ToothCommandKind.settle: 'settle',
 };
 
 const _$DentitionEnumMap = {

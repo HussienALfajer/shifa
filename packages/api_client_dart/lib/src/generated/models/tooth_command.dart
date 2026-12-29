@@ -28,10 +28,13 @@ class ToothCommand {
     this.dentition,
     this.detail,
     this.detailText,
+    this.diagnosisCode,
     this.diagnosisKind,
     this.doneOn,
     this.groupId,
     this.item,
+    this.keep,
+    this.listVersion,
     this.milkTeeth,
     this.parts,
     this.reason,
@@ -61,6 +64,8 @@ class ToothCommand {
   final String? detailText;
   final DateTime deviceTime;
   @JsonKey(includeIfNull: false)
+  final String? diagnosisCode;
+  @JsonKey(includeIfNull: false)
   final ToothDiagnosisKind? diagnosisKind;
   @JsonKey(includeIfNull: false)
   final String? doneOn;
@@ -69,7 +74,11 @@ class ToothCommand {
   final String? groupId;
   @JsonKey(includeIfNull: false)
   final ToothItem? item;
+  @JsonKey(includeIfNull: false)
+  final List<String>? keep;
   final ToothCommandKind kind;
+  @JsonKey(includeIfNull: false)
+  final String? listVersion;
   @JsonKey(includeIfNull: false)
   final List<ToothNumber>? milkTeeth;
   @JsonKey(includeIfNull: false)

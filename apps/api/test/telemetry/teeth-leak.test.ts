@@ -15,6 +15,7 @@ import {
 } from '../../src/telemetry/errors.ts';
 import { signedNow } from '../clinical/signing-support.ts';
 import { add, ask, dentalPack, dentist, draftOf, note } from '../clinical/teeth-support.ts';
+import { merged } from '../patients/merge-support.ts';
 import { type DayWorld, dayWorld } from '../queue/support.ts';
 import { type ErrorSink, errorSink, TEST_DSN } from './error-sink.ts';
 import { listen, startTestTelemetry, type TestTelemetry } from './support.ts';
@@ -28,7 +29,8 @@ const FAILED = 'ملاحظة لم تصل إلى القاعدة';
 /** Keys no other part of the product uses. */
 const ITEM = 'periapical_lesion';
 const OTHER_ITEM = 'space_maintainer';
-const SECRETS = [NOTE, DIAGNOSIS, DETAIL, REASON, WRONG, FAILED, ITEM, OTHER_ITEM];
+const CODE = 'pulp:pulp-necrosis';
+const SECRETS = [NOTE, DIAGNOSIS, DETAIL, REASON, WRONG, FAILED, ITEM, OTHER_ITEM, CODE];
 
 let test: TestTelemetry;
 let errors: ErrorSink;
@@ -92,6 +94,19 @@ beforeAll(async () => {
   const next = await draftOf(w, doctor, patientId);
   const wrong = ask('mark_wrong', lesion.recordId, 46, 1, { wrongReason: WRONG });
   expect(await write(next.visitId, wrong)).toEqual([200, []]);
+  // B-01-03: one of the two set aside, a code of a hidden list, a merge and its answer.
+  const [mine, aside] = [add(ITEM, 24), add(ITEM, 25)];
+  expect(await write(next.visitId, mine.sent, aside.sent)).toEqual([200, []]);
+  expect(await write(next.visitId, ask('set_aside', aside.recordId, 25, 1))).toEqual([200, []]);
+  const picked = { tooth: 24, diagnosisCode: CODE, listVersion: '2026.1' };
+  expect((await write(next.visitId, ask('diagnosis', randomUUID(), 24, 1, picked)))[1]).toEqual([
+    expect.objectContaining({ code: 'unknown_diagnosis' }),
+  ]);
+  const left = await draftOf(w, doctor);
+  expect(await write(left.visitId, add('crown', 24).sent)).toEqual([200, []]);
+  await merged(w.world, w.owner, patientId, left.patientId);
+  const answer = { tooth: 24, keep: [mine.recordId] };
+  expect(await write(next.visitId, ask('settle', randomUUID(), 24, 2, answer))).toEqual([200, []]);
   await new Promise((resolve) => setTimeout(resolve, 100));
   await flushErrors(2000);
 }, 180_000);
@@ -107,7 +122,11 @@ describe('dental chart leak test (B-01-02)', () => {
     const db = superuserDb(workerDatabaseName());
     const audit = await db.select().from(auditEvent);
     expect(audit.map((r) => r.event)).toEqual(
-      expect.arrayContaining(['dental.chart_viewed', 'dental.chart_written']),
+      expect.arrayContaining([
+        'dental.chart_viewed',
+        'dental.chart_written',
+        'dental.chart_merged',
+      ]),
     );
     // They are where they belong, so the searches below look for what was really written.
     const rows = JSON.stringify(await db.select().from(toothEvent));

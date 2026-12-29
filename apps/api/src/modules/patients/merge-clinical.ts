@@ -5,6 +5,7 @@
 // stay for the doctor to settle, and an ended one stays as the history it is. Nothing is deleted.
 // Each changed row leaves an audit row of ids; every version moves, so a screen opened before the
 // merge answers 409 `stale`.
+import { randomUUID } from 'node:crypto';
 import { PUBLISHED_ALLERGENS } from '@shifa/clinical-templates';
 import { DEFAULT_TIME_ZONE, foldArabic, type MergeClinicalCounts } from '@shifa/contracts';
 import {
@@ -17,10 +18,13 @@ import {
   historyItemRevision,
   reportDraft,
   type Tx,
+  toothEvent,
+  toothMerge,
   visit,
 } from '@shifa/db';
-import { and, asc, count, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, max, ne, sql } from 'drizzle-orm';
 import { attachmentSignal, visitSignal } from '../realtime/index.ts';
+import { holdMouth } from './clinical-head.ts';
 import type { MergeContext } from './merge-steps.ts';
 
 type ItemRow = typeof historyItem.$inferSelect;
@@ -93,7 +97,63 @@ export async function moveVisits(tx: Tx, merge: MergeContext): Promise<void> {
     .where(and(eq(visit.tenantId, tenantId), eq(visit.patientId, otherId)))
     .returning({ id: visit.id, version: visit.version });
   await auditMoves(tx, merge, 'clinical.visit_moved', moved);
+  await markTeeth(tx, merge, new Set(moved.map((v) => v.id)));
   for (const v of moved) await visitSignal(tx, tenantId, v.id, v.version);
+}
+
+/**
+ * The teeth (B-01-03): their events moved with the visits. Where both charts have some, which visit
+ * was whose is kept, so that a dentist is asked about the teeth the two disagree on. Under the lock
+ * of the kept mouth, taken after the visits as a write takes them: what was being written is there.
+ */
+async function markTeeth(tx: Tx, merge: MergeContext, moved: ReadonlySet<string>): Promise<void> {
+  const { tenantId, keepId, otherId, actorId, requestId, at } = merge;
+  if (moved.size === 0) return;
+  await holdMouth(tx, keepId);
+  const visits = await tx
+    .select({ id: toothEvent.visitId, last: max(toothEvent.writtenAt) })
+    .from(toothEvent)
+    .innerJoin(
+      visit,
+      and(eq(visit.tenantId, toothEvent.tenantId), eq(visit.id, toothEvent.visitId)),
+    )
+    .where(eq(visit.patientId, keepId))
+    .groupBy(toothEvent.visitId);
+  const others = visits.filter((v) => moved.has(v.id)).length;
+  if (others === 0 || others === visits.length) return;
+  const mergeId = randomUUID();
+  const ids = visits.map((v) => v.id);
+  const [earlier] = await tx
+    .select({ last: max(toothMerge.mergedAt) })
+    .from(toothMerge)
+    .where(inArray(toothMerge.visitId, ids));
+  // After every event and every merge before, whatever this server's clock says.
+  const past = [...visits, { last: earlier?.last }].map((v) => (v.last?.getTime() ?? 0) + 1);
+  const mergedAt = new Date(Math.max(at.getTime(), ...past));
+  await tx.insert(toothMerge).values(
+    visits.map(({ id }) => ({
+      tenantId,
+      mergeId,
+      visitId: id,
+      kept: !moved.has(id),
+      mergedBy: actorId,
+      mergedAt,
+    })),
+  );
+  await tx.insert(auditEvent).values({
+    tenantId,
+    actorId,
+    targetId: keepId,
+    event: 'dental.chart_merged',
+    requestId,
+    data: {
+      patientId: keepId,
+      fromPatientId: otherId,
+      mergeId,
+      visits: visits.length - others,
+      otherVisits: others,
+    },
+  });
 }
 
 const folded = (text: string) => foldArabic(text).toLowerCase().trim().replace(/\s+/gu, ' ');

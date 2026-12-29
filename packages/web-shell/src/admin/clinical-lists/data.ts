@@ -198,6 +198,20 @@ export const LIST_WORDS: Readonly<Record<ListKey, Words>> = {
     enable: 'enableWordingText',
     hide: 'hideWordingText',
   },
+  dental_diagnoses: {
+    tab: 'listDental',
+    title: 'listDentalTitle',
+    text: 'listDentalText',
+    hidden: 'listDentalHidden',
+    count: 'countDiagnoses',
+    enable: 'enableDentalText',
+    hide: 'hideDentalText',
+  },
+};
+
+/** Whom to name as the reviewer where it is not the general advisor. */
+export const REVIEWER_HINT: Readonly<Partial<Record<ListKey, ClinicalSetupKey>>> = {
+  dental_diagnoses: 'reviewerHintDental',
 };
 
 export const LIST_KEYS = Object.keys(LIST_WORDS) as ListKey[];
@@ -236,6 +250,13 @@ const PART_WORD: Readonly<Record<string, ClinicalSetupKey>> = {
   recommendation: 'partRecommendation',
   summary: 'partSummary',
 };
+
+const DENTAL_WORD = {
+  pulp: 'dentalPulp',
+  apical: 'dentalApical',
+  caries: 'dentalCaries',
+  gum: 'dentalGum',
+} as const satisfies Record<NonNullable<ListItem['diagnosisKind']>, ClinicalSetupKey>;
 
 /** What a person reads of an item, whichever list it is of; `code` stays a name for a machine. */
 export function itemWords(
@@ -276,8 +297,10 @@ export function itemWords(
       detail: `${plain(item.low)}–${plain(item.high)} ${unitOf(vital)}`,
     };
   }
+  const kind = item.diagnosisKind === undefined ? null : text(DENTAL_WORD[item.diagnosisKind]);
+  const english = item.nameAr === null ? null : item.nameEn;
   return {
     title: item.nameAr ?? item.nameEn ?? item.code,
-    detail: item.nameAr === null ? null : item.nameEn,
+    detail: [kind, english].filter((word) => word !== null).join(' · ') || null,
   };
 }

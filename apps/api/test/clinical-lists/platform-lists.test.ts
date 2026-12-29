@@ -5,6 +5,7 @@
 
 import {
   ALLERGENS_2026_1,
+  DENTAL_DIAGNOSES_2026_1,
   DIAGNOSES_2026_1,
   type DiagnosisList,
   PHRASES_2026_1,
@@ -82,7 +83,7 @@ const audit = () =>
 const codes = (items: readonly ClinicalListItem[]) => items.map((i) => i.code);
 
 describe('browsing', () => {
-  it('lists the seven, none enabled, and a list’s versions newest first', async () => {
+  it('lists the eight, none enabled, and a list’s versions newest first', async () => {
     const { lists } = ClinicalLists.parse(ok(await read('')));
     expect(lists).toEqual(
       [
@@ -93,6 +94,7 @@ describe('browsing', () => {
         'drugs',
         'rx_templates',
         'report_wording',
+        'dental_diagnoses',
       ].map((key) => ({
         key,
         // The first ranges are in force before any review (OD-247).
@@ -120,6 +122,20 @@ describe('browsing', () => {
     expect(agents.versions).toMatchObject([{ version, count: items.length, codeSystem: null }]);
     const page = ClinicalListItems.parse(ok(await read(`/allergens/versions/${version}/items`)));
     expect(page.items[0]).toMatchObject({ code: items[0]?.id, nameAr: items[0]?.nameAr });
+    // B-01-03: the tooth card's diagnoses, each with its kind (criterion 17 of B-01a).
+    const dental = ClinicalListVersions.parse(ok(await read('/dental_diagnoses/versions')));
+    const of = DENTAL_DIAGNOSES_2026_1;
+    expect(dental.versions).toMatchObject([
+      { version: of.version, count: of.items.length, state: 'pending_review', codeSystem: null },
+    ]);
+    const teeth = ClinicalListItems.parse(
+      ok(await read('/dental_diagnoses/versions/2026.1/items')),
+    );
+    expect(teeth.items[0]).toMatchObject({
+      code: of.items[0]?.id,
+      nameAr: of.items[0]?.nameAr,
+      diagnosisKind: of.items[0]?.kind,
+    });
     // A-07-06: the note's phrases, each code naming its section (criterion 6).
     const phrases = ClinicalListVersions.parse(ok(await read('/phrases/versions')));
     expect(phrases.versions).toMatchObject([
