@@ -28,11 +28,11 @@ import {
   moveAttachments,
   moveDocuments,
   moveHistory,
-  moveMouthRelease,
   moveProblems,
   moveReports,
   moveVisits,
 } from './merge-clinical.ts';
+import { moveMouthRelease } from './merge-mouth-release.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
 export interface MergeContext {

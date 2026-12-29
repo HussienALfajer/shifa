@@ -34,7 +34,6 @@ const REPORT_KIND: Words = {
   sick_leave: 'إجازة مرضية',
   medical_report: 'تقرير طبي',
   referral: 'إحالة',
-  dental_chart: 'مخطط الأسنان',
 };
 const CLINIC_TYPE: Words = {
   solo: 'طبيب واحد',
@@ -134,7 +133,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   'cash_session_currency.currency': CURRENCY,
   'chart_problem.laterality': SIDE,
   'chart_problem.certainty': CERTAINTY,
-  'clinical_document.kind': { prescription: 'وصفة', ...REPORT_KIND },
+  'clinical_document.kind': { prescription: 'وصفة', dental_chart: 'مخطط الأسنان', ...REPORT_KIND },
   'clinical_document.state': { issued: 'صادرة', cancelled: 'ملغاة' },
   'clinical_document.signing': SIGNING,
   'clinical_document.cancel_reason': {

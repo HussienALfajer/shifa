@@ -87,7 +87,11 @@ beforeAll(async () => {
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     const text = await res.text();
-    return { status: res.status, text, versions: () => JSON.parse(text).versions as unknown };
+    return {
+      status: res.status,
+      text,
+      versions: () => (JSON.parse(text) as { versions: unknown }).versions,
+    };
   };
   const teeth = `/clinical/visits/${visitId}/release/teeth`;
   const paper = `/clinical/patients/${patientId}/teeth`;

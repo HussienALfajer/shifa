@@ -69,10 +69,13 @@ describe('only what signed visits wrote', () => {
     const mouth = mouthOfVisits(c.mouth, signed);
     expect(sentRecords(mouth)).toMatchObject([{ tooth: 46, item: 'crown', planned: false }]);
   });
-  const words = (c: Chart, n: number) => {
+  const toothOf = (c: Chart, n: number) => {
     const { teeth } = mouthCopy(mouthOfVisits(c.mouth, signed), HEAD);
-    return teeth.find((t) => t.tooth === n && !t.beside)?.words;
+    const tooth = teeth.find((t) => t.tooth === n && !t.beside);
+    if (!tooth) throw new Error(`no tooth ${String(n)}`);
+    return tooth;
   };
+  const words = (c: Chart, n: number) => toothOf(c, n).words;
   it('still asks what merged charts disagree on when a draft wrote last before the merge', () => {
     const [a, b] = [new Chart(40, 'a-').open('mine', '2026-11-01'), new Chart(40, 'b-')];
     a.add(16, 'crown');
@@ -130,6 +133,61 @@ describe('only what signed visits wrote', () => {
     c.open('visit-2', '2026-12-29').add(36, 'crown');
     const standing = sentRecords(mouthOfVisits(c.mouth, signed)).map((r) => r.item);
     expect(standing.toSorted()).toEqual(['crown', 'periapical_lesion']);
+  });
+  it('asks what merged charts disagree on, whatever a draft did between', () => {
+    for (const item of ['crown', 'implant'] as const) {
+      const a = new Chart(40, 'a-').open('mine', '2026-11-01').caries(16);
+      a.open('draft', '2026-11-02').add(16, 'filling', { surfaces: ['O'], status: 'done_here' });
+      const b = new Chart(40, 'b-').open('theirs', '2026-12-01').add(16, item);
+      const c = merge(a, b);
+      expect(questionsOf(mouthOfVisits(c.mouth, signed)).map((q) => q.tooth)).toEqual([16]);
+    }
+  });
+  it('asks it too when the last event before the merge ends a plan that a draft wrote', () => {
+    const a = new Chart(40, 'a-').open('draft', '2026-11-01');
+    a.plan(36, 'filling', { surfaces: ['M', 'O'] });
+    const { id: recordId } = a.record(36, 'filling');
+    a.open('mine', '2026-11-02').add(36, 'filling', { surfaces: ['O'], status: 'done_here' });
+    a.open('later', '2026-12-10').go({ kind: 'mark_done', recordId, doneOn: null });
+    const b = new Chart(40, 'b-').open('theirs', '2026-12-01').caries(36);
+    const c = merge(a, b);
+    const asked = (m: Chart['mouth']) => questionsOf(m).map((q) => q.tooth);
+    expect(asked(mouthOfVisits(c.mouth, signed))).toEqual(asked(c.mouth));
+  });
+  it('takes a draft’s word whole where something signed turns on it', () => {
+    const c = new Chart().caries(36).open('visit-2', '2026-12-26');
+    c.add(36, 'extracted', { status: 'done_here' });
+    c.open('draft', '2026-12-27').wrong(36, 'extracted');
+    c.open('visit-3', '2026-12-28').plan(36, 'root_canal');
+    const { found, words: told } = toothOf(c, 36);
+    expect(found).not.toEqual([]);
+    expect(told).not.toContain('مقلوع');
+  });
+  it('never sends half a bridge', () => {
+    const c = new Chart().add(15, 'missing').go(
+      new Chart().bridging(
+        [
+          [16, 'abutment'],
+          [15, 'pontic'],
+          [14, 'abutment'],
+        ],
+        'done_here',
+      ),
+    );
+    c.open('draft', '2026-12-27').wrong(15, 'bridge').wrong(15, 'missing');
+    c.open('visit-3', '2026-12-28').caries(15);
+    const items = sentRecords(mouthOfVisits(c.mouth, signed)).map((r) => r.item);
+    expect(items).toEqual(['caries']);
+  });
+  it('holds signed work on a tooth that only a draft said is there', () => {
+    const c = new Chart(5);
+    c.open('draft', '2026-12-27').go({
+      kind: 'dentition',
+      recordId: c.id('dentition'),
+      teeth: { dentition: 'mixed', milkTeeth: [84] },
+    });
+    c.open('visit-3', '2026-12-28').caries(46);
+    expect(sentRecords(mouthOfVisits(c.mouth, signed))).toMatchObject([{ tooth: 46 }]);
   });
   it('is not the mouth that was looked at once a draft that ended something is signed', () => {
     const c = new Chart().caries(36, ['M', 'O']);

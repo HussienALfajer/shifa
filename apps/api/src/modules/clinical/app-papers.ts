@@ -5,32 +5,25 @@
 // for a while, so that the bytes sent are those whose hash the head said.
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  Frozen,
-  MouthCopy,
-  type Paper,
-  type PaperDetail,
-  type RxLineContent,
-  type VisitSummaryDraft,
-} from '@shifa/contracts';
+import { Frozen, type Paper, type PaperDetail, type RxLineContent } from '@shifa/contracts';
 import {
   attachment,
   clinicalDocument,
   membership,
   patientRelease,
-  patientReleaseVersion,
   releaseOpening,
   roleAssignment,
   type Tx,
   visit,
 } from '@shifa/db';
 import { FORM_TEXT } from '@shifa/print-templates';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { describeError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { PdfRenderer } from '../print/index.ts';
 import { DEFAULT_TIME_ZONE, wallClockOf } from '../scheduling/index.ts';
+import { changesOf, mouthsOf, sentBefore } from './app-paper-versions.ts';
 import { owePdf, pdfsOf } from './document-copies-store.ts';
 import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
@@ -321,11 +314,6 @@ export class AppPapers {
 
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 type Base = (release: ReleaseRow) => Omit<Head, 'kind' | 'doctorName' | 'date'>;
-interface Words {
-  now: VisitSummaryDraft;
-  before: VisitSummaryDraft | null;
-}
-
 const hashOf = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 
 const bySubject = (
@@ -385,84 +373,6 @@ async function doctorsOf(
     .where(and(inArray(roleAssignment.membershipId, ids), eq(roleAssignment.role, 'doctor')));
   return new Map(
     members.filter((m) => doctors.some((d) => d.id === m.id)).map((m) => [m.id, m.name]),
-  );
-}
-
-/**
- * The words of summaries now, and those the patient was shown before them when they differ: none of
- * those that were taken back.
- */
-async function sentBefore(tx: Tx, releases: readonly ReleaseRow[]): Promise<Map<string, Words>> {
-  const { releaseId, version, state, found, todo, followUp } = patientReleaseVersion;
-  const ids = releases.map((r) => r.id);
-  const versions = await tx
-    .select({ releaseId, version, state, found, todo, followUp })
-    .from(patientReleaseVersion)
-    .where(inArray(releaseId, ids))
-    .orderBy(asc(version));
-  const wordsOf = (v: (typeof versions)[number]): VisitSummaryDraft => ({
-    found: v.found ?? '',
-    todo: v.todo ?? '',
-    followUp: v.followUp ?? '',
-  });
-  return new Map(
-    releases.flatMap((r) => {
-      const all = versions.filter((v) => v.releaseId === r.id && v.version <= r.version);
-      const own = all.slice(all.findLastIndex((v) => v.state !== 'shown') + 1);
-      const last = own.at(-1);
-      if (!last) return [];
-      const now = wordsOf(last);
-      const before = own
-        .slice(0, -1)
-        .map(wordsOf)
-        .findLast((w) => changesOf({ now, before: w }).length > 0);
-      return [[r.id, { now, before: before ?? null }]];
-    }),
-  );
-}
-
-/** The copy each release has now; `isAgain`: the patient was shown another before it. */
-async function mouthsOf(
-  tx: Tx,
-  releases: readonly ReleaseRow[],
-): Promise<Map<string, { copy: MouthCopy; isAgain: boolean }>> {
-  const { releaseId, version, state, mouth } = patientReleaseVersion;
-  const rows = await tx
-    .select({
-      releaseId,
-      version,
-      state,
-      // Of the earlier ones only that they were.
-      mouth: sql<unknown>`case when ${version} = ${patientRelease.version} then ${mouth} end`,
-    })
-    .from(patientReleaseVersion)
-    .innerJoin(patientRelease, eq(patientRelease.id, releaseId))
-    .where(
-      inArray(
-        releaseId,
-        releases.map((r) => r.id),
-      ),
-    );
-  return new Map(
-    releases.flatMap((r) => {
-      const own = rows.filter((v) => v.releaseId === r.id);
-      const now = own.find((v) => v.version === r.version && v.mouth !== null);
-      const before = own.find((v) => v.version === r.version - 1);
-      if (!now) return [];
-      return [[r.id, { copy: MouthCopy.parse(now.mouth), isAgain: before?.state === 'shown' }]];
-    }),
-  );
-}
-
-function changesOf({ now, before }: Words): NonNullable<PaperBody['summary']>['changed'] {
-  if (before === null) return [];
-  const fields = [
-    ['found', 'found'],
-    ['todo', 'todo'],
-    ['follow_up', 'followUp'],
-  ] as const;
-  return fields.flatMap(([field, key]) =>
-    before[key] === now[key] ? [] : [{ field, before: before[key], after: now[key] }],
   );
 }
 

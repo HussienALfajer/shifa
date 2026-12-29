@@ -107,7 +107,7 @@ export async function sentMouth(tx: Tx, release: ReleaseRow): Promise<SentMouth 
     .where(and(eq(ofRelease, release.id), isNotNull(mouth)))
     .orderBy(desc(atVersion))
     .limit(1);
-  if (!row || row.visitId === null || row.sent === null) return undefined;
+  if (!row?.visitId || row.sent === null) return undefined;
   // Written by this module alone, from `sentRecords`.
   const records = row.sent as readonly SentRecord[];
   return { visitId: row.visitId, copy: MouthCopy.parse(row.mouth), sent: records };

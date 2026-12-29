@@ -169,7 +169,7 @@ export class TeethReleaseService {
         const next = { state: 'withdrawn', how: 'by_doctor' } as const;
         return writeRelease(tx, this.#actor(who, chart.id, requestId), of, held, next);
       });
-      const mayAgain = !stead && (await this.#sends(tx, who, visit));
+      const mayAgain = await this.#sends(tx, who, visit);
       const allowed = mayAgain ? summaryActions(now, chart.state) : takeBackOnly(now);
       return releaseView(now, await seenOf(tx, chart.id, [now]), allowed);
     });

@@ -60,7 +60,9 @@ export function isOlder(a: string, b: string): boolean {
 export const TEETH_SINCE = '0.2.0';
 /** Whether an app of `version` can show a mouth; one that does not say its version cannot. */
 export const knowsTeeth = (version: string | null | undefined): boolean =>
-  version != null && Version.safeParse(version).success && !isOlder(version, TEETH_SINCE);
+  typeof version === 'string' &&
+  Version.safeParse(version).success &&
+  !isOlder(version, TEETH_SINCE);
 
 export function loadPatientAppConfig(
   env: Readonly<Record<string, string | undefined>>,

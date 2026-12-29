@@ -5,6 +5,7 @@ import { type End, endsOf, type Unit } from './ends.ts';
 import { inForce, isValue, type ToothEvent, versionsOf } from './events.ts';
 import { isBridge, type Merge, type Mouth, mouthOf, standing, type ToothHeld } from './mouth.ts';
 import { afterIn, orderOf } from './order.ts';
+import { apartIn, mergeProblems } from './questions.ts';
 import { conflicts } from './refuse.ts';
 
 /** What these visits wrote; a record that another one had added starts where they first wrote on it. */
@@ -24,12 +25,13 @@ function writtenBy<E extends ToothEvent>(events: readonly E[], isOurs: (e: E) =>
   });
 }
 
-/** Each merge as of the last event before it that is left; none: nothing is from two charts. */
-function mergesIn(mouth: Mouth, left: ReadonlySet<string>): Merge[] {
+/** Each merge as of the last of `events` that was there before it; none: nothing is from two charts. */
+function mergesIn(mouth: Mouth, events: readonly ToothEvent[]): Merge[] {
   const order = orderOf(mouth.events);
   return mouth.merges.flatMap((merge) => {
     const before = mouth.events.slice(0, (order.get(merge.last) ?? -1) + 1);
-    const last = before.findLast((e) => left.has(e.id));
+    const old = new Set(before.map((e) => e.id));
+    const last = events.findLast((e) => old.has(e.id));
     return last ? [{ ...merge, last: last.id }] : [];
   });
 }
@@ -45,26 +47,27 @@ function endedSince(whole: Mouth, mouth: Mouth, records: ReadonlySet<string>): E
   const units = Map.groupBy(standing(mouth.records), (r) =>
     isBridge(r.values) ? (r.values.groupId ?? r.id) : r.id,
   );
+  // What another chart wrote ends nothing here: the dentist is asked.
+  const isApart = apartIn(whole);
   const taken = new Set<string>();
   return [...units.values()].flatMap((own) =>
     endsOf(mouth.records, own.map(unitOf), (id, r, surface) =>
       isAfter(id, known.get(r.id) ?? r, surface),
-    ).filter(({ record, surfaces }) => {
+    ).filter(({ record, by, surfaces }) => {
       const key = `${record.id} ${String(surfaces)}`;
+      const other = known.get(by);
       if (!records.has(record.id) || taken.has(key)) return false;
+      if (other && isApart(record, other)) return false;
       taken.add(key);
       return true;
     }),
   );
 }
 
-const placeOf = (at: { tooth: number | null; beside: boolean }) =>
-  `${String(at.tooth)} ${String(at.beside)}`;
-
 const DRAFTED = 100_000;
 /**
- * What was looked at: the signed events of each tooth, and beside them the ends drafts wrote where
- * there are any, since the copy may turn on those. Signing a draft, or an end more, is another number.
+ * What was looked at: the signed events of each tooth, and beside them the ends drafts wrote and the
+ * teeth they named where there are any, since the copy may turn on those. Signing a draft, or an end more, is another number.
  */
 function seenVersions(
   mouth: Mouth,
@@ -72,7 +75,7 @@ function seenVersions(
 ): ReadonlyMap<number, number> {
   const signed = versionsOf(mouth.events.filter((e) => isSigned(e.visitId)));
   const ends = versionsOf(
-    mouth.events.filter((e) => !isSigned(e.visitId) && (e.kind === 'ended' || e.kind === 'undone')),
+    mouth.events.filter((e) => !isSigned(e.visitId) && (!isValue(e) || e.subject === 'dentition')),
   );
   return new Map(
     [...new Set([...signed.keys(), ...ends.keys()])].map((tooth) => [
@@ -86,30 +89,50 @@ export function mouthOfVisits<E extends ToothEvent>(
   mouth: Mouth<E>,
   isSigned: (visitId: string) => boolean,
 ): Mouth<E> {
-  const kept = inForce(mouth.events);
   const drafted: readonly ToothEvent[] = mouth.events.filter((e) => !isSigned(e.visitId));
   if (drafted.length === 0) return mouth;
-  const make = (events: readonly E[]) =>
-    mouthOf(events, mouth.age, mergesIn(mouth, new Set(events.map((e) => e.id))));
-  const signed = make(writtenBy(mouth.events, (e) => isSigned(e.visitId)));
-
-  // Signed on what a draft had made of the tooth: a bridge over the one it took out.
-  const known = conflicts(mouth.records, mouth.teeth);
-  const odd = [...conflicts(signed.records, signed.teeth).keys()].filter((key) => !known.has(key));
-  const inOdd = signed.records.filter((r) => odd.some((key) => key.startsWith(`${r.id}:`)));
-  const oddIds = new Set(inOdd.map((r) => r.id));
-  const places = new Set(inOdd.map(placeOf));
+  const kept = inForce(mouth.events);
   const ends = drafted.flatMap((e) => (e.kind === 'ended' && kept.has(e.id) ? [e] : []));
-  // What a draft says was never there counts for the record in the way alone.
-  const rests = new Set(
-    ends
-      .filter((e) => (e.end.how === 'wrong' ? oddIds.has(e.recordId) : places.has(placeOf(e))))
-      .map((e) => e.id),
-  );
-  const now =
-    rests.size === 0
-      ? signed
-      : make(writtenBy(mouth.events, (e) => isSigned(e.visitId) || rests.has(e.id)));
+  /** The signed events, and of the drafts the ends these commands wrote, whole, or the teeth. */
+  const withDrafts = (commands: ReadonlySet<string>) => {
+    const rests = new Set(
+      drafted.flatMap((e) =>
+        kept.has(e.id) && commands.has(e.commandId) && (!isValue(e) || e.subject === 'dentition')
+          ? [e.id]
+          : [],
+      ),
+    );
+    const events = writtenBy(mouth.events, (e) => isSigned(e.visitId) || rests.has(e.id));
+    return mouthOf(events, mouth.age, mergesIn(mouth, events));
+  };
+
+  // Signed on what a draft had made of the tooth: a bridge over the one it took out. What merged
+  // charts disagree on is no such thing: it is asked.
+  const signed = withDrafts(new Set());
+  const known = conflicts(mouth.records, mouth.teeth);
+  const asked = mergeProblems(signed);
+  const oddIn = (of: Mouth) =>
+    new Map(
+      [...conflicts(of.records, of.teeth)].filter(([key]) => !known.has(key) && !asked.has(key)),
+    );
+  const odd = [...oddIn(signed).values()];
+  const teeth = new Set(odd.map((problem) => problem.tooth));
+  const isLost = odd.some((problem) => problem.reason === 'recorded_tooth_lost');
+  const commands = new Set([
+    ...ends.filter((e) => teeth.has(e.tooth)).map((e) => e.commandId),
+    ...drafted.filter((e) => isLost && e.subject === 'dentition').map((e) => e.commandId),
+  ]);
+  let now = withDrafts(commands);
+  // A mistake that a draft names, and that nothing signed turns on, is the draft's alone.
+  const mistakes = new Set(ends.filter((e) => e.end.how === 'wrong').map((e) => e.commandId));
+  for (const id of [...commands].filter((c) => mistakes.has(c))) {
+    const without = withDrafts(new Set([...commands].filter((c) => c !== id)));
+    const had = oddIn(now);
+    if ([...oddIn(without).keys()].every((key) => had.has(key))) {
+      commands.delete(id);
+      now = without;
+    }
+  }
 
   const given = new Set(ends.map((e) => e.recordId));
   const byId = new Map(now.records.map((r) => [r.id, r]));
@@ -121,6 +144,7 @@ export function mouthOfVisits<E extends ToothEvent>(
     const own = { id: `${said.id}:${record.id}`, recordId: record.id, subject: 'tooth' };
     return [{ ...said, ...own, tooth, beside, area, kind: 'ended', end } as unknown as E];
   });
-  const all = more.length === 0 ? now : make([...now.events, ...more]);
+  const events = [...now.events, ...more];
+  const all = more.length === 0 ? now : mouthOf(events, mouth.age, mergesIn(mouth, events));
   return { ...all, versions: seenVersions(mouth, isSigned) };
 }
