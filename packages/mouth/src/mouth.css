@@ -166,6 +166,115 @@
   left: 0;
 }
 
+/* The dark room the mouth is explained in; the page's own words lie around it. */
+.told-stage {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.told-stage .mouth-stage canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.told-numbers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.told-numbers > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 14px;
+  font-weight: var(--shifa-text-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+.told-twin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  pointer-events: none;
+}
+.told-twin::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: currentcolor;
+  opacity: 0.7;
+}
+.told-twin span {
+  align-self: start;
+  margin-top: 14px;
+  padding: 5px 16px;
+  border-radius: var(--shifa-shape-radius-pill);
+  background: var(--shifa-color-text-default);
+  color: var(--shifa-color-bg-app);
+  font-weight: var(--shifa-text-weight-heading);
+}
+.told-flat {
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: var(--shifa-shape-radius-overlay);
+  color: var(--shifa-color-text-default);
+  background: var(--shifa-color-clinical-sheet-bg);
+}
+/* As wide as leaves both rows in sight. */
+.told-flat .mouth-scroll {
+  align-content: center;
+  width: min(100%, 178cqh);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.told-flat .mouth-tooth {
+  grid-template-rows: auto auto;
+}
+.told-number {
+  font-size: 13px;
+  font-weight: var(--shifa-text-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+}
+.told-figures {
+  display: flex;
+  justify-content: center;
+  gap: 8%;
+  min-height: 0;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.told-figures figure {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+}
+.told-figures svg {
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+}
+.told-figures figcaption {
+  font-size: 20px;
+  font-weight: var(--shifa-text-weight-heading);
+}
+.told-gum {
+  fill: var(--shifa-color-clinical-finding);
+  opacity: 0.3;
+}
+
 /* Flat */
 .mouth-paints {
   position: absolute;

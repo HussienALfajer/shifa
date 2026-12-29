@@ -42,7 +42,20 @@ interface ViewsProps {
   paint: Paint;
 }
 
-function Tooth({ n, mouth, paint }: { n: number; mouth: MouthProps; paint: Paint }) {
+/** A tooth from both sides in its own picture; a press says which of its surfaces it was on. */
+export function ToothViews({
+  n,
+  marks,
+  picked = NOTHING,
+  paint,
+  onPress,
+}: {
+  n: number;
+  marks: Marks;
+  picked?: readonly Surface[] | undefined;
+  paint: Paint;
+  onPress: (surface: Surface | null) => void;
+}) {
   const art = toothArt(n);
   const w = Math.max(art.half + 6, 44);
   // Roots point away from the bite, the chewing sides meet in the middle.
@@ -54,19 +67,15 @@ function Tooth({ n, mouth, paint }: { n: number; mouth: MouthProps; paint: Paint
       aria-hidden="true"
       onClick={(e) => {
         const on = e.target instanceof Element ? e.target.getAttribute('data-surface') : null;
-        mouth.onPress(n, SIDES.find((s) => s === on) ?? null);
+        onPress(SIDES.find((s) => s === on) ?? null);
       }}
     >
       <rect x={-w} y={from} width={w * 2} height={HIGH} fill="transparent" />
-      <Views
-        n={n}
-        marks={mouth.marks[n] ?? NO_MARKS}
-        picked={mouth.chosen.includes(n) ? (mouth.picked ?? []) : []}
-        paint={paint}
-      />
+      <Views n={n} marks={marks} picked={picked} paint={paint} />
     </svg>
   );
 }
+const NOTHING: readonly never[] = [];
 const SIDES = ['M', 'O', 'D', 'B', 'L'] as const;
 
 export function MouthFlat(props: MouthProps) {
@@ -100,7 +109,15 @@ export function MouthFlat(props: MouthProps) {
                 style={{ flexGrow: Math.max(toothArt(n).half + 6, 44) }}
               >
                 <ToothButton n={n} mouth={props} stop={keys.stop === n} onFocus={keys.onFocus} />
-                <Tooth n={n} mouth={props} paint={paint} />
+                <ToothViews
+                  n={n}
+                  marks={props.marks[n] ?? NO_MARKS}
+                  picked={chosen.includes(n) ? props.picked : NOTHING}
+                  paint={paint}
+                  onPress={(s) => {
+                    props.onPress(n, s);
+                  }}
+                />
               </div>
             ))}
           </div>

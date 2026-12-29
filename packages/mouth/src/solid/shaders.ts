@@ -5,12 +5,23 @@ export const TOOTH_HEAD = /* glsl */ `
 uniform float uFill[6]; uniform float uCaries[6]; uniform float uPlan[6]; uniform float uPick[6];
 uniform float uCrown, uCrownPlan, uOut, uCanal, uCanalDone, uH, uFront, uK;
 uniform vec3 cPick, cFill, cCaries, cPlan, cCrown, cGroove;
+#ifdef TOLD
+uniform float uGlow, uDim; uniform vec3 cDim;
+#endif
 float mhash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
 float mnoise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
  return mix(mix(mix(mhash(i),mhash(i+vec3(1,0,0)),f.x),mix(mhash(i+vec3(0,1,0)),mhash(i+vec3(1,1,0)),f.x),f.y),
  mix(mix(mhash(i+vec3(0,0,1)),mhash(i+vec3(1,0,1)),f.x),mix(mhash(i+vec3(0,1,1)),mhash(i+vec3(1,1,1)),f.x),f.y),f.z); }
 `;
+/** `TOLD`: the tooth as it is explained to the patient. New work has the colours of teeth, decay glows
+ * and stays seen in a tooth made clear, and the teeth that are not spoken of step back. */
 export const TOOTH_BODY = /* glsl */ `
+#ifdef TOLD
+#define FILLED .45
+vec3 mark = vec3(0.); float hole = 0.;
+#else
+#define FILLED 1.
+#endif
 {
  vec3 p = vLoc; float ring = vNear.x, g = vNear.y;
  float rw = fwidth(ring) + 1e-4; float inn = 1. - smoothstep(.76 - rw, .76 + rw, ring);
@@ -24,7 +35,7 @@ export const TOOTH_BODY = /* glsl */ `
  float groove = exp(-pow(g / .26, 2.)) * inn;
  vec3 c = diffuseColor.rgb; c = mix(c, cGroove, groove * .62);
  c = mix(c, cCrown * (1. - groove * .38), uCrown);
- vec3 f = cFill * (1. - groove * .35); c = mix(c, f, fill);
+ vec3 f = cFill * (1. - groove * .35); c = mix(c, f, fill * FILLED);
  float n = mnoise(p * 2.1) + .5 * mnoise(p * 5.3);
  float dO = g + (n - .75) * .9;
  vec2 side = m[1] > .5 ? vec2(9.) : (md > .5 ? vec2(p.y * .8, p.z - uH * .8) : vec2(p.x, p.z - uH * .3));
@@ -44,5 +55,11 @@ export const TOOTH_BODY = /* glsl */ `
  // A finished canal is a ring, as in the legend; a plain dot would read as a small filling.
  c = mix(c, vec3(1.), (1. - smoothstep(.34, .42, r)) * inn * done);
  c = mix(c, cPick, clamp(pick, 0., 1.) * .72);
+#ifdef TOLD
+ mark = (cCrown * uCrown * .5 + cCaries * seen * (1. - core * .7)) * uGlow; hole = seen;
+ c = mix(c, mix(vec3(dot(c, vec3(.3, .6, .1))), cDim, .55), uDim);
+#endif
  diffuseColor.rgb = c;
 }`;
+export const TOOTH_SHINE = 'totalEmissiveRadiance += mark * (1. - uDim);';
+export const TOOTH_OPAQUE = 'diffuseColor.a = max(diffuseColor.a, hole);';

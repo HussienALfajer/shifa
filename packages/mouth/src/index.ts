@@ -32,6 +32,20 @@ export {
 export { Mouth } from './mouth.tsx';
 export { hasPicture, ItemPicture, ToothPicture } from './picture.tsx';
 export type { Drawing, MouthProps, Pieces } from './props.ts';
+export {
+  atTime,
+  firstLook,
+  isDeep,
+  NEAREST,
+  nearer,
+  type ToldLook,
+  type ToldTime,
+  type Turn,
+  VIEWS,
+  type ViewName,
+} from './told/look.ts';
+export type { ToldProps, ToldWords } from './told/props.ts';
+export { ToldMouth } from './told/told-mouth.tsx';
 export { digitOf, useTyped } from './typed.ts';
 export {
   itemName,
