@@ -2,14 +2,12 @@
 // 20, 29–35, 38): the note is written or read by what `allowed` says, never by the role; beside it
 // what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are each
 // written by their own card (A-07-12), through `around`: one read of the visit after each write.
-import { Callout, Tab, TabList, Tabs } from '@shifa/ui';
-import { Link } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Tab, TabList, Tabs } from '@shifa/ui';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { holds } from '../../patients/data.ts';
-import { Crumbs } from '../crumbs.tsx';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
@@ -20,12 +18,14 @@ import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
 import { TeethMark } from '../teeth/mark.tsx';
+import { LinesDialog, TeethInNote } from '../teeth/note-lines.tsx';
 import { AccessNotice, ClashNotices, LostNotices, MergedNotices } from '../teeth/notices.tsx';
 import { DayBar, DayNotice } from '../teeth/old-day.tsx';
 import { barOf, isElsewhere, isWritten } from '../teeth/signing.ts';
 import { TeethTab } from '../teeth/teeth-tab.tsx';
+import { TEETH_SECTION, useTeethNote } from '../teeth/use-teeth-note.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
-import { dateOn, useClinicalText } from '../text.ts';
+import { sectionTitle, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
 import { LeaveQuestion } from './leave.tsx';
@@ -35,65 +35,12 @@ import { UnsavedText, VisitNotices } from './notices.tsx';
 import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
 import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
-import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
+import { useSigning } from './use-signing.ts';
 import { subjectOf, useTeethOf, type VisitTab } from './use-teeth-of.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, SlimHead, VisitHeader } from './visit-head.tsx';
+import { SignNotice, VisitCrumbs } from './visit-parts.tsx';
 import { VitalsCard } from './vitals-card.tsx';
-
-function VisitCrumbs({ visit, canOpen }: { visit: Visit; canOpen: boolean }) {
-  const text = useClinicalText();
-  const name = visit.patient.displayName;
-  // One's own draft of today came from the queue; every other visit is reached from its chart.
-  if (visit.own && visit.state === 'draft' && visit.appointment !== null)
-    return (
-      <Crumbs
-        items={[
-          <Link key="queue" to="/queue/mine">
-            {text('myQueue')}
-          </Link>,
-          text('visit'),
-          name,
-        ]}
-      />
-    );
-  return (
-    <Crumbs
-      items={[
-        canOpen ? (
-          <Link key="chart" to="/patients/$id" params={{ id: visit.patient.id }}>
-            {name}
-          </Link>
-        ) : (
-          name
-        ),
-        text('visitOf', { date: dateOn(visit.createdAt, visit.timeZone) }),
-      ]}
-    />
-  );
-}
-
-/** Mounted by each refused press: the page goes to it, the button that was pressed is far below. */
-function SignNotice({ problem }: { problem: SignProblem }) {
-  const text = useClinicalText();
-  const place = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // An empty visit goes to the chief complaint instead (the note card).
-    if (problem !== 'empty') place.current?.scrollIntoView({ block: 'center' });
-  }, [problem]);
-  const stale = problem === 'stale';
-  return (
-    <div ref={place}>
-      <Callout
-        data-testid="sign-problem"
-        tone={stale ? 'warning' : 'danger'}
-        title={text(stale ? 'staleTitle' : 'refusedSignTitle')}
-      >
-        {text(PROBLEM_WORD[problem])}
-      </Callout>
-    </div>
-  );
-}
 
 const COMPLAINT = 'chief_complaint';
 
@@ -136,6 +83,8 @@ export function VisitView({
   const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
   // Also when the chart was taken away while something of it waits: it is told, never signed past.
   const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
+  const note = useTeethNote({ visit, teeth, saver, view, writing, text: dental.text });
+  const [adding, setAdding] = useState(false);
   const signing = useSigning({
     tenantId,
     visit,
@@ -316,6 +265,18 @@ export function VisitView({
               onCopying={setCopying}
               complaintError={problem === 'empty' ? text('refusedSign') : null}
               planAction={bundles.button}
+              teethAction={
+                note !== null && (
+                  <TeethInNote
+                    note={note}
+                    text={words}
+                    disabled={signing.locked}
+                    onAdd={() => {
+                      setAdding(true);
+                    }}
+                  />
+                )
+              }
             />
           ) : (
             <ReadNote visit={visit} />
@@ -375,7 +336,18 @@ export function VisitView({
           next={next}
           teeth={
             owesTeeth
-              ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
+              ? barOf(words, {
+                  visit,
+                  teeth,
+                  rec,
+                  note,
+                  section: sectionTitle(text, TEETH_SECTION),
+                  onAdd: () => {
+                    setAdding(true);
+                  },
+                  inFront: onTeeth && writing,
+                  elsewhere,
+                })
               : null
           }
         />
@@ -386,6 +358,15 @@ export function VisitView({
           text={words}
           onBack={() => {
             reading.goTo(null);
+          }}
+        />
+      )}
+      {adding && note !== null && (
+        <LinesDialog
+          note={note}
+          text={words}
+          onClose={() => {
+            setAdding(false);
           }}
         />
       )}

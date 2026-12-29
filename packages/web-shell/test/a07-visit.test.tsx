@@ -169,7 +169,13 @@ describe('one’s own draft', () => {
         conflicts: [
           {
             linkId: 'plan',
-            server: { text: 'نص اللوح', version: 2, savedAt: at('10:47'), byName: 'د. سامر' },
+            server: {
+              text: 'نص اللوح',
+              version: 2,
+              savedAt: at('10:47'),
+              byName: 'د. سامر',
+              dentalRecords: [],
+            },
           },
         ],
       });

@@ -39,6 +39,9 @@ export async function sendDraft(
   if (await notTheirs(api, owner)) return { kind: 'later' };
   const saver = new NoteSaver({
     sections: draft.note.sections.map(({ linkId, held }) => ({ linkId, ...held })),
+    inNote: draft.note.sections.flatMap(({ linkId, held }) =>
+      (held.noted ?? []).map((n) => ({ ...n, linkId })),
+    ),
     updatedAt: new Date(draft.at).toISOString(),
     send: noteSender(api, draft.id),
   });

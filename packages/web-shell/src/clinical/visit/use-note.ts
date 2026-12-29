@@ -26,14 +26,15 @@ export function useNote(visit: Visit): NoteSaver {
     () =>
       new NoteSaver({
         sections: visit.sections,
+        inNote: visit.dentalInNote,
         updatedAt: visit.updatedAt,
         send: noteSender(shell.api, visit.id),
       }),
   );
   useEffect(() => saver.open(), [saver]);
   useEffect(() => {
-    saver.adopt(visit.sections, visit.updatedAt);
-  }, [saver, visit.sections, visit.updatedAt]);
+    saver.adopt(visit.sections, visit.updatedAt, visit.dentalInNote);
+  }, [saver, visit.sections, visit.updatedAt, visit.dentalInNote]);
   useEffect(() => {
     if (online) saver.wake();
   }, [saver, online]);

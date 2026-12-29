@@ -169,8 +169,11 @@ export function AlertDialogCancel({ className, children }: AlertDialogCancelProp
 }
 
 export interface AlertDialogActionProps {
-  /** danger for a deletion or a cancellation (the default), primary for an ordinary confirmation. */
-  variant?: 'danger' | 'primary' | undefined;
+  /**
+   * danger for a deletion or a cancellation (the default), primary for an ordinary confirmation;
+   * secondary for the lesser of two answers that act.
+   */
+  variant?: 'danger' | 'primary' | 'secondary' | undefined;
   /** Runs before the dialog closes; a returned Promise keeps it open and busy until it settles. */
   onAction?: (() => unknown) | undefined;
   /** Shown above the actions when `onAction` fails; the dialog stays open. */

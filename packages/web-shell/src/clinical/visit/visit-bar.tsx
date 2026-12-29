@@ -26,6 +26,10 @@ export interface TeethBar {
   readonly ready?: string | undefined;
   /** What signing does to them, for its question. */
   readonly asked: readonly string[];
+  /** What was recorded on them and is not in the note: it is shown and added from the bar. */
+  readonly add?: { readonly label: string; readonly run: () => void };
+  /** The question offers to add it first (spec B-01b criterion 17). */
+  readonly signs?: { readonly with: string; readonly without: string; readonly add: () => void };
 }
 
 export function VisitBar({
@@ -85,6 +89,11 @@ export function VisitBar({
           {text('sign')}
         </Button>
       )}
+      {maySign && teeth?.add !== undefined && (
+        <Button size="lg" disabled={conflict || signing.locked} onClick={teeth.add.run}>
+          {teeth.add.label}
+        </Button>
+      )}
       {next}
       {note !== null && (
         <span className="min-w-0 flex-1 basis-(--shifa-width-60) text-caption leading-body text-text-muted">
@@ -92,7 +101,7 @@ export function VisitBar({
         </span>
       )}
       {signing.asked !== null && (
-        <SignQuestion visit={signing.asked} signing={signing} teeth={teeth?.asked ?? []} />
+        <SignQuestion visit={signing.asked} signing={signing} teeth={teeth} />
       )}
       {signing.drafts.length > 0 && (
         <DraftsQuestion visitId={visit.id} drafts={signing.drafts} signing={signing} />
@@ -122,9 +131,11 @@ function SignQuestion({
 }: {
   visit: Visit;
   signing: Signing;
-  teeth: readonly string[];
+  teeth: TeethBar | null;
 }) {
   const text = useClinicalText();
+  const lines = teeth?.asked ?? [];
+  const signs = teeth?.signs;
   return (
     <AlertDialog
       open
@@ -137,21 +148,30 @@ function SignQuestion({
         title={text('signTitle', { name: visit.patient.displayName })}
         description={signingWords(text, visit)}
       >
-        {teeth.length > 0 && (
+        {lines.length > 0 && (
           <ul className="m-0 flex basis-full list-disc flex-col gap-1 ps-5 text-data leading-body">
-            {teeth.map((line) => (
+            {lines.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
         )}
         <AlertDialogCancel>{text('back')}</AlertDialogCancel>
         <AlertDialogAction
-          variant="primary"
+          variant={signs === undefined ? 'primary' : 'secondary'}
           errorText={text('signFailed')}
           onAction={signing.confirm}
         >
-          {text('signConfirm')}
+          {signs?.without ?? text('signConfirm')}
         </AlertDialogAction>
+        {signs !== undefined && (
+          <AlertDialogAction
+            variant="primary"
+            errorText={text('signFailed')}
+            onAction={() => signing.confirmWith(signs.add)}
+          >
+            {signs.with}
+          </AlertDialogAction>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );

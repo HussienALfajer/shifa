@@ -130,6 +130,30 @@ export function noteLines(mouth: Mouth, { visitId, day, noted }: In, say: SayNam
   return [...teeth, ...wide];
 }
 
+/** The words of the teeth in a note stand as whole numbers: «السن 3» is not in «السن 36». */
+const names = (text: string, name: string) =>
+  text.split(name).some((after, i) => i > 0 && !/^\d/.test(after));
+
+/**
+ * Of the note's records, those whose line is still in it: as it was written, or changed by the dentist
+ * and still about that tooth. A line that was deleted is offered again. `text`: the whole note.
+ */
+export function stillNoted(
+  mouth: Mouth,
+  { day, noted, text }: Pick<In, 'day' | 'noted'> & { readonly text: string },
+  say: SayName,
+): NotedRecord[] {
+  const byId = new Map(mouth.records.map((r) => [r.id, r]));
+  return noted.filter((n) => {
+    const held = byId.get(n.recordId);
+    const was = held ? heldAt(held, n.version) : null;
+    if (was === null || text.includes(sayingOf(say, was, day).words)) return true;
+    const { tooth, beside } = was;
+    if (tooth === null) return false;
+    return names(text, say(beside ? 'besideShort' : 'toothShort', { number: String(tooth) }));
+  });
+}
+
 /**
  * Those of the note's records that it still names and that no longer hold: changed, or taken off. A
  * later line about the same tooth corrects them. `text`: the whole note as it stands.

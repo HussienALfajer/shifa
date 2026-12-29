@@ -89,6 +89,7 @@ export {
   noteLines,
   type SayName,
   staleInNote,
+  stillNoted,
 } from './note.ts';
 export { type Question, questionsOf } from './questions.ts';
 export { IMPOSSIBLE, type Impossible, type Refusal } from './reasons.ts';
