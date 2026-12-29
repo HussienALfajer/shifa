@@ -32,6 +32,7 @@ export async function attachSent(
         type: file.type,
         paperDate: file.paperDate,
         ...(visitId === undefined ? {} : { visitId }),
+        ...(file.teeth === undefined || file.teeth.length === 0 ? {} : { teeth: file.teeth }),
       },
     });
     server.status = answer.response.status;

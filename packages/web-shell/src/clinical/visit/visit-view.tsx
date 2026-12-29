@@ -7,7 +7,6 @@ import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
-import { useIsPhone } from '../../auth/media.ts';
 import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
@@ -16,17 +15,15 @@ import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
+import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
-import { useFavourites } from '../teeth/data.ts';
 import { TeethMark } from '../teeth/mark.tsx';
 import { AccessNotice, ClashNotices, LostNotices, MergedNotices } from '../teeth/notices.tsx';
+import { DayBar, DayNotice } from '../teeth/old-day.tsx';
 import { barOf, isElsewhere, isWritten } from '../teeth/signing.ts';
 import { TeethTab } from '../teeth/teeth-tab.tsx';
-import { useDentalText } from '../teeth/text.ts';
-import { useRecording } from '../teeth/use-recording.ts';
-import { useVisitTeeth, type VisitTeeth } from '../teeth/use-teeth.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
@@ -39,6 +36,7 @@ import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
 import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
+import { subjectOf, useTeethOf, type VisitTab } from './use-teeth-of.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, SlimHead, VisitHeader } from './visit-head.tsx';
 import { VitalsCard } from './vitals-card.tsx';
@@ -98,35 +96,6 @@ function SignNotice({ problem }: { problem: SignProblem }) {
 }
 
 const COMPLAINT = 'chief_complaint';
-type VisitTab = 'note' | 'teeth';
-
-/** Everything recorded on the teeth of this visit, whichever tab is open. */
-function useTeethOf({
-  tenantId,
-  visit,
-  tab,
-  during,
-  made,
-}: {
-  tenantId: string;
-  visit: Visit;
-  tab: VisitTab;
-  during: <T>(write: () => Promise<T>) => Promise<T>;
-  made: (version: number) => void;
-}) {
-  const text = useDentalText();
-  const phone = useIsPhone();
-  const active = tab === 'teeth';
-  const records = visit.teeth === 'record';
-  // Each reading of the mouth is audited: it is read once somebody looks at it.
-  const [opened, setOpened] = useState(active);
-  if (active && !opened) setOpened(true);
-  const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made });
-  const rec = useRecording({ page: teeth, writes: records, text, phone, active });
-  // An assistant records with those everybody starts from.
-  const favourites = useFavourites(tenantId, records && opened && visit.own);
-  return { text, phone, active, records, teeth, rec, favourites };
-}
 
 export function VisitView({
   tenantId,
@@ -163,7 +132,7 @@ export function VisitView({
       saver.made(version);
     },
   });
-  const { teeth, rec } = dental;
+  const { teeth, rec, reading } = dental;
   const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
   // Also when the chart was taken away while something of it waits: it is told, never signed past.
   const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
@@ -245,6 +214,12 @@ export function VisitView({
     );
   const onTeeth = tab === 'teeth';
   const { text: words } = dental;
+  const day = onTeeth ? reading.day : null;
+  const subject = subjectOf({ tenantId, visit, online, onChanged: filesChanged });
+  const teethHere =
+    visit.teeth === 'record' || visit.teeth === 'read'
+      ? (teeth.view.mouth?.teeth ?? teethAtAge(visit.patient.age.years))
+      : null;
   return (
     <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
       <VisitCrumbs visit={visit} canOpen={canOpen} />
@@ -252,6 +227,9 @@ export function VisitView({
         <SlimHead visit={visit} identity={words('identity')} />
       ) : (
         <VisitHeader visit={visit} />
+      )}
+      {day !== null && teeth.view.mouth !== null && (
+        <DayNotice mouth={teeth.view.mouth} day={day} text={words} />
       )}
       {hasTeeth && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -309,7 +287,8 @@ export function VisitView({
       {hasTeeth && (
         <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
           <TeethTab
-            page={teeth}
+            reading={reading}
+            subject={subject}
             rec={rec}
             text={words}
             phone={dental.phone}
@@ -379,24 +358,37 @@ export function VisitView({
             />
           )}
           <FromFileCard visit={visit} canOpen={canOpen} />
-          <VisitFilesCard visit={visit} onChanged={filesChanged} />
+          <PatientTeeth value={teethHere}>
+            <VisitFilesCard visit={visit} onChanged={filesChanged} />
+          </PatientTeeth>
         </div>
       </div>
-      <VisitBar
-        visit={visit}
-        writing={writing}
-        conflict={conflict}
-        online={online}
-        copying={copying}
-        signing={signing}
-        problem={problem}
-        next={next}
-        teeth={
-          owesTeeth
-            ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
-            : null
-        }
-      />
+      {day === null ? (
+        <VisitBar
+          visit={visit}
+          writing={writing}
+          conflict={conflict}
+          online={online}
+          copying={copying}
+          signing={signing}
+          problem={problem}
+          next={next}
+          teeth={
+            owesTeeth
+              ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
+              : null
+          }
+        />
+      ) : (
+        <DayBar
+          mouth={teeth.view.mouth}
+          day={day}
+          text={words}
+          onBack={() => {
+            reading.goTo(null);
+          }}
+        />
+      )}
       {leaving}
     </div>
   );

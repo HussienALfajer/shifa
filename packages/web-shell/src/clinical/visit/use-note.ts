@@ -111,8 +111,9 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     },
     [reread, rereadAll],
   );
+  // With the photos of the teeth, which come with the mouth.
   const filesChanged = useCallback(() => {
-    gather(MISSED_MS);
+    gather(MISSED_MS, true);
   }, [gather]);
   const rereadOnce = useCallback(() => {
     saver.forgetOwn();

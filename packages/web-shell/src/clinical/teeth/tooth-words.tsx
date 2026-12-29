@@ -14,10 +14,14 @@ import {
 import { Button, IconButton, Input, Textarea, ToggleChip } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
+import { Film, useFilmViewer } from './film.tsx';
+import { photosOf } from './history.tsx';
 import { Answers, CARD, QUIET, ROW } from './parts.tsx';
+import type { ReadSubject } from './reading-over.tsx';
 import { actsOf, allowedNow, isFresh, Records } from './records.tsx';
 import type { TeethView } from './teeth-view.ts';
 import { type DentalText, listed, nameOf, planName, surfacesWords } from './text.ts';
+import type { Reading } from './use-reading.ts';
 import { type Recording, recordsAt } from './use-recording.ts';
 
 /** The contract's limits. */
@@ -234,6 +238,41 @@ function DiagnosisField({
   );
 }
 
+/** The photos that show this tooth (spec B-01b criterion 4). */
+function Photos({
+  n,
+  reading,
+  subject,
+  text,
+}: Pick<Shared, 'n' | 'text'> & { reading: Reading; subject: ReadSubject }) {
+  const photos = photosOf(reading.page.view.read?.photos ?? [], n, reading.day);
+  const { open, viewer } = useFilmViewer(subject, photos);
+  if (photos.length === 0) return viewer;
+  return (
+    <>
+      <ul
+        aria-label={text('photosOf', { number: String(n) })}
+        className="m-0 flex list-none flex-wrap gap-2 p-0"
+      >
+        {photos.map((p) => (
+          <li key={p.id} className="flex flex-col items-center gap-1 text-200 tabular-nums">
+            <Film
+              of={subject}
+              photo={p}
+              text={text}
+              onOpen={() => {
+                open(p.id);
+              }}
+            />
+            {fullDate(p.paperDate)}
+          </li>
+        ))}
+      </ul>
+      {viewer}
+    </>
+  );
+}
+
 /** A milk tooth can also stay where the permanent one never came. */
 const canSwap = ({ teeth, records }: Mouth, n: number) =>
   teeth.dentition === 'mixed'
@@ -243,7 +282,15 @@ const canSwap = ({ teeth, records }: Mouth, n: number) =>
         (n % 10 <= 5 &&
           standing(records).some((r) => r.tooth === n && r.values.item === 'missing')));
 
-export function ToothWords({ n, mouth, rec, text, view }: Shared) {
+export function ToothWords({
+  n,
+  mouth,
+  rec,
+  text,
+  view,
+  reading,
+  subject,
+}: Shared & { reading: Reading; subject: ReadSubject }) {
   const all = recordsAt(mouth, n);
   const visitId = view.read?.writing?.visitId ?? rec.visitId;
   const rest = all.filter((r) => !isFresh(r, visitId));
@@ -256,9 +303,6 @@ export function ToothWords({ n, mouth, rec, text, view }: Shared) {
   const open = rec.wordsOpen(n);
   const ended = endedOf({ n, mouth, view, text });
   const acts = rec.writing !== null && (writes || canSwap(mouth, n));
-  // Everything on it is above, among what was just recorded.
-  const held = rest.length + diagnoses.length + notes.length + ended.length + kept.length;
-  if (!acts && all.length > 0 && held === 0) return null;
   return (
     <section aria-label={text('recordedOn', { number: String(n) })} className={CARD}>
       {rest.length > 0 && <Records records={rest} rec={rec} text={text} view={view} />}
@@ -296,6 +340,29 @@ export function ToothWords({ n, mouth, rec, text, view }: Shared) {
           })}
         </p>
       )}
+      <Photos n={n} reading={reading} subject={subject} text={text} />
+      <div className={ROW}>
+        <Button
+          size="sm"
+          className="rounded-pill"
+          onClick={() => {
+            reading.setOpen({ kind: 'history', tooth: n });
+          }}
+        >
+          {text('history')}
+        </Button>
+        {subject.adds && reading.day === null && (
+          <Button
+            size="sm"
+            className="rounded-pill"
+            onClick={() => {
+              reading.setOpen({ kind: 'photo', tooth: n });
+            }}
+          >
+            {text('photoAdd')}
+          </Button>
+        )}
+      </div>
       {acts && (
         <div className={ROW}>
           {writes && (

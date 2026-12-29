@@ -64,7 +64,11 @@ function useVisitItems({ patientId, visitId, zone = DEFAULT_TIME_ZONE }: AttachD
   return { context, items, offered };
 }
 
-const metaOf = (chosen: Chosen, sha256: string, shared: Omit<QueuedMeta, keyof OwnMeta>) => ({
+export const metaOf = (
+  chosen: Chosen,
+  sha256: string,
+  shared: Omit<QueuedMeta, keyof OwnMeta>,
+) => ({
   ...shared,
   fileName: chosen.name,
   mime: chosen.mime,

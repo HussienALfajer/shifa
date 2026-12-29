@@ -31,6 +31,8 @@ export interface QueuedMeta {
   pages: number | null;
   type: AttachmentType;
   paperDate: string;
+  /** The teeth the picture shows, where the clinic has a dental chart. */
+  teeth?: number[];
   visit: VisitChoice;
   /** «اليوم 10:40 · د. …», for the words after it is sent. */
   visitWords: string | null;

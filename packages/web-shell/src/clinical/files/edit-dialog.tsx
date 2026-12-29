@@ -1,5 +1,6 @@
 // «تعديل البيانات» (slice A-07-14; drawing `A07Gallery`, improvement 20; spec A-07 criterion 53): a sent
-// file's type, paper date and visit, over the version read; only what changed is sent.
+// file's type, paper date and visit, over the version read; only what changed is sent. Where the
+// clinic has a dental chart, the teeth it shows too (B-01-07).
 import { ATTACHMENT_RULES } from '@shifa/contracts';
 import type { ClinicalKey } from '@shifa/i18n';
 import {
@@ -18,7 +19,9 @@ import { todayIn } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { type AttachContext, type Attachment, attachmentWrites } from './data.ts';
+import { usePatientTeeth } from './patient-teeth.ts';
 import type { AttachmentType } from './queue-store.ts';
+import { TeethPicker } from './teeth-picker.tsx';
 import { NO_VISIT, visitWords } from './visit-choice.ts';
 
 const TYPES = Object.keys(FILE_WORD) as AttachmentType[];
@@ -53,6 +56,9 @@ export function EditFileDialog({
   const [date, setDate] = useState<string | null>(file.paperDate);
   const before = file.visitId ?? NO_VISIT;
   const [visit, setVisit] = useState(before);
+  const dental = usePatientTeeth();
+  const [teeth, setTeeth] = useState<readonly number[]>(file.teeth);
+  const isTagged = teeth.length !== file.teeth.length || teeth.some((n) => !file.teeth.includes(n));
   const [refused, setProblem] = useState<ClinicalKey | null>(null);
   const problem = refused ?? (stale ? 'fileStale' : null);
   const visits = context?.visits ?? [];
@@ -67,6 +73,7 @@ export function EditFileDialog({
     ...(type === file.type ? {} : { type }),
     ...(date === null || date === file.paperDate ? {} : { paperDate: date }),
     ...(visit === before ? {} : { visitId: visit === NO_VISIT ? null : visit }),
+    ...(isTagged ? { teeth: [...teeth] } : {}),
   };
   const nothing = Object.keys(change).length === 0;
 
@@ -132,6 +139,9 @@ export function EditFileDialog({
               if (value !== null) setVisit(value);
             }}
           />
+        )}
+        {reads && dental !== null && (
+          <TeethPicker teeth={dental} picked={teeth} onPick={setTeeth} />
         )}
         {problem !== null && (
           <Callout tone={problem === 'fileStale' ? 'warning' : 'danger'}>

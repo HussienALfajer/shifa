@@ -3,6 +3,7 @@
 import { AttachmentThumb } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
+import { teethWords, useDentalText } from '../teeth/text.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { type Attachment, useThumbnail } from './data.ts';
 import { HIDE_WORD } from './hide-dialog.tsx';
@@ -59,6 +60,7 @@ export function GalleryThumb({
   onOpen: () => void;
 }) {
   const text = useClinicalText();
+  const dental = useDentalText();
   const { place, near } = useNear();
   const pdf = file.mime === 'application/pdf';
   const small = useThumbnail(tenantId, file.id, near && reads && online && !pdf);
@@ -73,7 +75,9 @@ export function GalleryThumb({
           file.hidden !== null
             ? `«${text(HIDE_WORD[file.hidden.reason])}»`
             : reads
-              ? undefined
+              ? file.teeth.length > 0
+                ? teethWords(dental, file.teeth)
+                : undefined
               : (file.fileName ?? undefined)
         }
         date={fullDate(file.paperDate)}

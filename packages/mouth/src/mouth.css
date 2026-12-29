@@ -392,3 +392,54 @@
     aspect-ratio: 1 / 1.46;
   }
 }
+
+/* The dark room the mouth is told in: the page behind the stage, and words read from the chair. */
+.told-room {
+  background: color-mix(in srgb, var(--shifa-color-bg-app) 40%, black);
+  overscroll-behavior: contain;
+}
+.told-scene {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 36%,
+    color-mix(in srgb, var(--shifa-color-status-info-fg) 26%, var(--shifa-color-bg-app)) 0,
+    color-mix(in srgb, var(--shifa-color-status-info-fg) 9%, var(--shifa-color-bg-app)) 48%,
+    var(--shifa-color-bg-app) 100%
+  );
+}
+.told-title {
+  font-size: 28px;
+  line-height: 1.4;
+}
+.told-title small {
+  margin-inline-start: 6px;
+}
+.told-words {
+  font-size: 21px;
+  line-height: 1.6;
+}
+.told-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 10px 26px;
+  max-height: 40dvh;
+  overflow-y: auto;
+  font-size: 18px;
+}
+@media (max-width: 767px) {
+  .told-place {
+    min-height: 260px;
+  }
+  .told-title {
+    font-size: 22px;
+  }
+  .told-title small {
+    display: block;
+    margin: 0;
+  }
+  .told-words {
+    font-size: 18px;
+  }
+  .told-summary {
+    max-height: 56dvh;
+  }
+}

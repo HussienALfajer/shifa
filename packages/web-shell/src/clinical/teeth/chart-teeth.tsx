@@ -1,10 +1,16 @@
 // «الأسنان» on the patient's chart (slice B-01-05; spec B-01a criterion 21): the same mouth, only to be
 // read; recording is in a visit.
+import { useCallback, useMemo } from 'react';
+import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useIsPhone } from '../../auth/media.ts';
+import { useAttached } from '../files/uploads.tsx';
 import type { Favourites } from './data.ts';
 import { AccessNotice, MergedNotices } from './notices.tsx';
+import { DayBar, DayNotice } from './old-day.tsx';
+import type { ReadSubject } from './reading-over.tsx';
 import { TeethTab } from './teeth-tab.tsx';
 import { useDentalText } from './text.ts';
+import { useReading } from './use-reading.ts';
 import { useRecording } from './use-recording.ts';
 import { useChartTeeth } from './use-teeth.ts';
 
@@ -18,25 +24,59 @@ const NONE: Favourites = {
 export function ChartTeeth({
   tenantId,
   patientId,
+  name,
+  sex,
   active,
   isOff,
 }: {
   tenantId: string;
   patientId: string;
+  /** The patient's. */
+  name: string;
+  sex: 'male' | 'female';
   active: boolean;
   /** The clinic has the dental chart no more: what was recorded stays to be read. */
   isOff: boolean;
 }) {
   const text = useDentalText();
   const phone = useIsPhone();
-  const page = useChartTeeth(tenantId, patientId);
+  const live = useChartTeeth(tenantId, patientId);
+  const reading = useReading(live);
+  const { page, day } = reading;
+  const session = useSignedIn();
+  const clinic = useActiveClinic(session);
+  const branchId = session?.branchId ?? clinic?.branches[0]?.id ?? null;
+  const { reread } = live;
+  const again = useCallback(() => void reread(), [reread]);
+  useAttached(patientId, again);
+  const zone = live.view.read?.timeZone ?? 'UTC';
+  const { online } = live;
+  const subject = useMemo<ReadSubject>(
+    () => ({
+      tenantId,
+      patientId,
+      name,
+      sex,
+      branchId,
+      visitId: null,
+      zone,
+      online,
+      adds: false,
+      onChanged: again,
+    }),
+    [tenantId, patientId, name, sex, branchId, zone, online, again],
+  );
   const rec = useRecording({ page, writes: false, text, phone, active });
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <AccessNotice access={isOff ? 'off' : 'read'} isOpen={false} offline={null} text={text} />
-      <MergedNotices page={page} rec={rec} text={text} />
+      <MergedNotices page={live} rec={rec} text={text} />
+      {day !== null && live.view.mouth !== null && (
+        <DayNotice mouth={live.view.mouth} day={day} text={text} />
+      )}
       <TeethTab
-        page={page}
+        reading={reading}
+        subject={subject}
         rec={rec}
         text={text}
         phone={phone}
@@ -44,6 +84,16 @@ export function ChartTeeth({
         alerts={[]}
         favourites={NONE}
       />
+      {day !== null && (
+        <DayBar
+          mouth={live.view.mouth}
+          day={day}
+          text={text}
+          onBack={() => {
+            reading.goTo(null);
+          }}
+        />
+      )}
     </div>
   );
 }

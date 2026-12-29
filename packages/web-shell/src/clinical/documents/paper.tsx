@@ -30,6 +30,8 @@ interface Frame {
   wide?: boolean;
   /** Drawn again while one types: the last paper stays until the next is laid out. */
   live?: boolean;
+  /** As a printer without colours gives it. */
+  blackWhite?: boolean;
 }
 
 export function PaperPreview({
@@ -66,7 +68,6 @@ export function HtmlPreview({
   /** Undefined while it is prepared; null when there is no paper to show. */
   html: string | null | undefined;
   size: 'a5' | 'a4' | undefined;
-  blackWhite?: boolean;
 }) {
   const text = useDocumentText();
   const frame = useRef<HTMLIFrameElement>(null);
