@@ -128,7 +128,7 @@ From the design slice (gap answers 36–57, improvements 58–65, the clinic's s
 A patient is a separate kind of signed-in person: no clinic permission, no staff route. A member who is also a patient has two separate sessions. Support sessions see that links exist, never whose.
 
 ## Money, abuse and privacy
-- No payment and no amounts in the app except A-11a's public fee.
+- No payment and no amounts in the app except A-11a's public fee and, once built, the prices of a treatment plan its dentist sent (OD-340, [B-02a](../dental/B-02a-treatments-and-plans.md)).
 - A patient reads clinic rows only through a link, one clinic per transaction, under policies that name the charts of that link (ADR-0063); an isolation case for each table and each wrong person, link or clinic.
 - Every release, withdrawal, consent, link and document opening is audited by ids.
 - Never in push payloads, logs, crash reports, analytics or URLs: names with medical content, document kinds, codes, tokens, birth dates. No third-party analytics or advertising.
