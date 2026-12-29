@@ -344,11 +344,19 @@ describe('the tooth records a section names (B-01-07)', () => {
     close();
   });
 
-  it('are named no more once the text is emptied or copied over', async () => {
-    const { saver, sent, close } = start();
+  it('stay named when the text is cut out and put back, and not once it is copied over', async () => {
+    const { saver, sent, of, close } = start();
     saver.addRecords('examination', lines);
     await saver.flush();
+    const words = of('examination').text;
     saver.edit('examination', '');
+    saver.edit('examination', words);
+    expect(of('examination').noted).toEqual([R1]);
+    saver.copy('examination', 'نص الزيارة السابقة', {
+      visitId: 'visit-0',
+      signedAt: '2026-11-01T09:00:00Z',
+      doctorName: 'د. سامر',
+    });
     await saver.flush();
     expect(sent[1]?.sections[0]?.dentalRecords).toEqual([]);
     // A section that never named one says nothing of them.

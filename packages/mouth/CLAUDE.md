@@ -11,6 +11,7 @@ The drawing of the dental chart (B-01-04): the solid mouth (three.js, the approv
 - `useDrawing()` chooses. No WebGL, a lost context or a part that did not load: flat. A person's wish (`shifa.mouth.drawing` on the device) wins over "slow" (`shifa.mouth.slow`), never over missing WebGL.
 - The sheet is light in both themes (`data-theme="light"`), and so are the marks beside it.
 - Plain CSS in `src/mouth.css`, on token variables: nearly every rule is about what lies over a picture.
+- `src/told/` is the mouth explained to a patient (`ToldMouth`: solid with a flat stand-in), on a stage of its own (`src/solid/told/`, also behind `import()`); it takes ready words and marks, and writes nothing. `src/patient/` draws what the patient's app shows from the server's copy: no FDI numbers, no clinical signs.
 - What is made for one mouth (materials, listeners, copies on the graphics card) goes in `end()`. The shapes of the crowns are kept for the next mouth.
 - What takes long while a mouth is built `yield`s (`Steps`), so that the page answers. Records can change meanwhile: `mend()` lays again what does not fit.
 

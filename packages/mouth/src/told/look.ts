@@ -37,8 +37,9 @@ export type ViewName = keyof typeof VIEWS;
 export const NEAREST = 3;
 export const nearer = (zoom: number, by: number) => Math.min(NEAREST, Math.max(1, zoom * by));
 
-/** The treatment is hidden until the tooth or the bone is made clear. */
-export const isDeep = (story: Told) => story.after !== null && (story.inside || story.implant);
+/** The tooth or its treatment is hidden until the tooth or the bone is made clear. */
+export const isDeep = (story: Told) =>
+  story.after !== null && (story.inside || story.implant || story.buried);
 
 /** Where the explanation of a tooth opens, or of the whole mouth. */
 export function firstLook(story: Told | null): ToldLook {

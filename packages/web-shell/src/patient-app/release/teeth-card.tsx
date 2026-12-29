@@ -58,18 +58,37 @@ function badgeOf(text: DentalText, words: ClinicAppText, release: Release) {
     : look(words('releaseOpened'), 'success', 'check-circle');
 }
 
-const openedOf = ({ openedAt, earlierOpenedAt }: Release) => openedAt ?? earlierOpenedAt;
+/** Who reads the copy, as the sentences say it. */
+type Sex = Visit['patient']['sex'];
+type When = (at: string) => string;
 
-function stateWords(text: DentalText, when: (at: string) => string, release: Release): string {
-  const { state, version, at, openedAt } = release;
+const openedWords = (text: DentalText, when: When, release: Release, sex: Sex) => {
+  const { openedAt, earlierOpenedAt } = release;
+  if (openedAt !== null) return text('sentOpened', { at: when(openedAt), sex });
+  return earlierOpenedAt === null
+    ? text('sentNotOpened')
+    : text('sentOpenedEarlier', { at: when(earlierOpenedAt), sex });
+};
+function withdrawWords(text: DentalText, when: When, release: Release, sex: Sex): string {
+  if (release.state === 'waiting_account') return text('withdrawNoAccount', { sex });
+  const { openedAt, earlierOpenedAt } = release;
+  return [
+    openedWords(text, when, release, sex),
+    ...(openedAt === null && earlierOpenedAt === null ? [] : [text('withdrawSeen')]),
+    text('withdrawGone'),
+  ].join(' ');
+}
+
+function stateWords(text: DentalText, when: When, release: Release, sex: Sex): string {
+  const { state, version, at } = release;
   if (version === 0 || at === null) return text('sendNotYet');
-  if (state === 'waiting_account') return text('sentKept', { at: when(at) });
+  if (state === 'waiting_account') return text('sentKept', { at: when(at), sex });
   if (state !== 'shown') return text('sentWithdrawn', { at: when(at) });
   return [
     version > 1
       ? text('sentAgainAt', { at: when(at), version: String(version) })
       : text('sentAt', { at: when(at) }),
-    openedAt === null ? text('sentNotOpened') : text('sentOpened', { at: when(openedAt) }),
+    openedWords(text, when, release, sex),
   ].join(' ');
 }
 
@@ -123,7 +142,7 @@ export function TeethCard({
   const shown = isShown(release);
   const isChanged = shown && changes.length > 0;
   const isWaiting = release.state === 'waiting_account';
-  const opened = openedOf(release);
+  const { sex } = visit.patient;
   const badge = badgeOf(text, words, release);
   const said = problem === null ? null : words(REFUSAL_WORD[problem]);
 
@@ -146,13 +165,16 @@ export function TeethCard({
       {isChanged && (
         <>
           <Callout tone="warning" title={text('changedTitle')}>
-            {text(isWaiting ? 'changedKept' : 'changedText', { at: when(release.at ?? '') })}
+            {text(isWaiting ? 'changedKept' : 'changedText', {
+              at: when(release.at ?? ''),
+              sex,
+            })}
           </Callout>
           <Changes changes={changes} text={text} />
         </>
       )}
       {said !== null && !asking && <Callout tone="warning">{said}</Callout>}
-      <p className="m-0 text-data leading-body">{stateWords(text, when, release)}</p>
+      <p className="m-0 text-data leading-body">{stateWords(text, when, release, sex)}</p>
       <div className="flex flex-wrap items-center gap-2 empty:hidden">
         {(allowed.includes('show') || (isChanged && allowed.includes('edit'))) && (
           <Button variant="primary" disabled={!online} onClick={onSend}>
@@ -181,13 +203,8 @@ export function TeethCard({
       {asking && (
         <AskDialog
           title={text('withdrawTitle')}
-          description={
-            isWaiting
-              ? text('withdrawNoAccount')
-              : opened === null
-                ? text('withdrawNotOpened')
-                : text('withdrawOpened', { at: when(opened) })
-          }
+          description={withdrawWords(text, when, release, sex)}
+          back={text('cancel')}
           send={text('withdraw')}
           danger
           busy={writes.busy !== null}

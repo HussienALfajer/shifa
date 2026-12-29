@@ -93,7 +93,7 @@ describe('sending', () => {
     await open({ release: release(), changes: [] }, 'none');
     await click(buttonNamed(card(), 'أرسل المخطط إلى المريض'));
     await flush(40);
-    expect(dialog().textContent).toContain('لم يربط المريض حسابًا بعد');
+    expect(dialog().textContent).toContain('لم تربط المريضة حسابًا بعد');
     expect(hasButton(dialog(), 'احفظه للمريض')).toBe(true);
   });
 
@@ -132,7 +132,7 @@ describe('after it was sent', () => {
     api.answers[`${TEETH}/withdraw`] = () =>
       json(200, shown({ state: 'withdrawn', version: 2, allowed: ['show'] }));
     await click(buttonNamed(card(), 'اسحبه'));
-    expect(dialog().textContent).toContain('فتحه المريض');
+    expect(dialog().textContent).toContain('فتحته المريضة');
     await click(buttonNamed(dialog(), 'اسحبه'));
     await flush(40);
     expect(api.bodies[`${TEETH}/withdraw`]?.[0]).toMatchObject({ expectVersion: 1 });

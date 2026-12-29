@@ -6,6 +6,9 @@ import type { ToldLook } from './look.ts';
 export interface ToldWords {
   readonly mouth: string;
   readonly building: string;
+  /** Whose side is on which edge of the flat drawing. */
+  readonly right: string;
+  readonly left: string;
   readonly now: string;
   readonly after: string;
 }

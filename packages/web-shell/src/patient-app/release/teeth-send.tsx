@@ -78,12 +78,15 @@ export function SendTeeth({
     >
       <DialogContent
         title={text(isAgain ? 'previewTitleAgain' : 'previewTitle')}
-        description={text('previewText', { to: ready?.copy.to ?? 'self' })}
+        description={text('previewText', {
+          to: ready?.copy.to ?? 'self',
+          sex: visit.patient.sex,
+        })}
         closeLabel={text('close')}
       >
         {!hasAccount && (
-          <Callout tone="warning" title={text('previewNoAccountTitle')}>
-            {text('previewNoAccountText')}
+          <Callout tone="warning" title={text('previewNoAccountTitle', { sex: visit.patient.sex })}>
+            {text('previewNoAccountText', { sex: visit.patient.sex })}
           </Callout>
         )}
         {why !== null && (

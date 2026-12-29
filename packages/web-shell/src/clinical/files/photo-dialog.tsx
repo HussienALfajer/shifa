@@ -118,7 +118,7 @@ export function PhotoDialog({
               <img
                 src={one.thumbnail}
                 alt={text(kind === 'photo' ? 'photoKindMouth' : 'photoKindFilm')}
-                className="max-h-(--shifa-width-60) w-full rounded-control border border-border-default bg-bg-surface-raised object-contain"
+                className="max-h-(--shifa-width-37-5) w-full rounded-control border border-border-default bg-bg-surface-raised object-contain"
               />
             )}
             <ChosenRow

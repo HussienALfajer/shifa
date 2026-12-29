@@ -84,7 +84,7 @@ describe('the history of a tooth', () => {
     c.open('two', '2026-03-01').add(11, 'crown', { status: 'done_here' });
     expect(told(c, 11)).toEqual([
       '2026-03-01 done crown',
-      '2026-02-01 found crown replaced 2026-03-01',
+      '2026-02-01 there crown replaced 2026-03-01',
     ]);
   });
 });

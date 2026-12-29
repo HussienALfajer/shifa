@@ -187,14 +187,9 @@ export class NoteSaver {
     this.#change(linkId, (s) =>
       text === s.text
         ? s
-        : {
-            ...s,
-            text,
-            copiedFrom: null,
-            beforeCopy: null,
-            // Nothing is left of what was added.
-            noted: text.trim() === '' ? [] : s.noted,
-          },
+        : // What was added stays named, also when it is cut out: it may be put back, here or in
+          // another section, and whether its words still stand is read from the text.
+          { ...s, text, copiedFrom: null, beforeCopy: null },
     );
   }
 

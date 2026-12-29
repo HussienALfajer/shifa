@@ -235,10 +235,10 @@ test('(3) the note: lines beside what was typed, what is new, and signing adds w
   const field = dentist.getByRole('textbox', { name: 'الفحص' });
   await field.fill(TYPED);
   await dentist.getByRole('button', { name: 'أضف سجلات الأسنان (1)' }).click();
-  await expect(dentist.getByTestId('note-lines')).toContainText('السن 36: معالجة لبّية');
+  await expect(dentist.getByTestId('note-lines')).toContainText('السن 36: علاج سابق: معالجة لبّية');
   await look(dentist, 'b01-note-lines');
   await dialog().getByRole('button', { name: 'أضف إلى الملاحظة' }).click();
-  await expect(field).toHaveValue(new RegExp(`^${TYPED}\nالسن 36: معالجة لبّية`));
+  await expect(field).toHaveValue(new RegExp(`^${TYPED}\nالسن 36: علاج سابق: معالجة لبّية`));
   await expect(dentist.getByTestId('save-state')).toHaveAttribute('data-state', 'saved', {
     timeout: 15_000,
   });
@@ -362,7 +362,8 @@ test('(6) sent as the preview showed it, read, changed, sent again and taken bac
   await card.getByRole('button', { name: /^أرسله? .*من جديد/ }).click();
   await dialog().getByRole('button', { name: 'أرسله إلى المريض' }).click();
   await expect(dentist.getByTestId('teeth-changes')).toHaveCount(0);
-  await expect(card).toContainText('لم يُفتح بعد');
+  await expect(card).toContainText('نسخة سابقة');
+  await expect(card).toContainText('لم تُفتح هذه بعد');
   await card.getByRole('button', { name: 'اسحبه' }).click();
   await look(dentist, 'b01-send-withdraw');
   await dialog().getByRole('button', { name: 'اسحبه' }).click();

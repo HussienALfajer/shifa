@@ -64,3 +64,9 @@ How the teeth are stored, decided on and written: `packages/dental-chart` (the r
 - Both previews answer the `versions` of the teeth, which the press sends back (409 `stale`). While merged charts disagree neither is made (409 `teeth_unsettled`).
 - The paper kind `teeth` is answered to an app from 0.2.0 on (`TEETH_SINCE`), by its `x-shifa-app`: an older one is told of no line, count, paper or notice.
 - `attachment.teeth` is sent and read with `clinical.notes.view` only. `visit_section.dental_records` says which records the text of a section names; the server never writes the text.
+
+**Read, noted and explained on the screen (B-01-07).** The rules are the package's, the pages draw them: `shownOf` (the filters), `mouthOn` with `wrongSince` (an earlier day), `historyOf` (a tooth's past, with the tooth that shares its place), `tellAll` and `treatedMarks` (what is told to the patient and what will be there after it), `noteLines`, `staleInNote` and `stillNoted` (the note).
+- *The note:* `note-saver.ts` stays its one writer: `addRecords` joins the lines to the text of «الفحص» and names their records; what a section names goes with its text on each save, in the device's encrypted row too, and is dropped when the section is emptied or copied over. Whether a line is still there is read from the text (`stillNoted`), so a deleted one is offered again.
+- *Signing* with records the note does not have offers «أضفها ووقّع»: it saves the note first and signs only if that save is all that changed; otherwise it asks again.
+- *Explaining:* `ToldMouth` of `@shifa/mouth` (a stage of its own beside the mouth that is pressed, with a flat stand-in) in a native dialog over the whole page. It has no saver and calls no route.
+- *What the patient gets* is drawn from the server's copy alone (`PatientArches`), never from the mouth on the screen; the copy stays out of storage and leaves the query cache when its window closes.

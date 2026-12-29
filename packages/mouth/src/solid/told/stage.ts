@@ -13,7 +13,7 @@ import { createToldCoats } from './coats.ts';
 import { listenToHands } from './hands.ts';
 import { endMouth, raiseMouth, reveal, type ToldMouth } from './mouth.ts';
 import { createNumbers } from './numbers.ts';
-import { clearBehind, openTooth, type Undo } from './open.ts';
+import { clearBehind, openTooth, sink, type Undo } from './open.ts';
 import { follow, type Pose, shorter, stand, storyPose, wholePose } from './pose.ts';
 
 export interface ToldContent {
@@ -101,7 +101,12 @@ export function createToldStage(
       if (!m) continue;
       for (const [other, { coat }] of m.places) coat.dim(n !== null && other !== n ? ASIDE : 0);
       reveal(m, bare(), coats);
-      if (!story || n === null || !look.open) continue;
+      if (story?.buried) {
+        const undo = sink(m, story.tooth);
+        if (undo) worn.push(undo);
+      }
+      // Of a tooth in the bone it is the place that is shown, not its inside.
+      if (!story || n === null || !look.open || story.buried) continue;
       const kept = (m.marks[n]?.crown ?? false) && !(marks[n] ?? NO_MARKS).crown;
       const undo = openTooth(m, n, kept, coats);
       if (undo) worn.push(undo);

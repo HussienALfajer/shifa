@@ -231,12 +231,20 @@
 /* As wide as leaves both rows in sight. */
 .told-flat .mouth-scroll {
   align-content: center;
-  width: min(100%, 178cqh - 80px);
+  width: min(100%, 178cqh - 130px);
   margin-inline: auto;
   box-sizing: border-box;
 }
 .told-flat .mouth-tooth {
   grid-template-rows: auto auto;
+}
+/* The whole mouth is told at once: on a phone it is small, and never cut. */
+.told-flat .mouth-row {
+  gap: 0;
+  min-width: 0;
+}
+.told-flat .mouth-scroll {
+  overflow: hidden;
 }
 .told-number {
   font-size: 13px;

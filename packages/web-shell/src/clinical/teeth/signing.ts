@@ -129,7 +129,10 @@ export function barOf(
     ...(note === null || note.lines.length === 0
       ? {}
       : {
-          add: { label: text('noteLinesBar', { count: note.lines.length }), run: onAdd },
+          // On the note the same press stands under the section.
+          ...(inFront
+            ? { add: { label: text('noteLinesBar', { count: note.lines.length }), run: onAdd } }
+            : {}),
           ...(note.fits
             ? {
                 signs: { with: text('signWith'), without: text('signWithout'), add: note.add },

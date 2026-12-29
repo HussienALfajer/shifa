@@ -64,9 +64,12 @@ interface Saying {
 function sayingOf(say: SayName, r: Pick<ToothHeld, 'tooth' | 'values' | 'since'>, day: string) {
   const { values: v, tooth, since } = r;
   const done = v.status === 'done_here';
-  const when = done ? (since === day ? 'تم اليوم' : `تم في ${dayWords(since)}`) : '';
+  // A treatment that was there before must not read as found, or as done by who writes.
+  const isGone = v.status === 'existing' && v.item === 'extracted';
+  const there = v.status === 'finding' || isGone ? '' : 'علاج سابق:';
+  const when = done ? (since === day ? 'تم اليوم' : `تم في ${dayWords(since)}`) : there;
   if (tooth === null) {
-    const how = isPlanned(v) ? 'مخطط له' : when === '' ? 'موجود' : when;
+    const how = isPlanned(v) ? 'مخطط له' : done ? when : 'موجود';
     return { title: how, words: wideName(say, v) };
   }
   return { title: isPlanned(v) ? 'الخطة' : when, words: phrase(say, tooth, v) };
@@ -107,8 +110,8 @@ export function noteLines(mouth: Mouth, { visitId, day, noted }: In, say: SayNam
     const own = fresh.filter((r) => r.tooth === tooth && r.beside === beside);
     if (own.length === 0) return [];
     const groups = Map.groupBy(own, (r) => saying(r).title);
-    // What was found, what was done, then the plan.
-    const order = (t: string) => (t === '' ? 0 : t === 'الخطة' ? 2 : 1);
+    // What was found, what was there before, what was done, then the plan.
+    const order = (t: string) => (t === '' ? 0 : t === 'الخطة' ? 3 : t.startsWith('تم') ? 2 : 1);
     const parts = [...groups]
       .toSorted(([a], [b]) => order(a) - order(b))
       .map(([title, all]) =>
@@ -133,6 +136,21 @@ export function noteLines(mouth: Mouth, { visitId, day, noted }: In, say: SayNam
 /** The words of the teeth in a note stand as whole numbers: «السن 3» is not in «السن 36». */
 const names = (text: string, name: string) =>
   text.split(name).some((after, i) => i > 0 && !/^\d/.test(after));
+/** A line of the note names the place of this record and says it: other teeth may have the same words. */
+function isSaid(say: SayName, { tooth, beside, area }: ToothHeld, words: string, text: string) {
+  const at =
+    tooth === null
+      ? say(`area_${area ?? 'mouth'}`)
+      : say(beside ? 'besideShort' : 'toothShort', { number: String(tooth) });
+  return text.split('\n').some((line) => names(line, at) && line.includes(words));
+}
+
+/** The note as a whole, and what is known of the records it names. */
+export interface WholeNote extends Pick<In, 'day' | 'noted'> {
+  readonly text: string;
+  /** Records that the mouth had and has no more: one that the server did not take. */
+  readonly lost?: ReadonlyMap<string, ToothHeld>;
+}
 
 /**
  * Of the note's records, those whose line is still in it: as it was written, or changed by the dentist
@@ -140,14 +158,14 @@ const names = (text: string, name: string) =>
  */
 export function stillNoted(
   mouth: Mouth,
-  { day, noted, text }: Pick<In, 'day' | 'noted'> & { readonly text: string },
+  { day, noted, text, lost }: WholeNote,
   say: SayName,
 ): NotedRecord[] {
   const byId = new Map(mouth.records.map((r) => [r.id, r]));
   return noted.filter((n) => {
-    const held = byId.get(n.recordId);
+    const held = byId.get(n.recordId) ?? lost?.get(n.recordId);
     const was = held ? heldAt(held, n.version) : null;
-    if (was === null || text.includes(sayingOf(say, was, day).words)) return true;
+    if (was === null || isSaid(say, was, sayingOf(say, was, day).words, text)) return true;
     const { tooth, beside } = was;
     if (tooth === null) return false;
     return names(text, say(beside ? 'besideShort' : 'toothShort', { number: String(tooth) }));
@@ -160,7 +178,7 @@ export function stillNoted(
  */
 export function staleInNote(
   mouth: Mouth,
-  { day, noted, text }: Pick<In, 'day' | 'noted'> & { readonly text: string },
+  { day, noted, text, lost }: WholeNote,
   say: SayName,
 ): NotedRecord[] {
   const byId = new Map(mouth.records.map((r) => [r.id, r]));
@@ -170,10 +188,16 @@ export function staleInNote(
     orderOf.get(r?.events[n - 1]?.id ?? '') ?? -1;
   return noted.filter((n) => {
     const held = byId.get(n.recordId);
-    const was = held ? heldAt(held, n.version) : null;
-    if (!held || was === null) return false;
+    const known = held ?? lost?.get(n.recordId);
+    const was = known ? heldAt(known, n.version) : null;
+    if (was === null) return false;
     const old = sayingOf(say, was, day);
-    if (!text.includes(old.words)) return false;
+    if (!isSaid(say, was, old.words, text)) return false;
+    // It never joined the chart: the words hold only if another record says the same there.
+    if (!held)
+      return !standing(mouth.records).some(
+        (r) => samePlace(r, was) && same(old, sayingOf(say, r, day)),
+      );
     if (held.ended === null && same(old, sayingOf(say, held, day))) return false;
     const changed = cameAt(held, n.version + 1);
     return !noted.some((x) => {

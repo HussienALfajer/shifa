@@ -32,6 +32,7 @@ export const photosOf = (photos: readonly Attachment[], n: number, day: string |
 const EDGE = {
   found: 'border-s-clinical-finding',
   plan: 'border-s-clinical-planned',
+  there: 'border-s-clinical-existing',
   done: 'border-s-clinical-existing',
   wrong: 'border-s-border-strong',
   words: 'border-s-border-strong',
@@ -86,6 +87,8 @@ function entryWords(text: DentalText, n: number, entry: HistoryEntry) {
     more.push(surfacesWords(text, on, v.surfaces));
     if (tone !== 'wrong') {
       more.push(...saidWords(text, v));
+      if (tone === 'done') more.push(text('statusDoneHere', { date: fullDate(entry.day) }));
+      if (v.status === 'existing' && tone === 'there') more.push(text('statusExisting'));
       if (v.status === 'elsewhere') more.push(text('statusElsewhere'));
       if (v.status === 'here_before') more.push(text('statusHereBefore'));
       if (v.status === 'planned' && v.referred) more.push(text('didReferred'));

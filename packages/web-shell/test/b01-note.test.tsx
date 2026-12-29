@@ -15,7 +15,7 @@ import {
 } from './a07-visit-support.ts';
 import { FakeMouth, pressIn, pressTooth, recorded, take, teethApi } from './b01-teeth-support.ts';
 import { click, flush, type } from './render.tsx';
-import { json } from './support.ts';
+import { errorAnswer, json } from './support.ts';
 
 afterEach(async () => {
   await closePage();
@@ -127,7 +127,7 @@ describe('the lines of the teeth', () => {
     await pressIn(dialog(), 'أضف إلى الملاحظة');
     await toNote();
     await type(noteField('الفحص') as unknown as HTMLInputElement, 'فم نظيف.');
-    expect(bar().textContent).toContain('أضف إلى الملاحظة (1)');
+    expect(hasButton(one('[data-testid="visit-note"]'), 'أضف سجلات الأسنان (1)')).toBe(true);
   });
 });
 
@@ -144,6 +144,38 @@ describe('signing with records that are not in the note', () => {
     expect(api.bodies[`${VISIT_API}/sign`]?.[0]).toMatchObject({
       expectVersion: visit().version + 1,
     });
+  });
+
+  it('says why it did not sign, and pressed again adds nothing twice', async () => {
+    const { api } = await open();
+    const answer = must(api.answers[NOTE_API], 'the answer');
+    api.answers[NOTE_API] = () => errorAnswer(503, 'internal');
+    await click(buttonNamed(bar(), 'توقيع'));
+    await flush(60);
+    await click(buttonNamed(dialog(), 'أضفها ووقّع'));
+    await flush(60);
+    expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(0);
+    expect(dialog().textContent).toContain('لم يصل الرد من الخادم');
+    api.answers[NOTE_API] = answer;
+    await click(buttonNamed(dialog(), 'أضفها ووقّع'));
+    await flush(120);
+    expect(saves(api).at(-1)?.sections[0]?.text.split(LINE)).toHaveLength(2);
+    expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(1);
+  });
+
+  it('asks again when the visit changed while they were saved', async () => {
+    const { api } = await open();
+    await click(buttonNamed(bar(), 'توقيع'));
+    await flush(60);
+    const read = must(api.answers[VISIT_API], 'the answer');
+    api.answers[VISIT_API] = async (...asked) => {
+      const now = (await (await read(...asked)).json()) as ReturnType<typeof visit>;
+      return json(200, { ...now, version: now.version + 1 });
+    };
+    await click(buttonNamed(dialog(), 'أضفها ووقّع'));
+    await flush(120);
+    expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(0);
+    expect(dialog().textContent).toContain('راجع ما يظهر الآن ثم وقّع');
   });
 
   it('signs without them when the dentist says so', async () => {

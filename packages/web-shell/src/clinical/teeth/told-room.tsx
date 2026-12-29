@@ -49,8 +49,8 @@ export function ToldRoom({
   const now = useMemo(() => marksOf(teeth, shownOf(records, 'existing')), [teeth, records]);
   const after = useMemo(() => treatedMarks(marksOf(teeth, standing(records))), [teeth, records]);
   const words = useMemo(() => {
-    const { mouth: name, building } = mouthWords(sayOf(text));
-    return { mouth: name, building, now: text('time_now'), after: text('time_after') };
+    const { mouth: name, building, right, left } = mouthWords(sayOf(text));
+    return { mouth: name, building, right, left, now: text('time_now'), after: text('time_after') };
   }, [text]);
   const wide = useMemo(() => patientWide(mouth).map((w) => w.text), [mouth]);
 

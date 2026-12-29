@@ -170,6 +170,7 @@ export function ChartTabs({
 
   const attaches = useCanAttach();
   const filesChanged = useFilesChanged(tenantId, patientId, tab === 'clinical');
+  const [filesTurn, setFilesTurn] = useState(0);
 
   const toHistory = (next: HistoryTarget) => {
     setTarget(next);
@@ -254,6 +255,7 @@ export function ChartTabs({
                 sex={chart.sex}
                 active={tab === 'teeth'}
                 isOff={pack === false}
+                filesTurn={filesTurn}
               />,
             )}
           </div>
@@ -274,7 +276,14 @@ export function ChartTabs({
           {clinical(
             'files',
             <PatientTeeth value={pack === true ? teethAtAge(yearsOf(chart.birthDate)) : null}>
-              <FilesPanel patientId={patientId} name={chart.displayName} onChanged={filesChanged} />
+              <FilesPanel
+                patientId={patientId}
+                name={chart.displayName}
+                onChanged={() => {
+                  filesChanged();
+                  setFilesTurn((n) => n + 1);
+                }}
+              />
             </PatientTeeth>,
           )}
         </TabPanel>

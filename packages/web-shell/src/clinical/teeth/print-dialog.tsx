@@ -229,7 +229,7 @@ export function PrintDialog({
               loading={isFetching}
               blackWhite={isGrey}
               label={text('printPaper')}
-              caption={fullDate(day)}
+              caption={issued === null ? words('previewCaption') : fullDate(day)}
             />
           )
         )}

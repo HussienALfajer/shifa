@@ -20,6 +20,7 @@ import {
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
 import { CHART_PAGE, PATIENT, recordApi, SUMMARY_API, summary } from './a07-chart-support.ts';
+import { attachment, context } from './a07-files-support.ts';
 import { a07Api, callsTo, VISIT_API, VISIT_ID, VISIT_PAGE, visit } from './a07-visit-support.ts';
 import {
   FakeMouth,
@@ -302,6 +303,49 @@ describe('the mouth on the patient’s chart', () => {
     expect(teethPage().textContent).toContain('حساس للبارد');
     expect(document.querySelector('[data-slot="item-picker"]')).toBeNull();
     expect(callsTo(api, `GET ${API}`)).toBe(1);
+  });
+
+  it('is read once more after a photo was given its tooth in the files', async () => {
+    const api = chartOf('read');
+    const file = attachment(1, { type: 'film_photo' });
+    const FILE = `/api/clinical/attachments/${file.id}`;
+    const files = `/api/clinical/patients/${PATIENT}/attachments`;
+    api.answers[files] = () => json(200, { items: [file], hiddenCount: null, allowed: ['attach'] });
+    api.answers[`/api/clinical/patients/${PATIENT}/attach-context`] = () => json(200, context());
+    api.answers[FILE] = () => json(200, { ...file, teeth: [16], version: 2 });
+    api.answers['/api/clinic/capabilities'] = () =>
+      json(200, { entitlements: { 'pack.dental': true }, limits: [], flags: {} });
+    await openPage(api, `${CHART_PAGE}?tab=teeth`);
+    await until(() => document.querySelector('[data-tooth]') !== null, 'the mouth');
+    const go = async (name: string) => {
+      const tab = [...document.querySelectorAll('[role="tab"]')].find((t) =>
+        t.textContent.startsWith(name),
+      );
+      await click(must(tab, name));
+      await flush(80);
+    };
+    await go('الملفات');
+    await click(
+      must(
+        [...document.querySelectorAll('li button')].find((b) =>
+          b.textContent.includes('صورة شعاعية'),
+        ),
+        'the photo',
+      ),
+    );
+    await flush(80);
+    await pressIn(dialog(), 'تعديل البيانات');
+    const teeth = one('fieldset[aria-label="الأسنان الظاهرة في الصورة"]');
+    await pressIn(teeth, '16');
+    await pressIn(must(teeth.closest('[role="dialog"], dialog'), 'the form'), 'حفظ');
+    await flush(80);
+    expect(api.bodies[FILE]?.[0]).toMatchObject({ teeth: [16] });
+    expect(callsTo(api, `GET ${API}`)).toBe(1);
+    await go('الأسنان');
+    expect(callsTo(api, `GET ${API}`)).toBe(2);
+    await go('الملفات');
+    await go('الأسنان');
+    expect(callsTo(api, `GET ${API}`)).toBe(2);
   });
 
   it('is not there where there is no dental chart', async () => {

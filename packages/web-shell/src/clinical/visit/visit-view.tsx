@@ -64,7 +64,7 @@ export function VisitView({
   const saver = useNote(visit);
   const kept = useKept(visit, saver);
   const view = useNoteView(saver);
-  const { reread, during, filesChanged } = useVisitSignals(tenantId, visit, saver);
+  const { reread, during, filesChanged, papersChanged } = useVisitSignals(tenantId, visit, saver);
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
@@ -308,7 +308,7 @@ export function VisitView({
             tenantId={tenantId}
             visit={visit}
             online={online}
-            onChanged={filesChanged}
+            onChanged={papersChanged}
           />
           {writesNotes(session) && <ReportsCard patientId={visit.patient.id} visitId={visit.id} />}
           <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />

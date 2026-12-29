@@ -6,6 +6,8 @@ import type { ToldCoats } from './coats.ts';
 import type { ToldMouth } from './mouth.ts';
 import { insideOf } from './root.ts';
 
+const LEAN = THREE.MathUtils.degToRad(24);
+
 /** Takes off again what was added. */
 export type Undo = () => void;
 
@@ -24,6 +26,29 @@ export function clearBehind(m: ToldMouth, n: number): Undo {
   for (const o of seen) o.visible = false;
   return () => {
     for (const o of seen) o.visible = true;
+  };
+}
+
+/** An impacted tooth lies in the bone and leans; without this it would stand among the others. */
+export function sink(m: ToldMouth, n: number): Undo | null {
+  const place = m.places.get(n);
+  if (!place || (m.marks[n] ?? NO_MARKS).gone !== null) return null;
+  const { crown, seat, jaw } = place;
+  // The x of a seat goes to the front of the mouth on both sides.
+  const under = seat.basis
+    .clone()
+    .multiply(new THREE.Matrix4().makeTranslation(-1.5, 0, -seat.height * 1.15))
+    .multiply(new THREE.Matrix4().makeRotationY(LEAN));
+  const parts = [crown, jaw.roots.get(n)].filter((o) => o !== undefined);
+  const put = (at: THREE.Matrix4) => {
+    for (const o of parts) {
+      o.matrix.copy(at);
+      o.matrixWorldNeedsUpdate = true;
+    }
+  };
+  put(under);
+  return () => {
+    put(seat.basis);
   };
 }
 

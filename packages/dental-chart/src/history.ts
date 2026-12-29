@@ -18,7 +18,8 @@ import type { Item } from './items.ts';
 import { type Mouth, standing, type ToothHeld } from './mouth.ts';
 import { isMilk, sharesPlace } from './teeth.ts';
 
-export type HistoryTone = 'found' | 'plan' | 'done' | 'wrong' | 'words';
+/** `there`: a treatment that was in the mouth already, when it was done or by whom not said here. */
+export type HistoryTone = 'found' | 'there' | 'plan' | 'done' | 'wrong' | 'words';
 /**
  * How it stopped being so: `done`, a plan carried out; `treated`, what was found; `lost`, with the
  * tooth; `replaced`, by another of its kind; `over`, a gap that was filled; `wrong`, by mistake.
@@ -56,8 +57,17 @@ function howOf(
   return v.status === 'finding' ? 'treated' : 'replaced';
 }
 
+const TONE = {
+  finding: 'found',
+  planned: 'plan',
+  done_here: 'done',
+  existing: 'there',
+  here_before: 'there',
+  elsewhere: 'there',
+} as const satisfies Record<ToothValues['status'], HistoryTone>;
+/** A tooth that is not there is found so, not «there». */
 const toneOf = (v: ToothValues): HistoryTone =>
-  v.status === 'planned' ? 'plan' : v.status === 'done_here' ? 'done' : 'found';
+  v.status === 'existing' && v.item === 'extracted' ? 'found' : TONE[v.status];
 
 interface Said<E> {
   readonly event: E;

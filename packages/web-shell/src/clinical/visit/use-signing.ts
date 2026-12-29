@@ -6,7 +6,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import type { ClinicalKey } from '@shifa/i18n';
 import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult, type Visit, visitKey } from '../data.ts';
 import { discardDraft } from '../prescription/data.ts';
@@ -97,6 +97,11 @@ export function useSigning({
   const [drafts, setDrafts] = useState<readonly Draft[]>([]);
   const [problem, setProblem] = useState<SignProblem | null>(null);
 
+  // Another tab may record while the note is being saved.
+  const elsewhere = useRef(false);
+  elsewhere.current = teeth?.elsewhere === true;
+  const isElsewhereNow = () => elsewhere.current;
+
   const ask = (fresh: Visit) => {
     const waiting = draftsOf(fresh);
     if (waiting.length > 0) setDrafts(waiting);
@@ -137,6 +142,10 @@ export function useSigning({
 
   const confirmWith = async (add: () => void) => {
     if (asked === null) return;
+    if (isElsewhereNow()) {
+      setAsked(null);
+      return;
+    }
     add();
     if ((await saver.flush()) !== 'saved') throw new Error('PUT /clinical/visits/:id/note failed');
     const fresh = await refetch();
@@ -145,7 +154,7 @@ export function useSigning({
     // Anything beside those lines changed meanwhile: it is seen before it is signed.
     const isKnown =
       fresh.version === asked.version + 1 && fresh.servicesVersion === asked.servicesVersion;
-    if (isKnown && teeth?.saver.unsaved !== true) await sign(fresh);
+    if (isKnown && teeth?.saver.unsaved !== true && !isElsewhereNow()) await sign(fresh);
   };
 
   const confirm = async () => {

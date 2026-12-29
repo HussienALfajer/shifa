@@ -116,6 +116,10 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
   const filesChanged = useCallback(() => {
     gather(MISSED_MS, true);
   }, [gather]);
+  /** A paper of the visit: it changes nothing on the teeth, and each reading of them is audited. */
+  const papersChanged = useCallback(() => {
+    gather(MISSED_MS);
+  }, [gather]);
   const rereadOnce = useCallback(() => {
     saver.forgetOwn();
     gather(MISSED_MS, true);
@@ -156,5 +160,5 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     },
     [settle],
   );
-  return { reread, during, filesChanged };
+  return { reread, during, filesChanged, papersChanged };
 }

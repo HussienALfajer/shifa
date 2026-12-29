@@ -83,11 +83,13 @@ export function VisitFilesCard({ visit, onChanged }: { visit: Visit; onChanged: 
             >
               <Icon name="file-text" size="md" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <b className="truncate text-data font-medium">
-                  {text(FILE_WORD[file.type])} · {fullDate(file.paperDate)}
+                <b className="text-data leading-body font-medium">
+                  {text(FILE_WORD[file.type])}
                   {file.teeth.length > 0 && ` · ${teethWords(dental, file.teeth)}`}
                 </b>
                 <span className="text-caption leading-body wrap-anywhere text-text-muted">
+                  <bdi className="whitespace-nowrap">{fullDate(file.paperDate)}</bdi>
+                  {' · '}
                   <bdi>{file.fileName ?? text('fileUntitled')}</bdi>
                   {` · ${text('fileBy', { name: file.uploadedBy.name })}`}
                 </span>

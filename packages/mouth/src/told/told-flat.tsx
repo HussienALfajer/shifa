@@ -66,8 +66,11 @@ function Whole({ teeth, now, words, onPress }: ToldProps) {
       <svg className="mouth-paints" aria-hidden="true">
         {defs}
       </svg>
-      {/* Wider than a phone: the keys move it too. */}
-      <div className="mouth-scroll" role="img" aria-label={words.mouth} tabIndex={0}>
+      <div className="mouth-scroll" role="img" aria-label={words.mouth}>
+        <p className="mouth-sides">
+          <span dir="auto">{words.right}</span>
+          <span dir="auto">{words.left}</span>
+        </p>
         {[true, false].map((upper) => (
           <div key={String(upper)} className="mouth-row" data-jaw={upper ? 'upper' : 'lower'}>
             {archOf(teeth, upper).map((n) => (

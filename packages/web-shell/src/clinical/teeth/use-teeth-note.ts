@@ -2,8 +2,14 @@
 // B-01-07; spec B-01b criteria 5, 16, 17). The dentist adds the lines; nothing in the note is changed
 // from here. One place for the note, the bar and the question before signing.
 import { renderNote } from '@shifa/clinical-templates/note';
-import { type NoteLine, noteLines, staleInNote, stillNoted } from '@shifa/dental-chart';
-import { useMemo } from 'react';
+import {
+  type NoteLine,
+  noteLines,
+  staleInNote,
+  stillNoted,
+  type ToothHeld,
+} from '@shifa/dental-chart';
+import { useMemo, useState } from 'react';
 import type { Visit } from '../data.ts';
 import { type NoteSaver, type NoteView, withLines } from '../visit/note-saver.ts';
 import { type DentalText, listed, placeWords } from './text.ts';
@@ -46,11 +52,15 @@ export function useTeethNote({
   const max =
     renderNote({ template: visit.template, answers: [] }).find((s) => s.linkId === TEETH_SECTION)
       ?.maxLength ?? 0;
+  // What this page showed: a record the server did not take leaves the mouth, its line stays.
+  const [seen] = useState(() => new Map<string, ToothHeld>());
   return useMemo(() => {
     if (mouth === null || day === null || own?.conflict !== null) return null;
     const say = (key: string, values?: Record<string, string>) => text(key as never, values);
+    for (const r of mouth.records) seen.set(r.id, r);
     const whole = {
       day,
+      lost: seen,
       noted: sections.flatMap((s) => s.noted),
       text: sections.map((s) => s.text).join('\n'),
     };
@@ -58,7 +68,7 @@ export function useTeethNote({
     const lines = noteLines(mouth, { visitId: visit.id, day, noted }, say);
     const byId = new Map(mouth.records.map((r) => [r.id, r]));
     const places = staleInNote(mouth, { ...whole, noted }, say).flatMap(({ recordId }) => {
-      const record = byId.get(recordId);
+      const record = byId.get(recordId) ?? seen.get(recordId);
       return record === undefined ? [] : [placeWords(text, record)];
     });
     return {
@@ -69,5 +79,5 @@ export function useTeethNote({
         saver.addRecords(TEETH_SECTION, lines);
       },
     };
-  }, [mouth, day, own, sections, visit.id, max, saver, text]);
+  }, [mouth, day, own, sections, visit.id, max, saver, text, seen]);
 }

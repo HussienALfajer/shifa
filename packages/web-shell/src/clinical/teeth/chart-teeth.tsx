@@ -1,6 +1,6 @@
 // «الأسنان» on the patient's chart (slice B-01-05; spec B-01a criterion 21): the same mouth, only to be
 // read; recording is in a visit.
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useIsPhone } from '../../auth/media.ts';
 import { useAttached } from '../files/uploads.tsx';
@@ -28,6 +28,7 @@ export function ChartTeeth({
   sex,
   active,
   isOff,
+  filesTurn,
 }: {
   tenantId: string;
   patientId: string;
@@ -37,6 +38,8 @@ export function ChartTeeth({
   active: boolean;
   /** The clinic has the dental chart no more: what was recorded stays to be read. */
   isOff: boolean;
+  /** Moves on when the gallery changed a file: a photo's teeth, or whether it is shown. */
+  filesTurn: number;
 }) {
   const text = useDentalText();
   const phone = useIsPhone();
@@ -49,6 +52,13 @@ export function ChartTeeth({
   const { reread } = live;
   const again = useCallback(() => void reread(), [reread]);
   useAttached(patientId, again);
+  // Once for all that changed there, when the teeth are next in front (each reading is audited).
+  const turn = useRef(filesTurn);
+  useEffect(() => {
+    if (!active || turn.current === filesTurn) return;
+    turn.current = filesTurn;
+    again();
+  }, [active, filesTurn, again]);
   const zone = live.view.read?.timeZone ?? 'UTC';
   const { online } = live;
   const subject = useMemo<ReadSubject>(

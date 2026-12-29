@@ -288,14 +288,14 @@ export function Play({
       >
         {text('roomBefore')}
       </Button>
-      <div className="flex min-w-0 flex-wrap justify-center gap-2 max-md:order-first max-md:w-full max-md:flex-nowrap max-md:justify-start max-md:overflow-x-auto max-md:pb-1">
+      <div className="flex min-w-0 flex-wrap justify-center gap-2 max-md:order-first max-md:w-full max-md:flex-nowrap max-md:gap-1">
         {list.map((t, i) => (
           <Button
             key={toldKey(t)}
             aria-label={listed([String(t.tooth), t.title, t.place])}
             aria-pressed={i === at}
             className={cn(
-              'min-w-12 shrink-0 border-b-4 px-2 font-bold tabular-nums',
+              'min-w-12 shrink-0 border-b-4 px-2 max-md:min-w-10 max-md:px-1 font-bold tabular-nums',
               t.tone === 'caries' ? 'border-b-clinical-finding' : 'border-b-clinical-planned',
               i === at && 'bg-text-default text-bg-app hover:bg-text-default',
             )}

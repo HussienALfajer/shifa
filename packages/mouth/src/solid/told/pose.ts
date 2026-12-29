@@ -51,10 +51,10 @@ export function storyPose(
   const deep = open || roots;
   const pitch = view === 'top' && !deep ? 58 : 10;
   const mid = seat.at.clone().addScaledVector(V(0, up, 0), deep ? -3.5 : 3);
-  // The last teeth have nothing behind them: look a little towards the front.
+  // The last teeth have nothing behind them: look a little towards the front, where there is room.
   const place = n % 10;
   const ahead = place >= 6 ? places.get(n - 2)?.seat : undefined;
-  if (ahead) mid.lerp(ahead.at.clone().setY(mid.y), place >= 7 ? 0.34 : 0.12);
+  if (ahead) mid.lerp(ahead.at.clone().setY(mid.y), place >= 7 && w / h > 1.4 ? 0.34 : 0.12);
   return {
     ...REST,
     part: 1,

@@ -23,7 +23,14 @@ const { mouth } = new Chart()
   .plan(35, 'implant');
 const now = marksOf(mouth.teeth, shownOf(mouth.records, 'existing'));
 const after = treatedMarks(marksOf(mouth.teeth, standing(mouth.records)));
-const words = { mouth: 'الفم', building: 'يُبنى الفم', now: 'الآن', after: 'بعد العلاج' };
+const words = {
+  mouth: 'الفم',
+  right: 'يمين المريض',
+  left: 'يسار المريض',
+  building: 'يُبنى الفم',
+  now: 'الآن',
+  after: 'بعد العلاج',
+};
 
 interface Seen {
   pressed: number[];

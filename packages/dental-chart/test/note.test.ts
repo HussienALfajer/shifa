@@ -38,7 +38,7 @@ describe('a line for each tooth', () => {
     [
       'a temporary crown',
       (c) => c.add(46, 'crown', { detail: 'temporary' }),
-      'السن 46: تاج (المادة مؤقت).',
+      'السن 46: علاج سابق: تاج (المادة مؤقت).',
     ],
     [
       'what another dentist does',
@@ -58,6 +58,11 @@ describe('a line for each tooth', () => {
           .add(46, 'root_canal', { status: 'done_here' })
           .plan(46, 'crown', { detail: 'zirconia' }),
       'السن 46: للمراقبة. تم اليوم معالجة لبّية. الخطة تاج (المادة زيركون).',
+    ],
+    [
+      'what was there before',
+      (c) => c.add(36, 'root_canal', { status: 'existing' }).caries(36, ['O']),
+      'السن 36: نخر (الإطباقي). علاج سابق: معالجة لبّية.',
     ],
     ['an extra tooth', (c) => c.add(11, 'extracted', { beside: true }), 'سن زائد قرب 11: مقلوع.'],
   ])('%s', (_, change, text) => {
@@ -165,5 +170,34 @@ describe('a line that is no longer in the note', () => {
     expect(left(c, 'السن 36 منخور منذ شهر')).toBe(1);
     expect(left(c, 'فم نظيف.')).toBe(0);
     expect(left(c, 'السن 361')).toBe(0);
+  });
+  it('is not taken for the line of another tooth with the same words', () => {
+    const c = new Chart().add(18, 'missing').add(28, 'missing');
+    const all = noted(c);
+    const whole = { day: c.day, noted: all, text: 'السن 28: غير موجود.' };
+    const still = stillNoted(c.mouth, whole, say);
+    expect(still.map((n) => n.recordId)).toEqual([c.record(28, 'missing').id]);
+    expect(words(c, still)).toEqual(['السن 18: غير موجود.']);
+    c.on('remove', 18, 'missing');
+    expect(staleInNote(c.mouth, whole, say)).toEqual([]);
+  });
+});
+
+describe('a line whose record the server did not take', () => {
+  const lines = () => {
+    const c = new Chart().add(26, 'crown');
+    const noted = added(c).flatMap((l) => l.records);
+    const lost = new Map(c.mouth.records.map((r) => [r.id, r]));
+    return { day: c.day, noted, lost, text: words(c).join('\n') };
+  };
+  it('is pointed at while the note says it', () => {
+    const whole = lines();
+    const { mouth } = new Chart();
+    expect(staleInNote(mouth, whole, say)).toEqual(whole.noted);
+    expect(staleInNote(mouth, { ...whole, text: 'فم نظيف.' }, say)).toEqual([]);
+    expect(stillNoted(mouth, { ...whole, text: 'فم نظيف.' }, say)).toEqual([]);
+  });
+  it('unless the same was recorded there again', () => {
+    expect(staleInNote(new Chart().add(26, 'crown').mouth, lines(), say)).toEqual([]);
   });
 });

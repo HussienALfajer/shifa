@@ -7,8 +7,10 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   Button,
+  Callout,
+  cn,
 } from '@shifa/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { TeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import type { Visit } from '../data.ts';
 import { DraftsQuestion } from '../prescription/visit-card.tsx';
@@ -66,6 +68,8 @@ export function VisitBar({
   const { signed } = visit;
   const send = sending?.bar?.action ?? null;
   let note: string | null = null;
+  /** Only a reminder: on a phone the mouth needs its place. */
+  let isHint = false;
   if (signed !== null)
     note = [
       text('barSigned', { time: momentOn(signed.at, visit), name: signed.byName }),
@@ -76,8 +80,10 @@ export function VisitBar({
   else if (writing && !online) note = text('barOffline');
   else if (writing && conflict) note = text('barConflict');
   else if (writing && problem !== null) note = text(PROBLEM_WORD[problem]);
-  else if (writing && teeth?.ready !== undefined) note = teeth.ready;
-  else if (writing) note = text(next === null ? 'barDraftAlone' : 'barDraft');
+  else if (writing) {
+    isHint = true;
+    note = teeth?.ready ?? text(next === null ? 'barDraftAlone' : 'barDraft');
+  }
   if (!maySign && next === null && note === null) return null;
   return (
     <section
@@ -98,7 +104,12 @@ export function VisitBar({
         </Button>
       )}
       {maySign && teeth?.add !== undefined && (
-        <Button size="lg" disabled={conflict || signing.locked} onClick={teeth.add.run}>
+        <Button
+          size="lg"
+          className="max-md:hidden"
+          disabled={conflict || signing.locked}
+          onClick={teeth.add.run}
+        >
           {teeth.add.label}
         </Button>
       )}
@@ -109,7 +120,12 @@ export function VisitBar({
       )}
       {next}
       {note !== null && (
-        <span className="min-w-0 flex-1 basis-(--shifa-width-60) text-caption leading-body text-text-muted">
+        <span
+          className={cn(
+            'min-w-0 flex-1 basis-(--shifa-width-60) text-caption leading-body text-text-muted',
+            isHint && maySign && 'max-md:hidden',
+          )}
+        >
           {note}
         </span>
       )}
@@ -149,6 +165,12 @@ function SignQuestion({
   const text = useClinicalText();
   const lines = teeth?.asked ?? [];
   const signs = teeth?.signs;
+  // The lines are in the note after the press, so nothing is offered any more: the button stays, or
+  // why it did not sign would leave with it. Pressed again, it adds nothing twice.
+  const [pressed, setPressed] = useState<string | null>(null);
+  const withWord = signs?.with ?? pressed;
+  // The visit changed while the lines were saved: it is asked about as it is now.
+  const [first] = useState(visit);
   return (
     <AlertDialog
       open
@@ -161,6 +183,11 @@ function SignQuestion({
         title={text('signTitle', { name: visit.patient.displayName })}
         description={signingWords(text, visit)}
       >
+        {visit !== first && (
+          <Callout tone="warning" className="basis-full">
+            {text('staleText')}
+          </Callout>
+        )}
         {lines.length > 0 && (
           <ul className="m-0 flex basis-full list-disc flex-col gap-1 ps-5 text-data leading-body">
             {lines.map((line) => (
@@ -170,19 +197,22 @@ function SignQuestion({
         )}
         <AlertDialogCancel>{text('back')}</AlertDialogCancel>
         <AlertDialogAction
-          variant={signs === undefined ? 'primary' : 'secondary'}
+          variant={withWord === null ? 'primary' : 'secondary'}
           errorText={text('signFailed')}
           onAction={signing.confirm}
         >
           {signs?.without ?? text('signConfirm')}
         </AlertDialogAction>
-        {signs !== undefined && (
+        {withWord !== null && (
           <AlertDialogAction
             variant="primary"
             errorText={text('signFailed')}
-            onAction={() => signing.confirmWith(signs.add)}
+            onAction={() => {
+              setPressed(withWord);
+              return signing.confirmWith(() => signs?.add());
+            }}
           >
-            {signs.with}
+            {withWord}
           </AlertDialogAction>
         )}
       </AlertDialogContent>
