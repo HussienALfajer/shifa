@@ -151,6 +151,7 @@ export const summary = (extra: Partial<Summary> = {}): Summary => ({
   vitalsTrend: TRENDS,
   reviewedHistory: { on: '2026-12-05', byName: ME.name },
   allowed: ['resolve_problem', 'edit_history'],
+  teeth: null,
   ...extra,
 });
 

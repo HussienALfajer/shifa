@@ -142,6 +142,7 @@ export function visit(extra: Partial<Visit> = {}): Visit {
     updatedAt: at('10:46'),
     allowed: ['edit_note', 'copy_previous', 'sign'],
     supportSession: false,
+    teeth: null,
     ...extra,
   };
 }
