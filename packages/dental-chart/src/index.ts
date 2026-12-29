@@ -42,7 +42,17 @@ export {
   STATUSES,
   type Status,
 } from './items.ts';
-export { isGone, type Mouth, mouthOf, on, standing, type ToothHeld, unitsWith } from './mouth.ts';
+export {
+  isGone,
+  type Merge,
+  type Mouth,
+  mouthOf,
+  on,
+  standing,
+  type ToothHeld,
+  unitsWith,
+} from './mouth.ts';
+export { type Question, questionsOf } from './questions.ts';
 export { IMPOSSIBLE, type Impossible, type Refusal } from './reasons.ts';
 export { bridgeUnits, conflicts, type Problem, whyNot } from './refuse.ts';
 export {

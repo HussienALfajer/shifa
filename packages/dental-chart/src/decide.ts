@@ -13,9 +13,11 @@ import {
 } from './events.ts';
 import { isFound } from './items.ts';
 import { groupOf, isPlanned, type Mouth, mouthOf, on, type ToothHeld } from './mouth.ts';
+import { isMergedSince } from './questions.ts';
 import { impossible, type Refusal } from './reasons.ts';
 import { openSurfaces } from './refuse.ts';
 import { rewrite, takeBack } from './rewrite.ts';
+import { settle, unsettle } from './settle.ts';
 
 export type Decision =
   | { readonly refused: Refusal }
@@ -33,7 +35,13 @@ export type Decision =
  * can still be put right.
  */
 export const EVENTS_MAX = { visit: [1000, 1200], chart: [5000, 10_000] } as const;
-const CORRECTS: readonly Command['kind'][] = ['remove', 'undo', 'mark_wrong'];
+const CORRECTS: readonly Command['kind'][] = [
+  'remove',
+  'set_aside',
+  'undo',
+  'mark_wrong',
+  'settle',
+];
 function isFull(mouth: Mouth, { kind }: Command, visitId: string, added: number): boolean {
   const limit = CORRECTS.includes(kind) ? 1 : 0;
   const ofVisit = mouth.events.filter((e) => e.visitId === visitId).length;
@@ -78,7 +86,8 @@ function staleTeeth(mouth: Mouth, command: Command, teeth: readonly number[]): n
   return [...new Set(teeth)].filter((n) => {
     if (command.baseVersions.get(n) === (mouth.versions.get(n) ?? 0)) return false;
     const last = mouth.events.findLast((e) => versionKey(e) === n);
-    return !(last && command.after.includes(last.commandId));
+    const isOwn = last && command.after.includes(last.commandId);
+    return !(isOwn && !isMergedSince(mouth, n, last));
   });
 }
 
@@ -168,6 +177,7 @@ const allHeld = (m: Mouth): readonly Held[] => [
   ...m.notes,
   ...m.diagnoses,
   ...m.dentitions,
+  ...m.settlements,
 ];
 const byId = (events: readonly ToothEvent[]) => new Map(events.map((e) => [e.id, e]));
 
@@ -201,7 +211,7 @@ function remove(mouth: Mouth, command: Command, ids: ReadonlySet<string>, contex
     if (e.kind === 'undone') {
       // An end of an earlier visit that a change here took back is there again.
       const target = all.get(e.undoes);
-      const steps = e.command === 'undo' || e.command === 'remove';
+      const steps = ['undo', 'remove', 'set_aside'].includes(e.command);
       return !steps && theirs(target) && target?.visitId !== context.visit.id;
     }
     return theirs(e) || (ids.has(e.recordId) && isOwn(e, all));
@@ -230,9 +240,9 @@ function undo(mouth: Mouth, command: Command, ids: ReadonlySet<string>, context:
   return wrong ? refused({ code: 'already_ended' }) : takeBack(mouth, command, context, back);
 }
 
-/** What only the dentist writes or takes back: words, and what ends as wrong. */
+/** What only the dentist writes or takes back: words, an answer, and what ends as wrong. */
 function isDentists(event: ToothEvent, all: ReadonlyMap<string, ToothEvent>): boolean {
-  if (event.subject === 'note' || event.subject === 'diagnosis') return true;
+  if (['note', 'diagnosis', 'settled'].includes(event.subject)) return true;
   if (event.kind === 'ended') return event.end.how === 'wrong';
   if (event.kind !== 'undone') return false;
   const target = all.get(event.undoes);
@@ -245,6 +255,7 @@ function outcome(mouth: Mouth, command: Command, context: Context): Outcome {
   if (command.kind === 'note' || command.kind === 'diagnosis') {
     return wordEvents(mouth, command, context);
   }
+  if (command.kind === 'settle') return settle(mouth, command, context);
   const { recordId } = command;
   const tooth = groupOf(mouth.records, recordId);
   const word = allHeld(mouth).find((r) => r.id === recordId && r.subject !== 'tooth');
@@ -260,20 +271,28 @@ function outcome(mouth: Mouth, command: Command, context: Context): Outcome {
     // In the visit that recorded it, it is taken off or changed.
     const own = held.some((r) => r.visitId === context.visit.id);
     if (own) return refused(impossible('not_allowed'));
-    return takeBack(mouth, command, context, [], { held, reason: command.reason });
+    const { reason } = command;
+    const answer = mouth.settlements.find((s) => s.id === recordId);
+    return answer
+      ? unsettle(mouth, command, context, answer, reason)
+      : takeBack(mouth, command, context, [], { held, how: 'wrong', reason });
   }
   if (held.some((r) => r.ended !== null)) return refused({ code: 'already_ended' });
-  if (command.kind === 'remove') return remove(mouth, command, ids, context);
+  if (command.kind === 'remove' || command.kind === 'set_aside') {
+    // Of an answer it would leave what the answer ended: that is undone.
+    if (word?.subject === 'settled') return refused(impossible('not_allowed'));
+    return remove(mouth, command, ids, context);
+  }
   if (tooth.length === 0) return refused(impossible('not_allowed'));
-  return command.kind === 'change'
-    ? change(mouth, command, tooth, context)
-    : markDone(mouth, command, tooth, context);
+  if (command.kind === 'change') return change(mouth, command, tooth, context);
+  return markDone(mouth, command, tooth, context);
 }
 
 /** The teeth a command names itself, for its versions to be asked before anything else. */
 function namedTeeth(mouth: Mouth, command: Command): number[] {
   if (command.kind === 'add') return command.parts.map(versionKey);
   if (command.kind === 'dentition') return [0];
+  if (command.kind === 'settle') return [command.tooth ?? 0];
   if (command.kind === 'note' || command.kind === 'diagnosis') return [command.tooth];
   const { recordId } = command;
   return [
@@ -298,7 +317,8 @@ export function decide(mouth: Mouth, command: Command, context: Context): Decisi
   const teeth = [...new Set(events.map(versionKey))];
   const reached = staleTeeth(mouth, command, teeth);
   if (reached.length > 0) return refused({ code: 'stale_tooth', teeth: reached });
-  return { events, mouth: mouthOf([...mouth.events, ...events], mouth.age), teeth };
+  const after = mouthOf([...mouth.events, ...events], mouth.age, mouth.merges);
+  return { events, mouth: after, teeth };
 }
 
 /** What the member may do with a record in the visit that is open; null: in none. */
@@ -309,6 +329,9 @@ export function allowedOn(
 ): RecordAction[] {
   const { ended, subject, values } = record;
   if (visitId === null || ended?.how === 'wrong' || ended?.how === 'undone') return [];
+  if (subject === 'settled') {
+    return by === 'dentist' && record.visitId !== visitId ? ['mark_wrong'] : [];
+  }
   if (by === 'assistant' && (subject === 'note' || subject === 'diagnosis')) return [];
   const allowed: RecordAction[] = [];
   const written = record.said?.visitId === visitId;
