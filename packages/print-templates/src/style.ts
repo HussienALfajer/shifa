@@ -89,6 +89,23 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .lines.words li{display:block;padding-block:0;border-bottom:0}
 .lines.words .t{padding-top:3mm}
 .end.words{border-top:0}
+.teeth{margin-top:2.5mm}
+.teeth h1{margin:0;font-size:1.3em;line-height:1.4;font-weight:700}
+.teeth p{margin:0}
+.teeth .sides{display:flex;justify-content:space-between;margin-top:1.5mm;font-size:.78em;color:#5b6a63}
+.teeth .mouth{display:block;width:100%;max-height:112mm;fill:#1d2a26;font-family:'Vazirmatn'}
+.keys{display:flex;flex-wrap:wrap;gap:.5mm 5mm;margin:1.5mm 0 1mm;padding:0;list-style:none;font-size:.78em}
+.keys li{display:flex;align-items:center;gap:1.5mm}
+.keys i{display:block;width:3.4mm;height:3.4mm;border:.25mm solid #1d2a26;border-radius:.7mm;font-style:normal;font-size:5mm;line-height:3mm;text-align:center}
+.keys .found{background:#1d2a26}
+.keys .has{background:radial-gradient(circle at .75mm .75mm,#1f5fbf .35mm,#dfe9f8 .4mm) 0 0/1.5mm 1.5mm}
+.keys .plan{background:repeating-linear-gradient(45deg,#fff 0 .5mm,#6d3fd0 .5mm 1mm)}
+.keys .out,.keys .gone{border:0}
+.keys .out{color:#6d3fd0}
+.keys .grey{border:0;background:#cfd6d3}
+.lines.words.two{columns:2;column-gap:7mm;font-size:.82em}
+.lines.words.two li{padding-block:.6mm;break-inside:avoid}
+.made{margin:2mm 0 0;font-size:.78em;color:#5b6a63}
 .space{flex:1!important}
 .sign{display:flex;justify-content:flex-end}
 .sign .box{width:58mm;text-align:center;font-size:.9em}
