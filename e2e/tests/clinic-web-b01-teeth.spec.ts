@@ -62,10 +62,11 @@ async function pick(page: Page, ...surfaces: string[]) {
       .click();
 }
 
-async function open(page: Page, { visitId }: DentalPatient) {
+/** `timeout`: the solid mouth is drawn by the processor here, no machine of CI has a graphics card. */
+async function open(page: Page, { visitId }: DentalPatient, timeout = 5000) {
   await page.goto(`${urls().clinic}/visits/${visitId}`);
   await expect(page.getByTestId('teeth')).toBeVisible();
-  await expect(tooth(page, 11).or(tooth(page, 51))).toBeVisible();
+  await expect(tooth(page, 11).or(tooth(page, 51))).toBeVisible({ timeout });
 }
 
 /** What stands in the mouth, as the server has it: «36 caries O existing». */
@@ -408,7 +409,7 @@ test('(10) the solid mouth comes up, and a tooth of it is chosen', async () => {
   await page.evaluate(() => {
     localStorage.setItem('shifa.mouth.drawing', 'solid');
   });
-  await open(page, world.records);
+  await open(page, world.records, 20_000);
   await expect(page.locator('[data-testid="teeth"] canvas').first()).toBeVisible();
   await tooth(page, 46).click();
   await expect(card(page)).toContainText('46');
