@@ -98,6 +98,8 @@ const CLINICAL_READS = new Set([
   'GET /clinical/visits/:id/release',
   // B-01-02: the dental chart (teeth-access.test.ts reads one in a support session)
   'GET /clinical/patients/:id/teeth',
+  // B-02-02: the dental plans (dental-plans/access.test.ts reads them in a support session)
+  'GET /clinical/patients/:id/plans',
 ]);
 /** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
 const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';

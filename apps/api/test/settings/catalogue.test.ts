@@ -42,6 +42,8 @@ describe('setting catalogue', () => {
       'billing.override_max_pct',
       'billing.discount_limit_pct',
       'billing.close_threshold_units',
+      // B-02-02 (spec B-02a criterion 11): how many days an offer stands, not lockable.
+      'billing.offer_days',
       'billing.cash_unit.syp',
       'billing.cash_unit.try',
       'billing.cash_unit.usd',

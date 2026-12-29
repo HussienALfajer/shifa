@@ -48,7 +48,7 @@ Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan bef
 Both expand, nothing is deleted or rewritten: `20261229183658_b02_dental_plans` (column `service.dental`, `price_minor` null only beside `dental`; six tables; the kinds `dental_offer` and `plan_signature`) and `20261229183659_b02_dental_plans_policies` (FORCE RLS, grants, guards). Going back: the code of before runs on the changed schema as long as no service waits for its price; the tables stay.
 
 ## Locked test changes
-None was locked. One older test changes with the approved contract: `clinical/prints.test.ts` said «أوراق اليوم» is closed to reception and the owner without the print key; they now get offers alone, and the test says that no other paper is listed or counted. Lists of what exists gained the new rows (keys, grants, paths, foreign keys, table access).
+None was locked. One older test changes with the approved contract: `clinical/prints.test.ts` said «أوراق اليوم» is closed to reception and the owner without the print key; they now get offers alone, and the test says that no other paper is listed or counted. Lists of what exists gained the new rows (keys, grants, paths, settings, foreign keys, table access, what a support session reads).
 
 ## Stopped at
 Built and reviewed. The merge waits for the owner. Next: B-02-03 (screens) and B-02-04 (the app's API), when he says so.
