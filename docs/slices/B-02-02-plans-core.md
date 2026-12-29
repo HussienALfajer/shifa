@@ -1,6 +1,6 @@
 # B-02-02 API: treatment list, plans, offers and answers at the clinic
 
-Status: Built, its PR waits for the owner · Tier: T0 (money, clinical records, permission keys, RLS) · PR: waits for the owner (new permission keys) · Branch: the thread's
+Status: Done · Tier: T0 (money, clinical records, permission keys, RLS) · PR: #418, waits for the owner (new permission keys) · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 1–15, 24 · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-02 · Requirements: DEN-28 to DEN-30, DEN-33, BIL-16
 Needs: B-02-01.
 
