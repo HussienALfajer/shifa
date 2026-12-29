@@ -97,7 +97,13 @@ export function ToldRoom({
           <Button variant="primary" className={PILL} onClick={onClose}>
             {text(inVisit ? 'roomBack' : 'roomBackChart')}
           </Button>
-          <p className="m-0 min-w-0 flex-1 text-data leading-body text-text-muted max-md:order-last max-md:basis-full">
+          <p
+            className={cn(
+              'm-0 min-w-0 flex-1 text-data leading-body text-text-muted max-md:order-last max-md:basis-full',
+              // On a phone that line is the story's.
+              story !== null && 'max-md:hidden',
+            )}
+          >
             {list.length === 0 && isFlat ? '' : text(hint)}
           </p>
           <FullScreen of={room} text={text} />

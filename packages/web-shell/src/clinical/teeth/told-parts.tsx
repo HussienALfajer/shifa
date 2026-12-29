@@ -61,9 +61,11 @@ export function FullScreen({ of, text }: { of: RefObject<HTMLElement | null>; te
   );
 }
 
-const pressed = (on: boolean) => ({
+/** On a phone the story, its buttons and «التالي» fit under the drawing. */
+const SLIM = 'max-md:px-2 max-md:text-data';
+const pressed = (on: boolean, more = '') => ({
   'aria-pressed': on,
-  className: cn(PILL, on && 'border-brand-primary font-bold text-brand-primary'),
+  className: cn(PILL, more, on && 'border-brand-primary font-bold text-brand-primary'),
 });
 
 export function Views({ look, setLook, text }: Room) {
@@ -104,10 +106,10 @@ export function Turner({ look, setLook, text }: Room) {
   return (
     <fieldset
       aria-label={text('roomTurn')}
-      className="z-1 m-0 flex min-w-0 flex-wrap justify-center gap-2 border-0 p-0 lg:absolute lg:top-3 lg:end-3 lg:flex-col"
+      className="z-1 m-0 flex min-w-0 flex-wrap justify-center gap-2 border-0 p-0 max-md:gap-1 lg:absolute lg:top-3 lg:end-3 lg:flex-col"
     >
       <Button
-        {...pressed(look.spin)}
+        {...pressed(look.spin, SLIM)}
         onClick={() => {
           setLook({ spin: !look.spin, byHand: true });
         }}
@@ -121,7 +123,7 @@ export function Turner({ look, setLook, text }: Room) {
         )}
       </Button>
       <Button
-        className={PILL}
+        className={cn(PILL, SLIM)}
         disabled={look.zoom >= NEAREST}
         onClick={() => {
           setLook({ zoom: nearer(look.zoom, STEP) });
@@ -130,7 +132,7 @@ export function Turner({ look, setLook, text }: Room) {
         {text('roomNearer')} <span aria-hidden="true">+</span>
       </Button>
       <Button
-        className={PILL}
+        className={cn(PILL, SLIM)}
         disabled={look.zoom <= 1}
         onClick={() => {
           setLook({ zoom: nearer(look.zoom, 1 / STEP) });
@@ -139,7 +141,7 @@ export function Turner({ look, setLook, text }: Room) {
         {text('roomFarther')} <span aria-hidden="true">−</span>
       </Button>
       <Button
-        className={PILL}
+        className={cn(PILL, SLIM)}
         disabled={!look.byHand && look.zoom === 1}
         onClick={() => {
           setLook({ turn: { ...VIEWS.front }, zoom: 1, spin: false, byHand: false });
@@ -174,7 +176,7 @@ export function Story({
           <p className="told-words m-0">{after}</p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
         {after !== null && (
           <fieldset
             aria-label={text('roomTimes')}
@@ -186,6 +188,7 @@ export function Story({
                 variant="ghost"
                 aria-pressed={time === t}
                 className={cn(
+                  SLIM,
                   time === t &&
                     'bg-text-default font-bold text-bg-app hover:bg-text-default hover:text-bg-app',
                 )}
@@ -200,7 +203,7 @@ export function Story({
         )}
         {!isFlat && (
           <Button
-            {...pressed(open)}
+            {...pressed(open, SLIM)}
             onClick={() => {
               setLook({ open: !open });
             }}

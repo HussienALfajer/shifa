@@ -120,7 +120,7 @@ export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats): Steps<void> 
       soft.add(mesh);
     }
   }
-  soft.add(...linksOf(jaw, marks, coats));
+  for (const link of linksOf(jaw, marks, coats)) soft.add(link);
 }
 
 /** What joins the units of each bridge. */
