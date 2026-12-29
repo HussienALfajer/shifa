@@ -62,6 +62,9 @@ import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { DentalFavouritesController, TeethController } from './teeth.controller.ts';
 import { TeethService } from './teeth.service.ts';
+import { TeethPapersController } from './teeth-papers.controller.ts';
+import { TeethPrintService } from './teeth-print.service.ts';
+import { TeethReleaseService } from './teeth-release.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
 import { ToldByPatient } from './told-by-patient.ts';
 import { UnbookedFollowUps } from './unbooked-follow-ups-port.ts';
@@ -124,6 +127,7 @@ export class ClinicalModule {
         ReleasesController,
         PatientAppSettingsController,
         TeethController,
+        TeethPapersController,
         DentalFavouritesController,
       ],
       providers: [
@@ -164,6 +168,8 @@ export class ClinicalModule {
         ToldByPatient,
         AppPapers,
         TeethService,
+        TeethPrintService,
+        TeethReleaseService,
         DentalFavouritesService,
         { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },

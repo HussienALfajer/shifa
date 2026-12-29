@@ -331,6 +331,8 @@ export const ErrorCode = z
     // chart
     'not_signed',
     'file_hidden',
+    // the mouth on paper and in the app (B-01-06): merged charts still disagree on a tooth
+    'teeth_unsettled',
     // the public page (A-11a-02): something it needs is missing (with `pageChecks`); an address
     // another clinic has or had; the page's address is chosen once; the page is not published
     'not_ready',

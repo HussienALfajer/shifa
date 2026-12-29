@@ -1,0 +1,26 @@
+{
+  "name": "@shifa/tooth-art",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shapes of the 52 teeth and their SVG paths, shared by the drawings on the screen and on paper (slice B-01-06).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@shifa/dental-chart": "workspace:*"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

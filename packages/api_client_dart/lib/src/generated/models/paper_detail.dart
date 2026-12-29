@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'mouth_copy.dart';
 import 'my_paper_kind.dart';
 import 'my_paper_state.dart';
 import 'paper_file.dart';
@@ -26,6 +27,7 @@ class PaperDetail {
     required this.kind,
     required this.lines,
     required this.linkId,
+    required this.mouth,
     required this.number,
     required this.personId,
     required this.replacedBy,
@@ -52,6 +54,8 @@ class PaperDetail {
   final MyPaperKind kind;
   final List<PaperLine> lines;
   final String linkId;
+  @JsonKey(includeIfNull: true)
+  final MouthCopy? mouth;
   @JsonKey(includeIfNull: true)
   final String? number;
   final String personId;

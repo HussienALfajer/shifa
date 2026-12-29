@@ -3,10 +3,10 @@
 // with the tenant policy (custom migration), an isolation case each.
 // * patient_release: one row per issued document, attachment or visit summary, with what holds now.
 //   No row: never released. It names its subject and not the chart, so a chart merge moves it with
-//   its subject. A guard lets it move one version at a time and shows neither a document cancelled
+//   its subject; the mouth (B-01-06) is the chart's, one for each, and the merge moves it itself. A guard lets it move one version at a time and shows neither a document cancelled
 //   as another patient's, nor a file hidden in the chart, nor a summary of an unsigned visit.
 // * patient_release_version: each version as it was, the current one too; append-only. A summary's
-//   three texts are here and nowhere else: the patient's record, never in audit data, logs or signals.
+//   three texts and a sent mouth are here and nowhere else: the patient's record, never in audit data, logs or signals.
 // * patient_app_setup: the owner's settings; no row: every kind on, 3 turns ahead, no self check-in.
 import { sql } from 'drizzle-orm';
 import {
@@ -14,6 +14,7 @@ import {
   check,
   foreignKey,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -25,11 +26,12 @@ import { visit } from './clinical.ts';
 import { attachment } from './clinical-attachments.ts';
 import { clinicalDocument } from './clinical-documents.ts';
 import { createdAt, updatedAt } from './columns.ts';
+import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-export const RELEASE_SUBJECTS = ['document', 'attachment', 'summary'] as const;
+export const RELEASE_SUBJECTS = ['document', 'attachment', 'summary', 'teeth'] as const;
 export type ReleaseSubjectName = (typeof RELEASE_SUBJECTS)[number];
 /** `hidden`: never shown; `withdrawn`: shown before. Whether an account exists is not kept here. */
 export const RELEASE_STATES = ['hidden', 'shown', 'withdrawn'] as const;
@@ -55,6 +57,8 @@ export const patientRelease = pgTable(
     attachmentId: uuid('attachment_id'),
     /** The visit a summary is of; null for the other subjects. */
     visitId: uuid('visit_id'),
+    /** The chart whose mouth it is (B-01-06): one for each chart. Null for the other subjects. */
+    patientId: uuid('patient_id'),
     state: text('state').$type<ReleaseStateName>().notNull(),
     how: text('how').$type<ReleaseHowName>().notNull(),
     version: integer('version').notNull().default(1),
@@ -75,6 +79,9 @@ export const patientRelease = pgTable(
     uniqueIndex('patient_release_tenant_id_visit_id_key')
       .on(t.tenantId, t.visitId)
       .where(sql`${t.visitId} is not null`),
+    uniqueIndex('patient_release_tenant_id_patient_id_key')
+      .on(t.tenantId, t.patientId)
+      .where(sql`${t.patientId} is not null`),
     foreignKey({
       name: 'patient_release_document_fk',
       columns: [t.tenantId, t.documentId],
@@ -90,13 +97,18 @@ export const patientRelease = pgTable(
       columns: [t.tenantId, t.visitId],
       foreignColumns: [visit.tenantId, visit.id],
     }),
+    foreignKey({
+      name: 'patient_release_patient_fk',
+      columns: [t.tenantId, t.patientId],
+      foreignColumns: [patient.tenantId, patient.id],
+    }),
     check(
       'patient_release_check',
       sql`${t.state} in (${words(RELEASE_STATES)}) and ${t.how} in (${words(RELEASE_HOWS)}) and ${t.version} >= 1 and (${t.subject} = 'document' or ${t.how} = 'by_doctor') and (${t.checkedAt} is null or (${t.subject} = 'summary' and ${t.state} = 'shown'))`,
     ),
     check(
       'patient_release_subject_check',
-      sql`${t.subject} in (${words(RELEASE_SUBJECTS)}) and (${t.subject} = 'document') = (${t.documentId} is not null) and (${t.subject} = 'attachment') = (${t.attachmentId} is not null) and (${t.subject} = 'summary') = (${t.visitId} is not null)`,
+      sql`${t.subject} in (${words(RELEASE_SUBJECTS)}) and (${t.subject} = 'document') = (${t.documentId} is not null) and (${t.subject} = 'attachment') = (${t.attachmentId} is not null) and (${t.subject} = 'summary') = (${t.visitId} is not null) and (${t.subject} = 'teeth') = (${t.patientId} is not null)`,
     ),
   ],
 );
@@ -116,6 +128,11 @@ export const patientReleaseVersion = pgTable(
     found: text('found'),
     todo: text('todo'),
     followUp: text('follow_up'),
+    /** Of a mouth that was sent (B-01-06): the visit it was sent from, the contract's `MouthCopy`, and
+     * the records it was made of, against which later ones are told. All or none. */
+    visitId: uuid('visit_id'),
+    mouth: jsonb('mouth').$type<Record<string, unknown>>(),
+    sent: jsonb('sent').$type<readonly unknown[]>(),
   },
   (t) => [
     primaryKey({ name: 'patient_release_version_pkey', columns: [t.tenantId, t.id] }),
@@ -129,9 +146,18 @@ export const patientReleaseVersion = pgTable(
       columns: [t.tenantId, t.releaseId],
       foreignColumns: [patientRelease.tenantId, patientRelease.id],
     }),
+    foreignKey({
+      name: 'patient_release_version_visit_fk',
+      columns: [t.tenantId, t.visitId],
+      foreignColumns: [visit.tenantId, visit.id],
+    }),
     check(
       'patient_release_version_check',
       sql`${t.state} in (${words(RELEASE_STATES)}) and ${t.how} in (${words(RELEASE_HOWS)}) and ${t.version} >= 1`,
+    ),
+    check(
+      'patient_release_version_mouth_check',
+      sql`num_nulls(${t.visitId}, ${t.mouth}, ${t.sent}) in (0, 3) and (${t.mouth} is null or (${t.found} is null and ${t.state} = 'shown' and jsonb_typeof(${t.mouth}) = 'object' and jsonb_typeof(${t.sent}) = 'array' and octet_length(${t.mouth}::text) <= 262144 and octet_length(${t.sent}::text) <= 262144))`,
     ),
     check(
       'patient_release_version_text_check',

@@ -8,6 +8,7 @@ import type { Paper, PaperDetail, PaperList } from '@shifa/contracts';
 import { auditEvent, type PatientDb, patientRelease, releaseOpening, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
+import { knowsTeeth } from '../../config/patient-app.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -25,6 +26,10 @@ export interface MyPaper extends AppPaper {
   linkId: string;
   personId: string;
 }
+
+type Reader = Pick<PatientPrincipal, 'accountId' | 'appVersion'>;
+/** Opened once read. */
+const READ_WHOLE: ReadonlySet<Paper['kind']> = new Set(['summary', 'teeth']);
 
 const paperView = ({ head, book, linkId, personId }: MyPaper): Paper => ({
   ...head,
@@ -56,7 +61,7 @@ export class Papers {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
     const { books, unavailable } = await this.links.all(patient);
-    const { papers, unread } = await this.over(patient.accountId, books);
+    const { papers, unread } = await this.over(patient, books);
     const links = books.flatMap((b) => b.links);
     const isOpen = (id: string) => links.some((l) => l.row.personId === id && l.why !== null);
     const asked = (id: string) => personId === undefined || id === personId;
@@ -82,20 +87,20 @@ export class Papers {
 
   /** What these clinics show the account; `unread`: the names of those that could not be read. */
   async over(
-    accountId: string,
+    patient: Reader,
     books: readonly LinkBook[],
   ): Promise<{ papers: MyPaper[]; unread: string[] }> {
     const byId = new Map(books.map((b) => [b.clinicId, b]));
     const read = await this.links.each([...byId.keys()], async (clinicId) => {
       const book = byId.get(clinicId);
       if (!book) throw new Error('a clinic without its links');
-      return { name: book.name, papers: await this.#of(accountId, book) };
+      return { name: book.name, papers: await this.#of(patient, book) };
     });
     return { papers: read.books.flatMap((b) => b.papers), unread: read.unavailable };
   }
 
   /** What one clinic shows this account, in no order; nothing without an open file. */
-  async #of(accountId: string, book: LinkBook): Promise<MyPaper[]> {
+  async #of({ accountId, appVersion }: Reader, book: LinkBook): Promise<MyPaper[]> {
     const open = book.links.filter((l) => l.why !== null);
     if (open.length === 0) return [];
     // The wall: the patient's own role reads a release only through an open link to its chart.
@@ -113,6 +118,8 @@ export class Papers {
       ),
     );
     return papers.flatMap((paper) => {
+      // An app that does not know the kind is not told of it: no line, no count, no notice.
+      if (paper.head.kind === 'teeth' && !knowsTeeth(appVersion)) return [];
       const link = open.find((l) => l.row.patientId === paper.patientId);
       const row = link?.row;
       return row ? [{ ...paper, book, linkId: row.id, personId: row.personId }] : [];
@@ -140,7 +147,8 @@ export class Papers {
   ): Promise<{ bytes: Buffer; mime: string }> {
     const { accountId } = patient;
     const paper = await this.#find(patient, id, requestId);
-    if (paper.head.kind === 'summary') throw new NotFoundException();
+    // Read whole with the paper itself: there is no file of them.
+    if (READ_WHOLE.has(paper.head.kind)) throw new NotFoundException();
     const { clinicId } = paper.book;
     const { scope } = patientActor(clinicId, this.clock.now(), requestId);
     const run = <T>(fn: (tx: Tx) => Promise<T>) => this.links.run(clinicId, requestId, fn);
@@ -168,7 +176,7 @@ export class Papers {
       const book = await this.links.one(accountId, clinicId, requestId);
       if (!book.links.some((l) => l.why !== null)) break;
       if (release.state !== 'shown') throw new ApiError(410, 'withdrawn');
-      const paper = (await this.#of(accountId, book)).find((p) => p.head.id === id);
+      const paper = (await this.#of(patient, book)).find((p) => p.head.id === id);
       if (!paper) break;
       return paper;
     }
@@ -176,7 +184,7 @@ export class Papers {
   }
 
   /**
-   * One row for each reading; opened: a summary once read, any other paper once its file is sent.
+   * One row for each reading; opened: a summary or a mouth once read, any other paper once its file is sent.
    * What was taken back meanwhile is not answered.
    */
   async #seen(
@@ -192,7 +200,7 @@ export class Papers {
       .from(patientRelease)
       .where(eq(patientRelease.id, releaseId));
     if (as?.state !== 'shown') throw new ApiError(410, 'withdrawn');
-    if (event === 'patient.paper_opened' || head.kind === 'summary') {
+    if (event === 'patient.paper_opened' || READ_WHOLE.has(head.kind)) {
       await tx
         .insert(releaseOpening)
         .values({ tenantId, releaseId, version, accountId, openedAt: now })

@@ -65,6 +65,7 @@ export const meta = (extra: Partial<QueuedMeta> = {}): QueuedMeta => ({
 export function attachment(n: number, extra: Partial<Attachment> = {}): Attachment {
   return {
     id: AID(800 + n),
+    teeth: [],
     type: 'lab_result',
     paperDate: '2026-12-01',
     visitId: null,

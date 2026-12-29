@@ -94,6 +94,11 @@ export interface OpenedSession {
   token: string | null;
 }
 
+const versionOf = ({ headers }: FastifyRequest): string | undefined => {
+  const header = headers[PATIENT_APP_HEADER];
+  return PATIENT_APP_VERSION.exec(typeof header === 'string' ? header : '')?.[1];
+};
+
 @Injectable()
 export class PatientSessions implements PatientPort {
   constructor(
@@ -104,8 +109,7 @@ export class PatientSessions implements PatientPort {
   ) {}
 
   admit(request: FastifyRequest): void {
-    const header = request.headers[PATIENT_APP_HEADER];
-    const version = PATIENT_APP_VERSION.exec(typeof header === 'string' ? header : '')?.[1];
+    const version = versionOf(request);
     if (version !== undefined && isOlder(version, this.app.oldest)) {
       throw new ApiError(426, 'app_too_old');
     }
@@ -130,7 +134,7 @@ export class PatientSessions implements PatientPort {
     if (patient.deletesOn !== null && patient.deletesOn <= this.clock.now()) {
       throw new ApiError(410, 'account_erased');
     }
-    return patient;
+    return { ...patient, appVersion: versionOf(request) };
   }
 
   /** The account open under this cookie or token now, or null. */

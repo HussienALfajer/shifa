@@ -48,6 +48,7 @@ export const WRITTEN = EMPTY_NOTE.map((s) =>
 export function visit(extra: Partial<Visit> = {}): Visit {
   return {
     id: VISIT_ID,
+    dentalInNote: [],
     patient: {
       id: IN_ROOM.patient.id,
       displayName: IN_ROOM.patient.displayName,

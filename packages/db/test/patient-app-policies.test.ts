@@ -34,8 +34,8 @@ import {
   testPatientDb,
   testPlatformDb,
 } from '../test-harness/index.ts';
-import { chartId } from './isolation/cases/patients.ts';
-import { prepareRelease, RELEASE } from './isolation/cases/releases.ts';
+import { chartId, secondChart } from './isolation/cases/patients.ts';
+import { MOUTH_RELEASE, mouthRow, prepareRelease, RELEASE } from './isolation/cases/releases.ts';
 
 const [A, B] = [fixtureId('app clinic A'), fixtureId('app clinic B')];
 const [MINE, OTHER] = [fixtureId('app account mine'), fixtureId('app account other')];
@@ -87,11 +87,36 @@ describe('a released paper', () => {
     expect(await papers(MINE, A)).toEqual([]);
   });
 
+  it('and so is a mouth, which is the chart’s own; not another chart’s', async () => {
+    await inClinic(A, async (tx) => {
+      await tx.insert(patient).values(secondChart(A));
+      await tx.insert(patientRelease).values(mouthRow(A));
+      await tx.insert(chartLink).values({
+        ...{ tenantId: A, accountId: MINE, personId: id('p'), patientId: chartId(0) },
+        ...{ access: 'file', why: 'holder' },
+      });
+      await tx.insert(chartLink).values({
+        ...{ tenantId: A, accountId: OTHER, personId: id('q'), patientId: chartId(1) },
+        ...{ access: 'file', why: 'holder' },
+      });
+    });
+    const mouths = async (account: string) =>
+      (await papers(account, A)).filter((p) => p.id === MOUTH_RELEASE);
+    expect(await mouths(MINE)).toHaveLength(1);
+    expect(await mouths(OTHER)).toEqual([]);
+    await inClinic(A, (tx) =>
+      tx.update(chartLink).set({ access: 'appointments' }).where(eq(chartLink.accountId, MINE)),
+    );
+    expect(await mouths(MINE)).toEqual([]);
+  });
+
   it('is a wall of ids: no kind, words, doctor or note, and nothing is written', async () => {
     const run = (query: ReturnType<typeof sql>) =>
       refused(testPatientDb().withAccountIn(MINE, A, (tx) => tx.execute(query)));
     await run(sql`select kind from clinical_document`);
     await run(sql`select found from patient_release_version`);
+    await run(sql`select mouth from patient_release_version`);
+    await run(sql`select teeth from attachment`);
     await run(sql`select by from patient_release`);
     await run(sql`select doctor_member_id from visit`);
     await run(sql`select file_id from attachment`);

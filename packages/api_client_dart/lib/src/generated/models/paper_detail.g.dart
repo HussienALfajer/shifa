@@ -24,6 +24,9 @@ PaperDetail _$PaperDetailFromJson(Map<String, dynamic> json) => PaperDetail(
       .map((e) => PaperLine.fromJson(e as Map<String, dynamic>))
       .toList(),
   linkId: json['linkId'] as String,
+  mouth: json['mouth'] == null
+      ? null
+      : MouthCopy.fromJson(json['mouth'] as Map<String, dynamic>),
   number: json['number'] as String?,
   personId: json['personId'] as String,
   replacedBy: json['replacedBy'] as String?,
@@ -47,6 +50,7 @@ Map<String, dynamic> _$PaperDetailToJson(PaperDetail instance) =>
       'kind': instance.kind,
       'lines': instance.lines,
       'linkId': instance.linkId,
+      'mouth': instance.mouth,
       'number': instance.number,
       'personId': instance.personId,
       'replacedBy': instance.replacedBy,
@@ -62,6 +66,7 @@ const _$MyPaperKindEnumMap = {
   MyPaperKind.referral: 'referral',
   MyPaperKind.summary: 'summary',
   MyPaperKind.attachment: 'attachment',
+  MyPaperKind.teeth: 'teeth',
 };
 
 const _$MyPaperStateEnumMap = {

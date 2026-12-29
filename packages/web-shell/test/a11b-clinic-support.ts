@@ -96,6 +96,7 @@ export const visitRelease = (extra: Partial<VisitRelease> = {}): VisitRelease =>
   older: [],
   account: 'linked',
   addendumAfter: null,
+  teeth: null,
   ...extra,
 });
 /** A summary the patient sees, not opened yet. */

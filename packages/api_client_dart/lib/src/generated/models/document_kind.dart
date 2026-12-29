@@ -13,7 +13,9 @@ enum DocumentKind {
   @JsonValue('medical_report')
   medicalReport('medical_report'),
   @JsonValue('referral')
-  referral('referral');
+  referral('referral'),
+  @JsonValue('dental_chart')
+  dentalChart('dental_chart');
 
   const DocumentKind(this.json);
 

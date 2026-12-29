@@ -165,7 +165,7 @@ export const AREAS_APP = {
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);
 
-/** A-11b-03: a release's subject never changes, only what holds of it; the settings do in place. */
+/** A-11b-03: a release's subject never changes, only what holds of it (a mouth's chart, B-01-06, in a merge); the settings do in place. */
 export const RELEASE_COLUMN_GRANTS: readonly string[] = [
   ...grants('shifa_app', 'patient_app_setup', 'UPDATE', [
     'last_command_id',
@@ -184,6 +184,7 @@ export const RELEASE_COLUMN_GRANTS: readonly string[] = [
     'by',
     'checked_at',
     'how',
+    'patient_id',
     'state',
     'version',
   ]),

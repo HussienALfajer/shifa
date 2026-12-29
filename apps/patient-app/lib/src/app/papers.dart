@@ -74,13 +74,15 @@ class PapersNotifier extends CachedNotifier<PaperList> {
     final rows = [
       for (final page in pages)
         for (final paper in page.items)
-          {
-            'paper': plainJson(paper),
-            'part': LinkPart(
-              personId: paper.personId,
-              linkId: paper.linkId,
-            ).path,
-          },
+          // The server names a mouth to an app from 0.2.0 on (B-01-08).
+          if (paper.kind != api.MyPaperKind.teeth)
+            {
+              'paper': plainJson(paper),
+              'part': LinkPart(
+                personId: paper.personId,
+                linkId: paper.linkId,
+              ).path,
+            },
       // A clinic that did not answer has not taken anything back.
       for (final doc in before)
         // Clinics are named here, and two may share a name: what one of them

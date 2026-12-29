@@ -155,6 +155,8 @@ export class FakeMouth {
       ...this.#part(() => true, null, writing),
       today: TODAY,
       timeZone: ZONE,
+      photos: [],
+      mayPrint: false,
       writing,
       diagnosisList: writing?.by === 'dentist' ? this.list : null,
     };

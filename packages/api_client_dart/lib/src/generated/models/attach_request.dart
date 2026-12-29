@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'attachment_type.dart';
+import 'tagged_teeth.dart';
 
 part 'attach_request.g.dart';
 
@@ -15,6 +16,7 @@ class AttachRequest {
     required this.fileId,
     required this.paperDate,
     required this.type,
+    this.teeth,
     this.visitId,
   });
 
@@ -24,6 +26,8 @@ class AttachRequest {
   final String commandId;
   final String fileId;
   final String paperDate;
+  @JsonKey(includeIfNull: false)
+  final TaggedTeeth? teeth;
   final AttachmentType type;
   @JsonKey(includeIfNull: false)
   final String? visitId;

@@ -25,6 +25,10 @@ import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
 import { membership } from './tenancy.ts';
 
+/** FDI: permanent teeth 11 to 48, milk teeth 51 to 85. */
+const TEETH = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((quadrant) =>
+  Array.from({ length: quadrant <= 4 ? 8 : 5 }, (_, i) => quadrant * 10 + i + 1),
+);
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
 export const ATTACHMENT_TYPES = [
@@ -59,6 +63,8 @@ export const attachment = pgTable(
     afterSigning: boolean('after_signing').notNull(),
     uploaderMemberId: uuid('uploader_member_id').notNull(),
     uploadedAt: at('uploaded_at').notNull(),
+    /** The teeth it shows, by their FDI numbers (B-01-06): clinical, only for who reads the notes. */
+    teeth: integer('teeth').array().notNull().default(sql`'{}'::integer[]`),
     hiddenAt: at('hidden_at'),
     hiddenByMemberId: uuid('hidden_by_member_id'),
     hiddenReason: text('hidden_reason').$type<HideReasonName>(),
@@ -110,6 +116,10 @@ export const attachment = pgTable(
     check(
       'attachment_check',
       sql`${t.type} in (${words(ATTACHMENT_TYPES)}) and ${t.version} >= 1 and (${t.visitId} is not null or not ${t.afterSigning})`,
+    ),
+    check(
+      'attachment_teeth_check',
+      sql`cardinality(${t.teeth}) <= 52 and array_position(${t.teeth}, null) is null and ${t.teeth} <@ array[${sql.raw(TEETH.join(', '))}]`,
     ),
     check(
       'attachment_hidden_check',

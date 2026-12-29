@@ -28,6 +28,7 @@ const CHIPS: Readonly<Record<DocumentHead['kind'], readonly Chip[]>> = {
   sick_leave: [{ word: 'reasonWrongDates', reasonKey: 'wrong_dates' }, CONTENT, PATIENT],
   medical_report: [CONTENT, PATIENT],
   referral: [CONTENT, PATIENT],
+  dental_chart: [CONTENT, PATIENT],
 };
 
 export interface Cancelled {

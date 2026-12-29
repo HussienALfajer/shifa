@@ -1,8 +1,8 @@
 // One crown, from the outlines of shapes.ts to a solid.
+
+import type { ToothShape, Top } from '@shifa/tooth-art';
+import { drawnAs, shapeOf } from '@shifa/tooth-art';
 import * as THREE from 'three';
-import type { ToothShape } from '../art/shape.ts';
-import { drawnAs, shapeOf } from '../art/teeth.ts';
-import type { Top } from '../art/tooth.ts';
 import { TINT } from './looks.ts';
 import {
   clamp,

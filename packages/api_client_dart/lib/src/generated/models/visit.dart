@@ -9,6 +9,7 @@ import 'alert_chip.dart';
 import 'applied_bundle.dart';
 import 'attachment_summary.dart';
 import 'clinical_action.dart';
+import 'dental_in_note.dart';
 import 'diagnosis.dart';
 import 'mouth_access.dart';
 import 'patient_head.dart';
@@ -39,6 +40,7 @@ class Visit {
     required this.branchId,
     required this.bundles,
     required this.createdAt,
+    required this.dentalInNote,
     required this.diagnoses,
     required this.doctor,
     required this.empty,
@@ -76,6 +78,7 @@ class Visit {
   final String branchId;
   final List<AppliedBundle> bundles;
   final DateTime createdAt;
+  final List<DentalInNote> dentalInNote;
   final List<Diagnosis> diagnoses;
   final VisitDoctor doctor;
   final bool empty;

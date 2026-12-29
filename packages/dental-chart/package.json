@@ -5,7 +5,8 @@
   "description": "The rules of the dental chart (spec B-01a criteria 5–7, 11–16): teeth, items, what a record ends, what is refused and why, and the mouth its events make, now or on a day. Pure, shared by the API and the clinic web.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./test/chart.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

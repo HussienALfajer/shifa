@@ -130,6 +130,9 @@ export async function visitView(
       copiedFrom: marks.get(sections.get(s.linkId)?.copiedFromVisitId ?? '') ?? null,
       addendaCount: addenda.filter((a) => a.linkId === s.linkId).length,
     })),
+    dentalInNote: [...sections.values()].flatMap(({ linkId, dentalRecords }) =>
+      (dentalRecords ?? []).map(({ recordId, version }) => ({ recordId, version, linkId })),
+    ),
     vitals: await vitalsViews(tx, vitals),
     diagnoses: diagnoses.map((d) => diagnosisView(lists, d)),
     services,

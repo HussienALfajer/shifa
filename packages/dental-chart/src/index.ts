@@ -1,5 +1,15 @@
 // Public surface of the dental chart's rules: other code imports from here, never from its files.
 export type { Command, CommandOf, Context, Part, Said } from './command.ts';
+export {
+  CHANGES,
+  type CopiedTooth,
+  type CopyChange,
+  changesSince,
+  type MouthCopy,
+  mouthCopy,
+  type SentRecord,
+  sentRecords,
+} from './copy.ts';
 export { mouthOn } from './day.ts';
 export { allowedOn, type Decision, DONE_FROM, decide, type RecordAction } from './decide.ts';
 export { type End, endsOf, mustAsk, type Unit } from './ends.ts';
@@ -43,6 +53,18 @@ export {
   type Status,
 } from './items.ts';
 export {
+  isFront,
+  isMolar,
+  type Marks,
+  type MouthMarks,
+  marksOf,
+  NO_MARKS,
+  openGap,
+  type Recorded,
+  recordsOn,
+  sideOf,
+} from './marks.ts';
+export {
   isGone,
   type Merge,
   type Mouth,
@@ -52,9 +74,17 @@ export {
   type ToothHeld,
   unitsWith,
 } from './mouth.ts';
+export {
+  type NotedRecord,
+  type NoteLine,
+  noteLines,
+  type SayName,
+  staleInNote,
+} from './note.ts';
 export { type Question, questionsOf } from './questions.ts';
 export { IMPOSSIBLE, type Impossible, type Refusal } from './reasons.ts';
 export { bridgeUnits, conflicts, type Problem, whyNot } from './refuse.ts';
+export { mouthOfVisits } from './signed.ts';
 export {
   AREAS,
   type Area,
@@ -76,3 +106,22 @@ export {
   type Teeth,
   teethIn,
 } from './teeth.ts';
+export {
+  FOUND_KINDS,
+  HAS_KINDS,
+  LISTENERS,
+  type Listener,
+  type PatientTooth,
+  type PatientWide,
+  PLAN_KINDS,
+  patientTooth,
+  patientWide,
+  placeName,
+  placesIn,
+  plainPlace,
+  TOLD_MOST,
+  type Told,
+  type ToothPlace,
+  tellAll,
+  tellTooth,
+} from './tell.ts';

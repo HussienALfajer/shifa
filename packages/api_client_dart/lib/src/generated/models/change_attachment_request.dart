@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'attachment_type.dart';
+import 'tagged_teeth.dart';
 
 part 'change_attachment_request.g.dart';
 
@@ -13,6 +14,7 @@ class ChangeAttachmentRequest {
   const ChangeAttachmentRequest({
     required this.expectVersion,
     this.paperDate,
+    this.teeth,
     this.type,
     this.visitId,
   });
@@ -23,6 +25,8 @@ class ChangeAttachmentRequest {
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final String? paperDate;
+  @JsonKey(includeIfNull: false)
+  final TaggedTeeth? teeth;
   @JsonKey(includeIfNull: false)
   final AttachmentType? type;
   @JsonKey(includeIfNull: false)

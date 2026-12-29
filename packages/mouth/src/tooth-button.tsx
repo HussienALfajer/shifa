@@ -1,8 +1,8 @@
 // The number of a tooth, which is its button in both drawings: one stop of the Tab key for the whole
 // mouth, and the arrows go from tooth to tooth as they lie on the sheet.
 import { archOf, type Teeth } from '@shifa/dental-chart';
+import { isRight } from '@shifa/tooth-art';
 import { type KeyboardEvent, useState } from 'react';
-import { isRight } from './art/teeth.ts';
 import { openGap } from './marks.ts';
 import type { MouthProps } from './props.ts';
 

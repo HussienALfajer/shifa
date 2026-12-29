@@ -9,6 +9,7 @@ import 'attachment_type.dart';
 import 'attachment_uploader.dart';
 import 'clinical_action.dart';
 import 'file_type.dart';
+import 'tooth_number.dart';
 
 part 'attachment_summary.g.dart';
 
@@ -26,6 +27,7 @@ class AttachmentSummary {
     required this.pages,
     required this.paperDate,
     required this.size,
+    required this.teeth,
     required this.type,
     required this.uploadedAt,
     required this.uploadedBy,
@@ -53,6 +55,7 @@ class AttachmentSummary {
   final int? pages;
   final String paperDate;
   final int size;
+  final List<ToothNumber> teeth;
   final AttachmentType type;
   final DateTime uploadedAt;
   final AttachmentUploader uploadedBy;

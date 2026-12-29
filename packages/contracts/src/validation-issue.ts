@@ -170,6 +170,10 @@ export const ValidationIssueReason = z
     'paper_date_future',
     'include_hidden_not_allowed',
     'missing_note',
+    // the teeth of a photo (B-01-06): a number that is no tooth; sent by a member who does not read
+    // the notes
+    'unknown_tooth',
+    'teeth_not_allowed',
     // drugs (A-08-02): a review of a list of medicines or reports without the reviewer's
     // profession; a drug group the platform does not have
     'reviewer_role_required',

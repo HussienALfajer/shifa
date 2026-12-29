@@ -186,6 +186,10 @@ enum ValidationIssueReason {
   includeHiddenNotAllowed('include_hidden_not_allowed'),
   @JsonValue('missing_note')
   missingNote('missing_note'),
+  @JsonValue('unknown_tooth')
+  unknownTooth('unknown_tooth'),
+  @JsonValue('teeth_not_allowed')
+  teethNotAllowed('teeth_not_allowed'),
   @JsonValue('reviewer_role_required')
   reviewerRoleRequired('reviewer_role_required'),
   @JsonValue('unknown_group')

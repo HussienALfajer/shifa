@@ -32,6 +32,7 @@ import {
   moveReports,
   moveVisits,
 } from './merge-clinical.ts';
+import { moveMouthRelease } from './merge-mouth-release.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
 export interface MergeContext {
@@ -319,6 +320,8 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_credit_entry_patient_fk', run: moveCredit },
   { constraint: 'visit_patient_fk', run: moveVisits },
   { constraint: 'visit_from_patient_fk', run: keepOrigin },
+  // After the visits it was sent from: the database asks where they are.
+  { constraint: 'patient_release_patient_fk', run: moveMouthRelease },
   { constraint: 'chart_problem_patient_fk', run: moveProblems },
   { constraint: 'history_item_patient_fk', run: moveHistory },
   { constraint: 'history_item_from_patient_fk', run: keepOrigin },

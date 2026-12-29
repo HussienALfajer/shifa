@@ -12,12 +12,12 @@ import {
   type VisitSummaryDraft,
   type WithdrawSummaryRequest,
 } from '@shifa/contracts';
-import { type ClinicalCommandKind, clinicalDocument, type Tx, visitAddendum } from '@shifa/db';
+import { clinicalDocument, type Tx, visitAddendum } from '@shifa/db';
 import { and, desc, eq, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clinicRoles, namesByUser } from '../appointments/index.ts';
+import { clinicRoles } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { type ClinicalChart, clinicalChart } from '../patients/index.ts';
 import { AttachmentViews, assertActive, attachmentChart, rightsOn } from './attachment-views.ts';
@@ -27,6 +27,7 @@ import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import type { DocumentRow } from './documents-store.ts';
 import { heldDocument } from './own-document.ts';
 import { PatientApp } from './patient-app.ts';
+import { type Change, changeRelease } from './release-change.ts';
 import { seenOf, standsInFor } from './release-seen.ts';
 import {
   checkSummary,
@@ -50,6 +51,7 @@ import {
   takeBackOnly,
 } from './release-views.ts';
 import { summaryDraft } from './summary-draft.ts';
+import { TeethReleaseService } from './teeth-release.service.ts';
 import {
   assertOwn,
   type ClinicalWho,
@@ -59,17 +61,8 @@ import {
   readable,
   readableVisit,
 } from './visit-access.ts';
-import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
+import { heldCommand, lockVisit } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
-
-/** A write of one release: its command, the subject it is on and the version it was read at. */
-interface Change {
-  readonly commandId: string;
-  readonly kind: ClinicalCommandKind;
-  readonly targetId: string;
-  readonly expectVersion: number;
-  readonly hash: string;
-}
 
 @Injectable()
 export class ReleasesService {
@@ -80,6 +73,7 @@ export class ReleasesService {
     @Inject(DIAGNOSIS_LISTS) private readonly lists: DiagnosisLists,
     @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
     @Inject(PatientApp) private readonly app: PatientApp,
+    @Inject(TeethReleaseService) private readonly teeth: TeethReleaseService,
   ) {}
 
   get(who: ClinicalWho, visitId: string, requestId: string): Promise<VisitRelease> {
@@ -115,6 +109,8 @@ export class ReleasesService {
         older: await releasedDocuments(tx, who, me, older, chart.state),
         account: seen.account,
         addendumAfter: await addendumAfter(tx, visitId, release),
+        // The chart's one mouth: nothing of it where the chart itself is not read.
+        teeth: whole ? await this.teeth.of(tx, who, visit) : null,
       };
       return { answer, row: { ...view, data: { ...view.data, part: 'release' } } };
     });
@@ -191,7 +187,7 @@ export class ReleasesService {
       const { chart } = visit;
       this.#assertSummary(who, visit);
       const of = { visitId };
-      const row = await this.#changed(tx, who, change, command, of, async (before) => {
+      const row = await changeRelease(tx, who, change, command, of, async (before) => {
         assertActive(chart);
         const actor = this.#actor(who, chart.id, requestId);
         // The same words sent again are no new version for the patient to open: after an addendum,
@@ -233,7 +229,7 @@ export class ReleasesService {
       const stead = await inStead(visit.row.doctorMemberId);
       if (!stead) this.#assertSummary(who, visit);
       const of = { visitId };
-      const row = await this.#changed(tx, who, change, command, of, async (before) => {
+      const row = await changeRelease(tx, who, change, command, of, async (before) => {
         if (!before) throw new NotFoundException();
         if (before.state !== 'shown') return before;
         const words = await summaryOf(tx, before);
@@ -267,8 +263,10 @@ export class ReleasesService {
       if (!mine && !(await inStead(document.doctorMemberId))) {
         throw new ApiError(403, 'forbidden');
       }
+      // The mouth goes to the patient as a copy in their words, never as this paper.
+      if (document.kind === 'dental_chart') throw new ApiError(403, 'forbidden');
       const of = { documentId: id };
-      const row = await this.#changed(tx, who, change, command, of, (before) => {
+      const row = await changeRelease(tx, who, change, command, of, (before) => {
         if (shown && document.cancelReason === 'wrong_patient') {
           throw new ApiError(409, 'already_cancelled');
         }
@@ -304,7 +302,7 @@ export class ReleasesService {
         throw new ApiError(403, 'forbidden');
       }
       const of = { attachmentId: id };
-      const row = await this.#changed(tx, who, change, command, of, (before) => {
+      const row = await changeRelease(tx, who, change, command, of, (before) => {
         if (file.hiddenAt !== null) throw new ApiError(409, 'file_hidden');
         return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);
       });
@@ -326,42 +324,6 @@ export class ReleasesService {
     if ((before?.state === 'shown') === shown) return before;
     const state = shown ? 'shown' : 'withdrawn';
     return writeRelease(tx, actor, of, before, { state, how: 'by_doctor' });
-  }
-
-  /**
-   * Runs `write` on the release as it is, once for a command: 409 `command_id_taken` for another use
-   * of it, `stale` with who changed the release when it was read at another version.
-   */
-  async #changed(
-    tx: Tx,
-    { scope: { tenantId, userId } }: ClinicalWho,
-    { commandId, kind, targetId, expectVersion, hash }: Change,
-    command: Awaited<ReturnType<typeof heldCommand>>,
-    of: ReleaseOf,
-    write: (before: ReleaseRow | undefined) => Promise<ReleaseRow | undefined>,
-  ): Promise<ReleaseRow | undefined> {
-    const before = await findRelease(tx, of);
-    if (command) {
-      const same =
-        command.kind === kind &&
-        command.targetId === targetId &&
-        command.userId === userId &&
-        command.result.body === hash;
-      if (!same) throw new ApiError(409, 'command_id_taken');
-      return before;
-    }
-    if ((before?.version ?? 0) !== expectVersion) {
-      if (!before) throw new ApiError(409, 'stale');
-      const names = await namesByUser(tx, [before.by]);
-      throw ApiError.stale({
-        updatedAt: before.at.toISOString(),
-        updatedByName: names.get(before.by) ?? null,
-      });
-    }
-    const row = await write(before);
-    const result = { body: hash };
-    await keepCommand(tx, { tenantId, id: commandId, kind, targetId, result, userId });
-    return row;
   }
 
   /** One's own signed visit, with the right to show it. */

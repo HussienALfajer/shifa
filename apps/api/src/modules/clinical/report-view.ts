@@ -153,6 +153,7 @@ export async function reportPage(
         ownVisit: visit?.own ?? false,
         leave,
       },
+      mouth: null,
       diagnosis: null,
       customFields,
       template: { ...REPORT_PAGE },

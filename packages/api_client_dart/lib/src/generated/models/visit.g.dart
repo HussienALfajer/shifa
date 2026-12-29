@@ -27,6 +27,9 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       .map((e) => AppliedBundle.fromJson(e as Map<String, dynamic>))
       .toList(),
   createdAt: DateTime.parse(json['createdAt'] as String),
+  dentalInNote: (json['dentalInNote'] as List<dynamic>)
+      .map((e) => DentalInNote.fromJson(e as Map<String, dynamic>))
+      .toList(),
   diagnoses: (json['diagnoses'] as List<dynamic>)
       .map((e) => Diagnosis.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -80,6 +83,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'branchId': instance.branchId,
   'bundles': instance.bundles,
   'createdAt': instance.createdAt.toIso8601String(),
+  'dentalInNote': instance.dentalInNote,
   'diagnoses': instance.diagnoses,
   'doctor': instance.doctor,
   'empty': instance.empty,

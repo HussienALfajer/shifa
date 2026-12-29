@@ -15,6 +15,7 @@ import {
   PatientAppAccount,
   Release,
   ReleasedAttachment,
+  ReleasedTeeth,
 } from './clinical-release-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { defineContract } from './define.ts';
@@ -54,6 +55,11 @@ export const VisitRelease = z
     account: PatientAppAccount,
     /** The last addendum written after the summary the patient sees, which the doctor checks. */
     addendumAfter: Stamp.nullable(),
+    /**
+     * «مخطط الأسنان» (B-01-06); null: nothing that a signed visit recorded, or a member who does not
+     * read the whole chart.
+     */
+    teeth: ReleasedTeeth.nullable(),
   })
   .meta({ id: 'VisitRelease' });
 export type VisitRelease = z.infer<typeof VisitRelease>;
@@ -139,7 +145,8 @@ export const clinicalDocumentRelease = defineContract({
   path: '/clinical/documents/:id/release',
   summary: 'Show one’s own document to the patient, or hide it',
   // 409 `stale`, `command_id_taken`, `already_cancelled` (cancelled as another patient's: never
-  // shown again); 403 `forbidden`: another doctor's document.
+  // shown again); 403 `forbidden`: another doctor's document, or a `dental_chart` (its way to the
+  // patient is clinical-teeth-papers.ts).
   request: { params: DocumentParams, body: SetReleaseRequest },
   responses: { 200: Release, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

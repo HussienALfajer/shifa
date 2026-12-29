@@ -1,41 +1,29 @@
-// What a mouth's records look like on its teeth: paint, shapes and the small signs. Both drawings,
-// the legend and the enlarged tooth are given the same marks.
+// The small signs beside a tooth's number, the tones of the legend, and the dots on the solid mouth.
+// What lies on the teeth themselves (`marksOf`) is shared with the paper and the patient's copy.
 import {
   type Item,
-  isMilk,
+  type Marks,
+  type MouthMarks,
+  openGap,
+  type Recorded,
+  recordsOn,
   type Surface,
   type Teeth,
   type ToothValues,
   teethIn,
 } from '@shifa/dental-chart';
 
-/** The part of a chart's record a drawing needs; `ToothHeld` fits. */
-export interface Recorded {
-  readonly tooth: number | null;
-  readonly beside: boolean;
-  readonly ended: unknown;
-  readonly values: Pick<ToothValues, 'item' | 'status' | 'surfaces' | 'role'>;
-}
-
-export interface Marks {
-  readonly fill: readonly Surface[];
-  readonly caries: readonly Surface[];
-  readonly planFill: readonly Surface[];
-  readonly crown: boolean;
-  readonly crownPlan: boolean;
-  readonly canal: boolean;
-  readonly canalPlan: boolean;
-  readonly implant: boolean;
-  readonly implantPlan: boolean;
-  /** It hangs in a bridge. */
-  readonly pontic: boolean;
-  readonly bridge: 'existing' | 'planned' | null;
-  /** No tooth stands here, and why. */
-  readonly gone: 'missing' | 'extracted' | null;
-  /** To be extracted. */
-  readonly out: boolean;
-}
-export type MouthMarks = Readonly<Record<number, Marks>>;
+export {
+  isFront,
+  isMolar,
+  type Marks,
+  type MouthMarks,
+  marksOf,
+  NO_MARKS,
+  openGap,
+  type Recorded,
+  recordsOn,
+} from '@shifa/dental-chart';
 
 /** What is said by a small sign beside the tooth's number. */
 export const SIGNS = [
@@ -62,66 +50,6 @@ export interface Sign {
 export type MouthSigns = Readonly<Record<number, readonly Sign[]>>;
 export const hasSign = (item: Item): item is SignItem => (SIGNS as readonly Item[]).includes(item);
 
-export const NO_MARKS: Marks = {
-  fill: [],
-  caries: [],
-  planFill: [],
-  crown: false,
-  crownPlan: false,
-  canal: false,
-  canalPlan: false,
-  implant: false,
-  implantPlan: false,
-  pontic: false,
-  bridge: null,
-  gone: null,
-  out: false,
-};
-
-/** What stands on the tooth `n` itself: an extra tooth beside it is not drawn. */
-export const recordsOn = <R extends Recorded>(records: readonly R[], n: number): R[] =>
-  records.filter((r) => r.tooth === n && !r.beside && r.ended === null);
-
-const add = (all: readonly Surface[], more: readonly Surface[]) => [...new Set([...all, ...more])];
-
-type Values = Recorded['values'];
-/** What each item adds to a tooth; the rest have a sign, or are drawn on no tooth. */
-const PAINTS: Partial<Record<Item, (m: Marks, v: Values, planned: boolean) => Partial<Marks>>> = {
-  caries: (m, v) => ({ caries: add(m.caries, v.surfaces) }),
-  filling: (m, v, planned) =>
-    planned ? { planFill: add(m.planFill, v.surfaces) } : { fill: add(m.fill, v.surfaces) },
-  // A veneer covers the cheek side.
-  veneer: (m, _, planned) =>
-    planned ? { planFill: add(m.planFill, ['B']) } : { fill: add(m.fill, ['B']) },
-  crown: (_m, _, planned) => (planned ? { crownPlan: true } : { crown: true }),
-  steel_crown: (_m, _, planned) => (planned ? { crownPlan: true } : { crown: true }),
-  root_canal: (_m, _, planned) => (planned ? { canalPlan: true } : { canal: true }),
-  implant: (_m, _, planned) => (planned ? { implantPlan: true } : { implant: true }),
-  bridge: (m, { role }, planned) => ({
-    ...(planned ? { crownPlan: true } : { crown: true }),
-    pontic: m.pontic || role === 'pontic' || role === 'cantilever',
-    bridge: planned ? (m.bridge ?? 'planned') : 'existing',
-  }),
-  missing: () => ({ gone: 'missing' }),
-  extracted: (m, _, planned) => (planned ? { out: true } : { gone: m.gone ?? 'extracted' }),
-};
-const paint = (m: Marks, v: Values): Marks => ({
-  ...m,
-  ...PAINTS[v.item]?.(m, v, v.status === 'planned'),
-});
-
-/** An implant stands where the tooth was. */
-const settle = (m: Marks): Marks => (m.implant ? { ...m, gone: null } : m);
-
-/** The marks of every tooth that stands; the caller leaves out what is not to be shown. */
-export const marksOf = (teeth: Teeth, records: readonly Recorded[]): MouthMarks =>
-  Object.fromEntries(
-    teethIn(teeth).map((n) => [
-      n,
-      settle(recordsOn(records, n).reduce((m, { values }) => paint(m, values), NO_MARKS)),
-    ]),
-  );
-
 /** The signs of every tooth that has one; `noted`: the teeth with a note. */
 export function signsOf(
   teeth: Teeth,
@@ -141,9 +69,6 @@ export function signsOf(
   }
   return out;
 }
-
-/** No tooth in the mouth, and nothing that fills its place. */
-export const openGap = (m: Marks) => m.gone !== null && m.bridge !== 'existing';
 
 /** What a mark is, for the dots beside the teeth and the legend. */
 export const TONES = [
@@ -214,8 +139,3 @@ export function dotOf(m: Marks, s: Surface): Tone | 'implantPlan' | null {
   if (m.planFill.includes(s)) return 'planned';
   return (s === 'B' || s === 'L' || s === 'V') && m.fill.includes(s) ? 'fill' : null;
 }
-
-/** A front tooth has a biting edge and no chewing side. */
-export const isFront = (n: number) => n % 10 <= 3;
-/** Drawn 1 to 5, and the milk molars stand where the premolars come. */
-export const isMolar = (n: number) => n % 10 >= (isMilk(n) ? 4 : 6);

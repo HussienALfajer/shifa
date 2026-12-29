@@ -56,6 +56,14 @@ export function isOlder(a: string, b: string): boolean {
   return false;
 }
 
+/** The first version that knows the paper kind `teeth` (B-01-08). */
+export const TEETH_SINCE = '0.2.0';
+/** Whether an app of `version` can show a mouth; one that does not say its version cannot. */
+export const knowsTeeth = (version: string | null | undefined): boolean =>
+  typeof version === 'string' &&
+  Version.safeParse(version).success &&
+  !isOlder(version, TEETH_SINCE);
+
 export function loadPatientAppConfig(
   env: Readonly<Record<string, string | undefined>>,
 ): PatientAppConfig {

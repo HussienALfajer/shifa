@@ -94,13 +94,17 @@ export interface AccountDevice {
   silent: boolean;
   liveTurn: boolean;
   leaveNow: boolean;
+  appVersion: string | null;
 }
 export interface AccountReach {
   phoneE164: string | null;
   /** The last choices of «دورك الآن»: `near` 0 is «لا تنبهني», null never asked. */
   near: number | null;
   travel: number | null;
+  /** Those push reaches. */
   devices: AccountDevice[];
+  /** Of every phone signed in, reached by push or not: what its app can show. */
+  appVersions: string[];
 }
 
 /** The accounts that stand, with the phones push reaches; one being deleted is left out. */
@@ -139,10 +143,11 @@ export async function reachOf(
   ]);
   const since = now.getTime() - SEEN_DAYS * DAY;
   const reach = new Map<string, AccountReach>(
-    accounts.map(({ id, ...account }) => [id, { ...account, devices: [] }]),
+    accounts.map(({ id, ...account }) => [id, { ...account, devices: [], appVersions: [] }]),
   );
   for (const { device, provenIn, lastUsedAt } of devices) {
-    const { id, accountId, pushToken: token, liveTurn, leaveNow } = device;
+    const { id, accountId, pushToken: token, liveTurn, leaveNow, appVersion } = device;
+    if (appVersion !== null) reach.get(accountId)?.appVersions.push(appVersion);
     if (token === null) continue;
     const seen = Math.max(
       lastUsedAt.getTime(),
@@ -150,7 +155,7 @@ export async function reachOf(
       device.lastReceiptAt?.getTime() ?? 0,
     );
     const silent = !isShown(device) || seen < since;
-    const known = { id, accountId, provenIn, token, silent, liveTurn, leaveNow };
+    const known = { id, accountId, provenIn, token, silent, liveTurn, leaveNow, appVersion };
     reach.get(accountId)?.devices.push(known);
   }
   return reach;

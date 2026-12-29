@@ -13,6 +13,7 @@ import {
 } from '@shifa/dental-chart';
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
+import { AttachmentSummary } from './clinical-attachment-shapes.ts';
 import {
   BridgeRole,
   DentalDiagnosisList,
@@ -93,6 +94,10 @@ export const Mouth = z
     writing: MouthWriting.nullable(),
     /** For the dentist who records now; null: hidden, and a diagnosis is typed. */
     diagnosisList: DentalDiagnosisList.nullable(),
+    /** The chart's attachments that name a tooth and are not hidden, newest first (B-01-06). */
+    photos: z.array(AttachmentSummary),
+    /** A verified dentist who may print it (B-01-06). */
+    mayPrint: z.boolean(),
   })
   .meta({ id: 'Mouth' });
 export type Mouth = z.infer<typeof Mouth>;

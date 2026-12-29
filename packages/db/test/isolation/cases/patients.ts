@@ -86,6 +86,20 @@ export async function prepareCharts(ctx: PrepareContext): Promise<void> {
 }
 
 /** Tokens of «ريم» (synthetic); the same token in both clinics, so equality must not leak. */
+/** Another chart of the clinic, for what must not reach from one to the other. */
+export const secondChart = (tenantId: string) => ({
+  tenantId,
+  id: chartId(1),
+  fileNumber: 2,
+  givenName: 'هدى',
+  contactPhone: CHARTS[1]?.contactPhone ?? '+963930012346',
+  sex: 'female' as const,
+  birthDate: '1990-01-01',
+  createHash: HASH,
+  createdBy: ACTOR,
+  updatedBy: ACTOR,
+});
+
 export const patientNameTokenCase = defineIsolationCase({
   table: 'patient_name_token',
   prepare: prepareCharts,

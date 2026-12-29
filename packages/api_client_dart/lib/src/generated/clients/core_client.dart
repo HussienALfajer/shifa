@@ -245,6 +245,7 @@ import '../models/invoice_void_result.dart';
 import '../models/issue_invoice_request.dart';
 import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
+import '../models/issue_teeth_request.dart';
 import '../models/issued_document.dart';
 import '../models/join_online_patient.dart';
 import '../models/joined_patient.dart';
@@ -387,6 +388,7 @@ import '../models/prescription.dart';
 import '../models/prescription_page.dart';
 import '../models/prescription_preview.dart';
 import '../models/preview_prescription_request.dart';
+import '../models/preview_teeth_request.dart';
 import '../models/previous_section.dart';
 import '../models/print_document_request.dart';
 import '../models/print_profile.dart';
@@ -520,6 +522,7 @@ import '../models/search_clinical_list_request.dart';
 import '../models/search_verifications_request.dart';
 import '../models/send_message_again.dart';
 import '../models/send_summary_request.dart';
+import '../models/send_teeth_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
@@ -572,6 +575,8 @@ import '../models/task_command.dart';
 import '../models/task_count.dart';
 import '../models/task_filter.dart';
 import '../models/task_list.dart';
+import '../models/teeth_copy_preview.dart';
+import '../models/teeth_preview.dart';
 import '../models/test_push.dart';
 import '../models/test_queue_screen.dart';
 import '../models/test_whats_app.dart';
@@ -1596,6 +1601,20 @@ abstract class CoreClient {
     @Query('visitId') String? visitId,
   });
 
+  /// Issue the mouth of a day as a numbered document, which nothing recorded later changes
+  @POST('/clinical/patients/{id}/teeth/issue')
+  Future<IssuedDocument> clinicalTeethIssue({
+    @Path('id') required String id,
+    @Body() required IssueTeethRequest body,
+  });
+
+  /// The mouth of a day as it would be printed, by a dentist (writes one `dental.chart_viewed` audit row)
+  @POST('/clinical/patients/{id}/teeth/preview')
+  Future<TeethPreview> clinicalTeethPreview({
+    @Path('id') required String id,
+    @Body() required PreviewTeethRequest body,
+  });
+
   /// The chart’s visits, files and documents newest first, by page, by type and doctor
   @GET('/clinical/patients/{id}/timeline')
   Future<ChartTimeline> clinicalChartTimeline({
@@ -1842,6 +1861,26 @@ abstract class CoreClient {
   /// Take the sent summary back
   @POST('/clinical/visits/{id}/release/summary/withdraw')
   Future<Release> clinicalSummaryWithdraw({
+    @Path('id') required String id,
+    @Body() required WithdrawSummaryRequest body,
+  });
+
+  /// Send the mouth to the patient, in place of the one they have
+  @PUT('/clinical/visits/{id}/release/teeth')
+  Future<Release> clinicalTeethSend({
+    @Path('id') required String id,
+    @Body() required SendTeethRequest body,
+  });
+
+  /// The mouth in the patient’s words, from one’s own signed visit (writes one `dental.chart_viewed` audit row)
+  @POST('/clinical/visits/{id}/release/teeth/preview')
+  Future<TeethCopyPreview> clinicalTeethCopyPreview({
+    @Path('id') required String id,
+  });
+
+  /// Take the sent mouth back
+  @POST('/clinical/visits/{id}/release/teeth/withdraw')
+  Future<Release> clinicalTeethWithdraw({
     @Path('id') required String id,
     @Body() required WithdrawSummaryRequest body,
   });

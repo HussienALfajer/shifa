@@ -1,7 +1,7 @@
 // The coats of the mouth: how enamel and gum look, and what is painted on the teeth.
 import { SURFACES, type Surface } from '@shifa/dental-chart';
+import type { Kind } from '@shifa/tooth-art';
 import * as THREE from 'three';
-import type { Kind } from '../art/shape.ts';
 import type { Marks } from '../marks.ts';
 import { PAINT } from './looks.ts';
 import { TOOTH_BODY, TOOTH_HEAD } from './shaders.ts';

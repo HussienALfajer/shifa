@@ -10,6 +10,7 @@ import {
   MyAppointmentList,
   type NextFree,
   OnlineRequestList,
+  PATIENT_APP_HEADER,
   PATIENT_OWN_WORK_HEADER,
 } from '@shifa/contracts';
 import { patientAccount } from '@shifa/db';
@@ -41,6 +42,8 @@ export class Browser {
   token: string | undefined;
   /** What the app does while nobody touches it, as when a push wakes it. */
   isByItself = false;
+  /** Which app it says it is, `0.2.0`; undefined: it says nothing. */
+  version: string | undefined;
   readonly #app: TestApp;
   readonly #client: 'app' | undefined;
 
@@ -70,6 +73,7 @@ export class Browser {
     return {
       'x-shifa-device': this.device,
       ...(this.token === undefined ? {} : { authorization: `Patient ${this.token}` }),
+      ...(this.version === undefined ? {} : { [PATIENT_APP_HEADER]: `android/${this.version}` }),
       ...(this.isByItself ? { [PATIENT_OWN_WORK_HEADER]: '1' } : {}),
     };
   }

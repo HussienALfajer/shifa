@@ -23,6 +23,9 @@ PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
   mark: json['mark'] == null
       ? null
       : DocumentMark.fromJson(json['mark'] as Map<String, dynamic>),
+  mouth: json['mouth'] == null
+      ? null
+      : MouthCopy.fromJson(json['mouth'] as Map<String, dynamic>),
   number: json['number'] as DocumentNumber?,
   patient: FrozenPatient.fromJson(json['patient'] as Map<String, dynamic>),
   replacesNumber: json['replacesNumber'] as DocumentNumber?,
@@ -46,6 +49,7 @@ Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
   'layout': instance.layout,
   'layoutVersion': instance.layoutVersion,
   'mark': instance.mark,
+  'mouth': instance.mouth,
   'number': instance.number,
   'patient': instance.patient,
   'replacesNumber': instance.replacesNumber,
@@ -61,6 +65,7 @@ const _$DocumentKindEnumMap = {
   DocumentKind.sickLeave: 'sick_leave',
   DocumentKind.medicalReport: 'medical_report',
   DocumentKind.referral: 'referral',
+  DocumentKind.dentalChart: 'dental_chart',
 };
 
 const _$SigningChoiceEnumMap = {

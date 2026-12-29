@@ -142,20 +142,50 @@ export async function touchVisit(
   return row;
 }
 
+export type NotedRecords = NonNullable<SectionRow['dentalRecords']>;
+/**
+ * The tooth records a new text has when nobody says (B-01-06): those of the text before while all of
+ * its words are still there, else none, so that a note is never said to hold a line it lost.
+ */
+const keptRecords = (
+  text: string,
+  copiedFrom: string | null,
+  current: SectionRow | undefined,
+): NotedRecords | null =>
+  current && copiedFrom === null && text.startsWith(current.text) ? current.dentalRecords : null;
+
 /**
  * Writes a section over the version read under the visit's lock and returns the new version. The
  * text it replaces is kept unless the new one only continues it (its words are then all still in
  * the new text), so nothing a doctor wrote over is lost and typing keeps no row per save.
  * `copiedFrom`: the signed visit the text is, word for word, or null (copied-sections.ts).
+ * `dentalRecords`: the tooth records it names; absent: `keptRecords`.
  */
 export async function writeSection(
   tx: Tx,
   { tenantId, userId, at }: { tenantId: string; userId: string; at: Date },
   visitId: string,
-  { linkId, text, copiedFrom }: { linkId: string; text: string; copiedFrom: string | null },
+  {
+    linkId,
+    text,
+    copiedFrom,
+    dentalRecords: named,
+  }: {
+    linkId: string;
+    text: string;
+    copiedFrom: string | null;
+    dentalRecords?: NotedRecords | null | undefined;
+  },
   current: SectionRow | undefined,
 ): Promise<number> {
-  const set = { text, copiedFromVisitId: copiedFrom, savedAt: at, savedBy: userId };
+  const dentalRecords = named === undefined ? keptRecords(text, copiedFrom, current) : named;
+  const set = {
+    text,
+    copiedFromVisitId: copiedFrom,
+    dentalRecords: dentalRecords?.length ? dentalRecords : null,
+    savedAt: at,
+    savedBy: userId,
+  };
   if (!current) {
     await tx.insert(visitSection).values({ tenantId, visitId, linkId, version: 1, ...set });
     return 1;

@@ -42,6 +42,7 @@ export interface SectionInput {
   text: string;
   baseVersion: number;
   copiedFrom?: string | null;
+  dentalRecords?: { recordId: string; version: number }[];
 }
 
 export const section = (
@@ -127,7 +128,7 @@ export async function clinicalAudit(tenantId: string, event?: string) {
   return event === undefined ? rows : rows.filter((r) => r.event === event);
 }
 
-export function sectionRows(visitId: string) {
+export function sectionRows(visitId: string): Promise<(typeof visitSection.$inferSelect)[]> {
   return db().select().from(visitSection).where(eq(visitSection.visitId, visitId));
 }
 

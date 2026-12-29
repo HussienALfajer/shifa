@@ -73,6 +73,9 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
     'a merge moves the other chart’s history to the kept chart and combines items alike (A-07-05)',
   historyItemRevision: 'a merge that adds «تنبيه» to a kept item keeps what it was (A-07-05)',
   attachment: 'a merge moves the other chart’s attachments to the kept chart (A-07-09)',
+  patientRelease:
+    'a merge moves the mouth the other chart’s patient has, or takes it back where the kept chart has one (B-01-06)',
+  patientReleaseVersion: 'the version that takes it back (B-01-06)',
   clinicalDocument: 'a merge moves the other chart’s issued documents, as printed (A-08-03)',
   toothEvent: 'read: whether both charts have something on the teeth (B-01-03)',
   toothMerge: 'a merge keeps which visit’s teeth were whose (B-01-03)',

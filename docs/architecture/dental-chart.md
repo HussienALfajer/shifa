@@ -1,7 +1,7 @@
 # Dental chart
 
 Status: Living · Last updated: 2026-12-29 · Owner: product owner
-Sources: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [screen contract](../specs/dental/B-01-screen-contract.md), slices [B-01-02](../slices/B-01-02-chart-core.md), [B-01-03](../slices/B-01-03-weak-connection-and-conflicts.md) and [B-01-05](../slices/B-01-05-ui-recording.md)
+Sources: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [screen contract](../specs/dental/B-01-screen-contract.md), slices [B-01-02](../slices/B-01-02-chart-core.md), [B-01-03](../slices/B-01-03-weak-connection-and-conflicts.md) [B-01-05](../slices/B-01-05-ui-recording.md) and [B-01-06](../slices/B-01-06-history-print-and-release.md)
 
 How the teeth are stored, decided on and written: `packages/dental-chart` (the rules), the table `tooth_event`, and the files `teeth*` of the API's module `clinical`. The rules themselves are in the spec; "the trial" is the [automated one](../spikes/s8-automated-trial.md), "the critic" the critique of the slice's plan.
 
@@ -57,3 +57,10 @@ How the teeth are stored, decided on and written: `packages/dental-chart` (the r
 - What is not on the server is one row (`teeth`) of the visit in A-07's encrypted store: the queue, the conflicts waiting for a choice and the refusals not read yet. The page of the visit holds its lock; what no page has open is sent by `device.ts` as the other rows are.
 - `stale_tooth` sets the tooth's commands aside as a `clash` (`clash.ts`), which holds that tooth alone; the choice becomes the new commands above. A visit signed or a right taken away meanwhile ends the queue, and what did not arrive stays to be read. One the contract cannot read (`400`) is found by sending one by one, and only it is refused.
 - Signing waits until nothing waits, on the page or in the device's row of the visit, and reads the mouth again after the visit, so that its question names all that is signed. The favourites are read on the dentist's own visit only; an assistant starts from those everybody has.
+
+**Out of the chart (B-01-06).** The copy (`mouthCopy` in the package, `MouthCopy` in the contracts) is the one form in which a mouth leaves it: ready sentences and the marks to draw, no note, diagnosis, typed detail, wrong record, author or price. A typed reason of an extraction is in it, word for word.
+- *Paper:* a document of the kind `dental_chart`, issued, printed and cancelled by A-08's machinery (`teeth-print.service.ts`). It freezes the copy, holds the whole mouth as the dentist sees it (an open draft included), and never reaches the app.
+- *App:* one release for each chart (`patient_release.patient_id`), of what **signed** visits wrote. A send is a version with the copy, the visit it was sent from and the records it was made of (`sent`), against which `changesSince` tells the dentist what is new. A merge moves it, or withdraws the other chart's where both have one.
+- Both previews answer the `versions` of the teeth, which the press sends back (409 `stale`). While merged charts disagree neither is made (409 `teeth_unsettled`).
+- The paper kind `teeth` is answered to an app from 0.2.0 on (`TEETH_SINCE`), by its `x-shifa-app`: an older one is told of no line, count, paper or notice.
+- `attachment.teeth` is sent and read with `clinical.notes.view` only. `visit_section.dental_records` says which records the text of a section names; the server never writes the text.

@@ -1,8 +1,10 @@
 // What the patient sees of one paper, file or summary, as every answer shows it to the clinic (spec
 // A-11b criteria 21 to 24; slice A-11b-03). The routes: clinical-releases.ts.
+import { CHANGES } from '@shifa/dental-chart';
 import { z } from 'zod';
 import { AttachmentSummary } from './clinical-attachment-shapes.ts';
 import { DocumentHead } from './clinical-prescription-shapes.ts';
+import { MouthArea, ToothItem, ToothNumber } from './clinical-teeth-shapes.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -47,6 +49,30 @@ export const ReleasedAttachment = AttachmentSummary.extend({ release: Release })
   id: 'ReleasedAttachment',
 });
 export type ReleasedAttachment = z.infer<typeof ReleasedAttachment>;
+
+export const TeethChangeHow = z.enum(CHANGES).meta({ id: 'TeethChangeHow' });
+/** A record the patient would now read otherwise than in the copy they were sent (B-01-06). */
+export const TeethChange = z
+  .object({
+    /** Null: of an area. */
+    tooth: ToothNumber.nullable(),
+    beside: z.boolean(),
+    area: MouthArea.nullable(),
+    item: ToothItem,
+    planned: z.boolean(),
+    how: TeethChangeHow,
+  })
+  .meta({ id: 'TeethChange' });
+export type TeethChange = z.infer<typeof TeethChange>;
+/** The chart's one copy of the mouth, whichever visit sent it. */
+export const ReleasedTeeth = z
+  .object({
+    release: Release,
+    /** In what signed visits recorded since; empty before a copy was sent. */
+    changes: z.array(TeethChange),
+  })
+  .meta({ id: 'ReleasedTeeth' });
+export type ReleasedTeeth = z.infer<typeof ReleasedTeeth>;
 
 /** «يظهر في تطبيق المريض» before the press of the issue. */
 export const releaseOffer = {

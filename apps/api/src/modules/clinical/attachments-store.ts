@@ -31,6 +31,8 @@ export interface AttachmentFilter {
   /** Only what this member attached. */
   uploaderId?: string | undefined;
   visitId?: string | undefined;
+  /** Only those that name a tooth (B-01-06). */
+  ofTeeth?: boolean | undefined;
   /** Only of this doctor's visits, in these branches. */
   ofDoctor?: { memberId: string; branches: readonly string[] } | undefined;
   before?: Cursor | undefined;
@@ -41,10 +43,11 @@ export interface AttachmentFilter {
 export async function chartAttachments(
   tx: Tx,
   patientId: string,
-  { type, hidden, uploaderId, visitId, ofDoctor, before, limit }: AttachmentFilter = {},
+  { type, hidden, uploaderId, visitId, ofTeeth, ofDoctor, before, limit }: AttachmentFilter = {},
 ): Promise<AttachmentRow[]> {
   const where: (SQL | undefined)[] = [eq(attachment.patientId, patientId)];
   if (hidden !== true) where.push(isNull(attachment.hiddenAt));
+  if (ofTeeth === true) where.push(sql`cardinality(${attachment.teeth}) > 0`);
   if (type !== undefined) where.push(eq(attachment.type, type));
   if (uploaderId !== undefined) where.push(eq(attachment.uploaderMemberId, uploaderId));
   if (visitId !== undefined) where.push(eq(attachment.visitId, visitId));
@@ -87,7 +90,14 @@ export async function insertAttachment(
   { tenantId, userId, at }: ClinicalActor & { userId: string },
   input: Pick<
     typeof attachment.$inferInsert,
-    'patientId' | 'fileId' | 'type' | 'paperDate' | 'visitId' | 'afterSigning' | 'uploaderMemberId'
+    | 'patientId'
+    | 'fileId'
+    | 'type'
+    | 'paperDate'
+    | 'teeth'
+    | 'visitId'
+    | 'afterSigning'
+    | 'uploaderMemberId'
   >,
 ): Promise<AttachmentRow> {
   const [row] = await tx
@@ -108,6 +118,7 @@ export async function changeAttachment(
       AttachmentRow,
       | 'type'
       | 'paperDate'
+      | 'teeth'
       | 'visitId'
       | 'afterSigning'
       | 'hiddenAt'

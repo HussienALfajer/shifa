@@ -886,6 +886,9 @@ importers:
       '@shifa/dental-chart':
         specifier: workspace:*
         version: link:../dental-chart
+      '@shifa/tooth-art':
+        specifier: workspace:*
+        version: link:../tooth-art
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -962,6 +965,12 @@ importers:
       '@shifa/clinical-templates':
         specifier: workspace:*
         version: link:../clinical-templates
+      '@shifa/dental-chart':
+        specifier: workspace:*
+        version: link:../dental-chart
+      '@shifa/tooth-art':
+        specifier: workspace:*
+        version: link:../tooth-art
       uqr:
         specifier: 0.1.3
         version: 0.1.3
@@ -1073,6 +1082,31 @@ importers:
       style-dictionary:
         specifier: 5.8.0
         version: 5.8.0
+    devDependencies:
+      '@shifa/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint-config
+      '@shifa/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+      eslint:
+        specifier: 10.14.0
+        version: 10.14.0(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/tooth-art:
+    dependencies:
+      '@shifa/dental-chart':
+        specifier: workspace:*
+        version: link:../dental-chart
     devDependencies:
       '@shifa/eslint-config':
         specifier: workspace:*

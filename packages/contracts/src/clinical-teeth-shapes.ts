@@ -15,6 +15,8 @@ import {
   IMPOSSIBLE,
   ITEMS,
   isTooth,
+  MILK_TEETH,
+  PERMANENT_TEETH,
   ROLES,
   STATUSES,
   SURFACES,
@@ -27,6 +29,13 @@ const Stamp = z.iso.datetime();
 
 /** FDI: permanent 11–48, milk teeth 51–85. */
 export const ToothNumber = z.int().refine(isTooth).meta({ id: 'ToothNumber' });
+export const TOOTH_COUNT = PERMANENT_TEETH.length + MILK_TEETH.length;
+/** The teeth a photo shows, each once. */
+export const TaggedTeeth = z
+  .array(z.int().refine(isTooth, { params: { reason: 'unknown_tooth' } }))
+  .max(TOOTH_COUNT)
+  .refine((all) => new Set(all).size === all.length)
+  .meta({ id: 'TaggedTeeth' });
 export const Dentition = z.enum(DENTITIONS).meta({ id: 'Dentition' });
 export const ToothItem = z.enum(ITEMS).meta({ id: 'ToothItem' });
 export const ToothStatus = z.enum(STATUSES).meta({ id: 'ToothStatus' });

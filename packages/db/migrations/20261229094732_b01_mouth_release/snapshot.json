@@ -1,0 +1,580 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "de127f4c-6903-4b86-aabf-5c94ad160e25",
+  "prevIds": [
+    "03d169c2-8e73-4d19-860b-3ed0b5ea8524"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "attachment",
+        "teeth"
+      ],
+      "writes": [
+        "s|col|public.attachment.teeth",
+        "n|col|public.attachment.teeth",
+        "e|col|public.attachment.teeth"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "visit_section",
+        "dental_records"
+      ],
+      "writes": [
+        "s|col|public.visit_section.dental_records",
+        "n|col|public.visit_section.dental_records",
+        "e|col|public.visit_section.dental_records"
+      ],
+      "reads": [
+        "n|tbl|public.visit_section",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release",
+        "patient_id"
+      ],
+      "writes": [
+        "s|col|public.patient_release.patient_id",
+        "n|col|public.patient_release.patient_id",
+        "e|col|public.patient_release.patient_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release_version",
+        "visit_id"
+      ],
+      "writes": [
+        "s|col|public.patient_release_version.visit_id",
+        "n|col|public.patient_release_version.visit_id",
+        "e|col|public.patient_release_version.visit_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release_version",
+        "mouth"
+      ],
+      "writes": [
+        "s|col|public.patient_release_version.mouth",
+        "n|col|public.patient_release_version.mouth",
+        "e|col|public.patient_release_version.mouth"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release_version",
+        "sent"
+      ],
+      "writes": [
+        "s|col|public.patient_release_version.sent",
+        "n|col|public.patient_release_version.sent",
+        "e|col|public.patient_release_version.sent"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_release",
+        "patient_release_tenant_id_patient_id_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_release_tenant_id_patient_id_key",
+        "n|idx|public.patient_release_tenant_id_patient_id_key",
+        "e|idx|public.patient_release_tenant_id_patient_id_key",
+        "n|rel|public.patient_release_tenant_id_patient_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release"
+      ],
+      "writes": [
+        "s|fk|public.patient_release.patient_release_patient_fk",
+        "n|fk|public.patient_release.patient_release_patient_fk",
+        "e|fk|public.patient_release.patient_release_patient_fk",
+        "n|con|public.patient_release.patient_release_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release_version"
+      ],
+      "writes": [
+        "s|fk|public.patient_release_version.patient_release_version_visit_fk",
+        "n|fk|public.patient_release_version.patient_release_version_visit_fk",
+        "e|fk|public.patient_release_version.patient_release_version_visit_fk",
+        "n|con|public.patient_release_version.patient_release_version_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.patient_release_version.tenant_id",
+        "n|col|public.patient_release_version.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "attachment"
+      ],
+      "writes": [
+        "s|ck|public.attachment.attachment_teeth_check",
+        "n|ck|public.attachment.attachment_teeth_check",
+        "e|ck|public.attachment.attachment_teeth_check",
+        "n|con|public.attachment.attachment_teeth_check"
+      ],
+      "reads": [
+        "n|tbl|public.attachment",
+        "n|sch|public",
+        "n|col|public.attachment.teeth"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_section"
+      ],
+      "writes": [
+        "s|ck|public.visit_section.visit_section_dental_records_check",
+        "n|ck|public.visit_section.visit_section_dental_records_check",
+        "e|ck|public.visit_section.visit_section_dental_records_check",
+        "n|con|public.visit_section.visit_section_dental_records_check"
+      ],
+      "reads": [
+        "n|tbl|public.visit_section",
+        "n|sch|public",
+        "n|col|public.visit_section.dental_records",
+        "n|col|public.visit_section.text"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release_version"
+      ],
+      "writes": [
+        "s|ck|public.patient_release_version.patient_release_version_mouth_check",
+        "n|ck|public.patient_release_version.patient_release_version_mouth_check",
+        "e|ck|public.patient_release_version.patient_release_version_mouth_check",
+        "n|con|public.patient_release_version.patient_release_version_mouth_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public",
+        "n|col|public.patient_release_version.visit_id",
+        "n|col|public.patient_release_version.mouth",
+        "n|col|public.patient_release_version.sent",
+        "n|col|public.patient_release_version.found",
+        "n|col|public.patient_release_version.state"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "dd3c2e914dc7d26f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|ck|public.clinical_document.clinical_document_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.kind",
+        "n|col|public.clinical_document.state",
+        "n|col|public.clinical_document.year",
+        "n|col|public.clinical_document.sequence",
+        "n|col|public.clinical_document.version",
+        "n|col|public.clinical_document.replaces_document_id",
+        "n|col|public.clinical_document.id",
+        "n|col|public.clinical_document.visit_id",
+        "e|col|public.clinical_document.kind",
+        "e|col|public.clinical_document.state",
+        "e|col|public.clinical_document.year",
+        "e|col|public.clinical_document.sequence",
+        "e|col|public.clinical_document.version",
+        "e|col|public.clinical_document.replaces_document_id",
+        "e|col|public.clinical_document.id",
+        "e|col|public.clinical_document.visit_id"
+      ],
+      "sqlHash": "fb3e0f15eb9cb930"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_counter"
+      ],
+      "writes": [
+        "s|ck|public.document_counter.document_counter_check"
+      ],
+      "reads": [
+        "n|tbl|public.document_counter",
+        "n|sch|public",
+        "n|col|public.document_counter.kind",
+        "n|col|public.document_counter.year",
+        "n|col|public.document_counter.last",
+        "e|col|public.document_counter.kind",
+        "e|col|public.document_counter.year",
+        "e|col|public.document_counter.last"
+      ],
+      "sqlHash": "5aff2d7438f261e2"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release"
+      ],
+      "writes": [
+        "s|ck|public.patient_release.patient_release_subject_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.patient_release.subject",
+        "n|col|public.patient_release.document_id",
+        "n|col|public.patient_release.attachment_id",
+        "n|col|public.patient_release.visit_id",
+        "n|col|public.patient_release.patient_id",
+        "e|col|public.patient_release.subject",
+        "e|col|public.patient_release.document_id",
+        "e|col|public.patient_release.attachment_id",
+        "e|col|public.patient_release.visit_id"
+      ],
+      "sqlHash": "1cac0acc9290a60b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "teeth",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_section",
+        "name": "dental_records",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "mouth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "sent",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "patient_release_tenant_id_patient_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"patient_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "patient_release_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "patient_release_version_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attachment",
+        "name": "attachment_teeth_check",
+        "value": "cardinality(\"teeth\") <= 52 and array_position(\"teeth\", null) is null and \"teeth\" <@ array[11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 51, 52, 53, 54, 55, 61, 62, 63, 64, 65, 71, 72, 73, 74, 75, 81, 82, 83, 84, 85]",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_section",
+        "name": "visit_section_dental_records_check",
+        "value": "\"dental_records\" is null or (jsonb_typeof(\"dental_records\") = 'array' and octet_length(\"dental_records\"::text) <= 131072)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "patient_release_version_mouth_check",
+        "value": "num_nulls(\"visit_id\", \"mouth\", \"sent\") in (0, 3) and (\"mouth\" is null or (\"found\" is null and \"state\" = 'shown' and jsonb_typeof(\"mouth\") = 'object' and jsonb_typeof(\"sent\") = 'array' and octet_length(\"mouth\"::text) <= 262144 and octet_length(\"sent\"::text) <= 262144))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply', 'follow_up_plan', 'release_document', 'release_attachment', 'release_summary', 'release_withdraw', 'teeth_write', 'teeth_issue', 'release_teeth')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_document\",\"clinical_document_check\"]",
+      "set": {
+        "value": "\"kind\" in ('prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart') and \"state\" in ('issued', 'cancelled') and \"year\" between 2000 and 2999 and \"sequence\" between 1 and 999999 and \"version\" >= 1 and \"replaces_document_id\" is distinct from \"id\" and (\"kind\" <> 'prescription' or \"visit_id\" is not null)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"document_counter\",\"document_counter_check\"]",
+      "set": {
+        "value": "\"kind\" in ('prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart') and \"year\" between 2000 and 2999 and \"last\" between 1 and 999999"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"patient_release\",\"patient_release_subject_check\"]",
+      "set": {
+        "value": "\"subject\" in ('document', 'attachment', 'summary', 'teeth') and (\"subject\" = 'document') = (\"document_id\" is not null) and (\"subject\" = 'attachment') = (\"attachment_id\" is not null) and (\"subject\" = 'summary') = (\"visit_id\" is not null) and (\"subject\" = 'teeth') = (\"patient_id\" is not null)"
+      }
+    }
+  ]
+}

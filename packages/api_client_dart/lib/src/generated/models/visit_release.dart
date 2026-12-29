@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'issued_document.dart';
 import 'patient_app_account.dart';
 import 'released_attachment.dart';
+import 'released_teeth.dart';
 import 'sent_summary.dart';
 
 part 'visit_release.g.dart';
@@ -20,6 +21,7 @@ class VisitRelease {
     required this.documents,
     required this.older,
     required this.summary,
+    required this.teeth,
   });
 
   factory VisitRelease.fromJson(Map<String, Object?> json) =>
@@ -33,6 +35,8 @@ class VisitRelease {
   final List<IssuedDocument> older;
   @JsonKey(includeIfNull: true)
   final SentSummary? summary;
+  @JsonKey(includeIfNull: true)
+  final ReleasedTeeth? teeth;
 
   Map<String, Object?> toJson() => _$VisitReleaseToJson(this);
 }

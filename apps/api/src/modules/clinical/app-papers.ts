@@ -5,31 +5,25 @@
 // for a while, so that the bytes sent are those whose hash the head said.
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  Frozen,
-  type Paper,
-  type PaperDetail,
-  type RxLineContent,
-  type VisitSummaryDraft,
-} from '@shifa/contracts';
+import { Frozen, type Paper, type PaperDetail, type RxLineContent } from '@shifa/contracts';
 import {
   attachment,
   clinicalDocument,
   membership,
   patientRelease,
-  patientReleaseVersion,
   releaseOpening,
   roleAssignment,
   type Tx,
   visit,
 } from '@shifa/db';
 import { FORM_TEXT } from '@shifa/print-templates';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { describeError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { PdfRenderer } from '../print/index.ts';
 import { DEFAULT_TIME_ZONE, wallClockOf } from '../scheduling/index.ts';
+import { changesOf, mouthsOf, sentBefore } from './app-paper-versions.ts';
 import { owePdf, pdfsOf } from './document-copies-store.ts';
 import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
@@ -46,7 +40,7 @@ export interface AppPaper {
   at: Date;
   head: Head;
 }
-export type PaperBody = Pick<PaperDetail, 'number' | 'lines' | 'summary' | 'file'>;
+export type PaperBody = Pick<PaperDetail, 'number' | 'lines' | 'summary' | 'mouth' | 'file'>;
 
 /** A marked copy: as long as a reader needs between the head and the file, and a second look. */
 const KEPT_MS = 15 * 60_000;
@@ -91,6 +85,7 @@ export class AppPapers {
       ...(await this.#documents(tx, releases, base)),
       ...(await this.#attachments(tx, releases, base)),
       ...(await this.#summaries(tx, releases, base)),
+      ...(await this.#mouths(tx, releases, base)),
     ];
   }
 
@@ -113,7 +108,9 @@ export class AppPapers {
       tx,
       rows.map((r) => r.doctorMemberId),
     );
-    return rows.map((row) => {
+    return rows.flatMap((row) => {
+      // Never released (the database refuses it): the mouth has a way of its own.
+      if (row.kind === 'dental_chart') return [];
       const release = releaseIn(of, row.id);
       // Its replacement, once the patient sees that one too.
       const next = rows.find((r) => r.replacesDocumentId === row.id);
@@ -185,6 +182,25 @@ export class AppPapers {
     });
   }
 
+  /** The mouth of each chart, by whoever sent it last (B-01-06). */
+  async #mouths(tx: Tx, releases: ReleaseRow[], base: Base): Promise<AppPaper[]> {
+    const of = bySubject(releases, 'patientId');
+    if (of.size === 0) return [];
+    const sent = await mouthsOf(tx, [...of.values()]);
+    return [...of].map(([patientId, release]) => {
+      const mouth = sent.get(release.id);
+      if (!mouth) throw new Error('a mouth without its copy');
+      const head: Head = {
+        ...base(release),
+        kind: 'teeth',
+        doctorName: mouth.copy.doctorName,
+        date: mouth.copy.takenOn,
+        editedAt: mouth.isAgain ? release.at.toISOString() : null,
+      };
+      return { release, patientId, at: release.at, head };
+    });
+  }
+
   /**
    * The rest of one paper. A document whose copy is not made yet says so by its file's null hash, and
    * its copy is asked for again; so does a marked copy that could not be made now.
@@ -195,7 +211,12 @@ export class AppPapers {
     { release }: AppPaper,
     at: Date,
   ): Promise<PaperBody> {
-    const none: PaperBody = { number: null, lines: [], summary: null, file: null };
+    const none: PaperBody = { number: null, lines: [], summary: null, mouth: null, file: null };
+    if (release.patientId !== null) {
+      const sent = (await run((tx) => mouthsOf(tx, [release]))).get(release.id);
+      if (!sent) throw new Error('a mouth without its copy');
+      return { ...none, mouth: sent.copy };
+    }
     if (release.visitId !== null) {
       const words = (await run((tx) => sentBefore(tx, [release]))).get(release.id);
       if (!words) throw new Error('a summary without its words');
@@ -293,16 +314,11 @@ export class AppPapers {
 
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 type Base = (release: ReleaseRow) => Omit<Head, 'kind' | 'doctorName' | 'date'>;
-interface Words {
-  now: VisitSummaryDraft;
-  before: VisitSummaryDraft | null;
-}
-
 const hashOf = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 
 const bySubject = (
   releases: readonly ReleaseRow[],
-  subject: 'documentId' | 'attachmentId' | 'visitId',
+  subject: 'documentId' | 'attachmentId' | 'visitId' | 'patientId',
 ): Map<string, ReleaseRow> =>
   new Map(releases.flatMap((r) => (r[subject] === null ? [] : [[r[subject], r] as const])));
 
@@ -357,51 +373,6 @@ async function doctorsOf(
     .where(and(inArray(roleAssignment.membershipId, ids), eq(roleAssignment.role, 'doctor')));
   return new Map(
     members.filter((m) => doctors.some((d) => d.id === m.id)).map((m) => [m.id, m.name]),
-  );
-}
-
-/**
- * The words of summaries now, and those the patient was shown before them when they differ: none of
- * those that were taken back.
- */
-async function sentBefore(tx: Tx, releases: readonly ReleaseRow[]): Promise<Map<string, Words>> {
-  const { releaseId, version, state, found, todo, followUp } = patientReleaseVersion;
-  const ids = releases.map((r) => r.id);
-  const versions = await tx
-    .select({ releaseId, version, state, found, todo, followUp })
-    .from(patientReleaseVersion)
-    .where(inArray(releaseId, ids))
-    .orderBy(asc(version));
-  const wordsOf = (v: (typeof versions)[number]): VisitSummaryDraft => ({
-    found: v.found ?? '',
-    todo: v.todo ?? '',
-    followUp: v.followUp ?? '',
-  });
-  return new Map(
-    releases.flatMap((r) => {
-      const all = versions.filter((v) => v.releaseId === r.id && v.version <= r.version);
-      const own = all.slice(all.findLastIndex((v) => v.state !== 'shown') + 1);
-      const last = own.at(-1);
-      if (!last) return [];
-      const now = wordsOf(last);
-      const before = own
-        .slice(0, -1)
-        .map(wordsOf)
-        .findLast((w) => changesOf({ now, before: w }).length > 0);
-      return [[r.id, { now, before: before ?? null }]];
-    }),
-  );
-}
-
-function changesOf({ now, before }: Words): NonNullable<PaperBody['summary']>['changed'] {
-  if (before === null) return [];
-  const fields = [
-    ['found', 'found'],
-    ['todo', 'todo'],
-    ['follow_up', 'followUp'],
-  ] as const;
-  return fields.flatMap(([field, key]) =>
-    before[key] === now[key] ? [] : [{ field, before: before[key], after: now[key] }],
   );
 }
 

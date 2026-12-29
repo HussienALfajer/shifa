@@ -1,24 +1,15 @@
 // What is said of a tooth, a surface and a record, from the texts of the namespace `dental`
 // (@shifa/i18n). The drawings take ready words, so this is for whoever shows them.
-import { type Item, isUpper, type Surface } from '@shifa/dental-chart';
-import { isFront, type Recorded, recordsOn, type Sign, type Tone } from './marks.ts';
+import { type Item, type Surface, sideOf } from '@shifa/dental-chart';
+import { type Recorded, recordsOn, type Sign, type Tone } from './marks.ts';
 
 /** A translator bound to `dental`: `t` of react-i18next fits. */
 export type Say = (key: string, values?: Record<string, string>) => string;
 
-const SIDE = {
-  M: () => 'mesial',
-  D: () => 'distal',
-  O: (n) => (isFront(n) ? 'incisal' : 'occlusal'),
-  B: (n) => (isFront(n) ? 'labial' : 'buccal'),
-  L: (n) => (isUpper(n) ? 'palatal' : 'lingual'),
-  V: () => 'cervical',
-} as const satisfies Record<Surface, (n: number) => string>;
-
 export const toothName = (say: Say, n: number) => say(`tooth${String(n)}`);
-export const surfaceName = (say: Say, n: number, s: Surface) => say(`surface_${SIDE[s](n)}`);
+export const surfaceName = (say: Say, n: number, s: Surface) => say(`surface_${sideOf(n, s)}`);
 /** The same side in plain words, beside the dentist's own. */
-export const plainSurface = (say: Say, n: number, s: Surface) => say(`plain_${SIDE[s](n)}`);
+export const plainSurface = (say: Say, n: number, s: Surface) => say(`plain_${sideOf(n, s)}`);
 /** As the plan says it, an extraction is a thing to do and not a state. */
 export const itemName = (say: Say, item: Item, planned: boolean) =>
   say(planned && item === 'extracted' ? 'extraction' : `item_${item}`);

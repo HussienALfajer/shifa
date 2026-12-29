@@ -460,6 +460,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.changedSince: 'changed_since',
   ErrorCode.notSigned: 'not_signed',
   ErrorCode.fileHidden: 'file_hidden',
+  ErrorCode.teethUnsettled: 'teeth_unsettled',
   ErrorCode.notReady: 'not_ready',
   ErrorCode.addressTaken: 'address_taken',
   ErrorCode.addressFixed: 'address_fixed',

@@ -44,6 +44,7 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app attachment.hidden_reason UPDATE',
   'shifa_app attachment.paper_date UPDATE',
   'shifa_app attachment.patient_id UPDATE',
+  'shifa_app attachment.teeth UPDATE',
   'shifa_app attachment.type UPDATE',
   'shifa_app attachment.updated_at UPDATE',
   'shifa_app attachment.updated_by UPDATE',

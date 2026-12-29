@@ -1,7 +1,7 @@
 // Where the teeth of one jaw stand: along the arch, with their crowns meeting at one height.
 import { type Dentition, isMilk, isUpper } from '@shifa/dental-chart';
+import { isRight, shapeOf } from '@shifa/tooth-art';
 import * as THREE from 'three';
-import { isRight, shapeOf } from '../art/teeth.ts';
 import { crownOf } from './crown.ts';
 import { clamp, V } from './maths.ts';
 import type { Seat } from './types.ts';

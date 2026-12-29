@@ -111,4 +111,5 @@ export const KIND_TEXT = {
   sick_leave: 'إجازة مرضية',
   medical_report: 'تقرير طبي',
   referral: 'رسالة إحالة',
+  dental_chart: 'مخطط الأسنان',
 } as const;

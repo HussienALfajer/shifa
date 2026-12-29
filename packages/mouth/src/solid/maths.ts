@@ -1,6 +1,7 @@
 // Small geometry: points, curves and outlines in millimetres.
+
+import type { Top } from '@shifa/tooth-art';
 import * as THREE from 'three';
-import type { Top } from '../art/tooth.ts';
 
 export type P = readonly [number, number];
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

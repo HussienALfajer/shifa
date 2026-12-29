@@ -100,8 +100,10 @@ function allowedOnDocument(
   const own = me === doctorMemberId;
   const writes = mayWrite(who, branchId);
   return [
-    ...(own && writes && state === 'issued'
-      ? (['cancel_document', 'replace_document'] as const)
+    ...(own && writes && state === 'issued' ? (['cancel_document'] as const) : []),
+    // The mouth is issued again from the chart, not from a cancelled paper.
+    ...(own && writes && state === 'issued' && kind !== 'dental_chart'
+      ? (['replace_document'] as const)
       : []),
     ...(writes && kind === 'prescription' ? (['copy_lines'] as const) : []),
     ...(ownPaper(who, { doctorMemberId, branchId }, me) || mayPrintIn(who, branchId)

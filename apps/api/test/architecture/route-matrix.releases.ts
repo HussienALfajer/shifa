@@ -14,6 +14,10 @@ export const RELEASE_ROWS: Matrix = {
   'POST /clinical/visits/:id/release/summary/withdraw': { ...noteWriters, owner: 404 },
   'PUT /clinical/documents/:id/release': { ...noteWriters, owner: 404 },
   'PUT /clinical/attachments/:id/release': noteWriters,
+  // B-01-06: the mouth; the matrix's doctor is stopped at the visit nobody has.
+  'POST /clinical/visits/:id/release/teeth/preview': noteWriters,
+  'PUT /clinical/visits/:id/release/teeth': noteWriters,
+  'POST /clinical/visits/:id/release/teeth/withdraw': { ...noteWriters, owner: 404 },
   'GET /settings/patient-app': { ...ownerOnly, owner: 200 },
   'PUT /settings/patient-app': { ...ownerOnly, owner: 409 },
 };
@@ -39,6 +43,15 @@ export const RELEASE_SAMPLES: Readonly<Record<string, Sample>> = {
   'PUT /clinical/attachments/:id/release': () => ({
     url: `/clinical/attachments/${randomUUID()}/release`,
     body: shown(),
+  }),
+  'POST /clinical/visits/:id/release/teeth/preview': () => ({ url: visit('/teeth/preview') }),
+  'PUT /clinical/visits/:id/release/teeth': () => ({
+    url: visit('/teeth'),
+    body: { commandId: randomUUID(), expectVersion: 0, versions: [] },
+  }),
+  'POST /clinical/visits/:id/release/teeth/withdraw': () => ({
+    url: visit('/teeth/withdraw'),
+    body: { commandId: randomUUID(), expectVersion: 1 },
   }),
   'PUT /settings/patient-app': () => ({
     body: {

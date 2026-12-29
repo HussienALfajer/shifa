@@ -78,6 +78,7 @@ export const PAPER: Schemas['AttachmentSummary'] = {
   pages: 2,
   width: null,
   height: null,
+  teeth: [],
   uploadedBy: { memberId: AID(821), name: AIDE },
   uploadedAt: '2026-12-02T09:05:00.000Z',
   afterSigning: true,
