@@ -51,6 +51,8 @@ describe('the start-up check of chart foreign keys', () => {
       'patient_duplicate_flag_patient_fk',
       'patient_field_value_patient_fk',
       'patient_name_token_patient_fk',
+      // B-01-06: the mouth the patient was sent goes to a kept chart that has none, else is withdrawn
+      'patient_release_patient_fk',
       'patient_treating_doctor_patient_fk',
       // A-06-06: receipts stay on the chart that took them (append-only)
       'receipt_patient_fk',

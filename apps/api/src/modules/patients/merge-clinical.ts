@@ -487,11 +487,25 @@ export async function moveMouthRelease(
     .for('update');
   const other = rows.find((r) => r.patientId === otherId);
   if (!other) return;
+  const record = (patientId: string, state: string, how: string, version: number) =>
+    tx.insert(auditEvent).values({
+      tenantId,
+      actorId,
+      targetId: other.id,
+      event: 'clinical.release_changed',
+      requestId,
+      data: {
+        ...{ patientId, fromPatientId: otherId, subject: 'teeth', subjectId: patientId },
+        ...{ state, how, version, because: 'charts_merged' },
+      },
+    });
   if (rows.length === 1) {
     await tx
       .update(patientRelease)
       .set({ patientId: keepId })
       .where(eq(patientRelease.id, other.id));
+    // Whoever follows the kept chart may read it from now on.
+    await record(keepId, other.state, other.how, other.version);
     return;
   }
   if (other.state !== 'shown') return;
@@ -502,20 +516,5 @@ export async function moveMouthRelease(
     .set({ ...now, version })
     .where(eq(patientRelease.id, other.id));
   await tx.insert(patientReleaseVersion).values({ tenantId, releaseId: other.id, version, ...now });
-  await tx.insert(auditEvent).values({
-    tenantId,
-    actorId,
-    targetId: other.id,
-    event: 'clinical.release_changed',
-    requestId,
-    data: {
-      patientId: otherId,
-      subject: 'teeth',
-      subjectId: otherId,
-      state: now.state,
-      how: now.how,
-      version,
-      because: 'charts_merged',
-    },
-  });
+  await record(otherId, now.state, now.how, version);
 }

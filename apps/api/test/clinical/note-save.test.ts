@@ -115,6 +115,7 @@ describe('a section changed elsewhere since (criterion 31)', () => {
           version: 1,
           savedAt: expect.any(String) as string,
           byName: (await read()).doctor.name,
+          dentalRecords: [],
         },
       },
     ]);

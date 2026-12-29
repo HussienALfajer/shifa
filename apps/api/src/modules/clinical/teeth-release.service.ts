@@ -76,9 +76,9 @@ export class TeethReleaseService {
     const mouth = await this.#mouth(tx, visit);
     if (!release && sentRecords(mouth).length === 0) return null;
     const last = release && (await sentMouth(tx, release));
-    const allowed = (await this.#sends(tx, who, visit, last))
+    const allowed = (await this.#sends(tx, who, visit))
       ? summaryActions(release, chart.state)
-      : last && (await this.#standsIn(tx, who, last))
+      : last && ((await this.#sends(tx, who, visit, last)) || (await this.#standsIn(tx, who, last)))
         ? takeBackOnly(release)
         : [];
     return {
@@ -124,8 +124,11 @@ export class TeethReleaseService {
         const { copy, mouth } = await this.#copy(tx, visit);
         assertSeen(mouth, versions);
         const last = before && (await sentMouth(tx, before));
-        // The same copy of the same day is no new version for the patient to open.
-        if (before?.state === 'shown' && isDeepStrictEqual(last?.copy, copy)) return before;
+        // The same copy of the same day is no new version for the patient to open, unless the chart
+        // names a change since: sending is what answers that.
+        const isSame = last !== undefined && isDeepStrictEqual(last.copy, copy);
+        const isAnswered = last !== undefined && changesSince(last.sent, mouth).length === 0;
+        if (before?.state === 'shown' && isSame && isAnswered) return before;
         const actor = this.#actor(who, chart.id, requestId);
         return writeRelease(tx, actor, of, before, {
           state: 'shown',
@@ -144,12 +147,15 @@ export class TeethReleaseService {
     { commandId, expectVersion }: WithdrawSummaryRequest,
     requestId: string,
   ): Promise<Release> {
-    const hash = this.hashes.of([expectVersion]);
+    // The visit's summary is withdrawn by the same kind of command.
+    const hash = this.hashes.of(['teeth', expectVersion]);
     const kind = 'release_withdraw';
     const change = { commandId, kind, targetId: visitId, expectVersion, hash } as const;
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
       const row = await lockVisit(tx, visitId);
+      // The release is the chart's: a send from another of its visits waits here.
+      if (row) await holdMouth(tx, row.patientId);
       const before = row && (await findRelease(tx, { patientId: row.patientId }));
       const last = before && (await sentMouth(tx, before));
       const stead = last !== undefined && (await this.#standsIn(tx, who, last));
@@ -163,7 +169,8 @@ export class TeethReleaseService {
         const next = { state: 'withdrawn', how: 'by_doctor' } as const;
         return writeRelease(tx, this.#actor(who, chart.id, requestId), of, held, next);
       });
-      const allowed = stead ? takeBackOnly(now) : summaryActions(now, chart.state);
+      const mayAgain = !stead && (await this.#sends(tx, who, visit));
+      const allowed = mayAgain ? summaryActions(now, chart.state) : takeBackOnly(now);
       return releaseView(now, await seenOf(tx, chart.id, [now]), allowed);
     });
   }

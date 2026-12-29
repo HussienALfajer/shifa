@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { merged } from '../patients/merge-support.ts';
 import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { archive, registered } from '../patients/support.ts';
+import { markVerified } from '../public-page/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { refused } from './prescriptions-support.ts';
 import { APP_SINCE } from './releases-support.ts';
@@ -308,6 +309,28 @@ describe('taking it back', () => {
     expect((await sentTeeth(w, doctor.cookie, visitId, 2)).release.version).toBe(3);
   });
 
+  it('meeting a send from another visit, one of the two is told that it is stale', async () => {
+    const first = await signedMouth(w, doctor, [caries().sent]);
+    await sentTeeth(w, doctor.cookie, first.visitId);
+    const next = await signedMouth(w, other, [add('crown', 21).sent], first.patientId);
+    const { versions } = await copyOf(w, other.cookie, next.visitId);
+    const both = await Promise.all([
+      withdrawTeethRaw(w, doctor.cookie, first.visitId, 1),
+      sendTeethRaw(w, other.cookie, next.visitId, 1, versions),
+    ]);
+    expect(both.map((r) => r.statusCode).toSorted()).toEqual([200, 409]);
+  });
+
+  it('a sender who is no verified dentist any more takes it back and sends none', async () => {
+    const leaving = await dentist(w);
+    const { visitId } = await signedMouth(w, leaving, [caries().sent]);
+    await sentTeeth(w, leaving.cookie, visitId);
+    await markVerified(w, leaving, { standing: 'stopped' });
+    expect((await teethOf(w, leaving.cookie, visitId))?.release.allowed).toEqual(['hide']);
+    expect((await copyRaw(w, leaving.cookie, visitId)).statusCode).toBe(403);
+    expect((await withdrawTeethRaw(w, leaving.cookie, visitId, 1)).statusCode).toBe(200);
+  });
+
   it('by the clinic’s owner once the doctor who sent it cannot, and by nobody else in their stead', async () => {
     const leaving = await dentist(w);
     const { visitId, patientId } = await signedMouth(w, leaving, [caries().sent]);
@@ -336,6 +359,12 @@ describe('a merge of charts', () => {
     await merged(w.world, w.owner, keep.id, moved.patientId);
     expect(await mouthRelease(keep.id)).toMatchObject({ state: 'shown', version: 1 });
     expect(await mouthRelease(moved.patientId)).toBeUndefined();
+    // Who now reads it is written down under the chart it went to.
+    const rows = await clinicalAudit(w.clinic.clinicId, 'clinical.release_changed');
+    expect(rows.at(-1)?.data).toMatchObject({
+      ...{ patientId: keep.id, fromPatientId: moved.patientId, version: 1 },
+      because: 'charts_merged',
+    });
 
     const left = await signedMouth(w, other, [add('crown', 11).sent]);
     await sentTeeth(w, other.cookie, left.visitId);

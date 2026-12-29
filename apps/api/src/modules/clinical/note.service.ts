@@ -214,7 +214,7 @@ export class NoteService {
         kept.push({ linkId, text, version, source: mark });
       } else if (baseVersion !== version) stale.push(linkId);
       else {
-        const source = copiedFrom ?? (sameText ? mark : null);
+        const source = copiedFrom === undefined ? (sameText ? mark : null) : copiedFrom;
         const next = { linkId, text, copiedFrom: source, dentalRecords };
         written[linkId] = await writeSection(tx, actor, id, next, current);
         kept.push({ linkId, text, version: written[linkId], source });
