@@ -258,6 +258,15 @@ describe('the dentist’s answer', () => {
 });
 
 describe('what goes on after a merge', () => {
+  it('a write on another tooth is a read too: its answer tells what the charts disagree on', async () => {
+    const { keep, left } = await twoCharts();
+    await mergeInto(keep, left);
+    const { mouth: part } = await wrote(w, helper.cookie, keep.visitId, add('watch', 36, 0).sent);
+    expect(part.settle.map((q) => q.tooth)).toEqual([16]);
+    const views = await dentalAudit(w.clinic.clinicId, 'dental.chart_viewed');
+    expect(views.filter((r) => r.targetId === keep.patientId)).toHaveLength(1);
+  });
+
   it('other commands are written, and one that ends what one side had leaves no question', async () => {
     const { keep, left, caries } = await twoCharts();
     await mergeInto(keep, left);

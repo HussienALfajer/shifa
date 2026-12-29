@@ -209,6 +209,11 @@ export const LIST_WORDS: Readonly<Record<ListKey, Words>> = {
   },
 };
 
+/** Whom to name as the reviewer where it is not the general advisor. */
+export const REVIEWER_HINT: Readonly<Partial<Record<ListKey, ClinicalSetupKey>>> = {
+  dental_diagnoses: 'reviewerHintDental',
+};
+
 export const LIST_KEYS = Object.keys(LIST_WORDS) as ListKey[];
 
 export const ROLE_WORD = {
@@ -292,10 +297,10 @@ export function itemWords(
       detail: `${plain(item.low)}–${plain(item.high)} ${unitOf(vital)}`,
     };
   }
-  const kind = item.diagnosisKind && text(DENTAL_WORD[item.diagnosisKind]);
+  const kind = item.diagnosisKind === undefined ? null : text(DENTAL_WORD[item.diagnosisKind]);
   const english = item.nameAr === null ? null : item.nameEn;
   return {
     title: item.nameAr ?? item.nameEn ?? item.code,
-    detail: [kind, english].filter((word) => word != null).join(' · ') || null,
+    detail: [kind, english].filter((word) => word !== null).join(' · ') || null,
   };
 }

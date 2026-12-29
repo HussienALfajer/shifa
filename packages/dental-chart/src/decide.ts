@@ -304,6 +304,8 @@ function namedTeeth(mouth: Mouth, command: Command): number[] {
 export function decide(mouth: Mouth, command: Command, context: Context): Decision {
   const stale = staleTeeth(mouth, command, namedTeeth(mouth, command));
   if (stale.length > 0) return refused({ code: 'stale_tooth', teeth: stale });
+  // Whatever it is, it adds one: a full chart is no work.
+  if (isFull(mouth, command, context.visit.id, 1)) return refused(impossible('chart_full'));
   const decided = outcome(mouth, command, context);
   if ('refused' in decided) return decided;
   const { events } = decided;

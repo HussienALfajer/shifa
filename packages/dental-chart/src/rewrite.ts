@@ -123,14 +123,24 @@ const near = (r: ToothHeld) => (x: ToothHeld) => {
   return x.tooth === r.tooth && x.beside === r.beside;
 };
 
-/** What of the records given back a later one treats: ended again by it, on its day. */
-function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth {
+/**
+ * What of the records given back a later one treats: ended again by it, on its day. `whole`: the
+ * mouth with all its events, where `mouth` is without some.
+ */
+function endAgain(
+  w: Writer,
+  mouth: Mouth,
+  given: readonly ToothEvent[],
+  whole: Mouth = mouth,
+): Mouth {
   const order = orderOf(mouth.events);
   const now = mouthOf([...mouth.events, ...w.events], mouth.age, mouth.merges);
   if (given.length === 0) return now;
   const records = new Map(now.records.map((r) => [r.id, r]));
   const live = standing(now.records);
-  const apart = apartIn(now);
+  const apart = apartIn(
+    whole === mouth ? now : mouthOf([...whole.events, ...w.events], whole.age, whole.merges),
+  );
   for (const id of new Set(given.map((e) => e.recordId))) {
     const back = records.get(id);
     if (!back || back.ended) continue;
@@ -152,14 +162,15 @@ function endAgain(w: Writer, mouth: Mouth, given: readonly ToothEvent[]): Mouth 
     records.set(id, left);
   }
   // One note stands on a tooth: the last said.
-  const notes = standing(now.notes);
+  const notes = new Set(standing(now.notes));
   for (const e of given) {
-    const back = notes.find((n) => n.id === e.recordId);
+    const back = [...notes].find((n) => n.id === e.recordId);
     if (!back) continue;
-    const other = notes.find((n) => n.tooth === back.tooth && n.id !== back.id && !apart(back, n));
+    const other = [...notes].find((n) => n.tooth === back.tooth && n !== back && !apart(back, n));
     if (!other) continue;
     const end = { how: 'replaced', surfaces: null, reason: null, byRecordId: other.id } as const;
     w.ended(back, end, other.since);
+    notes.delete(back);
   }
   return { ...now, records: [...records.values()] };
 }
@@ -199,7 +210,7 @@ export function rewrite(
   const without: Mouth = { ...mouth, events: mouth.events.filter((e) => !ids.has(e.recordId)) };
   const back = writer(mouth, command, context);
   for (const e of old) back.undone(e);
-  const base = { ...endAgain(back, without, old), teeth: mouth.teeth };
+  const base = { ...endAgain(back, without, old, mouth), teeth: mouth.teeth };
 
   const problem = whyNot(base, units);
   if (problem) return { refused: impossible(problem.reason, problem.tooth) };
@@ -242,7 +253,7 @@ export function rewrite(
   const w = writer(mouth, command, context);
   const given = old.filter((e) => !stays.has(e.id));
   for (const e of given) w.undone(e);
-  endAgain(w, without, given);
+  endAgain(w, without, given, mouth);
   for (const unit of units) {
     const r = was.get(unit.id);
     if (kind === 'changed' && r) w.changed(r, unit);

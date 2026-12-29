@@ -304,6 +304,10 @@ function partOf(mouth: Mouth<StoredEvent>, decided: readonly Decided[], visitId:
       ...chosen.map((r) => r.tooth ?? 0),
     ]),
     others:
-      refusals.length > 0 || repeats || chosen.some((r) => r.visitId !== visitId || !wrote(r)),
+      refusals.length > 0 ||
+      repeats ||
+      // Told whole: what merged charts disagree on, whichever teeth were written on.
+      mouth.merges.length > 0 ||
+      chosen.some((r) => r.visitId !== visitId || !wrote(r)),
   };
 }

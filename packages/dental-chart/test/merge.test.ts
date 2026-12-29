@@ -260,6 +260,118 @@ describe('taking back an answer', () => {
   });
 });
 
+describe('after an answer that keeps both', () => {
+  it.each(['undo', 'mark_wrong'] as const)(
+    'a note that replaced them, then %s: both are back',
+    (how) => {
+      for (const isAnswered of [false, true]) {
+        const [a, b] = [mine(), theirs()];
+        a.go({ kind: 'note', recordId: 'n1', tooth: 11, text: 'حساس' });
+        b.go({ kind: 'note', recordId: 'n2', tooth: 11, text: 'لا يؤلم' });
+        const c = merge(a, b);
+        if (isAnswered) c.go(settling(c, 11, ['n1', 'n2']));
+        c.go({ kind: 'note', recordId: 'n3', tooth: 11, text: 'للمراقبة' });
+        if (how === 'undo') c.go({ kind: how, recordId: 'n3' });
+        else c.open('later', '2026-12-29').go({ kind: how, recordId: 'n3', reason: 'خطأ' });
+        expect(standing(c.mouth.notes).map((n) => n.id)).toEqual(['n1', 'n2']);
+        expect(asked(c)).toEqual(isAnswered ? [] : [11]);
+      }
+    },
+  );
+  it('a treatment of both that is taken back leaves both', () => {
+    const c = merge(
+      mine().caries(16).add(26, 'crown', { status: 'done_here' }),
+      theirs()
+        .add(16, 'filling', { surfaces: ['O'], status: 'done_here' })
+        .add(26, 'crown', { status: 'done_here', detail: 'emax' }),
+    );
+    c.go(settling(c, 16, of(c, 16).charts.flat())).go(settling(c, 26, of(c, 26).charts.flat()));
+    c.add(16, 'crown').on('undo', 16, 'crown');
+    expect(c.lines(16)).toEqual(['caries O', 'filling O']);
+    c.add(26, 'extracted', { status: 'done_here' });
+    expect(c.lines(26)).toEqual(['extracted']);
+    c.on('undo', 26, 'extracted');
+    expect(c.lines(26)).toEqual(['crown', 'crown']);
+  });
+  it('what the dropped one had ended is treated by the kept one', () => {
+    const b = theirs().add(16, 'crown', { status: 'done_here' });
+    const c = merge(
+      mine()
+        .caries(16)
+        .add(16, 'filling', { surfaces: ['O'] }),
+      b,
+    );
+    c.go(settling(c, 16, [c.record(16, 'crown').id]));
+    expect(c.lines(16)).toEqual(['crown']);
+  });
+});
+
+describe('several merges', () => {
+  const teeth = (id: string, milkTeeth: number[]) =>
+    ({ kind: 'dentition', recordId: id, teeth: { dentition: 'mixed', milkTeeth } }) as const;
+  const chart = (tag: string, day: string) => new Chart(9, `${tag}-`).open(`visit-${tag}`, day);
+  const twoSaying = () =>
+    merge(
+      chart('a', '2026-10-01').go(teeth('A', [55, 65])),
+      chart('b', '2026-10-02').go(teeth('B', [55])),
+      9,
+    );
+  it('of the kind of teeth, what is kept stands and what is dropped goes with what it covered', () => {
+    const first = twoSaying();
+    first.open('between', '2026-12-28').go(teeth('P', [65]));
+    const all = merge(first, chart('c', '2026-09-01').go(teeth('C', [54])), 9);
+    all.go(settling(all, null, ['A']));
+    expect(standing(all.mouth.dentitions).map((d) => d.id)).toEqual(['A']);
+    expect(all.mouth.teeth.milkTeeth).toEqual([55, 65]);
+
+    const both = twoSaying();
+    both.go(settling(both, null, ['A', 'B']));
+    const last = merge(both, chart('c', '2026-09-01').go(teeth('C', [54])), 9);
+    expect(of(last, 0).charts).toEqual([['B'], ['C']]);
+    last.go(settling(last, null, ['C']));
+    expect(last.mouth.teeth.milkTeeth).toEqual([54]);
+    last.go({ kind: 'undo', recordId: 'B' });
+    expect(standing(last.mouth.dentitions).map((d) => d.id)).toEqual(['C', 'A', 'B']);
+  });
+  it('what was recorded after the first is of the kept chart', () => {
+    const first = merge(mine().caries(16), theirs().add(16, 'veneer'));
+    first.open('between', '2026-12-28').add(16, 'steel_crown');
+    const third = new Chart(40, 'c-').open('third', '2026-10-01').plan(16, 'crown');
+    const all = merge(first, third);
+    expect(of(all, 16).charts).toEqual([
+      [all.record(16, 'steel_crown').id],
+      [all.record(16, 'veneer').id],
+      [all.record(16, 'crown').id],
+    ]);
+  });
+  it('an answer given in two other charts says nothing of these two', () => {
+    const ab = merge(mine().caries(16), theirs().add(16, 'veneer'));
+    const note = (tag: string) => {
+      const c = new Chart(40, `${tag}-`).open(`visit-${tag}`, '2026-10-01');
+      return c.go({ kind: 'note', recordId: tag, tooth: 16, text: tag });
+    };
+    const cd = merge(note('c'), note('d')).open('now-cd', '2026-12-28');
+    cd.go(settling(cd, 16, ['d']));
+    const all = merge(ab, cd);
+    expect(of(all, 16).charts).toEqual([
+      [all.record(16, 'caries').id],
+      [all.record(16, 'veneer').id],
+    ]);
+  });
+});
+
+it('a change of what was written last before the merge still treats its own caries', () => {
+  const filled = { surfaces: ['O'], status: 'done_here' } as const;
+  const a = mine().caries(16).open('mine', '2026-12-05').add(16, 'filling', filled);
+  const own = a.record(16, 'filling').id;
+  a.go({ kind: 'change', recordId: own, said: { surfaces: ['O', 'D'] } });
+  const c = merge(a, theirs().add(16, 'filling', filled)).open('mine', '2026-12-05');
+  c.go({ kind: 'change', recordId: own, said: { surfaces: ['O', 'M', 'D'] } });
+  expect(c.record(16, 'caries').ended?.byRecordId).toBe(own);
+  c.go({ kind: 'remove', recordId: own });
+  expect(c.lines(16)).toEqual(['caries O', 'filling O']);
+});
+
 describe('a command made before the merge', () => {
   it.each([
     ['earlier', '2026-10-01'],

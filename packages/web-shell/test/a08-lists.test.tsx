@@ -303,3 +303,36 @@ describe('the prescription templates', () => {
     expect(shown).not.toContain('المجموعة');
   });
 });
+
+describe('the diagnoses of the tooth card (B-01-03)', () => {
+  const pending = () => listsApi([], [version({ state: 'pending_review', review: null })]);
+
+  it('are reviewed by a dentist, who is not asked for a profession', async () => {
+    await openTab(pending(), 'تشخيصات الأسنان');
+    expect(state()).toContain('نصًا حرًا حتى تُفعَّل نسخة راجعها طبيب أسنان');
+    await press('سجّل مراجعة النسخة 2026.1');
+    expect(dialog().textContent).toContain('طبيب الأسنان المستشار');
+    expect(dialog().textContent).not.toContain('صيدلاني');
+  });
+
+  it('show their kind, and no key that only a machine reads', async () => {
+    const api = pending();
+    const item: Item = {
+      code: 'apical:acute-abscess',
+      nameAr: 'خراج حاد حول الذروة',
+      nameEn: 'Acute apical abscess',
+      lateral: null,
+      low: null,
+      high: null,
+      diagnosisKind: 'apical',
+    };
+    api.answers[`/api${versionsOf('dental_diagnoses')}/2026.1/items`] = () =>
+      json(200, { items: [item], next: null });
+    await openTab(api, 'تشخيصات الأسنان');
+    await press('تصفّح النسخة 2026.1');
+    const shown = one('[data-testid="browse"]').textContent;
+    expect(shown).toContain('خراج حاد حول الذروة');
+    expect(shown).toContain('ذروة الجذر · Acute apical abscess');
+    expect(shown).not.toContain('apical:acute-abscess');
+  });
+});

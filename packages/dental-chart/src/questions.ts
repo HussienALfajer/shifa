@@ -1,8 +1,8 @@
 // What two merged charts of one patient say of a tooth (spec B-01a, Edge cases; slice B-01-03). The
 // question is computed from the events and the merges each time, never kept: a tooth has one while
 // something stands there from both sides since before the merge, of one kind, and no answer in force
-// came after it.
-import { type Held, isOf, type Subject, type ToothEvent, versionKey } from './events.ts';
+// was given on it.
+import { type Held, isOf, recordsOf, type Subject, type ToothEvent, versionKey } from './events.ts';
 import { type Merge, type Mouth, mouthOf, standing } from './mouth.ts';
 import { conflicts } from './refuse.ts';
 
@@ -63,11 +63,57 @@ function sidesOf(mouth: Mouth, merge: Merge, order: Order): Sides {
     other: last(old.filter((r) => merge.other.has(r.visitId))),
   };
 }
-/** The teeth a dentist answered about since the merge. */
-function answeredSince(mouth: Mouth, merge: Merge, order: Order): Set<number> {
-  const before = order.get(merge.last) ?? -1;
-  const since = standing(mouth.settlements).filter((s) => addedAt(order, s) > before);
-  return new Set(since.map(versionKey));
+const isAcross = ({ kept, other }: Merge, a: Held, b: Held) =>
+  (kept.has(a.visitId) && other.has(b.visitId)) || (other.has(a.visitId) && kept.has(b.visitId));
+
+/** A dentist's answer in force, and what its command did to the records. */
+interface Answer {
+  readonly record: Held;
+  /** The place of its command's first event. */
+  readonly from: number;
+  /** What it dropped, and what it wrote on at all. */
+  readonly dropped: ReadonlySet<string>;
+  readonly touched: ReadonlySet<string>;
+}
+/** What answers say of the records of a mouth. */
+interface Answers {
+  /** The last answer about every one of these records since `before`; undefined: none. */
+  readonly on: (records: readonly Held[], before: number) => Answer | undefined;
+  /** Whether the dentist let it stand: it did before the answer, and was not dropped. */
+  readonly isKeptBy: (answer: Answer, record: Held) => boolean;
+}
+function answersIn(mouth: Mouth, order: Order): Answers {
+  const all = standing(mouth.settlements).map((record): Answer => {
+    const by = record.events[0]?.commandId;
+    const own = mouth.events.filter((e) => e.commandId === by);
+    return {
+      record,
+      from: order.get(own[0]?.id ?? '') ?? Infinity,
+      touched: new Set(own.map((e) => e.recordId)),
+      dropped: new Set(
+        own.flatMap((e) => (e.kind === 'ended' && e.end.byRecordId === null ? [e.recordId] : [])),
+      ),
+    };
+  });
+  const stood = ({ from }: Answer, r: Held) => {
+    const before = r.events.filter((e) => (order.get(e.id) ?? Infinity) < from);
+    return recordsOf(before).some((then) => then.ended === null);
+  };
+  /** In two charts when it was given: one of them was merged only later. */
+  const isApart = ({ record }: Answer, r: Held) =>
+    mouth.merges.some((merge) => {
+      const last = order.get(merge.last) ?? -1;
+      return isAcross(merge, record, r) && [record, r].every((x) => addedAt(order, x) <= last);
+    });
+  const isAbout = (answer: Answer, r: Held) =>
+    versionKey(answer.record) === versionKey(r) &&
+    !isApart(answer, r) &&
+    (answer.touched.has(r.id) || stood(answer, r));
+  return {
+    on: (records, before) =>
+      all.findLast((a) => a.from > before && records.every((r) => isAbout(a, r))),
+    isKeptBy: (answer, r) => !answer.dropped.has(r.id) && stood(answer, r),
+  };
 }
 
 /** What could not be if these records were all there is: the keys of `conflicts`. */
@@ -94,13 +140,14 @@ export function mergeProblems(mouth: Mouth): Set<string> {
 }
 
 interface Asked {
+  readonly merge: Merge;
   readonly tooth: number;
   readonly same: boolean;
   readonly records: readonly Held[];
 }
-function askedBy(mouth: Mouth, merge: Merge, order: Order): Asked[] {
+function askedBy(mouth: Mouth, merge: Merge, order: Order, answers: Answers): Asked[] {
   const sides = sidesOf(mouth, merge, order);
-  const answered = answeredSince(mouth, merge, order);
+  const before = order.get(merge.last) ?? -1;
   const placeOf = (r: Held) => `${String(versionKey(r))} ${String(kindOf(r))}`;
   const theirs = Map.groupBy(sides.other, placeOf);
   const both = [...Map.groupBy(sides.kept, placeOf)].flatMap(([place, ours]): Asked[] => {
@@ -108,7 +155,7 @@ function askedBy(mouth: Mouth, merge: Merge, order: Order): Asked[] {
     const others = theirs.get(place);
     if (!first || !others || kindOf(first) === null) return [];
     const same = said(ours) === said(others);
-    return [{ tooth: versionKey(first), same, records: [...ours, ...others] }];
+    return [{ merge, tooth: versionKey(first), same, records: [...ours, ...others] }];
   });
   const now = conflicts(mouth.records, mouth.teeth);
   const made = [...madeBy(mouth, sides)].filter((key) => {
@@ -117,26 +164,38 @@ function askedBy(mouth: Mouth, merge: Merge, order: Order): Asked[] {
   });
   const outOfPlace = [...sides.kept, ...sides.other]
     .filter((r) => made.some((key) => key.startsWith(`${r.id}:`)))
-    .map((r) => ({ tooth: versionKey(r), same: false, records: [r] }));
-  return [...both, ...outOfPlace].filter((a) => !answered.has(a.tooth));
+    .map((r) => ({ merge, tooth: versionKey(r), same: false, records: [r] }));
+  return [...both, ...outOfPlace].filter((a) => !answers.on(a.records, before));
 }
+function allAsked(mouth: Mouth, order: Order): Asked[] {
+  const answers = answersIn(mouth, order);
+  return mouth.merges.flatMap((merge) => askedBy(mouth, merge, order, answers));
+}
+/** One chart is the visits that no merge tells apart; what came after a merge is the kept one's. */
+const chartOf = (mouth: Mouth) => (r: Held) =>
+  mouth.merges
+    .map((m) => (m.other.has(r.visitId) ? 'b' : 'a'))
+    .toReversed()
+    .join('');
 
+const ASKED = new WeakMap<Mouth, readonly Question[]>();
 /** The teeth on which merged charts both have something, in the order of their numbers. */
-export function questionsOf(mouth: Mouth): Question[] {
+export function questionsOf(mouth: Mouth): readonly Question[] {
   if (mouth.merges.length === 0) return [];
+  // A request asks one mouth many times.
+  const known = ASKED.get(mouth) ?? questionsIn(mouth);
+  ASKED.set(mouth, known);
+  return known;
+}
+function questionsIn(mouth: Mouth): Question[] {
   const order = orderIn(mouth);
-  // One chart is the visits that no merge tells apart.
-  const chartOf = (r: Held) =>
-    mouth.merges
-      .map((m) => (m.kept.has(r.visitId) ? 'a' : 'b'))
-      .toReversed()
-      .join('');
-  const all = mouth.merges.flatMap((merge) => askedBy(mouth, merge, order));
-  return [...Map.groupBy(all, (a) => a.tooth)]
+  return [...Map.groupBy(allAsked(mouth, order), (a) => a.tooth)]
     .toSorted(([a], [b]) => a - b)
     .map(([tooth, asked]) => {
       const records = [...new Set(asked.flatMap((a) => a.records))];
-      const charts = [...Map.groupBy(records, chartOf)].toSorted(([a], [b]) => (a < b ? -1 : 1));
+      const charts = [...Map.groupBy(records, chartOf(mouth))].toSorted(([a], [b]) =>
+        a < b ? -1 : 1,
+      );
       return {
         tooth,
         same: asked.every((a) => a.same),
@@ -146,24 +205,46 @@ export function questionsOf(mouth: Mouth): Question[] {
 }
 
 /**
- * Whether two records came from two charts and no dentist answered yet: neither ended the other, and
- * neither does when it is given back.
+ * With what a chart said of the kind of teeth goes what its side of the merge had said before, else
+ * that would count again; but nothing that is kept, nor what the chart of a kept one said before it.
+ */
+export function saidBefore(mouth: Mouth, dropped: Held, keep: ReadonlySet<string>): Held[] {
+  const order = orderIn(mouth);
+  const saidAt = (r: Held) => order.get(r.said?.id ?? '') ?? -1;
+  const chart = chartOf(mouth);
+  const all = standing(mouth.dentitions);
+  const kept = all.filter((k) => keep.has(k.id));
+  const isUnder = (d: Held) => kept.some((k) => chart(k) === chart(d) && saidAt(d) < saidAt(k));
+  const sides = allAsked(mouth, order)
+    .filter((a) => a.records.includes(dropped))
+    .map(({ merge }) => ({
+      visits: merge.kept.has(dropped.visitId) ? merge.kept : merge.other,
+      before: order.get(merge.last) ?? -1,
+    }));
+  return all.filter(
+    (d) =>
+      saidAt(d) < saidAt(dropped) &&
+      !keep.has(d.id) &&
+      !isUnder(d) &&
+      sides.some((side) => side.visits.has(d.visitId) && addedAt(order, d) <= side.before),
+  );
+}
+
+/**
+ * Whether two records came from two charts and stand side by side: no dentist answered about the two
+ * yet, or one let both stand. Neither ends the other then, nor when it is given back.
  */
 export function apartIn(mouth: Mouth): (a: Held, b: Held) => boolean {
   if (mouth.merges.length === 0) return () => false;
   const order = orderIn(mouth);
-  const all = mouth.merges.map((merge) => ({
-    merge,
-    before: order.get(merge.last) ?? -1,
-    answered: answeredSince(mouth, merge, order),
-  }));
+  const answers = answersIn(mouth, order);
   return (a, b) =>
-    all.some(({ merge: { kept, other }, before, answered }) => {
-      const across =
-        (kept.has(a.visitId) && other.has(b.visitId)) ||
-        (other.has(a.visitId) && kept.has(b.visitId));
-      const old = [a, b].every((r) => addedAt(order, r) <= before);
-      return across && old && !answered.has(versionKey(a));
+    mouth.merges.some((merge) => {
+      const before = order.get(merge.last) ?? -1;
+      const isOld = [a, b].every((r) => addedAt(order, r) <= before);
+      if (!isOld || !isAcross(merge, a, b)) return false;
+      const answer = answers.on([a, b], before);
+      return !answer || (answers.isKeptBy(answer, a) && answers.isKeptBy(answer, b));
     });
 }
 

@@ -25,8 +25,25 @@ The design is in [dental-chart.md](../architecture/dental-chart.md), from "Late 
 - The live list travels in the mouth, not on a route of its own: it is short, only a dentist in a visit needs it, and it must be there offline.
 - `dental_diagnoses` does not ask the reviewer's profession: its words are pharmacist and doctor, and a dentist reviews this one.
 
+- A follower of a command whose answer was not kept (`earlier_missing`, `command_id_taken`) is asked to come again too: only a kept answer is one.
+- Every write's answer carries `settle[]` and `merges[]` whole, not of its teeth alone: an answer about one tooth may settle another (a bridge). A screen needs no second read.
+- `merges[].lastEventId` names the last event the answer itself holds: a record taken off in the visit that wrote it is not in it.
+
+## Migrations
+- `20261229012045_b01_teeth_merge` (expand): the table `tooth_merge`; `tooth_event.diagnosis_code` and `.diagnosis_list_version` (nullable) with their check; four word checks widened (`tooth_event` twice, `clinical_list_change`, `clinical_list_review`).
+- `20261229012046_b01_teeth_merge_policies` (expand): its row security, grants (SELECT, INSERT) and append-only trigger.
+- Rollback: the release before runs on them (it neither reads nor writes what is new). Dropping the table and the columns, and narrowing the checks, is a contract migration.
+
 ## Locked test changes
-None.
+- `teeth-write.test.ts`, "a command made after a refused one is refused too": of B-01-02, where the refusal reached every tooth and was not kept. Criterion 19 says it follows on that tooth and nowhere else; the test now says so.
+- `visits.test.ts` (the package) and the lists' tests: a diagnosis has a code and a list version; the platform has eight lists.
+
+## Evidence
+2026-12-29, on the last tree of each: `packages/dental-chart` 360 tests; `packages/db` guards, isolation and lists 423; `apps/api` `clinical`, `clinical-lists`, `patients`, `architecture`, `telemetry`, `exports`, `entitlements`, `capabilities`, `team` and `identity` 1,401 (two of `table-access` failed, were fixed and run again), and the dental files again after the review; `web-shell` lists 29. Typecheck and lint of the changed packages. The new tab was looked at in the browser, wide and phone.
+
+## Review
+- `critic` on the list's tab: six points, all taken (a dentist is named as the reviewer; plainer texts; no machine key beside a diagnosis).
+- `reviewer` and `security-reviewer` on `3d2b97c0`. One high: after an answer that kept both, a later treatment taken back ended one of the two. Five medium: the kind of teeth after two merges; records after a merge shown as the other chart's; a change of the last event before a merge; a write on a merged chart told of other teeth without its `dental.chart_viewed` row; fifty `settle` on a chart filled by a script held the API for up to minutes (now 3.4 s on 9,800 events, and 0.01 s on a full one). Two low: an answer given in other charts; a write that waited for a merge now holds the chart it is moved to before the visit (`lockVisit`). All fixed, with tests but for the last, which needs two merges in one write.
 
 ## Stopped at
-Not started.
+Finished. Left: [backlog](../backlog/from-B-01-03.md).

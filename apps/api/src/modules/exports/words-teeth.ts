@@ -174,7 +174,7 @@ export const TEETH_CODE_WORDS: Readonly<Record<string, Words>> = {
   'tooth_event.role': { abutment: 'دعامة', pontic: 'دمية', cantilever: 'دمية ممتدة' },
   'tooth_event.diagnosis_kind': {
     pulp: 'اللب',
-    apical: 'حول الذروة',
+    apical: 'ذروة الجذر',
     caries: 'النخر',
     gum: 'اللثة',
   },

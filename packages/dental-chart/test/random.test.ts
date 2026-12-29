@@ -152,6 +152,21 @@ describe('two charts pressed at random, then merged', () => {
         continue;
       }
       expect(questionsOf(c.mouth).map((q) => q.tooth)).not.toContain(tooth);
+      // What is recorded after it and taken back leaves the answer as it was.
+      const [settled, open] = [shown(c.mouth.records), questionsOf(c.mouth)];
+      const over = c.adding(tooth, 'missing', { id: `over ${answer}` });
+      if (
+        !c.why(over) ||
+        !c.why(
+          over,
+          c.mouth.records.map((r) => r.id),
+        )
+      ) {
+        c.go(over);
+        c.go({ kind: 'undo', recordId: `over ${answer}` });
+        expect(shown(c.mouth.records)).toEqual(settled);
+        expect(questionsOf(c.mouth)).toEqual(open);
+      }
       if (dice.next() < 0.5) c.go({ kind: 'undo', recordId: answer });
       else {
         const { visit, day } = c;

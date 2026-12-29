@@ -3230,6 +3230,7 @@ export type ClinicalSetupKey =
   | 'reviewedOnMissing'
   | 'reviewer'
   | 'reviewerHint'
+  | 'reviewerHintDental'
   | 'reviewerMissing'
   | 'reviewerRole'
   | 'roleDoctor'

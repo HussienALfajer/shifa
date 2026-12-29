@@ -81,8 +81,8 @@ export class Chart {
     return this;
   }
   /** What it is refused with: the reason of an impossible one, else its code. */
-  why(command: Bare): string | undefined {
-    return refusal(this.ask(command));
+  why(command: Bare, ends: readonly string[] = []): string | undefined {
+    return refusal(this.ask(command, { ends }));
   }
   adding(tooth: number, item: Item, rest: Rest = {}): Bare {
     const { beside = false, id, ...said } = rest;
