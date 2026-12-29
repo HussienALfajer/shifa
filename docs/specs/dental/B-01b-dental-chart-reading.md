@@ -32,7 +32,7 @@ The patient's app (OD-334)
 11. After signing, the visit's dentist sends the mouth with one press, after a preview of what the patient will see. Nothing goes by itself. It is a new subject of A-11b's release: same key `clinical.release`, states, versions, withdrawal and audit.
 12. What is sent is a copy of that day with its date and dentist. Later records do not change it; the visit says «تغيّر الفم بعد الإرسال» and offers to send again, which replaces the copy and keeps the earlier version.
 13. It holds the teeth, what is in them and what is planned, with the sentences of criterion 7 and the reason of a planned extraction. Never: the dentist's notes, diagnoses, records ended as wrong, authors other than the dentist, prices.
-14. The app shows a flat drawing with a plain list under it, in «ملفي» of the person it belongs to. A press on a tooth tells what it has and what is planned. The drawing never stands alone: a screen reader and large text get everything from the list.
+14. The app shows a still picture of the solid mouth, which does not turn, with a plain list under it (OD-335), in «ملفي» of the person it belongs to. A press on a tooth tells what it has and what is planned. The drawing never stands alone: a screen reader and large text get everything from the list.
 15. The push says only that something new is in the file, without clinical words. A patient without an account gets it when one is linked, as summaries do.
 
 Kept from the drawings (owner, 2026-12-28)
@@ -82,7 +82,7 @@ Patient app (phone, small phone, large text, dark):
 The history of a tooth and x-ray tags in the app; sending by WhatsApp, the x-ray viewer and mounts (phase D), the gum report (B-05), prices (B-02), a list of the plan with prices (B-02).
 
 ## Decisions taken by Claude
-Note text comes on a press, not by itself; six teeth at most in one explanation; the printed mouth is an issued document of A-08, not a picture among the attachments as DEN-14 words it; the app gets a flat drawing, not the turning mouth, because cheap phones are common there (assumed); the dentist sends after signing, as visit summaries already work.
+Note text comes on a press, not by itself; six teeth at most in one explanation; the printed mouth is an issued document of A-08, not a picture among the attachments as DEN-14 words it; the app gets a still picture of the solid mouth, not the turning one, because cheap phones are common there (assumed; the owner chose the still picture over a flat drawing, OD-335); the dentist sends after signing, as visit summaries already work.
 
 ## Open questions
 None.

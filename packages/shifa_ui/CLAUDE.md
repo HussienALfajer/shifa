@@ -10,6 +10,7 @@ Shifa's Flutter design system for the patient app (slice 0.4-08; the app's compo
 - Pattern to copy (`lib/src/widgets/button.dart`): a `StatelessWidget` over `ShifaPressable` (one button in semantics, Enter and Space, pressed and keyboard-focus looks), at least `spacing.touchTarget` (48) tall, an `AnimatedContainer` for colours only, `ShifaMotion.duration(context, …)` so reduced motion stops it, Arabic default labels as parameters (`busyLabel`, `closeLabel`). Icons are `ShifaGlyph(ShifaGlyphs.…)`; directional glyphs mirror in RTL.
 - Signature animations (`ShifaBookedMark`, `ShifaCallRing`) are drawn in Flutter from tokens, no Rive (ADR-0065); with reduced motion they show their last picture. No third one (spec A-11b, criterion 33).
 - Components take finished Arabic words and formatted figures as parameters: no plural, date or text of the app is made here.
+- `ShifaMouth` (`lib/src/widgets/mouth/`) puts the still mouth together from `assets/mouth/*.bin`, baked by `packages/mouth/scripts/still.mjs` (never edited); the clinic's preview draws the same files, so its rules (`packages/mouth/src/still/draw.ts`) change with these.
 - Text fields: `ShifaTextField` turns Arabic-Indic and Persian digits Western as typed (OD-20).
 - New Dart files: add their folder to the `lint` script in `package.json` if it is not there; 400 lines at most.
 
