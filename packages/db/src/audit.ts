@@ -479,6 +479,9 @@ export const TENANT_EVENTS = [
   // the records they touched); never a tooth, an item or a word
   'dental.chart_viewed',
   'dental.chart_written',
+  // B-01-03: two charts that both had teeth were merged (the kept chart is the target; the other
+  // chart, the merge, and how many visits of each)
+  'dental.chart_merged',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),

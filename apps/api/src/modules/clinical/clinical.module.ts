@@ -22,6 +22,7 @@ import { ChartService } from './chart.service.ts';
 import { ClinicDrugsService } from './clinic-drugs.service.ts';
 import { ClinicalSettingsController } from './clinical-settings.controller.ts';
 import { ClinicalSettingsService } from './clinical-settings.service.ts';
+import { DENTAL_DIAGNOSIS_LISTS } from './dental-diagnosis-list.ts';
 import { DentalFavouritesService } from './dental-favourites.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
@@ -172,6 +173,7 @@ export class ClinicalModule {
         { provide: DRUG_LISTS, useValue: content.drugs },
         { provide: RX_TEMPLATE_LISTS, useValue: content.rxTemplates },
         { provide: REPORT_WORDING_LISTS, useValue: content.reportWording },
+        { provide: DENTAL_DIAGNOSIS_LISTS, useValue: content.dentalDiagnoses },
         { provide: VISIT_CHANNELS_PORT, useClass: VisitChannels },
         { provide: FOLLOW_UP_PORT, useClass: FollowUps },
         { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },

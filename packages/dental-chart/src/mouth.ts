@@ -21,6 +21,15 @@ import {
   type Teeth,
 } from './teeth.ts';
 
+/**
+ * Another chart of the patient that was merged into this one: the visits that had written on the
+ * teeth of each, and the last event of either before it.
+ */
+export interface Merge {
+  readonly kept: ReadonlySet<string>;
+  readonly other: ReadonlySet<string>;
+  readonly last: string;
+}
 export type ToothHeld<E extends ToothEvent = ToothEvent> = Held<'tooth', E>;
 
 export interface Mouth<E extends ToothEvent = ToothEvent> {
@@ -33,6 +42,9 @@ export interface Mouth<E extends ToothEvent = ToothEvent> {
   readonly notes: readonly Held<'note', E>[];
   readonly diagnoses: readonly Held<'diagnosis', E>[];
   readonly dentitions: readonly Held<'dentition', E>[];
+  readonly settlements: readonly Held<'settled', E>[];
+  /** The oldest first. */
+  readonly merges: readonly Merge[];
   /** Events by tooth; `0`: the whole mouth. */
   readonly versions: ReadonlyMap<number, number>;
   readonly events: readonly E[];
@@ -97,7 +109,11 @@ function teethByAge(records: readonly ToothHeld[], age: number | null): Teeth {
 }
 
 /** The mouth its events make; `events` in the order they were written. */
-export function mouthOf<E extends ToothEvent>(events: readonly E[], age: number | null): Mouth<E> {
+export function mouthOf<E extends ToothEvent>(
+  events: readonly E[],
+  age: number | null,
+  merges: readonly Merge[] = [],
+): Mouth<E> {
   const all = recordsOf(events);
   const records = all.filter(isOf('tooth'));
   const dentitions = all.filter(isOf('dentition'));
@@ -113,6 +129,8 @@ export function mouthOf<E extends ToothEvent>(events: readonly E[], age: number 
     notes: all.filter(isOf('note')),
     diagnoses: all.filter(isOf('diagnosis')),
     dentitions,
+    settlements: all.filter(isOf('settled')),
+    merges,
     versions: versionsOf(events),
     events,
     age,

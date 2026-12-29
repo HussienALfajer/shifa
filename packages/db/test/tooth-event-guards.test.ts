@@ -3,12 +3,12 @@
 // * an event is never changed nor removed, in an open draft too;
 // * a record has one event of each version in the clinic, so no id is used on two charts;
 // * a row says what its kind and its subject say, and nothing else.
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { type Tx, toothEvent } from '../src/index.ts';
+import { type Tx, toothEvent, toothMerge, visit } from '../src/index.ts';
 import { createTestTenants, fixtureId, ownerDb, testDb } from '../test-harness/index.ts';
-import { toothEventRow } from './isolation/cases/teeth.ts';
-import { prepareVisit } from './isolation/cases/visit.ts';
+import { toothEventRow, toothMergeRow } from './isolation/cases/teeth.ts';
+import { prepareVisit, VISIT } from './isolation/cases/visit.ts';
 import type { PrepareContext } from './isolation/define.ts';
 
 const TENANT = fixtureId('tooth guard tenant');
@@ -70,6 +70,32 @@ describe('an event of an open draft', () => {
   });
 });
 
+describe('a merge of two charts (B-01-03)', () => {
+  const row = toothMergeRow(TENANT);
+
+  it('is kept once for a visit, a signed one too, and never changed nor removed', async () => {
+    await inClinic((tx) =>
+      tx
+        .update(visit)
+        .set({ state: 'signed', signedAt: row.mergedAt, signedBy: ACTOR })
+        .where(eq(visit.id, VISIT)),
+    );
+    await inClinic((tx) => tx.insert(toothMerge).values(row));
+    expect(await refusal(inClinic((tx) => tx.insert(toothMerge).values(row)))).toBe('23505');
+    expect(await refusal(inClinic((tx) => tx.update(toothMerge).set({ kept: false })))).toBe(
+      '42501',
+    );
+    expect(await refusal(inClinic((tx) => tx.delete(toothMerge)))).toBe('42501');
+    expect(await refusal(asOwner(sql`update tooth_merge set kept = false`))).toBe('42501');
+    expect(await refusal(asOwner(sql`delete from tooth_merge`))).toBe('42501');
+  });
+
+  it('names a visit of the clinic', async () => {
+    const nowhere = { ...row, visitId: fixtureId('tooth guard nowhere') };
+    expect(await refusal(inClinic((tx) => tx.insert(toothMerge).values(nowhere)))).toBe('23503');
+  });
+});
+
 describe('a row', () => {
   it('ends or takes back what is there', async () => {
     expect(await insert({ ...NEXT, kind: 'ended', endedHow: 'wrong' }, 3)).toBeUndefined();
@@ -89,6 +115,29 @@ describe('a row', () => {
     const teeth = { ...BARE, ...record(3), subject: 'dentition' as const, tooth: null };
     expect(await insert({ ...teeth, dentition: 'mixed' }, 5)).toBe(CHECK);
     expect(await insert({ ...teeth, dentition: 'mixed', milkTeeth: [55, 65] }, 5)).toBe(undefined);
+  });
+
+  it('is of a diagnosis picked from the list, or of an answer about a merge (B-01-03)', async () => {
+    const picked = {
+      ...BARE,
+      ...record(1),
+      command: 'diagnosis' as const,
+      subject: 'diagnosis' as const,
+      diagnosisKind: 'pulp' as const,
+      text: 'تموّت اللب',
+      diagnosisCode: 'pulp:pulp-necrosis',
+      diagnosisListVersion: '2026.1',
+    };
+    expect(await insert(picked, 3)).toBeUndefined();
+    const other = { ...picked, ...record(2) };
+    expect(await insert({ ...other, diagnosisCode: 'نص حر' }, 4)).toBe(CHECK);
+    expect(await insert({ ...other, diagnosisListVersion: null }, 4)).toBe(CHECK);
+    const answer = { ...BARE, command: 'settle' as const, subject: 'settled' as const };
+    expect(await insert({ ...answer, ...record(3) }, 5)).toBeUndefined();
+    expect(await insert({ ...answer, ...record(4), tooth: null }, 6)).toBeUndefined();
+    expect(await insert({ ...answer, ...record(5), text: 'نص' }, 7)).toBe(CHECK);
+    expect(await insert({ ...answer, ...record(5), tooth: null, area: 'upper' }, 7)).toBe(CHECK);
+    expect(await insert({ ...answer, ...record(5), beside: true }, 7)).toBe(CHECK);
   });
 
   it.each<[string, Partial<Row>]>([
@@ -113,6 +162,11 @@ describe('a row', () => {
     [
       'a reason too long',
       { ...NEXT, kind: 'ended', endedHow: 'wrong', endedReason: 'ي'.repeat(201) },
+    ],
+    ['a code without its list’s version', { diagnosisCode: 'pulp:pulp-necrosis' }],
+    [
+      'an item picked for what is no diagnosis',
+      { diagnosisCode: 'pulp:pulp-necrosis', diagnosisListVersion: '2026.1' },
     ],
     ['words too long', { detailText: 'ي'.repeat(81) }],
   ])('is refused with %s', async (_name, row) => {

@@ -10,12 +10,21 @@ part 'tooth_diagnosis_values.g.dart';
 
 @JsonSerializable()
 class ToothDiagnosisValues {
-  const ToothDiagnosisValues({required this.kind, required this.text});
+  const ToothDiagnosisValues({
+    required this.code,
+    required this.kind,
+    required this.listVersion,
+    required this.text,
+  });
 
   factory ToothDiagnosisValues.fromJson(Map<String, Object?> json) =>
       _$ToothDiagnosisValuesFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final String? code;
   final ToothDiagnosisKind kind;
+  @JsonKey(includeIfNull: true)
+  final String? listVersion;
   final String text;
 
   Map<String, Object?> toJson() => _$ToothDiagnosisValuesToJson(this);

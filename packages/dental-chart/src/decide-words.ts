@@ -1,10 +1,15 @@
 // Notes, diagnoses and the kind of teeth (spec B-01a criteria 5, 6, 17).
 import type { CommandOf, Context } from './command.ts';
 import type { Outcome } from './decide.ts';
+import type { DiagnosisValues, NoteValues } from './events.ts';
 import { type Mouth, standing, teethAs } from './mouth.ts';
 import { impossible } from './reasons.ts';
 import { settled, writer } from './rewrite.ts';
 import { sharesPlace, stands, type Teeth, teethIn } from './teeth.ts';
+
+/** The same of the list, whatever its version calls it. */
+const isSameItem = (a: NoteValues | DiagnosisValues, b: DiagnosisValues) =>
+  'code' in a && a.code !== null && a.code === b.code;
 
 /** One note stands on a tooth, and the next takes its place; diagnoses stand side by side. */
 export function wordEvents(
@@ -30,7 +35,7 @@ export function wordEvents(
     if (r.tooth !== tooth || r.id === recordId) return false;
     return command.kind === 'note'
       ? r.values.text === command.text
-      : r.values.text === command.diagnosis.text;
+      : r.values.text === command.diagnosis.text || isSameItem(r.values, command.diagnosis);
   });
   if (same) return { refused: impossible('already_recorded', tooth) };
   if (command.kind === 'diagnosis') {

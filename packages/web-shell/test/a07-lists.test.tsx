@@ -73,7 +73,9 @@ function listsApi(shown: List = list(), versions: Version[] = [version()]): Fake
   const api = adminApi();
   const others = (['allergens', 'phrases', 'vital_ranges'] as const).map((key) => list({ key }));
   // Their own tests are in a08-lists.test.tsx.
-  const later = (['drugs', 'rx_templates', 'report_wording'] as const).map((key) => list({ key }));
+  const later = (['drugs', 'rx_templates', 'report_wording', 'dental_diagnoses'] as const).map(
+    (key) => list({ key }),
+  );
   api.answers[`/api${LISTS}`] = () => json(200, { lists: [shown, ...others, ...later] });
   api.answers[`/api${of(shown.key)}`] = () => json(200, { list: shown, versions });
   return api;

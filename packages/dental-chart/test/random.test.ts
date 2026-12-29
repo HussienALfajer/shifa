@@ -7,11 +7,12 @@ import {
   ITEMS,
   mouthOf,
   mouthOn,
+  questionsOf,
   SURFACES,
   standing,
   type ToothHeld,
 } from '../src/index.ts';
-import { Chart, DAY } from './chart.ts';
+import { Chart, DAY, merge } from './chart.ts';
 
 /** A small seeded generator (mulberry32), so that a failure can be run again. */
 function random(seed: number) {
@@ -122,3 +123,59 @@ const lastOwn = (c: Chart, r: ToothHeld) => {
   const [first] = decided.events;
   return first?.kind === 'undone' ? c.mouth.events.findIndex((e) => e.id === first.undoes) : -1;
 };
+
+describe('two charts pressed at random, then merged', () => {
+  const seeds = Array.from({ length: 80 }, (_, i) => i + 1);
+  it.each(seeds)('seed %i: an answer taken back leaves all as it was', (seed) => {
+    const dice = random(seed);
+    const [a, b] = [
+      new Chart(40, 'a-').open('mine', '2026-12-01'),
+      new Chart(40, 'b-').open('theirs', '2026-12-05'),
+    ];
+    for (let i = 0; i < 12; i++) press(dice.next() < 0.5 ? a : b, dice);
+    const c = merge(a, b);
+    const all = [...shown(a.mouth.records), ...shown(b.mouth.records)].map((r) => r.id);
+    expect(
+      shown(c.mouth.records)
+        .map((r) => r.id)
+        .toSorted(),
+    ).toEqual(all.toSorted());
+    for (const { tooth, charts } of questionsOf(c.mouth)) {
+      const before = shown(c.mouth.records);
+      const asked = questionsOf(c.mouth);
+      const keep = charts.flat().filter(() => dice.next() < 0.5);
+      const answer = c.id('settlement');
+      try {
+        c.go({ kind: 'settle', recordId: answer, tooth, keep });
+      } catch (error) {
+        expect((error as Error).message).toContain('"impossible"');
+        continue;
+      }
+      expect(questionsOf(c.mouth).map((q) => q.tooth)).not.toContain(tooth);
+      // What is recorded after it and taken back leaves the answer as it was.
+      const [settled, open] = [shown(c.mouth.records), questionsOf(c.mouth)];
+      const over = c.adding(tooth, 'missing', { id: `over ${answer}` });
+      if (
+        !c.why(over) ||
+        !c.why(
+          over,
+          c.mouth.records.map((r) => r.id),
+        )
+      ) {
+        c.go(over);
+        c.go({ kind: 'undo', recordId: `over ${answer}` });
+        expect(shown(c.mouth.records)).toEqual(settled);
+        expect(questionsOf(c.mouth)).toEqual(open);
+      }
+      if (dice.next() < 0.5) c.go({ kind: 'undo', recordId: answer });
+      else {
+        const { visit, day } = c;
+        c.open(`${visit} later`, day);
+        c.go({ kind: 'mark_wrong', recordId: answer, reason: 'خطأ' });
+      }
+      expect(shown(c.mouth.records)).toEqual(before);
+      expect(questionsOf(c.mouth)).toEqual(asked);
+      expect(mouthOf(c.mouth.events, 40, c.mouth.merges)).toEqual(c.mouth);
+    }
+  });
+});

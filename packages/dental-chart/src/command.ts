@@ -39,6 +39,7 @@ export type Command = Common &
     | { readonly kind: 'mark_done'; readonly recordId: string; readonly doneOn: string | null }
     | { readonly kind: 'mark_wrong'; readonly recordId: string; readonly reason: string }
     | { readonly kind: 'remove'; readonly recordId: string }
+    | { readonly kind: 'set_aside'; readonly recordId: string }
     | { readonly kind: 'undo'; readonly recordId: string }
     | {
         readonly kind: 'note';
@@ -53,6 +54,13 @@ export type Command = Common &
         readonly diagnosis: DiagnosisValues;
       }
     | { readonly kind: 'dentition'; readonly recordId: string; readonly teeth: DentitionValues }
+    /** What stays of what two merged charts disagree on; `tooth` null: of the whole mouth. */
+    | {
+        readonly kind: 'settle';
+        readonly recordId: string;
+        readonly tooth: number | null;
+        readonly keep: readonly string[];
+      }
   );
 export type CommandOf<K extends CommandKind> = Extract<Command, { kind: K }>;
 

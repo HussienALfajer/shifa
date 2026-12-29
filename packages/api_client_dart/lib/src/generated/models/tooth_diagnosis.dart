@@ -17,10 +17,12 @@ part 'tooth_diagnosis.g.dart';
 class ToothDiagnosis {
   const ToothDiagnosis({
     required this.allowed,
+    required this.code,
     required this.ended,
     required this.events,
     required this.id,
     required this.kind,
+    required this.listVersion,
     required this.recordedAt,
     required this.recordedByName,
     required this.since,
@@ -37,10 +39,14 @@ class ToothDiagnosis {
 
   final List<ToothRecordAction> allowed;
   @JsonKey(includeIfNull: true)
+  final String? code;
+  @JsonKey(includeIfNull: true)
   final ToothRecordEnded? ended;
   final List<ToothDiagnosisEvent> events;
   final String id;
   final ToothDiagnosisKind kind;
+  @JsonKey(includeIfNull: true)
+  final String? listVersion;
   final DateTime recordedAt;
   @JsonKey(includeIfNull: true)
   final String? recordedByName;

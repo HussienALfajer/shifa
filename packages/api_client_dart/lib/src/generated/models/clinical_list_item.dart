@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'clinical_list_drug.dart';
 import 'clinical_list_rx_line.dart';
+import 'tooth_diagnosis_kind.dart';
 
 part 'clinical_list_item.g.dart';
 
@@ -18,6 +19,7 @@ class ClinicalListItem {
     required this.low,
     required this.nameAr,
     required this.nameEn,
+    this.diagnosisKind,
     this.drug,
     this.lines,
   });
@@ -26,6 +28,8 @@ class ClinicalListItem {
       _$ClinicalListItemFromJson(json);
 
   final String code;
+  @JsonKey(includeIfNull: false)
+  final ToothDiagnosisKind? diagnosisKind;
   @JsonKey(includeIfNull: false)
   final ClinicalListDrug? drug;
   @JsonKey(includeIfNull: true)

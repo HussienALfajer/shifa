@@ -14,6 +14,14 @@ export {
   templateRef,
 } from './definition.ts';
 export {
+  DENTAL_DIAGNOSES_2026_1,
+  DENTAL_DIAGNOSIS_KINDS,
+  type DentalDiagnosisItem,
+  type DentalDiagnosisKind,
+  type DentalDiagnosisList,
+  PUBLISHED_DENTAL_DIAGNOSES,
+} from './dental-diagnoses.ts';
+export {
   DIAGNOSES_2026_1,
   type DiagnosisItem,
   type DiagnosisList,

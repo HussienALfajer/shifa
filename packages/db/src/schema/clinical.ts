@@ -274,6 +274,8 @@ export interface ClinicalCommandResult {
   readonly stale?: readonly string[];
   /** A command on the dental chart (B-01-02): the teeth it wrote on, or why it was refused. */
   readonly teeth?: readonly number[];
+  /** Of a refused one, the teeth it was about (B-01-03): what came after it there follows it. */
+  readonly about?: readonly number[];
   readonly refused?: {
     readonly code: string;
     readonly reason?: string;
