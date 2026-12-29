@@ -3,10 +3,10 @@
 import { randomUUID } from 'node:crypto';
 import { storedFile } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
-import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { dentalAudit } from '../clinical/teeth-support.ts';
 import { DAY } from '../queue/support.ts';
 import {
@@ -243,9 +243,9 @@ describe('who says it (criterion 13)', () => {
     for (const field of ['recordIds', 'serviceId', 'discount', 'draftOf', 'stopped', 'plain']) {
       expect(raw).not.toContain(`"${field}"`);
     }
-    expect(answered(await answerRaw(w, w.other.cookie, { ...plan, answersVersion: 1 }, [[a, 'no']]))).toMatchObject(
-      { plan: { state: 'offered' }, desk: null },
-    );
+    expect(
+      answered(await answerRaw(w, w.other.cookie, { ...plan, answersVersion: 1 }, [[a, 'no']])),
+    ).toMatchObject({ plan: { state: 'offered' }, desk: null });
   });
 });
 

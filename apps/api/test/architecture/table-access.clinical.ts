@@ -2,7 +2,7 @@
 // first), kept beside it as table-access.billing.ts is.
 
 /** The tables the clinical module owns. */
-export const CLINICAL_OWNED: readonly string[] = [
+const CLINICAL_OWNED: readonly string[] = [
   // A-07-02: visits, their note by section, the texts a save replaced, kept command ids
   'visit',
   'visitSection',
@@ -65,7 +65,7 @@ export const CLINICAL_OWNED: readonly string[] = [
 ];
 
 /** The tables the dental plans own (B-02-02): plans, what was offered, what the patient said. */
-export const DENTAL_PLANS_OWNED: readonly string[] = [
+const OWNED_BY_PLANS: readonly string[] = [
   'dentalPlan',
   'dentalPlanItem',
   'dentalOffer',
@@ -79,6 +79,8 @@ export const DENTAL_PLANS_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership: 'read: a plan and an answer name who wrote them (B-02a criteria 4, 12)',
   branch: 'read: an offer ends with its last day in the zone of its branch (B-02a criterion 9)',
 };
+/** The two modules of the clinical side, by what they own. */
+export const CLINICAL_SIDE_OWNED = { clinical: CLINICAL_OWNED, 'dental-plans': OWNED_BY_PLANS };
 
 /** The clinical tables a chart merge of the patients module moves, each with its reason. */
 export const MERGED_CLINICAL: Readonly<Record<string, string>> = {

@@ -34,8 +34,19 @@ Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan bef
 - **A refused treatment of a freed plan** taken back when another plan holds its tooth answers 409 `record_held`.
 - **A plan with nothing left** (all taken off or impossible, none done) reads «متوقفة»: the table of criterion 10 has no line for it.
 
+- **The last of several choices** may stay alone when its partners were refused or left the plan: it is asked like any other treatment.
+- **A guardian given for an adult** is kept as said (a patient may need one); under 18 it is required.
+- **Discarding a first draft** answers 409 `stale`: there is no offer to go back to. Such a plan is stopped.
+- **The clinic's list of ready treatments** needs the pack; many prices at once do not, because they also price what is no dental treatment.
+- **The clinic's own treatment** is made as any service and then given its dental details with the save, as the contract has it.
+- **«أوراق اليوم»** opens for `dental.plans.view` too, with offers alone: listed, counted and in the list of doctors.
+- **The Dart client's size budget** rises (`scripts/drift.config.mjs`): the plans' shapes are about 60 models.
+
+## Migrations
+Both expand, nothing is deleted or rewritten: `20261229183658_b02_dental_plans` (column `service.dental`, `price_minor` null only beside `dental`; six tables; the kinds `dental_offer` and `plan_signature`) and `20261229183659_b02_dental_plans_policies` (FORCE RLS, grants, guards). Going back: the code of before runs on the changed schema as long as no service waits for its price; the tables stay.
+
 ## Locked test changes
-None.
+None was locked. One older test changes with the approved contract: `clinical/prints.test.ts` said «أوراق اليوم» is closed to reception and the owner without the print key; they now get offers alone, and the test says that no other paper is listed or counted. Lists of what exists gained the new rows (keys, grants, paths, foreign keys, table access).
 
 ## Stopped at
-Not started.
+Built; reviews next.

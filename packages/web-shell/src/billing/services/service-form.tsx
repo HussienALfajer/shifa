@@ -230,9 +230,7 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
             value={draft.price}
             disabled={readOnly}
             hint={
-              read?.price && priced
-                ? text('priceWas', { price: formatPrice(read.price) })
-                : symbol
+              read?.price && priced ? text('priceWas', { price: formatPrice(read.price) }) : symbol
             }
             onValueChange={(v) => {
               change({ price: v });

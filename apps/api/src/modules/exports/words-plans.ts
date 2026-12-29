@@ -6,6 +6,9 @@ import { TEETH_CODE_WORDS } from './words-teeth.ts';
 
 type Words = Readonly<Record<string, string>>;
 
+/** The two papers of the teeth among the kinds of a document. */
+export const DENTAL_PAPERS: Words = { dental_chart: 'مخطط الأسنان', dental_offer: 'عرض خطة علاج' };
+
 /** Columns whose names no other table has. */
 export const PLAN_COLUMN_WORDS: Words = {
   answer_id: 'جواب المريض الذي هو منه',

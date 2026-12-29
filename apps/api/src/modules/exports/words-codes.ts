@@ -2,10 +2,10 @@
 // of the database's own checks: a test compares both, so a code without a meaning fails it.
 import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
+import { CURRENCY, DISCOUNT, DISCOUNT_REASON } from './words-money.ts';
 import { ONLINE_CODE_WORDS } from './words-online.ts';
 import { APP_CODE_WORDS } from './words-patient-app.ts';
-import { CURRENCY, DISCOUNT, DISCOUNT_REASON } from './words-money.ts';
-import { PLAN_CODE_WORDS } from './words-plans.ts';
+import { DENTAL_PAPERS, PLAN_CODE_WORDS } from './words-plans.ts';
 import { TEETH_CODE_WORDS } from './words-teeth.ts';
 
 type Words = Readonly<Record<string, string>>;
@@ -134,12 +134,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   'cash_session_currency.currency': CURRENCY,
   'chart_problem.laterality': SIDE,
   'chart_problem.certainty': CERTAINTY,
-  'clinical_document.kind': {
-    prescription: 'وصفة',
-    dental_chart: 'مخطط الأسنان',
-    dental_offer: 'عرض خطة علاج',
-    ...REPORT_KIND,
-  },
+  'clinical_document.kind': { prescription: 'وصفة', ...DENTAL_PAPERS, ...REPORT_KIND },
   'clinical_document.state': { issued: 'صادرة', cancelled: 'ملغاة' },
   'clinical_document.signing': SIGNING,
   'clinical_document.cancel_reason': {

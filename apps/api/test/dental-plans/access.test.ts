@@ -98,7 +98,15 @@ describe('who reads it, and its prices', () => {
     const read = await plansOf(w, blind, patientId);
     expect(read.plans[0]).toMatchObject({ id: plan.id, state: 'offered' });
     const raw = JSON.stringify(read);
-    for (const field of ['net', 'unitPrice', 'price', 'part', 'totals', 'totalDiscounts', 'minor']) {
+    for (const field of [
+      'net',
+      'unitPrice',
+      'price',
+      'part',
+      'totals',
+      'totalDiscounts',
+      'minor',
+    ]) {
       expect(raw).not.toContain(`"${field}"`);
     }
     const listed = PlanTreatments.parse(okBody(await servicesRaw(blind)));

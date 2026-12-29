@@ -244,7 +244,10 @@ describe('what the chart and the list did meanwhile (criteria 14, 15)', () => {
     expect(figures(held)['plans']).toMatchObject([{ planId: plan.id, currency: 'USD' }]);
     const stopped = planOf(await stopRaw(w, me, yes, { items: [item(yes).id], reason: 'عدل عنه' }));
     expect(states(stopped)).toEqual(['cancelled']);
-    for (const enabled of [['SYP', 'TRY'], ['SYP', 'TRY', 'USD']]) {
+    for (const enabled of [
+      ['SYP', 'TRY'],
+      ['SYP', 'TRY', 'USD'],
+    ]) {
       expect((await setBilling(w, { branches: [{ branchId, enabled }] })).statusCode).toBe(200);
     }
   });

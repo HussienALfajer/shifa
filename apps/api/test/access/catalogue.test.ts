@@ -92,6 +92,9 @@ describe('the A-01 catalogue and grants', () => {
       ['clinical.release', true],
       // B-01-02: recording on the dental chart for its dentist (OD-331); of no role
       ['dental.chart.assist', true],
+      // B-02-02: a plan at reception, and what the patient says of it (spec B-02a Permissions)
+      ['dental.plans.view', false],
+      ['dental.plans.accept', false],
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],
@@ -143,6 +146,8 @@ describe('the A-01 catalogue and grants', () => {
       'commissions.approve',
       'commissions.pay',
       'commissions.view',
+      'dental.plans.accept',
+      'dental.plans.view',
       'files.use',
       'members.manage',
       'members.view',
@@ -205,6 +210,8 @@ describe('the A-01 catalogue and grants', () => {
       'reports.activity',
       // A-12-03: their own approved statements; nobody has the open month by their role.
       'commissions.own',
+      // B-02-02: what the patient says of an offered plan (spec B-02a Permissions).
+      'dental.plans.accept',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -236,6 +243,9 @@ describe('the A-01 catalogue and grants', () => {
       'messages.send',
       'patients.phone.verify',
       'patients.app_links.manage',
+      // B-02-02: a plan without the notes, and the patient's answer.
+      'dental.plans.view',
+      'dental.plans.accept',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([
@@ -258,6 +268,7 @@ describe('the A-01 catalogue and grants', () => {
       // A-12-03: the statements to read and pay; approving them is the owner's.
       'commissions.view',
       'commissions.pay',
+      'dental.plans.view',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

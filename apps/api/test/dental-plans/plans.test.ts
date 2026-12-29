@@ -18,9 +18,9 @@ import {
   plansOf,
   planWorld,
   refusal,
-  savingItems,
   saved,
   saveRaw,
+  savingItems,
   setBilling,
   setPrice,
   states,
@@ -172,14 +172,19 @@ describe('the draft saved whole (criteria 6–8)', () => {
     const cases = [
       [{ items: [fresh('scaling', { serviceId: randomUUID() })] }, 'no_price'],
       [{ items: [fresh('root_molar')] }, 'record_needed'],
-      [{ items: [fresh('scaling', { discount: { kind: 'amount', value: '50001' } })] }, 'discount_value'],
+      [
+        { items: [fresh('scaling', { discount: { kind: 'amount', value: '50001' } })] },
+        'discount_value',
+      ],
       [{ totalDiscounts: [{ currency: 'USD', kind: 'amount', value: '1' }] }, 'discount_value'],
     ] as const;
     for (const [body, reason] of cases) {
       const res = await saveRaw(w, w.dentist.cookie, next, body);
       expect(refusal(res)).toEqual([400, 'validation_failed', reason]);
     }
-    const far = await saveRaw(w, w.dentist.cookie, next, { items: [fresh('scaling', { phase: 1 })] });
+    const far = await saveRaw(w, w.dentist.cookie, next, {
+      items: [fresh('scaling', { phase: 1 })],
+    });
     expect(far.statusCode).toBe(400);
     expect((await planRow(plan.id)).version).toBe(2);
   });
@@ -234,7 +239,11 @@ describe('stopping and taking over (criteria 4, 10)', () => {
     const patientId = await mouthWith(w, [root]);
     const plan = await made(w, w.dentist.cookie, patientId, [[root.recordId, 'root_molar']]);
     const stopped = planOf(await stopRaw(w, w.dentist.cookie, plan, { reason: 'سافر المريض' }));
-    expect(stopped).toMatchObject({ state: 'stopped', allowed: [], stopped: { reason: 'سافر المريض' } });
+    expect(stopped).toMatchObject({
+      state: 'stopped',
+      allowed: [],
+      stopped: { reason: 'سافر المريض' },
+    });
     expect(states(stopped)).toEqual(['draft']);
     expect(refusal(await saveRaw(w, w.dentist.cookie, stopped))).toEqual([409, 'plan_stopped']);
     await made(w, w.other.cookie, patientId, [[root.recordId, 'root_molar']]);

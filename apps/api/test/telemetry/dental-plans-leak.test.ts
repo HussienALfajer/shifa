@@ -4,18 +4,12 @@
 // logs, exported spans or log records, error events, audit rows, kept commands or signals.
 import { randomUUID } from 'node:crypto';
 import { JsonLogsSerializer, JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
-import {
-  auditEvent,
-  clinicalCommand,
-  dentalAnswer,
-  dentalPlan,
-  realtimeOutbox,
-} from '@shifa/db';
+import { DentalPlan } from '@shifa/contracts';
+import { auditEvent, clinicalCommand, dentalAnswer, dentalPlan, realtimeOutbox } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DentalPlan } from '@shifa/contracts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import {
   flushErrors,

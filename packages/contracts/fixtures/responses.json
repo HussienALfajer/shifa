@@ -2942,6 +2942,7 @@
         "overrideMaxPct": "3",
         "discountLimitPct": "10",
         "closeThresholdUnits": 5,
+        "offerDays": 30,
         "expenseCategories": [
           {
             "id": "7e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b",
@@ -3609,6 +3610,7 @@
             "roomIds": ["3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f"],
             "roomNames": ["كرسي 1"],
             "roomBranchIds": ["8e2d7a3b-4c5f-4d6e-9f7a-1b2c3d4e5f60"],
+            "dental": null,
             "usedCount": 41,
             "lastUsedAt": "2026-11-29T08:00:00.000Z",
             "futureCount": 7,
@@ -3627,6 +3629,7 @@
             "roomIds": [],
             "roomNames": [],
             "roomBranchIds": [],
+            "dental": null,
             "usedCount": 0,
             "lastUsedAt": null,
             "futureCount": 0,
@@ -4213,6 +4216,7 @@
         ],
         "appointmentTypeIds": ["5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"],
         "active": true,
+        "dental": null,
         "usedCount": 0,
         "updatedAt": "2026-12-12T08:00:00.000Z",
         "updatedByName": "د. سامر",
@@ -4250,6 +4254,7 @@
         "branchPrices": [],
         "appointmentTypeIds": ["5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"],
         "active": true,
+        "dental": null,
         "usedCount": 0,
         "updatedAt": "2026-12-12T08:00:00.000Z",
         "updatedByName": null,
@@ -7548,6 +7553,7 @@
             "text": "normal",
             "fileNumber": true
           },
+          "offer": null,
           "layoutVersion": 0,
           "template": {
             "url": "shifa:print/prescription",
@@ -9194,6 +9200,7 @@
             "text": "normal",
             "fileNumber": true
           },
+          "offer": null,
           "layoutVersion": 0,
           "template": {
             "url": "shifa:print/prescription",
@@ -9363,6 +9370,7 @@
             "text": "normal",
             "fileNumber": true
           },
+          "offer": null,
           "layoutVersion": 0,
           "template": {
             "url": "shifa:print/prescription",
@@ -10226,6 +10234,7 @@
             "text": "normal",
             "fileNumber": true
           },
+          "offer": null,
           "layoutVersion": 0,
           "template": { "url": "shifa:print/sick-leave", "version": 1 },
           "number": null,
@@ -11436,6 +11445,371 @@
           }
         ]
       }
+    },
+    {
+      "name": "a patient's dental plan, partly accepted, with a change not offered yet",
+      "schema": "PatientPlans",
+      "body": {
+        "plans": [
+          {
+            "id": "01960000-0000-7000-8000-00000000b200",
+            "version": 5,
+            "name": "خطة العلاج",
+            "state": "part",
+            "dentist": {
+              "id": "01960000-0000-7000-8000-00000000b201",
+              "name": "موظف تجريبي",
+              "active": true
+            },
+            "branchId": "01960000-0000-7000-8000-00000000b202",
+            "phases": [{ "name": null }, { "name": "بعد شهر" }],
+            "items": [
+              {
+                "id": "01960000-0000-7000-8000-00000000b203",
+                "name": "معالجة لبّية لرحى",
+                "teeth": [36],
+                "area": null,
+                "phase": 0,
+                "choice": null,
+                "state": "accepted",
+                "minutes": 90,
+                "serviceId": "01960000-0000-7000-8000-00000000b204",
+                "plain": "سحب عصب",
+                "recordIds": ["01960000-0000-7000-8000-00000000b205"],
+                "count": 1,
+                "per": "tooth",
+                "unitPrice": { "currency": "SYP", "minor": "300000" },
+                "priceSource": "clinic",
+                "discount": null,
+                "part": { "currency": "SYP", "minor": "0" },
+                "net": { "currency": "SYP", "minor": "300000" },
+                "doneOn": null,
+                "allowed": ["answer", "stop"]
+              },
+              {
+                "id": "01960000-0000-7000-8000-00000000b206",
+                "name": "قلع بسيط",
+                "teeth": [48],
+                "area": null,
+                "phase": 1,
+                "choice": null,
+                "state": "offered",
+                "minutes": 30,
+                "serviceId": "01960000-0000-7000-8000-00000000b207",
+                "plain": "قلع سن",
+                "recordIds": ["01960000-0000-7000-8000-00000000b208"],
+                "count": 1,
+                "per": "tooth",
+                "unitPrice": { "currency": "SYP", "minor": "80000" },
+                "priceSource": "clinic",
+                "discount": {
+                  "kind": "percent",
+                  "value": "5",
+                  "amount": { "currency": "SYP", "minor": "4000" }
+                },
+                "part": { "currency": "SYP", "minor": "0" },
+                "net": { "currency": "SYP", "minor": "76000" },
+                "doneOn": null,
+                "allowed": ["answer", "stop"]
+              }
+            ],
+            "totals": [
+              {
+                "currency": "SYP",
+                "before": { "currency": "SYP", "minor": "380000" },
+                "net": { "currency": "SYP", "minor": "376000" },
+                "accepted": { "currency": "SYP", "minor": "300000" }
+              }
+            ],
+            "totalDiscounts": [],
+            "discountReasonCode": null,
+            "offer": {
+              "number": "2026-000001",
+              "offeredAt": "2026-12-29T22:06:28.999Z",
+              "validUntil": "2027-01-29",
+              "documentId": "01960000-0000-7000-8000-00000000b209"
+            },
+            "answersVersion": 1,
+            "draftOf": {
+              "phases": [{ "name": null }, { "name": "بعد شهر" }],
+              "items": [
+                {
+                  "id": "01960000-0000-7000-8000-00000000b206",
+                  "name": "قلع بسيط",
+                  "teeth": [48],
+                  "area": null,
+                  "phase": 1,
+                  "choice": null,
+                  "state": "draft",
+                  "minutes": 30,
+                  "serviceId": "01960000-0000-7000-8000-00000000b207",
+                  "plain": "قلع سن",
+                  "recordIds": ["01960000-0000-7000-8000-00000000b208"],
+                  "count": 1,
+                  "per": "tooth",
+                  "unitPrice": { "currency": "SYP", "minor": "80000" },
+                  "priceSource": "clinic",
+                  "discount": {
+                    "kind": "percent",
+                    "value": "5",
+                    "amount": { "currency": "SYP", "minor": "4000" }
+                  },
+                  "part": { "currency": "SYP", "minor": "0" },
+                  "net": { "currency": "SYP", "minor": "76000" },
+                  "doneOn": null,
+                  "allowed": []
+                },
+                {
+                  "id": "01960000-0000-7000-8000-00000000b20a",
+                  "name": "تنظيف وتقليح",
+                  "teeth": [],
+                  "area": null,
+                  "phase": 0,
+                  "choice": null,
+                  "state": "draft",
+                  "minutes": 30,
+                  "serviceId": "01960000-0000-7000-8000-00000000b20b",
+                  "plain": "تنظيف الأسنان",
+                  "recordIds": [],
+                  "count": 1,
+                  "per": "mouth",
+                  "unitPrice": { "currency": "SYP", "minor": "50000" },
+                  "priceSource": "clinic",
+                  "discount": null,
+                  "part": { "currency": "SYP", "minor": "0" },
+                  "net": { "currency": "SYP", "minor": "50000" },
+                  "doneOn": null,
+                  "allowed": []
+                }
+              ],
+              "totals": [
+                {
+                  "currency": "SYP",
+                  "before": { "currency": "SYP", "minor": "430000" },
+                  "net": { "currency": "SYP", "minor": "426000" },
+                  "accepted": { "currency": "SYP", "minor": "300000" }
+                }
+              ],
+              "totalDiscounts": [],
+              "discountReasonCode": null
+            },
+            "renewal": null,
+            "answers": [
+              {
+                "at": "2026-12-29T22:06:28.999Z",
+                "offerNumber": "2026-000001",
+                "how": "spoken",
+                "byName": "موظف تجريبي",
+                "guardian": { "name": "وليّ تجريبي", "relation": "father" },
+                "items": [{ "id": "01960000-0000-7000-8000-00000000b203", "answer": "yes" }]
+              }
+            ],
+            "stopped": null,
+            "allowed": ["write", "offer", "answer", "stop"]
+          }
+        ],
+        "treatments": [
+          {
+            "serviceId": "01960000-0000-7000-8000-00000000b20b",
+            "name": "تنظيف وتقليح",
+            "dental": {
+              "readyKey": "scaling",
+              "fits": [{ "item": "scaling", "details": [] }],
+              "teeth": [],
+              "per": "mouth",
+              "minutes": 30,
+              "lab": false,
+              "consentKind": null,
+              "nameEn": "Scaling and polishing",
+              "plain": "تنظيف الأسنان"
+            },
+            "price": { "currency": "SYP", "minor": "50000" },
+            "priceSource": "clinic"
+          }
+        ],
+        "free": [
+          {
+            "recordIds": ["01960000-0000-7000-8000-00000000b20f"],
+            "item": "crown",
+            "detail": null,
+            "teeth": [16],
+            "area": null,
+            "serviceIds": [
+              "01960000-0000-7000-8000-00000000b20c",
+              "01960000-0000-7000-8000-00000000b20d"
+            ]
+          }
+        ],
+        "held": [
+          {
+            "recordId": "01960000-0000-7000-8000-00000000b205",
+            "planId": "01960000-0000-7000-8000-00000000b200",
+            "planName": "خطة العلاج"
+          },
+          {
+            "recordId": "01960000-0000-7000-8000-00000000b208",
+            "planId": "01960000-0000-7000-8000-00000000b200",
+            "planName": "خطة العلاج"
+          }
+        ],
+        "mayWrite": true
+      }
+    },
+    {
+      "name": "what reception reads after recording an answer",
+      "schema": "PlanAnswered",
+      "body": {
+        "plan": null,
+        "desk": {
+          "id": "01960000-0000-7000-8000-00000000b200",
+          "name": "خطة العلاج",
+          "state": "part",
+          "dentistName": "موظف تجريبي",
+          "branchId": "01960000-0000-7000-8000-00000000b202",
+          "offerNumber": "2026-000001",
+          "documentId": "01960000-0000-7000-8000-00000000b209",
+          "answersVersion": 2,
+          "validUntil": "2027-01-29",
+          "phases": [{ "name": null }, { "name": "بعد شهر" }],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-00000000b203",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [36],
+              "area": null,
+              "phase": 0,
+              "choice": null,
+              "state": "accepted",
+              "minutes": 90,
+              "net": { "currency": "SYP", "minor": "300000" }
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b206",
+              "name": "قلع بسيط",
+              "teeth": [48],
+              "area": null,
+              "phase": 1,
+              "choice": null,
+              "state": "offered",
+              "minutes": 30,
+              "net": { "currency": "SYP", "minor": "76000" }
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "before": { "currency": "SYP", "minor": "380000" },
+              "net": { "currency": "SYP", "minor": "376000" },
+              "accepted": { "currency": "SYP", "minor": "300000" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a record another plan holds",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "record_held",
+          "message": "Conflict",
+          "held": [
+            {
+              "recordId": "01960000-0000-7000-8000-00000000b205",
+              "planId": "01960000-0000-7000-8000-00000000b200",
+              "planName": "خطة العلاج"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a record that is not planned any more",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "record_changed",
+          "message": "Conflict",
+          "recordIds": ["01960000-0000-7000-8000-00000000b205"]
+        }
+      }
+    },
+    {
+      "name": "a treatment whose tooth was pulled",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "record_ended",
+          "message": "Conflict",
+          "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+        }
+      }
+    },
+    {
+      "name": "a treatment that is not offered any more",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "service_off",
+          "message": "Conflict",
+          "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+        }
+      }
+    },
+    {
+      "name": "a plan discount above the limit",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "discount_limit", "message": "Forbidden", "limitPct": "10" } }
+    },
+    {
+      "name": "an answer to an older offer",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "offer_changed", "message": "Conflict" } }
+    },
+    {
+      "name": "an answer after the last day",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "offer_expired", "message": "Conflict" } }
+    },
+    {
+      "name": "a write of a stopped plan",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "plan_stopped", "message": "Conflict" } }
+    },
+    {
+      "name": "an answer about what is done",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "item_done",
+          "message": "Conflict",
+          "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+        }
+      }
+    },
+    {
+      "name": "a yes in a currency the branch switched off",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "currency_off", "message": "Conflict" } }
+    },
+    {
+      "name": "a currency accepted treatments hold",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "currency_in_use",
+          "message": "Conflict",
+          "plans": [
+            {
+              "planId": "01960000-0000-7000-8000-00000000b200",
+              "planName": "خطة العلاج",
+              "fileNumber": 12,
+              "branchId": "01960000-0000-7000-8000-00000000b202",
+              "currency": "USD"
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -11966,6 +12340,57 @@
           }
         ],
         "version": 3
+      }
+    },
+    {
+      "name": "an offered plan with a treatment in an unknown state",
+      "schema": "PlanAnswered",
+      "body": {
+        "plan": null,
+        "desk": {
+          "id": "01960000-0000-7000-8000-00000000b200",
+          "name": "خطة العلاج",
+          "state": "part",
+          "dentistName": "موظف تجريبي",
+          "branchId": "01960000-0000-7000-8000-00000000b202",
+          "offerNumber": "2026-000001",
+          "documentId": "01960000-0000-7000-8000-00000000b209",
+          "answersVersion": 2,
+          "validUntil": "2027-01-29",
+          "phases": [{ "name": null }, { "name": "بعد شهر" }],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-00000000b203",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [36],
+              "area": null,
+              "phase": 0,
+              "choice": null,
+              "state": "paid",
+              "minutes": 90,
+              "net": { "currency": "SYP", "minor": "300000" }
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b206",
+              "name": "قلع بسيط",
+              "teeth": [48],
+              "area": null,
+              "phase": 1,
+              "choice": null,
+              "state": "offered",
+              "minutes": 30,
+              "net": { "currency": "SYP", "minor": "76000" }
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "before": { "currency": "SYP", "minor": "380000" },
+              "net": { "currency": "SYP", "minor": "376000" },
+              "accepted": { "currency": "SYP", "minor": "300000" }
+            }
+          ]
+        }
       }
     }
   ]

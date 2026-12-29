@@ -4,9 +4,9 @@
 import { randomUUID } from 'node:crypto';
 import {
   BillingSettings,
-  type DeskPlan,
   type DentalPlan,
   DentalPlan as DentalPlanBody,
+  type DeskPlan,
   PatientPlans,
   PlanAnswered,
   ServiceDetail,
@@ -75,12 +75,7 @@ export const setPrice = async (w: PlanWorld, key: Listed, price: string, currenc
     okBody(await get(w.world.app, `/billing/services/${id}`, w.owner)),
   );
   const rows = [{ id, expectVersion, price, currency }];
-  return put(
-    w.world.app,
-    '/billing/services/prices',
-    { commandId: randomUUID(), rows },
-    w.owner,
-  );
+  return put(w.world.app, '/billing/services/prices', { commandId: randomUUID(), rows }, w.owner);
 };
 /** The billing settings with `body` of them changed. */
 export async function setBilling(w: DayWorld, body: Body) {
@@ -171,17 +166,17 @@ export const saved = async (...asked: Parameters<typeof saveRaw>) =>
 /** What an offer of the plan would ask, at the prices the member reads. */
 export const seenOf = (plan: DentalPlan) => {
   const from = plan.offer ? (plan.draftOf ?? plan.renewal) : plan;
-  return (from?.items ?? [])
-    .filter((i) => i.state === 'draft')
-    .map(({ id, net }) => ({ id, net }));
+  return (from?.items ?? []).filter((i) => i.state === 'draft').map(({ id, net }) => ({ id, net }));
 };
-const doneTo = (what: string) => (w: DayWorld, cookie: string, plan: DentalPlan, body: Body = {}) =>
-  post(
-    w.world.app,
-    `/clinical/plans/${plan.id}/${what}`,
-    { commandId: randomUUID(), expectVersion: plan.version, ...body },
-    cookie,
-  );
+const doneTo =
+  (what: string) =>
+  (w: DayWorld, cookie: string, plan: DentalPlan, body: Body = {}) =>
+    post(
+      w.world.app,
+      `/clinical/plans/${plan.id}/${what}`,
+      { commandId: randomUUID(), expectVersion: plan.version, ...body },
+      cookie,
+    );
 export const discardRaw = doneTo('draft/discard');
 export const takeOverRaw = doneTo('take-over');
 export const stopRaw = doneTo('stop');

@@ -185,9 +185,14 @@ describe('who prints (OD-261)', () => {
     );
     for (const cookie of [mine.cookie, w.desk.cookie, w.owner]) {
       expect(codeOf(await printRaw(w, cookie, theirs.id))).toEqual(forbidden);
-      expect(codeOf(await todayRaw(w, cookie))).toEqual(forbidden);
       expect(codeOf(await fileRaw(w, cookie, theirs.id))).toEqual(forbidden);
       expect(codeOf(await recoverRaw(w, cookie, theirs.id))).toEqual(forbidden);
+    }
+    // Today's papers: closed without the key. Who only opens the offers of dental plans (B-02-02)
+    // gets those alone: no prescription, listed or counted.
+    expect(codeOf(await todayRaw(w, mine.cookie))).toEqual(forbidden);
+    for (const cookie of [w.desk.cookie, w.owner]) {
+      expect(await todaysPapers(w, cookie)).toMatchObject({ items: [], counts: { all: 0 } });
     }
     // A blank sheet too: their own alone.
     expect((await blankRaw(w, mine.cookie, mine.membershipId)).statusCode).toBe(200);

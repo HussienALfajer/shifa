@@ -69,9 +69,7 @@ describe('two charts of one patient', () => {
       r.targetId,
       r.data,
     ]);
-    expect(audit).toEqual([
-      [now.id, { patientId: keep.patientId, fromPatientId: left.patientId }],
-    ]);
+    expect(audit).toEqual([[now.id, { patientId: keep.patientId, fromPatientId: left.patientId }]]);
   });
 
   it('answers after a second merge as after one, by who read the plan before it', async () => {

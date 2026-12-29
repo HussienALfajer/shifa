@@ -128,11 +128,7 @@ export function createBody(d: ServiceDraft, ok: Checked) {
 }
 
 /** PUT /billing/services/:id: only what changed, with the version read. */
-export function updateBody(
-  d: ServiceDraft,
-  read: Service,
-  ok: Checked,
-) {
+export function updateBody(d: ServiceDraft, read: Service, ok: Checked) {
   const code = d.code.trim();
   return {
     expectVersion: read.version,

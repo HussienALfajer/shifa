@@ -87,12 +87,11 @@ describe('Shifa’s ready list (criterion 2)', () => {
       ...[filling?.id, crown?.id],
     ]);
     expect(await taken()).toEqual(['filling_two', 'crown_zirconia']);
-    const audit = (await tenantAuditRows(w.clinic.clinicId)).filter((r) => r.targetId === crown?.id);
+    const audit = (await tenantAuditRows(w.clinic.clinicId)).filter(
+      (r) => r.targetId === crown?.id,
+    );
     expect(audit.map((r) => [r.event, r.data])).toEqual([
-      [
-        'billing.service_created',
-        { currency: 'USD', readyKey: 'crown_zirconia', priced: false },
-      ],
+      ['billing.service_created', { currency: 'USD', readyKey: 'crown_zirconia', priced: false }],
     ]);
   });
 
@@ -127,7 +126,9 @@ describe('one that waits for its price (criterion 2)', () => {
 
 describe('many prices at once (criterion 2)', () => {
   it('all or none: one saved since names itself and saves nothing', async () => {
-    const [a, b] = rowsOf(await pickRaw(w, [pick('scaling', '50000'), pick('extraction', '80000')]));
+    const [a, b] = rowsOf(
+      await pickRaw(w, [pick('scaling', '50000'), pick('extraction', '80000')]),
+    );
     if (!a || !b) throw new Error('not taken');
     const newer = first(rowsOf(await pricesRaw([row(a, '55000')])));
     const res = await pricesRaw([row(b, '85000'), row(a, '60000')]);
