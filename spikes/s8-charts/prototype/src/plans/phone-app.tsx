@@ -1,10 +1,11 @@
 // «خطة العلاج» in the patient's app: reading it, answering each treatment, and the last page. The
 // app itself is Flutter; this is how it looks and behaves.
 import { useState } from 'react';
-import { DOCTOR, type Item, PLANS } from './model.ts';
+import { type Item, money, net, PLANS } from './model.ts';
 import { Last } from './phone-last.tsx';
-import { Band, CLINIC, Go, Message, Papers, Phone } from './phone-parts.tsx';
-import { type Answer, PhonePlan } from './phone-plan.tsx';
+import { Band, Go, Message, Papers, Phone } from './phone-parts.tsx';
+import { type Answer, type Answers, PhonePlan } from './phone-plan.tsx';
+import { Code, Late, Lock, Sent, Shown, type What } from './phone-steps.tsx';
 
 export type AppCase =
   | 'file'
@@ -15,10 +16,12 @@ export type AppCase =
   | 'sent'
   | 'accepted'
   | 'change'
+  | 'take-back'
   | 'part'
   | 'completed'
   | 'expired'
   | 'late'
+  | 'late-expired'
   | 'again'
   | 'newer'
   | 'withdrawn'
@@ -26,32 +29,39 @@ export type AppCase =
   | 'other'
   | 'child'
   | 'unproven'
+  | 'code'
   | 'loading'
   | 'offline'
   | 'lost'
   | 'error';
-export type Answers = Readonly<Record<string, Answer>>;
-type Step = 'list' | 'plan' | 'last' | 'lock' | 'sent' | 'late';
+type Step = 'list' | 'plan' | 'last' | 'lock' | 'sent' | 'late' | 'code';
 
 const itemsOf = (plan: string) => PLANS[plan]?.items ?? [];
 const FROM: Partial<Record<AppCase, string>> = {
   accepted: 'accepted',
   change: 'accepted',
+  'take-back': 'part',
   part: 'part',
   completed: 'completed',
   expired: 'expired',
   stopped: 'stopped',
 };
-/** The newer offer: what was accepted stays, the crown costs less, and one treatment is new. */
-const AGAIN: readonly Item[] = itemsOf('offered').map((i) =>
-  i.id === 'root' || i.id === 'fill' ? { ...i, state: 'accepted' } : i,
+/** The newer offer: the crown costs less. */
+const NEWER: readonly Item[] = itemsOf('offered').map((i) =>
+  i.id === 'crown' ? { ...i, less: 13 } : i,
 );
+const was = (id: string) => itemsOf('offered').find((i) => i.id === id);
+const CHANGED = (() => {
+  const old = was('crown');
+  const now = NEWER.find((i) => i.id === 'crown');
+  return old && now ? `كان ${money(net(old), old.cur)}، صار ${money(net(now), now.cur)}` : '';
+})();
 /** A child of nine: two milk teeth and a cleaning. */
 const CHILD: readonly Item[] = itemsOf('offered')
   .filter((i) => ['root', 'fill', 'clean'].includes(i.id))
   .map((i) =>
     i.id === 'root'
-      ? { ...i, name: 'بتر لب لسن لبني', plain: 'علاج عصب سن لبني', at: '85', price: 30 }
+      ? { ...i, name: 'معالجة لب سن لبني', plain: 'علاج عصب سن لبني', at: '85', price: 30 }
       : i.id === 'fill'
         ? { ...i, at: '84' }
         : i,
@@ -66,83 +76,106 @@ const SOME: Answers = {
 };
 const START: Partial<Record<AppCase, readonly [Step, Answers]>> = {
   file: ['list', {}],
-  choice: ['plan', { root: 'yes', fill: 'yes', implant: 'yes', bridge: 'no' }],
+  choice: ['plan', { root: 'yes', fill: 'yes', clean: 'no', implant: 'yes', bridge: 'no' }],
   last: ['last', { ...SOME, crown: undefined }],
   lock: ['lock', SOME],
   sent: ['sent', SOME],
   late: ['late', SOME],
+  'late-expired': ['late', SOME],
   lost: ['last', SOME],
+  code: ['code', {}],
+  'take-back': ['last', { crown: 'no' }],
 };
-const open = (i: Item) => ['accepted', 'declined'].includes(i.state) && !i.charged;
+const first = (id: AppCase): readonly Item[] => {
+  if (id === 'again')
+    return NEWER.map((i) => (i.id === 'root' || i.id === 'fill' ? { ...i, state: 'accepted' } : i));
+  if (id === 'child') return CHILD;
+  const items = itemsOf(FROM[id] ?? 'offered');
+  if (id === 'change') return items.map((i) => (i.id === 'crown' ? { ...i, state: 'offered' } : i));
+  if (id === 'take-back')
+    return items.map((i) => (i.id === 'crown' ? { ...i, state: 'offered' } : i));
+  return items;
+};
+const READS: readonly AppCase[] = ['other', 'offline', 'newer', 'stopped', 'completed', 'expired'];
 
 export function PhoneApp({ id, big }: { id: AppCase; big: boolean }) {
-  const [items, setItems] = useState(
-    id === 'again' ? AGAIN : id === 'child' ? CHILD : itemsOf(FROM[id] ?? 'offered'),
-  );
+  const [items, setItems] = useState(() => first(id));
   const [step, setStep] = useState<Step>(START[id]?.[0] ?? 'plan');
-  const [answers, setAnswers] = useState<Answers>(START[id]?.[1] ?? {});
-  const [before, setBefore] = useState<readonly Item[] | null>(null);
-  const [online, setOnline] = useState(id !== 'lost' && id !== 'offline');
-  const [proven, setProven] = useState(id !== 'unproven');
-  const until = PLANS['offered']?.until ?? '';
+  const [answers, setAnswers] = useState<Answers>(
+    START[id]?.[1] ?? (id === 'change' ? { crown: 'yes' } : {}),
+  );
+  /** The plan as it stood before an answer already sent was opened again. */
+  const [before, setBefore] = useState<readonly Item[] | null>(() =>
+    id === 'change' || id === 'take-back' ? itemsOf(FROM[id] ?? '') : null,
+  );
+  const [online, setOnline] = useState(id !== 'lost');
+  const [proven, setProven] = useState(id !== 'unproven' && id !== 'code');
+  const [seen, setSeen] = useState<'again' | 'late' | null>(id === 'again' ? 'again' : null);
+  const [what, setWhat] = useState<What>({ some: true, back: null });
+  const until = seen ? '05/02/2027' : (PLANS['offered']?.until ?? '');
+  const child = id === 'child';
 
   const answer = (item: Item, a: Answer) => {
     const same = answers[item.id] === a;
     const next: Record<string, Answer> = { ...answers, [item.id]: same ? undefined : a };
-    if (item.choice && a === 'yes')
+    if (item.choice)
       for (const o of items)
         if (o.choice === item.choice && o.id !== item.id) next[o.id] = same ? undefined : 'no';
     setAnswers(next);
   };
-  const change = () => {
-    setBefore(items);
-    setAnswers(
-      Object.fromEntries(
-        items.filter(open).map((i) => [i.id, i.state === 'accepted' ? 'yes' : 'no'] as const),
-      ),
-    );
-    setItems(items.map((i) => (open(i) ? { ...i, state: 'offered' } : i)));
+  const none = (of: readonly Item[]) => {
+    const all = of.every((i) => answers[i.id] === 'no');
+    setAnswers({
+      ...answers,
+      ...Object.fromEntries(of.map((i) => [i.id, all ? undefined : 'no'] as const)),
+    });
   };
-  const [begun, setBegun] = useState(false);
-  if (id === 'change' && !begun) {
-    setBegun(true);
-    change();
-  }
+  const change = (item: Item) => {
+    const opens = (i: Item) => i.id === item.id || (item.choice && i.choice === item.choice);
+    setBefore(before ?? items);
+    setAnswers({
+      ...answers,
+      ...Object.fromEntries(
+        items.filter(opens).map((i) => [i.id, i.state === 'accepted' ? 'yes' : 'no'] as const),
+      ),
+    });
+    setItems(items.map((i) => (opens(i) ? { ...i, state: 'offered' } : i)));
+  };
   const save = () => {
-    setItems(
-      items.map((i) => {
-        const a = answers[i.id];
-        return i.state === 'offered' && a
-          ? { ...i, state: a === 'yes' ? 'accepted' : 'declined' }
-          : i;
-      }),
+    const back = items.find(
+      (i) => answers[i.id] === 'no' && before?.find((b) => b.id === i.id)?.booked,
     );
+    const now = items.map((i): Item => {
+      const a = i.state === 'offered' ? answers[i.id] : undefined;
+      if (!a) return i;
+      return { ...i, state: a === 'yes' ? 'accepted' : 'declined' };
+    });
+    setWhat({ some: now.some((i) => i.state === 'accepted'), back: back?.booked ?? null });
+    setItems(now);
     setBefore(null);
     setAnswers({});
     setStep('sent');
   };
 
   const asks = items.filter((i) => i.state === 'offered');
-  /** Two choices for one place are one question. */
+  /** Several solutions for one place are one question. */
   const places = [...new Set(asks.map((i) => i.choice ?? i.id))];
   const told = places.filter((p) => asks.some((i) => (i.choice ?? i.id) === p && answers[i.id]));
-  const may = id !== 'other' && id !== 'offline' && id !== 'newer' && proven && asks.length > 0;
-  const title = id === 'child' ? 'خطة علاج طفلي' : id === 'other' ? 'خطة علاج أبي' : 'خطة العلاج';
-  const toList = () => {
-    setStep('list');
-  };
-  const toPlan = () => {
-    setStep('plan');
+  const own = !READS.includes(id) && proven;
+  const may = own && asks.length > 0;
+  const title = child ? 'خطة علاج طفلي' : id === 'other' ? 'خطة علاج أبي' : 'خطة العلاج';
+  const to = (next: Step) => () => {
+    setStep(next);
   };
 
   if (step === 'list')
     return (
       <Phone title="ملفي الطبي" big={big}>
         <Papers
-          who={id === 'child' ? 'طفلي' : 'الكل'}
+          who={child ? 'طفلي' : 'الكل'}
           mark={may ? 'تنتظر ردك' : id === 'expired' ? 'انتهى العرض' : 'فتحتها'}
           gone={id === 'withdrawn'}
-          onOpen={toPlan}
+          onOpen={to('plan')}
         />
       </Phone>
     );
@@ -153,74 +186,45 @@ export function PhoneApp({ id, big }: { id: AppCase; big: boolean }) {
         answers={answers}
         before={before}
         until={until}
-        child={id === 'child'}
+        child={child}
         big={big}
         online={online}
-        onOnline={() => {
-          setOnline(true);
-        }}
-        onBack={toPlan}
+        onBack={to('plan')}
         onSave={() => {
-          setStep('lock');
+          setOnline(true);
+          save();
         }}
       />
     );
-  if (step === 'lock')
+  if (step === 'lock') return <Lock big={big} onBack={to('last')} onOk={save} />;
+  if (step === 'code')
     return (
-      <Phone
-        title="تأكيد ردك"
+      <Code
         big={big}
-        onBack={() => {
-          setStep('last');
+        onBack={to('plan')}
+        onOk={() => {
+          setProven(true);
+          setStep('plan');
         }}
-        foot={<Go onClick={save}>أكّد ببصمتك أو قفل هاتفك</Go>}
-      >
-        <Message icon="user" title="نتأكد أنك أنت">
-          طلبتَ قفل ملفك الطبي، فنسألك مرة أخرى قبل إرسال ردك. لم يُرسل شيء بعد.
-        </Message>
-      </Phone>
+      />
     );
   if (step === 'late')
     return (
-      <Phone
-        title="خطة العلاج"
+      <Late
         big={big}
-        onBack={toList}
-        foot={
-          <Go
-            onClick={() => {
-              setItems(AGAIN);
-              setAnswers({});
-              setStep('plan');
-            }}
-          >
-            اعرض الأحدث
-          </Go>
-        }
-      >
-        <Message icon="info" title="لم يُحفظ ردك">
-          أرسل طبيبك عرضًا أحدث وأنت تقرأ هذا. راجعه ثم أرسل ردك من جديد.
-        </Message>
-      </Phone>
+        expired={id === 'late-expired'}
+        until={until}
+        onBack={to('list')}
+        onNew={() => {
+          setItems(NEWER);
+          setAnswers({ ...answers, crown: undefined });
+          setSeen('late');
+          setStep('plan');
+        }}
+      />
     );
-  if (step === 'sent')
-    return (
-      <Phone title="خطة العلاج" big={big} foot={<Go onClick={toPlan}>اعرض خطتي</Go>}>
-        <Message icon="check-circle" title="وصل ردك إلى العيادة">
-          لم يُحجز لك موعد ولم يُطلب منك دفع شيء. إن أردت البدء فاحجز من «مواعيدي» أو اتصل بالعيادة.
-        </Message>
-      </Phone>
-    );
+  if (step === 'sent') return <Sent big={big} title={title} what={what} onPlan={to('plan')} />;
 
-  const shown = (
-    <Shown
-      id={id}
-      items={items}
-      until={until}
-      changing={before !== null}
-      latest={items === AGAIN}
-    />
-  );
   const body =
     id === 'loading' ? (
       <div className="pa-wait" role="status">
@@ -239,49 +243,45 @@ export function PhoneApp({ id, big }: { id: AppCase; big: boolean }) {
         title="تعذّر فتح الخطة"
         go={<Go onClick={() => undefined}>أعد المحاولة</Go>}
       >
-        لم يصل الرد من الخادم. ملفك محفوظ.
+        تحقق من الاتصال ثم أعد المحاولة. ملفك محفوظ.
       </Message>
     ) : (
       <>
-        {shown}
+        <Shown id={id} items={items} until={until} changing={before !== null} seen={seen} />
         {proven ? null : (
           <Band tone="warning">
             <p>تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك برمز يصلك على واتساب.</p>
-            <Go
-              onClick={() => {
-                setProven(true);
-              }}
-            >
-              أرسل لي الرمز
-            </Go>
+            <Go onClick={to('code')}>أرسل لي الرمز</Go>
           </Band>
         )}
         <PhonePlan
           items={items}
           all={id === 'stopped'}
           answers={answers}
-          {...(may ? { onAnswer: answer } : {})}
-          {...(items === AGAIN ? { marks: { crown: 'تغيّر سعره', clean: 'جديد' } } : {})}
+          onAnswer={may ? answer : undefined}
+          onNone={may ? none : undefined}
+          onChange={own ? change : undefined}
+          marks={
+            seen === 'again'
+              ? { crown: CHANGED, clean: 'جديد' }
+              : seen === 'late'
+                ? { crown: CHANGED }
+                : {}
+          }
         />
         <p className="pa-quiet">
-          الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.
+          {`الأسعار بعملتها كما كتبتها العيادة.${may ? ' عندك سؤال؟ اسأل طبيبك قبل أن ترد.' : ''}`}
         </p>
       </>
     );
-  const own = !['other', 'offline', 'newer', 'stopped', 'completed'].includes(id) && proven;
   const foot = may ? (
     <>
       <p>
         {told.length === 0
           ? 'رد على ما تريد. ما تتركه يبقى معروضًا عليك.'
-          : `رددت على ${String(told.length)} من ${String(places.length)}`}
+          : `رددت على ${String(told.length)} من ${String(places.length)}، ولم تُرسل بعد`}
       </p>
-      <Go
-        disabled={told.length === 0}
-        onClick={() => {
-          setStep('last');
-        }}
-      >
+      <Go disabled={told.length === 0} onClick={to('last')}>
         راجع ردك وأرسله
       </Go>
       {before ? (
@@ -297,76 +297,15 @@ export function PhoneApp({ id, big }: { id: AppCase; big: boolean }) {
         </Go>
       ) : null}
     </>
-  ) : own && items.some(open) ? (
-    <Go soft onClick={change}>
-      غيّر ردي
-    </Go>
   ) : undefined;
   return (
     <Phone
       title={title}
       big={big}
-      onBack={toList}
+      onBack={to('list')}
       foot={['loading', 'withdrawn', 'error'].includes(id) ? undefined : foot}
     >
       {body}
     </Phone>
-  );
-}
-
-function Shown({
-  id,
-  items,
-  until,
-  changing,
-  latest,
-}: {
-  id: AppCase;
-  items: readonly Item[];
-  until: string;
-  changing: boolean;
-  latest: boolean;
-}) {
-  const offered = items.some((i) => i.state === 'offered');
-  const band = (() => {
-    if (id === 'offline')
-      return <Band>لا اتصال. ترى ما حُفظ على هاتفك اليوم 09:12. الرد يحتاج اتصالًا.</Band>;
-    if (id === 'other') return <Band>هذه خطة أبيك. تقرؤها، والرد عليها له وحده من هاتفه.</Band>;
-    if (id === 'child') return <Band>أنت ترد عن طفلك لأنه دون 18 سنة.</Band>;
-    if (id === 'expired')
-      return (
-        <Band tone="warning">
-          انتهى هذا العرض يوم 10/12/2026، فلم يعد يمكن قبوله. اطلب من العيادة عرضًا جديدًا إن كنت تريد
-          العلاج.
-        </Band>
-      );
-    if (id === 'newer')
-      return (
-        <Band tone="warning">
-          غيّرت العيادة هذا العرض، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.
-        </Band>
-      );
-    if (id === 'stopped')
-      return (
-        <Band tone="warning">أوقفت العيادة هذه الخطة يوم 20/01/2027. ما أُنجز منها باقٍ هنا.</Band>
-      );
-    if (id === 'completed') return <Band tone="success">أُنجز كل ما قبلته في هذه الخطة.</Band>;
-    if (latest)
-      return <Band>هذا أحدث عرض من طبيبك. ما قبلته من قبل باقٍ بسعره، ونسألك عن الباقي فقط.</Band>;
-    if (changing) return <Band>غيّر ما تريد ثم أرسل. لا يتغير شيء قبل أن ترسل.</Band>;
-    if (offered) return null;
-    return <Band tone="success">وصل ردك إلى العيادة. يمكنك تغييره ما دام العلاج لم يبدأ.</Band>;
-  })();
-  return (
-    <>
-      <p className="pa-quiet">{`${DOCTOR} · ${CLINIC}`}</p>
-      {offered && id !== 'newer' ? (
-        <p>
-          {items.some((i) => i.state === 'accepted') ? 'ما لم ترد عليه صالح حتى' : 'صالحة حتى'}{' '}
-          <b>{until}</b>
-        </p>
-      ) : null}
-      {band}
-    </>
   );
 }

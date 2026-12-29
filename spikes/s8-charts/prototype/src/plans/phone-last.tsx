@@ -2,9 +2,8 @@
 // the button does not do.
 import { Icon } from '@shifa/ui';
 import { type Item, money, net } from './model.ts';
-import type { Answers } from './phone-app.tsx';
 import { Band, Go, Phone } from './phone-parts.tsx';
-import { PhoneSums } from './phone-plan.tsx';
+import { type Answers, PhoneSums } from './phone-plan.tsx';
 
 const tooth = (i: Item) => (i.at.length > 3 && !i.place ? i.at : `السن ${i.at}`);
 function Group({ title, items, price }: { title: string; items: readonly Item[]; price: boolean }) {
@@ -37,7 +36,6 @@ export function Last({
   child,
   big,
   online,
-  onOnline,
   onBack,
   onSave,
 }: {
@@ -49,7 +47,6 @@ export function Last({
   child: boolean;
   big: boolean;
   online: boolean;
-  onOnline: () => void;
   onBack: () => void;
   onSave: () => void;
 }) {
@@ -70,10 +67,10 @@ export function Last({
         <>
           {online ? null : (
             <Band tone="warning">
-              <p>لا اتصال. لم يُرسل ردك، وهو محفوظ في هذه الصفحة.</p>
+              <p>انقطع الاتصال، ولم نتأكد أن ردك وصل. أعد الإرسال، ولن يُحسب مرتين.</p>
             </Band>
           )}
-          <Go onClick={online ? onSave : onOnline}>{online ? 'أؤكد ردي' : 'حاول من جديد'}</Go>
+          <Go onClick={onSave}>{online ? 'أؤكد ردي' : 'أعد الإرسال'}</Go>
           <Go soft onClick={onBack}>
             ارجع وعدّل
           </Go>

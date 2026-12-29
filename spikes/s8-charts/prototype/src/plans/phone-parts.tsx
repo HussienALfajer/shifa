@@ -21,7 +21,7 @@ export function Phone({
   title: string;
   onBack?: (() => void) | undefined;
   big: boolean;
-  /** What stays in sight above the tabs. */
+  /** What stays in sight above the tabs; with large text it follows the page, to hide none of it. */
   foot?: ReactNode;
   children: ReactNode;
 }) {
@@ -38,9 +38,10 @@ export function Phone({
           <h1>{title}</h1>
         </header>
         {children}
+        {foot && big ? <div className="pb-foot">{foot}</div> : null}
       </main>
       <div>
-        {foot ? <div className="pb-foot">{foot}</div> : null}
+        {foot && !big ? <div className="pb-foot">{foot}</div> : null}
         <nav aria-label="أقسام التطبيق">
           {TABS.map(([name, icon]) => (
             <span key={name} data-on={name === 'ملفي'}>

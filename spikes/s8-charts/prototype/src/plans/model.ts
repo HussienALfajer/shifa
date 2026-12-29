@@ -105,7 +105,11 @@ export function spread(items: readonly Item[], extra: Extra): readonly Item[] {
   });
 }
 export const DOCTOR = 'د. سمر العلي';
-export const PHASES = ['المرحلة الأولى: العاجل', 'المرحلة الثانية: التعويض', 'المرحلة الثالثة'];
+export const PHASES = [
+  'المرحلة الأولى: العاجل',
+  'المرحلة الثانية: تركيب الأسنان',
+  'المرحلة الثالثة',
+];
 
 const base = { count: 1, state: 'draft', fromChart: true, minutes: 45 } as const;
 export const ITEMS: readonly Item[] = [

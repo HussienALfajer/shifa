@@ -308,18 +308,54 @@
   border-radius: 18px;
 }
 .pb-sums {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
   padding: 12px 14px;
   border-radius: 16px;
   background: var(--shifa-color-bg-surface-raised);
 }
-.pb-sums p {
-  display: flex;
-  justify-content: space-between;
+.pb-sums > div {
+  display: grid;
+  justify-items: end;
 }
 .pb-sums b {
   font-size: 1.2em;
+}
+.pb-sums small {
+  flex: 1 0 100%;
+  color: var(--shifa-color-text-muted);
+  font-size: 0.85em;
+}
+.pb-ask[data-one] {
+  grid-template-columns: 1fr;
+}
+.pb-ask button:only-child {
+  grid-column: 1 / -1;
+}
+.pb-change {
+  flex: 1 0 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--shifa-color-border-default);
+  color: var(--shifa-color-brand-primary);
+  font-weight: 600;
+}
+.pb-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.pb-code input {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  border: 1px solid var(--shifa-color-border-strong);
+  border-radius: 14px;
+  background: var(--shifa-color-bg-surface);
+  font-size: 1.5em;
+  letter-spacing: 0.4em;
+  text-align: center;
 }
 /* Money */
 .b2-pairs,
@@ -553,6 +589,14 @@
 }
 .pb-ask button[aria-pressed="true"]::before {
   content: "✓ ";
+}
+.pb-ask button[data-no][aria-pressed="true"] {
+  border-color: var(--shifa-color-text-default);
+  background: var(--shifa-color-bg-surface-raised);
+  color: var(--shifa-color-text-default);
+}
+.pb-ask button[data-no][aria-pressed="true"]::before {
+  content: "✕ ";
 }
 .pb-last,
 .pb-last ul,
