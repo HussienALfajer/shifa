@@ -54,6 +54,7 @@ packages/  contracts · api-client-ts (generated) · api_client_dart (generated)
            i18n · web-shell (session, guard, idle timer, Vite proxy of both web apps)
            dental-chart (the pure rules of the dental chart, for the API and the screens)
            mouth (the drawing of the dental chart, solid and flat)
+           tooth-art (the outlines of the teeth, for the screen and for paper)
            domain-* (pure rules: money, queue, ortho, …) · testing (synthetic data)
 e2e/       Playwright journeys against the built API, a real database and the built web apps
 docs/      product · domain · architecture · adr · compliance · process · slices · specs · research
