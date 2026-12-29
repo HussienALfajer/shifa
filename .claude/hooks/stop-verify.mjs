@@ -7,7 +7,8 @@
 //   - `.claude/state/building` exists (/build-slice builds the slice straight through and runs
 //     its checks once at the end, ADR-0055);
 //   - another verify holds the lock, or another heavy check runs on this computer
-//     (scripts/lib/machine-queue.mjs); the tree stays unrecorded, so the next stop checks it.
+//     (scripts/lib/machine-queue.mjs); it says so, and the next stop checks the tree if it is still
+//     uncommitted, otherwise CI does.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,7 +36,15 @@ const run = spawnSync(process.execPath, [join(root, 'scripts', 'verify.mjs'), 'f
   env: { ...process.env, SHIFA_VERIFY_NO_WAIT: '1' },
   timeout: 540_000,
 });
-if (run.status === 0 || run.status === 3) process.exit(0);
+if (run.status === 0) process.exit(0);
+if (run.status === 3) {
+  process.stdout.write(
+    JSON.stringify({
+      systemMessage: 'verify did not run: another check is running. This tree is unchecked.',
+    }),
+  );
+  process.exit(0);
+}
 
 const summary = (run.stdout || run.stderr || String(run.error ?? ''))
   .trim()
