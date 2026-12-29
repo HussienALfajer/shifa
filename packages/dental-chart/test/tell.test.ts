@@ -184,6 +184,13 @@ describe('another dentist does it', () => {
   it('all of it', () => {
     const c = new Chart().plan(46, 'root_canal', { referred: true });
     expect(told(c, 46).after).toBe('يُحال إلى طبيب آخر من أجل: تنظيف الجذور وحشوها.');
+    // An extraction is never without its reason.
+    c.plan(48, 'extracted', { referred: true });
+    expect(told(c, 48).after).toBe(
+      'يُحال إلى طبيب آخر من أجل: قلع. والقلع لأنه عالق في العظم ولا يستطيع الخروج.',
+    );
+    c.plan(38, 'extracted', { referred: true, reason: null, reasonText: 'طلبه المريض.' });
+    expect(told(c, 38).after).toBe('يُحال إلى طبيب آخر من أجل: قلع. وسبب القلع: طلبه المريض.');
     expect(listed(c, 46).plan).toEqual(['تنظيف الجذور وحشوها (عند طبيب آخر)']);
   });
   it('a part of it', () => {

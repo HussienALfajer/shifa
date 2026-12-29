@@ -74,7 +74,14 @@ const sentOf = (r: ToothHeld): SentRecord => ({
   planned: isPlanned(r.values),
   seen: seenOf(r),
 });
-export const sentRecords = (mouth: Mouth): SentRecord[] => standing(mouth.records).map(sentOf);
+const placeKey = (tooth: number, beside: boolean) => `${String(tooth)} ${String(beside)}`;
+/** What stands and is in the copy: not what waits on a tooth that has no place any more. */
+export function sentRecords(mouth: Mouth): SentRecord[] {
+  const places = new Set(placesIn(mouth).map((p) => placeKey(p.tooth, p.beside)));
+  return standing(mouth.records)
+    .filter((r) => r.tooth === null || places.has(placeKey(r.tooth, r.beside)))
+    .map(sentOf);
+}
 
 export const CHANGES = ['wrong', 'ended', 'new'] as const;
 export interface CopyChange {
@@ -92,21 +99,38 @@ const changeOf = (
 
 /** What is different in `mouth` from the one that was sent, as far as the patient would see it. */
 export function changesSince(sent: readonly SentRecord[], mouth: Mouth): CopyChange[] {
-  const now = new Map(mouth.records.map((r) => [r.id, r]));
-  const old = new Set(sent.map((s) => s.recordId));
+  const now = new Map(sentRecords(mouth).map((r) => [r.recordId, r]));
+  const wrong = new Set(mouth.records.flatMap((r) => (r.ended?.how === 'wrong' ? [r.id] : [])));
+  const isSame = (a: SentRecord, b: SentRecord | undefined) =>
+    b?.item === a.item && b.planned === a.planned && b.seen === a.seen;
+  const old = new Map(sent.map((s) => [s.recordId, s]));
+  const gone = sent.filter((was) => !now.has(was.recordId));
+  const fresh = [...now.values()].filter((r) => !old.has(r.recordId));
+  // Taken off and said again in the same words, it reads as it did.
+  const again = new Set<SentRecord>();
+  for (const was of gone) {
+    const twin = fresh.find(
+      (r) =>
+        !again.has(r) &&
+        isSame(was, r) &&
+        r.tooth === was.tooth &&
+        r.beside === was.beside &&
+        r.area === was.area,
+    );
+    if (twin) again.add(was).add(twin);
+  }
   const changed = sent.flatMap((was): CopyChange[] => {
-    const held = now.get(was.recordId);
-    if (!held || held.ended) {
-      return [changeOf(was, held?.ended?.how === 'wrong' ? 'wrong' : 'ended')];
+    const is = now.get(was.recordId);
+    if (!is) {
+      return again.has(was) ? [] : [changeOf(was, wrong.has(was.recordId) ? 'wrong' : 'ended')];
     }
-    const is = sentOf(held);
     if (is.planned !== was.planned) return [changeOf(was, 'ended'), changeOf(is, 'new')];
-    return is.seen === was.seen && is.item === was.item ? [] : [changeOf(is, 'new')];
+    return isSame(was, is) ? [] : [changeOf(is, 'new')];
   });
-  const fresh = sentRecords(mouth).filter((r) => !old.has(r.recordId));
   // The units of a bridge on one tooth, or two alike, are one line.
-  const all = [...changed, ...fresh.map((r) => changeOf(r, 'new'))].map(
-    (c) => [JSON.stringify(c), c] as const,
-  );
+  const all = [
+    ...changed,
+    ...fresh.filter((r) => !again.has(r)).map((r) => changeOf(r, 'new')),
+  ].map((c) => [JSON.stringify(c), c] as const);
   return [...new Map(all).values()];
 }

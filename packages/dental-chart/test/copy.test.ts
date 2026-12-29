@@ -1,7 +1,7 @@
 // What the patient is sent (spec B-01b criteria 12, 13, 18; slice B-01-06 decisions 2, 4, 12, 14).
 import { describe, expect, it } from 'vitest';
-import { changesSince, mouthCopy, mouthOfVisits, sentRecords } from '../src/index.ts';
-import { Chart } from './chart.ts';
+import { changesSince, mouthCopy, mouthOfVisits, questionsOf, sentRecords } from '../src/index.ts';
+import { Chart, merge } from './chart.ts';
 
 const HEAD = {
   takenOn: '2026-12-28',
@@ -69,6 +69,61 @@ describe('only what signed visits wrote', () => {
     const mouth = mouthOfVisits(c.mouth, signed);
     expect(sentRecords(mouth)).toMatchObject([{ tooth: 46, item: 'crown', planned: false }]);
   });
+  const words = (c: Chart, n: number) => {
+    const { teeth } = mouthCopy(mouthOfVisits(c.mouth, signed), HEAD);
+    return teeth.find((t) => t.tooth === n && !t.beside)?.words;
+  };
+  it('still asks what merged charts disagree on when a draft wrote last before the merge', () => {
+    const [a, b] = [new Chart(40, 'a-').open('mine', '2026-11-01'), new Chart(40, 'b-')];
+    a.add(16, 'crown');
+    b.open('theirs', '2026-12-01').caries(16).open('draft', '2026-12-02').add(31, 'watch');
+    const c = merge(a, b);
+    const asked = (m: Chart['mouth']) => questionsOf(m).map((q) => q.tooth);
+    expect(asked(c.mouth)).toEqual([16]);
+    expect(asked(mouthOfVisits(c.mouth, signed))).toEqual([16]);
+    // Of a draft alone there is nothing to ask.
+    expect(asked(mouthOfVisits(c.mouth, (id) => id === 'mine'))).toEqual([]);
+  });
+  it('keeps a treatment of a draft’s plan, whatever was done with the plan before', () => {
+    const c = new Chart().open('draft', '2026-12-20').plan(36, 'filling', { surfaces: ['M', 'O'] });
+    const { id: recordId } = c.record(36, 'filling');
+    c.plan(46, 'crown').open('visit-2', '2026-12-28');
+    c.add(36, 'filling', { surfaces: ['O'], status: 'done_here' });
+    c.go({ kind: 'mark_done', recordId, doneOn: null });
+    const filling = sentRecords(mouthOfVisits(c.mouth, signed)).filter((r) => r.tooth === 36);
+    expect(filling).toHaveLength(2);
+    expect(filling.every((r) => !r.planned)).toBe(true);
+    expect(words(c, 36)).toBe(toothIn(c, 36)?.words);
+    c.wrong(46, 'crown').on('undo', 46, 'crown').done(46, 'crown');
+    expect(words(c, 46)).toBe('مغطى بتاج.');
+  });
+  it('does not give back what something signed since would have ended', () => {
+    const c = new Chart().caries(36).caries(26, ['M', 'O']).caries(35);
+    c.open('draft', '2026-12-28').add(36, 'extracted', { status: 'done_here' });
+    c.add(26, 'filling', { surfaces: ['O'], status: 'done_here' });
+    c.add(35, 'extracted', { status: 'done_here' });
+    c.open('visit-2', '2026-12-29').add(36, 'implant', { status: 'done_here' });
+    c.add(26, 'crown', { status: 'done_here' });
+    expect(words(c, 36)).toBe('زرعة مكان السن.');
+    expect(words(c, 26)).toBe('مغطى بتاج.');
+    // Nothing signed since: it is still what the last signed visit said.
+    expect(words(c, 35)).toContain('نخر');
+  });
+  it('takes a draft’s word for the tooth a signed bridge stands on', () => {
+    const c = new Chart().caries(36);
+    c.open('draft', '2026-12-28').add(36, 'extracted', { status: 'done_here' });
+    c.open('visit-2', '2026-12-29').go(
+      c.bridging(
+        [
+          [35, 'abutment'],
+          [36, 'pontic'],
+          [37, 'abutment'],
+        ],
+        'done_here',
+      ),
+    );
+    expect(words(c, 36)).not.toContain('نخر');
+  });
   it('is the same mouth when all are signed', () => {
     const c = new Chart().caries(46).plan(46, 'filling', { surfaces: ['O'] });
     expect(sentRecords(mouthOfVisits(c.mouth, () => true))).toEqual(sentRecords(c.mouth));
@@ -103,6 +158,11 @@ describe('what changed since', () => {
         [36, 'crown', false, 'new'],
       ],
     ],
+    [
+      'ended as wrong and said again in the same words',
+      (c) => c.wrong(46, 'caries').caries(46),
+      [],
+    ],
     ['one more', (c) => c.add(11, 'watch'), [[11, 'watch', false, 'new']]],
     [
       'a note, which the patient never sees',
@@ -111,5 +171,16 @@ describe('what changed since', () => {
     ],
   ])('%s', (_, change, expected) => {
     expect(since(change)).toEqual(expected);
+  });
+  it('of a tooth that has no place any more, once the dentist says which teeth there are', () => {
+    const c = new Chart(8).add(84, 'crown');
+    const sent = sentRecords(c.mouth);
+    c.open('visit-2', '2026-12-29').go({
+      kind: 'dentition',
+      recordId: c.id('dentition'),
+      teeth: { dentition: 'permanent', milkTeeth: [] },
+    });
+    expect(changesSince(sent, c.mouth)).toMatchObject([{ tooth: 84, item: 'crown', how: 'ended' }]);
+    expect(sentRecords(c.mouth)).toEqual([]);
   });
 });

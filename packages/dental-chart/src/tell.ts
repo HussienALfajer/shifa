@@ -93,12 +93,21 @@ function stateOf(own: readonly ToothHeld[]) {
 }
 type State = ReturnType<typeof stateOf>;
 
+/** Written by hand, it stays as it is. */
+const ownReason = (text: string | null) => (text ?? '').trim().replace(/[.،؛]+$/u, '');
 function whyOut({ reason, reasonText }: Pick<ToothValues, 'reason' | 'reasonText'>): string {
   const known = reason === null ? undefined : WHY[reason as ExtractionReason];
   if (known !== undefined) return `نقلع هذا السن ${known}`;
-  // Written by hand, it stays as it is.
-  const own = (reasonText ?? '').trim().replace(/[.،؛]+$/u, '');
+  const own = ownReason(reasonText);
   return own === '' ? 'نقلع هذا السن.' : `نقلع هذا السن، والسبب: ${own}.`;
+}
+
+/** The same of an extraction another dentist does. */
+function whyThere({ reason, reasonText }: Pick<ToothValues, 'reason' | 'reasonText'>): string {
+  const known = reason === null ? undefined : WHY[reason as ExtractionReason];
+  if (known !== undefined) return `والقلع ${known}`;
+  const own = ownReason(reasonText);
+  return own === '' ? '' : `وسبب القلع: ${own}.`;
 }
 
 /** What a planned bridge does here: null, it is no unit of one. */
@@ -160,8 +169,9 @@ const planned = (plan: readonly ToothHeld[], sent = false) =>
 function afterOf(mouth: Mouth, state: State): string {
   const others = planned(state.plan, true);
   if (others.length === 0) return stepsOf(mouth, state);
+  const out = state.plan.find((r) => r.values.item === 'extracted' && r.values.referred);
   return others.length === planned(state.plan).length
-    ? `يُحال إلى طبيب آخر من أجل: ${others.join('، ')}.`
+    ? said([`يُحال إلى طبيب آخر من أجل: ${others.join('، ')}.`, out ? whyThere(out.values) : ''])
     : `${stepsOf(mouth, state)} ومنه عند طبيب آخر: ${others.join('، ')}.`;
 }
 
