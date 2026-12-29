@@ -34,6 +34,7 @@ Reviewers: `reviewer`, `critic`. Not provable here: a real phone and TalkBack.
 - **A tooth's plan mark follows its words**, also for a treatment without a shape of its own (fluoride, a sealant).
 
 ## Locked test changes
+- `scripts/test/shifa-ui-goldens-skip.test.mjs`: seven golden files, with the mouth's.
 - `packages/dental-chart/test/tell.test.ts`: a bridged gap has the kind `has`, not `gone`: the list called it missing beside a drawing that shows it treated.
 - `packages/mouth/test/patient.test.ts` went with the flat arches it tested; `still.test.ts` and `still-mouth.test.tsx` hold the same promises for the still picture.
 - `packages/web-shell/test/b01-send.test.tsx`: the tooth is pressed in the list there, because the simulated page draws no picture; the press on the picture moved to the journey `clinic-web-b01-reading.spec.ts`, on the built app.
