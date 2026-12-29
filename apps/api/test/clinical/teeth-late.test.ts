@@ -112,7 +112,7 @@ describe('a morning without a connection (criterion 19)', () => {
     const said = '2020-01-01T03:00:00.000Z';
     await wrote(w, doctor.cookie, visitId, ...all.map((c) => ({ ...c, deviceTime: said })));
     const kept = await keptCommands(all.map((c) => c.commandId));
-    expect(kept.map((c) => c.deviceTime.toISOString())).toEqual(all.map(() => said));
+    expect(kept.map((c) => c.deviceTime?.toISOString())).toEqual(all.map(() => said));
     const rows = await eventRows(visitId);
     expect(rows.every((e) => e.writtenAt.getUTCFullYear() > 2020 && e.day > '2021')).toBe(true);
   });

@@ -1,6 +1,6 @@
 # B-01-03 API: late sending, conflicts, merge, export and dental lists
 
-Status: In progress · Tier: T0 (clinical records, chart merge, export) · PR: auto-merge · Branch: the thread's
+Status: Done (2026-12-29) · Tier: T0 (clinical records, chart merge, export) · PR: auto-merge · Branch: the thread's
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), criteria 17, 19, 20 on the server, Edge cases, Privacy · [contract](../specs/dental/B-01-screen-contract.md), rows owned by B-01-03 · Requirements: DEN-49, DEN-62
 Needs: B-01-02. Decisions: ADR-0031, ADR-0057, OD-17.
 
@@ -39,11 +39,14 @@ The design is in [dental-chart.md](../architecture/dental-chart.md), from "Late 
 - `visits.test.ts` (the package) and the lists' tests: a diagnosis has a code and a list version; the platform has eight lists.
 
 ## Evidence
-2026-12-29, on the last tree of each: `packages/dental-chart` 360 tests; `packages/db` guards, isolation and lists 423; `apps/api` `clinical`, `clinical-lists`, `patients`, `architecture`, `telemetry`, `exports`, `entitlements`, `capabilities`, `team` and `identity` 1,401 (two of `table-access` failed, were fixed and run again), and the dental files again after the review; `web-shell` lists 29. Typecheck and lint of the changed packages. The new tab was looked at in the browser, wide and phone.
+2026-12-29, on the last tree of each: `packages/dental-chart` 361 tests; `packages/db` guards, isolation and lists 423; `apps/api` `clinical`, `clinical-lists`, `patients`, `architecture`, `telemetry`, `exports`, `entitlements`, `capabilities`, `team` and `identity` 1,401 (two of `table-access` failed, were fixed and run again), and the dental files again after the review; `web-shell` lists 29. Typecheck and lint of the changed packages. The new tab was looked at in the browser, wide and phone.
 
 ## Review
 - `critic` on the list's tab: six points, all taken (a dentist is named as the reviewer; plainer texts; no machine key beside a diagnosis).
 - `reviewer` and `security-reviewer` on `3d2b97c0`. One high: after an answer that kept both, a later treatment taken back ended one of the two. Five medium: the kind of teeth after two merges; records after a merge shown as the other chart's; a change of the last event before a merge; a write on a merged chart told of other teeth without its `dental.chart_viewed` row; fifty `settle` on a chart filled by a script held the API for up to minutes (now 3.4 s on 9,800 events, and 0.01 s on a full one). Two low: an answer given in other charts; a write that waited for a merge now holds the chart it is moved to before the visit (`lockVisit`). All fixed, with tests but for the last, which needs two merges in one write.
+- Second look, `reviewer` on `8a0cc738`: the high one had a remainder (a treatment the answer gave back could still end the kept record); fixed with its test, and 9,000 random sequences of merged charts, each write taken back, all give the mouth they had.
+- Second look, `security-reviewer` on `8a0cc738`: one medium, a `settle` of the whole mouth on a chart merged tens of times asked every question again for each merge (2 s on 30 charts and 4,800 events, now 0.1 s: asked once).
+- Both remainders were fixed after the second and last round, and not looked at again by a reviewer.
 
 ## Stopped at
 Finished. Left: [backlog](../backlog/from-B-01-03.md).

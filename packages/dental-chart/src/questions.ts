@@ -167,9 +167,15 @@ function askedBy(mouth: Mouth, merge: Merge, order: Order, answers: Answers): As
     .map((r) => ({ merge, tooth: versionKey(r), same: false, records: [r] }));
   return [...both, ...outOfPlace].filter((a) => !answers.on(a.records, before));
 }
-function allAsked(mouth: Mouth, order: Order): Asked[] {
+const ALL_ASKED = new WeakMap<Mouth, readonly Asked[]>();
+/** Kept for the mouth: one command about it asks once for each merged chart. */
+function allAsked(mouth: Mouth, order: Order): readonly Asked[] {
+  const known = ALL_ASKED.get(mouth);
+  if (known) return known;
   const answers = answersIn(mouth, order);
-  return mouth.merges.flatMap((merge) => askedBy(mouth, merge, order, answers));
+  const asked = mouth.merges.flatMap((merge) => askedBy(mouth, merge, order, answers));
+  ALL_ASKED.set(mouth, asked);
+  return asked;
 }
 /** One chart is the visits that no merge tells apart; what came after a merge is the kept one's. */
 const chartOf = (mouth: Mouth) => (r: Held) =>
@@ -231,20 +237,20 @@ export function saidBefore(mouth: Mouth, dropped: Held, keep: ReadonlySet<string
 }
 
 /**
- * Whether two records came from two charts and stand side by side: no dentist answered about the two
- * yet, or one let both stand. Neither ends the other then, nor when it is given back.
+ * Whether a record given back stays beside one that came from the other chart: no dentist answered
+ * about the two yet, or the answer kept it, whatever else that answer let stand or gave back.
  */
-export function apartIn(mouth: Mouth): (a: Held, b: Held) => boolean {
+export function apartIn(mouth: Mouth): (given: Held, other: Held) => boolean {
   if (mouth.merges.length === 0) return () => false;
   const order = orderIn(mouth);
   const answers = answersIn(mouth, order);
-  return (a, b) =>
+  return (given, other) =>
     mouth.merges.some((merge) => {
       const before = order.get(merge.last) ?? -1;
-      const isOld = [a, b].every((r) => addedAt(order, r) <= before);
-      if (!isOld || !isAcross(merge, a, b)) return false;
-      const answer = answers.on([a, b], before);
-      return !answer || (answers.isKeptBy(answer, a) && answers.isKeptBy(answer, b));
+      const isOld = [given, other].every((r) => addedAt(order, r) <= before);
+      if (!isOld || !isAcross(merge, given, other)) return false;
+      const answer = answers.on([given, other], before);
+      return !answer || answers.isKeptBy(answer, given);
     });
 }
 

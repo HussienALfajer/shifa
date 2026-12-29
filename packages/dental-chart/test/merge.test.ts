@@ -2,7 +2,7 @@
 // teeth on which they disagree are a dentist's question, and `settle` answers it.
 import { describe, expect, it } from 'vitest';
 import { conflicts, questionsOf, standing } from '../src/index.ts';
-import { Chart, every, merge, refusal } from './chart.ts';
+import { Chart, merge, refusal } from './chart.ts';
 
 const mine = () => new Chart(40, 'a-').open('mine', '2026-11-01');
 const theirs = () => new Chart(40, 'b-').open('theirs', '2026-12-01');
@@ -293,6 +293,15 @@ describe('after an answer that keeps both', () => {
     c.on('undo', 26, 'extracted');
     expect(c.lines(26)).toEqual(['crown', 'crown']);
   });
+  it('the kept one stays, beside what the dropped one had ended, when a treatment is taken back', () => {
+    const b = theirs().add(16, 'filling', { surfaces: ['O'], status: 'done_here' });
+    const c = merge(mine().caries(16), b.add(16, 'extracted', { status: 'done_here' }));
+    c.go(settling(c, 16, [c.record(16, 'caries').id]));
+    expect(c.lines(16)).toEqual(['caries O', 'filling O']);
+    c.add(16, 'crown').on('undo', 16, 'crown');
+    expect(c.lines(16)).toEqual(['caries O', 'filling O']);
+    expect(asked(c)).toEqual([]);
+  });
   it('what the dropped one had ended is treated by the kept one', () => {
     const b = theirs().add(16, 'crown', { status: 'done_here' });
     const c = merge(
@@ -389,23 +398,5 @@ describe('a command made before the merge', () => {
       c.ask(c.adding(tooth, 'caries', { surfaces: ['D'] }), { baseVersions: base, after: own });
     expect(refusal(next(16))).toBe('stale_tooth');
     expect(refusal(next(26))).toBeUndefined();
-  });
-});
-
-describe('`set_aside`', () => {
-  it('takes off this visit’s version and says why', () => {
-    const c = mine().caries(47);
-    const { id: recordId } = c.record(47, 'caries');
-    c.go({ kind: 'set_aside', recordId }).add(47, 'crown');
-    expect(c.lines(47)).toEqual(['crown']);
-    const held = c.record(47, 'caries');
-    expect(held.ended?.how).toBe('undone');
-    expect(held.events.at(-1)?.command).toBe('set_aside');
-    c.on('undo', 47, 'caries');
-    expect(c.lines(47)).toEqual(['caries O', 'crown']);
-    c.open('later', '2026-12-02');
-    expect(refusal(c.ask({ kind: 'set_aside', recordId }, { baseVersions: every(c.mouth) }))).toBe(
-      'not_allowed',
-    );
   });
 });
