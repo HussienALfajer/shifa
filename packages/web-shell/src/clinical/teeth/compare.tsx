@@ -140,8 +140,7 @@ function eventWords(text: DentalText, { mouth }: TeethView, e: ToothEvent): stri
       ? `${what} (${text('endedWrong', { reason: e.end.reason ?? '' })})`
       : null;
   if (e.kind === 'undone') return text('didRemoved', { what });
-  if (e.subject === 'tooth' && 'values' in e)
-    return valuesWords(text, e.tooth, e.values as ToothValues);
+  if (e.subject === 'tooth' && 'values' in e) return valuesWords(text, e.tooth, e.values);
   return what;
 }
 

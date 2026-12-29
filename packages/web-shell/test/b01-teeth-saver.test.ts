@@ -96,7 +96,7 @@ describe('a record', () => {
     own.saver.write(adding('watch', 36));
     expect(await own.saver.flush()).toBe('saved');
     const all = own.sent.flatMap((b) => b.commands);
-    expect(all.map((c) => [c.kind, c.after?.length ?? 0])).toEqual([
+    expect(all.map((c) => [c.kind, c.after.length])).toEqual([
       ['add', 0],
       ['change', 1],
       ['add', 0],

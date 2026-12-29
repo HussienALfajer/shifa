@@ -14,7 +14,6 @@ import {
   mouthOf,
   questionsOf,
   type Refusal,
-  type Said,
   type ToothEvent,
   type ToothValues,
   versionKey,
@@ -23,10 +22,10 @@ import { must } from './a03-support.ts';
 import { AID, ZONE } from './a04-support.ts';
 import { buttonNamed, one } from './a05d-support.ts';
 import { a07Api, VISIT_ID, type Visit, visit } from './a07-visit-support.ts';
+import { commandOf, type Sent } from './b01-teeth-command.ts';
 import { click, flush } from './render.tsx';
 import { type FakeApi, json } from './support.ts';
 
-export type Sent = Schemas['ToothCommand'];
 type Result = Schemas['WriteTeethResult'];
 type Writer = Schemas['ToothWriter'];
 type Stored = ToothEvent & { readonly writtenAt: string; readonly byName: string };
@@ -47,93 +46,13 @@ export const TEETH_API = `/api/clinical/visits/${VISIT_ID}/teeth`;
 export const MOUTH_API = `/api/clinical/patients/${visit().patient.id}/teeth`;
 export const FAVOURITES_API = '/api/me/dental-favourites';
 
+export type { Sent } from './b01-teeth-command.ts';
+
 let made = 0;
 export const nextId = () => {
   made += 1;
   return `6d2e8a10-7d1b-4e7a-9a40-${String(made).padStart(12, '0')}`;
 };
-
-const saidOf = ({
-  status,
-  surfaces,
-  detail,
-  detailText,
-  reason,
-  reasonText,
-  referred,
-  doneOn,
-}: Partial<Sent>): Partial<Said> =>
-  Object.fromEntries(
-    Object.entries({
-      status,
-      surfaces,
-      detail,
-      detailText,
-      reason,
-      reasonText,
-      referred,
-      doneOn,
-    }).filter(([, value]) => value !== undefined),
-  );
-
-function commandOf(c: Sent): Command {
-  const common = {
-    commandId: c.commandId,
-    baseVersions: new Map(c.baseVersions.map((v) => [v.tooth, v.version] as const)),
-    after: c.after ?? [],
-    ends: c.ends ?? [],
-  };
-  const recordId = c.recordId ?? '';
-  const tooth = c.tooth ?? 0;
-  switch (c.kind) {
-    case 'add':
-      return {
-        ...common,
-        kind: 'add',
-        item: must(c.item, 'item'),
-        said: saidOf(c),
-        parts: must(c.parts, 'parts').map((p) => ({
-          ...{ tooth: null, beside: false, area: null, role: null },
-          ...p,
-        })),
-        groupId: c.groupId ?? null,
-      };
-    case 'change':
-      return { ...common, kind: 'change', recordId, said: saidOf(c) };
-    case 'mark_done':
-      return { ...common, kind: 'mark_done', recordId, doneOn: c.doneOn ?? null };
-    case 'mark_wrong':
-      return { ...common, kind: 'mark_wrong', recordId, reason: must(c.wrongReason, 'why') };
-    case 'remove':
-    case 'set_aside':
-    case 'undo':
-      return { ...common, kind: c.kind, recordId };
-    case 'settle':
-      return { ...common, kind: 'settle', recordId, tooth: c.tooth ?? null, keep: c.keep ?? [] };
-    case 'dentition':
-      return {
-        ...common,
-        kind: 'dentition',
-        recordId,
-        teeth: { dentition: must(c.dentition, 'dentition'), milkTeeth: c.milkTeeth ?? [] },
-      };
-    case 'note':
-      return { ...common, kind: 'note', recordId, tooth, text: must(c.text, 'text') };
-    case 'diagnosis':
-      return {
-        ...common,
-        kind: 'diagnosis',
-        recordId,
-        tooth,
-        diagnosis: {
-          kind: c.diagnosisKind ?? 'caries',
-          text: c.text ?? `من القائمة: ${c.diagnosisCode ?? ''}`,
-          code: c.diagnosisCode ?? null,
-          listVersion: c.listVersion ?? null,
-        },
-      };
-  }
-}
 
 const PASSING = ['earlier_missing', 'visit_signed', 'command_id_taken'];
 const values = (v: ToothValues) => ({ ...v, surfaces: [...v.surfaces] });
@@ -173,6 +92,8 @@ export class FakeMouth {
     const command = commandOf({
       commandId: nextId(),
       deviceTime: this.#now(),
+      after: [],
+      ends: [],
       baseVersions: [
         ...versions,
         ...all
@@ -180,7 +101,7 @@ export class FakeMouth {
           .map((tooth) => ({ tooth, version: 0 })),
       ],
       ...sent,
-    } as Sent);
+    });
     const decided = this.#decide(command, visitId, day, 'dentist');
     if ('refused' in decided) throw new Error(`put: ${JSON.stringify(decided.refused)}`);
     this.#write(decided.events, by);
@@ -256,7 +177,7 @@ export class FakeMouth {
     return {
       applied: result.flatMap(({ commandId, teeth, refused }) =>
         refused ? [] : [{ commandId, teeth }],
-      ) as Result['applied'],
+      ),
       refused: result.flatMap(({ commandId, refused }) =>
         refused
           ? [
@@ -270,7 +191,7 @@ export class FakeMouth {
               },
             ]
           : [],
-      ) as Result['refused'],
+      ),
       mouth: this.#part((r) => touched.has(versionKey(r)) || named.has(r.id), touched, {
         visitId: VISIT_ID,
         day: TODAY,
@@ -291,7 +212,7 @@ export class FakeMouth {
       return answer;
     };
     if (!this.isDraft) return no({ code: 'visit_signed' });
-    const before = (c.after ?? []).map((id) => this.answers.get(id));
+    const before = c.after.map((id) => this.answers.get(id));
     if (before.includes(undefined)) return no({ code: 'earlier_missing' });
     if (before.some((a) => a?.refused)) return no({ code: 'earlier_refused' });
     const decided = this.#decide(commandOf(c), VISIT_ID, TODAY, as);

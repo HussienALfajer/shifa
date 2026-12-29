@@ -37,6 +37,8 @@ export interface Seeded {
   turnsAdmin: SeededPerson;
   /** The A-11b-06 journeys': links the platform's number. */
   patientsAdmin: SeededPerson;
+  /** The B-01-05 journeys': gives a clinic the dental chart, verifies its dentist. */
+  dentalAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

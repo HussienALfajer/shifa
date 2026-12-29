@@ -11,7 +11,7 @@ import { useChartTeeth } from './use-teeth.ts';
 /** Nothing is recorded here, so nothing is offered first. */
 const NONE: Favourites = {
   lists: { adult: [], child: [] },
-  toggle: () => undefined,
+  toggle: null,
   failed: false,
 };
 

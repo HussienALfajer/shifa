@@ -31,13 +31,12 @@ function markOf(text: DentalText, visit: Visit, { view, online, kept }: VisitTee
     const words = text(kept.keeps ? 'markWaiting' : 'markWaitingHere', { count: state.count });
     return [online ? 'clock' : 'wifi-slash', words, WARN, true];
   }
-  if (state.kind === 'refused') return ['warning', text('markRefused'), BAD, true];
+  if (state.kind !== 'saved') return ['warning', text('markRefused'), BAD, true];
   // Nothing waits; the green word alone would read as «connected».
   if (!online) return ['wifi-slash', text('markSavedOffline'), WARN, true];
-  const at = state.kind === 'saved' ? state.at : null;
-  return at === null
+  return state.at === null
     ? ['cloud-check', text('markOpened', time(visit.createdAt)), GOOD, false]
-    : ['cloud-check', text('markSavedAt', time(at)), GOOD, false];
+    : ['cloud-check', text('markSavedAt', time(state.at)), GOOD, false];
 }
 
 export function TeethMark({

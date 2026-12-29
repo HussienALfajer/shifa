@@ -122,7 +122,8 @@ function useTeethOf({
   if (active && !opened) setOpened(true);
   const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made });
   const rec = useRecording({ page: teeth, writes: records, text, phone, active });
-  const favourites = useFavourites(tenantId, records && opened);
+  // An assistant records with those everybody starts from.
+  const favourites = useFavourites(tenantId, records && opened && visit.own);
   return { text, phone, active, records, teeth, rec, favourites };
 }
 

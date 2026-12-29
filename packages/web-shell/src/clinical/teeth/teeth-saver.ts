@@ -8,7 +8,7 @@
 // * A visit signed meanwhile, or a right that was taken away, takes nothing more: what was not sent
 //   stays, to be read.
 import type { Schemas } from '@shifa/api-client-ts';
-import type { Decision, Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
+import type { Decision, Mouth, Refusal } from '@shifa/dental-chart';
 import { type Choices, type Keep, type KeptClash, stepsOf, theirsOf, writersOf } from './clash.ts';
 import {
   type Draft,
@@ -21,14 +21,10 @@ import {
   type Writer,
   wireOf,
 } from './command.ts';
-import {
-  type Fact,
-  isBehind,
-  joined,
-  type MouthRead,
-  type ServerMouth,
-  type VisitFact,
-} from './server-mouth.ts';
+import { type Fact, isBehind, joined, type MouthRead, type ServerMouth } from './server-mouth.ts';
+import type { TeethEnd, TeethState, TeethView } from './teeth-view.ts';
+
+export type { Clash, TeethEnd, TeethState, TeethView } from './teeth-view.ts';
 
 type Body = Schemas['WriteTeethRequest'];
 type Result = Schemas['WriteTeethResult'];
@@ -55,32 +51,6 @@ export interface KeptTeeth {
   readonly queue: readonly Queued[];
   readonly clashes: readonly KeptClash[];
   readonly refused: readonly KeptRefusal[];
-}
-export interface Clash extends KeptClash {
-  /** Who else wrote on the teeth; null: no longer a member. */
-  readonly by: readonly (string | null)[];
-  /** What they wrote, in its order. */
-  readonly theirs: readonly ToothEvent[];
-}
-
-export type TeethState =
-  | { kind: 'saved'; at: string | null }
-  | { kind: 'sending' | 'waiting' | 'conflict' | 'refused'; count: number }
-  | { kind: 'closed'; code: string; count: number };
-export type TeethEnd = 'saved' | 'conflict' | 'refused' | 'failed';
-
-export interface TeethView {
-  /** With what waits; null until the mouth was read. */
-  readonly mouth: Mouth | null;
-  /** As it was read last: the day, who writes, the diagnoses. */
-  readonly read: MouthRead | null;
-  /** Of each event, who wrote it and when: the server's, and what waits here. */
-  readonly facts: ReadonlyMap<string, Fact>;
-  readonly visits: ReadonlyMap<string, VisitFact>;
-  readonly state: TeethState;
-  readonly clashes: readonly Clash[];
-  readonly refusals: readonly KeptRefusal[];
-  readonly canUndo: boolean;
 }
 export type Written =
   | { readonly done: Queued; readonly ended: readonly string[] }

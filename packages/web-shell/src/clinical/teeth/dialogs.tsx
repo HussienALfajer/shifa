@@ -5,6 +5,7 @@ import {
   type Detail,
   EXTRACTION_REASONS,
   type ExtractionReason,
+  type Status,
   type ToothHeld,
 } from '@shifa/dental-chart';
 import {
@@ -32,7 +33,8 @@ import {
   placeWords,
   statusWords,
 } from './text.ts';
-import type { Recording, Waiting } from './use-recording.ts';
+import type { Recording } from './use-recording.ts';
+import type { Waiting } from './use-writing.ts';
 
 /** The contract's limits. */
 const REASON_MAX = 80;
@@ -153,6 +155,15 @@ export function Before({
     </Ask>
   );
 }
+
+const WHEN_OF = new Map([
+  ['done_here', 'today'],
+  ['here_before', 'here'],
+  ['elsewhere', 'elsewhere'],
+] as const satisfies readonly (readonly [Status, string])[]) as ReadonlyMap<
+  Status,
+  'today' | 'here' | 'elsewhere'
+>;
 
 function Wrong({
   date,
@@ -309,11 +320,7 @@ export function More({
           label={text(record.values.item === 'extracted' ? 'whenOut' : 'whenMade')}
           ask={text(record.values.item === 'extracted' ? 'whenOut' : 'whenMade')}
           all={whensOf(text)}
-          value={
-            ({ done_here: 'today', here_before: 'here', elsewhere: 'elsewhere' } as const)[
-              record.values.status as 'done_here'
-            ] ?? null
-          }
+          value={WHEN_OF.get(record.values.status) ?? null}
           onPick={close((when) => {
             acts.when(record, when);
           })}

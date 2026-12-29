@@ -5,13 +5,11 @@
 import {
   archOf,
   bridgeUnits,
-  ITEM_RULES,
   type Item,
   isGone,
   isMilk,
   isUpper,
   type Mouth,
-  mustAsk,
   type Role,
   type Surface,
   sharesPlace,
@@ -19,69 +17,35 @@ import {
   stands,
   type ToothHeld,
 } from '@shifa/dental-chart';
-import { digitOf, useTyped } from '@shifa/mouth';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Draft } from './command.ts';
+import { useState } from 'react';
 import type { Whose } from './data.ts';
-import type { Checked, Written } from './teeth-saver.ts';
+import { addOf, bridgeOf, isOnSurfaces, startAction } from './drafts.ts';
 import {
   type DentalText,
-  didLine,
   draftWords,
-  endedWords,
-  listed,
   nameOf,
-  placeWords,
-  planName,
   surfacesWords,
   teethWords,
   whyWords,
 } from './text.ts';
+import { useKeys } from './use-keys.ts';
 import type { TeethPage } from './use-teeth.ts';
+import { type Reason, useWriting, type Waiting } from './use-writing.ts';
 
 export type Layer = 'existing' | 'planned';
-type AddDraft = Extract<Draft, { kind: 'add' }>;
-export interface Reason {
-  reason?: string;
-  reasonText?: string;
-}
-/** A record that is not made before the dentist has seen what it does. */
-export interface Waiting {
-  readonly title: string;
-  readonly action: string;
-  /** The tooth goes out, or has gone out: what makes it bleed is said again. */
-  readonly out: boolean;
-  /** What it would end, each in words. */
-  readonly ends: readonly string[];
-  readonly asksReason: boolean;
-  readonly finish: (reason: Reason) => void;
-}
 interface Bridge {
   readonly span: readonly number[];
   readonly roles: Readonly<Record<number, Role>>;
 }
 export type Words = 'note' | 'diagnosis';
-/** What is said beside a write, where its own words are not enough. */
-interface Telling {
-  what?: string | undefined;
-  after?: string | undefined;
-  no?: 'lineNothing' | 'lineNotRemoved' | 'lineNotChanged' | undefined;
-}
 
-export const isOnSurfaces = (item: Item) => ITEM_RULES[item].on === 'surfaces';
 export const recordsAt = (mouth: Mouth, n: number): ToothHeld[] =>
   standing(mouth.records).filter((r) => r.tooth === n);
 /** Of a treatment: it can be renewed. */
 const RENEWED: readonly Item[] = ['filling', 'crown', 'root_canal'];
 
-const inField = (target: EventTarget | null) =>
-  document.querySelector('[role$="dialog"][aria-modal="true"], dialog:modal') !== null ||
-  (target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      target.closest('input, textarea, select, [role$="dialog"]') !== null));
-
 export function useRecording({
-  page: { saver, view, visitId },
+  page,
   writes,
   text,
   phone,
@@ -96,6 +60,7 @@ export function useRecording({
   /** The teeth are what is on the screen: they have the keys. */
   active: boolean;
 }) {
+  const { saver, view, visitId } = page;
   const [chosen, setChosen] = useState<number | null>(null);
   const [picked, setPicked] = useState<readonly Surface[]>([]);
   const [layer, setLayer] = useState<Layer>('existing');
@@ -112,8 +77,6 @@ export function useRecording({
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   /** Which words are open under a tooth, by its number. */
   const [words, setWords] = useState<Readonly<Record<number, Words | null>>>({});
-  /** What a step was called where its command does not say it, for its undo. */
-  const called = useRef(new Map<string, string>());
 
   const { mouth } = view;
   const writing = !writes || view.state.kind === 'closed' ? null : (view.read?.writing ?? null);
@@ -123,112 +86,20 @@ export function useRecording({
   const surfaces = isBare || readOnly ? [] : picked;
   const planned = layer === 'planned';
 
-  const sentences = (...all: (string | undefined)[]) =>
-    all.filter((s) => s !== undefined && s !== '').join(' ');
-  const refuse = (
-    checked: Exclude<Written, { done: unknown }>,
-    on: readonly number[],
-    no: Telling['no'],
-  ) => {
-    const why =
-      'held' in checked
-        ? text('whyHeld', { teeth: heldWords(checked.held) })
-        : whyWords(text, checked.refused, on);
-    setAsked(null);
-    setSaid(text(no ?? 'lineNothing', { why }));
-  };
-  const heldWords = (teeth: readonly number[]) =>
-    teeth.map((t) => (t === 0 ? text('whole') : String(t))).join('، ');
-
-  /** Written at once, and said. */
-  const put = (draft: Draft, { what, after, no }: Telling = {}): boolean => {
-    if (mouth === null) return false;
-    const out = saver.write(draft);
-    if (!('done' in out)) {
-      refuse(out, 'tooth' in draft && draft.tooth ? [draft.tooth] : [], no);
-      return false;
-    }
-    if (what !== undefined) called.current.set(out.done.commandId, what);
-    const told = what ?? draftWords(text, draft, mouth, out.done.teeth);
-    const lost = endedWords(text, mouth, saver.view().mouth, out.ended);
-    // A record that is taken off or found wrong ends itself: that is what was said.
-    const tells = lost !== '' && !['remove', 'mark_wrong', 'settle', 'note'].includes(draft.kind);
-    setSaid(
-      sentences(didLine(text, draft, told), tells ? text('lineEnded', { what: lost }) : '', after),
-    );
-    setPicked([]);
-    setAsked(null);
-    return true;
-  };
-  /** What of `ids` the person is asked about before `item` ends it. */
-  const askedEnds = (item: Item, ids: readonly string[]): string[] => {
-    if (mouth === null) return [];
-    const ends = mouth.records.filter((r) => ids.includes(r.id)).map((record) => ({ record }));
-    return [
-      ...new Set(
-        mustAsk(item, ends).map(({ record }) =>
-          listed([placeWords(text, record), planName(text, record.values)]),
-        ),
-      ),
-    ];
-  };
-  const endsOf = (checked: Checked) => ('ends' in checked ? checked.ends : []);
-  /** Asked about first where it would end what the person did not speak of. */
-  const attempt = (
-    draft: Draft,
-    {
-      item,
-      title,
-      action,
-      telling,
-      done,
-    }: {
-      item: Item;
-      title: string;
-      action: string;
-      telling?: Telling;
-      done?: () => void;
+  const { refuse, heldWords, put, askedEnds, endsOf, attempt, write, calledOf } = useWriting({
+    page,
+    text,
+    n,
+    onSaid: setSaid,
+    onRecorded: (done) => {
+      setAsked(null);
+      if (done) setPicked([]);
     },
-  ) => {
-    const checked = saver.check(draft);
-    if (!('ends' in checked)) {
-      refuse(checked, n === null ? [] : [n], telling?.no);
-      return;
-    }
-    const finish = () => {
-      if (put({ ...draft, ends: checked.ends }, telling)) done?.();
-    };
-    const ends = askedEnds(item, checked.ends);
-    if (ends.length === 0) finish();
-    else setWait({ title, action, out: item === 'extracted', ends, asksReason: false, finish });
-  };
-
-  /** Written with all it ends, which its own words say or undo gives back. */
-  const write = (draft: Draft, telling: Telling = {}): boolean => {
-    const checked = saver.check(draft);
-    if ('ends' in checked) return put({ ...draft, ends: checked.ends }, telling);
-    refuse(checked, n === null ? [] : [n], telling.no);
-    return false;
-  };
-
-  const addDraft = (item: Item, teeth: readonly number[], reason: Reason): AddDraft => ({
-    kind: 'add',
-    item,
-    said: {
-      ...(planned ? { status: 'planned' as const } : {}),
-      ...(isOnSurfaces(item) ? { surfaces } : {}),
-      ...reason,
-    },
-    parts: teeth.map((tooth) => ({
-      recordId: crypto.randomUUID(),
-      tooth,
-      beside: false,
-      area: null,
-      role: null,
-    })),
-    groupId: null,
-    ends: [],
+    onAsk: setWait,
   });
+
+  const addDraft = (item: Item, teeth: readonly number[], reason: Reason) =>
+    addOf(item, teeth, { planned, surfaces, reason });
   /** One record on each of the teeth, and one step to undo; those that cannot have it are named. */
   const start = (item: Item, on: readonly number[]) => {
     const asksReason = item === 'extracted' && planned;
@@ -344,20 +215,7 @@ export function useRecording({
           proposed: u.role,
           role: bridge.roles[u.tooth] ?? u.role,
         }));
-  const bridgeDraft = (): AddDraft => ({
-    kind: 'add',
-    item: 'bridge',
-    said: planned ? { status: 'planned' } : {},
-    parts: units.map(({ tooth, role }) => ({
-      recordId: crypto.randomUUID(),
-      tooth,
-      beside: false,
-      area: null,
-      role,
-    })),
-    groupId: crypto.randomUUID(),
-    ends: [],
-  });
+  const bridgeDraft = () => bridgeOf(units, planned);
 
   const take = (item: Item) => {
     const values = { item, status: planned ? ('planned' as const) : ('existing' as const) };
@@ -412,9 +270,8 @@ export function useRecording({
       setSaid(text('lineNotUndone', { why: whyWords(text, out.refused) }));
       return;
     }
-    const { commandId, draft, teeth } = out.undone;
-    const what = called.current.get(commandId) ?? draftWords(text, draft, mouth, teeth);
-    setSaid(text('lineUndone', { what }));
+    const { teeth } = out.undone;
+    setSaid(text('lineUndone', { what: calledOf(out.undone) }));
     setAsked(null);
     setBridge(null);
     setMany(null);
@@ -423,41 +280,22 @@ export function useRecording({
     if (teeth.length === 1 && only) setChosen(only);
   };
 
-  const [typed, type] = useTyped((number) => {
-    if (mouth !== null && stands(mouth.teeth, number)) {
-      press(number, null);
-      return;
-    }
-    if (many === null) choose(null);
-    setSaid(text('lineNoTooth', { number: String(number) }));
-  });
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    // A note is being written, or a question is open: the keys belong to it.
-    if (event.defaultPrevented || event.repeat || inField(event.target)) return;
-    if (event.key === 'Escape') {
+  const typed = useKeys({
+    active,
+    onTooth: (number) => {
+      if (mouth !== null && stands(mouth.teeth, number)) {
+        press(number, null);
+        return;
+      }
+      if (many === null) choose(null);
+      setSaid(text('lineNoTooth', { number: String(number) }));
+    },
+    onEscape: () => {
       if (sheet) setSheet(false);
       else dropAll();
-      return;
-    }
-    // By the key's place: an Arabic keyboard writes another letter with it.
-    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.code === 'KeyZ') {
-      event.preventDefault();
-      if (!readOnly) undo();
-      return;
-    }
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (digitOf(event.key) !== null) type(event.key);
+    },
+    onUndo: readOnly ? null : undo,
   });
-  useEffect(() => {
-    if (!active) return undefined;
-    const listen = (event: KeyboardEvent) => {
-      onKey(event);
-    };
-    window.addEventListener('keydown', listen);
-    return () => {
-      window.removeEventListener('keydown', listen);
-    };
-  }, [active]);
 
   /** What to do next, while nothing else has to be said. */
   const next = () => {
@@ -472,6 +310,9 @@ export function useRecording({
     return text(sheet ? 'linePhoneOpen' : 'linePhone');
   };
 
+  const first = n ?? many?.[0] ?? (mouth?.teeth.dentition === 'primary' ? 51 : 11);
+  /** The favourites that come first: a child's own on a milk tooth (criterion 22). */
+  const whose: Whose = isMilk(first) ? 'child' : 'adult';
   return {
     visitId,
     n,
@@ -489,10 +330,7 @@ export function useRecording({
     writing,
     typed,
     line: said === '' ? next() : said,
-    /** The favourites that come first: a child's own on a milk tooth (criterion 22). */
-    whose: (isMilk(n ?? many?.[0] ?? (mouth?.teeth.dentition === 'primary' ? 51 : 11))
-      ? 'child'
-      : 'adult') as Whose,
+    whose,
     say: setSaid,
     press,
     pick,
@@ -559,8 +397,8 @@ export function useRecording({
     },
     draft: (key: string, next: string | null) => {
       setDrafts((held) => {
-        const { [key]: _, ...rest } = held;
-        return next === null ? rest : { ...rest, [key]: next };
+        const rest = Object.entries(held).filter(([k]) => k !== key);
+        return Object.fromEntries(next === null ? rest : [...rest, [key, next]]);
       });
     },
     /** A milk tooth for the permanent one of its place, or back. */
@@ -596,8 +434,3 @@ export function useRecording({
   };
 }
 export type Recording = ReturnType<typeof useRecording>;
-
-function startAction(name: string, item: Item, planned: boolean, text: DentalText): string {
-  if (item !== 'extracted') return text('takeIt', { item: name });
-  return text(planned ? 'planOut' : 'recordOut');
-}

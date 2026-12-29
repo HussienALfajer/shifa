@@ -129,7 +129,7 @@ function Row({
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <RecordMark values={values} />
-        <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col">
+        <div className="flex min-w-0 flex-1 basis-(--shifa-width-24) flex-col">
           <span className="text-data leading-heading">
             <b className="font-semibold">{name}</b>{' '}
             <span className="text-200 text-text-muted">

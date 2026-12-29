@@ -50,7 +50,8 @@ type Lists = Schemas['DentalFavourites'];
 export type Whose = keyof Lists;
 export interface Favourites {
   readonly lists: Lists;
-  readonly toggle: (whose: Whose, item: Item) => void;
+  /** Null: not a dentist's own page, whose favourites these are. */
+  readonly toggle: ((whose: Whose, item: Item) => void) | null;
   /** The last change did not reach the server: it holds until the page closes. */
   readonly failed: boolean;
 }
@@ -99,5 +100,5 @@ export function useFavourites(tenantId: string, enabled: boolean): Favourites {
       if (alive.current) setFailed(!done);
     });
   };
-  return { lists, toggle, failed };
+  return { lists, toggle: enabled ? toggle : null, failed };
 }

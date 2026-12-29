@@ -25,6 +25,9 @@ import { addMember } from './seed-a05.ts';
 const PLATFORM_NUMBER = '+963930009418';
 export const CLINIC_PHONE = '0930 012 355';
 
+/** As the verification's form names them. */
+const SPECIALTY = { general: 'طب عام', dental: 'أسنان' } as const;
+
 export const bare = (name: string) => name.replace(/^د\.\s*/, '');
 
 /** A doctor whose shift gives a time every quarter of an hour, all day. */
@@ -48,14 +51,19 @@ export async function addSlotDoctor(owner: Page, branchId: string): Promise<A04M
 }
 
 /** The three papers from the doctor's screen, the platform's yes, and the doctor's own. */
-export async function showDoctor(doctor: Page, admin: Page, member: A04Member): Promise<void> {
+export async function showDoctor(
+  doctor: Page,
+  admin: Page,
+  member: A04Member,
+  specialty: 'general' | 'dental' = 'general',
+): Promise<void> {
   const name = bare(member.name);
   const paper = (label: string) => doctor.locator(`input[type="file"][aria-label="${label}"]`);
   await doctor.goto(`${urls().clinic}/account/verification`);
   await doctor.getByRole('button', { name: 'ابدأ التوثيق' }).click();
   await doctor.getByLabel('الاسم كما في الهوية').fill(name);
   await doctor.getByRole('combobox', { name: 'الاختصاص' }).click();
-  await doctor.getByRole('option', { name: 'طب عام' }).click();
+  await doctor.getByRole('option', { name: SPECIALTY[specialty] }).click();
   await doctor.getByLabel('رقم الترخيص أو النقابة').fill('AL-20555');
   await paper('الهوية').setInputFiles(await drawPicture(doctor, 'identity.jpg', '#6d7f8a'));
   await paper('شهادة الطب').setInputFiles(writePdf('degree.pdf', 1));
@@ -78,7 +86,7 @@ export async function showDoctor(doctor: Page, admin: Page, member: A04Member): 
   await expectCall(admin, 200, 'POST', `${path}/approve`, {
     commandId: crypto.randomUUID(),
     expectVersion: review.version,
-    specialty: 'general',
+    specialty,
   });
 
   const mine = await expectCall<DoctorPublicProfile>(doctor, 200, 'GET', '/me/public-profile');

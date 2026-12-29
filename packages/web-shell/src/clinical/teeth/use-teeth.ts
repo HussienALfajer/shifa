@@ -72,7 +72,7 @@ function useRead(subject: Subject, saver: TeethSaver, enabled: boolean): TeethPa
 /** The mouth on the patient's chart, only to be read. */
 export function useChartTeeth(tenantId: string, patientId: string): TeethPage {
   const [saver] = useState(
-    () => new TeethSaver({ visitId: '', me: '', send: async () => ({ kind: 'none' }) }),
+    () => new TeethSaver({ visitId: '', me: '', send: () => Promise.resolve({ kind: 'none' }) }),
   );
   return useRead({ tenantId, patientId, visitId: null }, saver, true);
 }

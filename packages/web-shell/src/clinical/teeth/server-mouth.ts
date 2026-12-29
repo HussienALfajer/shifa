@@ -30,7 +30,7 @@ export interface ServerMouth {
   readonly order: ReadonlyMap<string, number>;
 }
 
-type AnyRecord = {
+interface AnyRecord {
   readonly id: string;
   readonly visitId: string;
   readonly visitState: VisitFact['state'];
@@ -39,7 +39,7 @@ type AnyRecord = {
   readonly beside?: boolean;
   readonly area?: string | null;
   readonly events: readonly (Schemas['MouthSettlementEvent'] & { readonly values?: unknown })[];
-};
+}
 const recordsIn = (part: MouthPart): readonly (readonly [Subject, readonly AnyRecord[]])[] => [
   ['tooth', part.records],
   ['note', part.notes],

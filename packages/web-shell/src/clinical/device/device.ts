@@ -26,6 +26,7 @@ import {
 import { sendDraft, sendRx, sendTeeth, sendWrite } from './send-kept.ts';
 import {
   type DeviceStore,
+  type DeviceView,
   draftsName,
   type KeptDraft,
   type KeptPrescription,
@@ -35,13 +36,7 @@ import {
   teethRow,
 } from './store.ts';
 
-export interface DeviceView {
-  /** The device keeps what is written without a connection. */
-  ready: boolean;
-  /** Notes kept, those of an open visit too. */
-  drafts: readonly KeptDraft[];
-  writes: readonly KeptWrite[];
-}
+export type { DeviceView } from './store.ts';
 
 export interface DeviceOptions {
   api: ShellClient['api'];
@@ -251,19 +246,15 @@ export class ClinicalDevice {
 
   /** The rest the server does not have: what is queued, and the drafts of the pages open here. */
   writes(): readonly KeptWrite[] {
+    const of = ({ id, visitId, patientName, at }: OpenPrescription | OpenTeeth) =>
+      ({ id, visitId, patientName, at, problem: null }) as const;
     const here = [...this.#drafts].flatMap((page): KeptWrite[] => {
       const draft = page.kept();
-      const { id, visitId, patientName, at } = page;
-      return draft === null
-        ? []
-        : [{ kind: 'prescription', id, visitId, patientName, at, draft, problem: null }];
+      return draft === null ? [] : [{ kind: 'prescription', ...of(page), draft }];
     });
     const teeth = [...this.#teeth].flatMap((page): KeptWrite[] => {
       const kept = page.kept();
-      const { id, visitId, patientName, at } = page;
-      return kept === null
-        ? []
-        : [{ kind: 'teeth', id, visitId, patientName, at, teeth: kept, problem: null }];
+      return kept === null ? [] : [{ kind: 'teeth', ...of(page), teeth: kept }];
     });
     const open = this.openDrafts();
     return [...this.#view.writes.filter((w) => !open.has(w.id)), ...here, ...teeth];

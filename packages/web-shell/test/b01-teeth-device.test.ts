@@ -12,15 +12,8 @@ import { TeethSaver } from '../src/clinical/teeth/teeth-saver.ts';
 import { must } from './a03-support.ts';
 import { benchOf, closeDevices, deviceOf, NAME, someone, store } from './a07-device-support.ts';
 import { VISIT_ID } from './a07-visit-support.ts';
-import {
-  DENTIST,
-  FakeMouth,
-  HELPER,
-  nextId,
-  recorded,
-  TEETH_API,
-  withTeeth,
-} from './b01-teeth-support.ts';
+import type { FakeMouth } from './b01-teeth-support.ts';
+import { DENTIST, HELPER, nextId, recorded, TEETH_API, withTeeth } from './b01-teeth-support.ts';
 
 afterEach(closeDevices);
 const lost = () => Promise.reject(new TypeError('Failed to fetch'));

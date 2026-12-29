@@ -163,9 +163,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // The patients of «عيادة رحلات مواعيد التطبيق» book and follow their turn in the app (A-11b-05,
     // patient-app-a11b05.spec.ts). The next one's patient reads their papers in the app, and deletes
     // the account on the web (A-11b-06, patient-app-a11.spec.ts). In the one after a person works in
-    // two branches, with another role in each (A-13-04, clinic-web-a13-branch.spec.ts). The last one's
+    // two branches, with another role in each (A-13-04, clinic-web-a13-branch.spec.ts). In the next one the
     // owner goes from the home page of every branch to a list of one, and its reception opens home
-    // without a connection (A-13-03, clinic-web-a13-home.spec.ts).
+    // without a connection (A-13-03, clinic-web-a13-home.spec.ts). The last one's dentist and
+    // assistant record on the teeth (B-01-05, clinic-web-b01-teeth.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -198,6 +199,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات تطبيق المريض': 'multi_doctor',
       'عيادة رحلات الفرعين': 'multi_branch',
       'عيادة رحلات الرئيسية': 'multi_branch',
+      'عيادة رحلات الأسنان': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -239,6 +241,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات تطبيق المريض',
       'عيادة رحلات الفرعين',
       'عيادة رحلات الرئيسية',
+      'عيادة رحلات الأسنان',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -332,7 +335,18 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const patientsToken = new URL(patients.setupUrl).hash.slice(1);
+    // The B-01-05 journeys' super admin: gives the clinic the dental chart, verifies its dentist.
+    const dentalPhone = generatePhone(random, 'SY');
+    const dental = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: dentalPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const dentalToken = new URL(dental.setupUrl).hash.slice(1);
     return {
+      dentalAdmin: { phone: dentalPhone, token: dentalToken },
       turnsAdmin: { phone: turnsPhone, token: turnsToken },
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
       exportAdmin: { phone: exportPhone, token: exportToken },

@@ -244,7 +244,7 @@ export function endedWords(
     if (!ids.includes(r.id)) return [];
     const now = recordIn(after, r.id);
     const name = planName(text, r.values);
-    if (!now || now.ended !== null || r.tooth === null) return [name];
+    if (now?.ended !== null || r.tooth === null) return [name];
     const lost = r.values.surfaces.filter((s) => !now.values.surfaces.includes(s));
     return [lost.length === 0 ? name : `${name} (${surfacesWords(text, r.tooth, lost)})`];
   });
@@ -280,7 +280,10 @@ export function whyWords(text: DentalText, refusal: AnyRefusal, on: readonly num
     case 'earlier_refused':
     case 'earlier_missing':
       return text('whyEarlier');
-    default:
+    case 'command_id_taken':
+    case 'stale_tooth':
+    case 'unknown_diagnosis':
+    case 'visit_signed':
       return text('whyOther');
   }
 }

@@ -65,6 +65,14 @@ export type KeptTeethRow = WriteFacts & { kind: 'teeth'; visitId: string; teeth:
 export const teethRow = (visitId: string) => `teeth:${visitId}`;
 export type KeptWrite = KeptVitals | KeptDiagnosis | KeptPrescription | KeptTeethRow;
 
+export interface DeviceView {
+  /** The device keeps what is written without a connection. */
+  ready: boolean;
+  /** Notes kept, those of an open visit too. */
+  drafts: readonly KeptDraft[];
+  writes: readonly KeptWrite[];
+}
+
 interface Row {
   id: string;
   at: number;
