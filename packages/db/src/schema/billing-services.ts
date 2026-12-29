@@ -19,6 +19,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -58,7 +59,10 @@ export const service = pgTable(
     nameKey: text('name_key').notNull(),
     code: text('code'),
     currency: text('currency').$type<BillingCurrency>().notNull(),
-    priceMinor: minor('price_minor').notNull(),
+    /** Null: a dental treatment picked and not priced yet (B-02-02); once priced, always priced. */
+    priceMinor: minor('price_minor'),
+    /** What it treats on the teeth: the contract's `ServiceDental`; null: no dental treatment. */
+    dental: jsonb('dental').$type<Record<string, unknown>>(),
     active: boolean('active').notNull().default(true),
     version: integer('version').notNull().default(0),
     /** User ids of who added and who last saved (audit actors; no foreign key). */
@@ -76,6 +80,10 @@ export const service = pgTable(
     uniqueIndex('service_tenant_id_code_key')
       .on(t.tenantId, sql`lower(${t.code})`)
       .where(sql`${t.code} is not null`),
+    // One of Shifa's ready treatments is picked once (B-02-02).
+    uniqueIndex('service_tenant_id_ready_key_key')
+      .on(t.tenantId, sql`(${t.dental} ->> 'readyKey')`)
+      .where(sql`${t.dental} ->> 'readyKey' is not null`),
     check(
       'service_name_check',
       sql`char_length(${t.name}) between 1 and 60 and ${t.name} = btrim(${t.name}) and char_length(${t.nameKey}) between 1 and 60`,
@@ -87,6 +95,10 @@ export const service = pgTable(
     check('service_currency_check', sql`${t.currency} in (${CURRENCY_CHECK})`),
     // Fifteen digits at most (the contract's `PriceMinor`): invoices multiply prices (A-06-04b).
     check('service_price_check', sql`${t.priceMinor} between 0 and 999999999999999`),
+    check(
+      'service_dental_check',
+      sql`(${t.priceMinor} is not null or ${t.dental} is not null) and (${t.dental} is null or (jsonb_typeof(${t.dental}) = 'object' and octet_length(${t.dental}::text) <= 8192))`,
+    ),
     check('service_version_check', sql`${t.version} >= 0`),
     check('service_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
   ],

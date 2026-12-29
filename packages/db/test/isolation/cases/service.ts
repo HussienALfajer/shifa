@@ -9,10 +9,10 @@ import { defineIsolationCase } from '../define.ts';
 import { parentsOf, prepareBranches } from './parents.ts';
 
 const ACTOR = fixtureId('isolation service author');
-const SERVICE = fixtureId('isolation service');
+export const SERVICE = fixtureId('isolation service');
 const EVENT = fixtureId('isolation service price event');
 
-const serviceRow = (tenantId: string) => ({
+export const serviceRow = (tenantId: string) => ({
   tenantId,
   id: SERVICE,
   name: 'كشف تجريبي',

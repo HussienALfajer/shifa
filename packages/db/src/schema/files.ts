@@ -40,9 +40,10 @@ export const FILE_PURPOSES = [
 export type FilePurposeName = (typeof FILE_PURPOSES)[number];
 /**
  * What is stored: what was uploaded, the PDFs the API makes of issued documents (A-08-04) and the
- * reports it makes as files (A-12-03: never claimed, so that they can be deleted).
+ * reports it makes as files (A-12-03: never claimed, so that they can be deleted); and what a patient
+ * drew to accept a dental plan (B-02-02).
  */
-const STORED_PURPOSES = [...FILE_PURPOSES, 'document', 'report'] as const;
+const STORED_PURPOSES = [...FILE_PURPOSES, 'document', 'report', 'plan_signature'] as const;
 export type StoredPurposeName = (typeof STORED_PURPOSES)[number];
 export const FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export type FileTypeName = (typeof FILE_TYPES)[number];

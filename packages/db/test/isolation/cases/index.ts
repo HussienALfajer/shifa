@@ -1,5 +1,6 @@
 // Every tenant table's isolation case (0.2-06b). Add one file per tenant table next to this
 // index (see /rls-policy) and list it here; the coverage test fails until you do.
+
 import type { IsolationCase } from '../define.ts';
 import { announcementTargetCase, usageDailyCase } from './announcements.ts';
 import {
@@ -24,6 +25,14 @@ import {
   installmentPlanCase,
   patientCreditEntryCase,
 } from './credit-plans.ts';
+import {
+  dentalAnswerCase,
+  dentalAnswerItemCase,
+  dentalOfferCase,
+  dentalOfferItemCase,
+  dentalPlanCase,
+  dentalPlanItemCase,
+} from './dental-plans.ts';
 import { deploymentRouteCase } from './deployment-route.ts';
 import {
   chartProblemCase,
@@ -333,4 +342,10 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   turnAlertCase,
   releaseOpeningCase,
   appNewsCase,
+  dentalPlanCase,
+  dentalOfferCase,
+  dentalOfferItemCase,
+  dentalPlanItemCase,
+  dentalAnswerCase,
+  dentalAnswerItemCase,
 ];

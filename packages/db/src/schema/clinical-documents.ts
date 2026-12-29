@@ -35,13 +35,17 @@ import { branch, membership } from './tenancy.ts';
 
 const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
-/** `dental_chart`: the mouth of a day (B-01-06), which the patient's app never shows. */
+/**
+ * `dental_chart`: the mouth of a day (B-01-06); `dental_offer`: a plan's priced offer (B-02-02). The
+ * patient's app shows neither.
+ */
 export const DOCUMENT_KINDS = [
   'prescription',
   'sick_leave',
   'medical_report',
   'referral',
   'dental_chart',
+  'dental_offer',
 ] as const;
 export type DocumentKindName = (typeof DOCUMENT_KINDS)[number];
 export const DOCUMENT_STATES = ['issued', 'cancelled'] as const;
@@ -168,9 +172,10 @@ export const clinicalDocument = pgTable(
       columns: [t.tenantId, t.replacesDocumentId],
       foreignColumns: [t.tenantId, t.id],
     }),
+    // An offer ends with its plan's next one, or a stop: its paper is neither cancelled nor replaced.
     check(
       'clinical_document_check',
-      sql`${t.kind} in (${words(DOCUMENT_KINDS)}) and ${t.state} in (${words(DOCUMENT_STATES)}) and ${t.year} between 2000 and 2999 and ${t.sequence} between 1 and 999999 and ${t.version} >= 1 and ${t.replacesDocumentId} is distinct from ${t.id} and (${t.kind} <> 'prescription' or ${t.visitId} is not null)`,
+      sql`${t.kind} in (${words(DOCUMENT_KINDS)}) and ${t.state} in (${words(DOCUMENT_STATES)}) and ${t.year} between 2000 and 2999 and ${t.sequence} between 1 and 999999 and ${t.version} >= 1 and ${t.replacesDocumentId} is distinct from ${t.id} and (${t.kind} <> 'prescription' or ${t.visitId} is not null) and (${t.kind} <> 'dental_offer' or (${t.state} = 'issued' and ${t.replacesDocumentId} is null))`,
     ),
     check(
       'clinical_document_content_check',

@@ -179,6 +179,7 @@ export {
   vitalSet,
   vitalSetRevision,
 } from './clinical-vitals.ts';
+export * from './dental-plans.ts';
 export {
   ADDON_MODES,
   type AddonMode,

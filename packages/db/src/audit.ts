@@ -482,6 +482,18 @@ export const TENANT_EVENTS = [
   // B-01-03: two charts that both had teeth were merged (the kept chart is the target; the other
   // chart, the merge, and how many visits of each)
   'dental.chart_merged',
+  // B-02-02 (spec B-02a, Permissions): a dental plan made, its draft saved or dropped, taken over by
+  // another dentist, offered, answered, stopped (whole or some treatments), and moved by a merge of
+  // charts. The plan is the target; the chart, the branch, the version, the document, the ids and
+  // numbers of its treatments; never a treatment, a tooth, a price or a word
+  'dental.plan_created',
+  'dental.plan_saved',
+  'dental.plan_draft_discarded',
+  'dental.plan_taken_over',
+  'dental.plan_offered',
+  'dental.plan_answered',
+  'dental.plan_stopped',
+  'dental.plan_moved',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),

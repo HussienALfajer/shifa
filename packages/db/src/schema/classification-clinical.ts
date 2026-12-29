@@ -84,6 +84,14 @@ export const CLINICAL_TABLES = {
   dental_favourite: { kind: 'tenant' },
   // B-01-03: which chart each visit's teeth came from, at a merge of two charts.
   tooth_merge: { kind: 'tenant', access: 'append-only' },
+  // B-02-02: a dental plan and its treatments, the versions offered of it with their frozen terms, and
+  // what the patient answered (the last four append-only; triggers refuse a change to everyone).
+  dental_plan: { kind: 'tenant' },
+  dental_plan_item: { kind: 'tenant' },
+  dental_offer: { kind: 'tenant', access: 'append-only' },
+  dental_offer_item: { kind: 'tenant', access: 'append-only' },
+  dental_answer: { kind: 'tenant', access: 'append-only' },
+  dental_answer_item: { kind: 'tenant', access: 'append-only' },
   doctor_phrase: {
     kind: 'global',
     reason:
