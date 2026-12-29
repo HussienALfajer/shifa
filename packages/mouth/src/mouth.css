@@ -231,7 +231,7 @@
 /* As wide as leaves both rows in sight. */
 .told-flat .mouth-scroll {
   align-content: center;
-  width: min(100%, 178cqh);
+  width: min(100%, 178cqh - 80px);
   margin-inline: auto;
   box-sizing: border-box;
 }

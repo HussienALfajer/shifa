@@ -165,8 +165,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // the account on the web (A-11b-06, patient-app-a11.spec.ts). In the one after a person works in
     // two branches, with another role in each (A-13-04, clinic-web-a13-branch.spec.ts). In the next one the
     // owner goes from the home page of every branch to a list of one, and its reception opens home
-    // without a connection (A-13-03, clinic-web-a13-home.spec.ts). The last one's dentist and
-    // assistant record on the teeth (B-01-05, clinic-web-b01-teeth.spec.ts).
+    // without a connection (A-13-03, clinic-web-a13-home.spec.ts). In the next one a dentist and
+    // their assistant record on the teeth (B-01-05, clinic-web-b01-teeth.spec.ts); the last one's dentist
+    // reads the mouth, explains it and sends it (B-01-07, clinic-web-b01-reading.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -242,6 +243,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الفرعين',
       'عيادة رحلات الرئيسية',
       'عيادة رحلات الأسنان',
+      'عيادة رحلات شرح الأسنان',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -345,7 +347,18 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const dentalToken = new URL(dental.setupUrl).hash.slice(1);
+    // The B-01-07 journeys' super admin: the same of another clinic, and links the platform's number.
+    const explainPhone = generatePhone(random, 'SY');
+    const explain = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: explainPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const explainToken = new URL(explain.setupUrl).hash.slice(1);
     return {
+      explainAdmin: { phone: explainPhone, token: explainToken },
       dentalAdmin: { phone: dentalPhone, token: dentalToken },
       turnsAdmin: { phone: turnsPhone, token: turnsToken },
       messagingAdmin: { phone: messagingPhone, token: messagingToken },

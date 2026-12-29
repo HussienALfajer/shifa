@@ -289,7 +289,7 @@ export function Play({
         {list.map((t, i) => (
           <Button
             key={toldKey(t)}
-            aria-label={listed([t.title, t.place])}
+            aria-label={listed([String(t.tooth), t.title, t.place])}
             aria-pressed={i === at}
             className={cn(
               'min-w-12 shrink-0 border-b-4 px-2 font-bold tabular-nums',

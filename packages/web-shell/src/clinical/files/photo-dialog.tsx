@@ -99,7 +99,7 @@ export function PhotoDialog({
             { value: 'photo', label: text('photoKindMouth') },
           ]}
           value={kind}
-          className="self-start"
+          className="shrink-0 self-start"
           onValueChange={(next) => {
             setKind(next === 'photo' ? 'photo' : 'film_photo');
           }}
