@@ -44,3 +44,15 @@ it('draws every status its own way, and says it', async () => {
   expect(new Set(all.map((a) => a.shapes)).size).toBe(cases.length);
   expect(new Set(all.map((a) => a.label)).size).toBe(cases.length);
 });
+
+it('leaves the decay to be seen under the filling that is planned for it', async () => {
+  const both = [rec(16, 'caries', 'finding', ['O']), rec(16, 'filling', 'planned', ['O'])];
+  const page = await render(<Page drawing="flat" records={both} />);
+  const fills = [...(button(16).nextElementSibling?.querySelectorAll('path') ?? [])].map(
+    (el) => el.getAttribute('fill') ?? '',
+  );
+  expect(fills.some((f) => f.endsWith('caries)'))).toBe(true);
+  expect(fills.some((f) => f.endsWith('plannedOver)'))).toBe(true);
+  expect(fills.some((f) => f.endsWith('planned)'))).toBe(false);
+  await page.unmount();
+});

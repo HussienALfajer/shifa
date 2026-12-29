@@ -23,7 +23,7 @@ const COMPLAINT = 'chief_complaint';
 
 /** Nothing to sign: no chief complaint, no diagnosis, and nothing on the teeth. */
 const isEmpty = (visit: Visit, teeth: SignedTeeth | null) =>
-  teeth?.isWritten !== true &&
+  teeth?.isWritten() !== true &&
   visit.diagnoses.length === 0 &&
   (visit.sections.find((s) => s.linkId === COMPLAINT)?.text ?? '').trim() === '';
 
@@ -41,7 +41,9 @@ export const PROBLEM_WORD = {
 export interface SignedTeeth {
   readonly saver: { readonly unsaved: boolean; flush: () => Promise<string> };
   /** Something stands that this visit recorded; also true while that is not known: the server says. */
-  readonly isWritten: boolean;
+  readonly isWritten: () => boolean;
+  /** Reads the mouth again, so that the question tells of all that is signed; false: it did not come. */
+  readonly reread: () => Promise<boolean>;
 }
 
 export interface Signing {
@@ -101,7 +103,9 @@ export function useSigning({
     setProblem(null);
     setPreparing(true);
     const [saved, sent] = await Promise.all([saver.flush(), teeth?.saver.flush() ?? 'saved']);
-    const fresh = saved === 'saved' && sent === 'saved' ? await refetch() : null;
+    const visitNow = saved === 'saved' && sent === 'saved' ? await refetch() : null;
+    // After the visit: what is written later changes its version, and is then not signed.
+    const fresh = visitNow !== null && (await teeth?.reread()) !== false ? visitNow : null;
     setPreparing(false);
     // The page asks for the choice, or says what was refused.
     if (saved === 'conflict' || sent === 'conflict' || sent === 'refused') return;

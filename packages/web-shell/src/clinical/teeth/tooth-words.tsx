@@ -16,7 +16,7 @@ import { type ReactNode, useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { Answers, CARD, QUIET, ROW } from './parts.tsx';
 import { actsOf, allowedNow, isFresh, Records } from './records.tsx';
-import type { TeethView } from './teeth-saver.ts';
+import type { TeethView } from './teeth-view.ts';
 import { type DentalText, listed, nameOf, planName, surfacesWords } from './text.ts';
 import { type Recording, recordsAt } from './use-recording.ts';
 

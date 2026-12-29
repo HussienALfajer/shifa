@@ -68,6 +68,14 @@ const CASES: Case[] = [
     { status: 'done_here', doneOn: '2026-12-29' },
     'future_date',
   ],
+  [
+    'a year typed wrong',
+    nothing,
+    36,
+    'crown',
+    { status: 'done_here', doneOn: '0026-12-29' },
+    'not_allowed',
+  ],
   ['a reason for something else', nothing, 36, 'crown', { reason: 'impaction' }, 'wrong_detail'],
 ];
 

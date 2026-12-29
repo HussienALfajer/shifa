@@ -6,7 +6,8 @@ import { Button, Callout } from '@shifa/ui';
 import { useState } from 'react';
 import type { Visit } from '../data.ts';
 import { CompareClash, CompareMerged } from './compare.tsx';
-import { type DentalText, draftWords, whyWords } from './text.ts';
+import { isShut } from './signing.ts';
+import { type DentalText, leftWords, whyWords } from './text.ts';
 import type { Recording } from './use-recording.ts';
 import type { TeethPage, VisitTeeth } from './use-teeth.ts';
 
@@ -25,7 +26,9 @@ export function ClashNotices({
   const { view } = teeth;
   /** The first command of the one that is compared: it stays while more joins it. */
   const [comparing, setComparing] = useState<string | null>(null);
-  if (view.state.kind === 'closed') return null;
+  if (isShut(visit, teeth)) return null;
+  // Both sides are shown, and there is somebody to choose.
+  const canChoose = teeth.mouth === 'ready' && (view.read?.writing ?? null) !== null;
   const idOf = (c: (typeof view.clashes)[number]) => c.mine[0]?.commandId ?? '';
   const open = view.clashes.find((c) => idOf(c) === comparing);
   return (
@@ -44,6 +47,7 @@ export function ClashNotices({
             action={
               <Button
                 size="sm"
+                disabled={!canChoose}
                 onClick={() => {
                   setComparing(idOf(clash));
                 }}
@@ -82,12 +86,11 @@ export function LostNotices({
   text: DentalText;
 }) {
   const { view, saver, kept } = teeth;
-  const [isRead, setRead] = useState(false);
-  const { mouth, refusals, clashes, state } = view;
-  if (state.kind === 'closed') {
+  const { mouth, refusals } = view;
+  if (isShut(visit, teeth)) {
     const held = saver.kept();
-    const left = [...clashes.flatMap((c) => c.mine), ...(held?.queue ?? [])];
-    if (left.length === 0 || isRead) return null;
+    if (held === null) return null;
+    const left = [...held.clashes.flatMap((c) => c.mine), ...held.queue, ...held.refused];
     return (
       <Callout
         data-testid="teeth-closed"
@@ -97,8 +100,9 @@ export function LostNotices({
           <Button
             size="sm"
             onClick={() => {
-              setRead(true);
               void kept.discard();
+              // Read: it holds the signing no more.
+              saver.drop();
             }}
           >
             {text('refusedRead')}
@@ -107,7 +111,7 @@ export function LostNotices({
       >
         <ul className={LIST}>
           {left.map((q) => (
-            <li key={q.commandId}>{draftWords(text, q.draft, mouth, q.teeth)}</li>
+            <li key={q.commandId}>{leftWords(text, q.draft, mouth, q.teeth)}</li>
           ))}
         </ul>
         {text('closedText')}
@@ -134,7 +138,7 @@ export function LostNotices({
       <ul className={LIST}>
         {refusals.map((r) => (
           <li key={r.commandId}>
-            {`${draftWords(text, r.draft, mouth, r.teeth)}: ${whyWords(text, r, r.teeth)}.`}
+            {`${leftWords(text, r.draft, mouth, r.teeth)}: ${whyWords(text, r, r.teeth)}.`}
           </li>
         ))}
       </ul>
@@ -154,7 +158,9 @@ export function MergedNotices({
 }) {
   const [comparing, setComparing] = useState(false);
   const { mouth } = page.view;
-  const asked = mouth === null ? [] : questionsOf(mouth).filter((q) => !q.same);
+  // Without the right to read, nothing of it is told either.
+  const asked =
+    mouth === null || page.mouth === 'denied' ? [] : questionsOf(mouth).filter((q) => !q.same);
   const [first] = asked;
   if (first === undefined) return null;
   const isDentist = rec.writing?.by === 'dentist';

@@ -26,6 +26,19 @@ export interface Step {
   readonly isMine: boolean;
 }
 
+/** `clash` with those it shares a tooth with: one choice for all of them. */
+export function withClash(all: readonly KeptClash[], clash: KeptClash): readonly KeptClash[] {
+  const shares = (c: KeptClash) => c.teeth.some((n) => clash.teeth.includes(n));
+  const joins = all.filter(shares);
+  const known = new Set(joins.flatMap((c) => c.mine.map((q) => q.commandId)));
+  const mine = [
+    ...joins.flatMap((c) => c.mine),
+    ...clash.mine.filter((q) => !known.has(q.commandId)),
+  ];
+  const teeth = [...new Set([...joins.flatMap((c) => c.teeth), ...clash.teeth])];
+  return [...all.filter((c) => !shares(c)), { teeth, mine }];
+}
+
 /** What the others wrote on these teeth since mine was made. */
 export function theirsOf({ teeth, mine }: KeptClash, { mouth }: ServerMouth): ToothEvent[] {
   const own = new Set(mine.flatMap((q) => [q.commandId, ...q.after]));

@@ -1,7 +1,7 @@
 // Public surface of the dental chart's rules: other code imports from here, never from its files.
 export type { Command, CommandOf, Context, Part, Said } from './command.ts';
 export { mouthOn } from './day.ts';
-export { allowedOn, type Decision, decide, type RecordAction } from './decide.ts';
+export { allowedOn, type Decision, DONE_FROM, decide, type RecordAction } from './decide.ts';
 export { type End, endsOf, mustAsk, type Unit } from './ends.ts';
 export {
   COMMAND_KINDS,

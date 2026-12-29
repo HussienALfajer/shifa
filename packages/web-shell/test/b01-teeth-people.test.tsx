@@ -3,12 +3,13 @@
 // b01-teeth-visit.test.tsx.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from './a03-support.ts';
-import { closePage, dialog, hasButton, one, openPage } from './a05d-support.ts';
+import { closePage, dialog, hasButton, noDialog, one, openPage } from './a05d-support.ts';
 import {
   callsTo,
   noteField,
   signedVisit,
   VISIT_API,
+  VISIT_ID,
   VISIT_PAGE,
   visit,
 } from './a07-visit-support.ts';
@@ -76,7 +77,28 @@ describe('words on a tooth', () => {
     ]);
   });
 
-  it('a diagnosis is typed while the list is not reviewed, and picked once it is', async () => {
+  it('a diagnosis is picked from the reviewed list, and taken off by the same press', async () => {
+    const server = recorded();
+    server.list = {
+      version: '1',
+      items: [{ code: 'pulp:normal', kind: 'pulp', nameAr: 'لب سليم', nameEn: 'Normal pulp' }],
+    };
+    await open(server);
+    await pressTooth(46);
+    await pressIn(teethPage(), 'التشخيص');
+    expect(teethPage().textContent).not.toContain('قائمة التشخيصات لم يراجعها طبيب بعد');
+    await pressIn(teethPage(), 'لب سليم');
+    await flush(50);
+    expect(server.mouth.diagnoses.at(-1)).toMatchObject({
+      ended: null,
+      values: { code: 'pulp:normal' },
+    });
+    await pressIn(teethPage(), 'لب سليم');
+    await flush(50);
+    expect(server.mouth.diagnoses.at(-1)?.ended).not.toBeNull();
+  });
+
+  it('a diagnosis is typed while the list is not reviewed', async () => {
     const server = recorded();
     await open(server);
     await pressTooth(46);
@@ -262,6 +284,25 @@ describe('signing', () => {
     await pressIn(dialog(), 'وقّع الزيارة');
     await flush(80);
     expect(callsTo(api, `POST ${VISIT_API}/sign`)).toBe(1);
+  });
+
+  it('tells of what was recorded elsewhere since the page read the mouth', async () => {
+    const { api, server } = await open();
+    server.add('fracture', 37, {}, { visitId: VISIT_ID, by: HELPER });
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(callsTo(api, `GET ${MOUTH_API}`)).toBe(2);
+    expect(dialog().textContent).toContain('على الأسنان في هذه الزيارة: سجلات: 1');
+    expect(dialog().textContent).toContain(HELPER);
+  });
+
+  it('does not go on when the mouth did not come again', async () => {
+    const { api } = await open();
+    api.answers[MOUTH_API] = () => errorAnswer(500, 'internal');
+    await pressIn(document, 'توقيع');
+    await flush(80);
+    expect(noDialog()).toBe(true);
+    expect(document.querySelector('[data-testid="sign-problem"]')).not.toBeNull();
   });
 
   it('warns of words begun on a tooth, and of surfaces with nothing recorded', async () => {

@@ -24,6 +24,7 @@ import {
   toothName,
 } from '@shifa/mouth';
 import { Button, cn, ItemPicker, SegmentedControl, ToothCard } from '@shifa/ui';
+import { useEffect, useRef } from 'react';
 import { BridgeMaker } from './bridge-maker.tsx';
 import type { Favourites } from './data.ts';
 import { isOnSurfaces } from './drafts.ts';
@@ -74,38 +75,49 @@ function Chosen({
       return [{ mark, label: planned ? text('planned', { item }) : item }];
     });
   const isBare = isGone(recordsAt(mouth, n));
+  // Under the mouth on a tablet: the card comes into view, and the mouth stays there.
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    place.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [n]);
   return (
-    <ToothCard
-      tooth={{ number: String(n), name: toothName(say, n), gone: isBare }}
-      picture={
-        <ToothPicture
-          drawing={drawing}
-          n={n}
-          marks={marks}
-          picked={rec.surfaces}
-          onSurface={rec.pick}
-          canvas={onLens}
-        />
-      }
-      // Only read: which tooth it is, and its picture.
-      surfaces={
-        rec.readOnly
-          ? []
-          : SHOWN.map((s) => ({
-              id: s,
-              name: surfaceName(say, n, s),
-              plain: plainSurface(say, n, s),
-              held: heldOn(s),
-            }))
-      }
-      picked={rec.surfaces}
-      onPickedChange={(next) => {
-        rec.pickAll(next.filter(isSurface));
-      }}
-      together={
-        rec.readOnly || isFront(n) ? undefined : { label: 'MOD', surfaces: ['M', 'O', 'D'] }
-      }
-    />
+    <div
+      ref={place}
+      className="scroll-mt-(--shifa-width-37-5) scroll-mb-(--shifa-width-60)"
+      data-testid="chosen-tooth"
+    >
+      <ToothCard
+        tooth={{ number: String(n), name: toothName(say, n), gone: isBare }}
+        picture={
+          <ToothPicture
+            drawing={drawing}
+            n={n}
+            marks={marks}
+            picked={rec.surfaces}
+            onSurface={rec.pick}
+            canvas={onLens}
+          />
+        }
+        // Only read: which tooth it is, and its picture.
+        surfaces={
+          rec.readOnly
+            ? []
+            : SHOWN.map((s) => ({
+                id: s,
+                name: surfaceName(say, n, s),
+                plain: plainSurface(say, n, s),
+                held: heldOn(s),
+              }))
+        }
+        picked={rec.surfaces}
+        onPickedChange={(next) => {
+          rec.pickAll(next.filter(isSurface));
+        }}
+        together={
+          rec.readOnly || isFront(n) ? undefined : { label: 'MOD', surfaces: ['M', 'O', 'D'] }
+        }
+      />
+    </div>
   );
 }
 
@@ -168,7 +180,12 @@ function Tools({ rec, text, phone }: { rec: Recording; text: DentalText; phone: 
         onValueChange={(next) => {
           rec.takeLayer(next === 'planned' ? 'planned' : 'existing');
         }}
-        className="flex-1 *:flex-1 *:px-2"
+        className={cn(
+          'flex-1 *:flex-1 *:px-2',
+          // A plan is not taken for what is in the mouth (criterion 9; the approved drawings).
+          rec.layer === 'planned' &&
+            '*:data-checked:border-transparent! *:data-checked:bg-clinical-planned! *:data-checked:text-bg-surface!',
+        )}
       />
       {!phone && (
         <Button

@@ -9,58 +9,43 @@
 //   stays, to be read.
 import type { Schemas } from '@shifa/api-client-ts';
 import type { Decision, Mouth, Refusal } from '@shifa/dental-chart';
-import { type Choices, type Keep, type KeptClash, stepsOf, theirsOf, writersOf } from './clash.ts';
+import {
+  type Choices,
+  type Keep,
+  type KeptClash,
+  stepsOf,
+  theirsOf,
+  withClash,
+  writersOf,
+} from './clash.ts';
 import {
   type Draft,
   decideHere,
-  madeBy,
   namedTeeth,
   type Queued,
   queued,
+  recordOf,
   sharesTooth,
+  stepsIn,
   type Writer,
   wireOf,
 } from './command.ts';
 import { type Fact, isBehind, joined, type MouthRead, type ServerMouth } from './server-mouth.ts';
-import type { TeethEnd, TeethState, TeethView } from './teeth-view.ts';
-
-export type { Clash, TeethEnd, TeethState, TeethView } from './teeth-view.ts';
+import type {
+  Checked,
+  KeptRefusal,
+  KeptTeeth,
+  TeethAnswer,
+  TeethEnd,
+  TeethState,
+  TeethView,
+  Undone,
+  Written,
+} from './teeth-view.ts';
 
 type Body = Schemas['WriteTeethRequest'];
 type Result = Schemas['WriteTeethResult'];
 type RefusedCommand = Schemas['RefusedToothCommand'];
-
-export type TeethAnswer =
-  | { kind: 'answered'; result: Result }
-  /** Nothing about the teeth was said: it goes again. */
-  | { kind: 'none' }
-  /** This visit takes nothing more from this member. */
-  | { kind: 'refused'; code: string };
-
-/** One the server refused for good: told until it was read. */
-export interface KeptRefusal {
-  readonly commandId: string;
-  readonly code: Schemas['ToothRefusalCode'];
-  readonly reason: Schemas['ToothImpossible'] | null;
-  readonly tooth: number | null;
-  readonly teeth: readonly number[];
-  readonly draft: Draft;
-}
-/** What the server does not have, as the device keeps it. */
-export interface KeptTeeth {
-  readonly queue: readonly Queued[];
-  readonly clashes: readonly KeptClash[];
-  readonly refused: readonly KeptRefusal[];
-}
-export type Written =
-  | { readonly done: Queued; readonly ended: readonly string[] }
-  | { readonly refused: Refusal }
-  /** Teeth on which a choice is waited for. */
-  | { readonly held: readonly number[] };
-export type Checked =
-  /** It can be; `ends`: what it would end, to be named by who writes it. */
-  { readonly ends: readonly string[] } | Exclude<Written, { readonly done: Queued }>;
-export type Undone = { readonly undone: Queued } | { readonly refused: Refusal } | null;
 
 export interface TeethSaverOptions {
   visitId: string;
@@ -84,6 +69,8 @@ export class TeethSaver {
   readonly #listeners = new Set<() => void>();
   #server: ServerMouth | null = null;
   #read: MouthRead | null = null;
+  /** What answers held before the mouth was read. */
+  #early: readonly Result['mouth'][] = [];
   #queue: readonly Queued[] = [];
   #clashes: readonly KeptClash[] = [];
   #refused: readonly KeptRefusal[] = [];
@@ -97,7 +84,10 @@ export class TeethSaver {
   #closed: string | null = null;
   #running: Promise<TeethEnd> | null = null;
   #waiting = false;
+  #batch: number = BATCH;
   #open = false;
+  /** Its page is gone, and with it the certainty of whose session a request would go under. */
+  #left = false;
   #behind = false;
   #savedAt: string | null = null;
   #retry: number = TEETH_TIMES.retryMs;
@@ -125,11 +115,13 @@ export class TeethSaver {
     return this.#queue.length + this.#clashes.length + this.#refused.length > 0;
   }
 
-  /** Runs while the visit is open; after it nothing is tried again by itself. */
+  /** Runs while the visit is open; after it nothing more is sent from here: the device has it. */
   open(): () => void {
     this.#open = true;
+    this.#left = false;
     return () => {
       this.#open = false;
+      this.#left = true;
       this.#stopTimer();
     };
   }
@@ -139,6 +131,9 @@ export class TeethSaver {
     this.#server = joined(this.#server, read, read.ageYears);
     this.#read = read;
     this.#behind = false;
+    // The read may have been made before they were written.
+    for (const part of this.#early) this.#join(part);
+    this.#early = [];
     this.#replay();
   }
 
@@ -158,8 +153,8 @@ export class TeethSaver {
       return { ...q, after: [...ids, ...q.after] };
     });
     this.#queue = [...before, ...since];
-    this.#steps = [...before, ...this.#steps];
-    for (const clash of clashes) this.#addClash(clash);
+    this.#steps = [...stepsIn(before), ...this.#steps];
+    for (const clash of clashes) this.#clashes = withClash(this.#clashes, clash);
     const told = new Set(this.#refused.map((r) => r.commandId));
     this.#refused = [...refused.filter((r) => !told.has(r.commandId)), ...this.#refused];
     this.#replay();
@@ -206,10 +201,9 @@ export class TeethSaver {
     const writer = this.#writer();
     if (!last || !this.#mouth || !writer) return null;
     const mouth = this.#mouth;
-    const recordId = madeBy(last.draft)[0] ?? ('recordId' in last.draft ? last.draft.recordId : '');
     const held = this.#heldOf(last.teeth);
     const commandId = crypto.randomUUID();
-    const draft: Draft = { kind: 'undo', recordId, ends: [] };
+    const draft: Draft = { kind: 'undo', recordId: recordOf(last.draft), ends: [] };
     const decided = decideHere(mouth, draft, commandId, writer);
     if ('refused' in decided) return decided;
     // Another wrote on the record after it: theirs is not taken back from here.
@@ -238,6 +232,8 @@ export class TeethSaver {
   }
 
   choose(clash: KeptClash, keep: Keep): void {
+    // Before the mouth is read, or by who writes no more, a choice would drop one side unseen.
+    if (!this.#mouth || !this.#server || !this.#writer()) return;
     const found = this.#clashes.find((c) => c.mine[0]?.commandId === clash.mine[0]?.commandId);
     if (!found) return;
     const steps = this.#stepsOf(found, keep)?.steps ?? [];
@@ -255,6 +251,15 @@ export class TeethSaver {
   acknowledge(): void {
     this.#refused = [];
     this.#publish();
+  }
+
+  /** What this visit takes no more was read: nothing of it waits, and nothing more is taken here. */
+  drop(): void {
+    this.#closed ??= 'visit_signed';
+    this.#queue = [];
+    this.#clashes = [];
+    this.#refused = [];
+    this.#replay();
   }
 
   /** Sends all that waits, and says how it ended. */
@@ -286,9 +291,9 @@ export class TeethSaver {
 
   async #run(): Promise<TeethEnd> {
     for (;;) {
-      if (this.#closed !== null) return 'failed';
-      const batch = this.#queue.slice(0, BATCH);
+      const batch = this.#queue.slice(0, this.#batch);
       if (batch.length === 0) return this.#end();
+      if (this.#closed !== null || this.#left) return 'failed';
       this.#waiting = false;
       for (const { commandId } of batch) this.#sent.add(commandId);
       const answer = await this.#options.send({ commands: batch.map(wireOf) });
@@ -298,6 +303,7 @@ export class TeethSaver {
       }
       this.#retry = TEETH_TIMES.retryMs;
       if (answer.kind === 'refused') this.#closed = answer.code;
+      else if (answer.kind === 'unreadable') this.#findUnreadable(batch);
       else this.#take(batch, answer.result);
       this.#replay();
     }
@@ -307,12 +313,26 @@ export class TeethSaver {
     return this.#refused.length > 0 ? 'refused' : 'saved';
   }
 
+  /** One by one until the one it is about is found: that one is told, the others go on. */
+  #findUnreadable(batch: readonly Queued[]): void {
+    const [own] = batch;
+    this.#batch = batch.length === 1 ? BATCH : 1;
+    if (batch.length > 1 || !own) return;
+    this.#queue = this.#queue.filter((q) => q !== own);
+    this.#steps = this.#steps.filter((q) => q.commandId !== own.commandId);
+    this.#refuse(own, { code: 'impossible', reason: null, tooth: null, teeth: [] });
+  }
+
+  #join(part: Result['mouth']): void {
+    if (!this.#server) return;
+    const { merges, age } = this.#server.mouth;
+    this.#server = joined(this.#server, part, age);
+    if (isBehind(this.#server, part, merges.length)) this.#behind = true;
+  }
+
   #take(batch: readonly Queued[], { applied, refused, mouth, visit }: Result): void {
-    if (this.#server) {
-      const { merges } = this.#server.mouth;
-      this.#server = joined(this.#server, mouth, this.#server.mouth.age);
-      if (isBehind(this.#server, mouth, merges.length)) this.#behind = true;
-    }
+    if (this.#server) this.#join(mouth);
+    else this.#early = [...this.#early, mouth];
     this.#savedAt = visit.updatedAt;
     const gone = new Set(applied.map((a) => a.commandId));
     const all = new Map(batch.map((q) => [q.commandId, q]));
@@ -335,14 +355,17 @@ export class TeethSaver {
     this.#options.onVisit?.(visit);
   }
 
-  #refuse(own: Queued, { code, reason, tooth, teeth }: RefusedCommand): void {
+  #refuse(
+    own: Queued,
+    { code, reason, tooth, teeth }: Omit<RefusedCommand, 'commandId' | 'recordIds'>,
+  ): void {
     if (code === 'stale_tooth') {
-      this.#addClash({ teeth, mine: [own] });
+      this.#clashes = withClash(this.#clashes, { teeth, mine: [own] });
       return;
     }
     const before = this.#clashes.find((c) => c.mine.some((q) => own.after.includes(q.commandId)));
     if (code === 'earlier_refused' && before) {
-      this.#addClash({ teeth: before.teeth, mine: [own] });
+      this.#clashes = withClash(this.#clashes, { teeth: before.teeth, mine: [own] });
       return;
     }
     const { commandId, draft } = own;
@@ -350,18 +373,6 @@ export class TeethSaver {
     this.#refused = [...this.#refused, { commandId, code, reason, tooth, teeth: about, draft }];
   }
 
-  /** With those it shares a tooth with: one choice for all of them. */
-  #addClash(clash: KeptClash): void {
-    const shares = (c: KeptClash) => c.teeth.some((n) => clash.teeth.includes(n));
-    const joins = this.#clashes.filter(shares);
-    const known = new Set(joins.flatMap((c) => c.mine.map((q) => q.commandId)));
-    const mine = [
-      ...joins.flatMap((c) => c.mine),
-      ...clash.mine.filter((q) => !known.has(q.commandId)),
-    ];
-    const teeth = [...new Set([...joins.flatMap((c) => c.teeth), ...clash.teeth])];
-    this.#clashes = [...this.#clashes.filter((c) => !shares(c)), { teeth, mine }];
-  }
   /** Those of the teeth on which a choice is waited for. */
   #heldOf(teeth: readonly number[]): number[] {
     return this.#clashes.flatMap((c) => c.teeth).filter((n) => teeth.includes(n));

@@ -3,6 +3,7 @@
 // recorded by mistake.
 import {
   type Detail,
+  DONE_FROM,
   EXTRACTION_REASONS,
   type ExtractionReason,
   type Status,
@@ -23,7 +24,7 @@ import { fullDate } from '../../appointments/time.ts';
 import type { Alert } from '../alerts.tsx';
 import { Answers } from './parts.tsx';
 import { actsOf, allowedNow, isWhenAsked, whensOf } from './records.tsx';
-import type { TeethView } from './teeth-saver.ts';
+import type { TeethView } from './teeth-view.ts';
 import {
   type DentalText,
   detailsOf,
@@ -111,7 +112,10 @@ export function Before({
             label={text('reason')}
             ask={text('reason')}
             above
-            all={EXTRACTION_REASONS.map((r) => ({ value: r, name: text(`reason_${r}`) }))}
+            all={EXTRACTION_REASONS.filter((r) => wait.milk || r !== 'milk_tooth_due').map((r) => ({
+              value: r,
+              name: text(`reason_${r}`),
+            }))}
             value={typed === '' ? picked : null}
             onPick={(next) => {
               setPicked(next);
@@ -226,12 +230,13 @@ function Plan({
           openLabel={text('openCalendar')}
           value={day}
           onValueChange={setDay}
+          min={DONE_FROM}
           max={today}
           maxMessage={text('notAfterToday')}
           className="w-full"
         />
         <Button
-          disabled={day === null || day > today}
+          disabled={day === null || day > today || day < DONE_FROM}
           onClick={() => {
             if (day !== null) onDone(day);
           }}
@@ -325,6 +330,17 @@ export function More({
             acts.when(record, when);
           })}
         />
+      )}
+      {record && may.includes('mark_done') && may.includes('remove') && (
+        <Button
+          variant="danger"
+          className="self-start"
+          onClick={close(() => {
+            acts.off(record.id);
+          })}
+        >
+          {text('removePlan')}
+        </Button>
       )}
       {may.includes('mark_wrong') && (
         <Wrong

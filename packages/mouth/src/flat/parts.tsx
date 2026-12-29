@@ -118,7 +118,9 @@ export function SurfaceMarks({
             <path d={d} clipPath={`url(#${id}${s})`} stroke={paint('caries')} strokeWidth="13" />
           </>
         ) : null}
-        {marks.planFill.includes(s) ? <path d={d} fill={paint('planned')} /> : null}
+        {marks.planFill.includes(s) ? (
+          <path d={d} fill={paint(filled || decayed ? 'plannedOver' : 'planned')} />
+        ) : null}
       </g>
     );
   });

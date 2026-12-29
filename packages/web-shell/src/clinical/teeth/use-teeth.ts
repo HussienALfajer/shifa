@@ -10,7 +10,8 @@ import { type Visit, visitKey } from '../data.ts';
 import { type KeptOnDevice, useOpenPage } from '../device/use-open-page.ts';
 import { TeethDenied, teethKey, useMouth } from './data.ts';
 import { teethSender } from './send-teeth.ts';
-import { TeethSaver, type TeethView } from './teeth-saver.ts';
+import { TeethSaver } from './teeth-saver.ts';
+import type { TeethView } from './teeth-view.ts';
 
 export type MouthState = 'loading' | 'ready' | 'denied' | 'failed';
 export interface TeethPage {
@@ -21,6 +22,8 @@ export interface TeethPage {
   readonly view: TeethView;
   readonly mouth: MouthState;
   readonly retry: () => void;
+  /** Reads the mouth again, where it was read before; false when it did not come. */
+  readonly reread: () => Promise<boolean>;
   readonly online: boolean;
 }
 
@@ -66,7 +69,14 @@ function useRead(subject: Subject, saver: TeethSaver, enabled: boolean): TeethPa
   // Told at a later read too: the record leaves the screen with the right to see it.
   if (read.error instanceof TeethDenied) mouth = 'denied';
   else if (read.isError && view.mouth === null) mouth = isFetching ? 'loading' : 'failed';
-  return { tenantId, visitId, saver, view, mouth, retry: () => void refetch(), online };
+  const reread = async () => {
+    if (saver.view().read === null || mouth === 'denied') return true;
+    const again = await refetch();
+    if (again.isError || again.data === undefined) return false;
+    saver.adopt(again.data);
+    return true;
+  };
+  return { tenantId, visitId, saver, view, mouth, retry: () => void refetch(), reread, online };
 }
 
 /** The mouth on the patient's chart, only to be read. */

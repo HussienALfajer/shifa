@@ -116,7 +116,7 @@ export function SlimHead({ visit, identity }: { visit: Visit; identity: string }
       // Not wholly opaque: Chromium cuts the wrong end of a canvas that scrolls under it.
       className="sticky top-0 z-3 flex min-h-(--shifa-size-control-lg) min-w-0 items-center gap-x-3 gap-y-1 rounded-surface border border-border-default bg-bg-surface px-3 py-1 opacity-99 md:flex-wrap"
     >
-      <h1 className="m-0 min-w-0 truncate text-body-lg leading-heading font-semibold max-md:flex-1">
+      <h1 className="m-0 min-w-0 text-body-lg leading-heading font-semibold max-md:line-clamp-2 max-md:flex-1 md:truncate">
         {patient.displayName}
       </h1>
       {!phone && (

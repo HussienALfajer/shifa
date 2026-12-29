@@ -51,3 +51,12 @@ export function startAction(name: string, item: Item, planned: boolean, text: De
   if (item !== 'extracted') return text('takeIt', { item: name });
   return text(planned ? 'planOut' : 'recordOut');
 }
+
+/** Of a treatment: it can be renewed. */
+export const RENEWED: readonly Item[] = ['filling', 'crown', 'root_canal'];
+
+/** One that is being made: its teeth, and what each is in it. */
+export interface Bridge {
+  readonly span: readonly number[];
+  readonly roles: Readonly<Record<number, Role>>;
+}

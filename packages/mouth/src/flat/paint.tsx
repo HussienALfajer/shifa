@@ -18,7 +18,7 @@ export const INK = {
 } as const;
 
 /** Names the gradients and patterns of one drawing: `paint('enamel')` is what `fill` takes. */
-export type Paint = (name: 'enamel' | 'dentine' | 'planned' | 'caries') => string;
+export type Paint = (name: 'enamel' | 'dentine' | 'planned' | 'plannedOver' | 'caries') => string;
 
 /** One set of paints for a drawing, and the names by which its teeth use them. */
 export function usePaints(): readonly [ReactNode, Paint] {
@@ -48,6 +48,16 @@ export function usePaints(): readonly [ReactNode, Paint] {
       >
         <rect width="15" height="15" fill={INK.paper} />
         <rect x="1.5" width="7.5" height="15" fill={INK.planned} />
+      </pattern>
+      {/* Over decay or a filling, which stays to be seen between the stripes. */}
+      <pattern
+        id={`${id}plannedOver`}
+        width="15"
+        height="15"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(45)"
+      >
+        <rect x="1.5" width="6" height="15" fill={INK.planned} />
       </pattern>
       {/* Decay is spotted, a filling is plain: they differ without their colours too. */}
       <pattern id={`${id}caries`} width="14" height="14" patternUnits="userSpaceOnUse">

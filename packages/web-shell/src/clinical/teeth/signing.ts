@@ -2,14 +2,31 @@
 // 20): why signing waits, and in its question what of this visit is locked with it.
 import { type Held, type Mouth, standing, unitsWith } from '@shifa/dental-chart';
 import type { Visit } from '../data.ts';
+import type { DeviceView } from '../device/store.ts';
+import { teethRow } from '../device/store.ts';
 import type { TeethBar } from '../visit/visit-bar.tsx';
 import type { DentalText } from './text.ts';
 import type { Recording } from './use-recording.ts';
 import type { VisitTeeth } from './use-teeth.ts';
 
-function whyHeld(text: DentalText, { view, online, saver }: VisitTeeth): string | undefined {
+/**
+ * Recorded for this visit on this device and not on this page: another tab has it open, or it was
+ * stopped and waits in «ما لم يُرسل».
+ */
+export const isElsewhere = (device: DeviceView, visitId: string, { kept }: VisitTeeth): boolean =>
+  !kept.keeps && device.writes.some((row) => row.id === teethRow(visitId));
+
+/** This member records nothing more here, and what is left on the page will not go by itself. */
+export function isShut(visit: Visit, { mouth, view }: VisitTeeth): boolean {
+  if (view.state.kind === 'closed') return true;
+  const isOpen = visit.teeth === 'record' && mouth !== 'denied' && view.read?.writing !== null;
+  return !isOpen && (view.state.kind === 'conflict' || view.state.kind === 'refused');
+}
+
+function whyHeld(text: DentalText, visit: Visit, teeth: VisitTeeth): string | undefined {
+  const { view, online, saver } = teeth;
   const { state, clashes } = view;
-  if (state.kind === 'closed') return saver.unsaved ? text('barClosed') : undefined;
+  if (isShut(visit, teeth)) return saver.unsaved ? text('barClosed') : undefined;
   if (state.kind === 'conflict') {
     const number = clashes[0]?.teeth[0] ?? 0;
     return number === 0 ? text('barClashMouth') : text('barClash', { number: String(number) });
@@ -71,11 +88,20 @@ export function barOf(
     teeth,
     rec,
     inFront,
-  }: { visit: Visit; teeth: VisitTeeth; rec: Recording; inFront: boolean },
+    elsewhere,
+  }: {
+    visit: Visit;
+    teeth: VisitTeeth;
+    rec: Recording;
+    inFront: boolean;
+    elsewhere: boolean;
+  },
 ): TeethBar {
   const records = visit.teeth === 'record';
   return {
-    holds: records || teeth.saver.unsaved ? whyHeld(text, teeth) : undefined,
+    holds:
+      (records || teeth.saver.unsaved ? whyHeld(text, visit, teeth) : undefined) ??
+      (elsewhere ? text('barElsewhere') : undefined),
     assistant:
       records && !visit.own ? text('barAssistant', { doctor: visit.doctor.name }) : undefined,
     ready: records && inFront ? text('barReady') : undefined,

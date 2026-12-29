@@ -227,6 +227,12 @@ export function draftWords(
         : text('didSettled', { number: String(draft.tooth) });
   }
 }
+
+/** Of what never arrived, whole: the words of a note stand nowhere else. */
+export const leftWords = (...said: Parameters<typeof draftWords>): string => {
+  const [, draft] = said;
+  return draft.kind === 'note' ? `${draftWords(...said)}: ${draft.text}` : draftWords(...said);
+};
 /** The line after it: «سُجّل: السن 26، نخر، الإطباقي.» */
 export function didLine(text: DentalText, draft: Draft, what: string): string {
   if (draft.kind !== 'add') return `${what}.`;

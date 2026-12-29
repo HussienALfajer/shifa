@@ -5,7 +5,7 @@
 // server, as before, until the first one closes. What the device held from before is given back to
 // the page first.
 
-import type { KeptTeeth } from '../teeth/teeth-saver.ts';
+import type { KeptTeeth } from '../teeth/teeth-view.ts';
 import type { KeptNote } from '../visit/note-saver.ts';
 import { holdLock, type Release } from './locks.ts';
 import { type DeviceStore, type KeptRx, teethRow } from './store.ts';

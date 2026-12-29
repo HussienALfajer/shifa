@@ -212,7 +212,8 @@ function Ready({
         </div>
       )}
       <div className="flex flex-col gap-4 @4xl:flex-row">
-        <div className="flex min-w-0 flex-2 flex-col gap-3">
+        {/* One under the other, the panel comes before the legend: it is what a press needs. */}
+        <div className="contents min-w-0 flex-2 flex-col gap-3 @4xl:flex">
           <Mouth
             drawing={drawing}
             teeth={teeth}
@@ -227,8 +228,8 @@ function Ready({
             onFail={onFail}
             lens={lens}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <ChartLegend items={legend} className="flex-1" />
+          <div className="order-1 flex flex-wrap items-center justify-between gap-3">
+            <ChartLegend items={legend} className="flex-1 basis-(--shifa-width-80)" />
             {canChoose && (
               <SegmentedControl
                 aria-label={text('drawing')}
@@ -243,7 +244,11 @@ function Ready({
               />
             )}
           </div>
-          {phone && <WholeMouth mouth={mouth} rec={rec} text={text} view={view} />}
+          {phone && (
+            <div className="order-1">
+              <WholeMouth mouth={mouth} rec={rec} text={text} view={view} />
+            </div>
+          )}
         </div>
         {!phone && <div className="flex min-w-0 flex-1 flex-col gap-3">{panel}</div>}
       </div>

@@ -110,11 +110,12 @@ export async function sendTeeth(
   owner: QueueOwner,
   row: KeptTeethRow,
 ): Promise<TeethOutcome> {
-  if (await notTheirs(api, owner)) return { kind: 'later' };
+  const send = teethSender(api, row.visitId);
   const saver = new TeethSaver({
     visitId: row.visitId,
     me: '',
-    send: teethSender(api, row.visitId),
+    // Asked before each part of a long row: somebody else may have signed in meanwhile.
+    send: async (body) => ((await notTheirs(api, owner)) ? { kind: 'none' } : send(body)),
   });
   saver.restore(row.teeth);
   const end = await saver.flush();

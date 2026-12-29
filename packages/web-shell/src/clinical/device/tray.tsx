@@ -64,7 +64,7 @@ function KeptLines({ content: { lines, advice } }: { content: DraftContent }) {
   );
 }
 
-/** What stayed on the device of the teeth of a visit that takes nothing more, to be read. */
+/** What stopped of the teeth, to be read here: its visit may take nothing more. */
 function KeptTeethLines({ row }: { row: KeptTeethRow }) {
   const dental = useDentalText();
   return (
@@ -197,9 +197,7 @@ export function KeptTray() {
                 {row.problem === 'draft_closed' && row.kind === 'prescription' && (
                   <KeptLines content={row.draft.content} />
                 )}
-                {row.problem === 'visit_signed' && row.kind === 'teeth' && (
-                  <KeptTeethLines row={row} />
-                )}
+                {row.problem !== null && row.kind === 'teeth' && <KeptTeethLines row={row} />}
                 {here ? (
                   <span className="text-caption leading-body">{text('keptOpenNow')}</span>
                 ) : row.kind === 'prescription' ? (

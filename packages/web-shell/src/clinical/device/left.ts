@@ -7,7 +7,7 @@ import { nameOf } from '../diagnosis/model.ts';
 import { sizeText } from '../files/formats.ts';
 import type { QueueFileView } from '../files/queue-view.ts';
 import { nameOf as drugOf, isolated } from '../prescription/model.ts';
-import { type DentalText, draftWords } from '../teeth/text.ts';
+import { type DentalText, leftWords } from '../teeth/text.ts';
 import { type ClinicalText, sectionTitle } from '../text.ts';
 import { lineOf, sentValues } from '../vitals/model.ts';
 import type { KeptDraft, KeptPrescription, KeptTeethRow, KeptWrite } from './store.ts';
@@ -59,7 +59,7 @@ export const teethCount = ({ teeth: { queue, clashes, refused } }: KeptTeethRow)
 export const teethLines = (dental: DentalText, { teeth }: KeptTeethRow): string[] =>
   [...teeth.queue, ...teeth.clashes.flatMap((c) => c.mine), ...teeth.refused]
     .filter(({ draft }) => draft.kind !== 'undo')
-    .map((q) => draftWords(dental, q.draft, null, q.teeth));
+    .map((q) => leftWords(dental, q.draft, null, q.teeth));
 
 const FEW = 3;
 /** A write in one line: the values, the diagnosis, the drugs, or the first of the teeth. */

@@ -10,7 +10,7 @@ import {
 } from '@shifa/dental-chart';
 import { Button, Dialog, DialogContent } from '@shifa/ui';
 import { momentOn } from '../text.ts';
-import type { Clash, TeethView } from './teeth-saver.ts';
+import type { Clash, TeethView } from './teeth-view.ts';
 import {
   type DentalText,
   draftWords,
@@ -31,7 +31,7 @@ interface SideProps {
   /** The choice of this side alone; none where it cannot be. */
   keep?: { words: string; go: () => void } | undefined;
 }
-function Side({ title, lines, mine = false, keep }: SideProps) {
+function Side({ title, lines, mine = false, keep, first }: SideProps & { first: boolean }) {
   return (
     <section
       aria-label={title}
@@ -47,7 +47,7 @@ function Side({ title, lines, mine = false, keep }: SideProps) {
       </ul>
       {keep !== undefined && (
         <div>
-          <Button variant={mine ? 'primary' : 'secondary'} size="sm" onClick={keep.go}>
+          <Button variant={first ? 'primary' : 'secondary'} size="sm" onClick={keep.go}>
             {keep.words}
           </Button>
         </div>
@@ -85,7 +85,8 @@ function Compared({
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid gap-3 md:grid-cols-2">
             {sides.map((side) => (
-              <Side key={side.title} {...side} />
+              // Where both can stand, keeping both is what loses nothing.
+              <Side key={side.title} {...side} first={side.mine === true && both === null} />
             ))}
           </div>
           {both !== null && (
@@ -95,7 +96,9 @@ function Compared({
                   {text('bothEnd', { what: ended })}
                 </p>
               )}
-              <Button onClick={both.go}>{both.words}</Button>
+              <Button variant="primary" onClick={both.go}>
+                {both.words}
+              </Button>
             </div>
           )}
         </div>

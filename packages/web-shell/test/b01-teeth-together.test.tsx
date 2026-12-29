@@ -4,7 +4,8 @@
 import 'fake-indexeddb/auto';
 import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
-import { draftsName } from '../src/clinical/device/store.ts';
+import { holdLock } from '../src/clinical/device/locks.ts';
+import { draftsName, teethRow } from '../src/clinical/device/store.ts';
 import { must } from './a03-support.ts';
 import { goOffline } from './a04s-support.ts';
 import {
@@ -19,7 +20,7 @@ import {
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
 import { CHART_PAGE, PATIENT, recordApi, SUMMARY_API, summary } from './a07-chart-support.ts';
-import { a07Api, callsTo, VISIT_ID, VISIT_PAGE } from './a07-visit-support.ts';
+import { a07Api, callsTo, VISIT_API, VISIT_ID, VISIT_PAGE, visit } from './a07-visit-support.ts';
 import {
   FakeMouth,
   HELPER,
@@ -39,7 +40,7 @@ import {
   toothButton,
   withTeeth,
 } from './b01-teeth-support.ts';
-import { click, flush } from './render.tsx';
+import { click, flush, type } from './render.tsx';
 import { errorAnswer, type FakeApi, json } from './support.ts';
 
 const lost = () => Promise.reject(new TypeError('Failed to fetch'));
@@ -101,6 +102,53 @@ describe('without a connection', () => {
     await routerOf().navigate({ to: '/' });
     withTeeth(api, server);
     await until(() => server.standing().includes('26 root_canal'), 'the record to go');
+  });
+
+  it('and the words of a note that never joined it, whole', async () => {
+    const server = recorded();
+    await open(server);
+    server.isDraft = false;
+    await pressTooth(26);
+    await pressIn(teethPage(), 'أضف ملاحظة');
+    await type(one('textarea', teethPage()) as unknown as HTMLInputElement, 'ألم عند العض');
+    await pressIn(teethPage(), 'احفظ الملاحظة');
+    await until(() => document.querySelector('[data-testid="teeth-closed"]') !== null, 'why');
+    expect(one('[data-testid="teeth-closed"]').textContent).toContain('ألم عند العض');
+  });
+
+  it('waits for what another page of this device holds, before the visit is signed', async () => {
+    const server = recorded();
+    const api = await open(server);
+    api.answers[TEETH_API] = lost;
+    await root(26);
+    await flush(100);
+    await closePage();
+    const { tenantId, userId } = must(a07Api().session, 'session');
+    const name = `${draftsName({ tenantId: tenantId ?? '', userId })}:${teethRow(VISIT_ID)}`;
+    const release = must(await holdLock(name, new AbortController().signal), 'the lock');
+    await open(server, api);
+    await until(() => buttonNamed(document, 'توقيع').disabled, 'the signing to be held');
+    expect(one('[data-testid="visit-bar"]').textContent).toContain(
+      'على هذا الجهاز تسجيل لأسنان هذه الزيارة لم يصل بعد',
+    );
+    withTeeth(api, server);
+    release();
+    await until(() => server.standing().includes('26 root_canal'), 'the record to go');
+    await until(() => !buttonNamed(document, 'توقيع').disabled, 'the signing');
+  });
+
+  it('is told when the chart was taken away, and signed only after it was read', async () => {
+    const server = recorded();
+    const api = await open(server);
+    api.answers[TEETH_API] = () => errorAnswer(403, 'forbidden');
+    api.answers[VISIT_API] = () => json(200, visit({ teeth: null, alerts: [] }));
+    await root(26);
+    await until(() => document.querySelector('[role="tab"]') === null, 'the chart to go');
+    expect(one('[data-testid="teeth-closed"]').textContent).toContain('السن 26، معالجة لبّية');
+    expect(buttonNamed(document, 'توقيع').disabled).toBe(true);
+    await pressIn(one('[data-testid="teeth-closed"]'), 'قرأتها');
+    await until(() => !buttonNamed(document, 'توقيع').disabled, 'the signing');
+    expect(document.querySelector('[data-testid="teeth-closed"]')).toBeNull();
   });
 
   it('a visit signed meanwhile says what never joined it', async () => {

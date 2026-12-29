@@ -3,7 +3,7 @@
 import { type Item, mustAsk } from '@shifa/dental-chart';
 import { useRef } from 'react';
 import type { Draft, Queued } from './command.ts';
-import type { Checked, Written } from './teeth-saver.ts';
+import type { Checked, Written } from './teeth-view.ts';
 import {
   type DentalText,
   didLine,
@@ -29,6 +29,8 @@ export interface Waiting {
   /** What it would end, each in words. */
   readonly ends: readonly string[];
   readonly asksReason: boolean;
+  /** A milk tooth: one more reason to take it out. */
+  readonly milk: boolean;
   readonly finish: (reason: Reason) => void;
 }
 /** What is said beside a write, where its own words are not enough. */
@@ -135,7 +137,16 @@ export function useWriting({
     };
     const ends = askedEnds(item, checked.ends);
     if (ends.length === 0) finish();
-    else onAsk({ title, action, out: item === 'extracted', ends, asksReason: false, finish });
+    else
+      onAsk({
+        title,
+        action,
+        out: item === 'extracted',
+        ends,
+        asksReason: false,
+        milk: false,
+        finish,
+      });
   };
 
   /** Written with all it ends, which its own words say or undo gives back. */

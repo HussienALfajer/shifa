@@ -11,7 +11,7 @@ import type { ShellClient } from '../../client.ts';
 import { jittered } from '../../deadline.ts';
 import { retryDelay } from '../../offline/outbox.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
-import type { KeptTeeth } from '../teeth/teeth-saver.ts';
+import type { KeptTeeth } from '../teeth/teeth-view.ts';
 import type { NoteSaver } from '../visit/note-saver.ts';
 import { holdLock, tryLock } from './locks.ts';
 import {

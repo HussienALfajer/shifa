@@ -15,7 +15,7 @@ import { Button } from '@shifa/ui';
 import { useState } from 'react';
 import { Answers, CARD, QUIET, ROW } from './parts.tsx';
 import { Records } from './records.tsx';
-import type { TeethView } from './teeth-saver.ts';
+import type { TeethView } from './teeth-view.ts';
 import { areaWord, bridgeTeeth, type DentalText, draftWords, nameOf } from './text.ts';
 import type { Recording } from './use-recording.ts';
 
@@ -124,7 +124,7 @@ export function WholeMouth({
       {plans.length > 0 && (
         <ul className="m-0 flex list-none flex-col p-0">
           {plans.map((r) => {
-            const units = unitsWith(plans, r);
+            const units = unitsWith(standing(mouth.records), r);
             return (
               <li key={r.id} className="border-t border-border-default first:border-t-0">
                 <Button

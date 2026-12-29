@@ -4,7 +4,15 @@
 // mouth in packages/mouth.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from './a03-support.ts';
-import { buttonNamed, closePage, dialog, noDialog, one, openPage } from './a05d-support.ts';
+import {
+  buttonNamed,
+  closePage,
+  dialog,
+  hasButton,
+  noDialog,
+  one,
+  openPage,
+} from './a05d-support.ts';
 import { callsTo, noteField, VISIT_ID, VISIT_PAGE } from './a07-visit-support.ts';
 import {
   choice,
@@ -95,6 +103,19 @@ describe('a tooth, its surfaces, and what is there', () => {
     expect(recordsShown()).toEqual([]);
     await flush(50);
     expect(server.standing()).toEqual(recorded().standing());
+  });
+
+  it('goes back to what is there when a step on another tooth is taken back', async () => {
+    const { server } = await open();
+    await pressTooth(26);
+    await take('معالجة لبّية');
+    await pressTooth(36);
+    await choice('علاج مخطط له');
+    await pressIn(teethPage(), 'تراجع');
+    // Tooth 26 is chosen again: what is recorded now is not a plan.
+    await take('معالجة لبّية');
+    await flush(50);
+    expect(server.standing()).toContain('26 root_canal');
   });
 
   it('takes the item first and asks for the tooth, then for its surfaces', async () => {
@@ -208,11 +229,20 @@ describe('what a record ends', () => {
     expect(dialog().textContent).toContain('المريض يأخذ وارفارين');
     expect(dialog().textContent).toContain('مضاد تخثر: قد يطول النزف بعد القلع.');
     expect(buttonNamed(dialog(), 'خطّط للقلع').disabled).toBe(true);
+    // A permanent tooth: the patient is not told that a milk tooth is due.
+    expect(hasButton(dialog(), 'سن لبني حان سقوطه')).toBe(false);
     await pressIn(dialog(), 'كسر لا يمكن ترميمه');
     await pressIn(dialog(), 'خطّط للقلع');
     expect(recordRow('قلع').textContent).toContain('السبب: كسر لا يمكن ترميمه');
     await flush(50);
     expect(server.mouth.records.at(-1)?.values.reason).toBe('unrestorable_fracture');
+    // A plan is taken off in «…», not beside «تم اليوم».
+    expect(hasButton(recordRow('قلع'), 'حذف قلع')).toBe(false);
+    await pressIn(recordRow('قلع'), 'المزيد عن قلع');
+    await pressIn(dialog(), 'احذفه من الخطة');
+    expect(line()).toContain('حُذف');
+    await flush(50);
+    expect(server.standing().some((s) => s.startsWith('26 extracted'))).toBe(false);
   });
 });
 
@@ -286,6 +316,22 @@ describe('a bridge and what is of an arch', () => {
     expect(server.standing()).toEqual(
       expect.arrayContaining(['24 bridge', '25 bridge', '26 bridge']),
     );
+  });
+
+  it('a planned bridge is one line of the plan, with all its teeth', async () => {
+    await open(recorded().add('missing', 25));
+    await choice('علاج مخطط له');
+    await take('جسر');
+    await pressTooth(24);
+    await pressTooth(26);
+    await pressIn(one('[data-testid="bridge-maker"]'), 'سجّل الجسر');
+    await flush(50);
+    await key({ key: 'Escape', code: 'Escape' });
+    const plan = [...teethPage().querySelectorAll('li')].filter((li) =>
+      li.textContent.includes('جسر'),
+    );
+    expect(plan).toHaveLength(1);
+    for (const n of ['24', '25', '26']) expect(plan[0]?.textContent).toContain(n);
   });
 
   it('a denture and scaling are recorded where they are', async () => {

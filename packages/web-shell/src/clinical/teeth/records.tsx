@@ -11,7 +11,7 @@ import {
 } from '@shifa/dental-chart';
 import { Button, IconButton } from '@shifa/ui';
 import { Answers, RecordMark } from './parts.tsx';
-import type { TeethView } from './teeth-saver.ts';
+import type { TeethView } from './teeth-view.ts';
 import {
   bridgeTeeth,
   type DentalText,
@@ -120,6 +120,8 @@ function Row({
     details !== null &&
     may.includes('change') &&
     mine &&
+    // Of a plan it is told when it is done, or in «…».
+    values.status !== 'planned' &&
     values.detail === null &&
     values.detailText === null;
   return (
@@ -174,7 +176,8 @@ function Row({
                 rec.openMore(record.id);
               }}
             />
-            {may.includes('remove') && (
+            {/* A plan is taken off in «…»: not one slip away from «تم اليوم». */}
+            {may.includes('remove') && !may.includes('mark_done') && (
               <IconButton
                 icon="x"
                 variant="ghost"

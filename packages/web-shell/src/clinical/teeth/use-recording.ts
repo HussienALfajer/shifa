@@ -19,7 +19,7 @@ import {
 } from '@shifa/dental-chart';
 import { useState } from 'react';
 import type { Whose } from './data.ts';
-import { addOf, bridgeOf, isOnSurfaces, startAction } from './drafts.ts';
+import { addOf, type Bridge, bridgeOf, isOnSurfaces, RENEWED, startAction } from './drafts.ts';
 import {
   type DentalText,
   draftWords,
@@ -33,16 +33,10 @@ import type { TeethPage } from './use-teeth.ts';
 import { type Reason, useWriting, type Waiting } from './use-writing.ts';
 
 export type Layer = 'existing' | 'planned';
-interface Bridge {
-  readonly span: readonly number[];
-  readonly roles: Readonly<Record<number, Role>>;
-}
 export type Words = 'note' | 'diagnosis';
 
 export const recordsAt = (mouth: Mouth, n: number): ToothHeld[] =>
   standing(mouth.records).filter((r) => r.tooth === n);
-/** Of a treatment: it can be renewed. */
-const RENEWED: readonly Item[] = ['filling', 'crown', 'root_canal'];
 
 export function useRecording({
   page,
@@ -147,6 +141,7 @@ export function useRecording({
       out: item === 'extracted',
       ends,
       asksReason,
+      milk: can.some(isMilk),
       finish,
     });
   };
@@ -277,7 +272,11 @@ export function useRecording({
     setMany(null);
     setPicked([]);
     const [only] = teeth;
-    if (teeth.length === 1 && only) setChosen(only);
+    if (teeth.length === 1 && only) {
+      // Chosen as by a press: what is recorded next is not a plan of the tooth before it.
+      if (only !== chosen) setLayer('existing');
+      setChosen(only);
+    }
   };
 
   const typed = useKeys({

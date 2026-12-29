@@ -2,7 +2,8 @@
 // open page and for what the device kept.
 import type { ShellClient } from '../../client.ts';
 import { clinicalResult } from '../data.ts';
-import type { TeethAnswer, TeethSaverOptions } from './teeth-saver.ts';
+import type { TeethSaverOptions } from './teeth-saver.ts';
+import type { TeethAnswer } from './teeth-view.ts';
 
 export const teethSender =
   (api: ShellClient['api'], id: string): TeethSaverOptions['send'] =>
@@ -14,5 +15,7 @@ export const teethSender =
     // Not a word about the teeth: too many requests, or a session the shell renews or ends.
     if (result.kind === 'noAnswer' || result.status === 429 || result.status === 401)
       return { kind: 'none' };
+    // What the contract does not take is about one command, not about the visit.
+    if (result.status === 400) return { kind: 'unreadable' };
     return { kind: 'refused', code: result.code };
   };

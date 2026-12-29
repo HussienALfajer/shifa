@@ -6,6 +6,7 @@ import { type Failure, tooSlow } from '../drawing.ts';
 import { dotOf, NO_MARKS } from '../marks.ts';
 import type { MouthProps } from '../props.ts';
 import { ToothButton, useToothKeys } from '../tooth-button.tsx';
+import { crowdedOf } from './crowded.ts';
 import type { Stage } from './mouth-stage.ts';
 import type { Spot, Spots, ToothSpots } from './places.ts';
 
@@ -103,7 +104,7 @@ export function MouthSolid(props: SolidProps) {
                 <Dots n={n} spots={own} mouth={props} />
                 <div
                   className="mouth-place"
-                  data-crowded={(props.signs?.[n]?.length ?? 0) <= own.beside ? '' : undefined}
+                  data-crowded={crowdedOf(props.signs?.[n]?.length ?? 0, own.beside)}
                   style={at(own.number)}
                 >
                   <ToothButton n={n} mouth={props} stop={keys.stop === n} onFocus={keys.onFocus} />

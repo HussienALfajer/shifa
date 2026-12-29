@@ -12,6 +12,7 @@ import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
 import { type Visit, writesNotes } from '../data.ts';
+import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
@@ -21,7 +22,7 @@ import { ReportsCard } from '../reports/entry.tsx';
 import { useFavourites } from '../teeth/data.ts';
 import { TeethMark } from '../teeth/mark.tsx';
 import { AccessNotice, ClashNotices, LostNotices, MergedNotices } from '../teeth/notices.tsx';
-import { barOf, isWritten } from '../teeth/signing.ts';
+import { barOf, isElsewhere, isWritten } from '../teeth/signing.ts';
 import { TeethTab } from '../teeth/teeth-tab.tsx';
 import { useDentalText } from '../teeth/text.ts';
 import { useRecording } from '../teeth/use-recording.ts';
@@ -163,11 +164,20 @@ export function VisitView({
     },
   });
   const { teeth, rec } = dental;
+  const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
+  // Also when the chart was taken away while something of it waits: it is told, never signed past.
+  const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
   const signing = useSigning({
     tenantId,
     visit,
     saver,
-    teeth: hasTeeth ? { saver: teeth.saver, isWritten: isWritten(teeth) } : null,
+    teeth: owesTeeth
+      ? {
+          saver: teeth.saver,
+          isWritten: () => isWritten({ ...teeth, view: teeth.saver.view() }),
+          reread: teeth.reread,
+        }
+      : null,
     refetch,
     during,
   });
@@ -280,8 +290,8 @@ export function VisitView({
         savedAt={saver.savedAt}
         onTeeth={onTeeth}
       />
-      {hasTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
-      {hasTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
+      {owesTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
+      {owesTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
       {onTeeth && <MergedNotices page={teeth} rec={rec} text={words} />}
       {onTeeth && (
         <AccessNotice
@@ -380,7 +390,11 @@ export function VisitView({
         signing={signing}
         problem={problem}
         next={next}
-        teeth={hasTeeth ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing }) : null}
+        teeth={
+          owesTeeth
+            ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
+            : null
+        }
       />
       {leaving}
     </div>

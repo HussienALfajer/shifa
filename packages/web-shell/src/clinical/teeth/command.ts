@@ -163,6 +163,23 @@ export function namedTeeth(draft: Draft, mouth: Mouth | null): number[] {
   const events = mouth?.events.filter((e) => e.recordId === recordId) ?? [];
   return [...new Set(events.map(versionKey))];
 }
+/** The record a step is taken back by. */
+export const recordOf = (draft: Draft): string =>
+  madeBy(draft)[0] ?? ('recordId' in draft ? draft.recordId : '');
+/** What can still be taken back of what waits: neither «تراجع» itself nor what it took back. */
+export function stepsIn(queue: readonly Queued[]): readonly Queued[] {
+  const steps: Queued[] = [];
+  for (const q of queue) {
+    if (q.draft.kind !== 'undo') {
+      steps.push(q);
+      continue;
+    }
+    const { recordId } = q.draft;
+    const last = steps.findLastIndex((s) => recordOf(s.draft) === recordId);
+    if (last !== -1) steps.splice(last, 1);
+  }
+  return steps;
+}
 /** The records a draft makes. */
 export function madeBy(draft: Draft): string[] {
   if (draft.kind === 'add') return draft.parts.map((p) => p.recordId);

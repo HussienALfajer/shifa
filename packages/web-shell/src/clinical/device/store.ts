@@ -10,7 +10,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
 import type { QueueOwner } from '../files/queue-store.ts';
 import type { DraftContent, SaveRequest } from '../prescription/model.ts';
-import type { KeptTeeth } from '../teeth/teeth-saver.ts';
+import type { KeptTeeth } from '../teeth/teeth-view.ts';
 import type { KeptNote } from '../visit/note-saver.ts';
 import { type Box, sealJson, unsealJson } from './box.ts';
 

@@ -2,60 +2,40 @@
 // 13, 18–20; the B-01 contract's «Waiting to send» and «Conflict» rows), apart from React: shown at
 // once by the rules the server has, sent in order and once, kept when no answer comes, and never
 // written over what another person recorded on the same tooth meanwhile.
-import type { Schemas } from '@shifa/api-client-ts';
-import type { Item, Surface } from '@shifa/dental-chart';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Draft } from '../src/clinical/teeth/command.ts';
-import { type TeethAnswer, TeethSaver } from '../src/clinical/teeth/teeth-saver.ts';
+import { TeethSaver } from '../src/clinical/teeth/teeth-saver.ts';
+import type { TeethAnswer } from '../src/clinical/teeth/teeth-view.ts';
 import { must } from './a03-support.ts';
 import { VISIT_ID } from './a07-visit-support.ts';
+import { adding, idOn, page, standing } from './b01-teeth-page.ts';
 import { DENTIST, FakeMouth, HELPER, nextId, OLD_VISIT, recorded } from './b01-teeth-support.ts';
 
-const closers: (() => void)[] = [];
-afterEach(() => {
-  for (const close of closers.splice(0)) close();
-});
-
-/** A page of the visit: `net.on` false is a cut connection; `lost`: written, the answer lost. */
-function page(server: FakeMouth, by = DENTIST, as: 'dentist' | 'assistant' = 'dentist') {
-  const net = { on: true, lost: false };
-  const sent: Schemas['WriteTeethRequest'][] = [];
-  const saver = new TeethSaver({
-    visitId: VISIT_ID,
-    me: by,
-    send: (body): Promise<TeethAnswer> => {
-      if (!net.on) return Promise.resolve({ kind: 'none' });
-      sent.push(body);
-      const result = server.write(structuredClone(body), by, as);
-      return Promise.resolve(net.lost ? { kind: 'none' } : { kind: 'answered', result });
-    },
+describe('a page that was left', () => {
+  it('sends nothing more: the next request could go under another session', async () => {
+    const server = recorded();
+    let calls = 0;
+    const answer = Promise.withResolvers<TeethAnswer>();
+    const slow = new TeethSaver({
+      visitId: VISIT_ID,
+      me: DENTIST,
+      send: () => {
+        calls += 1;
+        return answer.promise;
+      },
+    });
+    const leave = slow.open();
+    slow.adopt(server.read());
+    slow.write(adding('caries', 26, ['O']));
+    slow.write(adding('crown', 27));
+    leave();
+    answer.resolve({ kind: 'none' });
+    expect(await slow.flush()).toBe('failed');
+    expect(calls).toBe(1);
+    // It stays whole for the device to send, once it is sure whose session it is.
+    expect(slow.kept()?.queue).toHaveLength(2);
   });
-  closers.push(saver.open());
-  saver.adopt(server.read());
-  return { saver, net, sent };
-}
-type Page = ReturnType<typeof page>;
-
-const adding = (item: Item, tooth: number, surfaces: Surface[] = [], said = {}): Draft => ({
-  kind: 'add',
-  item,
-  said: { ...(surfaces.length > 0 ? { surfaces } : {}), ...said },
-  parts: [{ recordId: nextId(), tooth, beside: false, area: null, role: null }],
-  groupId: null,
-  ends: [],
 });
-/** What stands on the page, as the server says it. */
-const standing = ({ saver }: Page) =>
-  must(saver.view().mouth, 'the mouth')
-    .records.filter((r) => r.ended === null)
-    .map(({ tooth, values: v }) => `${String(tooth)} ${v.item} ${v.surfaces.join('')}`.trim());
-const idOn = ({ saver }: Page, item: Item, tooth: number) =>
-  must(
-    must(saver.view().mouth, 'the mouth').records.find(
-      (r) => r.values.item === item && r.tooth === tooth && r.ended === null,
-    ),
-    item,
-  ).id;
 
 describe('a record', () => {
   it('stands on the page before the answer, and is the server’s after it', async () => {
@@ -308,6 +288,25 @@ describe('two people on one tooth', () => {
     );
   });
 
+  it('waits for the mouth: a choice before it is read drops neither side', async () => {
+    const { server, own } = await clash(hers, [adding('caries', 47, ['O'])]);
+    const kept = must(own.saver.kept(), 'what waits');
+    const again = new TeethSaver({
+      visitId: VISIT_ID,
+      me: DENTIST,
+      send: () => Promise.resolve({ kind: 'none' }),
+    });
+    again.restore(kept);
+    for (const keep of ['theirs', 'mine', 'both'] as const)
+      again.choose(must(again.view().clashes[0], 'a conflict'), keep);
+    expect(again.kept()?.clashes).toEqual(kept.clashes);
+    // Nor by who may record nothing here any more.
+    server.writing = null;
+    again.adopt(server.read());
+    again.choose(must(again.view().clashes[0], 'a conflict'), 'theirs');
+    expect(again.kept()?.clashes).toEqual(kept.clashes);
+  });
+
   it('comes back after the page was lost, with the same two sides', async () => {
     const { server, own } = await clash(hers, [adding('caries', 47, ['O'])]);
     const again = page(server);
@@ -317,62 +316,5 @@ describe('two people on one tooth', () => {
     again.saver.choose(found, 'both');
     expect(await again.saver.flush()).toBe('saved');
     expect(server.standing()).toEqual(expect.arrayContaining(['47 fracture', '47 caries O']));
-  });
-});
-
-describe('what the server takes no more', () => {
-  it('a signed visit: nothing is lost in silence', async () => {
-    const server = recorded();
-    const own = page(server);
-    server.isDraft = false;
-    own.saver.write(adding('caries', 26, ['O']));
-    expect(await own.saver.flush()).toBe('failed');
-    expect(own.saver.view().state).toEqual({ kind: 'closed', code: 'visit_signed', count: 1 });
-    expect(own.saver.kept()).not.toBeNull();
-  });
-
-  it('one refused is told, and waits to be seen before the visit is signed', async () => {
-    const server = recorded();
-    const own = page(server);
-    const helper = page(server, HELPER, 'assistant');
-    // The screen of an assistant thinks it may.
-    helper.saver.adopt(server.read());
-    helper.saver.write({ kind: 'note', recordId: nextId(), tooth: 26, text: 'نص', ends: [] });
-    expect(await helper.saver.flush()).toBe('refused');
-    expect(helper.saver.view().refusals).toMatchObject([{ code: 'forbidden', teeth: [26] }]);
-    helper.saver.acknowledge();
-    expect(await helper.saver.flush()).toBe('saved');
-    expect(helper.saver.kept()).toBeNull();
-    expect(own.saver.view().refusals).toEqual([]);
-  });
-});
-
-describe('a newer read', () => {
-  it('is taken under what waits, and an older one never hides what was written', async () => {
-    const server = recorded();
-    const own = page(server);
-    const before = server.read();
-    own.saver.write(adding('caries', 26, ['O']));
-    await own.saver.flush();
-    own.saver.adopt(before);
-    expect(standing(own)).toContain('26 caries O');
-    own.net.on = false;
-    own.saver.write(adding('watch', 36));
-    server.add('fracture', 37, {}, { visitId: VISIT_ID, by: HELPER });
-    own.saver.adopt(server.read());
-    expect(standing(own)).toEqual(
-      expect.arrayContaining(['36 watch', '37 fracture', '26 caries O']),
-    );
-  });
-
-  it('is asked for when the answer shows that more was written than the page holds', async () => {
-    const server = recorded();
-    const own = page(server);
-    server.add('fracture', 37, {}, { visitId: VISIT_ID, by: HELPER });
-    own.saver.write(adding('caries', 26, ['O']));
-    await own.saver.flush();
-    // Tooth 37 is not in that answer: nothing here can know. One that is, is whole.
-    expect(own.saver.behind).toBe(false);
-    expect(standing(own)).not.toContain('37 fracture');
   });
 });
