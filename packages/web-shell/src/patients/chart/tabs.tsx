@@ -20,12 +20,14 @@ import { RecordClosed } from '../../clinical/chart/denied.tsx';
 import { useCanAttach, useFilesChanged } from '../../clinical/chart/files-slots.tsx';
 import { useChartRecord } from '../../clinical/chart/use-chart-record.ts';
 import { FilesPanel } from '../../clinical/files/files-panel.tsx';
+import { PatientTeeth, teethAtAge } from '../../clinical/files/patient-teeth.ts';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
 import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
 import { useClinicalText } from '../../clinical/text.ts';
 import type { SessionView } from '../../session.ts';
 import { holds, type PatientChart } from '../data.ts';
+import { ageOf } from '../format.ts';
 
 const TABS = ['data', 'clinical', 'teeth', 'history', 'files', 'appointments', 'billing'] as const;
 type ChartTab = (typeof TABS)[number];
@@ -59,6 +61,11 @@ function useTab(session: SessionView | undefined, hasTeeth: boolean) {
   };
   return { tab, shown, go };
 }
+
+const yearsOf = (birthDate: string) => {
+  const { value, unit } = ageOf(birthDate);
+  return unit === 'years' ? value : Math.floor(value / 12);
+};
 
 /** On a phone the tabs scroll sideways: the open one is brought into view. */
 function useTabInView(index: number) {
@@ -163,6 +170,7 @@ export function ChartTabs({
 
   const attaches = useCanAttach();
   const filesChanged = useFilesChanged(tenantId, patientId, tab === 'clinical');
+  const [filesTurn, setFilesTurn] = useState(0);
 
   const toHistory = (next: HistoryTarget) => {
     setTarget(next);
@@ -243,8 +251,11 @@ export function ChartTabs({
               <ChartTeeth
                 tenantId={tenantId}
                 patientId={patientId}
+                name={chart.displayName}
+                sex={chart.sex}
                 active={tab === 'teeth'}
                 isOff={pack === false}
+                filesTurn={filesTurn}
               />,
             )}
           </div>
@@ -264,7 +275,16 @@ export function ChartTabs({
         <TabPanel value="files">
           {clinical(
             'files',
-            <FilesPanel patientId={patientId} name={chart.displayName} onChanged={filesChanged} />,
+            <PatientTeeth value={pack === true ? teethAtAge(yearsOf(chart.birthDate)) : null}>
+              <FilesPanel
+                patientId={patientId}
+                name={chart.displayName}
+                onChanged={() => {
+                  filesChanged();
+                  setFilesTurn((n) => n + 1);
+                }}
+              />
+            </PatientTeeth>,
           )}
         </TabPanel>
         {shown.includes('appointments') && (

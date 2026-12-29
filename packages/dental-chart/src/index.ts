@@ -35,6 +35,15 @@ export {
   versionKey,
 } from './events.ts';
 export {
+  type HistoryEntry,
+  type HistoryTone,
+  type HistoryUntil,
+  historyOf,
+  recordedDays,
+  whyBare,
+  wrongSince,
+} from './history.ts';
+export {
   CHILD_FAVOURITES,
   DETAILS,
   type Detail,
@@ -80,10 +89,12 @@ export {
   noteLines,
   type SayName,
   staleInNote,
+  stillNoted,
 } from './note.ts';
 export { type Question, questionsOf } from './questions.ts';
 export { IMPOSSIBLE, type Impossible, type Refusal } from './reasons.ts';
 export { bridgeUnits, conflicts, type Problem, whyNot } from './refuse.ts';
+export { SHOWN, type Shown, shownOf, treatedMarks } from './shown.ts';
 export { mouthOfVisits } from './signed.ts';
 export {
   AREAS,

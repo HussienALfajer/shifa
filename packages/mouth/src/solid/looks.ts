@@ -9,6 +9,8 @@ export const TINT = {
   body: colour('#e4d5b4'),
   neck: colour('#cfb078'),
   edge: colour('#d9dfe2'),
+  root: colour('#e3cb99'),
+  rootEnd: colour('#cfb27a'),
   metal: colour('#9fb0c2'),
   gum: colour('#de8f8b'),
   gumDeep: colour('#b9565a'),
@@ -33,10 +35,45 @@ export const PAINT = {
   ring: '#0b7a4e',
 } as const;
 
+/** The dark room the mouth is explained in: only the mouth is lit. */
+export const TOLD = {
+  caries: '#ff4d14',
+  /** How much decay shines by itself. */
+  glow: 0.32,
+  /** What the teeth that are not spoken of turn to. */
+  dim: '#39434c',
+  /** What the gum and the tongue keep of their colour. */
+  flesh: '#c9a0a6',
+  newCrown: '#f3ead8',
+  newFill: '#f6efe0',
+  bone: '#e9dcbf',
+  nerve: { color: '#c22a2f', glow: '#e0252b', power: 0.55 },
+  packed: { color: '#e8893c', glow: '#e8893c', power: 0.45 },
+} as const;
+interface Lamp {
+  readonly color: string;
+  readonly power: number;
+}
+export interface Light {
+  readonly exposure: number;
+  readonly room: number;
+  readonly key: Lamp;
+  readonly side: Lamp;
+  /** From behind, so that the mouth stands out of the dark. */
+  readonly rim?: Lamp;
+}
+export const TOLD_LIGHT: Light = {
+  exposure: 0.86,
+  room: 0.24,
+  key: { color: '#ffeeda', power: 2.3 },
+  side: { color: '#6fa8ff', power: 0.5 },
+  rim: { color: '#58c7ff', power: 2.6 },
+};
+
 /** The light of a clinic. */
-export const LIGHT = {
+export const LIGHT: Light = {
   exposure: 0.82,
   room: 0.55,
   key: { color: '#fff6ea', power: 2.1 },
   side: { color: '#dfe9ff', power: 0.6 },
-} as const;
+};

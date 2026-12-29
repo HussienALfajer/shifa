@@ -166,6 +166,123 @@
   left: 0;
 }
 
+/* The dark room the mouth is explained in; the page's own words lie around it. */
+.told-stage {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.told-stage .mouth-stage canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.told-numbers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.told-numbers > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 14px;
+  font-weight: var(--shifa-text-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+.told-twin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  pointer-events: none;
+}
+.told-twin::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: currentcolor;
+  opacity: 0.7;
+}
+.told-twin span {
+  align-self: start;
+  margin-top: 14px;
+  padding: 5px 16px;
+  border-radius: var(--shifa-shape-radius-pill);
+  background: var(--shifa-color-text-default);
+  color: var(--shifa-color-bg-app);
+  font-weight: var(--shifa-text-weight-heading);
+}
+.told-flat {
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: var(--shifa-shape-radius-overlay);
+  color: var(--shifa-color-text-default);
+  background: var(--shifa-color-clinical-sheet-bg);
+}
+/* As wide as leaves both rows in sight. */
+.told-flat .mouth-scroll {
+  align-content: center;
+  width: min(100%, 178cqh - 130px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.told-flat .mouth-tooth {
+  grid-template-rows: auto auto;
+}
+/* The whole mouth is told at once: on a phone it is small, and never cut. */
+.told-flat .mouth-row {
+  gap: 0;
+  min-width: 0;
+}
+.told-flat .mouth-scroll {
+  overflow: hidden;
+}
+.told-number {
+  font-size: 13px;
+  font-weight: var(--shifa-text-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+}
+.told-figures {
+  display: flex;
+  justify-content: center;
+  gap: 8%;
+  min-height: 0;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.told-figures figure {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+}
+.told-figures svg {
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+}
+.told-figures figcaption {
+  font-size: 20px;
+  font-weight: var(--shifa-text-weight-heading);
+}
+.told-gum {
+  fill: var(--shifa-color-clinical-finding);
+  opacity: 0.3;
+}
+
 /* Flat */
 .mouth-paints {
   position: absolute;
@@ -282,4 +399,136 @@
     height: auto;
     aspect-ratio: 1 / 1.46;
   }
+}
+
+/* The dark room the mouth is told in: the page behind the stage, and words read from the chair. */
+.told-room {
+  background: color-mix(in srgb, var(--shifa-color-bg-app) 40%, black);
+  overscroll-behavior: contain;
+}
+.told-scene {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 36%,
+    color-mix(in srgb, var(--shifa-color-status-info-fg) 26%, var(--shifa-color-bg-app)) 0,
+    color-mix(in srgb, var(--shifa-color-status-info-fg) 9%, var(--shifa-color-bg-app)) 48%,
+    var(--shifa-color-bg-app) 100%
+  );
+}
+.told-title {
+  font-size: 28px;
+  line-height: 1.4;
+}
+.told-title small {
+  margin-inline-start: 6px;
+}
+.told-words {
+  font-size: 21px;
+  line-height: 1.6;
+}
+.told-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 10px 26px;
+  max-height: 40dvh;
+  overflow-y: auto;
+  font-size: 18px;
+}
+@media (max-width: 767px) {
+  .told-place {
+    min-height: 260px;
+  }
+  .told-title {
+    font-size: 22px;
+  }
+  .told-title small {
+    display: block;
+    margin: 0;
+  }
+  .told-words {
+    font-size: 18px;
+  }
+  .told-summary {
+    max-height: 56dvh;
+  }
+}
+
+/* The mouth as the patient gets it: a light sheet in both themes, and the marks beside the words. */
+.patient-arches {
+  display: grid;
+  gap: 4px;
+  color: var(--shifa-color-text-default);
+}
+.patient-arches p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+}
+.patient-arches svg {
+  display: block;
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+.patient-arches [data-tooth] {
+  cursor: pointer;
+}
+.patient-ring {
+  fill: transparent;
+}
+.patient-ring[data-chosen] {
+  fill: color-mix(in srgb, var(--shifa-color-brand-primary) 40%, transparent);
+}
+.patient-dot {
+  fill: var(--shifa-color-clinical-sheet-bg-light);
+  stroke: var(--shifa-color-status-info-fg);
+  stroke-width: 7;
+}
+.patient-dot[data-dot="found"] {
+  fill: var(--shifa-color-clinical-finding);
+  stroke: var(--shifa-color-clinical-sheet-bg-light);
+  stroke-width: 4;
+}
+.patient-mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.45em;
+  border-radius: 3px;
+}
+.patient-mark[data-kind="found"] {
+  background: var(--shifa-color-clinical-finding);
+}
+.patient-mark[data-kind="has"] {
+  background: var(--shifa-color-clinical-existing);
+}
+.patient-mark[data-kind="plan"] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--shifa-color-bg-surface) 0 2px,
+    var(--shifa-color-clinical-planned) 2px 5px
+  );
+}
+.patient-mark[data-kind="watch"] {
+  border: 2px solid var(--shifa-color-status-info-fg);
+  border-radius: 50%;
+}
+.patient-mark[data-kind="gone"] {
+  border: 1px dashed var(--shifa-color-text-muted);
+}
+.patient-mark[data-kind="out"] {
+  background:
+    linear-gradient(
+      45deg,
+      transparent 42%,
+      var(--shifa-color-clinical-planned) 42% 58%,
+      transparent 58%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 42%,
+      var(--shifa-color-clinical-planned) 42% 58%,
+      transparent 58%
+    );
 }

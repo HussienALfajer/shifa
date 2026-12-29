@@ -10,12 +10,13 @@ export function KeptText({ visitId }: { visitId: string }) {
   return (
     <UnsavedText
       view={{
-        sections: draft.note.sections.map(({ linkId, text, copiedFrom }) => ({
+        sections: draft.note.sections.map(({ linkId, text, copiedFrom, noted = [] }) => ({
           linkId,
           text,
           copiedFrom,
           beforeCopy: null,
           conflict: null,
+          noted,
           unsaved: true,
         })),
       }}

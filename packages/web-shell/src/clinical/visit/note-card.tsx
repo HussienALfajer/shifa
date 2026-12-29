@@ -23,6 +23,7 @@ import { clinicalResult, type PhraseBook, usePhrases, type Visit } from '../data
 import { Panel } from '../panel.tsx';
 import { shortName } from '../phrases/names.ts';
 import { KeepPhraseDialog } from '../phrases/phrase-form.tsx';
+import { TEETH_SECTION } from '../teeth/use-teeth-note.ts';
 import { dateOn, sectionTitle, useClinicalText } from '../text.ts';
 import { SectionConflict } from './conflict.tsx';
 import { insertPhrase } from './insert.ts';
@@ -101,6 +102,7 @@ export function NoteCard({
   onCopying,
   complaintError,
   planAction,
+  teethAction,
 }: {
   tenantId: string;
   visit: Visit;
@@ -116,6 +118,8 @@ export function NoteCard({
   complaintError: string | null;
   /** «باقة», under the plan. */
   planAction: ReactNode;
+  /** The lines of the teeth, under the section they go to. */
+  teethAction: ReactNode;
 }) {
   const text = useClinicalText();
   const { shell } = useShell();
@@ -265,6 +269,7 @@ export function NoteCard({
                     })}
               />
               {linkId === PLAN && <div className="pb-4">{planAction}</div>}
+              {linkId === TEETH_SECTION && teethAction}
             </Fragment>
           );
         })}

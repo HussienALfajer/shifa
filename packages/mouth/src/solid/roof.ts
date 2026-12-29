@@ -9,10 +9,10 @@ const WIDTH = 40;
 const EVERY = 2;
 const HALF = LENGTH / 2;
 
-function solid(pos: number[], col: number[], idx: number[], mat: THREE.Material) {
+function solid(pos: number[], col: number[], idx: number[], mat: THREE.Material, parts: 3 | 4 = 4) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, parts));
   g.setIndex(idx);
   g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, mat);
@@ -20,6 +20,21 @@ function solid(pos: number[], col: number[], idx: number[], mat: THREE.Material)
   mesh.castShadow = true;
   return mesh;
 }
+/** Closes the ridge from below, where the jaws are seen from the side. */
+export function buildLid(base: readonly THREE.Vector3[], mat: THREE.Material): THREE.Mesh {
+  const [pos, col, idx]: [number[], number[], number[]] = [[], [], []];
+  for (let i = 0; i <= HALF; i++) {
+    for (const q of [i, LENGTH - i]) {
+      const v = base[q]!;
+      pos.push(v.x, v.y, v.z);
+      col.push(0.55, 0.17, 0.18);
+    }
+    const a = i * 2;
+    if (i < HALF) idx.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  }
+  return solid(pos, col, idx, mat, 3);
+}
+
 /** The folds behind the front teeth, the line in the middle and the papilla at its start. */
 function relief(x: number, u: number, depth: number): { folds: number; line: number } {
   const side = Math.abs(u);

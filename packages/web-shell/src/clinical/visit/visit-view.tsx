@@ -2,33 +2,32 @@
 // 20, 29–35, 38): the note is written or read by what `allowed` says, never by the role; beside it
 // what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are each
 // written by their own card (A-07-12), through `around`: one read of the visit after each write.
-import { Callout, Tab, TabList, Tabs } from '@shifa/ui';
-import { Link } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Tab, TabList, Tabs } from '@shifa/ui';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
-import { useIsPhone } from '../../auth/media.ts';
 import { ReleaseCards } from '../../patient-app/release/cards.tsx';
+import { TeethNotSigned } from '../../patient-app/release/teeth-card.tsx';
+import { useTeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import { holds } from '../../patients/data.ts';
-import { Crumbs } from '../crumbs.tsx';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
 import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
+import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
-import { useFavourites } from '../teeth/data.ts';
 import { TeethMark } from '../teeth/mark.tsx';
+import { LinesDialog, TeethInNote } from '../teeth/note-lines.tsx';
 import { AccessNotice, ClashNotices, LostNotices, MergedNotices } from '../teeth/notices.tsx';
+import { DayBar, DayNotice } from '../teeth/old-day.tsx';
 import { barOf, isElsewhere, isWritten } from '../teeth/signing.ts';
 import { TeethTab } from '../teeth/teeth-tab.tsx';
-import { useDentalText } from '../teeth/text.ts';
-import { useRecording } from '../teeth/use-recording.ts';
-import { useVisitTeeth, type VisitTeeth } from '../teeth/use-teeth.ts';
+import { TEETH_SECTION, useTeethNote } from '../teeth/use-teeth-note.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
-import { dateOn, useClinicalText } from '../text.ts';
+import { sectionTitle, useClinicalText } from '../text.ts';
 import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
 import { LeaveQuestion } from './leave.tsx';
@@ -38,95 +37,14 @@ import { UnsavedText, VisitNotices } from './notices.tsx';
 import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
 import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
-import { PROBLEM_WORD, type SignProblem, useSigning } from './use-signing.ts';
+import { useSigning } from './use-signing.ts';
+import { subjectOf, useTeethOf, type VisitTab } from './use-teeth-of.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, SlimHead, VisitHeader } from './visit-head.tsx';
+import { SignNotice, VisitCrumbs } from './visit-parts.tsx';
 import { VitalsCard } from './vitals-card.tsx';
 
-function VisitCrumbs({ visit, canOpen }: { visit: Visit; canOpen: boolean }) {
-  const text = useClinicalText();
-  const name = visit.patient.displayName;
-  // One's own draft of today came from the queue; every other visit is reached from its chart.
-  if (visit.own && visit.state === 'draft' && visit.appointment !== null)
-    return (
-      <Crumbs
-        items={[
-          <Link key="queue" to="/queue/mine">
-            {text('myQueue')}
-          </Link>,
-          text('visit'),
-          name,
-        ]}
-      />
-    );
-  return (
-    <Crumbs
-      items={[
-        canOpen ? (
-          <Link key="chart" to="/patients/$id" params={{ id: visit.patient.id }}>
-            {name}
-          </Link>
-        ) : (
-          name
-        ),
-        text('visitOf', { date: dateOn(visit.createdAt, visit.timeZone) }),
-      ]}
-    />
-  );
-}
-
-/** Mounted by each refused press: the page goes to it, the button that was pressed is far below. */
-function SignNotice({ problem }: { problem: SignProblem }) {
-  const text = useClinicalText();
-  const place = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // An empty visit goes to the chief complaint instead (the note card).
-    if (problem !== 'empty') place.current?.scrollIntoView({ block: 'center' });
-  }, [problem]);
-  const stale = problem === 'stale';
-  return (
-    <div ref={place}>
-      <Callout
-        data-testid="sign-problem"
-        tone={stale ? 'warning' : 'danger'}
-        title={text(stale ? 'staleTitle' : 'refusedSignTitle')}
-      >
-        {text(PROBLEM_WORD[problem])}
-      </Callout>
-    </div>
-  );
-}
-
 const COMPLAINT = 'chief_complaint';
-type VisitTab = 'note' | 'teeth';
-
-/** Everything recorded on the teeth of this visit, whichever tab is open. */
-function useTeethOf({
-  tenantId,
-  visit,
-  tab,
-  during,
-  made,
-}: {
-  tenantId: string;
-  visit: Visit;
-  tab: VisitTab;
-  during: <T>(write: () => Promise<T>) => Promise<T>;
-  made: (version: number) => void;
-}) {
-  const text = useDentalText();
-  const phone = useIsPhone();
-  const active = tab === 'teeth';
-  const records = visit.teeth === 'record';
-  // Each reading of the mouth is audited: it is read once somebody looks at it.
-  const [opened, setOpened] = useState(active);
-  if (active && !opened) setOpened(true);
-  const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made });
-  const rec = useRecording({ page: teeth, writes: records, text, phone, active });
-  // An assistant records with those everybody starts from.
-  const favourites = useFavourites(tenantId, records && opened && visit.own);
-  return { text, phone, active, records, teeth, rec, favourites };
-}
 
 export function VisitView({
   tenantId,
@@ -146,7 +64,7 @@ export function VisitView({
   const saver = useNote(visit);
   const kept = useKept(visit, saver);
   const view = useNoteView(saver);
-  const { reread, during, filesChanged } = useVisitSignals(tenantId, visit, saver);
+  const { reread, during, filesChanged, papersChanged } = useVisitSignals(tenantId, visit, saver);
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
@@ -163,10 +81,13 @@ export function VisitView({
       saver.made(version);
     },
   });
-  const { teeth, rec } = dental;
+  const { teeth, rec, reading } = dental;
   const elsewhere = isElsewhere(useDevice().view, visit.id, teeth);
   // Also when the chart was taken away while something of it waits: it is told, never signed past.
   const owesTeeth = hasTeeth || teeth.saver.unsaved || elsewhere;
+  const sending = useTeethSending(tenantId, visit, online);
+  const note = useTeethNote({ visit, teeth, saver, view, writing, text: dental.text });
+  const [adding, setAdding] = useState(false);
   const signing = useSigning({
     tenantId,
     visit,
@@ -245,6 +166,12 @@ export function VisitView({
     );
   const onTeeth = tab === 'teeth';
   const { text: words } = dental;
+  const day = onTeeth ? reading.day : null;
+  const subject = subjectOf({ tenantId, visit, online, onChanged: filesChanged });
+  const teethHere =
+    visit.teeth === 'record' || visit.teeth === 'read'
+      ? (teeth.view.mouth?.teeth ?? teethAtAge(visit.patient.age.years))
+      : null;
   return (
     <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
       <VisitCrumbs visit={visit} canOpen={canOpen} />
@@ -252,6 +179,9 @@ export function VisitView({
         <SlimHead visit={visit} identity={words('identity')} />
       ) : (
         <VisitHeader visit={visit} />
+      )}
+      {day !== null && teeth.view.mouth !== null && (
+        <DayNotice mouth={teeth.view.mouth} day={day} text={words} />
       )}
       {hasTeeth && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -309,7 +239,8 @@ export function VisitView({
       {hasTeeth && (
         <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
           <TeethTab
-            page={teeth}
+            reading={reading}
+            subject={subject}
             rec={rec}
             text={words}
             phone={dental.phone}
@@ -337,6 +268,18 @@ export function VisitView({
               onCopying={setCopying}
               complaintError={problem === 'empty' ? text('refusedSign') : null}
               planAction={bundles.button}
+              teethAction={
+                note !== null && (
+                  <TeethInNote
+                    note={note}
+                    text={words}
+                    disabled={signing.locked}
+                    onAdd={() => {
+                      setAdding(true);
+                    }}
+                  />
+                )
+              }
             />
           ) : (
             <ReadNote visit={visit} />
@@ -345,8 +288,15 @@ export function VisitView({
             <AddendaCard visit={visit} online={online} onAdded={around} />
           )}
           {visit.state === 'signed' && (
-            <ReleaseCards tenantId={tenantId} visit={visit} online={online} />
+            <ReleaseCards
+              tenantId={tenantId}
+              visit={visit}
+              online={online}
+              read={sending.read}
+              onSendTeeth={sending.open}
+            />
           )}
+          {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
           <DiagnosesCard
             tenantId={tenantId}
             visit={visit}
@@ -358,7 +308,7 @@ export function VisitView({
             tenantId={tenantId}
             visit={visit}
             online={online}
-            onChanged={filesChanged}
+            onChanged={papersChanged}
           />
           {writesNotes(session) && <ReportsCard patientId={visit.patient.id} visitId={visit.id} />}
           <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
@@ -379,24 +329,59 @@ export function VisitView({
             />
           )}
           <FromFileCard visit={visit} canOpen={canOpen} />
-          <VisitFilesCard visit={visit} onChanged={filesChanged} />
+          <PatientTeeth value={teethHere}>
+            <VisitFilesCard visit={visit} onChanged={filesChanged} />
+          </PatientTeeth>
         </div>
       </div>
-      <VisitBar
-        visit={visit}
-        writing={writing}
-        conflict={conflict}
-        online={online}
-        copying={copying}
-        signing={signing}
-        problem={problem}
-        next={next}
-        teeth={
-          owesTeeth
-            ? barOf(words, { visit, teeth, rec, inFront: onTeeth && writing, elsewhere })
-            : null
-        }
-      />
+      {day === null ? (
+        <VisitBar
+          visit={visit}
+          writing={writing}
+          conflict={conflict}
+          online={online}
+          copying={copying}
+          signing={signing}
+          problem={problem}
+          next={next}
+          sending={hasTeeth ? sending : null}
+          teeth={
+            owesTeeth
+              ? barOf(words, {
+                  visit,
+                  teeth,
+                  rec,
+                  note,
+                  section: sectionTitle(text, TEETH_SECTION),
+                  onAdd: () => {
+                    setAdding(true);
+                  },
+                  inFront: onTeeth && writing,
+                  elsewhere,
+                })
+              : null
+          }
+        />
+      ) : (
+        <DayBar
+          mouth={teeth.view.mouth}
+          day={day}
+          text={words}
+          onBack={() => {
+            reading.goTo(null);
+          }}
+        />
+      )}
+      {adding && note !== null && (
+        <LinesDialog
+          note={note}
+          text={words}
+          onClose={() => {
+            setAdding(false);
+          }}
+        />
+      )}
+      {sending.dialog}
       {leaving}
     </div>
   );

@@ -5,7 +5,12 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { type ClinicalResult, clinicalKey, type Visit } from '../../clinical/data.ts';
+import {
+  type ClinicalResult,
+  clinicalKey,
+  clinicalResult,
+  type Visit,
+} from '../../clinical/data.ts';
 import { type DocumentView, documentKey } from '../../clinical/documents/data.ts';
 import { useShell } from '../../providers.tsx';
 import { useWrite } from '../use-write.ts';
@@ -14,6 +19,10 @@ export type VisitRelease = Schemas['VisitRelease'];
 export type Release = Schemas['Release'];
 export type IssuedDocument = Schemas['IssuedDocument'];
 export type ReleasedAttachment = Schemas['ReleasedAttachment'];
+export type ReleasedTeeth = Schemas['ReleasedTeeth'];
+export type TeethCopyPreview = Schemas['TeethCopyPreview'];
+export type MouthCopy = Schemas['MouthCopy'];
+type ToothVersion = Schemas['ToothVersion'];
 export type SummaryWords = Schemas['VisitSummaryDraft'];
 export interface Paper {
   kind: 'document' | 'attachment';
@@ -25,7 +34,9 @@ const releasesKey = (tenantId: string) => [...clinicalKey(tenantId), 'release'] 
 const releaseKey = (tenantId: string, visitId: string) =>
   [...releasesKey(tenantId), visitId] as const;
 
+/** Of a signed visit, once per opening of its page: the cards and the visit's bar take the same read. */
 export function useVisitRelease(tenantId: string, visit: Visit) {
+  const isSigned = visit.state === 'signed';
   const { shell } = useShell();
   const read = useQuery({
     queryKey: releaseKey(tenantId, visit.id),
@@ -36,7 +47,7 @@ export function useVisitRelease(tenantId: string, visit: Visit) {
       if (!data) throw new Error('GET /clinical/visits/:id/release failed');
       return data;
     },
-    enabled: tenantId !== '',
+    enabled: tenantId !== '' && isSigned,
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
     retry: false,
@@ -47,13 +58,17 @@ export function useVisitRelease(tenantId: string, visit: Visit) {
   const now = `${String(visit.version)} ${String(visit.attachments.length)}`;
   const seen = useRef(now);
   const { refetch } = read;
+  const isRead = read.data !== undefined;
   useEffect(() => {
     if (seen.current === now) return;
     seen.current = now;
-    void refetch();
-  }, [now, refetch]);
+    // Just signed, it is read for the first time by itself.
+    if (isRead) void refetch();
+  }, [now, refetch, isRead]);
   return read;
 }
+
+export type ReleaseRead = ReturnType<typeof useVisitRelease>;
 
 /** Puts one paper's new state wherever it is shown. */
 function put(queryClient: QueryClient, tenantId: string, paper: Paper, release: Release): void {
@@ -80,6 +95,7 @@ export type ReleaseRefusal =
   | 'fileHidden'
   | 'wrongPatient'
   | 'notSigned'
+  | 'unsettled'
   | 'lost'
   | 'refused';
 
@@ -99,6 +115,8 @@ export function refusalOf(
       return 'wrongPatient';
     case 'not_signed':
       return 'notSigned';
+    case 'teeth_unsettled':
+      return 'unsettled';
     default:
       return 'refused';
   }
@@ -110,6 +128,8 @@ export const REFUSAL_WORD = {
   fileHidden: 'releaseFileHidden',
   wrongPatient: 'releaseWrongPatient',
   notSigned: 'releaseNotSigned',
+  // Said by the card of the teeth itself.
+  unsettled: 'refused',
   lost: 'lost',
   refused: 'refused',
 } as const satisfies Record<ReleaseRefusal, string>;
@@ -196,4 +216,69 @@ export function useSummaryWrites(tenantId: string, visitId: string) {
       return null;
     },
   };
+}
+
+/** The teeth in what the patient sees: sent again and again as one thing, over what they have. */
+export function useTeethWrites(tenantId: string, visitId: string) {
+  const { shell } = useShell();
+  const queryClient = useQueryClient();
+  const { busy, send } = useWrite();
+  const params = { path: { id: visitId } };
+  const key = releaseKey(tenantId, visitId);
+  const ended = async (result: ClinicalResult<Release>): Promise<ReleaseRefusal | null> => {
+    if (result.kind !== 'ok') {
+      if (result.kind === 'refused' && result.status !== 400)
+        await queryClient.invalidateQueries({ queryKey: key });
+      return refusalOf(result);
+    }
+    const release = result.value;
+    queryClient.setQueryData<VisitRelease>(key, (old) =>
+      old?.teeth ? { ...old, teeth: { release, changes: [] } } : old,
+    );
+    return null;
+  };
+  return {
+    busy,
+    send: async (versions: ToothVersion[], expectVersion: number) =>
+      ended(
+        await send('send', [versions, expectVersion], (commandId) =>
+          shell.api.PUT('/clinical/visits/{id}/release/teeth', {
+            params,
+            body: { commandId, versions, expectVersion },
+          }),
+        ),
+      ),
+    withdraw: async (expectVersion: number) =>
+      ended(
+        await send('withdraw', [expectVersion], (commandId) =>
+          shell.api.POST('/clinical/visits/{id}/release/teeth/withdraw', {
+            params,
+            body: { commandId, expectVersion },
+          }),
+        ),
+      ),
+  };
+}
+
+/** The copy as the patient would get it now, prepared once per opening of its preview. */
+export function useTeethCopy(tenantId: string, visitId: string) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...clinicalKey(tenantId), 'teeth-copy', visitId],
+    queryFn: async (): Promise<TeethCopyPreview | ReleaseRefusal> => {
+      const result = await clinicalResult(() =>
+        shell.api.POST('/clinical/visits/{id}/release/teeth/preview', {
+          params: { path: { id: visitId } },
+        }),
+      );
+      if (result.kind === 'ok') return result.value;
+      if (result.kind === 'refused' && result.status !== 429) return refusalOf(result);
+      throw new Error('POST /clinical/visits/:id/release/teeth/preview failed');
+    },
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
 }

@@ -10,6 +10,7 @@ import { type Coats, type ToothCoat, toothCoat } from './coats.ts';
 import { crownOf } from './crown.ts';
 import { buildRidge } from './gum.ts';
 import { implantOf } from './implant.ts';
+import { pressInParts } from './ray-parts.ts';
 import { buildRoof, buildTongue } from './roof.ts';
 import type { Form, Seat } from './types.ts';
 
@@ -43,7 +44,12 @@ export const sameForms = (a: MouthMarks, b: MouthMarks, list: Iterable<number>) 
     (n) => JSON.stringify(formOf(a[n] ?? NO_MARKS)) === JSON.stringify(formOf(b[n] ?? NO_MARKS)),
   );
 
-export function* raiseTeeth(teeth: Teeth, upper: boolean, coats: Coats): Steps<Jaw> {
+export function* raiseTeeth(
+  teeth: Teeth,
+  upper: boolean,
+  soft: THREE.Material,
+  told = false,
+): Steps<Jaw> {
   const list = archOf(teeth, upper);
   for (const n of list) {
     crownOf(n);
@@ -54,7 +60,7 @@ export function* raiseTeeth(teeth: Teeth, upper: boolean, coats: Coats): Steps<J
   const group = new THREE.Group();
   const places = new Map(
     seatTeeth(list, way).map((seat): [number, Place] => {
-      const coat = toothCoat(seat.height, seat.kind);
+      const coat = toothCoat(seat.height, seat.kind, told);
       const crown = new THREE.Mesh(crownOf(seat.n).geometry, coat.material);
       crown.applyMatrix4(seat.basis);
       // A mirrored place does not survive being split into a turn and a size.
@@ -67,12 +73,13 @@ export function* raiseTeeth(teeth: Teeth, upper: boolean, coats: Coats): Steps<J
       return [seat.n, { seat, crown, coat }];
     }),
   );
-  if (!upper) group.add(buildTongue(scale, coats.soft));
-  const soft = new THREE.Group();
-  group.add(soft);
-  return { upper, group, places, way, soft };
+  if (!upper) group.add(buildTongue(scale, soft));
+  const gum = new THREE.Group();
+  group.add(gum);
+  return { upper, group, places, way, soft: gum };
 }
 
+/** Joins two units of a bridge. */
 function link(a: Seat, b: Seat, upper: boolean, mat: THREE.Material): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), mat);
   mesh.position.copy(a.at).add(b.at).multiplyScalar(0.5);
@@ -83,7 +90,7 @@ function link(a: Seat, b: Seat, upper: boolean, mat: THREE.Material): THREE.Mesh
   return mesh;
 }
 
-const clear = (group: THREE.Group) => {
+export const clear = (group: THREE.Group) => {
   for (const o of group.children) if (o instanceof THREE.Mesh) (o as THREE.Mesh).geometry.dispose();
   group.clear();
 };
@@ -99,10 +106,11 @@ export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats): Steps<void> 
   ridge.name = 'ridge';
   ridge.castShadow = true;
   ridge.receiveShadow = true;
+  pressInParts(ridge);
   const roof = buildRoof(upper, inner, upper ? coats.gum : coats.soft);
   clear(soft);
   soft.add(ridge, roof);
-  seats.forEach((b, i) => {
+  for (const b of seats) {
     const form = formAt(b.n);
     if (form.implant) {
       const planned = form.implant === 'planned';
@@ -113,12 +121,24 @@ export function* layGum(jaw: Jaw, marks: MouthMarks, coats: Coats): Steps<void> 
       mesh.userData = { n: b.n };
       soft.add(mesh);
     }
-    const a = seats[i - 1];
-    if (!a) return;
-    const before = formAt(a.n);
-    if (!before.bridge || !form.bridge || !(before.pontic || form.pontic)) return;
+  }
+  for (const link of linksOf(jaw, marks, coats)) soft.add(link);
+}
+
+/** What joins the units of each bridge. */
+export function linksOf(
+  { places, upper }: Jaw,
+  marks: MouthMarks,
+  coats: Pick<Coats, 'link' | 'linkPlan'>,
+): THREE.Mesh[] {
+  const formAt = (n: number) => formOf(marks[n] ?? NO_MARKS);
+  const seats = [...places.values()].map((p) => p.seat);
+  return seats.slice(1).flatMap((b, i) => {
+    const a = seats[i]!;
+    const [before, form] = [formAt(a.n), formAt(b.n)];
+    if (!before.bridge || !form.bridge || !(before.pontic || form.pontic)) return [];
     const planned = before.bridge === 'planned' || form.bridge === 'planned';
-    soft.add(link(a, b, upper, planned ? coats.linkPlan : coats.link));
+    return [link(a, b, upper, planned ? coats.linkPlan : coats.link)];
   });
 }
 

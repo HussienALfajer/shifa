@@ -8,6 +8,7 @@ import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
 import { useShell } from '../../providers.tsx';
+import { teethWords, useDentalText } from '../teeth/text.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { type Attachment, openAttachment, useAttachContext } from './data.ts';
 import { EditFileDialog } from './edit-dialog.tsx';
@@ -62,6 +63,7 @@ function Details({
   zone: string;
 }) {
   const text = useClinicalText();
+  const dental = useDentalText();
   const { hidden } = file;
   return (
     <>
@@ -71,6 +73,9 @@ function Details({
         <Detail name={text('attachDate')}>
           <span className="tabular-nums">{fullDate(file.paperDate)}</span>
         </Detail>
+        {reads && file.teeth.length > 0 && (
+          <Detail name={dental('photoTeeth')}>{teethWords(dental, file.teeth)}</Detail>
+        )}
         {reads && <Detail name={text('viewerVisit')}>{visit}</Detail>}
         <Detail name={text('viewerBy')}>
           {file.uploadedBy.name}

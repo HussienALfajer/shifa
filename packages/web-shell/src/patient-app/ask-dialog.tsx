@@ -10,6 +10,7 @@ export function AskDialog({
   description,
   send,
   danger = false,
+  back,
   busy,
   disabled = false,
   problem,
@@ -22,6 +23,8 @@ export function AskDialog({
   /** The words of the press. */
   send: string;
   danger?: boolean;
+  /** The words that leave it; «تراجع» else. */
+  back?: string;
   busy: boolean;
   disabled?: boolean;
   /** Why the last press changed nothing. */
@@ -46,7 +49,7 @@ export function AskDialog({
           </p>
         )}
         <DialogActions>
-          <DialogClose variant="ghost">{text('back')}</DialogClose>
+          <DialogClose variant="ghost">{back ?? text('back')}</DialogClose>
           <Button
             variant={danger ? 'danger' : 'primary'}
             loading={busy}

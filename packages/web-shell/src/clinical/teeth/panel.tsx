@@ -29,9 +29,11 @@ import { BridgeMaker } from './bridge-maker.tsx';
 import type { Favourites } from './data.ts';
 import { isOnSurfaces } from './drafts.ts';
 import { CARD, favouritesOf, groupsOf, QUIET, ROW } from './parts.tsx';
+import type { ReadSubject } from './reading-over.tsx';
 import { isFresh, Records } from './records.tsx';
 import { type DentalText, nameOf, sayOf } from './text.ts';
 import { ToothWords } from './tooth-words.tsx';
+import type { Reading } from './use-reading.ts';
 import { type Recording, recordsAt } from './use-recording.ts';
 import type { TeethPage } from './use-teeth.ts';
 import { WholeMouth } from './whole-mouth.tsx';
@@ -207,12 +209,16 @@ export function Panel({
   text,
   marks,
   drawing,
+  reading,
+  subject,
   onLens,
   phone,
   active,
   favourites,
 }: Shared & {
   marks: MouthMarks;
+  reading: Reading;
+  subject: ReadSubject;
   drawing: Drawing;
   onLens: (canvas: Canvas) => void;
   phone: boolean;
@@ -285,7 +291,9 @@ export function Panel({
           {asked !== null && <Asked item={asked} rec={rec} text={text} />}
         </>
       )}
-      {many === null && n !== null && <ToothWords key={n} n={n} {...shared} />}
+      {many === null && n !== null && (
+        <ToothWords key={n} n={n} {...shared} reading={reading} subject={subject} />
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ import type { TeethBar } from '../visit/visit-bar.tsx';
 import type { DentalText } from './text.ts';
 import type { Recording } from './use-recording.ts';
 import type { VisitTeeth } from './use-teeth.ts';
+import type { TeethNote } from './use-teeth-note.ts';
 
 /**
  * Recorded for this visit on this device and not on this page: another tab has it open, or it was
@@ -57,6 +58,17 @@ export function isWritten({ view, visitId }: VisitTeeth): boolean {
   return Object.values(writtenIn(view.mouth, visitId)).some((all) => all.length > 0);
 }
 
+/** What the note does not say of the teeth, or no longer truly. */
+function noteWords(text: DentalText, note: TeethNote | null, section: string): string[] {
+  if (note === null) return [];
+  const { lines, stale, fits } = note;
+  return [
+    ...(stale === '' ? [] : [text('signStale')]),
+    ...(lines.length === 0 ? [] : [text('signLines', { count: lines.length })]),
+    ...(lines.length === 0 || fits ? [] : [text('signTooLong', { section })]),
+  ];
+}
+
 function askedWords(text: DentalText, visit: Visit, teeth: VisitTeeth, rec: Recording): string[] {
   const { mouth, facts } = teeth.view;
   const begun = [...new Set(Object.keys(rec.drafts).map((key) => key.split(':')[1] ?? ''))];
@@ -87,12 +99,20 @@ export function barOf(
     visit,
     teeth,
     rec,
+    note,
+    section,
+    onAdd,
     inFront,
     elsewhere,
   }: {
     visit: Visit;
     teeth: VisitTeeth;
     rec: Recording;
+    note: TeethNote | null;
+    /** The name of the section the lines go to. */
+    section: string;
+    /** Shows the lines before they are added. */
+    onAdd: () => void;
     inFront: boolean;
     elsewhere: boolean;
   },
@@ -105,6 +125,19 @@ export function barOf(
     assistant:
       records && !visit.own ? text('barAssistant', { doctor: visit.doctor.name }) : undefined,
     ready: records && inFront ? text('barReady') : undefined,
-    asked: askedWords(text, visit, teeth, rec),
+    asked: [...askedWords(text, visit, teeth, rec), ...noteWords(text, note, section)],
+    ...(note === null || note.lines.length === 0
+      ? {}
+      : {
+          // On the note the same press stands under the section.
+          ...(inFront
+            ? { add: { label: text('noteLinesBar', { count: note.lines.length }), run: onAdd } }
+            : {}),
+          ...(note.fits
+            ? {
+                signs: { with: text('signWith'), without: text('signWithout'), add: note.add },
+              }
+            : {}),
+        }),
   };
 }

@@ -63,6 +63,8 @@ afterEach(async () => {
   await closePage();
 });
 
+const BY_TABLET = { byName: 'د. سامر', dentalRecords: [] };
+
 describe('one’s own draft', () => {
   it('shows who, the alerts, the note and what the chart says beside it', async () => {
     const api = a07Api();
@@ -169,7 +171,7 @@ describe('one’s own draft', () => {
         conflicts: [
           {
             linkId: 'plan',
-            server: { text: 'نص اللوح', version: 2, savedAt: at('10:47'), byName: 'د. سامر' },
+            server: { text: 'نص اللوح', version: 2, savedAt: at('10:47'), ...BY_TABLET },
           },
         ],
       });

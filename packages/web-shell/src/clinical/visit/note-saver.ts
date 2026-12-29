@@ -6,93 +6,51 @@
 //   save that did land is never written twice nor taken for another device's change;
 // * a section changed elsewhere keeps both texts until the doctor picks one; the others stay saved;
 // * a copied text keeps its mark until its first edit, which clears it on the server too.
+// * the tooth records whose lines the dentist added are named with their section (B-01-07), and go to
+//   the server with its text; a copied text names none.
 // What is not saved is kept on the device by `device/open-page.ts` (A-07-16): `kept()` says what,
 // `restore()` takes it back as it was typed, over the versions it was typed on.
-import type { Schemas } from '@shifa/api-client-ts';
+import {
+  changed,
+  type Flushed,
+  heldOf,
+  type InNote,
+  type KeptNote,
+  NOTE_TIMES,
+  type NoteConflict,
+  type Noted,
+  type NoteSource,
+  type NoteView,
+  notedIn,
+  type SaveBody,
+  type SavedText,
+  type SaverOptions,
+  type SaveState,
+  type Section,
+  sameNoted,
+  sentOf,
+  withLines,
+  withNoted,
+  wrote,
+} from './note-parts.ts';
 
-export type NoteSource = Schemas['SectionCopiedFrom'];
-export type SavedText = Schemas['VisitSection'];
-export type NoteConflict = Schemas['VisitConflict'];
-export type SaveBody = Schemas['SaveNoteRequest'];
-
-export const NOTE_TIMES = { quietMs: 1500, longestMs: 10_000, retryMs: 4000, retryMaxMs: 30_000 };
-
-/** What the server answered to a save. */
-export type SaveAnswer =
-  | { kind: 'saved'; sections: SavedText[]; version: number; at: string }
-  | { kind: 'conflict'; sections: SavedText[]; conflicts: NoteConflict[] }
-  /** Nothing came back, or the server failed: the same save goes again. */
-  | { kind: 'none' }
-  /** A copied text that is no longer the one it was copied from. */
-  | { kind: 'not_copied' }
-  | { kind: 'refused'; code: string };
-
-/** One section as the screen draws it. */
-export interface NoteDraft {
-  linkId: string;
-  text: string;
-  /** Where the text was copied from, until its first edit. */
-  copiedFrom: NoteSource | null;
-  /** The text the copy replaced; null once there is nothing to go back to. */
-  beforeCopy: string | null;
-  /** What another device saved meanwhile: the doctor keeps one of the two. */
-  conflict: NoteConflict['server'] | null;
-  /** These words are not on the server. */
-  unsaved: boolean;
-}
-
-export type SaveState =
-  | { kind: 'saved'; at: string }
-  | { kind: 'unsaved' }
-  | { kind: 'saving' }
-  | { kind: 'conflict' }
-  /** No answer yet; it is tried again by itself. */
-  | { kind: 'waiting' }
-  /** The server takes no more of this note (signed elsewhere, handed over, a lost permission). */
-  | { kind: 'refused'; code: string };
-
-export interface NoteView {
-  sections: readonly NoteDraft[];
-  state: SaveState;
-}
-
-/** How a flush ended. */
-export type Flushed = 'saved' | 'conflict' | 'failed';
-
-interface Held {
-  text: string;
-  version: number;
-  copiedFrom: NoteSource | null;
-}
-
-interface Section extends Omit<NoteDraft, 'unsaved'> {
-  held: Held;
-}
-
-/** What the server has not taken: the words, what they were typed over, a save without an answer. */
-export interface KeptNote {
-  sections: { linkId: string; text: string; copiedFrom: NoteSource | null; held: Held }[];
-  command: SaveBody | null;
-}
-
-const sourceId = (source: NoteSource | null) => source?.visitId ?? null;
-
-const changed = (s: Section) =>
-  s.conflict === null &&
-  (s.text !== s.held.text || sourceId(s.copiedFrom) !== sourceId(s.held.copiedFrom));
-
-/** The save moved a section on. */
-const wrote = (command: SaveBody, saved: readonly SavedText[]) =>
-  command.sections.some(
-    (c) => (saved.find((s) => s.linkId === c.linkId)?.version ?? 0) > c.baseVersion,
-  );
-
-export interface SaverOptions {
-  sections: readonly SavedText[];
-  updatedAt: string;
-  send: (body: SaveBody) => Promise<SaveAnswer>;
-  newId?: () => string;
-}
+export {
+  type Flushed,
+  type InNote,
+  type KeptNote,
+  NOTE_TIMES,
+  type NoteConflict,
+  type NoteDraft,
+  type Noted,
+  type NoteSource,
+  type NoteView,
+  type SaveAnswer,
+  type SaveBody,
+  type SavedText,
+  type SaverOptions,
+  type SaveState,
+  withLines,
+} from './note-parts.ts';
 
 export class NoteSaver {
   #sections: Section[];
@@ -114,14 +72,21 @@ export class NoteSaver {
   readonly #own = new Set<number>();
   #view: NoteView;
 
-  constructor({ sections, updatedAt, send, newId }: SaverOptions) {
+  constructor({ sections, inNote = [], updatedAt, send, newId }: SaverOptions) {
     this.#sections = sections.map((s) => ({
       linkId: s.linkId,
       text: s.text,
       copiedFrom: s.copiedFrom,
       beforeCopy: null,
       conflict: null,
-      held: { text: s.text, version: s.version, copiedFrom: s.copiedFrom },
+      noted: notedIn(inNote, s.linkId),
+      beforeNoted: [],
+      held: {
+        text: s.text,
+        version: s.version,
+        copiedFrom: s.copiedFrom,
+        noted: notedIn(inNote, s.linkId),
+      },
     }));
     this.#savedAt = updatedAt;
     this.#send = send;
@@ -153,7 +118,13 @@ export class NoteSaver {
     if (!this.unsaved) return null;
     const sections = this.#sections
       .filter((s) => changed(s) || s.conflict !== null || this.#sends(s.linkId))
-      .map(({ linkId, text, copiedFrom, held }) => ({ linkId, text, copiedFrom, held }));
+      .map(({ linkId, text, copiedFrom, noted, held }) => ({
+        linkId,
+        text,
+        copiedFrom,
+        noted,
+        held,
+      }));
     return { sections, command: this.#command };
   }
 
@@ -166,10 +137,20 @@ export class NoteSaver {
     const free = this.#command === null && this.#running === null;
     const next = this.#sections.map((s) => {
       const was = kept.get(s.linkId);
-      if (!was || was.text === s.text || (changed(s) && s.text.includes(was.text))) return s;
+      if (!was) return s;
+      const noted = withNoted(was.noted ?? [], s.noted);
+      if (was.text === s.text || (changed(s) && s.text.includes(was.text)))
+        return sameNoted(noted, s.noted) ? s : { ...s, noted };
       if (changed(s) || s.conflict !== null)
-        return { ...s, text: `${was.text}\n${s.text}`, copiedFrom: null, beforeCopy: null };
-      return { ...s, text: was.text, copiedFrom: was.copiedFrom, beforeCopy: null, held: was.held };
+        return { ...s, text: `${was.text}\n${s.text}`, copiedFrom: null, beforeCopy: null, noted };
+      return {
+        ...s,
+        text: was.text,
+        copiedFrom: was.copiedFrom,
+        beforeCopy: null,
+        noted: was.noted ?? [],
+        held: { ...was.held, noted: was.held.noted ?? s.held.noted },
+      };
     });
     const again = free && command !== null;
     if (!again && next.every((s) => this.#sections.includes(s))) return;
@@ -204,17 +185,51 @@ export class NoteSaver {
 
   edit(linkId: string, text: string): void {
     this.#change(linkId, (s) =>
-      text === s.text ? s : { ...s, text, copiedFrom: null, beforeCopy: null },
+      text === s.text
+        ? s
+        : // What was added stays named, also when it is cut out: it may be put back, here or in
+          // another section, and whether its words still stand is read from the text.
+          { ...s, text, copiedFrom: null, beforeCopy: null },
     );
   }
 
+  /** Adds lines after what was written, and names their records. */
+  addRecords(linkId: string, lines: readonly { text: string; records: readonly Noted[] }[]): void {
+    this.#change(linkId, (s) => ({
+      ...s,
+      text: withLines(s.text, lines),
+      noted: withNoted(
+        s.noted,
+        lines.flatMap((l) => l.records),
+      ),
+      copiedFrom: null,
+      beforeCopy: null,
+    }));
+  }
+
   copy(linkId: string, text: string, copiedFrom: NoteSource): void {
-    this.#change(linkId, (s) => ({ ...s, text, copiedFrom, beforeCopy: s.text }));
+    this.#change(linkId, (s) => ({
+      ...s,
+      text,
+      copiedFrom,
+      beforeCopy: s.text,
+      beforeNoted: s.noted,
+      noted: [],
+    }));
   }
 
   undoCopy(linkId: string): void {
     this.#change(linkId, (s) =>
-      s.beforeCopy === null ? s : { ...s, text: s.beforeCopy, copiedFrom: null, beforeCopy: null },
+      s.beforeCopy === null
+        ? s
+        : {
+            ...s,
+            text: s.beforeCopy,
+            copiedFrom: null,
+            beforeCopy: null,
+            // The copy may have been saved meanwhile: what it named before is named again.
+            noted: s.beforeNoted,
+          },
     );
   }
 
@@ -235,30 +250,45 @@ export class NoteSaver {
             copiedFrom: null,
             beforeCopy: null,
             conflict: null,
+            noted: s.conflict.dentalRecords,
             held: heldOf(s.conflict),
           },
     );
   }
 
   /** A newer read of the visit: taken by the sections without unsaved text, never over one. */
-  adopt(sections: readonly SavedText[], updatedAt: string): void {
+  adopt(sections: readonly SavedText[], updatedAt: string, inNote: readonly InNote[] = []): void {
     const read = new Map(sections.map((s) => [s.linkId, s]));
     this.#sections = this.#sections.map((s) => {
       const next = read.get(s.linkId);
       if (!next || next.version < s.held.version) return s;
-      const held = { text: next.text, version: next.version, copiedFrom: next.copiedFrom };
+      const noted = notedIn(inNote, s.linkId);
+      const held = { text: next.text, version: next.version, copiedFrom: next.copiedFrom, noted };
       if (s.conflict !== null) {
         if (next.version <= s.conflict.version) return s;
         return next.text === s.text
           ? { ...s, conflict: null, held }
-          : { ...s, conflict: { ...s.conflict, text: next.text, version: next.version } };
+          : {
+              ...s,
+              conflict: {
+                ...s.conflict,
+                text: next.text,
+                version: next.version,
+                dentalRecords: noted,
+              },
+            };
       }
       const mine = changed(s);
       if (next.text === s.text)
-        return { ...s, held, copiedFrom: mine && s.copiedFrom === null ? null : next.copiedFrom };
+        return {
+          ...s,
+          held,
+          copiedFrom: mine && s.copiedFrom === null ? null : next.copiedFrom,
+          noted: mine ? s.noted : noted,
+        };
       // Typed over meanwhile: left as it is, and the save answers the conflict.
       if (mine || this.#sends(s.linkId)) return s;
-      return { ...s, text: next.text, copiedFrom: next.copiedFrom, beforeCopy: null, held };
+      return { ...s, text: next.text, copiedFrom: next.copiedFrom, beforeCopy: null, noted, held };
     });
     if (Date.parse(updatedAt) > Date.parse(this.#savedAt)) this.#savedAt = updatedAt;
     this.#publish();
@@ -349,14 +379,7 @@ export class NoteSaver {
   }
 
   #build(): SaveBody | null {
-    const sections = this.#sections.filter(changed).map((s) => ({
-      linkId: s.linkId,
-      text: s.text,
-      baseVersion: s.held.version,
-      ...(sourceId(s.copiedFrom) === sourceId(s.held.copiedFrom) && s.copiedFrom === null
-        ? {}
-        : { copiedFrom: sourceId(s.copiedFrom) }),
-    }));
+    const sections = this.#sections.filter(changed).map(sentOf);
     if (sections.length === 0) return null;
     return { commandId: this.#newId(), deviceTime: new Date().toISOString(), sections };
   }
@@ -367,13 +390,14 @@ export class NoteSaver {
     this.#sections = this.#sections.map((s) => {
       const answer = answers.get(s.linkId);
       if (!answer || answer.version < s.held.version) return s;
-      const sent = command.sections.find((c) => c.linkId === s.linkId)?.text;
+      const own = command.sections.find((c) => c.linkId === s.linkId);
       const held = {
         text: answer.text,
         version: answer.version,
         copiedFrom: answer.copiedFrom,
+        noted: own?.dentalRecords ?? [],
       };
-      return s.text === sent && s.copiedFrom !== null
+      return s.text === own?.text && s.copiedFrom !== null
         ? { ...s, held, copiedFrom: answer.copiedFrom }
         : { ...s, held };
     });
@@ -450,9 +474,3 @@ export class NoteSaver {
     for (const listener of this.#listeners) listener();
   }
 }
-
-const heldOf = (server: NoteConflict['server']): Held => ({
-  text: server.text,
-  version: server.version,
-  copiedFrom: null,
-});

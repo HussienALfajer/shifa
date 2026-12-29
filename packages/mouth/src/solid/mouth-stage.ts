@@ -19,9 +19,15 @@ import {
 import { face, LENS, lay, type Sheet } from './lay.ts';
 import { copyTo, createLens, turnTo } from './lens.ts';
 import { createLights } from './lights.ts';
+import { LIGHT } from './looks.ts';
 import { type Spots, spotsOf } from './places.ts';
 import { toothAt } from './press.ts';
 import { ringAround, ringLine } from './ring.ts';
+import { breathe, inSlices } from './slices.ts';
+
+/** The other stage of the solid mouth is in the same part of the bundle: one name to keep out of the
+ * service worker's list. */
+export { createToldStage } from './told/stage.ts';
 
 export interface Look {
   readonly chosen: readonly number[];
@@ -47,13 +53,6 @@ export interface StageEvents {
 }
 export type Stage = ReturnType<typeof createStage>;
 
-/** As long as the page may be kept from answering while a mouth is built. */
-const SLICE_MS = 12;
-const breathe = () =>
-  new Promise<void>((go) => {
-    setTimeout(go, 0);
-  });
-
 export function createStage(host: HTMLElement, on: StageEvents) {
   const born = performance.now();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });
@@ -69,7 +68,7 @@ export function createStage(host: HTMLElement, on: StageEvents) {
   host.prepend(canvas);
   const scene = new THREE.Scene();
   const eye = new THREE.PerspectiveCamera(LENS, 1, 20, 1600);
-  const lights = createLights(scene, renderer);
+  const lights = createLights(scene, renderer, LIGHT);
   const coats = createCoats();
   const line = ringLine();
   const lens = createLens(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -160,18 +159,14 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     }
   };
 
-  /** Runs what takes long in slices; false when something newer took its place. */
-  async function run<T>(steps: Steps<T>, turn: number): Promise<{ made: T } | null> {
-    for (;;) {
-      const start = performance.now();
-      let step = steps.next();
-      while (step.done !== true && performance.now() - start < SLICE_MS) step = steps.next();
-      busy += performance.now() - start;
-      if (step.done === true) return { made: step.value };
-      await breathe();
-      if (turn !== building) return null;
-    }
-  }
+  const run = <T>(steps: Steps<T>, turn: number) =>
+    inSlices(
+      steps,
+      () => turn === building,
+      (ms) => {
+        busy += ms;
+      },
+    );
   /** Once more, and waited for: a graphics card answers late unless it is asked for a point. */
   const cost = (): number => {
     const start = performance.now();
@@ -184,7 +179,7 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     const turn = ++building;
     const made: Jaw[] = [];
     for (const upper of [true, false]) {
-      const jaw = await run(raiseTeeth(next, upper, coats), turn);
+      const jaw = await run(raiseTeeth(next, upper, coats.soft), turn);
       if (!jaw) return;
       made.push(jaw.made);
       laid.set(jaw.made, marks);
@@ -212,7 +207,11 @@ export function createStage(host: HTMLElement, on: StageEvents) {
     settle();
     if (!first) return;
     const start = performance.now();
+    // With the line around a tooth once, or the first press waits until the card has learnt it.
+    const [place] = made[0]?.places.values() ?? [];
+    const off = place && ringAround(place, line);
     frame();
+    off?.();
     cost();
     busy += performance.now() - start;
     on.ready({ busy, frame: Math.min(cost(), cost()) });

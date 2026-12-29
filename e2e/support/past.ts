@@ -42,3 +42,18 @@ export const startedInThePast = (visitId: string, hours: number) =>
 /** An installment fell due on `date`. */
 export const dueInThePast = (installmentId: string, date: string) =>
   rewritePast([['UPDATE "installment" SET due_date = $2 WHERE id = $1', installmentId, date]]);
+
+/** A signed visit was on `date`, with what it recorded on the teeth. */
+export const teethInThePast = (visitId: string, date: string) =>
+  rewritePast([
+    [
+      `WITH moved AS (
+         UPDATE tooth_event SET day = $2::date,
+                done_on = CASE WHEN done_on IS NULL THEN NULL ELSE $2::date END, written_at = $2::date + (written_at::time)
+          WHERE visit_id = $1)
+       UPDATE visit SET created_at = $2::date + (created_at::time), signed_at = $2::date + (signed_at::time)
+        WHERE id = $1`,
+      visitId,
+      date,
+    ],
+  ]);

@@ -390,7 +390,8 @@ test('(9) a visit with teeth alone is signed, and is read from then on', async (
   const question = page.locator('[role="alertdialog"][data-open], [role="dialog"][data-open]');
   await expect(question).toContainText('على الأسنان في هذه الزيارة');
   await look(page, 'b01-teeth-sign');
-  await question.getByRole('button', { name: 'وقّع الزيارة' }).click();
+  // What the note does not say yet may stay out of it (B-01-07).
+  await question.getByRole('button', { name: 'وقّع من دون إضافتها' }).click();
   await expect(page.getByTestId('visit')).toHaveAttribute('data-state', 'signed');
   const { signed } = await expectCall<Visit>(
     page,

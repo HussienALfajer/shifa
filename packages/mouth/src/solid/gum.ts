@@ -8,8 +8,10 @@ import type { Form, Seat } from './types.ts';
 
 /** Steps along the arch, and points across the ridge from the cheek's fold over to the tongue side. */
 export const LENGTH = 480;
-const ACROSS = 65;
+export const ACROSS = 65;
 const CREST = 32;
+/** Corners of the drawn ridge, without its two ends. */
+export const RIDGE_CORNERS = LENGTH * (ACROSS - 1) * 6;
 /** The widths below were chosen on 900 steps. */
 const STEP = LENGTH / 900;
 /** Across, up from the edge, and how much of it is the darker lining. */
@@ -86,8 +88,52 @@ function soften(pos: number[], below: readonly number[]) {
   }
 }
 
+/** The jaw is wider below the last teeth, whose roots lean outwards. */
+function swell(pos: number[]) {
+  for (let i = 0; i <= LENGTH; i++) {
+    const row = i * ACROSS * 3;
+    const [x, z] = middleOf((c) => [pos[row + c * 3]!, pos[row + c * 3 + 2]!]);
+    const back = smooth(0.4, 0.8, Math.abs((i / LENGTH) * 2 - 1));
+    for (let j = 0; j < CREST; j++) {
+      const o = row + j * 3;
+      const [dx, dz] = [pos[o]! - x, pos[o + 2]! - z];
+      const by = (3 * back * smooth(0.25, 0.8, 1 - j / CREST)) / Math.max(1, Math.hypot(dx, dz));
+      pos[o] = pos[o]! + dx * by;
+      pos[o + 2] = pos[o + 2]! + dz * by;
+    }
+  }
+}
+/** The middle of the ridge at one step along the arch. */
+export function middleOf(at: (across: number) => readonly [number, number]) {
+  let [x, z] = [0, 0];
+  for (let c = 8; c < 56; c++) {
+    const [a, b] = at(c);
+    x += a / 48;
+    z += b / 48;
+  }
+  return [x, z] as const;
+}
+
+/** How far each point of the cheek side lies below the edge of the gum, in millimetres; for the bone,
+ * which begins a little under it. */
+function depths(pos: readonly number[], below: readonly number[]): number[] {
+  const out = Array.from({ length: pos.length / 3 }, (_, k) => below[k] ?? 99);
+  for (let i = 0; i <= LENGTH; i++) {
+    const o = i * ACROSS;
+    let edge = CREST - 1;
+    for (let c = 24; c < 36; c++)
+      if (Math.abs(below[o + c]!) < Math.abs(below[o + edge]!)) edge = c;
+    const y = (c: number) => pos[(o + c) * 3 + 1]!;
+    for (let c = edge; c >= 0; c--) out[o + c] = Math.abs(y(c) - y(edge));
+  }
+  return out;
+}
+
 export interface RidgeShape {
   geometry: THREE.BufferGeometry;
+  /** To explain with: the low line on the cheek side, and the ridge as it is where the gum is clear,
+   * down past the ends of the roots, with `aBelow`. */
+  deep?: { base: THREE.Vector3[]; clear: THREE.BufferGeometry };
   /** The last line on the tongue side, where the palate or the floor of the mouth begins. */
   inner: THREE.Vector3[];
 }
@@ -96,6 +142,7 @@ export function buildRidge(
   seats: readonly Seat[],
   formOf: (n: number) => Form,
   way: (s: number) => Way,
+  told = false,
 ): RidgeShape {
   const dir = upper ? -1 : 1;
   const first = seats[0]!;
@@ -120,6 +167,7 @@ export function buildRidge(
   const pos: number[] = [];
   const col: number[] = [];
   const below: number[] = [];
+  const under: number[] = [];
   for (let i = 0; i <= LENGTH; i++) {
     const s = mix(from, to, i / LENGTH);
     const { p, n: out } = way(s);
@@ -147,6 +195,7 @@ export function buildRidge(
     });
     const line = new THREE.CatmullRomCurve3(profile, false, 'centripetal').getPoints(ACROSS - 1);
     if (below.length === 0) below.push(...line.map((q) => q.y));
+    under.push(...line.map((q) => q.y));
     for (const q of line) {
       const grain =
         q.y > 1 && q.y < 6
@@ -168,18 +217,23 @@ export function buildRidge(
     }
   }
   soften(pos, below);
+  const tall = pos.slice();
   // The cheek side runs down to an even line.
-  const base = upper ? 20.5 : -20.5;
-  for (let i = 0; i <= LENGTH; i++) {
-    for (let j = 0; j < CREST; j++) {
-      const o = (i * ACROSS + j) * 3 + 1;
-      pos[o] = mix(pos[o]!, base, smooth(0.36, 1, 1 - j / CREST));
+  const even = (list: number[], base: number) => {
+    for (let i = 0; i <= LENGTH; i++) {
+      for (let j = 0; j < CREST; j++) {
+        const o = (i * ACROSS + j) * 3 + 1;
+        list[o] = mix(list[o]!, base, smooth(0.36, 1, 1 - j / CREST));
+      }
     }
-  }
-  const inner = Array.from({ length: LENGTH + 1 }, (_, i) => {
-    const o = (i * ACROSS + ACROSS - 1) * 3;
-    return V(pos[o], pos[o + 1], pos[o + 2]);
-  });
+  };
+  even(pos, dir * -20.5);
+  const lineAt = (j: number) =>
+    Array.from({ length: LENGTH + 1 }, (_, i) => {
+      const o = (i * ACROSS + j) * 3;
+      return V(pos[o], pos[o + 1], pos[o + 2]);
+    });
+  const inner = lineAt(ACROSS - 1);
   const idx: number[] = [];
   for (let i = 0; i < LENGTH; i++) {
     for (let j = 0; j < ACROSS - 1; j++) {
@@ -189,24 +243,32 @@ export function buildRidge(
       else idx.push(a, b + 1, b, a, a + 1, b + 1);
     }
   }
-  // Close the two ends.
-  for (const i of [0, LENGTH]) {
-    const mid = [0, 0, 0];
-    const start = pos.length / 3;
-    for (let j = 0; j < ACROSS; j++) {
-      const o = (i * ACROSS + j) * 3;
-      for (const c of [0, 1, 2]) mid[c]! += pos[o + c]! / ACROSS;
-      pos.push(pos[o]!, pos[o + 1]!, pos[o + 2]!);
-      col.push(col[o]!, col[o + 1]!, col[o + 2]!);
+  const shape = (list: number[], tints: number[], corners: number[]) => {
+    // Close the two ends.
+    for (const i of [0, LENGTH]) {
+      const mid = [0, 0, 0];
+      const start = list.length / 3;
+      for (let j = 0; j < ACROSS; j++) {
+        const o = (i * ACROSS + j) * 3;
+        for (const c of [0, 1, 2]) mid[c]! += list[o + c]! / ACROSS;
+        list.push(list[o]!, list[o + 1]!, list[o + 2]!);
+        tints.push(tints[o]!, tints[o + 1]!, tints[o + 2]!);
+      }
+      list.push(mid[0]!, mid[1]!, mid[2]!);
+      tints.push(0.6, 0.16, 0.17);
+      for (let j = 0; j < ACROSS - 1; j++) corners.push(start + j, start + j + 1, start + ACROSS);
     }
-    pos.push(mid[0]!, mid[1]!, mid[2]!);
-    col.push(0.6, 0.16, 0.17);
-    for (let j = 0; j < ACROSS - 1; j++) idx.push(start + j, start + j + 1, start + ACROSS);
-  }
-  const solid = new THREE.BufferGeometry();
-  solid.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  solid.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  solid.setIndex(idx);
-  solid.computeVertexNormals();
-  return { geometry: solid, inner };
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+    g.setIndex(corners);
+    g.computeVertexNormals();
+    return g;
+  };
+  if (!told) return { geometry: shape(pos, col, idx), inner };
+  even(tall, dir * -28);
+  swell(tall);
+  const clear = shape(tall, col.slice(), idx.slice());
+  clear.setAttribute('aBelow', new THREE.Float32BufferAttribute(depths(tall, under), 1));
+  return { geometry: shape(pos, col, idx), inner, deep: { base: lineAt(0), clear } };
 }

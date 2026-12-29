@@ -2,7 +2,7 @@
 // and undo, the mouth, and beside it what is known of the chosen tooth and what can be recorded on
 // it. On a narrower page the panel goes under the mouth; on a phone a press opens the tooth, large,
 // from below.
-import { standing } from '@shifa/dental-chart';
+import { SHOWN, type Shown, shownOf, standing, TOLD_MOST, tellTooth } from '@shifa/dental-chart';
 import {
   Mouth,
   marksOf,
@@ -28,17 +28,25 @@ import {
   ToothSign,
 } from '@shifa/ui';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { fullDate } from '../../appointments/time.ts';
 import type { Alert } from '../alerts.tsx';
 import type { Favourites } from './data.ts';
 import { Before, More } from './dialogs.tsx';
 import { type Canvas, Panel, type Shared } from './panel.tsx';
+import { ReadingOver, type ReadSubject, toldOf } from './reading-over.tsx';
 import { type DentalText, sayOf } from './text.ts';
+import { listenerOf, type Reading } from './use-reading.ts';
 import type { Recording } from './use-recording.ts';
 import type { TeethPage } from './use-teeth.ts';
 import { WholeMouth } from './whole-mouth.tsx';
 
 /** What to do next, or what was just done; and the way back. */
-function Line({ page, rec, text }: Pick<Shared, 'page' | 'rec' | 'text'>) {
+function Line({
+  page,
+  rec,
+  text,
+  onTell,
+}: Pick<Shared, 'page' | 'rec' | 'text'> & { onTell: () => void }) {
   return (
     <>
       <p
@@ -53,7 +61,66 @@ function Line({ page, rec, text }: Pick<Shared, 'page' | 'rec' | 'text'>) {
           {text('undo')}
         </Button>
       )}
+      <Button className="rounded-pill" onClick={onTell}>
+        {text('tell')}
+      </Button>
     </>
+  );
+}
+
+const isShown = (value: string): value is Shown => (SHOWN as readonly string[]).includes(value);
+
+/** What of the mouth is shown, on which day, and its paper (spec B-01b criteria 1, 2, 6). */
+function Strip({
+  reading,
+  subject,
+  isBare,
+  text,
+}: {
+  reading: Reading;
+  subject: ReadSubject;
+  /** The filter leaves nothing to show. */
+  isBare: boolean;
+  text: DentalText;
+}) {
+  const { day, shown, page } = reading;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <SegmentedControl
+          aria-label={text('shown')}
+          items={SHOWN.map((s) => ({ value: s, label: text(`shown_${s}`) }))}
+          value={shown}
+          onValueChange={(next) => {
+            if (isShown(next)) reading.setShown(next);
+          }}
+          className="max-sm:w-full max-sm:*:flex-1 max-sm:*:px-2"
+        />
+        <Button
+          className="rounded-pill"
+          onClick={() => {
+            reading.setOpen({ kind: 'day' });
+          }}
+        >
+          {day === null ? text('dayButton') : text('dayButtonOn', { date: fullDate(day) })}
+        </Button>
+        {page.view.read?.mayPrint === true && subject.branchId !== null && (
+          <Button
+            className="rounded-pill"
+            onClick={() => {
+              reading.setOpen({ kind: 'print' });
+            }}
+          >
+            {text('print')}
+          </Button>
+        )}
+      </div>
+      {isBare && (
+        <p role="status" className="m-0 text-data leading-body text-text-muted">
+          {text('shownHereNone')}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -93,7 +160,8 @@ function Sheet({ rec, text, children }: { rec: Recording; text: DentalText; chil
 }
 
 export function TeethTab({
-  page,
+  reading,
+  subject,
   rec,
   text,
   phone,
@@ -101,7 +169,8 @@ export function TeethTab({
   alerts,
   favourites,
 }: {
-  page: TeethPage;
+  reading: Reading;
+  subject: ReadSubject;
   rec: Recording;
   text: DentalText;
   phone: boolean;
@@ -110,8 +179,8 @@ export function TeethTab({
   alerts: readonly Alert[];
   favourites: Favourites;
 }) {
-  const { view } = page;
-  const { mouth } = view;
+  const page: TeethPage = reading.page;
+  const { mouth } = page.view;
   if (page.mouth === 'denied')
     return <EmptyState icon="eye-slash" title={text('denied')} description={text('deniedText')} />;
   if (page.mouth === 'failed')
@@ -136,6 +205,8 @@ export function TeethTab({
     );
   return (
     <Ready
+      reading={reading}
+      subject={subject}
       page={page}
       mouth={mouth}
       rec={rec}
@@ -149,6 +220,8 @@ export function TeethTab({
 }
 
 function Ready({
+  reading,
+  subject,
   page,
   mouth,
   rec,
@@ -158,6 +231,8 @@ function Ready({
   alerts,
   favourites,
 }: Shared & {
+  reading: Reading;
+  subject: ReadSubject;
   phone: boolean;
   active: boolean;
   alerts: readonly Alert[];
@@ -168,13 +243,23 @@ function Ready({
   const [lens, setLens] = useState<Canvas>(null);
   const { teeth, records, notes } = mouth;
   const say = useMemo(() => sayOf(text), [text]);
-  const { noted, marks, signs, legend } = useMemo(() => {
-    const on = [...new Set(standing(notes).flatMap((r) => r.tooth ?? []))];
-    const drawn = marksOf(teeth, records);
-    const small = signsOf(teeth, records, on);
+  const { shown: filter } = reading;
+  /** The panel tells all of a tooth, whatever the filter leaves of it on the mouth. */
+  const full = useMemo(() => marksOf(teeth, records), [teeth, records]);
+  const { noted, marks, signs, legend, visible } = useMemo(() => {
+    const isAll = filter === 'all';
+    const seen = isAll ? records : shownOf(records, filter);
+    // A note of a tooth is of what is there, not of a plan.
+    const on =
+      isAll || filter === 'existing'
+        ? [...new Set(standing(notes).flatMap((r) => r.tooth ?? []))]
+        : [];
+    const drawn = marksOf(teeth, seen);
+    const small = signsOf(teeth, seen, on);
     const shown = shownOn(drawn, small);
     return {
       noted: on,
+      visible: seen,
       marks: drawn,
       signs: small,
       legend: [
@@ -182,7 +267,7 @@ function Ready({
         ...shown.signs.map((sign) => ({ sign, label: signName(say, sign) })),
       ],
     };
-  }, [teeth, records, notes, say]);
+  }, [teeth, records, notes, say, filter]);
   const words = useMemo(() => mouthWords(say), [say]);
   const { n, many, bridge } = rec;
   const chosen = useMemo(
@@ -195,8 +280,10 @@ function Ready({
       mouth={mouth}
       rec={rec}
       text={text}
-      marks={marks}
+      marks={full}
       drawing={drawing}
+      reading={reading}
+      subject={subject}
       onLens={setLens}
       phone={phone}
       active={active}
@@ -204,11 +291,27 @@ function Ready({
     />
   );
   const isOver = phone && rec.sheet;
+  const tell = () => {
+    const to = listenerOf(view.read?.ageYears ?? null, subject.sex);
+    const first = n === null ? null : tellTooth(mouth, { tooth: n, beside: false }, to);
+    // The chosen tooth is told at once; of the whole mouth it is first chosen what is told.
+    if (first === null) {
+      reading.setOpen({ kind: 'told' });
+      return;
+    }
+    const all = toldOf(reading, subject);
+    const isHere = (t: (typeof all)[number]) => t.tooth === n && !t.beside;
+    const rest = all.filter((t) => !isHere(t)).slice(0, TOLD_MOST - 1);
+    reading.setTelling({ mouth, list: [first, ...rest], first });
+  };
+  const isBare =
+    filter === 'here' &&
+    !visible.some((r) => r.values.status === 'done_here' || r.values.status === 'here_before');
   return (
     <div data-testid="teeth" className="@container flex min-w-0 flex-col gap-3">
       {!isOver && (
         <div className="sticky top-(--shifa-size-control-lg) z-2 flex min-w-0 items-center gap-3 bg-bg-app py-1 opacity-99">
-          <Line page={page} rec={rec} text={text} />
+          <Line page={page} rec={rec} text={text} onTell={tell} />
         </div>
       )}
       <div className="flex flex-col gap-4 @4xl:flex-row">
@@ -222,12 +325,15 @@ function Ready({
             chosen={chosen}
             picked={rec.surfaces}
             words={words}
-            labelOf={(tooth) => toothLabel(say, tooth, records, noted)}
+            labelOf={(tooth) => toothLabel(say, tooth, visible, noted)}
             pieces={PIECES}
             onPress={rec.press}
             onFail={onFail}
             lens={lens}
           />
+          <div className="order-1">
+            <Strip reading={reading} subject={subject} isBare={isBare} text={text} />
+          </div>
           <div className="order-1 flex flex-wrap items-center justify-between gap-3">
             <ChartLegend items={legend} className="flex-1 basis-(--shifa-width-80)" />
             {canChoose && (
@@ -255,11 +361,12 @@ function Ready({
       {isOver && (
         <Sheet rec={rec} text={text}>
           <div className="flex items-center gap-3 pe-13">
-            <Line page={page} rec={rec} text={text} />
+            <Line page={page} rec={rec} text={text} onTell={tell} />
           </div>
           {panel}
         </Sheet>
       )}
+      <ReadingOver reading={reading} subject={subject} text={text} onDay={rec.drop} />
       {rec.wait !== null && (
         <Before
           wait={rec.wait}

@@ -26,14 +26,15 @@ export function useNote(visit: Visit): NoteSaver {
     () =>
       new NoteSaver({
         sections: visit.sections,
+        inNote: visit.dentalInNote,
         updatedAt: visit.updatedAt,
         send: noteSender(shell.api, visit.id),
       }),
   );
   useEffect(() => saver.open(), [saver]);
   useEffect(() => {
-    saver.adopt(visit.sections, visit.updatedAt);
-  }, [saver, visit.sections, visit.updatedAt]);
+    saver.adopt(visit.sections, visit.updatedAt, visit.dentalInNote);
+  }, [saver, visit.sections, visit.updatedAt, visit.dentalInNote]);
   useEffect(() => {
     if (online) saver.wake();
   }, [saver, online]);
@@ -111,7 +112,12 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     },
     [reread, rereadAll],
   );
+  // With the photos of the teeth, which come with the mouth.
   const filesChanged = useCallback(() => {
+    gather(MISSED_MS, true);
+  }, [gather]);
+  /** A paper of the visit: it changes nothing on the teeth, and each reading of them is audited. */
+  const papersChanged = useCallback(() => {
     gather(MISSED_MS);
   }, [gather]);
   const rereadOnce = useCallback(() => {
@@ -154,5 +160,5 @@ export function useVisitSignals(tenantId: string, visit: Visit, saver: NoteSaver
     },
     [settle],
   );
-  return { reread, during, filesChanged };
+  return { reread, during, filesChanged, papersChanged };
 }
