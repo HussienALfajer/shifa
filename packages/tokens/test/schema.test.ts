@@ -83,8 +83,14 @@ describe('the token source', () => {
     for (const t of colours) expect(t.modes['dark'], t.path).toBeDefined();
   });
 
-  it('locks the status, sync, alert and queue colours and nothing else', () => {
-    const groups = ['color.status.', 'color.sync.', 'color.alert.', 'color.queue.'];
+  it('locks the status, sync, alert, queue and clinical colours and nothing else', () => {
+    const groups = [
+      'color.status.',
+      'color.sync.',
+      'color.alert.',
+      'color.queue.',
+      'color.clinical.',
+    ];
     for (const group of groups) {
       const members = tokens.filter((t) => t.path.startsWith(group));
       expect(members.length, group).toBeGreaterThan(0);

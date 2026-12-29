@@ -70,6 +70,13 @@ describe('build (fixture)', () => {
     expect(dark).not.toContain('--shifa-size-control-md');
   });
 
+  it('the light block takes back what dark changed, for a light region inside a dark one', () => {
+    const names = (text: string) => [...text.matchAll(/--([\w-]+):/g)].map((m) => m[1]);
+    const light = block(css, "[data-theme='light']");
+    expect(light).toContain('--shifa-color-bg-surface: #ffffff;');
+    expect(names(light)).toEqual(names(block(css, "[data-theme='dark']")));
+  });
+
   it('the compact block holds the values that change in compact, and only those', () => {
     const compact = block(css, "[data-density='compact']");
     expect(compact).toContain('--shifa-size-control-md: 32px;');

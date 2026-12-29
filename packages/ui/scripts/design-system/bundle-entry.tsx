@@ -73,6 +73,7 @@ import {
 } from './compound-a11.tsx';
 import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { BranchLines, HiddenFigure, SetupSteps, WaitingList } from './compound-a13.tsx';
+import { ChartLegend, ItemPicker, ToothCard } from './compound-b01.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -184,6 +185,9 @@ const COMPONENTS = {
   HiddenFigure,
   SetupSteps,
   BranchLines,
+  ToothCard,
+  ItemPicker,
+  ChartLegend,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

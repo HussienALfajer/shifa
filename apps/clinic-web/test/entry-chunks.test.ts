@@ -17,6 +17,9 @@ const SESSION_MARKERS = ['/auth/session', '/realtime/token', '/auth/sign-in'];
 const TV_MARKER = 'shifa.tv.deviceToken';
 const QR_MARKER = 'noindex, nofollow';
 
+/** A string only three.js holds (B-01-04: the solid mouth is loaded when a mouth is shown). */
+const THREE_MARKER = 'THREE.WebGLRenderer';
+
 const IMPORT = /(?:from|import)\s*["']\.\/([^"']+\.js)["']/g;
 
 /** The chunk and every chunk it imports statically, by file name in `assets/`. */
@@ -47,6 +50,9 @@ describe('clinic web entry chunks', () => {
       expect(main).not.toContain(TV_MARKER);
       expect(main).not.toContain(QR_MARKER);
       for (const marker of SESSION_MARKERS) expect(main).not.toContain(marker);
+
+      const withThree = [...scripts].filter(([, text]) => text.includes(THREE_MARKER));
+      expect(withThree.filter(([file]) => !file.includes('mouth-stage'))).toEqual([]);
 
       const owner = (marker: string) =>
         [...scripts].filter(([, text]) => text.includes(marker)).map(([file]) => file);

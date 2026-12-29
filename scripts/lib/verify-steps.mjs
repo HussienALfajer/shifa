@@ -93,7 +93,7 @@ export const PARTS = Object.freeze([
  * @type {Record<string, string[]>}
  */
 const UI_PARTS = {
-  ui: ['ui-browser', 'ui-storybook'],
+  ui: ['ui-browser', 'mouth-browser', 'ui-storybook'],
   'ui-shots': ['ui-storybook-build', 'ui-screenshots'],
 };
 
@@ -296,9 +296,18 @@ function allSteps(mode, affected) {
       args: ['--filter', '@shifa/ui', 'test:browser'],
     },
     {
-      name: 'ui-storybook',
+      // The dental chart's drawings (B-01-04): apart from the Turborepo run, whose other tasks would
+      // take the processor they draw on and are measured on.
+      name: 'mouth-browser',
       full: true,
       after: ['ui-browser'],
+      cmd: 'pnpm',
+      args: ['--filter', '@shifa/mouth', 'test:browser'],
+    },
+    {
+      name: 'ui-storybook',
+      full: true,
+      after: ['mouth-browser'],
       cmd: 'pnpm',
       args: ['--filter', '@shifa/ui', 'test:storybook'],
     },

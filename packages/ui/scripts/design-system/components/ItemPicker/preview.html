@@ -1,0 +1,36 @@
+<!-- @dsCard group="Clinical" height=260 subtitle="Groups of what can be recorded, one item in hand · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 440px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"><div></div></section>
+  <section class="panel" data-theme="dark"><div></div></section>
+</div>
+<script>
+  var props = {
+    taken: 'sealant',
+    favourites: { id: 'mine', title: 'مفضلتي للأطفال', items: [
+      { id: 'pulpotomy', label: 'بتر اللب', sign: 'pulpotomy' },
+      { id: 'steel_crown', label: 'تاج معدني جاهز', sign: 'steel_crown' },
+      { id: 'sealant', label: 'مادة سادّة', sign: 'sealant' },
+      { id: 'fluoride_varnish', label: 'فلورايد', sign: 'fluoride_varnish' }
+    ] },
+    groups: [{ id: 'found', title: 'المشاهدات', items: [
+      { id: 'fracture', label: 'كسر', sign: 'fracture' },
+      { id: 'mobility', label: 'حركة السن', sign: 'mobility' },
+      { id: 'watch', label: 'للمراقبة', sign: 'watch' }
+    ] }]
+  };
+  document.querySelectorAll('.panel > div').forEach(function (at) { window.Shifa.mount(at, 'ItemPicker', props); });
+</script>
+</body>
+</html>
