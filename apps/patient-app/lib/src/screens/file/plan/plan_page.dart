@@ -206,7 +206,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         : words.patientPlanValidUntil(date: date);
   }
 
-  /// What the band's words ask for: a call, or the account's page.
+  /// What the band's words ask for: a call, or the proof of the number.
   Widget? _bandAction(TreatmentPlan plan, {required bool isRefused}) {
     final words = context.words;
     final isStanding = switch (plan.state) {
@@ -221,8 +221,9 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     };
     if (plan.whyNot == PlanWhyNot.phoneUnproven && isStanding) {
       return ShifaButton(
-        label: words.patientPlanGoAccount,
-        onPressed: () => context.go(Routes.account),
+        label: words.patientAppProveGo,
+        variant: ShifaButtonVariant.primary,
+        onPressed: () => unawaited(context.push(Routes.phoneProof)),
       );
     }
     final phone = widget.phone;

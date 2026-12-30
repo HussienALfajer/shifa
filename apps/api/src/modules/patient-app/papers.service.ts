@@ -23,7 +23,13 @@ import { type AppPaper, AppPapers, type ReaderWhyNot } from '../clinical/index.t
 import { AppAnswers } from '../dental-plans/index.ts';
 import { cursorOf, MyPlaces, pageEndOf } from '../online-booking/index.ts';
 import { PATIENT_DB, type PersonRow, personsIn } from '../patient-account/index.ts';
-import { damascusToday, isMinor, type LinkActor, MemberLimit, openWhy } from '../patients/index.ts';
+import {
+  damascusToday,
+  type LinkActor,
+  MemberLimit,
+  openWhy,
+  signsFrom,
+} from '../patients/index.ts';
 import { isUnavailable } from '../public-page/index.ts';
 import { type BookLink, type LinkBook, LinkBooks, openLinkOf, patientActor } from './link-books.ts';
 
@@ -62,7 +68,7 @@ function whyNotOf(
   const parent =
     why === 'holder' || persons.find((p) => p.id === row.personId)?.relation === 'child';
   const holder = why === 'holder' ? chart : holderOf(persons);
-  if (!parent || !holder || isMinor(holder, today)) return 'guardian_needed';
+  if (!parent || !holder || today < signsFrom(holder)) return 'guardian_needed';
   if (provenIn !== null) return 'phone_unproven';
   // Nobody there could read it.
   return suspended ? 'call_clinic' : null;

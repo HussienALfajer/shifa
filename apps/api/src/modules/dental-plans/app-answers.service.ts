@@ -21,7 +21,7 @@ import { and, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import { NO_PERSON } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { auditVisit, findRelease, type ReleaseRow, shownOffers } from '../clinical/index.ts';
-import { chartOfPatient, isMinor } from '../patients/index.ts';
+import { chartOfPatient, signsFrom } from '../patients/index.ts';
 import { holdPlan } from './plan-access.ts';
 import { type Answers, answersNow, countsOf, writeAnswer } from './plan-answering.ts';
 import { bookingsOf, type Standing } from './plan-bookings.ts';
@@ -155,7 +155,8 @@ export class AppAnswers {
     if (copied.offer.number !== offerNumber) throw new ApiError(409, 'offer_changed');
     if (offer?.id !== copied.offer.id) throw new ApiError(409, 'newer_not_sent');
     if (row.answersVersion !== seen) throw new ApiError(409, 'stale');
-    if (guardian === null && isMinor(chart, now.today)) throw new ApiError(403, 'guardian_needed');
+    if (guardian === null && now.today < signsFrom(chart))
+      throw new ApiError(403, 'guardian_needed');
     const answers = answersNow(now, items);
     const said = [...answers].map(([{ id: itemId }, answer]) => ({ itemId, answer }));
     // Said already: nothing to keep, nor for the clinic to follow up.

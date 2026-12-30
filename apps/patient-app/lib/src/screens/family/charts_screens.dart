@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +14,7 @@ import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
 import 'package:patient_app/src/screens/family/family_words.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
+import 'package:patient_app/src/screens/one_clinic.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/start/holder_steps.dart';
@@ -29,10 +32,9 @@ class ChartsScreen extends ConsumerWidget {
     final found = ref.watch(foundChartsProvider);
     final account = ref.watch(accountProvider).value;
     final one = account?.inOneClinic ?? false;
-    final phone = switch (ref.watch(ownPhoneProvider).value) {
-      final own? => phoneText(own),
-      null => ltr(account?.phoneMasked ?? ''),
-    };
+    final phone = phoneText(
+      ref.watch(ownPhoneProvider).value ?? account?.phoneMasked ?? '',
+    );
     return AppPage(
       title: words.patientAppChartsTitle,
       fallback: Routes.family,
@@ -47,18 +49,26 @@ class ChartsScreen extends ConsumerWidget {
               text: one
                   ? words.patientAppChartsNoneHereText
                   : words.patientAppChartsNoneText,
-              action: ShifaButton(
-                label: words.patientAppBook,
-                onPressed: () => context.go(Routes.search),
-              ),
+              action: one
+                  ? ShifaButton(
+                      label: words.patientAppProveGo,
+                      variant: ShifaButtonVariant.primary,
+                      onPressed: () =>
+                          unawaited(context.push(Routes.phoneProof)),
+                    )
+                  : ShifaButton(
+                      label: words.patientAppBook,
+                      onPressed: () => context.go(Routes.search),
+                    ),
             )
           else ...[
             Say(words.patientAppChartsIntro(phone: phone)),
             FoundCharts(charts),
             if (missing.isNotEmpty) MissingClinics(missing),
-            Say.small(
-              one ? words.patientAppHomeOneClinic : words.patientAppChartsOther,
-            ),
+            if (one)
+              const OneClinicNote()
+            else
+              Say.small(words.patientAppChartsOther),
           ],
         ],
         AsyncError(:final error) => [

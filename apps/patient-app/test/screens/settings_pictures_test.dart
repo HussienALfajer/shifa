@@ -29,6 +29,15 @@ TestApp _off() =>
     settingsApp(home: homeAnswer(coming: [salmaVisit()]))
       ..tray.allows = (allowed: true, channel: ChannelLevel.off);
 
+TestApp _unproven() => unproven(settingsApp());
+
+/// The proof of the account's own number came to [state].
+Act _proof(String state) => (tester, app) async {
+  app.api.answers['$sessionProofPath/$proofId'] = (200, sessionProof(state));
+  await tap(['أعطني الرمز'])(tester, app);
+  await pass(tester, const Duration(seconds: 3));
+};
+
 Shot _set(String name, String at, {TestApp Function()? app, Act? act}) =>
     Shot('set-$name', at, app ?? settingsApp, act);
 
@@ -143,6 +152,73 @@ void main() => takeShots([
     Routes.delete,
     app: () => settingsApp(inOneClinic: true),
     act: tap(['متابعة']),
+  ),
+  _set('prove-first', Routes.phone, app: _unproven),
+  _set('prove', Routes.phoneProof, app: _unproven),
+  _set(
+    'prove-code',
+    Routes.phoneProof,
+    app: _unproven,
+    act: tap(['أعطني الرمز']),
+  ),
+  _set(
+    'prove-other',
+    Routes.phoneProof,
+    app: _unproven,
+    act: _proof('wrong_sender'),
+  ),
+  _set(
+    'prove-late',
+    Routes.phoneProof,
+    app: _unproven,
+    act: (tester, app) async {
+      await tap(['أعطني الرمز', 'افتح واتساب وأرسل'])(tester, app);
+      app.disk.clock.advanceBy(const Duration(minutes: 1));
+      await pass(tester, const Duration(seconds: 6));
+    },
+  ),
+  _set(
+    'prove-noWhatsApp',
+    Routes.phoneProof,
+    app: () => _unproven()..phone.opensLinks = false,
+    act: tap(['أعطني الرمز', 'افتح واتساب وأرسل']),
+  ),
+  _set(
+    'prove-expired',
+    Routes.phoneProof,
+    app: _unproven,
+    act: _proof('expired'),
+  ),
+  _set(
+    'prove-hidden',
+    Routes.phoneProof,
+    app: _unproven,
+    act: _proof('hidden_number'),
+  ),
+  _set(
+    'prove-tooMany',
+    Routes.phoneProof,
+    app: () =>
+        _unproven()..api.answers[sessionProofPath] = (429, refusal('too_many')),
+    act: tap(['أعطني الرمز']),
+  ),
+  _set(
+    'prove-down',
+    Routes.phoneProof,
+    app: () =>
+        _unproven()
+          ..api.answers[sessionProofPath] = (503, refusal('verification_down')),
+    act: tap(['أعطني الرمز']),
+  ),
+  _set(
+    'prove-done',
+    Routes.phone,
+    app: _unproven,
+    act: (tester, app) async {
+      proveNumber(app);
+      await tap(['أثبت رقمي', 'أعطني الرمز'])(tester, app);
+      await pass(tester, const Duration(seconds: 3));
+    },
   ),
   _set(
     'phone-unproven',

@@ -274,6 +274,16 @@ class AccountRepository {
     phoneMasked: change.phoneMasked,
   );
 
+  /// A code to send from the account's own number, which only a clinic has
+  /// confirmed so far. Throws `conflict` when it is proven already.
+  Future<PhoneCode> startSessionProof() async =>
+      PhoneCode.of(await answerOf(_api.patientSessionProof()));
+
+  /// How that proof stands; verified, the whole account is open here.
+  Future<ProofState> sessionProof(String id) async => ProofState.of(
+    (await answerOf(_api.patientSessionProofRead(id: id))).state,
+  );
+
   /// What deleting the account would meet.
   Future<DeletionPlan> deletionPlan() async {
     final plan = await answerOf(_api.patientDeletionPlan());

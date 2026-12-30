@@ -17,9 +17,12 @@ import {
   patientRecoveryRead,
   patientRecoveryStart,
   patientSessionEnd,
+  patientSessionProof,
+  patientSessionProofRead,
   patientSessionRead,
   type RequestBody,
   type RequestParams,
+  type SessionProof,
 } from '@shifa/contracts';
 import {
   CurrentPatient,
@@ -41,6 +44,7 @@ import {
   PatientSessions,
   PhoneChanges,
   Recoveries,
+  SessionProofs,
 } from '../patient-account/index.ts';
 import { AccountViews } from './account-view.service.ts';
 import { Families } from './families.service.ts';
@@ -173,5 +177,34 @@ export class PhoneChangeController {
   ): Promise<PhoneChange> {
     const { requestId } = request;
     return this.changes.take(patient, params.id, body.commandId, proofSecretOf(request), requestId);
+  }
+}
+
+/** The account's own number, by the phone itself after a clinic's word (ADR-0069). */
+@Controller('patient/session/proof')
+export class SessionProofController {
+  constructor(@Inject(SessionProofs) private readonly proofs: SessionProofs) {}
+
+  @PatientOnly()
+  @Contract(patientSessionProof)
+  @Post()
+  async start(
+    @CurrentPatient() patient: PatientPrincipal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PhoneProof> {
+    const { proof, cookie } = await this.proofs.start(patient, proofRequest(request));
+    setProofCookie(request, cookie);
+    return proof;
+  }
+
+  @PatientOnly()
+  @Contract(patientSessionProofRead)
+  @Get(':id')
+  read(
+    @CurrentPatient() patient: PatientPrincipal,
+    @Param() params: RequestParams<typeof patientSessionProofRead>,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<SessionProof> {
+    return this.proofs.read(patient, params.id, proofSecretOf(request), request.requestId);
   }
 }

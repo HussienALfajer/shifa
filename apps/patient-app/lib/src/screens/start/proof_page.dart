@@ -10,7 +10,8 @@ import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 /// «أثبت رقم هاتفك»: the code to send from WhatsApp, and every way it fails.
-/// The same for signing in, for a new number and before a deletion.
+/// The same for signing in, for a new number, before a deletion and for a
+/// number only a clinic has confirmed.
 class ProofPage extends StatefulWidget {
   /// The proof of [code].
   const new({
@@ -26,6 +27,8 @@ class ProofPage extends StatefulWidget {
     this.troubleUntil,
     this.onDesk,
     this.onOtherPhone,
+    this.stuck,
+    this.onLeave,
     this.pressed,
     super.key,
   });
@@ -62,6 +65,12 @@ class ProofPage extends StatefulWidget {
 
   /// Types another number; null when it must be this one.
   final VoidCallback? onOtherPhone;
+
+  /// Said under what went wrong: what stays as it is.
+  final String? stuck;
+
+  /// A button that leaves, where no other one helps.
+  final VoidCallback? onLeave;
 
   /// Leaves.
   final VoidCallback onBack;
@@ -104,6 +113,13 @@ class _ProofPageState extends State<ProofPage> {
     ];
   }
 
+  List<Widget> get _stuck => [if (widget.stuck case final words?) Say(words)];
+
+  List<Widget> get _leave => [
+    if (widget.onLeave case final leave?)
+      MainButton(context.words.patientAppBack, leave),
+  ];
+
   Widget _again(String label, {bool main = true}) {
     final busy = widget.pressed == 'again';
     return main
@@ -124,14 +140,17 @@ class _ProofPageState extends State<ProofPage> {
             tone: ShifaStatusTone.warning,
             glyph: ShifaGlyphs.warning,
             title: words.patientAppCodeDownTitle,
-            text: words.patientAppCodeDownText,
+            text: widget.onDesk == null
+                ? words.patientAppCodeDownAlone
+                : words.patientAppCodeDownText,
           ),
+          ..._stuck,
         ],
       );
     }
     final until = widget.troubleUntil;
     return (
-      _desk(),
+      [..._desk(), ..._leave],
       [
         ShifaNotice(
           tone: ShifaStatusTone.warning,
@@ -141,8 +160,11 @@ class _ProofPageState extends State<ProofPage> {
               : words.patientAppCodeStopUntil(
                   time: ltr(clockText(clinicTime(until))),
                 ),
-          text: words.patientAppCodeStopText,
+          text: widget.onDesk == null
+              ? words.patientAppCodeStopAlone
+              : words.patientAppCodeStopText,
         ),
+        ..._stuck,
       ],
     );
   }
@@ -211,21 +233,27 @@ class _ProofPageState extends State<ProofPage> {
                   ? words.patientAppCodeOtherOwnText(phone: phoneText(phone))
                   : words.patientAppCodeOtherText(phone: phoneText(phone)),
             ),
+            ..._stuck,
           ],
         );
       case ProofState.hiddenNumber:
         return (
           [
             ..._desk(),
-            if (widget.onDesk == null) _again(words.patientAppCodeNew),
+            ..._leave,
+            if (widget.onDesk == null)
+              _again(words.patientAppCodeNew, main: widget.onLeave == null),
           ],
           [
             ShifaNotice(
               tone: ShifaStatusTone.warning,
               glyph: ShifaGlyphs.eyeOff,
               title: words.patientAppCodeHiddenTitle,
-              text: words.patientAppCodeHiddenText,
+              text: widget.onDesk == null
+                  ? words.patientAppCodeHiddenAlone
+                  : words.patientAppCodeHiddenText,
             ),
+            ..._stuck,
           ],
         );
       case ProofState.expired:

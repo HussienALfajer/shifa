@@ -43,6 +43,8 @@ const SAMPLED = [
   'POST /patient/account/recovery',
   'POST /patient/account/restore',
   'GET /patient/account/recovery/:id',
+  'POST /patient/session/proof',
+  'GET /patient/session/proof/:id',
   'POST /patient/phone-change',
   'GET /patient/phone-change/:id',
   'POST /patient/phone-change/:id/take',

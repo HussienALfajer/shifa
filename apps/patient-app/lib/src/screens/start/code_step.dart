@@ -3,23 +3,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/app/messages.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/sign_in.dart';
+import 'package:patient_app/src/core/phone_number.dart';
+import 'package:patient_app/src/data/account/phone_proof.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/start/proof_page.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
-/// Says that the phone has no WhatsApp to open.
+/// Says that the phone has no WhatsApp to open. Where no reception helps, how
+/// the whole message of [byHand] is sent instead.
 Future<void> openWhatsApp(
   WidgetRef ref,
   BuildContext context,
-  Future<bool> Function() open,
-) async {
+  Future<bool> Function() open, {
+  PhoneCode? byHand,
+}) async {
   final words = context.words;
   if (await open()) return;
   ref
       .read(messageProvider.notifier)
       .say(
-        Message(words.patientAppNoWhatsAppHere, tone: ShifaSnackbarTone.error),
+        Message(
+          byHand == null
+              ? words.patientAppNoWhatsAppHere
+              : words.patientAppNoWhatsAppAlone(
+                  phone: phoneAbroad(byHand.platformPhone),
+                  message: '«${byHand.phrase} ${ltr(byHand.code)}»',
+                ),
+          tone: ShifaSnackbarTone.error,
+        ),
       );
 }
 

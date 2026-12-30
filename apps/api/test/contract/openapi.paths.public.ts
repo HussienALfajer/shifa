@@ -120,6 +120,8 @@ export const PUBLIC_PAGE_PATHS = [
   '/patient/phone-change/{id}',
   '/patient/phone-change/{id}/take',
   '/patient/realtime-token',
+  '/patient/session/proof',
+  '/patient/session/proof/{id}',
   '/patient/sign-in/{id}/claim',
   '/patient/sign-in/{id}/identity-claim',
   '/patients/identity-claims/{id}/confirm',

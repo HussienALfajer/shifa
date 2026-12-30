@@ -150,7 +150,7 @@ void main() {
       );
       await sendInto(tester, app, (403, refusal('guardian_needed')));
       await press(tester, 'اعرض الخطة');
-      expect(find.textContaining('لولي أمرك'), findsOneWidget);
+      expect(find.textContaining('ولي أمرك'), findsOneWidget);
       expect(find.byType(ShifaAnswerButton), findsNothing);
     });
 

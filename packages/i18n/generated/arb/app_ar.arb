@@ -742,11 +742,11 @@
   "@patientAppChartsNone": {
     "description": "patientApp.chartsNone"
   },
-  "patientAppChartsNoneHere": "لا ملف على رقمك في هذه العيادة",
+  "patientAppChartsNoneHere": "لا ملف على رقمك في العيادة التي سجّلته",
   "@patientAppChartsNoneHere": {
     "description": "patientApp.chartsNoneHere"
   },
-  "patientAppChartsNoneHereText": "أكدت عيادة رقمك، فنبحث عندها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لنبحث في كل العيادات. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.",
+  "patientAppChartsNoneHereText": "نبحث فيها وحدها، لأننا لم نتأكد بعد أن الرقم معك. أثبته لنبحث في كل العيادات.",
   "@patientAppChartsNoneHereText": {
     "description": "patientApp.chartsNoneHereText"
   },
@@ -955,6 +955,10 @@
   "@patientAppCodeChangePhone": {
     "description": "patientApp.codeChangePhone"
   },
+  "patientAppCodeDownAlone": "المشكلة عندنا. جرّب بعد قليل.",
+  "@patientAppCodeDownAlone": {
+    "description": "patientApp.codeDownAlone"
+  },
   "patientAppCodeDownText": "المشكلة عندنا. جرّب بعد قليل، أو ادخل من استقبال العيادة.",
   "@patientAppCodeDownText": {
     "description": "patientApp.codeDownText"
@@ -975,6 +979,10 @@
   "patientAppCodeExpiredTitle": "انتهت مدة الرمز",
   "@patientAppCodeExpiredTitle": {
     "description": "patientApp.codeExpiredTitle"
+  },
+  "patientAppCodeHiddenAlone": "رقمك مخفي في واتساب، فلم نستطع أن نتأكد منه. إن أظهرته هناك فاطلب رمزًا جديدًا.",
+  "@patientAppCodeHiddenAlone": {
+    "description": "patientApp.codeHiddenAlone"
   },
   "patientAppCodeHiddenText": "واتساب يخفي رقمك خلف اسم مستخدم. يثبته لك موظف الاستقبال في أي عيادة تعمل مع شفاء.",
   "@patientAppCodeHiddenText": {
@@ -1045,6 +1053,10 @@
   "patientAppCodeSendAgain": "أرسل من جديد",
   "@patientAppCodeSendAgain": {
     "description": "patientApp.codeSendAgain"
+  },
+  "patientAppCodeStopAlone": "طُلبت رموز كثيرة من هذا الهاتف.",
+  "@patientAppCodeStopAlone": {
+    "description": "patientApp.codeStopAlone"
   },
   "patientAppCodeStopLater": "جرّب بعد قليل",
   "@patientAppCodeStopLater": {
@@ -1628,7 +1640,7 @@
   "@patientAppErrorTooMany": {
     "description": "patientApp.errorTooMany"
   },
-  "patientAppErrorUnproven": "أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.",
+  "patientAppErrorUnproven": "يحتاج هذا أن تثبت أولًا أن رقمك معك: افتح «حسابي» ثم «رقم هاتفي».",
   "@patientAppErrorUnproven": {
     "description": "patientApp.errorUnproven"
   },
@@ -2010,7 +2022,7 @@
   "@patientAppHomeOffTurnOn": {
     "description": "patientApp.homeOffTurnOn"
   },
-  "patientAppHomeOneClinic": "أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لترى كل عياداتك. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.",
+  "patientAppHomeOneClinic": "ترى هنا عيادة واحدة فقط، لأننا لم نتأكد بعد أن الرقم معك. أثبته لترى كل عياداتك.",
   "@patientAppHomeOneClinic": {
     "description": "patientApp.homeOneClinic"
   },
@@ -2752,6 +2764,18 @@
   "patientAppNoMapHere": "لا تطبيق خرائط على هذا الهاتف. العنوان مكتوب هنا.",
   "@patientAppNoMapHere": {
     "description": "patientApp.noMapHere"
+  },
+  "patientAppNoWhatsAppAlone": "لم نستطع فتح واتساب. أرسل من واتساب رقمك إلى {phone} هذا النص كاملًا: {message}",
+  "@patientAppNoWhatsAppAlone": {
+    "description": "patientApp.noWhatsAppAlone",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
   },
   "patientAppNoWhatsAppHere": "لم نستطع فتح واتساب. أرسل الرمز بنفسك أو ادخل من الاستقبال.",
   "@patientAppNoWhatsAppHere": {
@@ -3989,6 +4013,54 @@
         "type": "String"
       }
     }
+  },
+  "patientAppProveAfter": "بعد أن تثبته:",
+  "@patientAppProveAfter": {
+    "description": "patientApp.proveAfter"
+  },
+  "patientAppProveAll": "ترى هنا كل عياداتك",
+  "@patientAppProveAll": {
+    "description": "patientApp.proveAll"
+  },
+  "patientAppProveAnswer": "ترد على خطط علاجك من التطبيق",
+  "@patientAppProveAnswer": {
+    "description": "patientApp.proveAnswer"
+  },
+  "patientAppProveDone": "تأكدنا أن الرقم معك. ترى الآن كل عياداتك، وترد على خططك من هنا.",
+  "@patientAppProveDone": {
+    "description": "patientApp.proveDone"
+  },
+  "patientAppProveFirstText": "لم نتأكد بعد أن هذا الرقم معك. أثبته، ثم تستطيع تغييره.",
+  "@patientAppProveFirstText": {
+    "description": "patientApp.proveFirstText"
+  },
+  "patientAppProveFirstTitle": "أثبت رقمك الحالي أولًا",
+  "@patientAppProveFirstTitle": {
+    "description": "patientApp.proveFirstTitle"
+  },
+  "patientAppProveGo": "أثبت رقمي",
+  "@patientAppProveGo": {
+    "description": "patientApp.proveGo"
+  },
+  "patientAppProveIntro": "رقمك مسجّل في العيادة، ولم نتأكد بعد أنه معك. نعطيك رمزًا ترسله لنا من واتساب هذا الرقم.",
+  "@patientAppProveIntro": {
+    "description": "patientApp.proveIntro"
+  },
+  "patientAppProveNoWhatsApp": "إن لم يكن على هذا الرقم واتساب، يبقى حسابك كما هو وترد على خططك في العيادة.",
+  "@patientAppProveNoWhatsApp": {
+    "description": "patientApp.proveNoWhatsApp"
+  },
+  "patientAppProveOthers": "إن فتح الاستقبال حسابك على هاتف آخر، يُغلق هناك",
+  "@patientAppProveOthers": {
+    "description": "patientApp.proveOthers"
+  },
+  "patientAppProveOthersText": "ويبقى مفتوحًا على هذا الهاتف.",
+  "@patientAppProveOthersText": {
+    "description": "patientApp.proveOthersText"
+  },
+  "patientAppProveStuck": "حسابك باقٍ كما هو، وتستطيع الرد على خطتك في العيادة.",
+  "@patientAppProveStuck": {
+    "description": "patientApp.proveStuck"
   },
   "patientAppReceptionText": "حماية لصاحب الحساب، لا يُفتح بعد الآن إلا في عيادة. خذ معك هويتك وهاتفك.",
   "@patientAppReceptionText": {
@@ -6380,7 +6452,7 @@
       }
     }
   },
-  "patientPlanBandGuardianSelf": "تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون {age} سنة: يرد من هاتفه، أو في العيادة.",
+  "patientPlanBandGuardianSelf": "تقرأ خطتك هنا، ويرد عليها ولي أمرك: في العيادة، أو من هاتفه إن كان يرى ملفك. إن أتممت {age} سنة فأعطِ العيادة تاريخ ميلادك لترد بنفسك.",
   "@patientPlanBandGuardianSelf": {
     "description": "patientPlan.bandGuardianSelf",
     "placeholders": {
@@ -6438,7 +6510,7 @@
   "@patientPlanBandStoppedDone": {
     "description": "patientPlan.bandStoppedDone"
   },
-  "patientPlanBandUnproven": "تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.",
+  "patientPlanBandUnproven": "تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم معك برمز ترسله من واتساب.",
   "@patientPlanBandUnproven": {
     "description": "patientPlan.bandUnproven"
   },
@@ -6573,10 +6645,6 @@
   "patientPlanFootUnsureOffline": "لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.",
   "@patientPlanFootUnsureOffline": {
     "description": "patientPlan.footUnsureOffline"
-  },
-  "patientPlanGoAccount": "افتح «حسابي»",
-  "@patientPlanGoAccount": {
-    "description": "patientPlan.goAccount"
   },
   "patientPlanGoneTitle": "لم تعد هذه الخطة متاحة",
   "@patientPlanGoneTitle": {

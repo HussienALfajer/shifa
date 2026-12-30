@@ -1,0 +1,1 @@
+ALTER TABLE "phone_proof" DROP CONSTRAINT "phone_proof_purpose_check", ADD CONSTRAINT "phone_proof_purpose_check" CHECK ("purpose" in ('patient_sign_in', 'staff_phone', 'staff_password', 'patient_phone', 'patient_deletion', 'web_deletion', 'patient_session'));
