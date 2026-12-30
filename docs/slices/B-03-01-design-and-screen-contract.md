@@ -33,6 +33,17 @@ No permission key is added, and every migration only adds, so no pull request of
 ## Decisions
 The order: the questions first, because canals and surgery ask for them.
 
+Checkpoint 1, drawn and waiting for approval:
+- 25 questions, 27 for a woman, in six groups; pregnancy and breastfeeding are asked anew at every visit, and no press confirms them.
+- An answer never replaces what stood in the file. Another name stands beside the old one, which only a doctor ends, with a reason; a severe allergy never turns mild by an answer.
+- Answers of another day are «known», shown with their day; only today's count as confirmed. «لا تغيير» waits for the name of who answers, and for an answer about a medicine prescribed here after a "no".
+- Who answers for the patient has a name and a relation; without them the page before an operation says «دون اسم من أجاب».
+- An INR slip carries only its day, so it counts as old as it can be: yesterday's is 47 hours.
+- The jaw joint asks for a look on any yes, or an opening under 35 mm in an adult. It is no diagnosis.
+- A finding is finished when it is said whether, and when, it is looked at again; until then an old one keeps waiting.
+- An examination made offline and refused is taken into today's visit beside today's own examination, never into it.
+- `AlertChip` of `@shifa/ui` needs a kind for each new danger (B-03-04).
+
 ## Locked test changes
 None.
 
