@@ -98,6 +98,7 @@ export function useVisitTeeth({
   opened,
   during,
   made,
+  charged,
 }: {
   tenantId: string;
   visit: Visit;
@@ -106,6 +107,8 @@ export function useVisitTeeth({
   during: <T>(write: () => Promise<T>) => Promise<T>;
   /** This page made that version of the visit: its own signal reads nothing. */
   made: (version: number) => void;
+  /** Its account has another line, or one less. */
+  charged: () => void;
 }): VisitTeeth {
   const { shell } = useShell();
   const queryClient = useQueryClient();
@@ -113,15 +116,20 @@ export function useVisitTeeth({
   const name = useProfile(useSignedIn()?.userId ?? '').data?.name ?? '';
   const me = visit.own ? visit.doctor.name : name;
   // Of the page as it is drawn last, for a saver that lives as long as the page.
-  const now = useRef({ during, made, me });
+  const reachable = useOnline();
+  const now = useRef({ during, made, me, charged, reachable });
   useEffect(() => {
-    now.current = { during, made, me };
-  }, [during, made, me]);
+    now.current = { during, made, me, charged, reachable };
+  }, [during, made, me, charged, reachable]);
   const [saver] = useState(() => {
     const send = teethSender(shell.api, id);
     return new TeethSaver({
       visitId: id,
       me: () => now.current.me,
+      asks: () => now.current.reachable,
+      onCharged: () => {
+        now.current.charged();
+      },
       send: (body) =>
         now.current.during(async () => {
           const answer = await send(body);

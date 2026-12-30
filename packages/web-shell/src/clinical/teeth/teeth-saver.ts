@@ -5,6 +5,9 @@
 //   shown on the mouth, and sent in its order. One without an answer is sent again as it was.
 // * A tooth another person wrote on since is refused: the two wait for a choice (`clash.ts`), and
 //   until then nothing more is recorded on that tooth. The others go on.
+// * What work is charged as is asked where the server cannot tell (B-02-08): the command waits for the
+//   answer and goes again under its own id; «إلغاء» takes it back. One made where no question can be
+//   shown is never asked about: the server records it, and what is not clear waits for review.
 // * A visit signed meanwhile, or a right that was taken away, takes nothing more: what was not sent
 //   stays, to be read.
 import type { Schemas } from '@shifa/api-client-ts';
@@ -21,17 +24,21 @@ import {
 import {
   type Draft,
   decideHere,
+  isWork,
   namedTeeth,
   type Queued,
   queued,
   recordOf,
   sharesTooth,
   stepsIn,
+  type ToothCharge,
   type Writer,
   wireOf,
 } from './command.ts';
 import { type Fact, isBehind, joined, type MouthRead, type ServerMouth } from './server-mouth.ts';
 import type {
+  AskedCharge,
+  Charged,
   Checked,
   KeptRefusal,
   KeptTeeth,
@@ -54,6 +61,10 @@ export interface TeethSaverOptions {
   send: (body: Body) => Promise<TeethAnswer>;
   /** The visit after an answer that wrote on it. */
   onVisit?: (visit: Result['visit']) => void;
+  /** A question about a charge can be shown now; without it none is ever asked. */
+  asks?: () => boolean;
+  /** Something was put on the visit's account, or taken off it. */
+  onCharged?: () => void;
 }
 
 export const TEETH_TIMES = { retryMs: 2000, retryMaxMs: 60_000 } as const;
@@ -78,6 +89,8 @@ export class TeethSaver {
   #steps: readonly Queued[] = [];
   /** Sent once at least: they go again as they are. */
   readonly #sent = new Set<string>();
+  #asked: ReadonlyMap<string, AskedCharge> = NO_FACTS;
+  #charged: ReadonlyMap<string, Charged> = NO_FACTS;
   #mouth: Mouth | null = null;
   /** Of the events that wait. */
   #facts: ReadonlyMap<string, Fact> = NO_FACTS;
@@ -146,7 +159,10 @@ export class TeethSaver {
   /** Takes back what the device held, before what was recorded here meanwhile. */
   restore({ queue, clashes, refused }: KeptTeeth): void {
     const known = new Set(this.#queue.map((q) => q.commandId));
-    const before = queue.filter((q) => !known.has(q.commandId));
+    // Nobody sees any more what it was done on: it is not asked about now.
+    const before = queue
+      .filter((q) => !known.has(q.commandId))
+      .map((q): Queued => (isWork(q.draft) ? { ...q, quiet: true } : q));
     const since = this.#queue.map((q) => {
       if (this.#sent.has(q.commandId)) return q;
       const ids = before.filter((b) => sharesTooth(b, q.teeth)).map((b) => b.commandId);
@@ -222,6 +238,22 @@ export class TeethSaver {
     return { undone: last };
   }
 
+  /** What the work is charged as; null: it is not recorded after all. */
+  answer(commandId: string, charges: readonly ToothCharge[] | null): void {
+    if (!this.#asked.has(commandId)) return;
+    this.#asked = new Map([...this.#asked].filter(([id]) => id !== commandId));
+    if (charges === null) {
+      this.#steps = this.#steps.filter((q) => q.commandId !== commandId);
+      this.#queue = this.#queue
+        .filter((q) => q.commandId !== commandId)
+        .map((q) => ({ ...q, after: q.after.filter((id) => id !== commandId) }));
+    } else {
+      this.#queue = this.#queue.map((q) => (q.commandId === commandId ? { ...q, charges } : q));
+    }
+    this.#replay();
+    void this.flush();
+  }
+
   choices(clash: KeptClash): Choices {
     const can = (keep: Keep) => this.#stepsOf(clash, keep) !== null;
     return { both: can('both'), mine: can('mine'), theirs: can('theirs') ? 'kept' : 'dropped' };
@@ -259,6 +291,7 @@ export class TeethSaver {
     this.#queue = [];
     this.#clashes = [];
     this.#refused = [];
+    this.#asked = NO_FACTS;
     this.#replay();
   }
 
@@ -291,19 +324,25 @@ export class TeethSaver {
 
   async #run(): Promise<TeethEnd> {
     for (;;) {
-      const batch = this.#queue.slice(0, this.#batch);
-      if (batch.length === 0) return this.#end();
+      if (this.#queue.length === 0) return this.#end();
       if (this.#closed !== null || this.#left) return 'failed';
+      // What is asked about, and all that was done after it, wait for the answer.
+      const at = this.#queue.findIndex((q) => this.#asked.has(q.commandId));
+      const batch = this.#queue.slice(0, at === -1 ? this.#batch : Math.min(at, this.#batch));
+      if (batch.length === 0) return 'failed';
       this.#waiting = false;
       for (const { commandId } of batch) this.#sent.add(commandId);
-      const answer = await this.#options.send({ commands: batch.map(wireOf) });
+      const asks = this.#options.asks?.() ?? false;
+      const answer = await this.#options.send({ commands: batch.map((q) => wireOf(q, asks)) });
       if (answer.kind === 'none') {
         this.#waiting = true;
         return 'failed';
       }
       this.#retry = TEETH_TIMES.retryMs;
-      if (answer.kind === 'refused') this.#closed = answer.code;
-      else if (answer.kind === 'unreadable') this.#findUnreadable(batch);
+      if (answer.kind === 'refused') {
+        this.#closed = answer.code;
+        this.#asked = NO_FACTS;
+      } else if (answer.kind === 'unreadable') this.#findUnreadable(batch);
       else this.#take(batch, answer.result);
       this.#replay();
     }
@@ -347,12 +386,36 @@ export class TeethSaver {
         continue;
       }
       if (no.code === 'earlier_missing' && !isStuck) continue;
+      if (no.code === 'needs_charge') {
+        const { commandId, draft, teeth, charges } = own;
+        const treatments = no.treatments ?? [];
+        const ask = { commandId, draft, teeth, treatments, again: charges !== undefined };
+        this.#asked = new Map([...this.#asked, [commandId, ask]]);
+        continue;
+      }
+      if (no.code === 'needs_consent_answer') {
+        // Until its question is built (B-02-10) it goes as work of a device that cannot ask: recorded,
+        // with the consent as it stands.
+        this.#queue = this.#queue.map((q) => (q === own ? { ...q, quiet: true } : q));
+        continue;
+      }
       gone.add(no.commandId);
       this.#steps = this.#steps.filter((q) => q.commandId !== no.commandId);
       this.#refuse(own, no);
     }
     this.#queue = this.#queue.filter((q) => !gone.has(q.commandId));
     this.#options.onVisit?.(visit);
+    const paid = applied.filter((a) => a.charges.length > 0);
+    if (paid.length === 0) return;
+    this.#charged = new Map([
+      ...this.#charged,
+      ...paid.flatMap(({ commandId, charges }) => {
+        const draft = all.get(commandId)?.draft;
+        if (draft === undefined) return [];
+        return [[commandId, { kind: draft.kind, recordId: recordOf(draft), charges }] as const];
+      }),
+    ]);
+    this.#options.onCharged?.();
   }
 
   #refuse(
@@ -390,7 +453,9 @@ export class TeethSaver {
     ofChoice = false,
   ): Queued {
     const server = this.#server?.mouth ?? { versions: new Map<number, number>() };
-    const own = queued(step, server, this.#queue, deviceTime, ofChoice);
+    const made = queued(step, server, this.#queue, deviceTime, ofChoice);
+    const isQuiet = isWork(made.draft) && this.#options.asks?.() !== true;
+    const own: Queued = isQuiet ? { ...made, quiet: true } : made;
     this.#queue = [...this.#queue, own];
     return own;
   }
@@ -459,6 +524,9 @@ export class TeethSaver {
       })),
       refusals: this.#refused,
       canUndo: this.#steps.length > 0 && this.#writer() !== null,
+      asks: this.#closed === null ? [...this.#asked.values()] : [],
+      charged: this.#charged,
+      works: new Set(this.#queue.flatMap((q) => (isWork(q.draft) ? [q.commandId] : []))),
     };
   }
   #factsNow(): ReadonlyMap<string, Fact> {

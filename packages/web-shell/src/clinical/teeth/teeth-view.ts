@@ -23,6 +23,22 @@ export interface KeptRefusal {
   readonly teeth: readonly number[];
   readonly draft: Draft;
 }
+/** Work that is not recorded before the dentist has said what it is charged as (B-02-08). */
+export interface AskedCharge {
+  readonly commandId: string;
+  readonly draft: Draft;
+  readonly teeth: readonly number[];
+  readonly treatments: readonly Schemas['ToothChargeOption'][];
+  /** An answer was given, and what it named is not to be had any more. */
+  readonly again: boolean;
+}
+/** What became of the money of a command, as the server said it. */
+export interface Charged {
+  readonly kind: Draft['kind'];
+  /** The record it was said by. */
+  readonly recordId: string;
+  readonly charges: readonly Schemas['AppliedToothCharge'][];
+}
 /** What the server does not have, as the device keeps it. */
 export interface KeptTeeth {
   readonly queue: readonly Queued[];
@@ -65,4 +81,10 @@ export interface TeethView {
   readonly clashes: readonly Clash[];
   readonly refusals: readonly KeptRefusal[];
   readonly canUndo: boolean;
+  /** The first one is asked; the rest wait behind it. */
+  readonly asks: readonly AskedCharge[];
+  /** By command: of this page alone, since it was opened. */
+  readonly charged: ReadonlyMap<string, Charged>;
+  /** The work that waits here, by its command. */
+  readonly works: ReadonlySet<string>;
 }

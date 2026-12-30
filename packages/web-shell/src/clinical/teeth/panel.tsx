@@ -25,6 +25,7 @@ import {
 } from '@shifa/mouth';
 import { Button, cn, ItemPicker, SegmentedControl, ToothCard } from '@shifa/ui';
 import { useEffect, useRef } from 'react';
+import { LeftOnInvoice } from '../charging/after.tsx';
 import { BridgeMaker } from './bridge-maker.tsx';
 import type { Favourites } from './data.ts';
 import { isOnSurfaces } from './drafts.ts';
@@ -258,6 +259,7 @@ export function Panel({
           onLens={onLens}
         />
       )}
+      <LeftOnInvoice view={view} />
       {many === null && fresh.length > 0 && (
         <section aria-label={text('fresh')} className={cn(CARD, 'py-1')}>
           <Records records={fresh} rec={rec} text={text} view={view} />

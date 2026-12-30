@@ -10,6 +10,10 @@ import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { TeethNotSigned } from '../../patient-app/release/teeth-card.tsx';
 import { useTeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import { holds } from '../../patients/data.ts';
+import { ChargeQuestion } from '../charging/question.tsx';
+import { VisitAccount } from '../charging/visit-account.tsx';
+import { useInvoicesAgain, VisitMoneyOf } from '../charging/visit-money.tsx';
+import { useChargingText } from '../charging/words.ts';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
@@ -64,12 +68,14 @@ export function VisitView({
 }) {
   const text = useClinicalText();
   const plansText = usePlansText();
+  const charging = useChargingText();
   const session = useSignedIn();
   const online = useOnline();
   const saver = useNote(visit);
   const kept = useKept(visit, saver);
   const view = useNoteView(saver);
   const { reread, during, filesChanged, papersChanged } = useVisitSignals(tenantId, visit, saver);
+  const invoicesAgain = useInvoicesAgain(tenantId);
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
@@ -84,6 +90,10 @@ export function VisitView({
     during,
     made: (version) => {
       saver.made(version);
+    },
+    charged: () => {
+      papersChanged();
+      invoicesAgain();
     },
   });
   const { teeth, rec, reading } = dental;
@@ -174,6 +184,9 @@ export function VisitView({
   const { text: words } = dental;
   const day = onTeeth ? reading.day : null;
   const subject = subjectOf({ tenantId, visit, online, onChanged: filesChanged });
+  // What is charged comes of what is done on the teeth: beside them, and on no day but today's.
+  const hasAccount = (visit.teeth === 'record' || visit.teeth === 'read') && day === null;
+  const [asked] = teeth.view.asks;
   const teethHere =
     visit.teeth === 'record' || visit.teeth === 'read'
       ? (teeth.view.mouth?.teeth ?? teethAtAge(visit.patient.age.years))
@@ -250,16 +263,19 @@ export function VisitView({
             enabled={visit.teeth === 'record' || visit.teeth === 'read'}
             view={reading.page.view}
           >
-            <TeethTab
-              reading={reading}
-              subject={subject}
-              rec={rec}
-              text={words}
-              phone={dental.phone}
-              active={onTeeth}
-              alerts={visit.alerts}
-              favourites={dental.favourites}
-            />
+            <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
+              <TeethTab
+                reading={reading}
+                subject={subject}
+                account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
+                rec={rec}
+                text={words}
+                phone={dental.phone}
+                active={onTeeth}
+                alerts={visit.alerts}
+                favourites={dental.favourites}
+              />
+            </VisitMoneyOf>
           </InPlans>
         </div>
       )}
@@ -404,6 +420,18 @@ export function VisitView({
           text={words}
           onClose={() => {
             setAdding(false);
+          }}
+        />
+      )}
+      {asked !== undefined && (
+        <ChargeQuestion
+          key={asked.commandId + String(asked.again)}
+          asked={asked}
+          patient={visit.patient}
+          branchId={visit.branchId}
+          onAnswer={(charges) => {
+            teeth.saver.answer(asked.commandId, charges);
+            if (charges === null) rec.say(charging('nothingRecorded'));
           }}
         />
       )}
