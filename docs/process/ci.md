@@ -1,6 +1,6 @@
 # CI: what runs when, and what to do on red
 
-Status: Living · Last updated: 2026-12-26 · Owner: product owner
+Status: Living · Last updated: 2026-12-30 · Owner: product owner
 
 Decisions: [ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md), [ADR-0066](../adr/0066-ci-shards-and-docs-only-pushes.md), [ADR-0068](../adr/0068-proven-pushes-and-nightly-run.md). Jobs: `.github/workflows/ci.yml`; parts: `scripts/lib/verify-steps.mjs`.
 
@@ -35,6 +35,7 @@ One issue with the label `main-red` is open for as long as main is red. `main-he
 | In the nightly part | It probably means |
 |---|---|
 | failed in one repeat of three | an unstable test, or a real bug that depends on timing: read the log, name the cause |
+| `net::ERR_NETWORK_CHANGED` in a browser test | a container started or stopped beside the browser: keep the two apart (`BROWSER_PACKAGE` in `scripts/lib/verify-steps.mjs`) or answer the page with `page.route` |
 | failed in all three | broken by date, hour or something outside the repository (a new advisory in `dependency audit`), or a change since the last green night |
 | `year-speed` or `search-bench` in one repeat | most likely a slow runner; compare the times printed in the other two |
 | `year-speed` or `search-bench` in all three | the query became slower: compare its plan with the last green night |

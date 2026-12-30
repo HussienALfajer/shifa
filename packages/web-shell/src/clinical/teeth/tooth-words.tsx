@@ -12,7 +12,7 @@ import {
   type ToothHeld,
 } from '@shifa/dental-chart';
 import { Button, IconButton, Input, Textarea, ToggleChip } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { Film, useFilmViewer } from './film.tsx';
 import { photosOf } from './history.tsx';
@@ -30,6 +30,8 @@ const DIAGNOSIS_MAX = 200;
 
 export const noteKey = (n: number) => `note:${String(n)}`;
 const diagnosisKey = (n: number) => `diagnosis:${String(n)}`;
+/** What the typed diagnosis is of: kept with its words, or it would come back as another kind. */
+const kindKey = (n: number) => `kind:${String(n)}`;
 
 interface Shared {
   n: number;
@@ -171,7 +173,11 @@ function DiagnosisField({
 }: Pick<Shared, 'n' | 'rec' | 'text' | 'view'> & { held: readonly Held<'diagnosis'>[] }) {
   const key = diagnosisKey(n);
   const own = rec.drafts[key] ?? '';
-  const [kind, setKind] = useState<DiagnosisKind>('pulp');
+  const kind: DiagnosisKind = DIAGNOSIS_KINDS.find((k) => k === rec.drafts[kindKey(n)]) ?? 'pulp';
+  const type = (next: string) => {
+    rec.draft(key, next === '' ? null : next);
+    if (next === '') rec.draft(kindKey(n), null);
+  };
   const list = view.read?.diagnosisList ?? null;
   const add = (
     diagnosis: Extract<Parameters<Recording['write']>[0], { kind: 'diagnosis' }>['diagnosis'],
@@ -211,15 +217,12 @@ function DiagnosisField({
           maxLength={DIAGNOSIS_MAX}
           value={own}
           className="min-w-0 flex-1"
-          onValueChange={(next) => {
-            rec.draft(key, next === '' ? null : next);
-          }}
+          onValueChange={type}
         />
         <Button
           disabled={own.trim() === ''}
           onClick={() => {
-            if (add({ code: null, listVersion: null, kind, text: own.trim() }))
-              rec.draft(key, null);
+            if (add({ code: null, listVersion: null, kind, text: own.trim() })) type('');
           }}
         >
           {text('diagnosisAdd')}
@@ -231,7 +234,9 @@ function DiagnosisField({
           ask={`${text('diagnosisKind')}:`}
           all={DIAGNOSIS_KINDS.map((k) => ({ value: k, name: text(`kind_${k}`) }))}
           value={kind}
-          onPick={setKind}
+          onPick={(next) => {
+            rec.draft(kindKey(n), next);
+          }}
         />
       )}
     </div>

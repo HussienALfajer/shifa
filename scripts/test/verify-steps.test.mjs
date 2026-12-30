@@ -181,7 +181,7 @@ describe('verifySteps', () => {
     const full = byName('full');
     assert.deepEqual(full.drift.after, ['pub-get']);
     assert.equal(full['typecheck+lint+test'].requires, 'pub-get');
-    assert.deepEqual(full.build.after, ['typecheck+lint+test']);
+    assert.deepEqual(full.build.after, ['typecheck+lint+test', 'booking-web']);
     assert.equal(full.boot.requires, 'build');
     assert.equal(full['site-image'].requires, 'build');
   });
