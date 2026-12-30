@@ -1,6 +1,6 @@
 # B-02-03 Screens: treatments, plans, offer and answer
 
-Status: Planned · Tier: T0 (prices and acceptance on screen) · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T0 (prices and acceptance on screen) · PR: auto-merge · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 1–15, 24 on screen · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-03 · Requirements: DEN-28 to DEN-30, DEN-33
 Needs: B-02-02.
 
@@ -46,5 +46,15 @@ Plans:
 - `packages/dental-chart/test/refuse.test.ts` (B-01): the line that refused a planned implant under a planned bridge is gone, because the approved drawing needs both; new cases say what holds instead.
 - This slice's own, before they ever passed: `press`, `inDialog`, the document's answer and `pulled()` moved to `b02-plans-support.ts`; the fake server was cut in two for the lines limit (`b02-plans-book.ts`); «قبل الخطة كلها» is a button and a lost save says «لم يصل الحفظ», as drawn; the «تراجع» of the message is looked for in the message. No case was dropped. After the critic and the reviews: the words of a recorded answer («سُجّل … بيد …»), of a tooth that is in a plan («في «…»»).
 
+## Evidence
+- Screens: `packages/web-shell` `test/b02*` (113 cases) on a fake server that keeps the contract's rules; the paper in `packages/print-templates` (95); the chart's rule in `packages/dental-chart` and the API suites over it.
+- The journey on the real server and database: `e2e/tests/clinic-web-b02-plans.spec.ts`, ten steps with axe in light, dark and on a phone: ready treatments and prices, a plan from the teeth, the offer and its paper, a signed answer to a part, a new offer, two browsers on one plan, an assistant who sees no price, the patient's file, a guardian who answers for a child, stopping.
+- Compared with `design/screens/dental-plans/*.webp`. Differences are under Decisions.
+- `critic` at `9399dcb4`: 13 findings, fixed or named under Decisions.
+- `reviewer` at `9399dcb4`: 11 findings, one high (a bridge that rests on an implant was offered as its alternative). Fixed, but for one in the backlog: creating a treatment takes two requests.
+- `security-reviewer` at `9399dcb4`: 5 findings, one high (a signature could be sent for an offer newer than the one the patient saw) and one medium (a plan stayed on screen after its reading was refused). Fixed, but for one in the backlog: the usual offer days need an audited reading.
+- Second look at `47e956ef`: the first findings are closed; `reviewer` 2 medium and 3 low, `security-reviewer` 1 low. All fixed in `e07b8d9b`, each with a test. Two rounds are the most, so nobody looked at these last fixes again.
+- Not checked: a signature by finger on a real tablet; a real printer; a dentist using it; screenshots of every rare state (they have tests only).
+
 ## Stopped at
-Not started.
+Finished. Sending to the app and reception is B-02-05; what was charged is B-02-08.

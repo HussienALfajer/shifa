@@ -65,7 +65,10 @@ export function SignPad({ label, value, onValueChange, className }: SignPadProps
     drawn.current = strokes;
     onValueChange(strokes);
   };
-  const placeOf = (box: SVGSVGElement, { clientX, clientY }: { clientX: number; clientY: number }) => {
+  const placeOf = (
+    box: SVGSVGElement,
+    { clientX, clientY }: { clientX: number; clientY: number },
+  ) => {
     const { left, top, width, height } = box.getBoundingClientRect();
     return [
       within(((clientX - left) / width) * BOX.width, BOX.width),
@@ -133,7 +136,12 @@ export function SignPad({ label, value, onValueChange, className }: SignPadProps
           className="stroke-border-strong"
         />
         {value.map((stroke, i) => (
-          <path key={String(i)} d={pathOf(stroke)} strokeWidth="3" className="stroke-text-default" />
+          <path
+            key={String(i)}
+            d={pathOf(stroke)}
+            strokeWidth="3"
+            className="stroke-text-default"
+          />
         ))}
       </svg>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
