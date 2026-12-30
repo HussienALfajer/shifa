@@ -8,15 +8,20 @@ import {
   type Answer,
   type Care,
   heldOf,
+  knownDay,
   lineOf,
+  newsOf,
   pregnancyLeft,
   SAYS,
+  type Speaker,
   says,
+  speakerKnown,
   TODAY,
   yes,
 } from './model.ts';
 import { groupsFor, questionsFor } from './questions.ts';
 import { Answers3, dashed, slashed } from './row.tsx';
+import { Who } from './who.tsx';
 
 /** Pregnancy and breastfeeding, asked anew wherever an operation is near. */
 export function Pregnancy({
@@ -75,13 +80,50 @@ export function Pregnancy({
 }
 
 /** «هل تغيّر شيء؟»: every yes of the last time in sight, and one press when nothing changed. */
+export function News({
+  care,
+  onAnswer,
+}: {
+  care: Care;
+  onAnswer: (id: string, a: Answer) => void;
+}) {
+  return newsOf(care).map(({ q, item }) => (
+    <div key={q.id} className="c-alone c-stack border-border-default">
+      <div className="c-ask">
+        <div className="c-name">
+          <b>{`هل يؤخذ الآن: ${lineOf(item)}؟`}</b>
+          <span className="text-caption text-text-muted">
+            {`وُصف هنا في ${item.day}، بعد أن كان الجواب «لا» في ${care.answers[q.id]?.day ?? ''}.`}
+          </span>
+        </div>
+        <Answers3
+          name={`هل يؤخذ الآن: ${item.name}؟`}
+          say={undefined}
+          onSay={(s) => {
+            onAnswer(q.id, says(s));
+          }}
+        />
+      </div>
+    </div>
+  ));
+}
+/** Why one press cannot confirm everything yet. */
+export const sameWaits = (care: Care): string | undefined =>
+  !speakerKnown(care)
+    ? 'اكتب أولًا اسم من يجيب وصلته.'
+    : newsOf(care).length > 0
+      ? 'أجب أولًا عن الدواء الذي وُصف هنا بعد آخر إجابات.'
+      : undefined;
+
 export function LastTime({
   care,
   onSame,
   onChange,
+  onSpeaker,
   onAnswer,
 }: {
   care: Care;
+  onSpeaker: (s: Speaker) => void;
   onSame: () => void;
   onChange: () => void;
   onAnswer: (id: string, a: Answer) => void;
@@ -90,11 +132,13 @@ export function LastTime({
   const qs = questionsFor(care.she).filter((q) => !['pregnant', 'nursing'].includes(q.id));
   const said = qs.filter((q) => care.answers[q.id]?.say !== 'no');
   const nos = qs.filter((q) => care.answers[q.id]?.say === 'no');
-  const since = care.file.filter((i) => i.source === 'prescribed');
+  const asked = newsOf(care).map((n) => n.item);
+  const since = care.file.filter((i) => i.source === 'prescribed' && !asked.includes(i));
+  const waits = sameWaits(care);
   return (
     <Box title="هل تغيّر شيء منذ المرة السابقة؟">
       <Line icon="clock">
-        {`آخر إجابات في ${care.last?.day ?? ''}. المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}
+        {`آخر إجابات في ${knownDay(care)}. المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}
       </Line>
       <ul className="b2-rows">
         {since.map((i) => (
@@ -134,9 +178,22 @@ export function LastTime({
           <p className="text-caption text-text-muted">{nos.map((q) => q.full).join(' · ')}</p>
         ) : null}
       </div>
+      <News care={care} onAnswer={onAnswer} />
       <Pregnancy care={care} onAnswer={onAnswer} />
+      <Who care={care} onSpeaker={onSpeaker} />
+      {waits ? (
+        <Line icon="info" tone="warn">
+          {waits}
+        </Line>
+      ) : null}
       <div className="v-acts">
-        <Button variant="primary" size="lg" startIcon="check" onClick={onSame}>
+        <Button
+          variant="primary"
+          size="lg"
+          startIcon="check"
+          disabled={waits !== undefined}
+          onClick={onSame}
+        >
           لا تغيير
         </Button>
         <Button size="lg" onClick={onChange}>

@@ -169,6 +169,7 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found, typing?: s
       </div>
       <div role="group" aria-label="تحتاج مراجعة؟" className="c-field c-long">
         <span className="text-caption text-text-muted">تحتاج مراجعة؟</span>
+        {f.again === '' ? <Badge tone="warning">لم يُحدَّد موعد المراجعة</Badge> : null}
         <div className="c-says">
           <ToggleChip
             pressed={f.again === 'no' && !other}

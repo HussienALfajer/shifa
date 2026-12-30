@@ -15,6 +15,8 @@ import {
   type Care,
   confirmed,
   DOCTOR,
+  deniedOn,
+  endedOf,
   type FileItem,
   type Inr,
   knownDay,
@@ -23,10 +25,13 @@ import {
   pregnancyLeft,
   RISKS,
   SECTION,
+  speakerKnown,
+  spoken,
   type Work,
 } from './model.ts';
 import { questionsFor } from './questions.ts';
-import { Pregnancy } from './said.tsx';
+import { News, Pregnancy, sameWaits } from './said.tsx';
+import { Who } from './who.tsx';
 
 export interface Op {
   kind: Work;
@@ -46,11 +51,14 @@ const ON: Readonly<Record<Work, string>> = { pull: 'قلع السن', canal: 'س
 
 function Holds({
   item,
+  denied,
   op,
   inr,
   onInr,
 }: {
   item: FileItem;
+  /** The day the patient said no to it. */
+  denied: string | undefined;
   op: Op;
   inr: Inr | undefined;
   onInr: (i: Inr) => void;
@@ -70,7 +78,12 @@ function Holds({
           {item.risk !== undefined || item.severe || item.source === 'app' ? chipOf(item) : null}
         </span>
       </div>
-      {risk ? (
+      {denied ? (
+        <Line icon="warning" tone="warn">
+          {`الجواب في ${denied} كان «لا»، والملف يقول غير ذلك. يبقى حتى ينهيه طبيب بسبب.`}
+        </Line>
+      ) : null}
+      {risk && !op.done ? (
         <div className="c-advice">
           <p>{risk.advice[op.kind]}</p>
           <p className="text-caption text-text-muted">{`المصدر: ${risk.source}`}</p>
@@ -90,12 +103,13 @@ function missing(care: Care, op: Op, reach: Reach): readonly string[] {
     never: 'دون أسئلة السلامة',
     part: 'دون إكمال أسئلة السلامة',
     old: 'بأسئلة سلامة قديمة',
-    known: 'دون سؤال المريض اليوم',
+    known: 'دون السؤال اليوم',
     today: undefined,
   };
   const at = askedOf(care);
   return [
     reach === 'hidden' ? undefined : asks[at],
+    at === 'today' && !speakerKnown(care) ? 'دون اسم من أجاب' : undefined,
     reach !== 'hidden' && ['known', 'today'].includes(at) && pregnancyLeft(care).length > 0
       ? 'دون السؤال عن الحمل'
       : undefined,
@@ -138,11 +152,21 @@ export function Before({
   const file = byRisk(care.file);
   const at = askedOf(care);
   const does = DOES[op.kind];
+  const ended = endedOf(care);
+  const waits = sameWaits(care);
   const unknown = questionsFor(care.she).filter((q) => care.answers[q.id]?.say === 'unknown');
   const cautions = [
-    op.kind === 'pull' && file.some(onWarfarin) ? inrCaution(care.inr) : undefined,
+    op.kind === 'pull' && file.some(onWarfarin) ? inrCaution(care.inr, op.done) : undefined,
     unknown.length > 0 ? `لا يُعرف: ${unknown.map((q) => q.full).join('، ')}` : undefined,
   ].filter((x) => x !== undefined);
+  const who = (
+    <Who
+      care={care}
+      onSpeaker={(speaker) => {
+        onCare(spoken(care, speaker), 'speaker');
+      }}
+    />
+  );
   const act = op.done ? 'تم اليوم' : `ابدأ ${does}`;
   const calm = lacks.length === 0 && cautions.length === 0;
   return (
@@ -177,10 +201,23 @@ export function Before({
             ) : at === 'known' ? (
               <>
                 <p>{`آخر إجابات في ${knownDay(care)}. اسأل الآن: هل تغيّر شيء في صحتك أو أدويتك؟`}</p>
+                <News
+                  care={care}
+                  onAnswer={(id, a) => {
+                    onCare(answered(care, id, a, DOCTOR));
+                  }}
+                />
+                {who}
+                {waits ? (
+                  <Line icon="info" tone="warn">
+                    {waits}
+                  </Line>
+                ) : null}
                 <div className="v-acts">
                   <Button
                     variant="primary"
                     startIcon="check"
+                    disabled={waits !== undefined}
                     onClick={() => {
                       onCare(confirmed(care, DOCTOR), 'same');
                     }}
@@ -197,9 +234,12 @@ export function Before({
                 </div>
               </>
             ) : at === 'today' ? (
-              <Line icon="check" tone="good">
-                {`أُكّدت في هذه الزيارة. المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}
-              </Line>
+              <>
+                {speakerKnown(care) ? null : who}
+                <Line icon="check" tone="good">
+                  {`أُكّدت في هذه الزيارة. المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}
+                </Line>
+              </>
             ) : (
               <>
                 <p>{ASK[at]}</p>
@@ -237,7 +277,7 @@ export function Before({
                 </Line>
               ) : (
                 <p className="text-text-muted">
-                  لا شيء في الملف. هذا لا يعني أنه لا خطر: لم تُجب كل الأسئلة اليوم.
+                  لا شيء في الملف. هذا لا يعني أنه لا خطر: ليست كل الأجوبة «لا» اليوم.
                 </p>
               )
             ) : (
@@ -246,6 +286,7 @@ export function Before({
                   <Holds
                     key={i.id}
                     item={i}
+                    denied={deniedOn(care, i)}
                     op={op}
                     inr={care.inr}
                     onInr={(inr) => {
@@ -255,7 +296,12 @@ export function Before({
                 ))}
               </ul>
             )}
-            {file.some((i) => i.risk) ? (
+            {ended.map((q) => (
+              <Line key={q.id} icon="warning" tone="warn">
+                {`الجواب «نعم» عن: ${q.full}، ولا شيء عنه في الملف لأن طبيبًا أنهاه. تأكد منه.`}
+              </Line>
+            ))}
+            {file.some((i) => i.risk) && !op.done ? (
               <Line icon="info">
                 ما يُكتب بجانب كل خطر تذكير بما تتأكد منه، لا جرعة فيه ولا قرار. القرار لك.
               </Line>

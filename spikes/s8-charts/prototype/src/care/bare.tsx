@@ -24,7 +24,7 @@ export function Bare({ id }: { id: 'loading' | 'error' | 'denied' }) {
       ) : (
         <EmptyState
           icon="eye-slash"
-          title="محتوى الفحص للطبيب والمساعدة"
+          title="محتوى الفحص للطبيب والمساعد"
           description="لا تشمل صلاحياتك قراءة الملاحظات السريرية. يغيّر ذلك صاحب العيادة من شاشة الفريق."
         />
       )}

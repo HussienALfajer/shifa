@@ -104,6 +104,7 @@ export const QUESTIONS: readonly Case[] = [
     waiting: true,
   }),
   asks('asks', 'تُسأل لأول مرة', care()),
+  asks('asks-woman', 'تُسأل مريضة لأول مرة', care({ she: true })),
   asks(
     'asks-some',
     'أُجيب نصفها',
@@ -156,7 +157,7 @@ export const QUESTIONS: readonly Case[] = [
   asks('asks-child', 'طفل يجيب عنه ولي أمره', care({ child: true })),
   asks('asks-hidden', 'القائمة مخفية عن العيادات', care({ file: [WARFARIN] }), { reach: 'hidden' }),
   asks('asks-offline', 'دون اتصال', RISKY, { reach: 'offline' }),
-  asks('asks-read', 'للقراءة بعد التوقيع', RISKY_TODAY, { reach: 'read' }),
+  asks('asks-read', 'للقراءة بعد التوقيع', RISKY_TODAY, { examState: 'signed' }),
   { id: 'loading', name: 'تُفتح', draw: () => <Bare id="loading" /> },
   { id: 'error', name: 'تعذّر الفتح', draw: () => <Bare id="error" /> },
   { id: 'denied', name: 'لا يحق له رؤيتها', draw: () => <Bare id="denied" /> },
@@ -193,6 +194,20 @@ export const BEFORE: readonly Case[] = [
   ),
   before('before-old', 'أسئلة أقدم من سنة', withInr(OLD, { value: 3.1, hours: 5000 })),
   before('before-woman', 'مريضة: سؤال الحمل', WOMAN, { op: CANAL }),
+  before(
+    'before-clash',
+    'الأجوبة تخالف الملف',
+    care({
+      answers: { ...all(false, {}, TODAY), platelet: yes({ which: 'أسبرين' }) },
+      file: [WARFARIN],
+      last: NOW,
+    }),
+  ),
+  before(
+    'before-child',
+    'طفل: دون اسم من أجاب',
+    full({}, { child: true, last: { ...NOW, who: 'ولي الأمر' } }, TODAY),
+  ),
   before(
     'before-done',
     'عند «تم اليوم»، مع الموافقة والحساب',
@@ -325,7 +340,7 @@ const CHIP: Readonly<Record<RiskKey, string>> = {
   endocarditis: 'صمام صناعي',
   bleeding: 'نزف لا يتوقف بسهولة',
   immunity: 'مناعة ضعيفة',
-  jaw_radiation: '2019',
+  jaw_radiation: 'علاج بالأشعة على الرأس أو العنق',
 };
 function ChipSheet() {
   return (
@@ -341,6 +356,7 @@ function ChipSheet() {
                     section: 'chronic',
                     name: CHIP[risk],
                     risk,
+                    ...(risk === 'jaw_radiation' ? { detail: '2019' } : {}),
                     by: '',
                     day: '',
                     source: 'clinic',

@@ -8,14 +8,12 @@ import {
   type Exam,
   FACE,
   finished,
-  foundWords,
   LAST,
   LAST_DAY,
   noteLines,
   OPEN,
   PARTS,
   type PartId,
-  PLACES,
   progress,
   SOFT,
 } from './exam-model.ts';
@@ -69,19 +67,11 @@ function LastExam({ beside, onBeside }: { beside: boolean; onBeside: () => void 
   return (
     <Box title="الفحص السابق">
       <Line icon="clock">{`في ${LAST_DAY}، د. سمر العلي`}</Line>
-      <ul className="b2-rows">
-        {PLACES.flatMap((p) => {
-          const l = LAST.looks[p.id];
-          return l?.s === 'found'
-            ? [
-                <li key={p.id} className="b2-row">
-                  {foundWords(p.id, l.f)}
-                </li>,
-              ]
-            : [];
-        })}
-      </ul>
-      <p className="text-caption text-text-muted">بقية الأماكن كانت سليمة.</p>
+      {noteLines(LAST).map((l) => (
+        <p key={l} className="text-caption">
+          {l}
+        </p>
+      ))}
       <Button size="sm" onClick={onBeside}>
         {beside ? 'أخفِه من جانب كل سطر' : 'أظهره بجانب كل سطر'}
       </Button>
@@ -95,7 +85,7 @@ export function ExamPage({
   onExam,
   onUndo,
   risks,
-  from,
+  older,
   state,
   milk = false,
   hasLast,
@@ -110,8 +100,8 @@ export function ExamPage({
   onUndo: (() => void) | undefined;
   /** The dangers the questions found, as a line of the note. */
   risks: string | undefined;
-  /** Moved here from a day without the network. */
-  from?: string | undefined;
+  /** Another examination in this visit, of a day without the network: its own day, its own lines. */
+  older?: { day: string; lines: readonly string[] } | undefined;
   state: ExamState;
   /** Milk teeth: no tooth wear, and no adult's limit for the opening. */
   milk?: boolean;
@@ -134,11 +124,15 @@ export function ExamPage({
   };
   const props = { exam, beside, readOnly, onExam: put };
   const lines = noteLines(exam, milk);
+  const written = [
+    ...lines,
+    ...(older?.lines.map((l) => `فحص ${older.day}، سُجّل دون اتصال. ${l}`) ?? []),
+  ];
   const { done, of } = finished(exam, milk);
   const open = waiting ? OPEN.place : undefined;
   const parts = PARTS.filter((p) => !only || only.includes(p.id));
   const show = (id: PartId) => parts.some((p) => p.id === id);
-  if (state === 'read' && lines.length === 0)
+  if (readOnly && lines.length === 0)
     return (
       <EmptyState
         icon="stethoscope"
@@ -181,8 +175,10 @@ export function ExamPage({
           يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين.
         </Callout>
       ) : null}
-      {from ? (
-        <Line icon="wifi-slash">{`نُقل من فحص ${from}، وسُجّل دون اتصال. يُكتب في الملاحظة بيومه.`}</Line>
+      {older ? (
+        <Line icon="wifi-slash">
+          {`في هذه الزيارة أيضًا فحص ${older.day}، سُجّل دون اتصال. لا يختلط بفحص اليوم، وتجد أسطره بيومها حين تضيف إلى الملاحظة.`}
+        </Line>
       ) : null}
       {waiting ? <Waiting of={OPEN} exam={exam} readOnly={readOnly} onExam={put} /> : null}
       <div className={hasLast ? 'b2-plan' : 'c-one'} data-last>
@@ -213,7 +209,7 @@ export function ExamPage({
           <Button
             variant="primary"
             size="lg"
-            disabled={lines.length === 0 || added > 0}
+            disabled={written.length === 0 || added > 0}
             onClick={() => {
               setNote(true);
             }}
@@ -228,7 +224,10 @@ export function ExamPage({
             size="lg"
             startIcon="restart"
             disabled={onUndo === undefined}
-            onClick={onUndo}
+            onClick={() => {
+              setAdded(0);
+              onUndo?.();
+            }}
           >
             تراجع
           </Button>
@@ -246,7 +245,7 @@ export function ExamPage({
       )}
       {note ? (
         <NoteDialog
-          lines={risks ? [risks, ...lines] : lines}
+          lines={risks ? [risks, ...written] : written}
           onAdd={(n) => {
             setAdded(n);
             setNote(false);

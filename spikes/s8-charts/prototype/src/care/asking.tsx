@@ -1,18 +1,7 @@
 // «أسئلة السلامة»: asked for the first time, gone on with, confirmed in one press, or only read.
-import {
-  Button,
-  Callout,
-  EmptyState,
-  Icon,
-  Input,
-  Radio,
-  RadioGroup,
-  Select,
-  Textarea,
-} from '@shifa/ui';
+import { Button, Callout, EmptyState, Icon, Textarea } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
-import { Line } from '../plans/frame.tsx';
 import { chipOf, type Reach } from './chips.tsx';
 import {
   answered,
@@ -23,17 +12,19 @@ import {
   DOCTOR,
   type FileItem,
   HELPER,
-  heldOf,
   leftOf,
   lineOf,
+  madeOf,
   SECTION,
-  type Speaker,
   speakerKnown,
+  spoken,
+  stoodOf,
   TODAY,
 } from './model.ts';
 import { groupsFor, questionsFor } from './questions.ts';
 import { Row } from './row.tsx';
 import { LastTime, ReadAnswers } from './said.tsx';
+import { Who } from './who.tsx';
 
 /** What the answers write, as it will stand in the file. */
 function Written({ file }: { file: readonly FileItem[] }) {
@@ -62,71 +53,6 @@ function Written({ file }: { file: readonly FileItem[] }) {
         </ul>
       )}
     </Box>
-  );
-}
-
-const KIN = [
-  'الأب',
-  'الأم',
-  'الجد',
-  'الجدة',
-  'الزوج أو الزوجة',
-  'الابن أو الابنة',
-  'ولي بحكم قضائي',
-];
-function Who({
-  child,
-  she,
-  speaker,
-  onSpeaker,
-}: {
-  child: boolean;
-  she: boolean;
-  speaker: Speaker;
-  onSpeaker: (s: Speaker) => void;
-}) {
-  return (
-    <section id="who" className="c-group border-border-default bg-bg-surface" aria-label="من يجيب؟">
-      {child ? (
-        <>
-          <h2>من يجيب؟</h2>
-          <Line icon="users">العمر دون 18 سنة، فيجيب ولي الأمر.</Line>
-        </>
-      ) : (
-        <RadioGroup
-          label="من يجيب؟"
-          value={speaker.self ? 'self' : 'other'}
-          onValueChange={(v) => {
-            onSpeaker({ ...speaker, self: v === 'self' });
-          }}
-          orientation="horizontal"
-        >
-          <Radio value="self">{she ? 'المريضة نفسها' : 'المريض نفسه'}</Radio>
-          <Radio value="other">{she ? 'شخص آخر عنها' : 'شخص آخر عنه'}</Radio>
-        </RadioGroup>
-      )}
-      {speaker.self ? null : (
-        <div className="b2-pair">
-          <Input
-            label="اسم من يجيب"
-            required
-            value={speaker.name}
-            onValueChange={(name) => {
-              onSpeaker({ ...speaker, name });
-            }}
-          />
-          <Select
-            label="صلته بالمريض"
-            required
-            items={KIN.map((v) => ({ value: v, label: v }))}
-            value={speaker.kin || null}
-            onValueChange={(kin) => {
-              onSpeaker({ ...speaker, kin: kin ?? '' });
-            }}
-          />
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -212,6 +138,9 @@ export function Questions({
             onChange={() => {
               setChanging(true);
             }}
+            onSpeaker={(speaker) => {
+              onCare(spoken(care, speaker), 'speaker');
+            }}
             onAnswer={(id, a) => {
               onCare(answered(care, id, a, by));
             }}
@@ -283,11 +212,10 @@ export function Questions({
       <div className="b2-plan" data-last>
         <div className="b2-stack">
           <Who
-            child={care.child}
-            she={care.she}
-            speaker={care.speaker}
+            care={care}
+            framed
             onSpeaker={(speaker) => {
-              onCare({ ...care, speaker }, 'speaker');
+              onCare(spoken(care, speaker), 'speaker');
             }}
           />
           {groups.map((g) => (
@@ -307,7 +235,8 @@ export function Questions({
                     a={care.answers[q.id]}
                     anew={g.female === true}
                     before={care.before[q.id]}
-                    item={heldOf(care, q)}
+                    item={stoodOf(care, q)}
+                    another={stoodOf(care, q) !== undefined && madeOf(care, q) !== undefined}
                     doctor={doctor}
                     inr={care.inr}
                     onInr={(inr) => {
@@ -317,7 +246,7 @@ export function Questions({
                       onCare(answered(care, q.id, a, by), typing);
                     }}
                     onEnd={() => {
-                      setEnd(heldOf(care, q));
+                      setEnd(stoodOf(care, q));
                     }}
                   />
                 ))}

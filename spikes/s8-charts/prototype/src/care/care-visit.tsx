@@ -1,7 +1,7 @@
 // The visit with what B-03a adds: the tab «الفحص», the line about the questions in the patient's head,
 // and the page before an operation. One state runs through all of them, so a press leads on.
 import { Badge, Button, Callout, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Box } from '../plans/ask.tsx';
 import { Crumbs, Line } from '../plans/frame.tsx';
 import { Questions } from './asking.tsx';
@@ -18,6 +18,7 @@ import {
   type PartId,
   REFUSED,
   REFUSED_DAY,
+  settledIn,
 } from './exam-model.ts';
 import { Kept } from './kept.tsx';
 import { askedOf, byRisk, type Care, lineOf, RISKS, TODAY } from './model.ts';
@@ -63,14 +64,17 @@ function Home({
   scene,
   care,
   exam,
-  from,
+  older,
+  readOnly,
   onSame,
   onView,
 }: {
   scene: Scene;
   care: Care;
   exam: Exam;
-  from: string | undefined;
+  /** The examination of a day without the network, taken into this visit. */
+  older: boolean;
+  readOnly: boolean;
   /** Takes the confirmation back that led here. */
   onSame: (() => void) | undefined;
   onView: (v: View) => void;
@@ -81,11 +85,13 @@ function Home({
   const go =
     reach === 'hidden'
       ? 'لماذا؟'
-      : at === 'today'
-        ? 'اقرأها أو صحّحها'
-        : at === 'known'
-          ? 'هل تغيّر شيء؟'
-          : 'اسأل الآن';
+      : readOnly
+        ? 'اقرأ الإجابات'
+        : at === 'today'
+          ? 'اقرأها أو صحّحها'
+          : at === 'known'
+            ? 'هل تغيّر شيء؟'
+            : 'اسأل الآن';
   return (
     <div className="c-two">
       <h2 className="sr-only">الفحص</h2>
@@ -100,30 +106,36 @@ function Home({
         }
       >
         <p>
-          ما قد يؤذي هذا المريض قبل قلع أو جراحة أو سحب عصب: أدوية، حساسية، أمراض. تسألها المساعدة
-          أو الطبيب.
+          ما قد يؤذي قبل قلع أو جراحة أو سحب عصب: أدوية، حساسية، أمراض. يسألها المساعد أو الطبيب.
         </p>
         <div className="v-acts">
           <Button
-            variant={at === 'today' || reach === 'hidden' ? 'secondary' : 'primary'}
+            variant={readOnly || at === 'today' || reach === 'hidden' ? 'secondary' : 'primary'}
             onClick={() => {
               onView('questions');
             }}
           >
             {go}
           </Button>
-          {onSame ? (
+          {onSame && !readOnly ? (
             <Button variant="ghost" startIcon="restart" onClick={onSame}>
               تراجع عن التأكيد
             </Button>
           ) : null}
         </div>
       </Box>
-      <Box title="فحص كامل" end={<Badge>{lines > 0 ? 'بدأ' : 'لم يبدأ'}</Badge>}>
+      <Box
+        title="فحص كامل"
+        end={
+          <Badge>{lines > 0 ? (readOnly ? 'مسجَّل' : 'بدأ') : readOnly ? 'لم يُجرَ' : 'لم يبدأ'}</Badge>
+        }
+      >
         <p>الوجه والعنق، الأنسجة الرخوة، الإطباق، مفصل الفك، تآكل الأسنان.</p>
-        {from ? <Badge tone="warning">{`من ${from}، سُجّل دون اتصال`}</Badge> : null}
+        {older ? (
+          <Line icon="wifi-slash">{`في هذه الزيارة أيضًا فحص ${REFUSED_DAY}، سُجّل دون اتصال`}</Line>
+        ) : null}
         {scene.hasLast ? <Line icon="clock">{`آخر فحص في ${LAST_DAY}`}</Line> : null}
-        {scene.waiting && !exam.looks[OPEN.place] ? (
+        {scene.waiting && !settledIn(exam, OPEN.place) ? (
           <Line
             icon="warning"
             tone="warn"
@@ -135,7 +147,7 @@ function Home({
               onView('exam');
             }}
           >
-            {lines > 0 ? 'أكمل الفحص' : 'ابدأ الفحص'}
+            {readOnly ? 'اقرأ الفحص' : lines > 0 ? 'أكمل الفحص' : 'ابدأ الفحص'}
           </Button>
         </div>
       </Box>
@@ -147,12 +159,14 @@ function Teeth({
   op,
   kept,
   begun,
+  readOnly,
   onOpen,
   onUndo,
 }: {
   op: Op;
   kept: readonly string[];
   begun: boolean;
+  readOnly: boolean;
   onOpen: (done: boolean) => void;
   onUndo: () => void;
 }) {
@@ -173,7 +187,7 @@ function Teeth({
               ))}
             </span>
           </div>
-          {begun ? (
+          {readOnly ? null : begun ? (
             <Button startIcon="restart" onClick={onUndo}>
               تراجع
             </Button>
@@ -199,9 +213,11 @@ function Teeth({
           )}
         </div>
         <Line icon="info">
-          {begun
-            ? 'هنا تفتح ورقة العمل نفسه: تُرسم في المجموعة الثانية.'
-            : 'الضغطتان تفتحان الصفحة نفسها قبل العمل. مخطط الأسنان نفسه لا يتغير.'}
+          {readOnly
+            ? 'للقراءة فقط.'
+            : begun
+              ? 'هنا تفتح ورقة العمل نفسه: تُرسم في المجموعة الثانية.'
+              : 'الضغطتان تفتحان الصفحة نفسها قبل العمل. مخطط الأسنان نفسه لا يتغير.'}
         </Line>
       </Box>
     </div>
@@ -218,16 +234,21 @@ export function CareVisit({ scene }: { scene: Scene }) {
   const [kept, setKept] = useState<readonly string[]>([]);
   const [begun, setBegun] = useState(false);
   const [refused, setRefused] = useState(scene.refused ?? false);
-  const [taken, setTaken] = useState<string>();
+  const [taken, setTaken] = useState(false);
   const [said, setSaid] = useState('');
   const reach = scene.reach ?? 'online';
   const state = scene.examState ?? 'open';
   const signed = state === 'signed';
+  const readOnly = signed || state === 'read';
+  const top = useRef<HTMLDivElement>(null);
   const go = (v: View) => {
     // What was done on a page is taken back on that page; a confirmation, wherever it led.
     if (v !== view) care.settle('same');
     setSaid('');
     setView(v);
+    // Another page opens at its top, where its dangers are.
+    top.current?.closest('.v-scroll')?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   };
   const ask = (changed: boolean) => {
     if (view === 'questions') return;
@@ -237,7 +258,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
   };
   const c = care.now;
   return (
-    <div className="v-visit">
+    <div className="v-visit" ref={top}>
       <Crumbs
         way={[
           'دوري',
@@ -258,11 +279,8 @@ export function CareVisit({ scene }: { scene: Scene }) {
         <Kept
           onTake={() => {
             setRefused(false);
-            setTaken(REFUSED_DAY);
-            exam.put(REFUSED);
-            exam.settle('');
-            go('home');
-            setSaid(`نُقل فحص ${REFUSED_DAY} إلى زيارة اليوم.`);
+            setTaken(true);
+            setSaid(`أُضيف فحص ${REFUSED_DAY} إلى زيارة اليوم، وحده وبيومه. فحص اليوم لم يتغير.`);
           }}
           onDrop={() => {
             setRefused(false);
@@ -293,7 +311,8 @@ export function CareVisit({ scene }: { scene: Scene }) {
               scene={scene}
               care={c}
               exam={exam.now}
-              from={taken}
+              older={taken}
+              readOnly={readOnly}
               onSame={care.top === 'same' ? care.undo : undefined}
               onView={(v) => {
                 if (v === 'questions') ask(false);
@@ -304,7 +323,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
           {view === 'questions' ? (
             <Questions
               care={c}
-              reach={signed ? 'read' : reach}
+              reach={readOnly ? 'read' : reach}
               doctor={scene.doctor ?? false}
               back={from === 'before' ? 'عد إلى ما قبل العمل' : 'عد إلى الزيارة'}
               straight={straight}
@@ -321,7 +340,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
               onExam={exam.put}
               onUndo={exam.undo}
               risks={riskLine(c)}
-              from={taken}
+              older={taken ? { day: REFUSED_DAY, lines: noteLines(REFUSED) } : undefined}
               state={state}
               milk={c.child}
               hasLast={scene.hasLast ?? false}
@@ -361,6 +380,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
               op={op}
               kept={kept}
               begun={begun}
+              readOnly={readOnly}
               onOpen={(done) => {
                 setOp({ ...op, done });
                 go('before');

@@ -22,12 +22,13 @@ import {
   pregnancyLeft,
   RISKS,
   type RiskKey,
+  speakerKnown,
 } from './model.ts';
 
 function RiskChip({ risk, name, app }: { risk: RiskKey; name: string; app: boolean }) {
   const { word, icon } = RISKS[risk];
   // «مناعة ضعيفة» says it all: no illness is ever named beside it.
-  const alone = risk === 'immunity';
+  const alone = risk === 'immunity' || name === '';
   return (
     <span
       className={cn(
@@ -38,14 +39,16 @@ function RiskChip({ risk, name, app }: { risk: RiskKey; name: string; app: boole
     >
       <Icon name={icon} />
       <span className="min-w-0 break-words">
-        <span className="font-semibold">{alone ? name : `${word}:`}</span>
+        <span className="font-semibold">{alone ? name || word : `${word}:`}</span>
         {alone ? null : ` ${name}`}
         {app ? <span className="text-caption"> · قالها المريض، لم تُؤكَّد</span> : null}
       </span>
     </span>
   );
 }
-const short = (i: FileItem) => (i.past ? `${i.name}، سابقًا` : i.name);
+const short = (i: FileItem) =>
+  // «أشعة على الفك» says it already: only its year is added.
+  i.risk === 'jaw_radiation' ? (i.detail ?? '') : i.past ? `${i.name}، سابقًا` : i.name;
 /** One chip for a line of the file, or none: a mild illness without a risk stays in the file. */
 export function chipOf(i: FileItem) {
   const source = i.source === 'app' ? 'self_reported' : 'clinic';
@@ -136,14 +139,18 @@ export function askedWords(c: Care): string {
     part: `بقي منها ${String(leftOf(c).length)}`,
     old: `قديمة، من ${c.last?.day ?? ''}`,
     known: `من ${knownDay(c)}`,
-    today: pregnancy ? 'أُكّدت اليوم، وبقي سؤال الحمل' : 'أُكّدت اليوم',
+    today: !speakerKnown(c)
+      ? 'أُجيبت اليوم، دون اسم من أجاب'
+      : pregnancy
+        ? 'أُكّدت اليوم، وبقي سؤال الحمل'
+        : 'أُكّدت اليوم',
   };
   return said[askedOf(c)];
 }
 /** Green is for what was said today alone; what is only known is grey. */
 export const askedTone = (c: Care): BadgeTone => {
   const at = askedOf(c);
-  return at === 'today' && pregnancyLeft(c).length === 0
+  return at === 'today' && pregnancyLeft(c).length === 0 && speakerKnown(c)
     ? 'success'
     : at === 'known'
       ? 'neutral'

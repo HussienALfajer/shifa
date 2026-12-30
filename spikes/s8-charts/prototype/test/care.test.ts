@@ -1,13 +1,25 @@
 // The rules of B-03a's drawings: one home for a fact, what is said of the INR, the jaw joint and the
 // tooth wear, and that no sentence beside a risk gives a dose or stops a medicine.
 import { describe, expect, it } from 'vitest';
-import { EMPTY, type Exam, joint, noteLines, SEXTANTS, wear } from '../src/care/exam-model.ts';
+import {
+  EMPTY,
+  type Exam,
+  joint,
+  NEW,
+  noteLines,
+  progress,
+  SEXTANTS,
+  settledIn,
+  wear,
+} from '../src/care/exam-model.ts';
 import {
   all,
   answered,
   askedOf,
   type Care,
   confirmed,
+  deniedOn,
+  endedOf,
   type FileItem,
   fileOf,
   heldOf,
@@ -16,6 +28,7 @@ import {
   inrWord,
   knownSafe,
   leftOf,
+  newsOf,
   pregnancyLeft,
   RISKS,
   says,
@@ -59,13 +72,49 @@ describe('an answer and the file', () => {
     expect(wrong.file).toEqual([]);
     expect(answered(care({ file: [stood] }), 'thinner', says('no'), by).file).toEqual([stood]);
   });
-  it('a yes about what the file knows keeps its words, and a no after it gives them back', () => {
+  it('a yes about what the file knows keeps its words, and another name stands beside it', () => {
     let c = answered(care({ file: [stood] }), 'thinner', yes(), by);
-    expect(c.file[0]).toMatchObject({ name: 'وارفارين', by: 'طبيب', day: '12/11/2026' });
+    expect(c.file).toEqual([stood]);
     c = answered(c, 'thinner', yes({ which: 'أبيكسابان' }), by);
-    expect(c.file[0]?.name).toBe('أبيكسابان');
+    expect(c.file.map((i) => [i.name, i.by])).toEqual([
+      ['وارفارين', 'طبيب'],
+      ['أبيكسابان', by],
+    ]);
     c = answered(c, 'thinner', says('no'), by);
     expect(c.file).toEqual([stood]);
+    expect(deniedOn(c, stood)).toBe(TODAY);
+  });
+  it('one more medicine of a kind adds itself alone', () => {
+    const clopidogrel: FileItem = {
+      ...stood,
+      id: 'rx',
+      name: 'كلوبيدوغريل',
+      risk: 'antiplatelet',
+      source: 'prescribed',
+    };
+    const c = answered(
+      care({ file: [clopidogrel] }),
+      'platelet',
+      yes({ which: 'كلوبيدوغريل، أسبرين' }),
+      by,
+    );
+    expect(c.file.map((i) => i.name)).toEqual(['كلوبيدوغريل', 'أسبرين']);
+  });
+  it('a severe allergy never turns mild by a press, and says who changed its words', () => {
+    const severe: FileItem = {
+      id: 'penicillin',
+      section: 'allergy',
+      name: 'بنسلين',
+      detail: 'ضيق نفس',
+      severe: true,
+      picked: { did: 'ضيق نفس' },
+      by: 'طبيب',
+      day: THEN,
+      source: 'clinic',
+    };
+    const c = answered(care({ file: [severe] }), 'penicillin', yes({ did: 'طفح أو حكة' }), by);
+    expect(c.file[0]).toMatchObject({ severe: true, detail: 'طفح أو حكة', by, day: TODAY });
+    expect(answered(c, 'penicillin', says('no'), by).file).toEqual([severe]);
   });
   it('the file is compared by the danger too, whoever wrote it and under whatever name', () => {
     const typed = { ...stood, id: 'rx-1' };
@@ -107,6 +156,21 @@ describe('whose day an answer is', () => {
     expect(askedOf(c)).toBe('today');
     expect(pregnancyLeft(c).map((q) => q.id)).toEqual(['pregnant', 'nursing']);
   });
+  it('what was prescribed here after a no is asked, and no press confirms that no', () => {
+    const rx: FileItem = { ...stood, source: 'prescribed' };
+    const c = care({ answers: all(false, {}, THEN), file: [rx] });
+    expect(newsOf(c).map(({ q }) => q.id)).toEqual(['thinner']);
+    expect(askedOf(confirmed(c, by))).toBe('known');
+    expect(askedOf(confirmed(answered(c, 'thinner', yes(), by), by))).toBe('today');
+  });
+  it('a yes that the file no longer holds is seen', () => {
+    const c = care({ answers: { ...all(false, {}, TODAY), thinner: yes() } });
+    expect(endedOf(c).map((q) => q.id)).toEqual(['thinner']);
+  });
+  it('one word about pregnancy is not a set of answers', () => {
+    const c = answered(care({ she: true }), 'pregnant', says('no'), by);
+    expect(askedOf(c)).toBe('never');
+  });
   it('someone who answers for a patient has a name and a relation', () => {
     const other = { self: false, name: 'أحمد', kin: '' };
     expect(speakerKnown(care({ speaker: other }))).toBe(false);
@@ -118,6 +182,7 @@ describe('«لا مخاطر معروفة»', () => {
   const none = care({ answers: all(false, {}, TODAY) });
   it('needs every no, said today, and an empty file', () => {
     expect(knownSafe(none)).toBe(true);
+    expect(knownSafe({ ...none, speaker: { self: false, name: '', kin: '' } })).toBe(false);
     expect(knownSafe({ ...none, answers: all(false, {}, THEN) })).toBe(false);
     expect(knownSafe({ ...none, answers: { ...none.answers, liver: says('unknown') } })).toBe(
       false,
@@ -198,12 +263,22 @@ it('one yes, or a narrow opening of an adult, asks for a look at the joint', () 
 });
 
 describe('the lines of the note', () => {
+  it('a finding without a word on when to look again keeps waiting', () => {
+    const at = (again: string): Exam => ({
+      looks: { tongue: { s: 'found', f: { ...NEW, again } } },
+      said: {},
+    });
+    expect(settledIn(at(''), 'tongue')).toBe(false);
+    expect(progress(at(''), 'soft').done).toBe(0);
+    expect(noteLines(at(''))[0]).toMatch(/لم يُحدَّد موعد المراجعة/);
+    expect(settledIn(at('no'), 'tongue')).toBe(true);
+  });
   it('name what nobody looked at, and never as healthy', () => {
     expect(noteLines(EMPTY)).toEqual([]);
     const lines = noteLines({ looks: { lips: { s: 'well' } }, said: {} });
     expect(lines[0]).toBe('الأنسجة الرخوة، سليم: الشفتان.');
     expect(lines[1]).toMatch(/لم يُفحص: .*اللسان/);
-    expect(lines.at(-1)).toBe('لم يُفحص اليوم: الوجه والعنق، الإطباق، مفصل الفك، تآكل الأسنان.');
+    expect(lines.at(-1)).toBe('أقسام لم تُفحص: الوجه والعنق، الإطباق، مفصل الفك، تآكل الأسنان.');
   });
   it('say what of the joint was asked and what was not examined', () => {
     const [line] = noteLines({ looks: {}, said: { pain: 'لا', move: 'لا', lock: 'لا' } });
@@ -211,7 +286,7 @@ describe('the lines of the note', () => {
   });
   it('say that a half-done wear has no sum, and leave it out of a child', () => {
     const half: Exam = { looks: {}, said: { s1: '1', s2: '2' } };
-    expect(noteLines(half)[0]).toMatch(/لم يكتمل، قُيّم 2 من 6/);
+    expect(noteLines(half)[0]).toMatch(/فلا مجموع\. فوق يمين 1، فوق أمام 2\. لم يُفحص: فوق يسار/);
     expect(noteLines(half, true)).toEqual([]);
   });
   it('do not call a narrow mouth of a child a finding', () => {

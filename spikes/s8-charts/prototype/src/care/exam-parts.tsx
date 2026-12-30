@@ -274,7 +274,7 @@ export function Wear({ exam, readOnly, onExam, milk }: PartProps & { milk: boole
               data-open={now === ''}
             >
               <b>{s.name}</b>
-              <span className="text-caption text-text-muted">{s.teeth}</span>
+              <span className="text-caption text-text-muted">{`الأسنان ${s.teeth}`}</span>
               {readOnly ? (
                 <b className="b2-big">{now || 'لم يُفحص'}</b>
               ) : (
@@ -307,7 +307,7 @@ export function Wear({ exam, readOnly, onExam, milk }: PartProps & { milk: boole
           <>
             <b className="b2-title">{`المجموع ${String(w.sum)}: ${w.level}`}</b>
             <span className="text-caption text-text-muted">
-              {`من 0 إلى 2 لا يُذكر، ومن 3 إلى 8 خفيف، ومن 9 إلى 13 متوسط، ومن 14 شديد. هذه الحدود تقدير من وضعوا المقياس.${w.none > 0 ? ` أجزاء بلا أسنان: ${String(w.none)}، فالمجموع أقل مما يقابله في فم كامل.` : ''}`}
+              {`من 0 إلى 2 لا يُذكر، ومن 3 إلى 8 خفيف، ومن 9 إلى 13 متوسط، و14 فأكثر شديد. هذه الحدود تقدير من وضعوا المقياس.${w.none > 0 ? ` أجزاء بلا أسنان: ${String(w.none)}، فالمجموع أقل مما يقابله في فم كامل.` : ''}`}
             </span>
           </>
         )}

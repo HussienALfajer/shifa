@@ -34,8 +34,7 @@ export function Answers3({
           key={s}
           pressed={say === s}
           onClick={() => {
-            // Pressed again it stays: a wrong press is taken back with «تراجع», which loses nothing.
-            if (say !== s) onSay(s);
+            onSay(s);
           }}
         >
           {SAYS[s]}
@@ -110,8 +109,10 @@ export interface RowProps {
   anew: boolean;
   /** What was said the last time, when that is too old to count. */
   before?: Answer | undefined;
-  /** What the file holds about the same thing. */
+  /** What stood in the file about the same thing. */
   item: FileItem | undefined;
+  /** This visit's answer wrote another beside it. */
+  another: boolean;
   doctor: boolean;
   inr: Inr | undefined;
   onInr: (i: Inr) => void;
@@ -126,6 +127,7 @@ export function Row({
   anew,
   before,
   item,
+  another,
   doctor,
   inr,
   onInr,
@@ -136,7 +138,8 @@ export function Row({
   const past = anew && kept?.day !== TODAY ? kept : before;
   const carried = a !== undefined && a.day !== TODAY;
   const app = item?.source === 'app';
-  const clash = a?.say === 'no' && item !== undefined && !item.made;
+  const denied = a?.say === 'no' && item !== undefined;
+  const clash = item !== undefined && (denied || another);
   const has = (when: readonly [string, string]) =>
     (a?.detail[when[0]] ?? '').split('، ').includes(when[1]);
   return (
@@ -152,7 +155,7 @@ export function Row({
           ) : null}
           {app ? (
             <span className="text-caption text-text-muted">
-              {`كتب المريض في التطبيق ${item.day}: «${lineOf(item)}»`}
+              {`في التطبيق، يوم ${item.day}: «${lineOf(item)}»`}
             </span>
           ) : null}
           {item?.source === 'prescribed' ? (
@@ -168,7 +171,9 @@ export function Row({
             name={q.full}
             say={a?.say}
             onSay={(s) => {
-              onAnswer(says(s));
+              // The lit answer pressed again loses nothing: one of another day is confirmed by it.
+              if (s !== a?.say) onAnswer(says(s));
+              else if (carried) onAnswer({ ...a, day: TODAY });
             }}
           />
         </div>
@@ -198,18 +203,23 @@ export function Row({
       ) : null}
       {clash ? (
         <>
-          <Callout tone="warning" title={`الملف يقول غير ذلك: ${lineOf(item)}`}>
+          <Callout
+            tone="warning"
+            title={`${denied ? 'الملف يقول غير ذلك' : 'في الملف أيضًا'}: ${lineOf(item)}`}
+          >
             {`سجّله: ${item.by}، ${item.day}. يبقى في الملف وفي التنبيهات حتى ينهيه طبيب بسبب.`}
           </Callout>
           <div className="v-acts">
-            <Button
-              size="sm"
-              onClick={() => {
-                onAnswer(yes());
-              }}
-            >
-              صحّح الإجابة إلى «نعم»
-            </Button>
+            {denied ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  onAnswer(yes());
+                }}
+              >
+                صحّح الإجابة إلى «نعم»
+              </Button>
+            ) : null}
             {doctor ? (
               <Button size="sm" variant="ghost" onClick={onEnd}>
                 لم يعد قائمًا، أنهِه في الملف

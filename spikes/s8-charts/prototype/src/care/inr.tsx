@@ -24,15 +24,17 @@ const WORDS: Readonly<Record<InrWord, readonly [Tone, string, string]>> = {
   fresh: ['success', 'القيمة أقل من 4، وعمرها يوم أو أقل.', 'القيمة أقل من 4، وعمرها يوم أو أقل.'],
 };
 /** What the button says when the value asks for a second thought. */
-export const inrCaution = (inr: Inr | undefined): string | undefined => {
+export const inrCaution = (inr: Inr | undefined, done: boolean): string | undefined => {
   const word = inrWord(inr);
   return word === 'none'
     ? 'لا قيمة INR مسجّلة'
     : word === 'old'
-      ? 'قيمة INR قديمة'
-      : word === 'high'
-        ? `قيمة INR هي ${inr?.value.toFixed(1) ?? ''}، والنصيحة أن يُؤجَّل العمل`
-        : undefined;
+      ? 'قيمة INR أقدم من 72 ساعة'
+      : word === 'stable'
+        ? 'قيمة INR مضى عليها أكثر من يوم'
+        : word === 'high'
+          ? `قيمة INR هي ${inr?.value.toFixed(1) ?? ''}، ${done ? 'فتأكد أن النزف توقف' : 'والنصيحة أن يُؤجَّل العمل'}`
+          : undefined;
 };
 const TODAY_ISO = '2027-01-05';
 const daysSince = (iso: string) =>

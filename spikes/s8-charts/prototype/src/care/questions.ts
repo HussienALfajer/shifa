@@ -81,6 +81,23 @@ const ill = (
   item: (d) => ({ section: 'chronic', name: label, detail: parts(d['how'], from(d)) }),
 });
 
+// Which one matters: the prescription check compares names.
+const pain = allergy('painkiller', 'مسكّن', 'مسكّن', 'مثل الإيبوبروفين أو الأسبرين');
+const PAINKILLER: Question = {
+  ...pain,
+  more: [
+    {
+      id: 'which',
+      label: 'أيها؟',
+      kind: 'many',
+      options: ['إيبوبروفين', 'أسبرين', 'ديكلوفيناك', 'باراسيتامول', 'غيرها'],
+    },
+    { id: 'name', label: 'اسمه', kind: 'text', when: ['which', 'غيرها'] },
+    ...pain.more,
+  ],
+  item: (d) => ({ ...pain.item(d), name: named(d, 'غيرها') ?? 'مسكّن' }),
+};
+
 export const GROUPS: readonly Group[] = [
   {
     id: 'medicines',
@@ -175,7 +192,7 @@ export const GROUPS: readonly Group[] = [
       allergy('penicillin', 'البنسلين', 'بنسلين', 'ومنه الأموكسيسيلين'),
       allergy('antibiotic', 'مضاد حيوي آخر', ''),
       allergy('anaesthetic', 'إبرة تخدير الأسنان', 'مخدر موضعي'),
-      allergy('painkiller', 'مسكّن', 'مسكّن', 'مثل الإيبوبروفين أو الأسبرين'),
+      PAINKILLER,
       allergy('latex', 'المطاط', 'لاتكس', 'مثل القفازات المطاطية'),
       allergy('else', 'شيء آخر', '', undefined, 'مادة أخرى'),
     ],
@@ -281,7 +298,7 @@ export const GROUPS: readonly Group[] = [
   {
     id: 'pregnancy',
     short: 'الحمل',
-    title: () => 'هل هي؟',
+    title: () => 'هل المريضة؟',
     help: 'يُسأل من جديد في كل زيارة فيها قلع أو جراحة أو سحب عصب.',
     female: true,
     questions: [

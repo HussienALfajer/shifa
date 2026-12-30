@@ -175,7 +175,11 @@ const ROWS: Readonly<Record<PartId, readonly string[]>> = {
 };
 export function progress(e: Exam, part: PartId) {
   const rows = ROWS[part];
-  const done = rows.filter((r) => e.looks[r] !== undefined || saidOf(e, r) !== '').length;
+  // A finding is finished when it is said whether, and when, it is looked at again.
+  const done = rows.filter((r) => {
+    const l = e.looks[r];
+    return l ? l.s === 'well' || l.f.again !== '' : saidOf(e, r) !== '';
+  }).length;
   return { done, of: rows.length };
 }
 
@@ -197,7 +201,8 @@ function placeLines(e: Exam, title: string, list: readonly Place[]): readonly st
     const l = e.looks[p.id];
     if (l?.s !== 'found') return [];
     const again = waitsFor(l.f);
-    return [`${foundWords(p.id, l.f)}${again ? `. يُراجع في ${again}` : ''}.`];
+    const when = again ? `. يُراجع في ${again}` : l.f.again === '' ? '. لم يُحدَّد موعد المراجعة' : '';
+    return [`${foundWords(p.id, l.f)}${when}.`];
   });
   return [
     ...found,
@@ -239,15 +244,20 @@ function jointLine(e: Exam, adult: boolean): string {
 }
 function wearLine(e: Exam): string {
   const w = wear(e);
+  const name = (s: (typeof SEXTANTS)[number]) => s.name.replace('، ', ' ');
+  const said = SEXTANTS.filter((s) => saidOf(e, s.id))
+    .map((s) => `${name(s)} ${saidOf(e, s.id) === NONE ? 'بلا أسنان' : saidOf(e, s.id)}`)
+    .join('، ');
   if (w.sum === undefined)
-    return `تآكل الأسنان: لم يكتمل، قُيّم ${String(6 - w.left)} من 6 أجزاء، فلا مجموع.`;
+    return `تآكل الأسنان: لم يكتمل، فلا مجموع. ${said}.${notLooked(SEXTANTS.filter((s) => !saidOf(e, s.id)).map(name))}`;
   return w.level
-    ? `تآكل الأسنان: المجموع ${String(w.sum)}، ${w.level}.`
+    ? `تآكل الأسنان: المجموع ${String(w.sum)}، ${w.level}. ${said}.`
     : 'تآكل الأسنان: لا أسنان تُقيَّم.';
 }
 /** The examination as lines of the note; what nobody looked at is named, never skipped. */
 export function noteLines(e: Exam, milk = false): readonly string[] {
-  const begun = (id: PartId) => progress(e, id).done > 0;
+  const begun = (id: PartId) =>
+    ROWS[id].some((r) => e.looks[r] !== undefined || saidOf(e, r) !== '');
   const parts = PARTS.filter((p) => !(milk && p.id === 'wear'));
   if (!parts.some((p) => begun(p.id))) return [];
   const none = parts.filter((p) => !begun(p.id)).map((p) => p.name);
@@ -257,7 +267,7 @@ export function noteLines(e: Exam, milk = false): readonly string[] {
     ...(begun('bite') ? [biteLine(e)] : []),
     ...(begun('joint') ? [jointLine(e, !milk)] : []),
     ...(!milk && begun('wear') ? [wearLine(e)] : []),
-    ...(none.length > 0 ? [`لم يُفحص اليوم: ${none.join('، ')}.`] : []),
+    ...(none.length > 0 ? [`أقسام لم تُفحص: ${none.join('، ')}.`] : []),
   ];
 }
 
@@ -290,4 +300,9 @@ export const REFUSED_DAY = '02/01/2027';
 export const REFUSED: Exam = {
   looks: { floor: { s: 'well' }, lips: { s: 'well' }, tongue: { s: 'well' } },
   said: { pain: 'لا', move: 'لا', lock: 'لا', mm: '44' },
+};
+/** Whether a finding that waited has its answer: gone, or still there and when it is seen again. */
+export const settledIn = (e: Exam, id: string) => {
+  const l = e.looks[id];
+  return l !== undefined && (l.s === 'well' || l.f.again !== '');
 };

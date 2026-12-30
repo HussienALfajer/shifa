@@ -4,7 +4,7 @@ import { type Detail, type Question, questionOf, questionsFor } from './question
 
 export const TODAY = '05/01/2027';
 export const DOCTOR = 'د. سمر العلي';
-export const HELPER = 'هبة (المساعدة)';
+export const HELPER = 'هبة (المساعد)';
 
 export type RiskKey =
   | 'anticoagulant'
@@ -205,70 +205,112 @@ export const fileOf = (a: Answers, by: string, day: string): readonly FileItem[]
     return [day === TODAY ? { ...item, made: true as const } : item];
   });
 
-/** What the file holds about the thing a question asks: its own item, or another of the same risk. */
-export function heldOf(c: Care, q: Question): FileItem | undefined {
+/** What stood in the file before this visit about the thing a question asks: by its name or danger. */
+export function stoodOf(c: Care, q: Question): FileItem | undefined {
   const risk = q.item({}).risk;
-  return (
-    c.file.find((i) => i.id === q.id) ?? (risk ? c.file.find((i) => i.risk === risk) : undefined)
-  );
+  const old = c.file.filter((i) => !i.made);
+  return old.find((i) => i.id === q.id) ?? (risk ? old.find((i) => i.risk === risk) : undefined);
 }
+const beside = (id: string) => `${id}-new`;
+/** What this visit's answer wrote. */
+export const madeOf = (c: Care, q: Question) =>
+  c.file.find((i) => i.made && [q.id, beside(q.id)].includes(i.id));
+export const heldOf = (c: Care, q: Question) => stoodOf(c, q) ?? madeOf(c, q);
 /** The words already picked for it, so that a yes confirms the file and loses nothing of it. */
 export function pickedOf(q: Question, i: FileItem): Detail {
   if (i.picked) return i.picked;
   const known = q.more.some((x) => x.id === 'which' && x.options?.includes(i.name));
   return known ? { which: i.name } : {};
 }
+const same = (a: Detail, b: Detail) =>
+  Object.keys({ ...a, ...b }).every((k) => (a[k] ?? '') === (b[k] ?? ''));
 
+/** A yes and what it picked, beside what the file already said. Nothing that stood is ever lost. */
+function written(q: Question, d: Detail, stood: FileItem | undefined, by: string): FileItem[] {
+  const item = q.item(d);
+  const mine = { by, day: TODAY, source: 'clinic', made: true, picked: d } as const;
+  if (!stood) return [{ ...item, ...mine, id: q.id }];
+  if (same(d, pickedOf(q, stood))) return [stood];
+  const old = stood.name.split('، ');
+  const more = item.name.split('، ').filter((w) => !old.includes(w));
+  // Another name is another thing: it stands beside the old one, which only a doctor ends.
+  if (more.length > 0 && item.name !== q.item({}).name)
+    return [stood, { ...item, ...mine, id: beside(q.id), name: more.join('، ') }];
+  const words = [item.detail, stood.detail].find((w) => w !== undefined && w !== '');
+  return [
+    {
+      ...stood,
+      ...item,
+      name: stood.name,
+      ...(words ? { detail: words } : {}),
+      severe: stood.severe === true || item.severe === true,
+      ...(stood.source === 'app' ? {} : { by, day: TODAY }),
+      picked: d,
+      was: stood,
+    },
+  ];
+}
 /** One answer, and what it does to the file in the same act. */
 export function answered(care: Care, id: string, given: Answer, by: string): Care {
   const q = questionOf(id);
   if (!q) return care;
-  const held = heldOf(care, q);
-  const stood = held?.made ? undefined : (held?.was ?? held);
+  const now = stoodOf(care, q);
+  const mine = madeOf(care, q);
+  const stood = now?.was ?? now;
   const a =
     given.say === 'yes' && stood && Object.keys(given.detail).length === 0
       ? { ...given, detail: pickedOf(q, stood) }
       : given;
-  const rest = care.file.filter((i) => i !== held);
-  const said = Object.keys(a.detail).length > 0;
-  const next: readonly FileItem[] =
-    a.say !== 'yes'
-      ? // What an answer of this visit wrote goes with it; what stood before stays for a doctor to end.
-        stood
-        ? [stood]
-        : []
-      : stood
-        ? [
-            said
-              ? { ...stood, ...q.item(a.detail), id: stood.id, picked: a.detail, was: stood }
-              : stood,
-          ]
-        : [
-            {
-              ...q.item(a.detail),
-              id,
-              by,
-              day: TODAY,
-              source: 'clinic',
-              made: true,
-              picked: a.detail,
-            },
-          ];
-  const answers = { ...care.answers, [id]: a };
-  const after = { ...care, answers, file: [...rest, ...next] };
-  // While older answers still stand unconfirmed, the last time is still that older day.
-  return askedOf(after) === 'known'
+  const rest = care.file.filter((i) => i !== now && i !== mine);
+  // What an answer of this visit wrote goes with it; what stood before stays for a doctor to end.
+  const next = a.say === 'yes' ? written(q, a.detail, stood, by) : stood ? [stood] : [];
+  const after = { ...care, answers: { ...care.answers, [id]: a }, file: [...rest, ...next] };
+  // While older answers still stand unconfirmed, the last time is still that older day; and one word
+  // about pregnancy is not a set of answers.
+  return isAnew(id) || askedOf(after) === 'known'
     ? after
     : { ...after, last: { day: TODAY, by, who: whoOf(after) } };
 }
-/** «لا تغيير»: everything said another day is confirmed today. Pregnancy never is. */
-export const confirmed = (care: Care, by: string): Care => ({
-  ...care,
-  answers: Object.fromEntries(
-    Object.entries(care.answers).map(([id, a]) => [id, isAnew(id) ? a : { ...a, day: TODAY }]),
-  ),
-  last: { day: TODAY, by, who: whoOf(care) },
-});
+/** Who answers, also when it is typed after the answers. */
+export const spoken = (care: Care, speaker: Speaker): Care => {
+  const after = { ...care, speaker };
+  return care.last?.day === TODAY ? { ...after, last: { ...care.last, who: whoOf(after) } } : after;
+};
+
+/** Prescribed here after the patient said that they take nothing of the kind: asked by itself. */
+export const newsOf = (c: Care) =>
+  questionsFor(c.she).flatMap((q) => {
+    const item = stoodOf(c, q);
+    const a = c.answers[q.id];
+    return item?.source === 'prescribed' && a?.say === 'no' && a.day !== TODAY ? [{ q, item }] : [];
+  });
+/** The day the patient denied what the file still says. */
+export const deniedOn = (c: Care, i: FileItem): string | undefined =>
+  questionsFor(c.she)
+    .filter((q) => stoodOf(c, q) === i)
+    .map((q) => c.answers[q.id])
+    .find((a) => a?.say === 'no')?.day;
+/** Said yes, while the file holds nothing of it any more. */
+export const endedOf = (c: Care) =>
+  questionsFor(c.she).filter((q) => c.answers[q.id]?.say === 'yes' && !heldOf(c, q));
+
+/** «لا تغيير»: everything said another day is confirmed today. Pregnancy never is, nor a no that a
+ *  prescription of this clinic has contradicted since. */
+export function confirmed(care: Care, by: string): Care {
+  const news = newsOf(care).map(({ q }) => q.id);
+  const after = {
+    ...care,
+    answers: Object.fromEntries(
+      Object.entries(care.answers).map(([id, a]) => [
+        id,
+        isAnew(id) || news.includes(id) ? a : { ...a, day: TODAY },
+      ]),
+    ),
+  };
+  return askedOf(after) === 'known'
+    ? after
+    : { ...after, last: { day: TODAY, by, who: whoOf(care) } };
+}
 
 const RANK: readonly ((i: FileItem) => boolean)[] = [
   (i) => i.severe === true,
@@ -291,6 +333,7 @@ export const lineOf = (i: FileItem) =>
 /** «لا مخاطر معروفة» needs every answer to be no, said today, and a file that holds nothing. */
 export const knownSafe = (c: Care) =>
   askedOf(c) === 'today' &&
+  speakerKnown(c) &&
   pregnancyLeft(c).length === 0 &&
   questionsFor(c.she).every((q) => c.answers[q.id]?.say === 'no') &&
   c.file.length === 0;
@@ -306,7 +349,7 @@ export function inrWord(inr: Inr | undefined): InrWord {
 /** The most hours a value of that day can be old: days are all that a slip says. */
 export const hoursOf = (days: number) => (days <= 0 ? 0 : days * 24 + 23);
 const counted = (n: number, two: string, few: string, many: string) =>
-  n === 2 ? two : n <= 10 ? `${String(n)} ${few}` : `${String(n)} ${many}`;
+  n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${String(n)} ${few}` : `${String(n)} ${many}`;
 export function inrAge({ hours }: Inr): string {
   if (hours < 1) return 'اليوم';
   if (hours < 24)
