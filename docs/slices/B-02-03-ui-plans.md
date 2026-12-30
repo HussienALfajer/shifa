@@ -18,10 +18,28 @@ Estimated hand-written lines: ~7,000.
 Reviewers: `reviewer`, `critic` on screenshots compared with the drawings.
 
 ## Decisions
-None yet.
+Treatments and prices:
+- **«ما يقرؤه المريض» is a field of the dental details:** the contract needs it and the drawing had no place for it; it starts from the name.
+- **«يناسب» also has «الأسنان الدائمة»,** and a combination it does not list (made by Shifa's own list) is kept as it is; «يُحسب لكل» offers only what the chosen sign can be counted by.
+- **The buttons stand in the body of the page,** where the other services have theirs. How long an offer holds is set in «إعدادات الفوترة».
+
+Plans:
+- **Two ways to fill one gap can be planned at once** (`packages/dental-chart`): an implant and a bridge over its place, as the spec's second story and the drawing «زرعة أو جسر» ask. Before, the chart refused the second. When one is carried out the other is planned no more, and an undo brings both back. A dental adviser confirms it with the other rules (OD-17).
+- **They become two ways of one place when the plan is made** only when there is one such implant and one such bridge; else «أضف بديلًا عنه» does it.
+- **Another way on the same planned record** (a metal crown beside a zirconia one) takes the material said on the tooth back to «not said» in a visit; outside one it is refused with why.
+- **A plan and its teeth are one read,** made once when either tab needs it, for it is audited; planned teeth that changed since are read once more when «الخطط» comes to the front.
+- **While a plan is edited its card says «المجموع»,** not the number of the offer that is replaced; «قدّم العرض الجديد» waits for a change. An expired offer can be edited too.
+- **A plan never offered can be stopped:** else a mistaken one could never be closed. Some treatments of an offered plan are stopped by ticks in the same dialog, not by one more act in each row.
+- **«سجّل رد المريض» stays after everything was accepted,** as a quiet button: the patient may change their mind until something is done (criterion 14).
+- **A signature stands for what was on the screen:** any change of the answer asks for it again; a refusal asks for none.
+- **The notice of a conflict does not name who changed the plan:** `stale` carries no name (backlog).
+- **Phases are not renamed:** the drawings show names and no way to give them.
+- **The visit's bar («توقيع») is not over «الخطط»,** as drawn. Dialogs are 560 wide where the drawing has 720, and «إلغاء» comes before the act, as everywhere in the app.
+- Left to their slices: sending to the app and reception (B-02-05), what was charged and booked (B-02-08), consents (B-02-10).
 
 ## Locked test changes
-None.
+- `packages/dental-chart/test/refuse.test.ts` (B-01): the line that refused a planned implant under a planned bridge is gone, because the approved drawing needs both; new cases say what holds instead.
+- This slice's own, before they ever passed: `press`, `inDialog`, the document's answer and `pulled()` moved to `b02-plans-support.ts`; the fake server was cut in two for the lines limit (`b02-plans-book.ts`); «قبل الخطة كلها» is a button and a lost save says «لم يصل الحفظ», as drawn; the «تراجع» of the message is looked for in the message. No case was dropped.
 
 ## Stopped at
 Not started.

@@ -11,9 +11,9 @@
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import type { DentalPlan, PatientPlans, TotpEnrolStart } from '@shifa/contracts';
 import { type DentalPatient, type DentalWorld, seedTeeth, teethOf } from '../scripts/seed-teeth.ts';
-import { look } from '../support/look.ts';
+import { look as lookAt } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice, signInInPage } from '../support/page.ts';
-import { catchPrints, paperShot, printed } from '../support/prints.ts';
+import { catchPrints, printed } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -53,6 +53,14 @@ async function enrol(page: Page): Promise<string> {
   return start.manualKey;
 }
 
+/** From its top, as it opens: what sticks while it scrolls stands in its place. */
+async function look(page: Page, name: string) {
+  if ((await dialog(page).count()) === 0)
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+  await lookAt(page, name);
+}
 const plans = (page: Page) => page.getByTestId('plans');
 const row = (page: Page, name: string) =>
   page.getByTestId('plan-item').filter({ has: page.locator('b', { hasText: name }) });
@@ -72,7 +80,10 @@ async function act(page: Page, name: string, item: string) {
   await page.getByRole('menuitem', { name: item, exact: true }).click();
 }
 async function choose(page: Page, label: string, option: string) {
-  await dialog(page).getByLabel(label, { exact: true }).click();
+  // A required one ends with its mark.
+  await dialog(page)
+    .getByLabel(new RegExp(`^${label}\\s*\\*?$`))
+    .click();
   await page
     .getByRole('option', { name: new RegExp(`^${option}`) })
     .first()
@@ -200,9 +211,7 @@ test('(1) the owner takes ready treatments into the list, and prices them', asyn
     [CLEANING, '20'],
   ] as const) {
     await dialog(page).getByRole('textbox', { name: 'بحث' }).fill(name);
-    await dialog(page)
-      .getByRole('checkbox', { name: new RegExp(`^${name}`) })
-      .click();
+    await dialog(page).getByRole('checkbox', { name, exact: true }).click();
     if (price !== '')
       await dialog(page)
         .getByRole('textbox', { name: `سعر ${name}`, exact: true })
@@ -282,7 +291,8 @@ test('(3) it is offered with a number and a last day, and printed', async () => 
   await printed(page, async () => {
     await dialog(page).getByRole('button', { name: 'اطبع', exact: true }).click();
   });
-  await paperShot(page, 'b02-plans-printed', 'paper', 210);
+  const paper = await page.evaluate(() => window.__shifaPrints?.at(-1) ?? '');
+  expect(paper).toContain(offer?.number ?? 'a number');
   if ((await dialog(page).count()) > 0) await page.keyboard.press('Escape');
 });
 

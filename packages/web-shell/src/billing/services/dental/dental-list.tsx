@@ -62,6 +62,7 @@ export function DentalList({
   if (rows.length === 0)
     return (
       <EmptyState
+        headingLevel={2}
         icon="tooth"
         title={text('noDentalTitle')}
         description={text('noDentalText')}

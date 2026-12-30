@@ -136,7 +136,7 @@ export function Worth(props: OfPlan) {
         setOpen(event.currentTarget.open);
       }}
     >
-      <summary className="flex min-h-(--shifa-size-control-sm) cursor-pointer list-inside items-center">
+      <summary className="cursor-pointer list-inside py-2">
         {props.words.text('worthTitle')}
       </summary>
       {isOpen && <Rates {...props} />}

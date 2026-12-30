@@ -111,7 +111,12 @@ export function PlansTab({
   );
   if (page.state === 'denied')
     return (
-      <EmptyState icon="eye-slash" title={text('deniedTitle')} description={text('deniedText')} />
+      <EmptyState
+        headingLevel={2}
+        icon="eye-slash"
+        title={text('deniedTitle')}
+        description={text('deniedText')}
+      />
     );
   if (page.state === 'failed')
     return (
@@ -190,6 +195,7 @@ export function PlansTab({
           <CardBody>
             <EmptyState
               icon="list"
+              headingLevel={2}
               title={text('noPlanTitle')}
               description={
                 mayWrite ? text('noPlanText', { count: data.free.length }) : text('noPlanRead')

@@ -354,7 +354,8 @@ export function VisitView({
           </PatientTeeth>
         </div>
       </div>
-      {day === null ? (
+      {/* Nothing of the visit is signed from its plans (design/screens/dental-plans). */}
+      {tab !== 'plans' && day === null && (
         <VisitBar
           visit={visit}
           writing={writing}
@@ -382,7 +383,8 @@ export function VisitView({
               : null
           }
         />
-      ) : (
+      )}
+      {day !== null && (
         <DayBar
           mouth={teeth.view.mouth}
           day={day}

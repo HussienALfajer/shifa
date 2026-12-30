@@ -130,7 +130,7 @@ export function PlanView({
       <PlanNotices page={page} plan={plan} words={words} online={online} />
       <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start">
         {/* On a phone what it comes to stands before its treatments. */}
-        <div className="min-w-0 lg:order-last lg:w-(--shifa-width-80) lg:shrink-0">
+        <div className="min-w-0 lg:order-last lg:w-(--shifa-width-90) lg:shrink-0">
           <SumCard
             plan={plan}
             draft={draft}

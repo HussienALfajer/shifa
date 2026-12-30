@@ -45,7 +45,8 @@ export function Ask({
         title={title}
         description={about}
         closeLabel={text('close')}
-        className={wide ? 'w-(--shifa-size-command)' : undefined}
+        // A long question scrolls; nothing in it is pressed flat to fit.
+        className={cn('*:shrink-0', wide && 'w-(--shifa-size-command)')}
       >
         {children}
         <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">

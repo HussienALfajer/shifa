@@ -88,7 +88,7 @@ function Price({ item, words }: { item: PlanItem; words: PlanWords }) {
   return (
     <span
       className={cn(
-        'flex flex-col items-end text-end tabular-nums',
+        'ms-auto flex flex-col items-end text-end tabular-nums',
         GONE.includes(item.state) && 'text-text-muted line-through',
       )}
     >
