@@ -8,6 +8,7 @@ import { Chips } from './field.tsx';
 import { Stitches } from './later.tsx';
 
 export function FileWaits() {
+  const [out, setOut] = useState(false);
   return (
     <div className="v-visit">
       <Crumbs way={['المرضى', 'مريض تجريبي', 'السجل السريري']} />
@@ -35,7 +36,7 @@ export function FileWaits() {
             </Button>
           </div>
         </Box>
-        <Stitches signer="سجّلتها د. سمر العلي في زيارة اليوم." />
+        <Stitches signer="سجّلتها د. سمر العلي في زيارة اليوم." out={out} onOut={setOut} />
         <Box title="بقايا جذر" end={<Badge tone="warning">في الفم</Badge>}>
           <p>
             <b>مكان السن 38</b>

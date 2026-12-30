@@ -119,25 +119,27 @@ export function Length(props: FieldProps) {
   return (
     <Frame {...props} shown={mm}>
       {(close) => (
-        // biome-ignore lint/a11y/noStaticElementInteractions: it only hears that the field was left
-        <div
-          onFocus={() => {
-            setLeft(false);
-          }}
-          onBlur={() => {
-            setLeft(true);
-            if (v === '') close();
-          }}
-        >
-          <DecimalField
-            label={label}
-            unit="مم"
-            scale={1}
-            value={v}
-            onValueChange={(next) => {
-              onWrite(next, `${canal.id}-${field}`);
+        <>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: it only hears that the field was left */}
+          <div
+            onFocus={() => {
+              setLeft(false);
             }}
-          />
+            onBlur={() => {
+              setLeft(true);
+              if (v === '') close();
+            }}
+          >
+            <DecimalField
+              label={label}
+              unit="مم"
+              scale={1}
+              value={v}
+              onValueChange={(next) => {
+                onWrite(next, `${canal.id}-${field}`);
+              }}
+            />
+          </div>
           {doubt ? (
             <Callout
               tone="warning"
@@ -159,7 +161,7 @@ export function Length(props: FieldProps) {
               {doubt.ask}
             </Callout>
           ) : null}
-        </div>
+        </>
       )}
     </Frame>
   );

@@ -16,7 +16,7 @@ import type { Steps } from '../care/steps.ts';
 import { Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { Adding, Stands } from './adding.tsx';
-import { Clash, type Money } from './asks.tsx';
+import type { Money } from './asks.tsx';
 import { CanalAsks, type Shown } from './canal-asks.tsx';
 import { CanalRow } from './canal-row.tsx';
 import {
@@ -29,8 +29,8 @@ import {
   missing,
   nameOf,
   noteOf,
-  OTHER,
   PHASE,
+  type Phase,
   reopened,
   stateName,
   todayOf,
@@ -40,9 +40,16 @@ import {
   written,
   wroteToday,
 } from './model.ts';
+import { type Notice, Notices } from './notices.tsx';
 import { SessionBox } from './session-box.tsx';
 import { Films, MoneyBox, Sessions } from './side.tsx';
 
+/** What takes the last great step back, in its own words. */
+const BACK: Readonly<Partial<Record<Phase, string>>> = {
+  finished: 'تراجع عن «اكتمل»',
+  stopped: 'تراجع عن الإيقاف',
+  mistake: 'تراجع عن «بدأ خطأً»',
+};
 /** One press for every canal that was found. */
 function AllAre({ work, onWork }: { work: Work; onWork: (w: Work) => void }) {
   const of = live(work).filter((c) => valueOf(c, 'state') !== 'missing');
@@ -70,7 +77,6 @@ function AllAre({ work, onWork }: { work: Work; onWork: (w: Work) => void }) {
   );
 }
 
-export type Notice = 'clash' | 'consent' | 'late' | 'offline';
 export interface CanalProps {
   tooth: string;
   place: string;
@@ -86,7 +92,11 @@ export interface CanalProps {
   /** A question that is open at once. */
   first?: Shown | undefined;
   onMoney: (m: Money) => void;
-  onNotice: (n: Notice) => void;
+  /** The lines that stand in the visit's note already. */
+  noted: string | undefined;
+  onNoted: (words: string) => void;
+  marks: readonly string[];
+  onMarks: (marks: readonly string[]) => void;
   onBack: () => void;
 }
 export function CanalPage({
@@ -100,28 +110,33 @@ export function CanalPage({
   risks,
   first,
   onMoney,
-  onNotice,
+  noted,
+  onNoted,
+  marks,
+  onMarks,
   onBack,
 }: CanalProps) {
   const [shown, setShown] = useState<Shown | undefined>(first);
-  const [added, setAdded] = useState(false);
   const work = steps.now;
   const canals = live(work);
   const left = unfilled(work);
   // Finished today is still open to the pen: only signing locks it.
   const readOnly = reads !== undefined || !['open', 'finished'].includes(work.phase);
-  const clash = notices.includes('clash');
+  const waits = (work.asks ?? []).length > 0;
   const offline = notices.includes('offline');
   const last = work.before[0];
   const put = (w: Work, typing?: string) => {
-    setAdded(false);
     steps.put(w, typing);
+    // Finishing and stopping have their own way back: «تراجع» is for what was written.
+    if (w.phase !== work.phase) steps.settle('');
   };
   const one = (id: string, change: (c: Canal) => Canal, typing?: string) => {
     put({ ...work, canals: work.canals.map((c) => (c.id === id ? change(c) : c)) }, typing);
   };
   const lines = noteOf(tooth, work);
-  const ready = canals.length > 0 && left.length === 0 && !clash;
+  const words = lines.join('\n');
+  const added = noted === words;
+  const ready = left.length === 0 && canals.length > missing(work).length && !waits;
   const fresh = work.before.length === 0 && !wroteToday(work);
   const [word, tone] = PHASE[work.phase];
   const goOn =
@@ -151,73 +166,7 @@ export function CanalPage({
           </Button>
         </span>
       </div>
-      {reads === 'signed' ? (
-        <Callout title="وُقّعت الزيارة، فلا تتغير هذه الجلسة">
-          إن وجدت قيمة خاطئة فصحّحها في الزيارة القادمة. تبقى القديمة مقروءة وعليها السبب.
-        </Callout>
-      ) : null}
-      {reads === 'other' ? (
-        <Callout title="تقرأ العلاج ولا تعدّله">
-          يكتبه طبيب الأسنان، ومن يأذن له من المساعدين.
-        </Callout>
-      ) : null}
-      {offline ? (
-        <Callout tone="warning" icon="wifi-slash" title="لا شبكة الآن، والتسجيل مستمر">
-          ما تكتبه محفوظ مشفّرًا على هذا الجهاز ويُرسل وحده. إن ضغطت «اكتمل» الآن أُضيف إلى الحساب حين
-          تعود الشبكة، مرة واحدة.
-        </Callout>
-      ) : null}
-      {notices.includes('late') ? (
-        <Callout tone="warning" title="لم يكتمل منذ 44 يومًا">
-          آخر جلسة في 22/11/2026. لا يتصل النظام بالمريض وحده.
-        </Callout>
-      ) : null}
-      {notices.includes('consent') ? (
-        <Callout
-          tone="warning"
-          title="سحب المريض موافقته بعد الجلسة الأولى"
-          action={
-            <span className="v-acts">
-              <Button
-                size="sm"
-                onClick={() => {
-                  put({ ...work, consent: 'وقّع المريض من جديد' });
-                  onNotice('consent');
-                }}
-              >
-                وقّع من جديد
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  put({ ...work, consent: 'تابعت د. سمر العلي دون موافقة' });
-                  onNotice('consent');
-                }}
-              >
-                تابع دون موافقة
-              </Button>
-            </span>
-          }
-        >
-          سحبها في 02/01/2027. نسألك مرة واحدة: ما تختاره يبقى حتى يكتمل العلاج، ويُحفظ معه اسمك.
-        </Callout>
-      ) : null}
-      {work.consent ? (
-        <Line icon="info">{`سحب المريض موافقته في 02/01/2027. ${work.consent}، 05/01/2027.`}</Line>
-      ) : null}
-      {clash ? (
-        <Clash
-          onPick={(mine) => {
-            one('MB', (c) =>
-              mine
-                ? written(written(c, 'length', '19', OTHER), 'length', '20')
-                : written(written(c, 'length', '20'), 'length', '19', OTHER),
-            );
-            onNotice('clash');
-          }}
-        />
-      ) : null}
+      <Notices work={work} reads={reads} notices={notices} onWork={put} />
       {risks}
       {last?.next && work.phase === 'open' && reads === undefined ? (
         <Callout tone="warning" title={`ترك لك ${last.by} في ${last.day}`}>
@@ -285,7 +234,7 @@ export function CanalPage({
         </div>
         <div className="b2-stack">
           <Sessions before={work.before} />
-          <Films tooth={Number(tooth)} readOnly={readOnly} />
+          <Films tooth={Number(tooth)} readOnly={readOnly} marks={marks} onMarks={onMarks} />
           {tests}
           <MoneyBox
             money={money}
@@ -305,7 +254,7 @@ export function CanalPage({
             <Button
               variant={ready ? 'primary' : 'secondary'}
               size="lg"
-              disabled={clash}
+              disabled={waits}
               {...(ready ? { startIcon: 'check' as const } : {})}
               onClick={() => {
                 setShown({ what: 'finish' });
@@ -323,23 +272,32 @@ export function CanalPage({
           >
             {added ? 'أُضيف إلى الملاحظة' : 'أضف إلى الملاحظة'}
           </Button>
-          <Button
-            variant="ghost"
-            size="lg"
-            startIcon="restart"
-            disabled={steps.undo === undefined && work.phase === 'open'}
-            onClick={() => {
-              setAdded(false);
-              // Left and come back to: finishing or stopping can be taken back until signing.
-              if (steps.undo) steps.undo();
-              else steps.put(reopened(work));
-            }}
-          >
-            تراجع
-          </Button>
+          {BACK[work.phase] ? (
+            <Button
+              variant="ghost"
+              size="lg"
+              startIcon="restart"
+              onClick={() => {
+                put(reopened(work));
+              }}
+            >
+              {BACK[work.phase]}
+            </Button>
+          ) : null}
+          {readOnly ? null : (
+            <Button
+              variant="ghost"
+              size="lg"
+              startIcon="restart"
+              disabled={steps.undo === undefined}
+              onClick={steps.undo}
+            >
+              {work.phase === 'finished' ? 'تراجع عن آخر كتابة' : 'تراجع'}
+            </Button>
+          )}
           <span className="text-caption text-text-muted">
-            {clash
-              ? 'اختر أولًا أي الطولين يبقى.'
+            {waits
+              ? 'أجب أولًا عن السؤال في أعلى الصفحة.'
               : work.phase !== 'open'
                 ? 'يمكنك التراجع حتى توقّع الزيارة.'
                 : canals.length === 0
@@ -347,7 +305,9 @@ export function CanalPage({
                   : left.length > 0
                     ? `بقي ${left.map((c) => (CANALS[c.name] ? latin(c.name) : c.name)).join('، ')}. إن انتهت الجلسة فلا تضغط شيئًا: كل ما كتبته محفوظ.`
                     : missing(work).length > 0
-                      ? 'حُشيت القنوات التي وُجدت.'
+                      ? ready
+                        ? 'حُشيت القنوات التي وُجدت.'
+                        : 'لم توجد أي قناة. إن لم يمكن إكماله فأوقف العلاج.'
                       : 'حُشيت القنوات كلها.'}
           </span>
           {offline ? (
@@ -380,7 +340,7 @@ export function CanalPage({
         lines={lines}
         onWork={put}
         onAdded={() => {
-          setAdded(true);
+          onNoted(words);
         }}
         onClose={() => {
           setShown(undefined);

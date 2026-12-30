@@ -1,7 +1,6 @@
 // What a later visit needs in sight: the line of the safety questions above the canals (B-03a 8), and
 // the stitches that are still in (B-03c 8).
 import { Badge, Button } from '@shifa/ui';
-import { useState } from 'react';
 import { askedTone, askedWords } from '../care/chips.tsx';
 import { askedOf, byRisk, type Care, confirmed, DOCTOR, lineOf } from '../care/model.ts';
 import { sameWaits } from '../care/said.tsx';
@@ -60,8 +59,15 @@ export function SafetyLine({
   );
 }
 
-export function Stitches({ signer }: { signer: string }) {
-  const [out, setOut] = useState(false);
+export function Stitches({
+  signer,
+  out,
+  onOut,
+}: {
+  signer: string;
+  out: boolean;
+  onOut: (out: boolean) => void;
+}) {
   return (
     <Box
       title="القطب"
@@ -80,7 +86,7 @@ export function Stitches({ signer }: { signer: string }) {
             variant="ghost"
             startIcon="restart"
             onClick={() => {
-              setOut(false);
+              onOut(false);
             }}
           >
             تراجع
@@ -90,7 +96,7 @@ export function Stitches({ signer }: { signer: string }) {
             size="sm"
             startIcon="check"
             onClick={() => {
-              setOut(true);
+              onOut(true);
             }}
           >
             أُزيلت القطب

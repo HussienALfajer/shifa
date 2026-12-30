@@ -75,6 +75,8 @@ export function Records({
       {lines.map((l) => {
         const detail = DETAIL[l.item];
         const said = l.fact?.detail;
+        // A begun canal is continued, finished, stopped or closed from its own page alone.
+        const going = begun !== undefined && l.layer === 'planned' && l.item === 'rootCanal';
         return (
           <li key={l.key} data-tone={toneOf(l)} className="record">
             <div className="what">
@@ -90,14 +92,14 @@ export function Records({
                   .join(' · ')}
               </span>
               <small>
-                {begun && l.item === 'rootCanal'
+                {going
                   ? `بدأ في ${begun.since} ولم يكتمل · ${begun.times} · ${begun.by}`
                   : `${statusOf(l)}${l.fact ? ` · ${l.fact.by}` : ''}`}
               </small>
             </div>
             {readOnly ? null : (
               <div className="does">
-                {onCanal && l.layer === 'planned' && l.item === 'rootCanal' ? (
+                {onCanal && going ? (
                   <button
                     type="button"
                     className="pill go"
@@ -105,7 +107,7 @@ export function Records({
                       onCanal(false);
                     }}
                   >
-                    {begun ? 'تابع سحب العصب' : 'ابدأ سحب العصب'}
+                    تابع سحب العصب
                   </button>
                 ) : null}
                 {l.layer === 'planned' ? (
@@ -113,25 +115,26 @@ export function Records({
                     type="button"
                     className="pill go"
                     onClick={() => {
-                      // A begun canal is finished by its own question, which names what is left.
-                      if (begun && onCanal && l.item === 'rootCanal') onCanal(true);
+                      if (going && onCanal) onCanal(true);
                       else onDone(l);
                     }}
                   >
                     {l.fact?.referred ? 'تم عنده' : 'تم اليوم'}
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className="round"
-                  aria-label={`المزيد عن ${l.name}`}
-                  onClick={() => {
-                    onMore(l);
-                  }}
-                >
-                  ⋯
-                </button>
-                {l.fact && !l.fact.now ? null : (
+                {going ? null : (
+                  <button
+                    type="button"
+                    className="round"
+                    aria-label={`المزيد عن ${l.name}`}
+                    onClick={() => {
+                      onMore(l);
+                    }}
+                  >
+                    ⋯
+                  </button>
+                )}
+                {going || (l.fact && !l.fact.now) ? null : (
                   <button
                     type="button"
                     className="round"

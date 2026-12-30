@@ -4,19 +4,30 @@ import { Button, Callout, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useRef, useState } from 'react';
 import { Before } from '../care/before.tsx';
 import { Head } from '../care/chips.tsx';
-import { type Care, TODAY } from '../care/model.ts';
+import type { Care } from '../care/model.ts';
 import type { Op } from '../care/op.ts';
 import { type Steps, useSteps } from '../care/steps.ts';
 import { Box } from '../plans/ask.tsx';
 import { Crumbs, Line } from '../plans/frame.tsx';
 import type { Money } from './asks.tsx';
 import type { Shown } from './canal-asks.tsx';
-import { CanalPage, type Notice } from './canal-page.tsx';
+import { CanalPage } from './canal-page.tsx';
 import { SafetyLine, Stitches } from './later.tsx';
-import { finished, PHASE, PLANNED, reopened, START, stands, type Work } from './model.ts';
-import { Back, CANAL, CutRows, cutOf, other, pullOf, signedFor, ToothRow } from './ops.tsx';
+import { finished, PLANNED, reopened, START, stands, type Work } from './model.ts';
+import type { Notice } from './notices.tsx';
+import { CANAL, CanalTooth, CutRows, cutOf, other, pullOf, signedFor } from './ops.tsx';
 import { OtherSurgery } from './other-surgery.tsx';
-import { doneToday, type Surgery, surgery, tooth, undone, type Way } from './surgery-model.ts';
+import {
+  doneToday,
+  going,
+  type Surgery,
+  surgery,
+  teethWords,
+  title,
+  tooth,
+  undone,
+  type Way,
+} from './surgery-model.ts';
 import { SurgeryPage } from './surgery-page.tsx';
 import { TestsPage } from './tests.tsx';
 import { NO_TESTS, type Tests, testLines } from './tests-model.ts';
@@ -49,7 +60,12 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
   const [page, setView] = useState<View>(scene.view);
   const [op, setOp] = useState(scene.op ?? CANAL);
   const [money, setMoney] = useState<Money>(scene.money ?? 'plan');
-  const [notices, setNotices] = useState(scene.notices ?? []);
+  const notices = scene.notices ?? [];
+  /** The lines each page has added to the visit's note. */
+  const [noted, setNoted] = useState<Readonly<Record<string, string>>>({});
+  const [marks, setMarks] = useState<readonly string[]>(['قبل العلاج', 'قياس الطول', '']);
+  const [out, setOut] = useState(false);
+  const [signedTeeth, setSignedTeeth] = useState<readonly number[]>([]);
   const [unlinked, setUnlinked] = useState(scene.unlinked ?? false);
   const [said, setSaid] = useState('');
   const [first, setFirst] = useState(scene.first);
@@ -99,11 +115,10 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
     },
   };
   const live = stands(w);
-  const bare = w.phase === 'finished' && w.canals.length === 0;
   const offline = notices.includes('offline');
   const acts = scene.reads === undefined;
   const lines = testLines(tests.now);
-  const planned = [38, 48].filter((n) => cutOf(cuts.now, n) < 0);
+  const planned = [38, 48].filter((n) => cutOf(cuts.now, n) < 0 && !(scene.stitches && n === 38));
   return (
     <div className="v-visit" ref={top}>
       <Crumbs
@@ -157,89 +172,55 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
             <div className="c-one">
               <h2 className="sr-only">الأسنان</h2>
               {scene.stitches ? (
-                <Stitches signer="سجّلتها د. سمر العلي في هذه الزيارة. تستطيع التراجع حتى التوقيع." />
+                <Stitches
+                  signer="سجّلتها د. سمر العلي في هذه الزيارة. تستطيع التراجع حتى التوقيع."
+                  out={out}
+                  onOut={setOut}
+                />
               ) : null}
-              <ToothRow
-                title="السن 46"
-                place="الرحى الأولى السفلية اليمنى"
-                name="معالجة لبّية لرحى"
-                badge={
-                  bare
-                    ? `أُنجز ${TODAY}، دون قنوات مسجّلة`
-                    : notices.includes('late')
-                      ? 'لم يكتمل منذ 44 يومًا'
-                      : live
-                        ? PHASE[w.phase][0]
-                        : PHASE.none[0]
-                }
-                tone={live ? PHASE[w.phase][1] : 'info'}
-              >
-                {live ? (
-                  <Button
-                    variant={w.phase === 'open' ? 'primary' : 'secondary'}
-                    onClick={() => {
-                      go('canal');
-                    }}
-                  >
-                    {bare && acts
-                      ? 'سجّل القنوات'
-                      : acts && w.phase === 'open'
-                        ? 'تابع سحب العصب'
-                        : 'افتح العلاج'}
-                  </Button>
-                ) : acts ? (
-                  <Button
-                    variant="primary"
-                    onClick={() => {
-                      open(CANAL);
-                    }}
-                  >
-                    ابدأ سحب العصب
-                  </Button>
-                ) : null}
-                {acts && (!live || w.phase === 'open') ? (
-                  <Button
-                    startIcon="check"
-                    onClick={() => {
-                      if (live) {
-                        go('canal');
-                        setFirst({ what: 'finish' });
-                      } else open({ ...CANAL, done: true });
-                    }}
-                  >
-                    تم اليوم
-                  </Button>
-                ) : null}
-                {acts && w.phase === 'finished' ? (
-                  <Back
-                    onBack={() => {
-                      work.put(reopened(w));
-                      setSaid(
-                        bare
-                          ? 'تراجعت: عاد سحب عصب السن 46 مخططًا له، ولم يبقَ شيء في الحساب.'
-                          : 'تراجعت: عاد سحب عصب السن 46 «بدأ ولم يكتمل».',
-                      );
-                    }}
-                  />
-                ) : null}
-                <Button
-                  onClick={() => {
-                    go('tests');
-                  }}
-                >
-                  اختبارات العصب
-                </Button>
-              </ToothRow>
+              <CanalTooth
+                work={w}
+                acts={acts}
+                late={notices.includes('late')}
+                onOpen={() => {
+                  go('canal');
+                }}
+                onStart={(done) => {
+                  open({ ...CANAL, done });
+                }}
+                onFinish={() => {
+                  go('canal');
+                  setFirst({ what: 'finish' });
+                }}
+                onBack={() => {
+                  const next = reopened(w);
+                  work.put(next);
+                  work.settle('');
+                  setSaid(
+                    next.phase === 'none'
+                      ? 'تراجعت: عاد سحب عصب السن 46 مخططًا له، ولم يبقَ شيء في الحساب.'
+                      : 'تراجعت: عاد سحب عصب السن 46 «بدأ ولم يكتمل».',
+                  );
+                }}
+                onTests={() => {
+                  go('tests');
+                }}
+              />
               <CutRows
                 cuts={cuts.now}
+                gone={scene.stitches ? [38] : []}
                 acts={acts}
                 onStart={(n, done) => {
-                  open(pullOf(n, planned, done));
+                  open(pullOf(n, planned, signedTeeth, done));
                 }}
                 onOpen={openCut}
                 onUndo={(i) => {
                   cuts.put(cuts.now.map((x, k) => (k === i ? undone(x) : x)));
-                  setSaid('تراجعت عن «تم اليوم». بقيت الملاحظة مفتوحة، ولم يُحسب شيء.');
+                  cuts.settle('');
+                  const was = cuts.now[i];
+                  setSaid(
+                    `تراجعت عن قلع ${was ? teethWords(going(was)) : ''}. بقيت الملاحظة مفتوحة، ولم يُحسب شيء.`,
+                  );
                 }}
               />
               {acts ? (
@@ -262,6 +243,10 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
               steps={tests}
               reads={scene.reads}
               offline={offline}
+              noted={noted['tests']}
+              onNoted={(words) => {
+                setNoted({ ...noted, tests: words });
+              }}
               canStart={!live && acts}
               onStart={() => {
                 open(CANAL);
@@ -288,6 +273,7 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
               reach={offline ? 'offline' : 'online'}
               onSigned={(teeth) => {
                 setOp(signedFor(op, teeth));
+                setSignedTeeth([...signedTeeth, ...teeth]);
               }}
               onCare={care.put}
               onUndo={care.undo}
@@ -360,9 +346,12 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
                 </Box>
               }
               onMoney={setMoney}
-              onNotice={(n) => {
-                setNotices(notices.filter((x) => x !== n));
+              noted={noted['canal']}
+              onNoted={(canal) => {
+                setNoted({ ...noted, canal });
               }}
+              marks={marks}
+              onMarks={setMarks}
               onBack={() => {
                 go('teeth');
               }}
@@ -375,6 +364,14 @@ export function ToothVisit({ scene }: { scene: ToothScene }) {
               charged={scene.charged ?? 'جراحي'}
               reads={scene.reads === 'signed' ? 'signed' : undefined}
               offline={offline}
+              noted={noted[title(cutSteps.now)]}
+              onNoted={(words) => {
+                setNoted({ ...noted, [title(cutSteps.now)]: words });
+              }}
+              onMistake={(why) => {
+                cuts.put(cuts.now.filter((_, i) => i !== at));
+                go('teeth', `أُغلقت ملاحظة ${title(cutSteps.now)}. السبب: ${why}.`);
+              }}
               onBack={() => {
                 go('teeth');
               }}

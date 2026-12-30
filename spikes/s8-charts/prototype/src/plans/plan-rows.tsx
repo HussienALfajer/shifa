@@ -126,8 +126,8 @@ export function Row({
                 <MenuItem value="later" disabled={item.phase === 2}>
                   انقله إلى المرحلة التالية
                 </MenuItem>
-                <MenuItem value="out" danger>
-                  أخرجه من الخطة
+                <MenuItem value="out" danger disabled={item.begun !== undefined}>
+                  {item.begun ? 'بدأت، فلا تخرج من الخطة' : 'أخرجه من الخطة'}
                 </MenuItem>
               </>
             )}

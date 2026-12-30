@@ -33,7 +33,7 @@ No permission key is added, and every migration only adds, so no pull request of
 ## Decisions
 The order: the questions first, because canals and surgery ask for them.
 
-Checkpoint 1, drawn and waiting for approval:
+Checkpoint 1, approved by the owner on 2026-12-30:
 - 25 questions, 27 for a woman, in six groups; pregnancy and breastfeeding are asked anew at every visit, and no press confirms them.
 - An answer never replaces what stood in the file. Another name stands beside the old one, which only a doctor ends, with a reason; a severe allergy never turns mild by an answer.
 - Answers of another day are «known», shown with their day; only today's count as confirmed. «لا تغيير» waits for the name of who answers, and for an answer about a medicine prescribed here after a "no".
@@ -44,8 +44,21 @@ Checkpoint 1, drawn and waiting for approval:
 - An examination made offline and refused is taken into today's visit beside today's own examination, never into it.
 - `AlertChip` of `@shifa/ui` needs a kind for each new danger (B-03-04).
 
+Checkpoint 2, drawn and waiting for approval:
+- The page before an extraction, approved in checkpoint 1, gains the right tooth (B-03c 2): number, name, side, reason and last x-ray. Every planned extraction stands there with a tick, and the button names each chosen tooth with its side. This also decides which teeth make one operation.
+- A value of an earlier visit is told with its day and dentist and never looks pressed; a press is always a word of today. The same value measured again is a new value. A correction is a press of its own, with a reason.
+- One press sets the state of every canal that was found; medicament, technique and sealer are said once for the canals of a state.
+- A canal that was not found is never counted as filled.
+- Finished in a visit is still open to the pen until signing. «تراجع عن «اكتمل»» and «تراجع عن «تم اليوم»» are buttons of their own; «تراجع» takes back what was written and nothing greater.
+- Two dentists on one canal, and a consent that changed between two sessions, wait for an answer before «اكتمل». Both values stay with their authors.
+- A begun canal has no «⋯» and no removal on the mouth or in the plan: it is continued, finished, stopped or closed as begun by mistake from its own page.
+- After «تم اليوم» the surgery note changes neither the tooth nor the bill. A note opened by mistake is closed with a reason, as a canal is.
+- Every other surgery has a note and a row of its own.
+
+For the written contract, not drawn: the mark on an old day, in print and in the tooth's history; what an assistant may press; a surgery note or a test refused after it was made offline, which is shown as a session «لم تُربط بعد» is.
+
 ## Locked test changes
 None.
 
 ## Stopped at
-Checkpoint 1 is built in `spikes/s8-charts/prototype/src/care/` (`vite build --mode care`, one file) and waits for the owner. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.
+Checkpoint 2 is built in `spikes/s8-charts/prototype/src/canal/` and waits for the owner, beside checkpoint 1 in `src/care/` (`vite build --mode care`, one file). The owner asked on 2026-12-31 that this slice be finished and nothing be started after it: the build of B-03 waits for the owner's word. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.

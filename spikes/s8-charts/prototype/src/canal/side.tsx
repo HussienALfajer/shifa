@@ -8,7 +8,6 @@ import {
   MenuItem,
   MenuTrigger,
 } from '@shifa/ui';
-import { useState } from 'react';
 import { TODAY } from '../care/model.ts';
 import { Box } from '../plans/ask.tsx';
 import { filmOf } from '../visit/film.tsx';
@@ -36,8 +35,18 @@ export function Sessions({ before }: { before: readonly Session[] }) {
 }
 
 const MARKS = ['قبل العلاج', 'قياس الطول', 'قياس القمع', 'بعد الحشو'];
-export function Films({ tooth, readOnly }: { tooth: number; readOnly: boolean }) {
-  const [marks, setMarks] = useState<readonly string[]>(['قبل العلاج', 'قياس الطول', '']);
+export function Films({
+  tooth,
+  readOnly,
+  marks,
+  onMarks,
+}: {
+  tooth: number;
+  readOnly: boolean;
+  /** What each x-ray is, in the order of the pictures. */
+  marks: readonly string[];
+  onMarks: (marks: readonly string[]) => void;
+}) {
   return (
     <Box title="صور السن">
       <ul className="k-films">
@@ -62,7 +71,7 @@ export function Films({ tooth, readOnly }: { tooth: number; readOnly: boolean })
               {readOnly ? null : (
                 <Menu
                   onAction={(v) => {
-                    setMarks(marks.map((x, at) => (at === i ? v : x)));
+                    onMarks(marks.map((x, at) => (at === i ? v : x)));
                   }}
                 >
                   <MenuTrigger

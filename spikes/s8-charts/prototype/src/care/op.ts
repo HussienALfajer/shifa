@@ -1,4 +1,5 @@
 // What is about to be done, and to which teeth: read by the page before the work and by the note.
+import { toothName } from '../words.ts';
 import type { Work } from './model.ts';
 
 export interface OpTooth {
@@ -60,6 +61,7 @@ export function only(op: Op, off: readonly number[]): Op {
     ...op,
     teeth,
     tooth: teeth.map((t) => String(t.n)).join(' و'),
+    place: teeth.map((t) => toothName(t.n)).join('، و'),
     charge: op.each
       ? `${String(op.each * teeth.length).replace(/\B(?=(\d{3})+$)/g, ',')} ل.ت`
       : op.charge,

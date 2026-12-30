@@ -123,6 +123,8 @@ export const PHASE: Readonly<
   over: ['انتهى: قُلع السن', 'neutral'],
   mistake: ['بدأ خطأً', 'neutral'],
 };
+/** Two dentists wrote on one canal; the patient withdrew the consent. */
+export type Asks = 'clash' | 'consent';
 export interface Work {
   canals: readonly Canal[];
   before: readonly Session[];
@@ -136,6 +138,8 @@ export interface Work {
   bare?: boolean;
   /** What was answered when the consent had changed between two sessions. */
   consent?: string;
+  /** What must be answered before going on; it comes back when the answer is taken back. */
+  asks?: readonly Asks[];
 }
 /** A treatment stands on the tooth. */
 export const stands = (w: Work) => !['none', 'mistake'].includes(w.phase);
@@ -160,6 +164,11 @@ export const wroteToday = (w: Work) =>
   w.canals.some((c) => Object.values(c.has).some((all) => all[0]?.day === TODAY)) ||
   [w.now.numb, w.now.dam, w.now.wash, w.now.cover, w.now.next].some((v) => v !== '');
 
+/** The question was answered. */
+export const answered = (w: Work, ask: Asks): Work => ({
+  ...w,
+  asks: (w.asks ?? []).filter((a) => a !== ask),
+});
 export const LOW = 8;
 export const HIGH = 35;
 /** What a length that cannot be was meant to be, when a dot slipped. */
@@ -172,6 +181,9 @@ export function lengthDoubt(text: string): { ask: string; meant?: string } | und
     ...(meant === undefined ? {} : { meant: String(Math.round(meant * 10) / 10) }),
   };
 }
+/** Lengths that cannot be, and were left so. */
+export const oddLength = (w: Work) =>
+  live(w).filter((c) => lengthDoubt(valueOf(c, 'length')) !== undefined);
 export const mm = (v: string) => `\u2066${v}\u2069 مم`;
 export const latin = (v: string) => `\u2066${v}\u2069`;
 
@@ -204,7 +216,8 @@ export const canalLine = (c: Canal) => {
     ...(state ? [stateName(state)] : []),
     ...(old ? [`الطول العامل ${mm(old.v)} كما قاسه ${old.by} في ${old.day}`] : []),
     ...FIELD.flatMap(([f, name]) => {
-      const v = f === 'drug' && filled ? '' : todayOf(c, f);
+      const fits = f === 'drug' ? !filled : f === 'fill' || f === 'sealer' ? filled : true;
+      const v = fits ? todayOf(c, f) : '';
       return v ? [`${name} ${f === 'length' ? mm(v) : latin(v)}`] : [];
     }),
   ].join('، ');
@@ -266,6 +279,7 @@ export function reopened(w: Work): Work {
     now: w.now,
     phase: 'open',
     ...(w.consent ? { consent: w.consent } : {}),
+    ...(w.asks ? { asks: w.asks } : {}),
     ...(w.bill === 'before' ? { bill: 'before' as const } : {}),
   };
 }

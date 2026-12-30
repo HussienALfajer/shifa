@@ -276,7 +276,7 @@ export function Before({
               <Line icon="warning" tone="warn">
                 {op.consent === 'none'
                   ? unsignedOf(op) !== ''
-                    ? `لا موافقة موقّعة على السن ${unsignedOf(op)}. الموافقة على البقية وُقّعت في ${op.signed}.`
+                    ? `لا موافقة موقّعة على السن ${unsignedOf(op)}.${(op.teeth ?? []).some((t) => !t.unsigned) ? ` الموافقة على البقية وُقّعت في ${op.signed}.` : ''}`
                     : 'لا موافقة موقّعة على هذا العمل.'
                   : 'لا موافقة على هذا الجهاز، وقد تكون موقّعة على جهاز آخر.'}
               </Line>

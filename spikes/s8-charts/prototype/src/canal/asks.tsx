@@ -4,7 +4,18 @@ import { useState } from 'react';
 import { Ask, Pairs } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { Chips } from './field.tsx';
-import { type Canal, live, missing, nameOf, noLength, unfilled, type Work } from './model.ts';
+import {
+  type Canal,
+  live,
+  missing,
+  mm,
+  nameOf,
+  noLength,
+  oddLength,
+  unfilled,
+  valueOf,
+  type Work,
+} from './model.ts';
 
 /** A reason, picked or typed. */
 export function Why({
@@ -110,6 +121,7 @@ export function Finish({
   const left = unfilled(work);
   const lost = missing(work);
   const bare = noLength(work);
+  const odd = oddLength(work);
   const ready = left.length === 0 && live(work).length > 0;
   const act =
     paid || money === 'agreed' || bill === 'free' ? 'اكتمل' : 'اكتمل، وأضف 60 دولارًا إلى الحساب';
@@ -137,6 +149,11 @@ export function Finish({
       {lost.length > 0 ? <Line icon="info">{`مسدودة أو لم توجد: ${names(lost)}.`}</Line> : null}
       {bare.length > 0 ? (
         <Line icon="warning" tone="warn">{`حُشيت دون طول مكتوب: ${names(bare)}.`}</Line>
+      ) : null}
+      {odd.length > 0 ? (
+        <Line icon="warning" tone="warn">
+          {`طول خارج المعتاد: ${odd.map((c) => `${nameOf(c)} ${mm(valueOf(c, 'length'))}`).join('، ')}.`}
+        </Line>
       ) : null}
       {money === 'none' && !paid ? (
         <RadioGroup label="ما يُحسب، بسعر اليوم" value={bill} onValueChange={setBill}>

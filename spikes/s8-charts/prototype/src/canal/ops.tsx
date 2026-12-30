@@ -5,8 +5,9 @@ import { TODAY } from '../care/model.ts';
 import { type Op, sideOf } from '../care/op.ts';
 import { Box } from '../plans/ask.tsx';
 import { toothName } from '../words.ts';
+import { PHASE, stands, type Work } from './model.ts';
 import type { Chosen } from './other-surgery.tsx';
-import { going, type Surgery, title } from './surgery-model.ts';
+import { going, type Surgery, teethWords, title } from './surgery-model.ts';
 
 export const CANAL: Op = {
   kind: 'canal',
@@ -34,16 +35,26 @@ export const PULLS: Op = {
   ],
 };
 /** The operation opened from one planned tooth: that one first and ticked, the others beside it. */
-export const pullOf = (n: number, left: readonly number[], done = false): Op => {
+export const pullOf = (
+  n: number,
+  left: readonly number[],
+  /** Signed for in this visit, before the operation began. */
+  signed: readonly number[],
+  done: boolean,
+): Op => {
   const all = (PULLS.teeth ?? []).filter((t) => left.includes(t.n));
   const teeth = all
-    .map((t) => ({ ...t, also: t.n !== n }))
+    .map(({ unsigned, ...t }) => ({
+      ...t,
+      ...(unsigned && !signed.includes(t.n) ? { unsigned } : {}),
+      also: t.n !== n,
+    }))
     .toSorted((a, b) => Number(b.n === n) - Number(a.n === n));
   return {
     ...PULLS,
     done,
     tooth: String(n),
-    place: n === 48 ? 'الرحى الثالثة السفلية اليمنى (ضرس العقل)' : PULLS.place,
+    place: toothName(n),
     teeth,
   };
 };
@@ -104,10 +115,10 @@ export const signedFor = (op: Op, teeth: readonly number[]): Op => ({
     : {}),
 });
 
-export function Back({ onBack }: { onBack: () => void }) {
+export function Back({ what, onBack }: { what: string; onBack: () => void }) {
   return (
     <Button variant="ghost" startIcon="restart" onClick={onBack}>
-      تراجع
+      {`تراجع عن ${what}`}
     </Button>
   );
 }
@@ -119,18 +130,26 @@ export const cutOf = (cuts: readonly Surgery[], n: number) =>
 /** Each planned extraction with its own state, then every other surgery with its note. */
 export function CutRows({
   cuts,
+  gone,
   acts,
   onStart,
   onOpen,
   onUndo,
 }: {
   cuts: readonly Surgery[];
+  /** Out since an earlier visit. */
+  gone: readonly number[];
   acts: boolean;
   onStart: (n: number, done: boolean) => void;
   onOpen: (i: number) => void;
   onUndo: (i: number) => void;
 }) {
-  const teeth = [...new Set([38, 48, ...cuts.flatMap((s) => s.teeth.map((t) => t.n))])];
+  const teeth = [
+    ...new Set([
+      ...[38, 48].filter((n) => !gone.includes(n)),
+      ...cuts.flatMap((s) => s.teeth.map((t) => t.n)),
+    ]),
+  ];
   return (
     <>
       {teeth.map((n) => {
@@ -157,6 +176,7 @@ export function CutRows({
                 </Button>
                 {done && acts ? (
                   <Back
+                    what={`قلع ${teethWords(going(s))}`}
                     onBack={() => {
                       onUndo(i);
                     }}
@@ -207,5 +227,78 @@ export function CutRows({
         ) : null,
       )}
     </>
+  );
+}
+
+/** The tooth whose canals are treated: planned, begun, or done with or without its page. */
+export function CanalTooth({
+  work: w,
+  acts,
+  late,
+  onOpen,
+  onStart,
+  onFinish,
+  onBack,
+  onTests,
+}: {
+  work: Work;
+  acts: boolean;
+  late: boolean;
+  onOpen: () => void;
+  onStart: (done: boolean) => void;
+  /** «تم اليوم» of a begun one: the same question as on its page. */
+  onFinish: () => void;
+  onBack: () => void;
+  onTests: () => void;
+}) {
+  const live = stands(w);
+  const bare = w.phase === 'finished' && w.canals.length === 0;
+  const [word, tone] = PHASE[live ? w.phase : 'none'];
+  return (
+    <ToothRow
+      title={`السن 46، ${sideOf(46).join(' ')}`}
+      place={toothName(46)}
+      name="معالجة لبّية لرحى"
+      badge={
+        bare
+          ? `أُنجز ${TODAY}، دون قنوات مسجّلة`
+          : late && w.phase === 'open'
+            ? 'لم يكتمل منذ 44 يومًا'
+            : word
+      }
+      tone={tone}
+    >
+      {live ? (
+        <Button variant={w.phase === 'open' ? 'primary' : 'secondary'} onClick={onOpen}>
+          {bare && acts
+            ? 'سجّل القنوات'
+            : acts && w.phase === 'open'
+              ? 'تابع سحب العصب'
+              : 'افتح العلاج'}
+        </Button>
+      ) : acts ? (
+        <Button
+          variant="primary"
+          onClick={() => {
+            onStart(false);
+          }}
+        >
+          ابدأ سحب العصب
+        </Button>
+      ) : null}
+      {acts && (!live || w.phase === 'open') ? (
+        <Button
+          startIcon="check"
+          onClick={() => {
+            if (live) onFinish();
+            else onStart(true);
+          }}
+        >
+          تم اليوم
+        </Button>
+      ) : null}
+      {acts && w.phase === 'finished' ? <Back what="«اكتمل»" onBack={onBack} /> : null}
+      <Button onClick={onTests}>اختبارات العصب</Button>
+    </ToothRow>
   );
 }

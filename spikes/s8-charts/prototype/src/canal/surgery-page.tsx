@@ -1,12 +1,13 @@
 // The surgery note: what happened to each tooth, then what is said once for the whole operation. It
 // never takes a tooth out by itself: «تم اليوم» does.
-import { Badge, Button, Callout, Icon } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+import { Badge, Button, Callout, Icon, Menu, MenuContent, MenuItem, MenuTrigger } from '@shifa/ui';
+import { useState } from 'react';
 import { BackBar } from '../care/asking.tsx';
 import { NoteDialog } from '../care/exam.tsx';
 import type { Steps } from '../care/steps.ts';
 import { Box, Pairs } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
+import { Why } from './asks.tsx';
 import {
   differs,
   doneToday,
@@ -38,7 +39,9 @@ export function SurgeryPage({
   charged,
   reads,
   offline = false,
-  notice,
+  noted,
+  onNoted,
+  onMistake,
   onBack,
 }: {
   steps: Steps<Surgery>;
@@ -46,17 +49,23 @@ export function SurgeryPage({
   charged: Way;
   reads?: 'signed' | undefined;
   offline?: boolean;
-  notice?: ReactNode;
+  noted: string | undefined;
+  onNoted: (words: string) => void;
+  /** Begun by mistake: the note is closed, with a reason. */
+  onMistake: (why: string) => void;
   onBack: () => void;
 }) {
   const s = steps.now;
   const [note, setNote] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [wrongly, setWrongly] = useState(false);
   const put = (next: Surgery, typing?: string) => {
-    setAdded(false);
     steps.put(next, typing);
+    // «تم اليوم» has its own way back: «تراجع» is for what was written.
+    if (next.done !== s.done) steps.settle('');
   };
   const lines = surgeryLines(s);
+  const words = lines.join('\n');
+  const added = noted === words;
   const out = going(s);
   const stay = staying(s);
   const wrong = differs(s, charged);
@@ -100,7 +109,6 @@ export function SurgeryPage({
           الملاحظة محفوظة مشفّرة على هذا الجهاز، وتُرسل بعد القلع نفسه حين تعود الشبكة.
         </Callout>
       ) : null}
-      {notice}
       {s.done && !readOnly ? (
         <Callout tone="success" title={s.other ? 'تم اليوم' : `سُجّل ${teethWords(out)} مقلوعًا`}>
           {`${price ? `أُضيف ${price} إلى حساب الزيارة. ` : 'لم يُضف شيء إلى الحساب: ما كُتب بالكلمات لا سعر له، فأضف خدمة إن أردت. '}${stay.length > 0 ? `بقي قلع ${teethWords(stay)} مخططًا له. ` : ''}${mustOff(s) ? `القطب باقية حتى ${s.off}. ` : ''}يمكنك إكمال الملاحظة والتراجع حتى توقّع الزيارة.`}
@@ -189,19 +197,26 @@ export function SurgeryPage({
           >
             {added ? 'أُضيف إلى الملاحظة' : 'أضف إلى الملاحظة'}
           </Button>
+          {s.done ? (
+            <Button
+              variant="ghost"
+              size="lg"
+              startIcon="restart"
+              onClick={() => {
+                put(undone(s));
+              }}
+            >
+              تراجع عن «تم اليوم»
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="lg"
             startIcon="restart"
-            disabled={steps.undo === undefined && !s.done}
-            onClick={() => {
-              setAdded(false);
-              // Left and come back to: «تم اليوم» can be taken back until signing.
-              if (steps.undo) steps.undo();
-              else steps.put(undone(s));
-            }}
+            disabled={steps.undo === undefined}
+            onClick={steps.undo}
           >
-            تراجع
+            {s.done ? 'تراجع عن آخر كتابة' : 'تراجع'}
           </Button>
           <span className="text-caption text-text-muted">
             {`${kind.length > 0 ? `اختر نوع قلع ${teethWords(kind)}: هو وحده المطلوب. ` : ''}${
@@ -217,14 +232,38 @@ export function SurgeryPage({
           ) : (
             <Icon name="cloud-check" label="محفوظ" />
           )}
+          {s.done ? null : (
+            <Menu
+              onAction={() => {
+                setWrongly(true);
+              }}
+            >
+              <MenuTrigger icon="dots" variant="ghost" aria-label="خيارات العملية" />
+              <MenuContent>
+                <MenuItem value="mistake">بدأت خطأً</MenuItem>
+              </MenuContent>
+            </Menu>
+          )}
         </section>
       )}
+      {wrongly ? (
+        <Why
+          title="بدأت العملية خطأً؟"
+          text="تُغلق الملاحظة، ويعود كل سن كما كان. يبقى مقروءًا في تاريخه أن ملاحظة فُتحت وأُغلقت، ولماذا."
+          ok="أغلق الملاحظة"
+          offered={['سن أو مكان آخر هو المقصود', 'ضغطة غير مقصودة']}
+          onOk={onMistake}
+          onClose={() => {
+            setWrongly(false);
+          }}
+        />
+      ) : null}
       {note ? (
         <NoteDialog
           lines={lines}
           section="المعاينة والإجراء"
           onAdd={() => {
-            setAdded(true);
+            onNoted(words);
             setNote(false);
           }}
           onClose={() => {

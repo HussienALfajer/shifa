@@ -125,6 +125,8 @@ export function TestsPage({
   steps,
   reads,
   offline = false,
+  noted,
+  onNoted,
   canStart,
   onStart,
   onBack,
@@ -132,6 +134,8 @@ export function TestsPage({
   steps: Steps<Tests>;
   reads?: 'signed' | 'other' | undefined;
   offline?: boolean;
+  noted: string | undefined;
+  onNoted: (words: string) => void;
   /** No canal treatment is open on this tooth yet. */
   canStart: boolean;
   onStart: () => void;
@@ -141,11 +145,9 @@ export function TestsPage({
   const main = all.teeth[0] ?? '46';
   const [on, setOn] = useState(main);
   const [note, setNote] = useState(false);
-  const [added, setAdded] = useState(false);
   const tooth = all.teeth.includes(on) ? on : main;
   const readOnly = reads !== undefined;
   const put = (next: Tests, typing?: string) => {
-    setAdded(false);
     steps.put(next, typing);
   };
   const write = (t: TestId | 'sinus', v: string, typing?: string) => {
@@ -153,6 +155,8 @@ export function TestsPage({
   };
   const free = BESIDE.filter(([n]) => !all.teeth.includes(n));
   const lines = testLines(all);
+  const words = lines.join('\n');
+  const added = noted === words;
   const [old, ...older] = all.before;
   return (
     <>
@@ -311,7 +315,6 @@ export function TestsPage({
             startIcon="restart"
             disabled={steps.undo === undefined}
             onClick={() => {
-              setAdded(false);
               steps.undo?.();
             }}
           >
@@ -328,7 +331,7 @@ export function TestsPage({
           lines={lines}
           section="المعاينة والإجراء"
           onAdd={() => {
-            setAdded(true);
+            onNoted(words);
             setNote(false);
           }}
           onClose={() => {

@@ -83,8 +83,10 @@ export const CANALS_OF: readonly Case[] = [
   at('canal-slip', 'طول لا يمكن أن يكون صحيحًا', {
     work: edit(SECOND, 'MB', (c) => written(c, 'length', '195')),
   }),
-  at('canal-clash', 'كتب طبيبان على قناة واحدة', { work: SECOND, notices: ['clash'] }),
-  at('canal-consent', 'سحب المريض موافقته بين جلستين', { work: SECOND, notices: ['consent'] }),
+  at('canal-clash', 'كتب طبيبان على قناة واحدة', { work: { ...SECOND, asks: ['clash'] } }),
+  at('canal-consent', 'سحب المريض موافقته بين جلستين', {
+    work: { ...SECOND, asks: ['consent'] },
+  }),
   at('canal-late', 'لم يكتمل منذ أسابيع', { work: LATE, notices: ['late'] }),
   at('canal-offline', 'دون اتصال', { work: WORKING, notices: ['offline'] }),
   at('canal-unlinked', 'جلسة لم تُربط بعد', { view: 'teeth', work: SECOND, unlinked: true }),
