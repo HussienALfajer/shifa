@@ -98,7 +98,10 @@ export type IdentityEvent =
       event: 'auth.patient_sign_in_waits';
       data: { as: SignInWaitsAs; state: 'waiting' | 'stopped' } & ByWord;
     }
-  | { event: 'auth.patient_deletion_waits'; data: { state: 'waiting' | 'stopped' } & ByWord };
+  | { event: 'auth.patient_deletion_waits'; data: { state: 'waiting' | 'stopped' } & ByWord }
+  // B-02-11 (target: the account): the phone's own code after a reception's word; which session, and
+  // the clinic whose word had opened it.
+  | { event: 'auth.patient_session_proven'; data: { sessionId: string; clinicId: string } };
 
 /** The clinic whose reception confirmed the phone, and its claim; null: the phone proved itself. */
 type ByWord = Record<'clinicId' | 'claimId', string | null>;

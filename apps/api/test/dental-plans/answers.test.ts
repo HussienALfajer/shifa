@@ -255,6 +255,20 @@ describe('who says it (criterion 13)', () => {
     expect(yes.answers[0]?.guardian).toEqual(guardian);
   });
 
+  it('an age that was typed is a child’s until it is surely 18', async () => {
+    const { plan, patientId, a } = await offer();
+    const typed = (years: number) =>
+      bornOn(patientId, `${String(Number(DAY.slice(0, 4)) - years)}${DAY.slice(4)}`, true);
+    // «17» typed today: they turn 18 within a year, on a day nobody knows (OD-345).
+    await typed(17);
+    expect(refusal(await answerRaw(w, me, plan, [[a, 'yes']]))).toEqual([
+      ...[400, 'validation_failed', 'guardian_needed'],
+    ]);
+    // «18» typed today is 18 at least.
+    await typed(18);
+    expect((await said(w, me, plan, [[a, 'yes']])).answers[0]?.guardian).toBeNull();
+  });
+
   it('a signature is kept as a picture of the answer, once, and not at all when it is refused', async () => {
     const { plan, patientId, a, b } = await offer();
     const before = await signatures();

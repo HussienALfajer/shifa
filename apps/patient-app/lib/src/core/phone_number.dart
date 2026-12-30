@@ -52,7 +52,8 @@ String phoneText(String phone) {
     ];
     return ltr(parts.join('\u00a0'));
   }
-  return ltr(phone);
+  // Masked by the server, «+963 ••• ••• 123»: never broken over two lines.
+  return ltr(phone.replaceAll(' ', '\u00a0'));
 }
 
 /// «+963930000100» in groups, «+963 930 000 100»: a number that anybody may

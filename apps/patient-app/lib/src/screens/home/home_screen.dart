@@ -18,6 +18,7 @@ import 'package:patient_app/src/screens/appointments/visit_card.dart';
 import 'package:patient_app/src/screens/appointments/visit_parts.dart';
 import 'package:patient_app/src/screens/doctor/doctor_words.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
+import 'package:patient_app/src/screens/one_clinic.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/shell/bell.dart';
 import 'package:patient_app/src/screens/turn/live.dart';
@@ -61,9 +62,9 @@ class HomeScreen extends ConsumerWidget {
           for (final today in home.turns)
             TodayCard(today, old: old, key: ValueKey(today.appointment.id)),
           ..._next(context, ref, home),
-          if (ref.watch(accountProvider).value?.inOneClinic ?? false)
-            Say.quiet(words.patientAppHomeOneClinic),
           if (home.papers.isNotEmpty) _papers(context, ref, home),
+          if (ref.watch(accountProvider).value?.inOneClinic ?? false)
+            const OneClinicNote(),
           ..._ways(context, home, offline: offline),
         ],
       ],

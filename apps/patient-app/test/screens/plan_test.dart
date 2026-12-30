@@ -13,7 +13,9 @@ import '../support/app.dart';
 import '../support/file_answers.dart';
 import '../support/plan_answers.dart';
 import '../support/plan_screen.dart';
+import '../support/settings_answers.dart';
 import '../support/shots.dart';
+import '../support/visit_steps.dart';
 import 'file_pictures_test.dart' show goOffline;
 import 'mouth_test.dart' show kept;
 import 'plan_pictures_test.dart';
@@ -358,10 +360,19 @@ void main() {
     });
 
     testWidgets('until the number is proven', (tester) async {
-      await openPlan(tester, planApp(copy: readOnly('phone_unproven')));
+      final app = unproven(planApp(copy: readOnly('phone_unproven')));
+      await openPlan(tester, app);
       expect(find.byType(ShifaAnswerButton), findsNothing);
-      await press(tester, 'افتح «حسابي»');
+      await press(tester, 'أثبت رقمي');
       expect(find.byType(PlanPage), findsNothing);
+      await press(tester, 'أعطني الرمز');
+      // The plan is there again, and now it is answered.
+      proveNumber(app);
+      app.api.answers[planPath] = planApp().api.answers[planPath]!;
+      await pass(tester, const Duration(seconds: 3));
+      expect(find.textContaining('تأكدنا أن الرقم معك'), findsOneWidget);
+      expect(find.byType(PlanPage), findsOneWidget);
+      expect(find.byType(ShifaAnswerButton), findsWidgets);
     });
   });
 

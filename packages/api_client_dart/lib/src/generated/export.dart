@@ -1495,6 +1495,7 @@ export 'models/session_list.dart';
 export 'models/session_member.dart';
 export 'models/session_movement.dart';
 export 'models/session_movement_kind.dart';
+export 'models/session_proof.dart';
 export 'models/session_role.dart';
 export 'models/session_role_assignment.dart';
 export 'models/session_state.dart';

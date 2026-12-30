@@ -82,6 +82,9 @@ abstract final class Routes {
   /// «رقم هاتفي».
   static const phone = '/account/phone';
 
+  /// The account's own number, proven from this phone.
+  static const phoneProof = '/account/phone/proof';
+
   /// «الخصوصية».
   static const privacy = '/account/privacy';
 

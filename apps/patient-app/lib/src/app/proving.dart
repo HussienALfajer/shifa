@@ -5,6 +5,7 @@ import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/session_proof.dart';
 import 'package:patient_app/src/app/sign_in.dart';
 import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
@@ -16,6 +17,10 @@ enum ProofFor {
 
   /// The account's own number, before the account is deleted.
   deletion,
+
+  /// The account's own number, which only a clinic has confirmed: the whole
+  /// account opens here (ADR-0069).
+  session,
 }
 
 /// How a proof stands.
@@ -60,6 +65,9 @@ class Proving {
 
   /// The account has the number.
   final bool moved;
+
+  /// Whether the number is known to be theirs.
+  bool get proven => proof == ProofState.verified;
 
   /// Whether the number was given and its proof is under way.
   bool get begun => code != null || trouble != null;
@@ -107,8 +115,10 @@ class ProvingNotifier extends Notifier<Proving> {
       final code = await switch (what) {
         ProofFor.newPhone => _repository.startPhoneChange(phone!),
         ProofFor.deletion => _repository.startDeletionProof(),
+        ProofFor.session => _repository.startSessionProof(),
       };
       if (ref.mounted) state = Proving(phone: phone, code: code);
+      if (ref.mounted && what == ProofFor.session) await ref.keepProof(code);
     } on TooManyError catch (error) {
       final wait = error.retryAfter;
       _trouble(
@@ -117,6 +127,10 @@ class ProvingNotifier extends Notifier<Proving> {
         error.until ?? (wait == null ? null : _now.add(wait)),
       );
     } on RefusedError catch (error) {
+      // Proven meanwhile, by a proof whose answer did not reach this phone.
+      if (what == ProofFor.session && error.code == 'conflict') {
+        return _whole();
+      }
       if (error.code != 'verification_down') rethrow;
       _trouble(phone, SignInTrouble.down);
     }
@@ -167,8 +181,10 @@ class ProvingNotifier extends Notifier<Proving> {
         state.used ||
         state.moved ||
         state.proof == ProofState.expired ||
-        (what == ProofFor.deletion && state.proof == ProofState.verified);
+        (what != ProofFor.newPhone && state.proven);
     if (id == null || done) return;
+    // An answer on its way is taken also when the page closes meanwhile.
+    final alive = ref.keepAlive();
     try {
       switch (what) {
         case ProofFor.newPhone:
@@ -176,6 +192,11 @@ class ProvingNotifier extends Notifier<Proving> {
           if (_still(id)) await _take(move);
         case ProofFor.deletion:
           final proof = await _repository.deletionProof(id);
+          if (_still(id)) _show(proof);
+        case ProofFor.session:
+          final proof = await _repository.sessionProof(id);
+          // Whole, whether or not the page still shows the code.
+          if (proof == ProofState.verified) return _whole();
           if (_still(id)) _show(proof);
       }
     } on RefusedError catch (error) {
@@ -187,6 +208,8 @@ class ProvingNotifier extends Notifier<Proving> {
       }
     } on AppError {
       // Asked again in a few seconds.
+    } finally {
+      alive.close();
     }
   }
 
@@ -209,6 +232,31 @@ class ProvingNotifier extends Notifier<Proving> {
     ref.invalidate(ownPhoneProvider);
     ref.read(accountProvider.notifier).refresh().ignore();
     state = state._with(proof: ProofState.verified, moved: true);
+  }
+
+  void _whole() {
+    if (!ref.mounted) return;
+    ref.numberProven();
+    state = state._with(proof: ProofState.verified);
+  }
+
+  /// Goes on with the code that was given before the app was stopped, or
+  /// before the page was left: its message may be there already.
+  Future<void> resume() async {
+    final code = await ref.keptProof();
+    if (code == null || !ref.mounted || state.begun) return;
+    var proof = ProofState.waiting;
+    try {
+      proof = await _repository.sessionProof(code.id);
+    } on RefusedError {
+      return ref.mounted ? await ref.forgetProof(code) : null;
+    } on AppError {
+      // Asked again in a few seconds.
+    }
+    if (!ref.mounted) return;
+    if (proof == ProofState.verified) return _whole();
+    if (state.begun || !code.expiresAt.isAfter(_now)) return;
+    state = Proving(code: code, proof: proof);
   }
 
   /// The number is theirs now: the other account loses it.

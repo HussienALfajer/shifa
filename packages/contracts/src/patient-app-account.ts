@@ -154,6 +154,31 @@ export const patientSelfSave = defineContract({
   responses: { 200: AccountPerson, 409: ErrorEnvelope },
 });
 
+// The account's own number, proven by the phone itself after a clinic's reception confirmed it.
+/** `verified`: this session reaches the whole account now (`inOneClinic` is false). */
+export const SessionProof = z
+  .object({ state: PhoneProofState, expiresAt: Stamp })
+  .meta({ id: 'SessionProof' });
+export type SessionProof = z.infer<typeof SessionProof>;
+
+export const patientSessionProof = defineContract({
+  operationId: 'patientSessionProof',
+  method: 'POST',
+  path: '/patient/session/proof',
+  summary: 'Prove the account’s own number from a phone that a clinic alone confirmed (ADR-0069)',
+  // 409 `conflict`: the phone proved it already.
+  responses: { 201: PhoneProof, 409: ErrorEnvelope, 429: ErrorEnvelope, 503: ErrorEnvelope },
+});
+
+export const patientSessionProofRead = defineContract({
+  operationId: 'patientSessionProofRead',
+  method: 'GET',
+  path: '/patient/session/proof/:id',
+  summary: 'How that proof stands; the first read after it opens the whole account to this session',
+  request: { params: PhoneProofParams },
+  responses: { 200: SessionProof, 404: ErrorEnvelope },
+});
+
 // A new number.
 export const PhoneChangeRequest = z
   .strictObject({ phone: Phone })

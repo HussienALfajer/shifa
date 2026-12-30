@@ -174,6 +174,9 @@ export const AUTH_EVENTS = [
   // clinic and its claim; for its holder or for a new one)
   'auth.patient_sign_in_waits',
   'auth.patient_deletion_waits',
+  // B-02-11: the phone itself proved the number for a session that a reception's word had opened: it
+  // reaches the whole account from then on (the account is the target; the clinic of that word)
+  'auth.patient_session_proven',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */

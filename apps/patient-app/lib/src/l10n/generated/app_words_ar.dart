@@ -615,11 +615,12 @@ class AppWordsAr extends AppWords {
   String get patientAppChartsNone => 'لا ملف على هذا الرقم';
 
   @override
-  String get patientAppChartsNoneHere => 'لا ملف على رقمك في هذه العيادة';
+  String get patientAppChartsNoneHere =>
+      'لا ملف على رقمك في العيادة التي سجّلته';
 
   @override
   String get patientAppChartsNoneHereText =>
-      'أكدت عيادة رقمك، فنبحث عندها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لنبحث في كل العيادات. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
+      'نبحث فيها وحدها، لأننا لم نتأكد بعد أن الرقم معك. أثبته لنبحث في كل العيادات.';
 
   @override
   String get patientAppChartsNoneText =>
@@ -810,6 +811,9 @@ class AppWordsAr extends AppWords {
   String get patientAppCodeChangePhone => 'غيّر الرقم';
 
   @override
+  String get patientAppCodeDownAlone => 'المشكلة عندنا. جرّب بعد قليل.';
+
+  @override
   String get patientAppCodeDownText =>
       'المشكلة عندنا. جرّب بعد قليل، أو ادخل من استقبال العيادة.';
 
@@ -833,6 +837,10 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppCodeExpiredTitle => 'انتهت مدة الرمز';
+
+  @override
+  String get patientAppCodeHiddenAlone =>
+      'رقمك مخفي في واتساب، فلم نستطع أن نتأكد منه. إن أظهرته هناك فاطلب رمزًا جديدًا.';
 
   @override
   String get patientAppCodeHiddenText =>
@@ -886,6 +894,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppCodeSendAgain => 'أرسل من جديد';
+
+  @override
+  String get patientAppCodeStopAlone => 'طُلبت رموز كثيرة من هذا الهاتف.';
 
   @override
   String get patientAppCodeStopLater => 'جرّب بعد قليل';
@@ -1385,7 +1396,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppErrorUnproven =>
-      'أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
+      'يحتاج هذا أن تثبت أولًا أن رقمك معك: افتح «حسابي» ثم «رقم هاتفي».';
 
   @override
   String get patientAppEveryone => 'الكل';
@@ -1692,7 +1703,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppHomeOneClinic =>
-      'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لترى كل عياداتك. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
+      'ترى هنا عيادة واحدة فقط، لأننا لم نتأكد بعد أن الرقم معك. أثبته لترى كل عياداتك.';
 
   @override
   String patientAppHomePapers({required num count}) {
@@ -2289,6 +2300,14 @@ class AppWordsAr extends AppWords {
   @override
   String get patientAppNoMapHere =>
       'لا تطبيق خرائط على هذا الهاتف. العنوان مكتوب هنا.';
+
+  @override
+  String patientAppNoWhatsAppAlone({
+    required String message,
+    required String phone,
+  }) {
+    return 'لم نستطع فتح واتساب. أرسل من واتساب رقمك إلى $phone هذا النص كاملًا: $message';
+  }
 
   @override
   String get patientAppNoWhatsAppHere =>
@@ -3304,6 +3323,48 @@ class AppWordsAr extends AppWords {
   }) {
     return 'نسخة $version · $date';
   }
+
+  @override
+  String get patientAppProveAfter => 'بعد أن تثبته:';
+
+  @override
+  String get patientAppProveAll => 'ترى هنا كل عياداتك';
+
+  @override
+  String get patientAppProveAnswer => 'ترد على خطط علاجك من التطبيق';
+
+  @override
+  String get patientAppProveDone =>
+      'تأكدنا أن الرقم معك. ترى الآن كل عياداتك، وترد على خططك من هنا.';
+
+  @override
+  String get patientAppProveFirstText =>
+      'لم نتأكد بعد أن هذا الرقم معك. أثبته، ثم تستطيع تغييره.';
+
+  @override
+  String get patientAppProveFirstTitle => 'أثبت رقمك الحالي أولًا';
+
+  @override
+  String get patientAppProveGo => 'أثبت رقمي';
+
+  @override
+  String get patientAppProveIntro =>
+      'رقمك مسجّل في العيادة، ولم نتأكد بعد أنه معك. نعطيك رمزًا ترسله لنا من واتساب هذا الرقم.';
+
+  @override
+  String get patientAppProveNoWhatsApp =>
+      'إن لم يكن على هذا الرقم واتساب، يبقى حسابك كما هو وترد على خططك في العيادة.';
+
+  @override
+  String get patientAppProveOthers =>
+      'إن فتح الاستقبال حسابك على هاتف آخر، يُغلق هناك';
+
+  @override
+  String get patientAppProveOthersText => 'ويبقى مفتوحًا على هذا الهاتف.';
+
+  @override
+  String get patientAppProveStuck =>
+      'حسابك باقٍ كما هو، وتستطيع الرد على خطتك في العيادة.';
 
   @override
   String get patientAppReceptionText =>
@@ -5297,7 +5358,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String patientPlanBandGuardianSelf({required String age}) {
-    return 'تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون $age سنة: يرد من هاتفه، أو في العيادة.';
+    return 'تقرأ خطتك هنا، ويرد عليها ولي أمرك: في العيادة، أو من هاتفه إن كان يرى ملفك. إن أتممت $age سنة فأعطِ العيادة تاريخ ميلادك لترد بنفسك.';
   }
 
   @override
@@ -5343,7 +5404,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientPlanBandUnproven =>
-      'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.';
+      'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم معك برمز ترسله من واتساب.';
 
   @override
   String patientPlanBeforeDiscount({required String price}) {
@@ -5432,9 +5493,6 @@ class AppWordsAr extends AppWords {
   @override
   String get patientPlanFootUnsureOffline =>
       'لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.';
-
-  @override
-  String get patientPlanGoAccount => 'افتح «حسابي»';
 
   @override
   String get patientPlanGoneTitle => 'لم تعد هذه الخطة متاحة';

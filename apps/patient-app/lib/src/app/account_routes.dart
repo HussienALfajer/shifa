@@ -10,6 +10,7 @@ import 'package:patient_app/src/screens/account/look_screen.dart';
 import 'package:patient_app/src/screens/account/notices_screen.dart';
 import 'package:patient_app/src/screens/account/phone_screen.dart';
 import 'package:patient_app/src/screens/account/privacy_screen.dart';
+import 'package:patient_app/src/screens/account/prove_screen.dart';
 import 'package:patient_app/src/screens/appointments/appointment_screen.dart';
 import 'package:patient_app/src/screens/appointments/move_screen.dart';
 import 'package:patient_app/src/screens/book/book_screen.dart';
@@ -60,6 +61,7 @@ List<GoRoute> settingsRoutes(MakeRoute route) => [
   route(Routes.lock, (_) => const LockScreen()),
   route(Routes.lockOffer, (_) => const LockOfferScreen()),
   route(Routes.phone, (_) => const PhoneScreen()),
+  route(Routes.phoneProof, (_) => const ProveScreen()),
   route(Routes.privacy, (_) => const PrivacyScreen()),
   route(Routes.delete, (_) => const DeleteScreen()),
   route(Routes.deleted, (_) => const DeletedScreen()),

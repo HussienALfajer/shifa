@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/messages.dart';
 import 'package:patient_app/src/app/providers.dart';
@@ -80,7 +83,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> with Pressing {
       if (now.moved && !(was?.moved ?? false)) _moved(now.phone);
     });
     if (state.used) return _used(state);
-    if (!state.begun) return _ask();
+    if (!state.begun) {
+      final one = ref.watch(accountProvider).value?.inOneClinic ?? false;
+      return one ? _first() : _ask();
+    }
     return Every(
       SignInScreen.period,
       onTick: _proving.check,
@@ -93,8 +99,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> with Pressing {
         trouble: state.trouble,
         troubleUntil: state.troubleUntil,
         pressed: pressed,
-        onWhatsApp: () =>
-            press(() => openWhatsApp(ref, context, _proving.openWhatsApp)),
+        onWhatsApp: () => press(
+          () => openWhatsApp(
+            ref,
+            context,
+            _proving.openWhatsApp,
+            byHand: state.code,
+          ),
+        ),
         onAgain: () => press(_proving.again, name: 'again'),
         onOtherPhone: _proving.drop,
         onBack: _proving.drop,
@@ -102,15 +114,38 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> with Pressing {
     );
   }
 
+  /// Only a clinic has confirmed the number of now: it is proven before
+  /// another takes its place (ADR-0069).
+  Widget _first() {
+    final words = context.words;
+    return AppPage(
+      title: words.patientAppSettingsPhone,
+      fallback: Routes.account,
+      foot: [
+        MainButton(
+          words.patientAppProveGo,
+          () => unawaited(context.push(Routes.phoneProof)),
+        ),
+      ],
+      children: [
+        ShifaNotice(
+          tone: ShifaStatusTone.info,
+          glyph: ShifaGlyphs.phone,
+          title: words.patientAppProveFirstTitle,
+          text: words.patientAppProveFirstText,
+        ),
+      ],
+    );
+  }
+
   Widget _ask() {
     final words = context.words;
     final own = ref.watch(ownPhoneProvider).value;
     final masked = ref.watch(accountProvider).value?.phoneMasked;
-    final now = own != null
-        ? phoneText(own)
-        : masked == null
-        ? null
-        : ltr(masked);
+    final now = switch (own ?? masked) {
+      final phone? => phoneText(phone),
+      null => null,
+    };
     return AppPage(
       title: words.patientAppSettingsPhone,
       fallback: Routes.account,

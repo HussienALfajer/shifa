@@ -578,6 +578,7 @@ import '../models/session_day.dart';
 import '../models/session_expense_result.dart';
 import '../models/session_list.dart';
 import '../models/session_movement.dart';
+import '../models/session_proof.dart';
 import '../models/session_view.dart';
 import '../models/set_bring_request.dart';
 import '../models/set_doctor_fee_request.dart';
@@ -3136,6 +3137,16 @@ abstract class CoreClient {
   /// The account open on this device
   @GET('/patient/session')
   Future<PatientSession> patientSessionRead();
+
+  /// Prove the account’s own number from a phone that a clinic alone confirmed (ADR-0069)
+  @POST('/patient/session/proof')
+  Future<PhoneProof> patientSessionProof();
+
+  /// How that proof stands; the first read after it opens the whole account to this session
+  @GET('/patient/session/proof/{id}')
+  Future<SessionProof> patientSessionProofRead({
+    @Path('id') required String id,
+  });
 
   /// A code to send from the phone; one answer for every number
   @POST('/patient/sign-in')

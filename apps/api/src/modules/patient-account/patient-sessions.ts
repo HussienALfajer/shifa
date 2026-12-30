@@ -311,6 +311,33 @@ export class PatientSessions implements PatientPort {
   }
 
   /**
+   * The phone proved the number for a session that a reception's word had opened: it reaches the whole
+   * account from now on, and the others that such a word opened end. `was`: the clinic of that word,
+   * null when it was proven before. Null when the session is over.
+   */
+  async proved(
+    tx: Tx,
+    accountId: string,
+    sessionId: string,
+  ): Promise<{ was: string | null } | null> {
+    const own = and(
+      eq(patientSession.id, sessionId),
+      eq(patientSession.accountId, accountId),
+      isNull(patientSession.endedAt),
+    );
+    const [row] = await tx
+      .select({ was: patientSession.provenIn })
+      .from(patientSession)
+      .where(own)
+      .for('update');
+    if (!row) return null;
+    if (row.was === null) return row;
+    await tx.update(patientSession).set({ provenIn: null }).where(own);
+    await this.phoneSpoke(tx, accountId);
+    return row;
+  }
+
+  /**
    * Another account is opened in this browser: its cookie is about to be replaced, so the session
    * that cookie holds ends here, and nothing else of that account. The app's token is no cookie.
    */

@@ -13,6 +13,7 @@ const thisDevicePath = '/patient/devices/current';
 const testPath = '/patient/devices/current/test';
 const receiptsPath = '/patient/devices/receipts';
 const phoneChangePath = '/patient/phone-change';
+const sessionProofPath = '/patient/session/proof';
 const deletionPath = '/patient/account/deletion';
 
 const xiaomi = 'e0000000-0000-4000-8000-000000000002';
@@ -183,6 +184,27 @@ Json wednesdayProof({String code = 'K7M4PX'}) => {
   ...phoneProof(code: code),
   'expiresAt': '2026-12-23T08:10:00.000Z',
 };
+
+/// What [app] has while only a clinic confirmed the number, with the proof of
+/// it on its way.
+TestApp unproven(TestApp app) => app
+  ..api.answers.addAll({
+    sessionPath: (200, accountSession(inOneClinic: true)),
+    sessionProofPath: (201, wednesdayProof()),
+    '$sessionProofPath/$proofId': (200, sessionProof()),
+  });
+
+/// How that proof stands.
+Json sessionProof([String state = 'waiting']) => {
+  'state': state,
+  'expiresAt': '2026-12-23T08:10:00.000Z',
+};
+
+/// The account once its number is proven.
+void proveNumber(TestApp app) => app.api.answers.addAll({
+  sessionPath: (200, accountSession()),
+  '$sessionProofPath/$proofId': (200, sessionProof('verified')),
+});
 
 /// [visitsApp] with everything «حسابي» asks for.
 TestApp settingsApp({
