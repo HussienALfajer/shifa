@@ -167,6 +167,7 @@
   "item_declined": "مرفوض",
   "item_expired": "انتهى عرضه",
   "item_done": "أُنجز",
+  "unaccepted": "دون قبول مسجّل",
   "itemDoneOn": "أُنجز {date}",
   "item_cancelled": "أُلغي",
   "item_impossible": "لم يعد ممكنًا",

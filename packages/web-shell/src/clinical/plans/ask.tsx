@@ -80,16 +80,22 @@ export function Line({ icon, children }: { icon: IconName; children: ReactNode }
   );
 }
 
-/** Names and amounts, one under the other; the last one is what comes out. */
-export function Pairs({ rows }: { rows: readonly (readonly [name: string, value: string])[] }) {
+/** Names and amounts, one under the other; the last one is what comes out, or those named so. */
+export function Pairs({
+  rows,
+}: {
+  rows: readonly (readonly [name: string, value: string, isSum?: boolean])[];
+}) {
+  const named = rows.some(([, , isSum]) => isSum !== undefined);
   return (
     <dl className="m-0 flex flex-col gap-2">
-      {rows.map(([name, value], at) => (
+      {rows.map(([name, value, isSum], at) => (
         <div
           key={name}
           className={cn(
             'flex justify-between gap-3',
-            at === rows.length - 1 && 'border-t border-border-default pt-2 font-semibold',
+            (named ? isSum === true : at === rows.length - 1) &&
+              'border-t border-border-default pt-2 font-semibold',
           )}
         >
           <dt>{name}</dt>

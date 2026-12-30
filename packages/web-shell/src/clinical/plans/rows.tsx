@@ -210,6 +210,7 @@ function Row({
                 ? text('itemDoneOn', { date: fullDate(doneOn) })
                 : text(`item_${state}`)}
             </Badge>
+            {item.unaccepted && <Badge tone="warning">{text('unaccepted')}</Badge>}
             <Booked {...{ item, zone, text }} />
           </span>
         )}

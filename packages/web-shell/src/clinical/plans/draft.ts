@@ -12,6 +12,9 @@ export type DeskItem = Schemas['DeskItem'];
 /** A treatment as the dentist reads it, or as reception does: without its record and its price list. */
 export type AnyItem = PlanItem | DeskItem;
 export const isFull = (item: AnyItem): item is PlanItem => 'recordIds' in item;
+/** On an invoice and not done: it leaves the plan only by a reduction. */
+export const waitsCharged = ({ charged, state }: AnyItem): boolean =>
+  Boolean(charged) && state !== 'done' && state !== 'cancelled';
 export type ItemInput = Schemas['PlanItemInput'];
 export type Discount = Schemas['DiscountInput'];
 export type Reason = Schemas['DiscountReasonCode'];

@@ -1,7 +1,8 @@
 // The alert chips under a chart's header, on every tab (slice A-07-13; `A07Chart`; spec A-07
 // criteria 15, 33). A read that failed says so: no chips would read as no alerts.
-import { Button, Callout, SkeletonGroup, SkeletonText } from '@shifa/ui';
+import { Badge, Button, Callout, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { type Alert, AlertChips } from '../alerts.tsx';
+import { useOverdue } from '../charging/overdue.ts';
 import { useClinicalText } from '../text.ts';
 import { type AlertsRead, RecordDenied } from './data.ts';
 
@@ -13,6 +14,7 @@ export function ChartAlerts({
   onSelect: (alert: Alert) => void;
 }) {
   const text = useClinicalText();
+  const overdue = useOverdue(read.data?.patient ?? {});
   if (read.error instanceof RecordDenied) return null;
   if (read.isPending)
     return (
@@ -46,6 +48,11 @@ export function ChartAlerts({
             {text('alertsLabel')}
           </span>
           <AlertChips alerts={read.data.alerts} onSelect={onSelect} />
+          {overdue.map((words) => (
+            <Badge key={words} tone="danger">
+              {words}
+            </Badge>
+          ))}
         </div>
       )}
     </div>

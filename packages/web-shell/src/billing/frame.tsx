@@ -1,7 +1,7 @@
 // The billing pages' frame (slice A-06-10; drawings `A06Rates`, `A06RateAdmin`, `A06Settings`,
 // `A06PriceList`, `A06Commission`): «الحسابات» and its tabs, each shown with its key
 // («أسعار الصرف» with `billing.rates.manage` or in support; the setup pages with
-// `billing.setup.manage`); without `billing.view` the member goes home. The branch is the
+// `billing.setup.manage`; «حسابات تحتاج مراجعة» with `billing.charge` in a dental clinic); without `billing.view` the member goes home. The branch is the
 // session's; a clinic-wide session (the owner on «كل الفروع») picks one here.
 import { Select, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -9,17 +9,21 @@ import { Navigate, useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
+import { useCapabilities } from '../capabilities.ts';
+import { useChargingText } from '../clinical/charging/words.ts';
 import { isSupport } from '../guard.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { type BillingAccess, billingAccess, billingKey, QUIET } from './data.ts';
+import { opensReviews } from './reviews/data.ts';
 import { useBillingText } from './text.ts';
 
 export type BillingTab =
   | 'home'
   | 'drawer'
   | 'sessions'
+  | 'reviews'
   | 'rates'
   | 'settings'
   | 'services'
@@ -29,6 +33,7 @@ export const BILLING_PATHS = {
   home: '/billing',
   drawer: '/billing/drawer',
   sessions: '/billing/sessions',
+  reviews: '/billing/reviews',
   rates: '/billing/rates',
   settings: '/billing/settings',
   services: '/billing/services',
@@ -92,6 +97,10 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
     tenantId === null ? null : `${tenantId}:${session?.support?.grantId ?? session?.userId ?? ''}`;
   const [picked, setPicked] = useState(() => (choiceKey ? chosen.get(choiceKey) : undefined));
   const supported = useSupportBranches(session, clinic === undefined);
+  const charging = useChargingText();
+  const charges = opensReviews(session);
+  // The list of charging what is done on the teeth: only where teeth are treated.
+  const hasTeeth = useCapabilities(tenantId).data?.entitlements['pack.dental'] === true;
   if (!session || tenantId === null) return null;
   const access = billingAccess(session);
   if (!access.view) return <Navigate to="/" replace />;
@@ -115,6 +124,9 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
     { value: 'home', label: text('homeTitle') },
     ...(access.cash ? [{ value: 'drawer' as const, label: text('drawerTitle') }] : []),
     ...(access.approve ? [{ value: 'sessions' as const, label: text('sessionsTitle') }] : []),
+    ...(charges && (tab === 'reviews' || hasTeeth)
+      ? [{ value: 'reviews' as const, label: charging('rvTitle') }]
+      : []),
     ...(access.rates || access.support
       ? [{ value: 'rates' as const, label: text('ratesTitle') }]
       : []),

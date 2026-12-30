@@ -17,6 +17,8 @@ const PROBLEM_WORDS = {
   currencyLocked: [null, 'invCurrencyLockedText'],
   noRate: ['invNoRateTitle', 'invNoRateText'],
   ownLine: [null, 'invOwnLine'],
+  lineOfPlan: [null, 'invLineOfPlan'],
+  draftExists: [null, 'invDraftExists'],
   device: ['invDeviceTitle', 'invDeviceText'],
   offline: ['invOfflineTitle', 'invOfflineText'],
   failed: [null, 'invFailed'],

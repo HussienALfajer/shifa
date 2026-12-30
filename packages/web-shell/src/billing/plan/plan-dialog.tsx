@@ -170,7 +170,7 @@ function PlanEditor({
       <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1 rounded-control bg-bg-surface-raised px-4 py-3 text-data">
         <dt className="font-semibold">{text('planInvoiceTotal')}</dt>
         <dd className="m-0 font-semibold tabular-nums">
-          <bdi>{amountText(text, inv.totals.total)}</bdi>
+          <bdi>{amountText(text, inv.due)}</bdi>
         </dd>
         <dt className="text-text-muted">{text('planPaidSoFar')}</dt>
         <dd className="m-0 tabular-nums">

@@ -88,3 +88,16 @@ export interface TeethView {
   /** The work that waits here, by its command. */
   readonly works: ReadonlySet<string>;
 }
+
+export interface TeethSaverOptions {
+  visitId: string;
+  /** Who writes here, by the name that is shown; asked for when it may not have come yet. */
+  me: string | (() => string);
+  send: (body: Schemas['WriteTeethRequest']) => Promise<TeethAnswer>;
+  /** The visit after an answer that wrote on it. */
+  onVisit?: (visit: Schemas['WriteTeethResult']['visit']) => void;
+  /** A question about a charge can be shown now; without it none is ever asked. */
+  asks?: () => boolean;
+  /** Something was put on the visit's account, or taken off it. */
+  onCharged?: () => void;
+}

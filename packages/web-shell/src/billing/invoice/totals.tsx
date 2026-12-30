@@ -5,6 +5,8 @@
 // rows of their own), the plan's installments read only, and a voided invoice's reason and
 // replacement.
 import { Badge, Button, Callout } from '@shifa/ui';
+import { dayIn, fullDate } from '../../appointments/time.ts';
+import { useChargingText } from '../../clinical/charging/words.ts';
 import { shortDay, timeIn } from '../format.ts';
 import type { Invoice } from '../invoice-data.ts';
 import { CURRENCY_SYMBOL, useBillingText } from '../text.ts';
@@ -16,16 +18,26 @@ export function InvoiceTotals({ inv, timeZone }: { inv: Invoice; timeZone: strin
   const text = useBillingText();
   const t = inv.totals;
   const issued = inv.state !== 'draft';
+  const charging = useChargingText();
+  const isReduced = inv.reductions.length > 0;
   const rows: { k: string; v: string; strong?: boolean }[] = [];
   if (t.discount.minor !== '0') {
     rows.push({ k: text('invSubtotal'), v: amountText(text, t.subtotal) });
     rows.push({ k: text('invDiscountTotal'), v: amountText(text, t.discount) });
   }
   rows.push({
-    k: text(inv.state === 'voided' ? 'invTotalVoided' : 'invTotal'),
+    k: isReduced
+      ? charging('totalIssued')
+      : text(inv.state === 'voided' ? 'invTotalVoided' : 'invTotal'),
     v: amountText(text, t.total),
-    strong: true,
+    strong: !isReduced,
   });
+  for (const r of inv.reductions)
+    rows.push({
+      k: charging('reductionOn', { number: r.number, date: fullDate(dayIn(r.at, timeZone)) }),
+      v: charging('minus', { amount: amountText(text, r.total) }),
+    });
+  if (isReduced) rows.push({ k: charging('totalNow'), v: amountText(text, inv.due), strong: true });
   if (issued || t.paid.minor !== '0') {
     rows.push({ k: text(issued ? 'invPaid' : 'invPaidDeposit'), v: amountText(text, t.paid) });
     if (inv.state !== 'voided') {
@@ -56,6 +68,11 @@ export function InvoiceTotals({ inv, timeZone }: { inv: Invoice; timeZone: strin
           </div>
         ))}
       </dl>
+      {inv.reductions.map((r) => (
+        <span key={r.id} className="text-caption text-text-muted">
+          {charging('reductionWhy', { number: r.number, reason: r.reason })}
+        </span>
+      ))}
       {eq !== null && <span className="text-caption text-text-muted">{eq}</span>}
     </section>
   );

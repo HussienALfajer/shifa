@@ -51,6 +51,8 @@ export interface ClinicPages {
   /** «صندوقي» (A-06-12, `billing.cash.session`) and «الصناديق» (A-06-12, `billing.cash.approve`). */
   billingDrawer?: ComponentType;
   billingSessions?: ComponentType;
+  /** «حسابات تحتاج مراجعة» (B-02-08, `billing.charge`). */
+  billingReviews?: ComponentType;
   /** «الزيارة» (A-07-11, `clinical.notes.view`) and a doctor's own «عباراتي». */
   visit?: ComponentType;
   /** «الوصفة» (A-08-06): a prescription of a visit, written before it is issued. */
@@ -147,6 +149,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/billing/commission', 'billingCommission'],
   ['/billing/drawer', 'billingDrawer'],
   ['/billing/sessions', 'billingSessions'],
+  ['/billing/reviews', 'billingReviews'],
   ['/settings/clinical', 'clinicalSetup'],
   ['/visits/unsigned', 'unsigned'],
   ['/visits/$id', 'visit'],

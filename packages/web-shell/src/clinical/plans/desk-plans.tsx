@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { dayIn, fullDate, todayIn } from '../../appointments/time.ts';
+import { PlanMoney } from '../charging/plan-money.tsx';
 import { numberWords } from '../documents/text.ts';
 import { listed } from '../teeth/text.ts';
 import { AnswerDialog } from './answer-dialog.tsx';
@@ -18,7 +19,7 @@ import { PaperDialog } from './paper-dialog.tsx';
 import { type PlanPatient, type PlanWords, usePlanWords } from './place.ts';
 import { Phases } from './rows.tsx';
 import { SaidCallout } from './said.tsx';
-import { SumFrame, saidWords } from './sum-card.tsx';
+import { AgreeButton, SumFrame, saidWords } from './sum-card.tsx';
 import { PlanTotals, Worth } from './sums.tsx';
 import { useDeskPlans } from './use-desk.ts';
 
@@ -64,6 +65,7 @@ function DeskSums({
   words,
   tenantId,
   zone,
+  agree,
   onAsk,
 }: {
   plan: DeskPlan;
@@ -73,6 +75,8 @@ function DeskSums({
   words: PlanWords;
   tenantId: string;
   zone: string;
+  /** «اتفاق تقسيط»; null: nothing of it can be agreed on, or not by this member. */
+  agree: (() => void) | null;
   onAsk: (what: DeskAsk) => void;
 }) {
   const { text } = words;
@@ -128,6 +132,7 @@ function DeskSums({
             {text('recordAnswer')}
           </Button>
         )}
+        {agree !== null && <AgreeButton disabled={disabled} onClick={agree} />}
         {/* The paper holds the prices; one of an offer that is over is no use to the patient. */}
         {totals !== undefined && state !== 'stopped' && state !== 'expired' && (
           <Button startIcon="printer" disabled={disabled} onClick={press('paper')}>
@@ -173,6 +178,14 @@ export function DeskPlans({
   const page = useDeskPlans({ tenantId, patientId: patient.id }, words, planId);
   const [open, setOpen] = useState<DeskAsk | 'others' | null>(null);
   const { plan, plans, state, problem, busy } = page;
+  const [isMoney, setMoney] = useState(false);
+  // An agreement or a stop is asked in the place of the plan: it stays the one in front.
+  const planOn = plan?.id;
+  const { choose } = page;
+  const onMoney = (is: boolean) => {
+    if (is && planOn !== undefined) choose(planOn);
+    setMoney(is);
+  };
   const close = () => {
     setOpen(null);
   };
@@ -228,6 +241,7 @@ export function DeskPlans({
             <Button
               size="sm"
               startIcon="list"
+              disabled={isMoney}
               onClick={() => {
                 setOpen('others');
               }}
@@ -262,24 +276,38 @@ export function DeskPlans({
       ) : (
         <>
           <Notices plan={plan} words={words} zone={zone} />
-          <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start">
-            {/* On a phone what it comes to stands before its treatments. */}
-            <div className="min-w-0 lg:order-last lg:w-(--shifa-width-90) lg:shrink-0">
-              <DeskSums
-                {...{ plan, may, words, tenantId, zone }}
-                disabled={!online || busy !== null}
-                onAsk={setOpen}
-              />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-4">
-              <Phases
-                phases={inPhases(plan.phases, plan.items)}
-                acts={null}
-                words={words}
-                zone={zone}
-              />
-            </div>
-          </div>
+          <PlanMoney
+            key={plan.id}
+            {...{ plan, words, tenantId, zone, online, isOff }}
+            sex={patient.sex}
+            isReading={busy !== null}
+            disabled={busy !== null}
+            hasAccount
+            reread={page.reread}
+            onMoney={onMoney}
+          >
+            {(money) => (
+              <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start">
+                {/* On a phone what it comes to stands before its treatments. */}
+                <div className="min-w-0 lg:order-last lg:w-(--shifa-width-90) lg:shrink-0">
+                  <DeskSums
+                    {...{ plan, may, words, tenantId, zone }}
+                    disabled={!online || busy !== null}
+                    agree={money.agree}
+                    onAsk={setOpen}
+                  />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-4">
+                  <Phases
+                    phases={inPhases(plan.phases, plan.items)}
+                    acts={null}
+                    words={words}
+                    zone={zone}
+                  />
+                </div>
+              </div>
+            )}
+          </PlanMoney>
         </>
       )}
       {open === 'answer' && plan !== null && (

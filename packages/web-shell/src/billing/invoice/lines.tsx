@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   Combobox,
+  cn,
   Menu,
   MenuContent,
   MenuItem,
@@ -17,6 +18,8 @@ import {
   SegmentedControl,
 } from '@shifa/ui';
 import { useState } from 'react';
+import { reducedOf } from '../../clinical/charging/reduced.ts';
+import { useChargingText } from '../../clinical/charging/words.ts';
 import { formatPrice } from '../format.ts';
 import type { BranchService, Invoice, InvoiceLine, InvoiceLineInput } from '../invoice-data.ts';
 import { linesInput } from '../invoice-data.ts';
@@ -53,6 +56,8 @@ export function InvoiceLines({
   // A second edit before the first is saved would carry its old version: a false «stale».
   const busy = editor.busy !== null;
   const lines = linesInput(inv);
+  const charging = useChargingText();
+  const reduced = reducedOf(inv);
   const add = (serviceId: string, source: 'price_list' | 'frequent') => {
     if (busy) return;
     void editor.save({ lines: [...lines, { serviceId, quantity: 1, source }] });
@@ -88,6 +93,10 @@ export function InvoiceLines({
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {inv.lines.map((line, i) => {
           const conv = convertedText(text, inv, line, base);
+          const out = reduced.get(line.id);
+          const isGone = out?.isWhole === true;
+          // Its count and, in a plan, its discount were agreed on: the drawer leaves them.
+          const ofPlan = editable && line.treatment === 'plan';
           const before = { currency: line.total.currency, minor: line.total.minor };
           return (
             <li
@@ -97,7 +106,14 @@ export function InvoiceLines({
             >
               <div className="flex items-start gap-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <strong className="text-data font-semibold">{line.name}</strong>
+                  <strong
+                    className={cn(
+                      'text-data font-semibold',
+                      isGone && 'text-text-muted line-through',
+                    )}
+                  >
+                    {line.name}
+                  </strong>
                   <span className="flex flex-wrap items-center gap-x-2 text-caption text-text-muted">
                     {lineMeta(text, inv, line).map((m) => (
                       <span key={m}>{m}</span>
@@ -106,6 +122,11 @@ export function InvoiceLines({
                       <Badge tone="neutral">{text('invNoBranchPrice')}</Badge>
                     )}
                   </span>
+                  {out !== undefined && (
+                    <span className="text-caption text-text-muted">
+                      {charging(isGone ? 'lineOut' : 'lineLess', out)}
+                    </span>
+                  )}
                   {conv !== null && <span className="text-caption">{conv}</span>}
                   {line.labCost !== null && (
                     <span className="text-caption text-text-muted">
@@ -114,7 +135,7 @@ export function InvoiceLines({
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-1 tabular-nums">
-                  <b className="text-data">
+                  <b className={cn('text-data', isGone && 'text-text-muted line-through')}>
                     <bdi>{amountText(text, before)}</bdi>
                   </b>
                   {line.discount !== null && (
@@ -142,11 +163,11 @@ export function InvoiceLines({
                       aria-label={text('invLineMenu', { n: i + 1 })}
                     />
                     <MenuContent title={line.name} closeLabel={text('invClose')}>
-                      {editable && (
+                      {editable && !ofPlan && (
                         <MenuItem value="discount">{text('invLineDiscountAction')}</MenuItem>
                       )}
                       <MenuItem value="labCost">{text('invLabCostAction')}</MenuItem>
-                      {editable && (
+                      {editable && line.treatment === null && (
                         <>
                           <MenuSeparator />
                           <MenuItem value="remove" danger>
