@@ -103,7 +103,7 @@ Every part also answers in its spec: clinic isolation; who may read and write; w
 Not asked now. The owner's:
 - **B-01:** answered (OD-331 to OD-334): [recording](B-01a-dental-chart-recording.md), [reading](B-01b-dental-chart-reading.md).
 - **B-02:** answered (OD-336 to OD-342); written in three: [treatments and plans](B-02a-treatments-and-plans.md), [charging](B-02b-charging-and-installments.md), [consents](B-02c-consents.md).
-- **B-03:** asked (OD-348 to OD-353); drafted in three, waiting for his approval: [safety questions and examination](B-03a-safety-and-examination.md), [root canal](B-03b-root-canal.md), [surgery and handouts](B-03c-surgery-and-handouts.md).
+- **B-03:** answered (OD-348 to OD-353); written in three, approved 2026-12-30 before a dentist had tried B-01 or B-02, which the owner was told: [safety questions and examination](B-03a-safety-and-examination.md), [root canal](B-03b-root-canal.md), [surgery and handouts](B-03c-surgery-and-handouts.md).
 - **B-04:** the doctor's share by production: DEN-34 has it, BIL-32 and A-12 put it later. Recommendation: later.
 - **B-06:** what the QR code on the implant card opens, and to whom.
 - **B-08:** do recall reminders go by themselves or by staff?

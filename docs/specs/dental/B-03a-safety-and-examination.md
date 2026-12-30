@@ -1,6 +1,6 @@
 # Spec B-03a: safety questions before treatment, and the examination
 
-Status: Draft, waits for the owner's approval; the criteria marked (OD-…) follow the recommendation until he answers · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, patient data waiting on a device) · Owner: product owner
+Status: Approved (owner, 2026-12-30) · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, patient data waiting on a device) · Owner: product owner
 First third of part B-03 of the [phase map](B-00-phase-map.md), cut in three by Claude: this spec asks and examines; [B-03b](B-03b-root-canal.md) treats canals; [B-03c](B-03c-surgery-and-handouts.md) holds surgery, handouts and prescription templates. Builds on [A-07](../clinical/A-07-visit-and-clinical-record.md) (history, alerts, templates), [B-01a](B-01a-dental-chart-recording.md) and [B-02c](B-02c-consents.md). Decisions: ADR-0009, ADR-0057, OD-17, OD-331, OD-341.
 
 ## Goal
@@ -116,4 +116,4 @@ The cut in three. The risk as a field of the history item, not a second list of 
 Read 2026-12-30. Questions: [RN-07 §6]. INR below 4, ideally within 24 hours, within 72 when stable, and which procedures bleed: [SDCEP, anticoagulants, 2nd ed.](https://sdcep.org.uk/published-guidance/anticoagulants-and-antiplatelets/). Bone medicines, past use counting as present: [SDCEP, MRONJ](https://companion.sdcep.org.uk/prevention-of-medication-related-osteonecrosis-of-the-jaw/assessing-patient-risk/risk-categories). Heart conditions: [AHA 2021](https://pubmed.ncbi.nlm.nih.gov/33853363/). The same precautions for every patient: [CDC](https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html). BEWE, its limits "based on experience": [Bartlett 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2238785). Jaw questions: [3Q/TMD](https://pubmed.ncbi.nlm.nih.gov/27573533/), one yes is positive there; 35 mm and two yeses in the [RCS England summary](https://www.rcseng.ac.uk/-/media/FDS/TMD-Clinician-summary-document.pdf): the reviewing dentist picks. No Syrian source was found; the 12 months are a guess.
 
 ## Open questions
-For the owner: OD-348 to OD-351 ([open decisions](../../open-decisions.md)).
+None for the owner: OD-348 to OD-351 are answered, each as recommended ([closed decisions](../../decisions/closed-a-09-on.md)).

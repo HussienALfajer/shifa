@@ -1,6 +1,6 @@
 # Spec B-03c: extraction and surgery, handouts, dental prescription templates
 
-Status: Draft, waits for the owner's approval; the criteria marked (OD-…) follow the recommendation until he answers · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, the right tooth, papers to the patient's app) · Owner: product owner
+Status: Approved (owner, 2026-12-30) · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, the right tooth, papers to the patient's app) · Owner: product owner
 Last third of part B-03 of the [phase map](B-00-phase-map.md), after [B-03a](B-03a-safety-and-examination.md) and [B-03b](B-03b-root-canal.md). Builds on [B-01a](B-01a-dental-chart-recording.md), [B-02a](B-02a-treatments-and-plans.md), [B-02b](B-02b-charging-and-installments.md), [B-02c](B-02c-consents.md), [A-08](../clinical/A-08-prescriptions-reports-printing.md) (papers, lists, templates) and [A-11b](../patient-app/A-11b-patient-app.md) (release). Decisions: OD-17, OD-276, OD-331, OD-342.
 
 ## Goal
@@ -97,4 +97,4 @@ One note for an operation, not one for each tooth. One review for a handout, as 
 Fields: [RN-12 §Q6] (domain knowledge, not verified there). Aftercare: [Kent Community Health NHS](https://www.kentcht.nhs.uk/leaflet/tooth-extraction-after-care/). Medicines: [RN-07 §7]; when an antibiotic is not for a toothache, and what stands in for penicillin: [ADA guideline 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC8270006). Read 2026-12-30. No Syrian leaflet or prescribing guide was found. That the chart refuses a root piece at an extracted tooth was tried on `packages/dental-chart` at `37ede34d`.
 
 ## Open questions
-For the owner: OD-353 ([open decisions](../../open-decisions.md)).
+None for the owner: OD-353 is answered, as recommended ([closed decisions](../../decisions/closed-a-09-on.md)).

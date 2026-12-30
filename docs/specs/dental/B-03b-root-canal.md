@@ -1,6 +1,6 @@
 # Spec B-03b: root canal treatment
 
-Status: Draft, waits for the owner's approval; the criteria marked (OD-…) follow the recommendation until he answers · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, its end charges the patient, patient data waiting on a device) · Owner: product owner
+Status: Approved (owner, 2026-12-30) · Date: 2026-12-30 · Risk tier: T0 (clinical records, RLS, its end charges the patient, patient data waiting on a device) · Owner: product owner
 Second third of part B-03 of the [phase map](B-00-phase-map.md), after [B-03a](B-03a-safety-and-examination.md). Builds on [B-01a](B-01a-dental-chart-recording.md) and [B-01b](B-01b-dental-chart-reading.md) (chart, note, copy for the patient), [B-02a](B-02a-treatments-and-plans.md), [B-02b](B-02b-charging-and-installments.md) and [B-02c](B-02c-consents.md). Decisions: OD-17, OD-331, OD-336, OD-341.
 
 ## Goal
@@ -114,4 +114,4 @@ The state is computed, as the plans' is. Consent at the first session. 30 days i
 [RN-12 §Q4]. Terms and their revision, read 2026-12-30: [AAE draft table](https://www.aae.org/specialty/wp-content/uploads/sites/2/2025/07/PeriapicalTable_ForWeb07172025.pdf), [status](https://ryansmithdds.com/resources/reference/aae-recommended-diagnostic-terminology) (a dentist's page, not the association's). The fields beyond DEN-44 and the limits of criterion 9 are common practice as Claude knows it, not sourced: for the reviewing dentist.
 
 ## Open questions
-For the owner: OD-352 ([open decisions](../../open-decisions.md)).
+None for the owner: OD-352 is answered, as recommended ([closed decisions](../../decisions/closed-a-09-on.md)).
