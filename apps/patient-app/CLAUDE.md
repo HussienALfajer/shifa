@@ -14,7 +14,7 @@ The patients' Android app (spec A-11b, ADR-0012 as amended by ADR-0065). Arabic,
 - **A write made offline** goes through `PendingQueue` with a kind and one idempotency key, and its handler in `pendingHandlersProvider`. A refusal stays until the person has seen it.
 - **No patient data** in logs, exceptions, route names or parameters (ids only).
 - **The medical file** (`screens/file/`, A-11b-06): every page of it goes through `MedicalPage` (the lock, and the cover over the list of open apps). A paper is shown only after its hash agrees (`app/opened_paper.dart`); what a clinic took back is erased at the next contact (`app/papers.dart`), and a 404 or 410 erases it at once. `SharedPapers.kt` clears shared files at each start.
-- **A plan's answer** never goes through `PendingQueue`: `app/plan_answering.dart`.
+- A plan's answer never enters `PendingQueue`.
 - `savedAppointment` in the store: fields are only added (criterion 57).
 - Time comes from `nowProvider`; days and hours are the clinic's (`core/clinic_time.dart`), never the phone's zone.
 - After a change (a push, a signal, an own write) a kept answer is asked for with `again()`, not `refresh()`.
