@@ -23,12 +23,15 @@ import { Waiting } from './exam-waiting.tsx';
 
 export type ExamState = 'open' | 'signed' | 'offline' | 'read';
 
-function NoteDialog({
+export function NoteDialog({
   lines,
+  section = 'الفحص',
   onAdd,
   onClose,
 }: {
   lines: readonly string[];
+  /** Where in the note they go. */
+  section?: string;
   onAdd: (n: number) => void;
   onClose: () => void;
 }) {
@@ -37,7 +40,7 @@ function NoteDialog({
   return (
     <Ask
       title="أضف إلى الملاحظة"
-      text="تُضاف أسطرًا إلى قسم «الفحص» بعد ما كتبته، ويمكنك تعديلها هناك."
+      text={`تُضاف أسطرًا إلى قسم «${section}» بعد ما كتبته، ويمكنك تعديلها هناك.`}
       wide
       ok={n === 0 ? 'أضف الأسطر' : `أضف الأسطر (${String(n)})`}
       off={n === 0}

@@ -31,12 +31,14 @@ export function drawn(m: Mouth): Chart {
 }
 
 export interface Sign {
-  sign: ExtraItem | 'note';
+  sign: ExtraItem | 'note' | 'begun';
   planned: boolean;
 }
 /** The small signs beside a tooth's number. */
 export function signsOf(m: Mouth): Readonly<Record<number, readonly Sign[]>> {
   const out: Record<number, Sign[]> = {};
+  for (const n of Object.keys(m.begun ?? {}))
+    (out[Number(n)] ??= []).push({ sign: 'begun', planned: false });
   for (const x of m.extras)
     (out[x.n] ??= []).push({ sign: x.item, planned: x.layer === 'planned' });
   for (const [n, text] of Object.entries(m.notes))

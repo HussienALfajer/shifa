@@ -167,7 +167,9 @@ export const onSurfaces = (item: AnyItem) => item === 'caries' || item === 'fill
 export const FACE: Partial<Record<ExtraItem, readonly Surface[]>> = { veneer: ['B'] };
 
 /** The signs: one line drawing each, on a 16 by 16 sheet. */
-export const SIGN: Readonly<Record<ExtraItem | 'note', string>> = {
+export const SIGN: Readonly<Record<ExtraItem | 'note' | 'begun', string>> = {
+  // A canal treatment begun and not finished: half full.
+  begun: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM8 2.5v11M8 5.2h4M8 8h5.4M8 10.8h4',
   fracture: 'M9.5 2 5.5 7.5h4.5L6.5 14',
   remnant: 'M4 5h8M5 5l1.5 8M11 5l-1.5 8',
   apical: 'M8 2v5M8 13.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z',

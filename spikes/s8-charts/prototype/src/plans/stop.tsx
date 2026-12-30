@@ -4,7 +4,7 @@ import { Badge, Button, Callout, Checkbox, Input, Radio, RadioGroup, Select } fr
 import { useState } from 'react';
 import { Ask, Box, Pairs } from './ask.tsx';
 import { Crumbs, Line, PatientHead } from './frame.tsx';
-import { money, numbered } from './model.ts';
+import { type Item, money, numbered } from './model.ts';
 
 const INVOICE = numbered('2027-000412');
 const TOTAL = 618;
@@ -37,10 +37,13 @@ const REASONS = ['سافر المريض', 'غيّر المريض رأيه', 'ا�
 /** The reason a plan of which nothing was charged is stopped for. */
 export function StopLight({
   count,
+  begun,
   onStop,
   onClose,
 }: {
   count: number;
+  /** B-03b: a treatment of the plan that has begun. */
+  begun?: Item | undefined;
   onStop: (reason: string) => void;
   onClose: () => void;
 }) {
@@ -57,6 +60,11 @@ export function StopLight({
       }}
       onClose={onClose}
     >
+      {begun ? (
+        <Callout tone="warning" title={`بدأت ${begun.name}، ${begun.at}`}>
+          {`عُمل منها ${begun.begun?.times ?? ''} ولم تكتمل، ولم يُحسب منها شيء. إن دفع المريض على الحساب رُدّ إليه كله ما لم تُضف أجر ما أُنجز. يبقى السن ظاهرًا «بدأ ولم يكتمل».`}
+        </Callout>
+      ) : null}
       <Line icon="info">
         {`تُلغى علاجاتها (${String(count)})، وتبقى الخطة للقراءة. تبقى الأسنان «مخطط لها» على المخطط.`}
       </Line>

@@ -1,0 +1,366 @@
+// The visit with what B-03b and B-03c add to the tab «الأسنان»: tests, the canals, the operation. One
+// state runs through them, and the page before the work (B-03a) stands between.
+import { Button, Callout, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
+import { useRef, useState } from 'react';
+import { Before, type Op } from '../care/before.tsx';
+import { Head } from '../care/chips.tsx';
+import { type Care, TODAY } from '../care/model.ts';
+import { useSteps } from '../care/steps.ts';
+import { Box } from '../plans/ask.tsx';
+import { Crumbs, Line } from '../plans/frame.tsx';
+import type { Money } from './asks.tsx';
+import type { Shown } from './canal-asks.tsx';
+import { CanalPage, type Notice } from './canal-page.tsx';
+import { PHASE, START, type Work } from './model.ts';
+import { CANAL, other, PULLS, ToothRow } from './ops.tsx';
+import { OtherSurgery } from './other-surgery.tsx';
+import { type Surgery, surgery, tooth, type Way } from './surgery-model.ts';
+import { SurgeryPage } from './surgery-page.tsx';
+import { TestsPage } from './tests.tsx';
+import { NO_TESTS, type Tests, testLines } from './tests-model.ts';
+import { Unlinked } from './unlinked.tsx';
+
+type View = 'teeth' | 'tests' | 'before' | 'canal' | 'other' | 'surgery';
+export interface ToothScene {
+  care: Care;
+  view: View;
+  work?: Work;
+  /** A canal treatment stands on the tooth already. */
+  begun?: boolean;
+  tests?: Tests;
+  money?: Money;
+  notices?: readonly Notice[];
+  reads?: 'signed' | 'other';
+  unlinked?: boolean;
+  op?: Op;
+  surgery?: Surgery;
+  charged?: Way;
+  first?: Shown;
+}
+export function ToothVisit({ scene }: { scene: ToothScene }) {
+  const care = useSteps(scene.care);
+  const work = useSteps(scene.work ?? START);
+  const tests = useSteps(scene.tests ?? NO_TESTS);
+  const cut = useSteps(scene.surgery ?? surgery());
+  const [begun, setBegun] = useState(scene.begun ?? scene.work !== undefined);
+  const [operated, setOperated] = useState(scene.surgery !== undefined);
+  const [view, setView] = useState<View>(scene.view);
+  const [op, setOp] = useState(scene.op ?? CANAL);
+  const [money, setMoney] = useState<Money>(scene.money ?? 'plan');
+  const [notices, setNotices] = useState(scene.notices ?? []);
+  const [unlinked, setUnlinked] = useState(scene.unlinked ?? false);
+  const [said, setSaid] = useState('');
+  const [first, setFirst] = useState(scene.first);
+  const [bare, setBare] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const go = (v: View, words = '') => {
+    if (v !== view) {
+      care.settle('');
+      work.settle('');
+      tests.settle('');
+      cut.settle('');
+    }
+    setFirst(undefined);
+    setSaid(words);
+    setView(v);
+    top.current?.closest('.v-scroll')?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  };
+  const open = (next: Op) => {
+    setOp(next);
+    go('before');
+  };
+  const c = care.now;
+  const w = work.now;
+  const s = cut.now;
+  const live = begun && w.phase !== 'mistake';
+  const offline = notices.includes('offline');
+  const acts = scene.reads === undefined;
+  const lines = testLines(tests.now);
+  const teeth = PULLS.teeth ?? [];
+  return (
+    <div className="v-visit" ref={top}>
+      <Crumbs
+        way={[
+          'دوري',
+          c.child ? 'طفل تجريبي' : 'مريض تجريبي',
+          'الزيارة',
+          'الأسنان',
+          ...(view === 'tests' ? ['اختبارات العصب'] : view === 'canal' ? ['سحب العصب'] : []),
+        ]}
+      />
+      <Head
+        care={c}
+        reach={offline ? 'offline' : scene.reads ? 'read' : 'online'}
+        signed={scene.reads === 'signed'}
+        onQuestions={() => {
+          setSaid('هنا تفتح أسئلة السلامة، كما اعتمدتها في المجموعة الأولى.');
+        }}
+      />
+      {unlinked ? (
+        <Unlinked
+          onTake={() => {
+            setUnlinked(false);
+            setSaid('رُبطت الجلسة بعلاج السن 46، بيومها 03/01/2027 و«سُجّلت دون اتصال».');
+          }}
+          onDrop={() => {
+            setUnlinked(false);
+            setSaid('حُذفت الجلسة عن هذا الجهاز.');
+          }}
+        />
+      ) : null}
+      {said ? <Callout tone="success">{said}</Callout> : null}
+      <Tabs
+        value="teeth"
+        onValueChange={(v) => {
+          if (v === 'teeth') go('teeth');
+        }}
+      >
+        <TabList aria-label="أقسام الزيارة">
+          <Tab value="note" disabled>
+            الملاحظة
+          </Tab>
+          <Tab value="care" disabled>
+            الفحص
+          </Tab>
+          <Tab value="teeth">الأسنان</Tab>
+          <Tab value="plans" disabled>
+            الخطط
+          </Tab>
+        </TabList>
+        <TabPanel value="teeth" className="c-panel">
+          {view === 'teeth' ? (
+            <div className="c-one">
+              <h2 className="sr-only">الأسنان</h2>
+              <ToothRow
+                title="السن 46"
+                place="الرحى الأولى السفلية اليمنى"
+                name="معالجة لبّية لرحى"
+                badge={
+                  bare ? `أُنجز ${TODAY}، دون قنوات مسجّلة` : live ? PHASE[w.phase][0] : 'مخطط له'
+                }
+                tone={bare ? 'success' : live ? PHASE[w.phase][1] : 'info'}
+              >
+                {bare || live ? (
+                  <Button
+                    variant={live && w.phase === 'open' ? 'primary' : 'secondary'}
+                    onClick={() => {
+                      go('canal');
+                    }}
+                  >
+                    {bare
+                      ? 'سجّل القنوات'
+                      : acts && w.phase === 'open'
+                        ? 'تابع سحب العصب'
+                        : 'افتح العلاج'}
+                  </Button>
+                ) : acts ? (
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      open(CANAL);
+                    }}
+                  >
+                    ابدأ سحب العصب
+                  </Button>
+                ) : null}
+                {acts && !bare && (!live || w.phase === 'open') ? (
+                  <Button
+                    startIcon="check"
+                    onClick={() => {
+                      if (live) {
+                        go('canal');
+                        setFirst({ what: 'finish' });
+                      } else open({ ...CANAL, done: true });
+                    }}
+                  >
+                    تم اليوم
+                  </Button>
+                ) : null}
+                <Button
+                  onClick={() => {
+                    go('tests');
+                  }}
+                >
+                  اختبارات العصب
+                </Button>
+              </ToothRow>
+              <ToothRow
+                title="السن 38"
+                place="الرحى الثالثة السفلية اليسرى (ضرس العقل)"
+                name={s.done ? 'مقلوع' : 'قلع جراحي'}
+                badge={
+                  s.done
+                    ? `قُلع ${TODAY}`
+                    : operated
+                      ? 'الملاحظة مفتوحة، والسن لم يُعلَّم مقلوعًا'
+                      : 'مخطط له'
+                }
+                tone={s.done ? 'success' : operated ? 'warning' : 'info'}
+              >
+                {operated ? (
+                  <Button
+                    onClick={() => {
+                      go('surgery');
+                    }}
+                  >
+                    افتح ملاحظة القلع
+                  </Button>
+                ) : acts ? (
+                  <>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        open(PULLS);
+                      }}
+                    >
+                      ابدأ القلع
+                    </Button>
+                    <Button
+                      startIcon="check"
+                      onClick={() => {
+                        open({ ...PULLS, done: true });
+                      }}
+                    >
+                      تم اليوم
+                    </Button>
+                  </>
+                ) : null}
+              </ToothRow>
+              {acts ? (
+                <div className="v-acts">
+                  <Button
+                    startIcon="plus"
+                    onClick={() => {
+                      go('other');
+                    }}
+                  >
+                    جراحة أخرى
+                  </Button>
+                  <Line icon="info">خراج، قطع ذروة، خزعة: ما ليس له علامة على المخطط.</Line>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {view === 'tests' ? (
+            <TestsPage
+              steps={tests}
+              reads={scene.reads}
+              offline={offline}
+              canStart={!live && !bare}
+              onStart={() => {
+                open(CANAL);
+              }}
+              onBack={() => {
+                go('teeth');
+              }}
+            />
+          ) : null}
+          {view === 'other' ? (
+            <OtherSurgery
+              onGo={(chosen) => {
+                cut.put(surgery({ teeth: [], other: chosen }));
+                open(other(chosen));
+              }}
+              onBack={() => {
+                go('teeth');
+              }}
+            />
+          ) : null}
+          {view === 'before' ? (
+            <Before
+              care={c}
+              op={op}
+              reach={offline ? 'offline' : 'online'}
+              onSigned={() => {
+                setOp({ ...op, consent: 'signed', signed: TODAY });
+              }}
+              onCare={care.put}
+              onUndo={care.undo}
+              onAsk={() => {
+                setSaid('هنا تفتح أسئلة السلامة، كما اعتمدتها في المجموعة الأولى.');
+              }}
+              onGo={(kept) => {
+                const with_ = kept.length > 0 ? `، وحُفظ معه: ${kept.join('، و')}` : '';
+                if (op.kind === 'canal') {
+                  if (op.done) {
+                    setBare(true);
+                    go('teeth', `أُنجز سحب عصب السن 46 وأُضيف 60 دولارًا إلى الحساب${with_}.`);
+                  } else {
+                    setBegun(true);
+                    go('canal', `بدأ سحب عصب السن 46${with_}.`);
+                  }
+                  return;
+                }
+                setOperated(op.words === undefined);
+                if (op.words === undefined && !scene.surgery)
+                  cut.put(
+                    surgery({
+                      teeth: (op.teeth ?? teeth).map((t) => tooth(t.n)),
+                      done: op.done,
+                    }),
+                  );
+                go('surgery', kept.length > 0 ? `حُفظ مع العمل: ${kept.join('، و')}.` : '');
+              }}
+              onBack={() => {
+                go('teeth');
+              }}
+            />
+          ) : null}
+          {view === 'canal' ? (
+            <CanalPage
+              tooth="46"
+              place="الرحى الأولى السفلية اليمنى"
+              steps={work}
+              reads={scene.reads}
+              money={money}
+              notices={notices}
+              first={first}
+              tests={
+                <Box title="الاختبارات والتشخيص">
+                  {lines.length > 0 ? (
+                    lines.map((l) => (
+                      <p key={l} className="text-caption">
+                        {l}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-text-muted">لم تُجرَ اختبارات اليوم.</p>
+                  )}
+                  <div>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        go('tests');
+                      }}
+                    >
+                      افتح الاختبارات
+                    </Button>
+                  </div>
+                </Box>
+              }
+              onMoney={setMoney}
+              onNotice={(n) => {
+                setNotices(notices.filter((x) => x !== n));
+              }}
+              onBack={() => {
+                go('teeth');
+              }}
+            />
+          ) : null}
+          {view === 'surgery' ? (
+            <SurgeryPage
+              steps={cut}
+              charged={scene.charged ?? 'جراحي'}
+              reads={scene.reads === 'signed' ? 'signed' : undefined}
+              offline={offline}
+              onBack={() => {
+                go('teeth');
+              }}
+            />
+          ) : null}
+        </TabPanel>
+      </Tabs>
+    </div>
+  );
+}

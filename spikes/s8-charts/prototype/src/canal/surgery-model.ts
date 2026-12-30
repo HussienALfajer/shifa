@@ -1,0 +1,118 @@
+// What the drawings of B-03c know of an operation: each tooth, then what is said once for all of it.
+export type Way = '' | 'بسيط' | 'جراحي';
+export type Out = '' | 'خرج كاملًا' | 'بقيت قطعة من جذره' | 'لم يُقلع اليوم';
+export interface OpenTooth {
+  n: number;
+  way: Way;
+  /** Flap, bone, sectioned. */
+  how: string;
+  out: Out;
+  /** «بقايا جذر» goes on the chart together with the extraction. */
+  root: boolean;
+}
+export interface Surgery {
+  teeth: readonly OpenTooth[];
+  /** Another surgery: its name, its place, and its price where the list has one. */
+  other?: { name: string; place: string; price?: string };
+  numb: string;
+  drug: string;
+  carts: string;
+  /** How many stitches, of which kind, and the day they are taken out. */
+  sewn: string;
+  thread: '' | 'تذوب وحدها' | 'تُزال';
+  off: string;
+  bleed: string;
+  stopped: string;
+  hurt: string;
+  words: string;
+  done: boolean;
+}
+export const tooth = (n: number, over: Partial<OpenTooth> = {}): OpenTooth => ({
+  n,
+  way: '',
+  how: '',
+  out: '',
+  root: false,
+  ...over,
+});
+export const surgery = (over: Partial<Surgery> = {}): Surgery => ({
+  teeth: [tooth(38)],
+  numb: '',
+  drug: '',
+  carts: '',
+  sewn: '',
+  thread: '',
+  off: '',
+  bleed: '',
+  stopped: '',
+  hurt: '',
+  words: '',
+  done: false,
+  ...over,
+});
+export const HOW = ['شُقّت اللثة', 'أُزيل عظم', 'قُسم السن'];
+export const OUTS: readonly Out[] = ['خرج كاملًا', 'بقيت قطعة من جذره', 'لم يُقلع اليوم'];
+export const NUMB = ['موضعي بالارتشاح', 'إحصار سفلي', 'تخدير عام'];
+export const DRUGS = [
+  'ليدوكائين مع أدرينالين',
+  'أرتيكائين مع أدرينالين',
+  'ميبيفاكائين دون أدرينالين',
+];
+export const BLEED = ['ضغط بالشاش', 'إسفنجة مرقئة', 'خياطة', 'حمض الترانيكساميك'];
+export const HURT = [
+  'انفتح الجيب الفكي',
+  'خدر في الشفة أو اللسان',
+  'نزف لا يتوقف',
+  'تأذى سن مجاور',
+  'غير ذلك',
+];
+
+/** The teeth that «تم اليوم» takes out, and the one that could not be. */
+export const going = (s: Surgery) => s.teeth.filter((t) => t.out !== 'لم يُقلع اليوم');
+export const staying = (s: Surgery) => s.teeth.filter((t) => t.out === 'لم يُقلع اليوم');
+export const numbers = (all: readonly OpenTooth[]) => all.map((t) => String(t.n)).join(' و');
+export const teethWords = (all: readonly OpenTooth[]) =>
+  `${all.length > 1 ? 'الأسنان' : 'السن'} ${numbers(all)}`;
+export const title = (s: Surgery) =>
+  s.other ? `${s.other.name}، ${s.other.place}` : `قلع ${teethWords(s.teeth)}`;
+
+/** The plan holds a surgical extraction and the note says a simple one, or the other way round. */
+export const differs = (s: Surgery, charged: Way) =>
+  s.teeth.filter((t) => t.way !== '' && charged !== '' && t.way !== charged);
+const say = (name: string, v: string) => (v ? [`${name}: ${v}`] : []);
+/** The note's lines: empty is «لم يُذكر» on the page, and nothing in the note. */
+export function surgeryLines(s: Surgery): readonly string[] {
+  const teeth = s.teeth.flatMap((t) => {
+    const words = [t.way ? `قلع ${t.way}` : '', t.how, t.out].filter(Boolean);
+    return words.length > 0 ? [`السن ${String(t.n)}: ${words.join('، ')}.`] : [];
+  });
+  const numb = [
+    ...say('التخدير', [s.numb, s.drug].filter(Boolean).join('، ')),
+    ...say('عدد الأمبولات', s.carts),
+  ];
+  const sewn = s.sewn
+    ? [
+        `القطب: ${s.sewn}${s.thread ? `، ${s.thread}` : ''}${s.thread === 'تُزال' && s.off ? ` في ${s.off}` : ''}`,
+      ]
+    : [];
+  const rest = [
+    ...say('لإيقاف النزف', s.bleed),
+    ...say('توقف النزف قبل المغادرة', s.stopped),
+    ...say('مضاعفات', s.hurt),
+    ...say('تفصيل', s.words),
+  ];
+  const line = (all: readonly string[]) => (all.length > 0 ? [`${all.join('، ')}.`] : []);
+  const written = [...teeth, ...line(numb), ...line(sewn), ...line(rest)];
+  return written.length > 0 && s.other ? [`${title(s)}.`, ...written] : written;
+}
+export const FULL: Surgery = surgery({
+  teeth: [tooth(38, { way: 'جراحي', how: 'شُقّت اللثة، أُزيل عظم', out: 'خرج كاملًا' })],
+  numb: 'إحصار سفلي',
+  drug: 'أرتيكائين مع أدرينالين',
+  carts: '2',
+  sewn: '3',
+  thread: 'تُزال',
+  off: '12/01/2027',
+  bleed: 'ضغط بالشاش',
+  stopped: 'نعم',
+});

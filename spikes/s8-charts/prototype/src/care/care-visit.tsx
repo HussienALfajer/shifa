@@ -46,10 +46,11 @@ export const PULL: Op = {
   done: false,
   tooth: '38',
   name: 'قلع جراحي',
-  place: 'الرحى الثالثة السفلية اليسرى (ضرس العقل) · سبب القلع: انطمار',
+  place: 'الرحى الثالثة السفلية اليسرى (ضرس العقل)',
   charge: '900 ل.ت',
   consent: 'signed',
   signed: '03/01/2027',
+  teeth: [{ n: 38, reason: 'انطمار', film: '20/12/2026' }],
 };
 
 /** The dangers of the file, as the note keeps them. */

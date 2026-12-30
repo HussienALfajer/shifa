@@ -95,6 +95,8 @@ export interface Mouth {
   /** What was on a tooth and gave way to what came after it, for its history. */
   past: readonly Past[];
   photos: readonly Photo[];
+  /** B-03b: a canal treatment begun and not finished, by tooth: since when, and whose. */
+  begun?: Readonly<Record<number, { since: string; by: string; times: string }>>;
   next: number;
 }
 export const WIDE_NAME = {

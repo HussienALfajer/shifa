@@ -13,7 +13,8 @@ import {
 import { useState } from 'react';
 import { Ask } from './ask.tsx';
 import { closes } from './frame.tsx';
-import { type Cur, SIGN, TO_PICK, type Treatment } from './model.ts';
+import { type Cur, SIGN } from './model.ts';
+import { TO_PICK, type Treatment } from './ready.ts';
 
 export const CURS = (['USD', 'TRY', 'SYP'] as const).map((c) => ({ value: c, label: SIGN[c] }));
 

@@ -65,7 +65,7 @@ export function Preview({
   return (
     <div className="v-demo bg-bg-app text-text-default">
       <header className="v-demo-bar" aria-label="للمعاينة فقط">
-        {real ? (
+        {real || groups.length > 6 ? (
           <div className="v-demo-case">
             <Select
               label="المجموعة"

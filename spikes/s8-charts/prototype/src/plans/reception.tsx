@@ -101,7 +101,15 @@ function BookDialog({
   );
 }
 
-export type DeskCase = 'part' | 'offered' | 'accepted' | 'no-show' | 'expired' | 'stopped' | 'none';
+export type DeskCase =
+  | 'begun'
+  | 'part'
+  | 'offered'
+  | 'accepted'
+  | 'no-show'
+  | 'expired'
+  | 'stopped'
+  | 'none';
 export function ReceptionPlan({ id, first }: { id: DeskCase; first?: 'book' }) {
   const [plan, setPlan] = useState<Plan | undefined>(() => {
     const found = PLANS[id === 'no-show' ? 'part' : id];
@@ -263,9 +271,20 @@ const ANSWERS = [
     booked: false,
   },
 ] as const;
-export function AppAnswers({ empty }: { empty: boolean }) {
-  const [left, setLeft] = useState<readonly string[]>(empty ? [] : ANSWERS.map((a) => a.id));
-  const rows = ANSWERS.filter((a) => left.includes(a.id));
+/** B-03b 16: a "no" to a treatment that has begun comes before every other answer. */
+const BEGUN = {
+  id: 'begun',
+  file: '1063',
+  phone: '0940 012 104',
+  who: 'ريم تجريبية',
+  what: 'رفضت «معالجة لبّية لرحى، 46»، وقد بدأت عند د. باسل الخطيب',
+  at: 'اليوم 07:50',
+  booked: false,
+} as const;
+export function AppAnswers({ empty, begun = false }: { empty: boolean; begun?: boolean }) {
+  const all = begun ? [BEGUN, ...ANSWERS] : ANSWERS;
+  const [left, setLeft] = useState<readonly string[]>(empty ? [] : all.map((a) => a.id));
+  const rows = all.filter((a) => left.includes(a.id));
   const [gone, setGone] = useState('');
   return (
     <div className="v-visit">
@@ -295,6 +314,7 @@ export function AppAnswers({ empty }: { empty: boolean }) {
                   <a className="text-caption" href={`tel:${a.phone.replaceAll(' ', '')}`} dir="ltr">
                     {a.phone}
                   </a>
+                  {a.id === 'begun' ? <Badge tone="warning">بدأت ولم تكتمل</Badge> : null}
                   {a.booked ? (
                     <Badge tone="warning" icon="calendar">
                       الموعد باقٍ حتى تلغيه

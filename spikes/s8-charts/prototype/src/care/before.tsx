@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import type { History } from './asking.tsx';
-import { askedTone, askedWords, chipOf, type Reach } from './chips.tsx';
-import { InrBox, inrCaution } from './inr.tsx';
+import { askedTone, askedWords, type Reach } from './chips.tsx';
+import { Holds, onWarfarin } from './holds.tsx';
+import { inrCaution } from './inr.tsx';
 import {
   type Asked,
   answered,
@@ -17,22 +18,25 @@ import {
   DOCTOR,
   deniedOn,
   endedOf,
-  type FileItem,
-  type Inr,
   knownDay,
   knownSafe,
-  lineOf,
   pregnancyLeft,
-  RISKS,
-  SECTION,
   speakerKnown,
   spoken,
   type Work,
 } from './model.ts';
 import { questionsFor } from './questions.ts';
+import { RightTeeth } from './right-teeth.tsx';
 import { News, Pregnancy, sameWaits } from './said.tsx';
 import { Who } from './who.tsx';
 
+export interface OpTooth {
+  n: number;
+  /** Why it is extracted. */
+  reason: string;
+  /** The day of its last x-ray. */
+  film?: string;
+}
 export interface Op {
   kind: Work;
   /** «تم اليوم», with its charge; else the work begins. */
@@ -45,57 +49,15 @@ export interface Op {
   consent: 'signed' | 'none' | 'unknown';
   /** The day of the signature. */
   signed: string;
+  /** The teeth of an operation, named and confirmed once before it opens (B-03c 2). */
+  teeth?: readonly OpTooth[];
+  /** Signed for some teeth and not for these. */
+  unsigned?: string;
+  /** Another surgery, in its own words: «تصريف خراج السن 46». */
+  words?: string;
 }
 const DOES: Readonly<Record<Work, string>> = { pull: 'القلع', canal: 'سحب العصب' };
 const ON: Readonly<Record<Work, string>> = { pull: 'قلع السن', canal: 'سحب عصب السن' };
-
-function Holds({
-  item,
-  denied,
-  op,
-  inr,
-  onInr,
-}: {
-  item: FileItem;
-  /** The day the patient said no to it. */
-  denied: string | undefined;
-  op: Op;
-  inr: Inr | undefined;
-  onInr: (i: Inr) => void;
-}) {
-  const risk = item.risk ? RISKS[item.risk] : undefined;
-  return (
-    <li className="c-held">
-      <div className="b2-between">
-        <div className="b2-what">
-          <b>{lineOf(item)}</b>
-          <span className="text-caption text-text-muted">
-            {[SECTION[item.section], item.by, item.day].join(' · ')}
-          </span>
-        </div>
-        <span className="b2-tags">
-          {item.source === 'prescribed' ? <Badge tone="info">وُصف هنا بعد آخر إجابات</Badge> : null}
-          {item.risk !== undefined || item.severe || item.source === 'app' ? chipOf(item) : null}
-        </span>
-      </div>
-      {denied ? (
-        <Line icon="warning" tone="warn">
-          {`الجواب في ${denied} كان «لا»، والملف يقول غير ذلك. يبقى حتى ينهيه طبيب بسبب.`}
-        </Line>
-      ) : null}
-      {risk && !op.done ? (
-        <div className="c-advice">
-          <p>{risk.advice[op.kind]}</p>
-          <p className="text-caption text-text-muted">{`المصدر: ${risk.source}`}</p>
-        </div>
-      ) : null}
-      {onWarfarin(item) && op.kind === 'pull' ? (
-        <InrBox inr={inr} done={op.done} onInr={onInr} />
-      ) : null}
-    </li>
-  );
-}
-const onWarfarin = (i: FileItem) => i.name.includes('وارفارين') && !i.past;
 
 /** What is still missing, in the words the record keeps when the dentist goes on. */
 function missing(care: Care, op: Op, reach: Reach): readonly string[] {
@@ -116,7 +78,9 @@ function missing(care: Care, op: Op, reach: Reach): readonly string[] {
     op.consent === 'signed'
       ? undefined
       : op.consent === 'none'
-        ? 'دون موافقة'
+        ? op.unsigned
+          ? `دون موافقة على ${op.unsigned}`
+          : 'دون موافقة'
         : 'دون موافقة على هذا الجهاز',
   ].filter((x) => x !== undefined);
 }
@@ -151,7 +115,11 @@ export function Before({
   const lacks = missing(care, op, reach);
   const file = byRisk(care.file);
   const at = askedOf(care);
-  const does = DOES[op.kind];
+  const does = op.words ?? DOES[op.kind];
+  const on = op.words ?? `${ON[op.kind]} ${op.tooth}`;
+  const sure = op.teeth
+    ? `أؤكد ${op.teeth.length > 1 ? 'الأسنان' : 'السن'} ${op.tooth}`
+    : undefined;
   const ended = endedOf(care);
   const waits = sameWaits(care);
   const unknown = questionsFor(care.she).filter((q) => care.answers[q.id]?.say === 'unknown');
@@ -167,15 +135,19 @@ export function Before({
       }}
     />
   );
-  const act = op.done ? 'تم اليوم' : `ابدأ ${does}`;
+  const act = sure
+    ? op.done
+      ? `${sure}: تم اليوم`
+      : `${sure}، وأبدأ`
+    : op.done
+      ? 'تم اليوم'
+      : `ابدأ ${does}`;
   const calm = lacks.length === 0 && cautions.length === 0;
   return (
     <>
       <div className="b2-between">
         <div>
-          <h2 className="b2-title">
-            {op.done ? `${ON[op.kind]} ${op.tooth}: تم اليوم` : `قبل ${ON[op.kind]} ${op.tooth}`}
-          </h2>
+          <h2 className="b2-title">{op.done ? `${on}: تم اليوم` : `قبل ${on}`}</h2>
           <p className="text-caption text-text-muted">{op.place}</p>
         </div>
         <Button variant="ghost" startIcon="arrow-back" onClick={onBack}>
@@ -184,6 +156,7 @@ export function Before({
       </div>
       <div className="b2-plan" data-last>
         <div className="b2-stack">
+          {op.teeth ? <RightTeeth teeth={op.teeth} /> : null}
           <Box
             title="أسئلة السلامة"
             end={
@@ -317,7 +290,9 @@ export function Before({
             ) : (
               <Line icon="warning" tone="warn">
                 {op.consent === 'none'
-                  ? 'لا موافقة موقّعة على هذا العمل.'
+                  ? op.unsigned
+                    ? `لا موافقة موقّعة على السن ${op.unsigned}. الموافقة على البقية وُقّعت في ${op.signed}.`
+                    : 'لا موافقة موقّعة على هذا العمل.'
                   : 'لا موافقة على هذا الجهاز، وقد تكون موقّعة على جهاز آخر.'}
               </Line>
             )}
