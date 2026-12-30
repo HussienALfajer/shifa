@@ -17,13 +17,13 @@ import {
   dentalAppAnswer,
   type Tx,
 } from '@shifa/db';
-import { and, count, eq, gt, sql } from 'drizzle-orm';
+import { and, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import { NO_PERSON } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { auditVisit, findRelease, shownOffers } from '../clinical/index.ts';
+import { auditVisit, findRelease, type ReleaseRow, shownOffers } from '../clinical/index.ts';
 import { chartOfPatient, isMinor } from '../patients/index.ts';
 import { holdPlan } from './plan-access.ts';
-import { answersNow, countsOf, writeAnswer } from './plan-answering.ts';
+import { type Answers, answersNow, countsOf, writeAnswer } from './plan-answering.ts';
 import { bookingsOf, type Standing } from './plan-bookings.ts';
 import { conflict } from './plan-checks.ts';
 import { copiedPlan, planCopy } from './plan-copy.ts';
@@ -55,8 +55,22 @@ export interface AppAnswering {
   readonly body: AnswerPaperRequest;
   /** Throws unless this chart's file is still open to them; holds it so. */
   readonly assertOpen: (tx: Tx, patientId: string) => Promise<void>;
+  /** Every answer and refusal that shows the plan is a reading of it, kept with it. */
+  readonly read: (tx: Tx, release: ReleaseRow) => Promise<void>;
 }
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
+
+/** Whether each of these stands as it was said; «not yet» is a word too, the first time. */
+async function isSaid(tx: Tx, answers: Answers): Promise<boolean> {
+  if ([...answers].some(([item, answer]) => item.answer !== answer)) return false;
+  const terms = [...answers.keys()].map((i) => i.offerItemId);
+  const { offerItemId } = dentalAnswerItem;
+  const said = await tx
+    .selectDistinct({ offerItemId })
+    .from(dentalAnswerItem)
+    .where(inArray(offerItemId, terms));
+  return said.length === terms.length;
+}
 
 /** Of one plan in a day: far more than a family changes its mind, far less than a script could send. */
 const ANSWERS_PER_DAY = 50;
@@ -88,7 +102,8 @@ export class AppAnswers {
     } catch (err) {
       if (!(err instanceof ApiError) || !WITH_COPY.has(err.code)) throw err;
       const planCopy = await run(async (tx) => {
-        const { all, sent } = await this.#open(tx, asked);
+        const { all, sent, release } = await this.#open(tx, asked);
+        await asked.read(tx, release);
         return this.#copied(tx, all, asked.planId, sent);
       });
       err.figures = { ...err.figures, planCopy };
@@ -103,7 +118,7 @@ export class AppAnswers {
     if (release?.state !== 'shown') throw new ApiError(410, 'withdrawn');
     await assertOpen(tx, patientId);
     const sent = (await shownOffers(tx, [release])).get(release.id) ?? [];
-    return { all: await this.#plans(tx, patientId), sent };
+    return { all: await this.#plans(tx, patientId), sent, release };
   }
 
   async #answerIn(tx: Tx, asked: AppAnswering): Promise<PaperAnswered> {
@@ -114,7 +129,8 @@ export class AppAnswers {
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtext(${accountId}), hashtext(${commandId}))`,
     );
-    const { all, sent } = await this.#open(tx, asked);
+    const { all, sent, release } = await this.#open(tx, asked);
+    await asked.read(tx, release);
     const { chart } = all;
     const [before] = await tx
       .select()
@@ -142,7 +158,7 @@ export class AppAnswers {
     const answers = answersNow(now, items);
     const said = [...answers].map(([{ id: itemId }, answer]) => ({ itemId, answer }));
     // Said already: nothing to keep, nor for the clinic to follow up.
-    if ([...answers].every(([item, answer]) => item.answer === answer)) {
+    if (await isSaid(tx, answers)) {
       return this.#answered(tx, asked, chart.id, sent, said);
     }
     const at = this.writes.clock.now();

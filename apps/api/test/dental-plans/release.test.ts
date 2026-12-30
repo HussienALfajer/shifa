@@ -113,7 +113,7 @@ describe('sending', () => {
     expect(await papersOf(app)).toHaveLength(1);
     const [row] = await auditOf((await releaseVersions(plan.id))[0]?.releaseId ?? '', 'clinical.');
     expect(row?.data).toMatchObject({ subject: 'plan', subjectId: plan.id, state: 'shown' });
-    expect(JSON.stringify(row?.data)).not.toMatch(/300000|عصب|:36[,}]|"36"/);
+    expect(JSON.stringify(row?.data)).not.toMatch(/300000|عصب|(?<![0-9a-f-])36(?![0-9a-f-])/);
   });
 
   it('waits for the account of a chart that has none', async () => {

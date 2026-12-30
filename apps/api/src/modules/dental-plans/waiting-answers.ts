@@ -44,30 +44,19 @@ export async function waitingAnswers(
 ): Promise<WaitingAnswer[]> {
   if (branchIds.length === 0) return [];
   const { patientId, branchId } = dentalPlan;
+  const { itemId, answer: word } = dentalAnswerItem;
+  // Each answer with its words in one read: following it up meanwhile takes both or neither.
   const rows = await tx
-    .select({ answer: dentalAnswer, patientId, branchId })
+    .select({ answer: dentalAnswer, patientId, branchId, itemId, word })
     .from(dentalAppAnswer)
     .innerJoin(dentalAnswer, eq(dentalAnswer.id, dentalAppAnswer.answerId))
+    .innerJoin(dentalAnswerItem, eq(dentalAnswerItem.answerId, dentalAppAnswer.answerId))
     .innerJoin(dentalPlan, eq(dentalPlan.id, dentalAppAnswer.planId))
     .where(and(isNull(dentalAppAnswer.handledAt), inArray(branchId, [...branchIds])))
     .orderBy(dentalAnswer.answersVersion);
   const seen = await visible(rows.map((r) => r.patientId));
   const theirs = rows.filter((r) => seen.has(r.patientId));
   if (theirs.length === 0) return [];
-  const { answerId, itemId, answer } = dentalAnswerItem;
-  const said = Map.groupBy(
-    await tx
-      .select({ answerId, itemId, answer })
-      .from(dentalAnswerItem)
-      .innerJoin(dentalAppAnswer, eq(dentalAppAnswer.answerId, answerId))
-      .where(
-        and(
-          isNull(dentalAppAnswer.handledAt),
-          inArray(dentalAppAnswer.planId, [...new Set(theirs.map((r) => r.answer.planId))]),
-        ),
-      ),
-    (s) => s.answerId,
-  );
   const plans = Map.groupBy(theirs, (r) => r.answer.planId);
   const planIds = [...plans.keys()];
   const bookings = await bookingsOf(tx, planIds);
@@ -84,11 +73,9 @@ export async function waitingAnswers(
     .flatMap((of) => {
       const last = of.at(-1);
       if (!last) return [];
-      const words = new Map(
-        of.flatMap((r) => said.get(r.answer.id) ?? []).map((s) => [s.itemId, s.answer]),
-      );
-      const back = [...words].flatMap(([id, word]) =>
-        word === 'yes' || accepted.has(id) ? [] : (bookings.get(id)?.appointment ?? []),
+      const words = new Map(of.map((r) => [r.itemId, r.word]));
+      const back = [...words].flatMap(([id, said]) =>
+        said === 'yes' || accepted.has(id) ? [] : (bookings.get(id)?.appointment ?? []),
       );
       const { id, recordedAt: at, planId, guardianName: name, guardianRelation } = last.answer;
       return [

@@ -56,7 +56,7 @@ describe('a plan in the app', () => {
       ...{ kind: 'plan', personId: self.id, linkId: link.id, isNew: true, state: 'valid' },
       ...{ mark: 'waits_for_answer', title: null, replacedBy: null, editedAt: null },
     });
-    expect(JSON.stringify(paper)).not.toMatch(/عصب|300000|:36[,}]|"36"/);
+    expect(JSON.stringify(paper)).not.toMatch(/عصب|300000|(?<![0-9a-f-])36(?![0-9a-f-])/);
     expect((await app.raw('GET', `/patient/papers/${paperId}/file`)).statusCode).toBe(404);
     const copy = await readPlan(app, paperId);
     expect(copy).toMatchObject({ offerNumber: plan.offer?.number, state: 'open', mayAnswer: true });
@@ -64,7 +64,9 @@ describe('a plan in the app', () => {
     expect(await papersOf(app)).toMatchObject([{ isNew: false, mark: 'waits_for_answer' }]);
     expect((await planAgain(w, { plan, patientId })).app.openedAt).not.toBeNull();
     const rows = await auditOf(patientId, 'patient.paper');
-    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(/300000|عصب|:36[,}]|"36"/);
+    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(
+      /300000|عصب|(?<![0-9a-f-])36(?![0-9a-f-])/,
+    );
   });
 
   it('follows the clinic by itself in what was answered there and nothing else', async () => {

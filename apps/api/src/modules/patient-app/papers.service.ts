@@ -207,11 +207,8 @@ export class Papers {
   ): Promise<PaperAnswered> {
     const { accountId, sessionId } = patient;
     if (!this.#limit.takeOf(accountId)) throw new ApiError(429, 'rate_limited');
-    const { release, book, link, linkId, personId, whyNot } = await this.#find(
-      patient,
-      id,
-      requestId,
-    );
+    const paper = await this.#find(patient, id, requestId);
+    const { release, book, link, linkId, personId, whyNot } = paper;
     const { planId } = release;
     if (planId === null) throw new NotFoundException();
     if (whyNot === 'call_clinic') throw callClinic(book);
@@ -219,7 +216,8 @@ export class Papers {
     if (body.lockProven === false) throw new ApiError(403, 'lock_needed');
     const { clinicId } = book;
     const { why } = link;
-    const answering = this.plans.answer((fn) => this.links.run(clinicId, requestId, fn), {
+    const actor = patientActor(clinicId, this.clock.now(), requestId);
+    return this.plans.answer((fn) => this.links.run(clinicId, requestId, fn), {
       ...{ tenantId: clinicId, requestId, planId, body },
       by: { accountId, personId, sessionId },
       guardian: why === 'child' ? await this.#guardian(accountId) : null,
@@ -232,16 +230,8 @@ export class Papers {
         if (!stands) throw new NotFoundException();
         if (await isUnavailable(tx)) throw callClinic(book);
       },
-    });
-    return answering.catch(async (err: unknown) => {
-      // The refusal shows the plan as it is now: that is a reading of it too.
-      if (err instanceof ApiError && err.figures?.planCopy !== undefined) {
-        const now = await this.#find(patient, id, requestId);
-        await this.links.run(clinicId, requestId, (tx, actor) =>
-          this.#seen(tx, actor, accountId, now, 'patient.paper_read'),
-        );
-      }
-      throw err;
+      read: (tx, shown) =>
+        this.#seen(tx, actor, accountId, { ...paper, release: shown }, 'patient.paper_read'),
     });
   }
 
