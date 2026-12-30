@@ -8,7 +8,7 @@
 //   overdue installment, an approximate total in the base currency «للاطلاع», the open invoices
 //   oldest first, and whether the patient ever had an invoice.
 // * `GET /billing/patients/:patientId/movements?cursor=`: invoices issued, receipts, deposits,
-//   refunds, voids and credit used, newest first, a page at a time (keyset cursor).
+//   refunds, voids, reductions and credit used, newest first, a page at a time (keyset cursor).
 import { z } from 'zod';
 import { Equivalents, InvoiceState } from './billing-invoices.ts';
 import { NextInstallment } from './billing-plans.ts';
@@ -42,6 +42,8 @@ export const OpenInvoiceItem = z
     total: Money,
     balance: Money,
     state: InvoiceState,
+    /** As `Invoice.planName` (B-02-07). */
+    planName: z.string().nullable(),
   })
   .meta({ id: 'OpenInvoiceItem' });
 
@@ -62,7 +64,7 @@ export const PatientBalance = z
 export type PatientBalance = z.infer<typeof PatientBalance>;
 
 export const PatientMovementKind = z
-  .enum(['invoice', 'receipt', 'deposit', 'refund', 'void', 'credit_applied'])
+  .enum(['invoice', 'receipt', 'deposit', 'refund', 'void', 'credit_applied', 'reduction'])
   .meta({ id: 'PatientMovementKind' });
 
 export const PatientMovement = z

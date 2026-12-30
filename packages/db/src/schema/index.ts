@@ -47,11 +47,14 @@ export {
   invoice,
   invoiceCounter,
   invoiceLine,
+  invoiceLineDoctor,
 } from './billing-invoices.ts';
 export { cashMovementPhoto } from './billing-photos.ts';
 export { installment, installmentPlan } from './billing-plans.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
+  invoiceReduction,
+  invoiceReductionLine,
   paymentAllocation,
   RECEIPT_KINDS,
   REFUND_REASON_CODES,
@@ -179,6 +182,7 @@ export {
   vitalSet,
   vitalSetRevision,
 } from './clinical-vitals.ts';
+export * from './dental-charges.ts';
 export * from './dental-plan-desk.ts';
 export * from './dental-plans.ts';
 export {

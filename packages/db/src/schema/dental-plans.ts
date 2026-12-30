@@ -279,7 +279,7 @@ export const dentalPlanItem = pgTable(
     cancelReason: text('cancel_reason'),
     /** Left out of a later version: gone from the plan, kept in its offers. */
     droppedAt: at('dropped_at'),
-    /** The branch's day it was carried out; nothing sets it before B-02-07. */
+    /** The branch's day it was carried out, whether the patient had said yes or not (B-02-07). */
     doneOn: date('done_on'),
   },
   (t) => [
@@ -302,7 +302,7 @@ export const dentalPlanItem = pgTable(
     }),
     check(
       'dental_plan_item_check',
-      sql`${t.answer} in (${words(DENTAL_ANSWERS)}) and ${t.phase} between 0 and 9 and ${t.position} >= 0 and (${t.doneOn} is null or ${t.answer} = 'yes') and (${t.droppedAt} is null or (${t.answer} <> 'yes' and ${t.cancelledAt} is null))`,
+      sql`${t.answer} in (${words(DENTAL_ANSWERS)}) and ${t.phase} between 0 and 9 and ${t.position} >= 0 and (${t.droppedAt} is null or (${t.answer} <> 'yes' and ${t.cancelledAt} is null))`,
     ),
     check(
       'dental_plan_item_cancelled_check',

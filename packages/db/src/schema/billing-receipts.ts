@@ -17,7 +17,13 @@
 // * receipt_invoice: the invoices a receipt paid, oldest first, with what it applied to each in
 //   that invoice's currency and the rate between the two currencies (null when the same).
 // * payment_allocation: what a receipt applied to each invoice line, in the invoice's currency
-//   (criterion 30): the source of collections per doctor and service (A-12).
+//   (criterion 30): the source of collections per doctor and service (A-12). `doctor_member_id`:
+//   whom it counts for, when that is not the line's dentist (billing-invoices.ts).
+// * invoice_reduction, invoice_reduction_line: what was taken off an issued invoice, by line and unit
+//   (B-02b criteria 17, 21; B-02-07), numbered within it, with what it was worth in the base at the
+//   invoice's own rate; `receipt_id` is the refund that gave the excess back. What had been collected
+//   on those lines goes to the others as pairs of allocations of the receipt it came with, which name
+//   the reduction and add up to zero.
 // * receipt_print: each print of a receipt; any print after the first is a copy («نسخة»).
 // * receipt_counter: the last receipt number of a clinic's year. Updated in place.
 // A-06-08: an offline receipt keeps the device's provisional number and the device (unique per
@@ -284,6 +290,99 @@ export const receiptInvoice = pgTable(
   ],
 );
 
+export const EXCESS_AS = ['refund', 'credit'] as const;
+export const invoiceReduction = pgTable(
+  'invoice_reduction',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
+    invoiceId: uuid('invoice_id').notNull(),
+    /** 1, 2, … of its invoice. */
+    number: integer('number').notNull(),
+    amountMinor: minor('amount_minor').notNull(),
+    reason: text('reason').notNull(),
+    excessAs: text('excess_as').$type<(typeof EXCESS_AS)[number]>(),
+    /** In the invoice's currency. */
+    excessMinor: minor('excess_minor'),
+    receiptId: uuid('receipt_id'),
+    commandId: uuid('command_id').notNull(),
+    /** A user id (audit actor; no foreign key). */
+    createdBy: uuid('created_by').notNull(),
+    createdAt: at('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'invoice_reduction_pkey', columns: [t.tenantId, t.id] }),
+    unique('invoice_reduction_tenant_id_invoice_id_number_key').on(
+      t.tenantId,
+      t.invoiceId,
+      t.number,
+    ),
+    // What the allocations it moved name both of.
+    unique('invoice_reduction_tenant_id_invoice_id_id_key').on(t.tenantId, t.invoiceId, t.id),
+    index('invoice_reduction_tenant_id_command_id_idx').on(t.tenantId, t.commandId),
+    // The reports read a period's reductions.
+    index('invoice_reduction_tenant_id_created_at_idx').on(t.tenantId, t.createdAt),
+    foreignKey({
+      name: 'invoice_reduction_invoice_fk',
+      columns: [t.tenantId, t.invoiceId],
+      foreignColumns: [invoice.tenantId, invoice.id],
+    }),
+    foreignKey({
+      name: 'invoice_reduction_receipt_fk',
+      columns: [t.tenantId, t.receiptId],
+      foreignColumns: [receipt.tenantId, receipt.id],
+    }),
+    check(
+      'invoice_reduction_check',
+      sql`${t.number} >= 1 and ${t.amountMinor} >= 0 and char_length(${t.reason}) between 1 and 500 and ${t.reason} = btrim(${t.reason})`,
+    ),
+    check(
+      'invoice_reduction_excess_check',
+      sql`num_nulls(${t.excessAs}, ${t.excessMinor}, ${t.receiptId}) in (0, 3) and (${t.excessAs} is null or (${t.excessAs} in (${words(EXCESS_AS)}) and ${t.excessMinor} > 0))`,
+    ),
+  ],
+);
+
+export const invoiceReductionLine = pgTable(
+  'invoice_reduction_line',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
+    reductionId: uuid('reduction_id').notNull(),
+    invoiceId: uuid('invoice_id').notNull(),
+    invoiceLineId: uuid('invoice_line_id').notNull(),
+    units: integer('units').notNull(),
+    /** What those units cost after every discount, in the invoice's currency. */
+    amountMinor: minor('amount_minor').notNull(),
+    /** The same in the base at the invoice's rate; null when it had none. */
+    baseMinor: minor('base_minor'),
+  },
+  (t) => [
+    primaryKey({ name: 'invoice_reduction_line_pkey', columns: [t.tenantId, t.id] }),
+    unique('invoice_reduction_line_reduction_id_line_id_key').on(
+      t.tenantId,
+      t.reductionId,
+      t.invoiceLineId,
+    ),
+    index('invoice_reduction_line_tenant_id_line_id_idx').on(t.tenantId, t.invoiceLineId),
+    index('invoice_reduction_line_tenant_id_invoice_id_idx').on(t.tenantId, t.invoiceId),
+    foreignKey({
+      name: 'invoice_reduction_line_reduction_fk',
+      columns: [t.tenantId, t.invoiceId, t.reductionId],
+      foreignColumns: [invoiceReduction.tenantId, invoiceReduction.invoiceId, invoiceReduction.id],
+    }),
+    foreignKey({
+      name: 'invoice_reduction_line_line_fk',
+      columns: [t.tenantId, t.invoiceLineId],
+      foreignColumns: [invoiceLine.tenantId, invoiceLine.id],
+    }),
+    check(
+      'invoice_reduction_line_check',
+      sql`${t.units} between 1 and 99 and ${t.amountMinor} >= 0 and (${t.baseMinor} is null or ${t.baseMinor} >= 0)`,
+    ),
+  ],
+);
+
 export const paymentAllocation = pgTable(
   'payment_allocation',
   {
@@ -294,6 +393,8 @@ export const paymentAllocation = pgTable(
     invoiceLineId: uuid('invoice_line_id').notNull(),
     /** In the invoice's currency; negative for a refund (collections net of refunds, A-12). */
     amountMinor: minor('amount_minor').notNull(),
+    doctorMemberId: uuid('doctor_member_id'),
+    reductionId: uuid('reduction_id'),
   },
   (t) => [
     primaryKey({ name: 'payment_allocation_pkey', columns: [t.tenantId, t.id] }),
@@ -314,6 +415,19 @@ export const paymentAllocation = pgTable(
       name: 'payment_allocation_line_fk',
       columns: [t.tenantId, t.invoiceLineId],
       foreignColumns: [invoiceLine.tenantId, invoiceLine.id],
+    }),
+    index('payment_allocation_tenant_id_reduction_id_idx')
+      .on(t.tenantId, t.reductionId)
+      .where(sql`${t.reductionId} is not null`),
+    foreignKey({
+      name: 'payment_allocation_doctor_fk',
+      columns: [t.tenantId, t.doctorMemberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    foreignKey({
+      name: 'payment_allocation_reduction_fk',
+      columns: [t.tenantId, t.invoiceId, t.reductionId],
+      foreignColumns: [invoiceReduction.tenantId, invoiceReduction.invoiceId, invoiceReduction.id],
     }),
     check('payment_allocation_amount_check', sql`${t.amountMinor} <> 0`),
   ],

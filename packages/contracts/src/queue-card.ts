@@ -89,6 +89,8 @@ export const QueueEntry = z
      * member without `billing.view` in the branch.
      */
     invoice: QueueEntryInvoice.nullable().optional(),
+    /** All of them that are not voided, oldest first: one for each currency (B-02-07). As `invoice`. */
+    invoices: z.array(QueueEntryInvoice).optional(),
     /**
      * The appointment's visit (A-07-02), or null before it goes into the room; absent for a
      * member with neither `clinical.notes.view` nor `clinical.intake.write` in the branch.

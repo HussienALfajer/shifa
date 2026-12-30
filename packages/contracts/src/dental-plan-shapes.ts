@@ -49,10 +49,21 @@ const shown = {
   /** The appointment that stands for it (B-02-04). */
   appointment: PlanItemBooking.nullable(),
   doneOn: CalendarDate.nullable(),
+  /** «أُنجز دون قبول مسجّل»: done though the patient had not said yes (B-02-07). */
+  unaccepted: z.boolean(),
 };
+/** `agreement`: before it was done, in installments. */
+export const PlanItemCharged = z
+  .object({
+    invoiceId: z.uuid(),
+    by: z.enum(['visit', 'agreement']).meta({ id: 'PlanItemChargedBy' }),
+  })
+  .meta({ id: 'PlanItemCharged' });
 export const PlanItem = z
   .object({
     ...shown,
+    /** The invoice its line is on; null: not charged (B-02-07). */
+    charged: PlanItemCharged.nullable(),
     serviceId: z.uuid(),
     /** What the patient reads. */
     plain: z.string(),
@@ -140,7 +151,7 @@ export const PlanStopped = z
   .object({ at: Stamp, byName: z.string().nullable(), reason: z.string() })
   .meta({ id: 'PlanStopped' });
 export const PlanAction = z
-  .enum(['write', 'offer', 'answer', 'send', 'stop', 'take_over'])
+  .enum(['write', 'offer', 'answer', 'send', 'stop', 'take_over', 'agree'])
   .meta({ id: 'PlanAction' });
 
 /** The plan in the patient's app (criterion 16). `sentOffer` is not the latest: «لم يُرسل الجديد». */
@@ -187,6 +198,8 @@ export type DentalPlan = z.infer<typeof DentalPlan>;
 export const DeskItem = z
   .object({
     ...shown,
+    /** Its line is on an invoice: the answer to it is over. */
+    charged: z.boolean(),
     net: Money.optional(),
     /** Before its discount and its part of the total's; null without one. */
     before: Money.nullable().optional(),

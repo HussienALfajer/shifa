@@ -100,6 +100,15 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // B-02-04: following up an answer of the app is written by column; what was booked is added only.
   dental_app_answer: ['SELECT', 'INSERT'],
   dental_item_booking: ['SELECT', 'INSERT'],
+  // B-02-07: work, its records, charges and rows to review change by column
+  // (privileges-columns.test.ts); what was reduced of an invoice is added only.
+  dental_done: ['SELECT', 'INSERT'],
+  dental_done_record: ['SELECT', 'INSERT'],
+  dental_charge: ['SELECT', 'INSERT'],
+  dental_review: ['SELECT', 'INSERT'],
+  invoice_line_doctor: ['SELECT', 'INSERT'],
+  invoice_reduction: ['SELECT', 'INSERT'],
+  invoice_reduction_line: ['SELECT', 'INSERT'],
   // A-08-02: what documents are printed with; a layout's version is written once
   clinic_branding: ['SELECT', 'INSERT'],
   branch_branding: ['SELECT', 'INSERT'],

@@ -182,8 +182,8 @@ describe('a treatment of a plan', () => {
     expect(await treatment({ answer: 'yes' })).toBe(DENIED);
   });
 
-  it('is done only after a yes', async () => {
-    expect(await treatment({ doneOn: '2026-12-29' })).toBe(CHECK);
+  it('is done with a yes or without one, and is not taken off then', async () => {
+    expect(await treatment({ doneOn: '2026-12-29' })).toBeUndefined();
     expect(await treatment({ doneOn: '2026-12-29', answer: 'yes' })).toBeUndefined();
     expect(await treatment(OFF)).toBe(CHECK);
   });

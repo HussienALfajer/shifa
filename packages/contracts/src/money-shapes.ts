@@ -17,3 +17,9 @@ export const Money = z
   .object({ currency: BillingCurrency, minor: MinorUnits })
   .meta({ id: 'Money' });
 export type Money = z.infer<typeof Money>;
+
+/** Installments past their day, and since which day the oldest is (B-02-07). */
+export const OverdueAmount = z
+  .object({ amount: Money, since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+  .meta({ id: 'OverdueAmount' });
+export type OverdueAmount = z.infer<typeof OverdueAmount>;

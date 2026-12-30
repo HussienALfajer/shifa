@@ -186,3 +186,17 @@ export const AnswerHandled = z
   })
   .meta({ id: 'AnswerHandled' });
 export type AnswerHandled = z.infer<typeof AnswerHandled>;
+
+/** How a row of «حسابات تحتاج مراجعة» ended: with 409 `ended` (B-02-07); `gone`: its cause was over. */
+export const ReviewEndHow = z
+  .enum(['charge', 'reduce', 'leave', 'gone'])
+  .meta({ id: 'ReviewEndHow' });
+export const ReviewEnded = z
+  .object({
+    how: ReviewEndHow,
+    at: z.iso.datetime(),
+    /** The member as the clinic typed it; null: no longer one. */
+    byName: z.string().nullable(),
+  })
+  .meta({ id: 'ReviewEnded' });
+export type ReviewEnded = z.infer<typeof ReviewEnded>;

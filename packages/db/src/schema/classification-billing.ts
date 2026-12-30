@@ -24,6 +24,11 @@ export const BILLING_TABLES = {
   invoice: { kind: 'tenant' },
   invoice_line: { kind: 'tenant' },
   invoice_counter: { kind: 'tenant' },
+  // B-02-07: from when a line's collections count for another dentist, and what was taken off an
+  // issued invoice (append-only).
+  invoice_line_doctor: { kind: 'tenant', access: 'append-only' },
+  invoice_reduction: { kind: 'tenant', access: 'append-only' },
+  invoice_reduction_line: { kind: 'tenant', access: 'append-only' },
   billing_command: { kind: 'tenant', access: 'append-only' },
   // A-06-05: cash sessions (closed, never deleted), their currencies, the drawer's movements.
   cash_session: { kind: 'tenant' },

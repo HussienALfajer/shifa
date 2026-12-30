@@ -42,7 +42,7 @@ const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).joi
 const CURRENCY_CHECK = words(BILLING_CURRENCIES);
 const MONTH = sql.raw(`'^20[0-9]{2}-(0[1-9]|1[0-2])$'`);
 
-const STATEMENT_CAUSES = ['refund', 'late_receipt', 'lab_cost'] as const;
+const STATEMENT_CAUSES = ['refund', 'late_receipt', 'lab_cost', 'reduction'] as const;
 export type StatementCauseName = (typeof STATEMENT_CAUSES)[number];
 const PAYOUT_SOURCES = ['drawer', 'outside'] as const;
 export type PayoutSourceName = (typeof PAYOUT_SOURCES)[number];
