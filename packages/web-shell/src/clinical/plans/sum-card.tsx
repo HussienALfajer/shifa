@@ -1,6 +1,7 @@
 // Beside a plan (slice B-02-03; design/screens/dental-plans/draft, offered, accepted, no-prices, stopped):
 // what it comes to, until when it holds, how the patient answered, and what can be done now.
 import { Badge, Button, Card, CardBody, CardHeader } from '@shifa/ui';
+import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { dayIn, timeIn } from '../../billing/format.ts';
 import { numberWords } from '../documents/text.ts';
@@ -9,12 +10,15 @@ import type { Plan, PlanDraft } from './draft.ts';
 import { PLAN_TONE } from './other-plans.tsx';
 import type { PlanWords } from './place.ts';
 import { PlanTotals, Worth } from './sums.tsx';
+import type { PlansText } from './words.ts';
 
 export type PlanAsk = 'offer' | 'answer' | 'paper' | 'stop' | 'book';
 export interface SumActs {
   /** One of the questions about the whole plan. */
   readonly ask: (what: PlanAsk) => void;
   readonly edit: () => void;
+  /** Something of it waits for an appointment, and the member books. */
+  readonly books: boolean;
   /** Waiting for an answer, or without a connection. */
   readonly disabled: boolean;
 }
@@ -53,7 +57,7 @@ export function saidWords(
 function Acts({
   plan,
   isEditing,
-  acts: { ask, edit, disabled },
+  acts: { ask, edit, books, disabled },
   words: { text },
 }: {
   plan: Plan;
@@ -86,6 +90,16 @@ function Acts({
       {answers && waits && (
         <Button variant="primary" size="lg" disabled={disabled} onClick={press('answer')}>
           {text('recordAnswer')}
+        </Button>
+      )}
+      {books && !isEditing && (
+        <Button
+          startIcon="calendar-plus"
+          {...(answers && waits ? {} : { variant: 'primary', size: 'lg' })}
+          disabled={disabled}
+          onClick={press('book')}
+        >
+          {text('bookFromPlan')}
         </Button>
       )}
       {renews && (
@@ -124,6 +138,36 @@ function Acts({
   );
 }
 
+/** What a plan comes to, in its card: the dentist's and reception's. */
+export function SumFrame({
+  title,
+  state,
+  text,
+  children,
+}: {
+  title: string;
+  state: Plan['state'];
+  text: PlansText;
+  children: ReactNode;
+}) {
+  return (
+    <Card>
+      <section data-testid="plan-sums" className="contents">
+        <CardHeader
+          title={title}
+          headingLevel={3}
+          actions={
+            <span data-testid="plan-state">
+              <Badge tone={PLAN_TONE[state]}>{text(`plan_${state}`)}</Badge>
+            </span>
+          }
+        />
+        <CardBody className="gap-3">{children}</CardBody>
+      </section>
+    </Card>
+  );
+}
+
 export function SumCard({
   plan,
   draft,
@@ -150,63 +194,52 @@ export function SumCard({
   const waits = plan.items.some((i) => i.state === 'offered');
   const answered = answerWords(words, plan, zone);
   return (
-    <Card>
-      <section data-testid="plan-sums" className="contents">
-        <CardHeader
-          title={
-            offer === null || isEditing
-              ? text('sumTitle')
-              : text('offerTitle', { number: numberWords(offer.number) })
-          }
-          headingLevel={3}
-          actions={
-            <span data-testid="plan-state">
-              <Badge tone={PLAN_TONE[state]}>{text(`plan_${state}`)}</Badge>
-            </span>
-          }
+    <SumFrame
+      title={
+        offer === null || isEditing
+          ? text('sumTitle')
+          : text('offerTitle', { number: numberWords(offer.number) })
+      }
+      state={state}
+      text={text}
+    >
+      {totals === undefined ? (
+        <p className="m-0 text-caption leading-body text-text-muted">{text('noPrices')}</p>
+      ) : (
+        <PlanTotals totals={totals} isEditing={isEditing} words={words} />
+      )}
+      {(totalDiscounts ?? []).map((d) => (
+        <Line key={d.currency} icon="minus">
+          {text('ofTotalDiscount', { amount: off(d, d.currency) })}
+        </Line>
+      ))}
+      {isLive && offer !== null && (
+        <Line icon="calendar">
+          {waits ? text('validUntil', { date: fullDate(offer.validUntil) }) : text('pricesHold')}
+        </Line>
+      )}
+      {answered !== null && !isEditing && <Line icon="check">{answered}</Line>}
+      {stopped !== null && (
+        <Line icon="info">
+          {text('stoppedBy', {
+            name: stopped.byName ?? text('formerMember'),
+            date: fullDate(dayIn(stopped.at, zone)),
+            reason: stopped.reason,
+          })}
+        </Line>
+      )}
+      {state === 'draft' && <Line icon="info">{text('draftHelp')}</Line>}
+      {acts !== null && <Acts plan={plan} isEditing={isEditing} acts={acts} words={words} />}
+      {totals !== undefined && totals.length > 0 && (
+        <Worth
+          key={plan.id}
+          totals={totals}
+          tenantId={tenantId}
+          branchId={plan.branchId}
+          zone={zone}
+          words={words}
         />
-        <CardBody className="gap-3">
-          {totals === undefined ? (
-            <p className="m-0 text-caption leading-body text-text-muted">{text('noPrices')}</p>
-          ) : (
-            <PlanTotals totals={totals} isEditing={isEditing} words={words} />
-          )}
-          {(totalDiscounts ?? []).map((d) => (
-            <Line key={d.currency} icon="minus">
-              {text('ofTotalDiscount', { amount: off(d, d.currency) })}
-            </Line>
-          ))}
-          {isLive && offer !== null && (
-            <Line icon="calendar">
-              {waits
-                ? text('validUntil', { date: fullDate(offer.validUntil) })
-                : text('pricesHold')}
-            </Line>
-          )}
-          {answered !== null && !isEditing && <Line icon="check">{answered}</Line>}
-          {stopped !== null && (
-            <Line icon="info">
-              {text('stoppedBy', {
-                name: stopped.byName ?? text('formerMember'),
-                date: fullDate(dayIn(stopped.at, zone)),
-                reason: stopped.reason,
-              })}
-            </Line>
-          )}
-          {state === 'draft' && <Line icon="info">{text('draftHelp')}</Line>}
-          {acts !== null && <Acts plan={plan} isEditing={isEditing} acts={acts} words={words} />}
-          {totals !== undefined && totals.length > 0 && (
-            <Worth
-              key={plan.id}
-              totals={totals}
-              tenantId={tenantId}
-              branchId={plan.branchId}
-              zone={zone}
-              words={words}
-            />
-          )}
-        </CardBody>
-      </section>
-    </Card>
+      )}
+    </SumFrame>
   );
 }

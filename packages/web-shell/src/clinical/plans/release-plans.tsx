@@ -5,7 +5,7 @@ import { Button, Callout } from '@shifa/ui';
 import { useState } from 'react';
 import type { Visit } from '../data.ts';
 import { Panel } from '../panel.tsx';
-import { AppBadge, type AppAsk, InApp } from './app-card.tsx';
+import { type AppAsk, AppBadge, InApp } from './app-card.tsx';
 import { SendDialog, WithdrawDialog } from './app-dialogs.tsx';
 import { usePlanWords } from './place.ts';
 import { SaidCallout } from './said.tsx';

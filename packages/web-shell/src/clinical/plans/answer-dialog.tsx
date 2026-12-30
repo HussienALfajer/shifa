@@ -17,15 +17,7 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
-import {
-  type Asked,
-  answersOf,
-  type Group,
-  leftOf,
-  newIn,
-  takenIn,
-  wholeOf,
-} from './answers.ts';
+import { type Asked, answersOf, type Group, leftOf, newIn, takenIn, wholeOf } from './answers.ts';
 import { Ask, Line, PAIR } from './ask.tsx';
 import { type AnyItem, inPhases, leadFirst } from './draft.ts';
 import { type PlanWords, phaseWord, sumsOf } from './place.ts';

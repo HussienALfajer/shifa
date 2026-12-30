@@ -13,9 +13,11 @@ import {
 } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
+import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import type { Alert } from '../alerts.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
+import { booksFromPlans } from './book-from-plan.tsx';
 import type { PatientPlans } from './data.ts';
 import { MakeDialog } from './make-dialog.tsx';
 import { OtherPlans } from './other-plans.tsx';
@@ -28,7 +30,9 @@ export const ADULT = 18;
 
 export interface PlansTabProps {
   tenantId: string;
-  patientId: string;
+  patient: BookPatient;
+  /** The plan its address names; null: the newest open one. */
+  planId?: string | null;
   /** Whose prices a new plan has; null: not known yet. */
   branchId: string | null;
   /** The clinic's. */
@@ -67,7 +71,8 @@ function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): str
 
 export function PlansTab({
   tenantId,
-  patientId,
+  patient,
+  planId = null,
   branchId,
   zone,
   isMinor,
@@ -79,8 +84,9 @@ export function PlansTab({
   const words = usePlanWords();
   const { text } = words;
   const online = useOnline();
-  const page = usePlans({ tenantId, patientId, branchId }, true, words);
-  const branches = useActiveClinic(useSignedIn())?.branches ?? [];
+  const page = usePlans({ tenantId, patientId: patient.id, branchId }, true, words, planId);
+  const session = useSignedIn();
+  const branches = useActiveClinic(session)?.branches ?? [];
   const [open, setOpen] = useState<'make' | 'others' | null>(null);
   const { data, plan, plans, reread, busy } = page;
   const failed = text(teeth === null ? 'plansFailedChart' : 'plansFailedText');
@@ -215,6 +221,8 @@ export function PlansTab({
         <PlanView
           key={plan.id}
           {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed, online }}
+          patient={patient}
+          books={!isOff && booksFromPlans(session)}
           isBehind={isBehind}
           onAsking={setAsking}
         />

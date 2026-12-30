@@ -21,6 +21,9 @@ export type HomeQueue = Schemas['HomeQueue'];
 export type HomeBilling = Schemas['HomeBilling'];
 export type HomeItem = Schemas['HomeItem'];
 export type HomeItemKey = Schemas['HomeItemKey'];
+/** «ردود جديدة من التطبيق» stands beside `waiting` in the answer, and first among its rows. */
+export type WaitingKey = HomeItemKey | 'plan_answers';
+export type WaitingRow = Omit<HomeItem, 'key'> & { key: WaitingKey };
 export type HomeBranch = Schemas['HomeBranch'];
 export type HomeSetup = Schemas['HomeSetup'];
 

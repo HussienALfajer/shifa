@@ -89,7 +89,9 @@ export function InApp({
   const press = (what: AppAsk) => () => onAsk?.(what);
   return (
     <>
-      <p className="m-0 text-caption leading-body text-text-muted">{stateWords(text, plan, zone)}</p>
+      <p className="m-0 text-caption leading-body text-text-muted">
+        {stateWords(text, plan, zone)}
+      </p>
       {onAsk !== undefined && allowed.length > 0 && (
         <div className="flex flex-wrap justify-end gap-2">
           {allowed.includes('hide') && (

@@ -28,6 +28,8 @@ export interface WaitingAnswer {
   /** The last word on each treatment it is of. */
   readonly said: ReadonlyMap<string, DentalAnswerName>;
   readonly takesBack: Standing | null;
+  /** The treatment `takesBack` is booked for. */
+  readonly takenBackId: string | null;
 }
 
 const inOrder = (a: WaitingAnswer, b: WaitingAnswer): number => {
@@ -75,9 +77,12 @@ export async function waitingAnswers(
     .flatMap((of) => {
       const last = of.reduce((a, b) => (a.answer.answersVersion > b.answer.answersVersion ? a : b));
       const words = new Map(of.map((r) => [r.itemId, r.word]));
-      const back = [...words].flatMap(([id, said]) =>
-        said === 'yes' || accepted.has(id) ? [] : (bookings.get(id)?.appointment ?? []),
-      );
+      const [back] = [...words]
+        .flatMap(([itemId, said]) => {
+          const standing = bookings.get(itemId)?.appointment;
+          return said === 'yes' || accepted.has(itemId) || !standing ? [] : [{ itemId, standing }];
+        })
+        .toSorted((a, b) => a.standing.startsAt.localeCompare(b.standing.startsAt));
       const { id, recordedAt: at, planId, guardianName: name, guardianRelation } = last.answer;
       return [
         {
@@ -86,7 +91,8 @@ export async function waitingAnswers(
             name === null || guardianRelation === null
               ? null
               : { name, relation: guardianRelation },
-          takesBack: back.toSorted((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null,
+          takesBack: back?.standing ?? null,
+          takenBackId: back?.itemId ?? null,
         },
       ];
     })

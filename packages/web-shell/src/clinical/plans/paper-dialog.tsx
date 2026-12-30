@@ -18,7 +18,7 @@ export function PaperDialog({
   online,
   onClose,
 }: {
-  offer: NonNullable<Plan['offer']>;
+  offer: Pick<NonNullable<Plan['offer']>, 'number' | 'documentId'>;
   tenantId: string;
   text: PlansText;
   online: boolean;

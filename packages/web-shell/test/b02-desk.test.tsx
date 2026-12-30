@@ -144,7 +144,7 @@ describe('the patient’s answer at reception', () => {
     await press('سجّل رد المريض');
     server.answered({ [FILLING.name]: 'no' });
     await inDialog('قبل الخطة كلها');
-    await click(boxIn(dialog(), 'أكّد شفهيًا', 'radio'));
+    await inDialog('أكّد شفهيًا');
     await inDialog('سجّل القبول (3)');
     expect(noDialog()).toBe(true);
     expect(words()).toContain('سُجّل رد آخر على هذا العرض قبلك');

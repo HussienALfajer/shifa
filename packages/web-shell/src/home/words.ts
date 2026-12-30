@@ -8,7 +8,7 @@ import { dayIn, dayMonth } from '../appointments/time.ts';
 import { listOf } from '../chooser/chooser-text.ts';
 import { monthText } from '../reporting/format.ts';
 import { addDays, dayName } from '../scheduling/format.ts';
-import type { Home, HomeItem, HomeItemKey } from './data.ts';
+import type { Home, WaitingKey, WaitingRow } from './data.ts';
 
 export type HomeText = (key: HomeKey, values?: Record<string, unknown>) => string;
 
@@ -23,7 +23,8 @@ const CURRENCY = { SYP: 'nameSYP', TRY: 'nameTRY', USD: 'nameUSD' } as const;
 export const currencyNames = (text: HomeText, codes: readonly (keyof typeof CURRENCY)[]): string =>
   listOf(codes.map((code) => text(CURRENCY[code])));
 
-export const ITEM: Readonly<Record<HomeItemKey, { icon: IconName; name: HomeKey }>> = {
+export const ITEM: Readonly<Record<WaitingKey, { icon: IconName; name: HomeKey }>> = {
+  plan_answers: { icon: 'phone', name: 'itemPlanAnswers' },
   own_drawer: { icon: 'archive', name: 'itemOwnDrawer' },
   unsigned: { icon: 'pencil', name: 'itemUnsigned' },
   own_moving: { icon: 'calendar', name: 'itemOwnMoving' },
@@ -57,13 +58,25 @@ function nearest(text: HomeText, day: string, today: string): string {
   return text('nearestOn', { date: dayMonth(day) });
 }
 
+/** The day of the first appointment left behind by a patient who changed their mind: it cannot wait. */
+export function takenBackOn(
+  text: HomeText,
+  nextBooked: string,
+  { day: today, timeZone }: Pick<Home, 'day' | 'timeZone'>,
+): string {
+  const day = dayIn(nextBooked, timeZone);
+  if (day <= today) return text('takenBackToday');
+  if (day === addDays(today, 1)) return text('takenBackTomorrow');
+  return text('takenBackOn', { date: dayMonth(day) });
+}
+
 const daysFrom = (day: string, today: string): number =>
   Math.round((Date.parse(today) - Date.parse(day)) / (DAY * 60_000));
 
 /** Since when an item waits, by what its date means (screen contract, "Waiting items"). */
 export function ageOf(
   text: HomeText,
-  { key, oldestAt, parts }: HomeItem,
+  { key, oldestAt, parts }: WaitingRow,
   { day: today, timeZone, generatedAt }: Pick<Home, 'day' | 'timeZone' | 'generatedAt'>,
 ): string | undefined {
   if (key === 'unsigned') {
@@ -93,6 +106,7 @@ export function ageOf(
     case 'statements':
       // A month is the clinic's, never a branch's: its first instant is in the clinic's zone.
       return monthText(dayIn(oldestAt, DEFAULT_TIME_ZONE));
+    case 'plan_answers':
     case 'drawers':
     case 'requests':
     case 'messages':

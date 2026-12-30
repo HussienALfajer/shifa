@@ -64,6 +64,7 @@ import { FieldsPage } from './patients/fields/fields-page.tsx';
 import { MergePage } from './patients/merge/merge-page.tsx';
 import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
+import { PlanAnswersPage } from './plan-answers/answers-page.tsx';
 import { useShell } from './providers.tsx';
 import { OnlineBookingPage } from './public-page/online-page.tsx';
 import { BranchPlacePage } from './public-page/place-page.tsx';
@@ -344,6 +345,7 @@ export const shellPages: ShellPages = {
   messagingTasks: TasksPage,
   messagingFollowUps: FollowUpsPage,
   onlineRequests: OnlineRequestsPage,
+  planAnswers: PlanAnswersPage,
   verifyPhone: VerifyPhonePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,

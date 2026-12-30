@@ -349,14 +349,19 @@ function Home({ session }: { session: SessionView }) {
           ) : home === undefined || parts.includes('waiting') ? (
             <PartFailed title={text('waitingFailed')} rest={fresh} onRetry={retry} />
           ) : (
-            <Waiting
-              home={home}
-              session={session}
-              going={going}
-              solo={solo}
-              spread={all && !support}
-              nameOf={nameOf}
-            />
+            <>
+              {parts.includes('plan_answers') && (
+                <PartFailed title={text('planAnswersFailed')} rest={fresh} onRetry={retry} />
+              )}
+              <Waiting
+                home={home}
+                session={session}
+                going={going}
+                solo={solo}
+                spread={all && !support}
+                nameOf={nameOf}
+              />
+            </>
           )}
         </Section>
         {home && (home.branches.length > 0 || parts.includes('branches')) && !solo && (

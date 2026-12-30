@@ -67,7 +67,7 @@ describe('what the patients said', () => {
         answerRow(2, { whole: false, yes: [], no: [FILL_ITEM, CLEAN_ITEM], asked: 2 }),
       ]),
     );
-    expect(said(0)).toContain(`تراجعت عن «${ROOT_ITEM.name} 46»، ولها موعد`);
+    expect(said(0)).toContain(`تراجعت عن «${ROOT_ITEM.name}، 46»، ولها موعد`);
     expect(said(0)).toContain('الموعد باقٍ حتى تلغيه');
     expect(hasButton(must(answerRows()[0], 'a row'), 'افتح الموعد، مريضة تجريبية ب')).toBe(true);
     expect(said(1)).toContain('رفضت الخطة كلها');

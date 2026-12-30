@@ -104,6 +104,8 @@ export interface ClinicPages {
   messagingFollowUps?: ComponentType;
   /** «طلبات الحجز» (A-11a-05, `booking.requests.decide`). */
   onlineRequests?: ComponentType;
+  /** «ردود جديدة من التطبيق» (B-02-05, `dental.plans.accept`), opened from the home page. */
+  planAnswers?: ComponentType;
   verifyPhone?: ComponentType;
 }
 
@@ -129,6 +131,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/appointments', 'appointments'],
   ['/appointments/needs-moving', 'needsMoving'],
   ['/appointments/requests', 'onlineRequests'],
+  ['/plan-answers', 'planAnswers'],
   ['/queue', 'queueBoard'],
   ['/queue/mine', 'myQueue'],
   ['/settings/queue', 'queueSettings'],

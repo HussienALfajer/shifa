@@ -70,7 +70,9 @@ function aboutPrice(item: AnyItem, { text, money, off }: PlanWords): string[] {
   if (net === undefined) return [];
   if (!isFull(item)) {
     const less = BigInt(item.before?.minor ?? net.minor) - BigInt(net.minor);
-    return less > 0n ? [text('discountAmount', { amount: money(minorOf(net.currency, less)) })] : [];
+    return less > 0n
+      ? [text('discountAmount', { amount: money(minorOf(net.currency, less)) })]
+      : [];
   }
   const { unitPrice, count, discount, part, per } = item;
   if (unitPrice === undefined) return [];

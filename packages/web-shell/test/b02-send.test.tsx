@@ -43,9 +43,9 @@ describe('sending a plan', () => {
     await press('أرسلها إلى المريض');
     const phone = seen(one('[role="group"][aria-label="كما يراها المريض"]').textContent);
     expect(dialog().textContent).toContain('لا يصله تشخيصك ولا ملاحظاتك.');
-    // The patient's words first, the clinic's own name for it under them.
+    // The patient's words first, the clinic's own name for it under them, as the app says them.
     expect(phone).toContain(server.view(server.first).items[1]?.plain);
-    expect(phone).toContain(`السن 46 · ${CANAL.name}`);
+    expect(phone).toContain(`السن 46 · سن تجريبي · ${CANAL.name}`);
     expect(phone).toContain('المرحلة الأولى');
     expect(phone).toContain('مجموع الخطة');
     expect(phone).toContain('235 دولار');
@@ -81,7 +81,7 @@ describe('sending a plan', () => {
     const phone = seen(dialog().textContent);
     expect(phone).toContain('لهذا المكان أكثر من حل.');
     expect(phone).toContain('يقترحه الطبيب');
-    expect(phone).toContain('الأسنان 35 إلى 37');
+    expect(phone).toContain('الأسنان 35، 36، 37');
     expect(phone).toContain('محسوب فيه الحل الذي يقترحه الطبيب.');
   });
 
