@@ -20,7 +20,9 @@
 //     `dart analyze` read the same pub cache as drift's offline `pub get` and build_runner;
 //     pub writes that cache atomically, and a clash
 //     would crash drift (exit 2), never pass it. If it ever flakes, make drift wait for it too.
-//   - build waits for typecheck+lint+test: two Turborepo runs at once would share .turbo/ and
+//   - booking-web waits for typecheck+lint+test: its browser must not run beside containers that
+//     start and stop (BROWSER_PACKAGE).
+//   - build waits for both: two Turborepo runs at once would share .turbo/ and
 //     its daemon, and build rewrites dist/ under running tests. boot requires build and takes a
 //     DB test slot like the DB tests.
 
@@ -33,7 +35,7 @@
  * CI splits `verify full` into parallel jobs (OD-34). Together with the `docs` mode (the
  * repository-level steps) the parts cover every full step:
  *   node        — Turborepo typecheck/lint/test of every package outside the pub workspace but
- *                 the two below;
+ *                 the two below; booking-web's after the others' (BROWSER_PACKAGE);
  *   api-i       — one Vitest shard of `@shifa/api`; `api-1` adds its typecheck and lint;
  *   web-shell-i — the same for `@shifa/web-shell`;
  *   dart        — pub-get, drift and Turborepo typecheck/lint/test of the pub workspace packages;
@@ -62,6 +64,13 @@ export const WEB_SHELL_SHARDS = 2;
  * a backend of its own, so a spec file must not need another one.
  */
 export const E2E_SHARDS = 8;
+
+/**
+ * Its tests drive a browser, and Chromium drops the requests on their way when a container starts or
+ * stops on the machine (`net::ERR_NETWORK_CHANGED`, nightly run 52667019148): a page then stays
+ * without its scripts. So full mode runs it after the packages that start containers, not beside them.
+ */
+const BROWSER_PACKAGE = '@shifa/booking-web';
 
 /** @param {string} name @param {number} shards */
 const partsOf = (name, shards) => Array.from({ length: shards }, (_, i) => `${name}-${i + 1}`);
@@ -133,7 +142,7 @@ export function verifySteps(mode, { affected = [], part, dartPackages = [], e2e 
       ],
     };
     delete nodeTurbo.requires;
-    return [nodeTurbo];
+    return [nodeTurbo, byName['booking-web']];
   }
   const split = VITEST_SPLITS.find((s) => s.parts.includes(part));
   if (split) return vitestShard(split, split.parts.indexOf(part) + 1);
@@ -257,7 +266,24 @@ function allSteps(mode, affected) {
         'test',
         '--output-logs=errors-only',
         // full never trusts the cache, so CI and pre-PR runs re-execute every task
-        ...(mode === 'full' ? ['--force'] : affected),
+        ...(mode === 'full' ? ['--force', `--filter=!${BROWSER_PACKAGE}`] : affected),
+      ],
+    },
+    {
+      name: 'booking-web',
+      full: true,
+      after: ['typecheck+lint+test'],
+      cmd: 'pnpm',
+      args: [
+        'exec',
+        'turbo',
+        'run',
+        'typecheck',
+        'lint',
+        'test',
+        '--output-logs=errors-only',
+        '--force',
+        `--filter=${BROWSER_PACKAGE}`,
       ],
     },
     // Full only: build every app and boot the built API against a real database
@@ -265,7 +291,7 @@ function allSteps(mode, affected) {
     {
       name: 'build',
       full: true,
-      after: ['typecheck+lint+test'],
+      after: ['typecheck+lint+test', 'booking-web'],
       cmd: 'pnpm',
       args: ['exec', 'turbo', 'run', 'build', '--output-logs=errors-only', '--force'],
     },

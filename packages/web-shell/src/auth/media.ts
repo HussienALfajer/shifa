@@ -31,6 +31,15 @@ export function useIsPhone(): boolean {
   return useMedia(PHONE);
 }
 
+/**
+ * As it was when the caller opened. For a frame that is another tree on a phone: changing it while it
+ * is open (a phone turned, a window made narrow) would start its form again and lose what was typed.
+ */
+export function useOpenedOnPhone(): boolean {
+  const [phone] = useState(() => matches(PHONE));
+  return phone;
+}
+
 /** A finger, not a mouse and keyboard: keyboard hints say nothing there. */
 export function useIsTouch(): boolean {
   return useMedia('(pointer: coarse)');

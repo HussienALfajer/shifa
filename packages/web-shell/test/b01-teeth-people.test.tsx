@@ -116,6 +116,32 @@ describe('words on a tooth', () => {
     });
   });
 
+  it('a typed diagnosis keeps its kind with its words when another tooth is looked at', async () => {
+    const { server } = await open();
+    await pressTooth(46);
+    await pressIn(teethPage(), 'التشخيص');
+    const words = () => one('input:not([type="radio"])', teethPage()) as HTMLInputElement;
+    await type(words(), 'التهاب لثة موضعي');
+    await pressIn(teethPage(), 'اللثة');
+    await pressTooth(26);
+    await pressTooth(46);
+    expect(words().value).toBe('التهاب لثة موضعي');
+    await pressIn(teethPage(), 'أضف');
+    await flush(50);
+    expect(server.mouth.diagnoses.at(-1)?.values).toMatchObject({
+      kind: 'gum',
+      text: 'التهاب لثة موضعي',
+    });
+    // Nothing is left begun: words cleared by hand take their kind with them.
+    await type(words(), 'لثة');
+    await pressIn(teethPage(), 'اللثة');
+    await type(words(), '');
+    await type(words(), 'لب');
+    await pressIn(teethPage(), 'أضف');
+    await flush(50);
+    expect(server.mouth.diagnoses.at(-1)?.values).toMatchObject({ kind: 'pulp', text: 'لب' });
+  });
+
   it('what a signed visit recorded wrong is ended with why, and stays to be read', async () => {
     const { server } = await open();
     await pressTooth(46);
