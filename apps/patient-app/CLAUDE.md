@@ -7,14 +7,14 @@ The patients' Android app (spec A-11b, ADR-0012 as amended by ADR-0065). Arabic,
 - `api/`: the HTTP client over `api_client_dart`; `AppError` is the only error a screen sees; `ApiSignals` carries what concerns more than one screen (426, 401, the line).
 - `notices/`: what a push draws and what its buttons do, in the open app or without a screen (`behind.dart`).
 - `data/`: `store/` (encrypted), `pending/` (writes that wait for a connection), `config/` (oldest version, maintenance), one folder per area. Generated API models never reach a screen.
-- `screens/`: one folder per tab or flow. Words come from `context.words` (`packages/i18n`, namespaces `patientApp`, `patientFile` and `patientPlan`); widgets from `shifa_ui` only, never `material.dart`.
+- `screens/`: one folder per tab or flow. Words come from `context.words` (`packages/i18n`, namespaces `patient*`); widgets from `shifa_ui` only, never `material.dart`.
 
 ## Rules
 - **The store:** every write names a `StorePart` (account, or one link) so that signing out, a removed link and deletion erase it alone (criterion 31). The 32-byte key lives in Android's keystore; the file is opened with SQLCipher or not at all. Nothing from the server in `shared_preferences` or a plain file.
 - **A write made offline** goes through `PendingQueue` with a kind and one idempotency key, and its handler in `pendingHandlersProvider`. A refusal stays until the person has seen it.
 - **No patient data** in logs, exceptions, route names or parameters (ids only).
 - **The medical file** (`screens/file/`, A-11b-06): every page of it goes through `MedicalPage` (the lock, and the cover over the list of open apps). A paper is shown only after its hash agrees (`app/opened_paper.dart`); what a clinic took back is erased at the next contact (`app/papers.dart`), and a 404 or 410 erases it at once. `SharedPapers.kt` clears shared files at each start.
-- **The treatment plan** (`screens/file/plan/`, `app/plan_answering.dart`, B-02-06): the choices live in memory only, never in the store, and are kept for what did not change when the plan is replaced (`data/papers/plan_draft.dart`). An answer needs a connection and never goes through `PendingQueue`: after a lost answer the same `commandId` goes again; another answer is another command. Prices are shown as sent; the app only adds up, each currency alone.
+- **A plan's answer** never goes through `PendingQueue`: `app/plan_answering.dart`.
 - `savedAppointment` in the store: fields are only added (criterion 57).
 - Time comes from `nowProvider`; days and hours are the clinic's (`core/clinic_time.dart`), never the phone's zone.
 - After a change (a push, a signal, an own write) a kept answer is asked for with `again()`, not `refresh()`.
