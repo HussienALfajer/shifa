@@ -64,6 +64,8 @@ interface Cut {
 
 export class FakeMoney extends FakePlans {
   readonly bills: Bill[] = [];
+  /** The patient's, in cents. */
+  credit = 0;
   /** Whether this member may give money back. */
   refunds = true;
   readonly #did = new Map<string, unknown>();
@@ -225,7 +227,7 @@ export class FakeMoney extends FakePlans {
     });
     const currencies = (plan.totals ?? []).map((t) => t.currency);
     return {
-      ...{ planId: id, invoices },
+      ...{ planId: id, invoices, patientCredit: { currency: 'USD', minor: String(this.credit) } },
       parts: currencies.map((currency) => {
         const money = (minor: bigint): Money => ({ currency, minor: String(minor) });
         const taken = plan.items.filter((i) => i.net?.currency === currency);

@@ -270,7 +270,7 @@ describe('without a price', () => {
     expect(field(dialog(), 'السعر').value).toBe('500');
     await press('أضفه إلى الحساب', dialog());
     expect(api.ends).toMatchObject([
-      { how: 'charge', serviceId: CLEANING_ID, price: '50000', currency: 'TRY' },
+      { how: 'charge', serviceId: CLEANING_ID, price: '50000', currency: 'TRY', units: 3 },
     ]);
   });
 });
@@ -311,7 +311,7 @@ describe('its invoice reduced', () => {
     await why();
     await press('خفّضها 900 ل.ت', dialog());
     expect(api.ends).toMatchObject([
-      { how: 'reduce', reason: 'سافرت', excessAs: null, excess: '0' },
+      { how: 'reduce', reason: 'سافرت', excessAs: null, excess: '0', units: 1 },
     ]);
     expect(page()).toContain('خُفّضت الفاتورة 2026-000398 بمبلغ 900 ل.ت.');
   });

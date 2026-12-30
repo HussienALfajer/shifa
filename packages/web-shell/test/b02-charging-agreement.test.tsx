@@ -258,6 +258,20 @@ describe('the account of a plan', () => {
     expect(sums()).not.toContain('مدفوع كله');
   });
 
+  it('says what waits to be done before it is billed, and what the clinic owes her', async () => {
+    const server = accepted().billed([FILLING.name], { paid: 2500 });
+    server.credit = 7300;
+    await openMoney(server);
+    await toAccount();
+    expect(sums()).toContain('210 دولار لعلاجات لم تُنجز ولا فاتورة لها بعد');
+    expect(words()).toContain('رصيد المريضة في العيادة: 73 دولار.');
+    await closePage();
+    await openMoney(agreed(4700));
+    await toAccount();
+    expect(sums()).not.toContain('ولا فاتورة لها بعد');
+    expect(words()).not.toContain('رصيد المريضة');
+  });
+
   it('says what is late and since when', async () => {
     const server = agreed(4700);
     server.today = '2027-01-08';

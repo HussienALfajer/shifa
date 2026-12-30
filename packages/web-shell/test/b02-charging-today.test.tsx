@@ -166,6 +166,23 @@ describe('«حساب الزيارة»', () => {
     expect(crown().textContent).toContain('ينتظر قرارًا في «حسابات تحتاج مراجعة».');
   });
 
+  it('of two invoices says which line is on the one that was issued, and what waits', async () => {
+    const left = charge('waits_for_review', { invoiceId: DRAFT_INVOICE, lineId: LINE });
+    const { api, now } = await open({ charges: (kind) => (kind === 'undo' ? [left] : [ADDED]) });
+    now.crown = visitInvoice(CROWN, usd(12000), { state: 'issued', number: '2026-000431' });
+    await pressTooth(46);
+    await done();
+    expect(account()).toContain('صدرت في الفاتورة 2026-000431');
+    expect(account()).toContain('لم تصدر بعد');
+    expect(account()).not.toContain('تنتظر قرارًا');
+    // Its line stays on the invoice until somebody decides.
+    api.answers[VISIT_API] = () =>
+      json(200, visit({ teeth: 'record', alerts: [], services: [EXAM, CROWN] }));
+    await pressIn(document, 'تراجع');
+    await flush(400);
+    expect(account()).toContain('تنتظر قرارًا في «حسابات تحتاج مراجعة»');
+  });
+
   it('strikes what a reduction took off, and adds up what is left to ask for', async () => {
     const { now } = await open();
     const cut = { lineId: LINE, units: 1, amount: usd(12000) };

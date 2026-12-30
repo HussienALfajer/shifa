@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from './a03-support.ts';
 import { chooseOption } from './a04-book-support.tsx';
+import { AID } from './a04-support.ts';
 import { closePage, dialog, noDialog, one } from './a05d-support.ts';
 import { callsTo } from './a07-visit-support.ts';
 import {
@@ -68,7 +69,7 @@ const ask = async () => {
   await press(STOP);
   await rested();
 };
-const because = () => chooseOption(page(), 'لماذا؟', 'سافر المريض');
+const because = () => chooseOption(page(), 'لماذا؟', 'سافرت المريضة');
 const cut = () =>
   [...page().querySelectorAll<HTMLElement>('[data-testid="cut-row"]')].map((r) =>
     seen(r.textContent),
@@ -105,7 +106,7 @@ describe('a stop of what is charged', () => {
       commandId: expect.any(String) as string,
       itemIds: [],
       versions: { plan: version, invoices: [{ id: bill?.id, version: billVersion }] },
-      reason: 'سافر المريض',
+      reason: 'سافرت المريضة',
       excessAs: 'refund',
     });
     await flush(100);
@@ -128,6 +129,28 @@ describe('a stop of what is charged', () => {
     await press('عد إلى الخطة');
     expect(row(ZIRCONIA.name).dataset['state']).toBe('cancelled');
     expect(has(STOP)).toBe(false);
+  });
+
+  it('counts what an earlier reduction gave back in what was paid', async () => {
+    const server = agreed(18800);
+    server.done(FILLING.name).done(CANAL.name);
+    const [bill] = server.bills;
+    bill?.reductions.push({
+      ...{ id: AID(990), invoiceId: bill.id, number: 1, reason: 'سافرت المريضة', lines: [] },
+      ...{ at: '2026-12-03T08:00:00.000Z', byName: null, total: { currency: 'USD', minor: '0' } },
+      excess: { as: 'refund', amount: { currency: 'USD', minor: '1000' }, receiptId: AID(991) },
+    });
+    await openMoney(server);
+    await ask();
+    await because();
+    await click(boxIn(page(), 'تبقى رصيدًا', 'radio'));
+    await press(STOP);
+    await inDialog('أكّد التخفيض');
+    await flush(100);
+    const card = seen(one('[data-testid="reduced-invoice"]').textContent);
+    expect(card).toContain('دُفع198 دولار');
+    expect(card).toContain('رُدّ إلى المريضة نقدًا10 دولار');
+    expect(card).toContain('بقي رصيدًا لها في العيادة73 دولار');
   });
 
   it('keeps the excess as credit when that is chosen', async () => {
@@ -180,12 +203,14 @@ describe('a stop of what is charged', () => {
     const server = accepted().billed([CANAL.name]);
     await openMoney(server);
     await ask();
-    expect(seen(page().textContent)).toContain('ليس على فاتورة الآن، فيُلغى دون تخفيض');
+    expect(seen(page().textContent)).toContain('ليس على فاتورة الآن، يخرج من الخطة وحده');
     await because();
     await press(STOP);
     await inDialog('أكّد التخفيض');
     await flush(100);
-    expect(words()).toContain(`أُلغي دون تخفيض: ${FILLING.name} 26، ${ZIRCONIA.name} 46.`);
+    expect(words()).toContain(
+      `وخرج من الخطة ما ليس على فاتورة الآن: ${FILLING.name}، 26، ${ZIRCONIA.name}، 46.`,
+    );
   });
 
   it('a payment came between: nothing stops, and the new amounts are asked for', async () => {
@@ -263,7 +288,7 @@ describe('who may not reduce an invoice', () => {
     await press('ألغِ ما لم يُحسب');
     expect(seen(dialog().textContent)).toContain(FILLING.name);
     expect(seen(dialog().textContent)).not.toContain(CANAL.name);
-    await chooseOption(dialog(), 'السبب', 'سافر المريض');
+    await chooseOption(dialog(), 'السبب', 'سافرت المريضة');
     await inDialog('أوقف ما اخترته (2)');
     expect(lastBody(api, planApi(server.first.id, '/stop'))['items']).toEqual(
       [FILLING, ZIRCONIA].map((t) => server.itemOf(t.name)),

@@ -3,10 +3,12 @@
 // names its teeth.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditOf } from '../billing/credit-support.ts';
-import { issueOf, parsed } from '../billing/invoices-support.ts';
-import { add } from '../clinical/teeth-support.ts';
+import { issueOf, parsed, visitOf } from '../billing/invoices-support.ts';
+import { add, dentalAudit } from '../clinical/teeth-support.ts';
+import { snapshot } from '../offline/support.ts';
 import { activeMember } from '../team/support.ts';
 import {
+  accountNow,
   agreedOne,
   atWork,
   bridgeOf,
@@ -19,9 +21,11 @@ import {
   onlyInvoice,
   payIn,
   planOfWork,
+  previewStop,
   pricesNow,
   pricesRaw,
   reviewsFor,
+  stopCharged,
 } from './charge-support.ts';
 import { refusal } from './support.ts';
 
@@ -115,6 +119,52 @@ it('a payment that came after the excess was shown stops the reduction', async (
   expect((await invoiceNow(w, inv.id)).reductions).toEqual([]);
   const { reduction } = await ended(w, row.id, { ...body, excess: '150000' });
   expect(reduction?.excess).toMatchObject({ as: 'credit', amount: syp('150000') });
+});
+
+it('units that changed since the row was read stop its end', async () => {
+  const { row } = await takenBack('1000');
+  const body = { how: 'reduce', reason: 'لم يُنجز', excessAs: 'credit', excess: '1000' };
+  expect(refusal(await endRaw(w, row.id, { ...body, units: 2 }))).toEqual([409, 'stale']);
+  const { reduction } = await ended(w, row.id, { ...body, units: 1 });
+  expect(reduction?.total).toEqual(syp('300000'));
+});
+
+it('an agreement that was reduced to nothing stays among the invoices of the plan', async () => {
+  const { plan, itemId, inv } = await agreedOne(w, ROOT, { currency: 'SYP', total: '300000' });
+  await payIn(w, inv.id, 'SYP', '100000');
+  await stopCharged(w, plan.id, await previewStop(w, plan.id, [itemId]), {
+    ...{ itemIds: [itemId], excessAs: 'credit' },
+  });
+  const account = await accountNow(w, plan.id);
+  expect(account.invoices).toMatchObject([
+    { id: inv.id, kind: 'agreement', total: syp('300000'), due: syp('0'), balance: syp('0') },
+  ]);
+  expect(BigInt(account.patientCredit.minor) > 0n).toBe(true);
+});
+
+it('who opens an invoice that names teeth is written, once a day', async () => {
+  const { patientId, records } = await planOfWork(w, [ROOT]);
+  const work = await atWork(w, patientId, w.dentist);
+  await work.done(records[0] ?? '', 36);
+  const { id } = await onlyInvoice(w, work.visitId);
+  await invoiceNow(w, id);
+  await invoiceNow(w, id);
+  const seen = (await dentalAudit(w.clinic.clinicId, 'dental.chart_viewed')).filter(
+    (r) => (r.data as { invoiceId?: string }).invoiceId === id,
+  );
+  expect(seen).toMatchObject([{ targetId: patientId, data: { part: 'invoice' } }]);
+});
+
+it('a reception device keeps today’s invoices without their teeth', async () => {
+  const { patientId } = await visitOf(w.money, '09:00');
+  const { records } = await planOfWork(w, [ROOT], { patientId });
+  const work = await atWork(w, patientId, w.dentist);
+  await work.done(records[0] ?? '', 36);
+  const inv = parsed(await issueOf(w.money, await onlyInvoice(w, work.visitId)));
+  expect(inv.lines.map((l) => l.teeth)).toEqual([[36]]);
+  const { billing } = await snapshot(w.money.day, w.money.desk.cookie);
+  const kept = billing?.openInvoices.find((i) => i.id === inv.id);
+  expect(kept?.lines.map((l) => [l.serviceId, l.teeth])).toEqual([[inv.lines[0]?.serviceId, []]]);
 });
 
 it('a line names the teeth of its work, and of an agreement those of its treatment', async () => {
