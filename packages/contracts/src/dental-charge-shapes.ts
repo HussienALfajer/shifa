@@ -21,10 +21,14 @@ export const ToothCharge = z
   .refine((c) => [c.planItemId, c.serviceId, c.free].filter((v) => v !== undefined).length === 1)
   .meta({ id: 'ToothCharge' });
 export type ToothCharge = z.infer<typeof ToothCharge>;
-/** The patient's consent as it stands; `went_on`: the dentist was told and went on. */
+/**
+ * Why the patient's consent does not cover the work; `went_on`: the dentist was told and went on.
+ * `old`: signed too long ago, or by a guardian before the patient turned 18.
+ */
 export const ConsentStanding = z
   .enum(['none', 'refused', 'withdrawn', 'old'])
   .meta({ id: 'ConsentStanding' });
+export type ConsentStanding = z.infer<typeof ConsentStanding>;
 export const ConsentAnswer = z.enum(['went_on']).meta({ id: 'ConsentAnswer' });
 
 /**

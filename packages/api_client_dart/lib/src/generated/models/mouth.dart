@@ -12,6 +12,7 @@ import 'mouth_dentition.dart';
 import 'mouth_merge.dart';
 import 'mouth_settlement.dart';
 import 'mouth_writing.dart';
+import 'tooth_consent.dart';
 import 'tooth_diagnosis.dart';
 import 'tooth_note.dart';
 import 'tooth_number.dart';
@@ -25,6 +26,7 @@ part 'mouth.g.dart';
 class Mouth {
   const Mouth({
     required this.ageYears,
+    required this.consents,
     required this.dentition,
     required this.dentitionBy,
     required this.dentitions,
@@ -48,6 +50,7 @@ class Mouth {
   factory Mouth.fromJson(Map<String, Object?> json) => _$MouthFromJson(json);
 
   final int ageYears;
+  final List<ToothConsent> consents;
   final Dentition dentition;
   final DentitionBy dentitionBy;
   final List<MouthDentition> dentitions;

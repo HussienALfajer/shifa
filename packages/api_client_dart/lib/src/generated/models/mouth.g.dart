@@ -8,6 +8,9 @@ part of 'mouth.dart';
 
 Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
   ageYears: (json['ageYears'] as num).toInt(),
+  consents: (json['consents'] as List<dynamic>)
+      .map((e) => ToothConsent.fromJson(e as Map<String, dynamic>))
+      .toList(),
   dentition: $enumDecode(_$DentitionEnumMap, json['dentition']),
   dentitionBy: $enumDecode(_$DentitionByEnumMap, json['dentitionBy']),
   dentitions: (json['dentitions'] as List<dynamic>)
@@ -56,6 +59,7 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
 
 Map<String, dynamic> _$MouthToJson(Mouth instance) => <String, dynamic>{
   'ageYears': instance.ageYears,
+  'consents': instance.consents,
   'dentition': instance.dentition,
   'dentitionBy': instance.dentitionBy,
   'dentitions': instance.dentitions,

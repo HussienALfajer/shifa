@@ -14,6 +14,11 @@ ClinicalListItem _$ClinicalListItemFromJson(Map<String, dynamic> json) =>
       low: json['low'] as String?,
       nameAr: json['nameAr'] as String?,
       nameEn: json['nameEn'] as String?,
+      consent: json['consent'] == null
+          ? null
+          : ClinicalListConsent.fromJson(
+              json['consent'] as Map<String, dynamic>,
+            ),
       diagnosisKind: $enumDecodeNullable(
         _$ToothDiagnosisKindEnumMap,
         json['diagnosisKind'],
@@ -29,6 +34,7 @@ ClinicalListItem _$ClinicalListItemFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ClinicalListItemToJson(ClinicalListItem instance) =>
     <String, dynamic>{
       'code': instance.code,
+      'consent': ?instance.consent,
       'diagnosisKind': ?instance.diagnosisKind,
       'drug': ?instance.drug,
       'high': instance.high,

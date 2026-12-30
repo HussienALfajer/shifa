@@ -257,6 +257,12 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   dental_done_record: clinical(),
   dental_charge: clinical({ omit: { command_id: COMMAND } }),
   dental_review: clinical(),
+  consent_text: clinical(),
+  dental_consent: clinical({
+    omit: { hand_over_id: 'plumbing: which locked session showed it to the patient' },
+  }),
+  dental_consent_item: clinical(),
+  dental_done_consent: clinical({ omit: { command_id: COMMAND } }),
   clinical_command: COMMANDS,
   // What the clinic let the patient see, a summary's words with it (A-11b-03)
   patient_release: clinical(),

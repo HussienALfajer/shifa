@@ -159,6 +159,10 @@ export const Dose = z
   .meta({ id: 'Dose' });
 export type Dose = z.infer<typeof Dose>;
 
+/** Of the two who review Shifa's texts of consents (B-02-09, spec B-02c criterion 2). */
+export const ReviewerProfession = z.enum(['dentist', 'lawyer']).meta({ id: 'ReviewerProfession' });
+export type ReviewerProfession = z.infer<typeof ReviewerProfession>;
+
 /** The super admin's view of the profession of who reviewed a list (spec A-08 criterion 57). */
 export const ReviewerRole = z.enum(['pharmacist', 'doctor']).meta({ id: 'ReviewerRole' });
 export type ReviewerRole = z.infer<typeof ReviewerRole>;

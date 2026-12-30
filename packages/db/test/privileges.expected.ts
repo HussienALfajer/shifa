@@ -109,6 +109,12 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   invoice_line_doctor: ['SELECT', 'INSERT'],
   invoice_reduction: ['SELECT', 'INSERT'],
   invoice_reduction_line: ['SELECT', 'INSERT'],
+  // B-02-09: a consent changes by column (privileges-columns.test.ts); the clinic's texts, what a
+  // consent names and how the consent of a work stood are added only.
+  consent_text: ['SELECT', 'INSERT'],
+  dental_consent: ['SELECT', 'INSERT'],
+  dental_consent_item: ['SELECT', 'INSERT'],
+  dental_done_consent: ['SELECT', 'INSERT'],
   // A-08-02: what documents are printed with; a layout's version is written once
   clinic_branding: ['SELECT', 'INSERT'],
   branch_branding: ['SELECT', 'INSERT'],

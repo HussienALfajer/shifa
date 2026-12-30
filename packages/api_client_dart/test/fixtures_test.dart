@@ -29,6 +29,11 @@ final _decoders = <String, Object Function(_Json)>{
   'PlanAccount': (json) => PlanAccount.fromJson(json).toJson(),
   'StopPreview': (json) => StopPreview.fromJson(json).toJson(),
   'PlanStoppedCharged': (json) => PlanStoppedCharged.fromJson(json).toJson(),
+  // B-02-09
+  'PatientConsents': (json) => PatientConsents.fromJson(json).toJson(),
+  'ConsentPage': (json) => ConsentPage.fromJson(json).toJson(),
+  'ConsentTexts': (json) => ConsentTexts.fromJson(json).toJson(),
+  'DeviceReturned': (json) => DeviceReturned.fromJson(json).toJson(),
   'Reviews': (json) => Reviews.fromJson(json).toJson(),
   'ReviewDone': (json) => ReviewDone.fromJson(json).toJson(),
   'AppAnswers': (json) => AppAnswers.fromJson(json).toJson(),

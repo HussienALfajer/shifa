@@ -119,6 +119,42 @@ describe('the super admin’s writes', () => {
     await change('clinical_list.hidden', 'hide', { seq: 2 });
   });
 
+  it('open the consents’ texts with both reviews alone, the second by itself (B-02-09)', async () => {
+    const record = (role: 'dentist' | 'lawyer' | 'doctor' | null, version = '2026.1') =>
+      testPlatformDb().withPlatformAdmin(
+        { actorId: ADMIN, event: 'clinical_list.reviewed' },
+        (tx) =>
+          tx.insert(clinicalListReview).values({
+            ...{ listKey: 'consent_texts', version, reviewerRole: role },
+            ...{ reviewerName: 'مراجع تجريبي', reviewedOn: '2026-12-20', recordedBy: ADMIN },
+            ...{ recordedByName: 'مشرف تجريبي', recordedAt: new Date() },
+          }),
+      );
+    const open = (event: PlatformEvent, seq = 1, version = '2026.1') =>
+      testPlatformDb().withPlatformAdmin({ actorId: ADMIN, event }, (tx) =>
+        tx.insert(clinicalListChange).values({
+          ...{ listKey: 'consent_texts', seq, action: 'enable', version, at: new Date() },
+          ...{ reason: 'سبب تجريبي كافٍ', changedBy: ADMIN, changedByName: 'مشرف تجريبي' },
+        }),
+      );
+    expect(await refused(() => record(null))).toBe('23514');
+    expect(await refused(() => record('doctor'))).toBe('23514');
+    await record('dentist');
+    expect(await refused(() => record('dentist'))).toBe('23505');
+    for (const event of ['clinical_list.enabled', 'clinical_list.reviewed'] as const) {
+      expect(await refused(() => open(event)), event).toBe('42501');
+    }
+    await record('lawyer', '2027.1');
+    expect(await refused(() => open('clinical_list.reviewed'))).toBe('42501');
+    await record('lawyer');
+    expect(await refused(() => open('clinical_list.hidden'))).toBe('42501');
+    expect(await refused(() => open('clinical_list.reviewed'))).toBeUndefined();
+    expect(await refused(() => open('clinical_list.enabled', 2))).toBeUndefined();
+    // No other list is opened by its review.
+    await review('clinical_list.reviewed');
+    expect(await refused(() => change('clinical_list.reviewed', 'enable'))).toBe('42501');
+  });
+
   it('change and delete nothing', async () => {
     for (const statement of [
       sql`update clinical_list_change set reason = 'سبب آخر كافٍ'`,

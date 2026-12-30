@@ -502,6 +502,24 @@ export const TENANT_EVENTS = [
   'dental.work_recounted',
   'dental.plan_agreed',
   'dental.review_ended',
+  // B-02-09 (spec B-02c, "Abuse and privacy"): a consent started, printed to be signed by hand, its
+  // device handed to the patient and taken back, signed on the screen or on paper, refused, withdrawn,
+  // cancelled, moved by a merge of charts (the consent is the target; the chart, its kind, version and
+  // document); work recorded without a valid one, whether the dentist was told and went on (the visit
+  // is the target; the ids of the work and the consent, and how it stood); a text of the clinic's own
+  // written or archived (its kind and version). Never a text, a treatment, a tooth, a name or a reason
+  'dental.consent_started',
+  'dental.consent_printed',
+  'dental.consent_handed_over',
+  'dental.consent_returned',
+  'dental.consent_signed',
+  'dental.consent_refused',
+  'dental.consent_withdrawn',
+  'dental.consent_cancelled',
+  'dental.consent_moved',
+  'dental.consent_missing',
+  'dental.consent_text_saved',
+  'dental.consent_text_archived',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),

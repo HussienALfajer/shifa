@@ -34,6 +34,12 @@ import {
   invoiceReductionCase,
   invoiceReductionLineCase,
 } from './dental-charges.ts';
+import {
+  consentTextCase,
+  dentalConsentCase,
+  dentalConsentItemCase,
+  dentalDoneConsentCase,
+} from './dental-consents.ts';
 import { dentalAppAnswerCase, dentalItemBookingCase } from './dental-plan-desk.ts';
 import {
   dentalAnswerCase,
@@ -367,4 +373,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   invoiceLineDoctorCase,
   invoiceReductionCase,
   invoiceReductionLineCase,
+  consentTextCase,
+  dentalConsentCase,
+  dentalConsentItemCase,
+  dentalDoneConsentCase,
 ];

@@ -11,6 +11,9 @@ TimelineItem _$TimelineItemFromJson(Map<String, dynamic> json) => TimelineItem(
   attachment: json['attachment'] == null
       ? null
       : AttachmentSummary.fromJson(json['attachment'] as Map<String, dynamic>),
+  consent: json['consent'] == null
+      ? null
+      : ConsentBrief.fromJson(json['consent'] as Map<String, dynamic>),
   document: json['document'] == null
       ? null
       : DocumentHead.fromJson(json['document'] as Map<String, dynamic>),
@@ -25,6 +28,7 @@ Map<String, dynamic> _$TimelineItemToJson(TimelineItem instance) =>
     <String, dynamic>{
       'at': instance.at.toIso8601String(),
       'attachment': instance.attachment,
+      'consent': instance.consent,
       'document': instance.document,
       'drugs': instance.drugs,
       'kind': instance.kind,
@@ -35,4 +39,5 @@ const _$TimelineItemKindEnumMap = {
   TimelineItemKind.visit: 'visit',
   TimelineItemKind.attachment: 'attachment',
   TimelineItemKind.document: 'document',
+  TimelineItemKind.consent: 'consent',
 };

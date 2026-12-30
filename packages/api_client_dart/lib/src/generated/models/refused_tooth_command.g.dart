@@ -17,6 +17,7 @@ RefusedToothCommand _$RefusedToothCommandFromJson(Map<String, dynamic> json) =>
       teeth: json['teeth'] as List<dynamic>,
       tooth: (json['tooth'] as num?)?.toInt(),
       consent: $enumDecodeNullable(_$ConsentStandingEnumMap, json['consent']),
+      consentOn: json['consentOn'] as String?,
       treatments: (json['treatments'] as List<dynamic>?)
           ?.map((e) => ToothChargeOption.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -28,6 +29,7 @@ Map<String, dynamic> _$RefusedToothCommandToJson(
   'code': instance.code,
   'commandId': instance.commandId,
   'consent': ?instance.consent,
+  'consentOn': ?instance.consentOn,
   'reason': instance.reason,
   'recordIds': instance.recordIds,
   'teeth': instance.teeth,

@@ -41,7 +41,7 @@ describe('the paper of an offer', () => {
   });
 
   it('an offer that no longer stands says so', () => {
-    const over = { kind: 'over', printedAt: null, cancelledAt: null } as const;
+    const over = { kind: 'over', printedAt: null, cancelledAt: null, withdrawnOn: null } as const;
     const text = textOf(bodyOf(offerPage(drawn(), { mark: over })));
     expect(text).toContain('انتهى هذا العرض، ولا يصلح للقبول');
     expect(text).toContain('كان العرض صالحًا حتى');

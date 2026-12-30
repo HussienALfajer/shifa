@@ -11,7 +11,9 @@ enum TimelineItemKind {
   @JsonValue('attachment')
   attachment('attachment'),
   @JsonValue('document')
-  document('document');
+  document('document'),
+  @JsonValue('consent')
+  consent('consent');
 
   const TimelineItemKind(this.json);
 

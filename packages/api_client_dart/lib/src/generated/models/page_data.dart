@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'consent_paper.dart';
 import 'document_kind.dart';
 import 'document_mark.dart';
 import 'document_number.dart';
@@ -25,6 +26,7 @@ part 'page_data.g.dart';
 class PageData {
   const PageData({
     required this.clinic,
+    required this.consent,
     required this.content,
     required this.customFields,
     required this.diagnosis,
@@ -50,6 +52,8 @@ class PageData {
       _$PageDataFromJson(json);
 
   final FrozenClinic clinic;
+  @JsonKey(includeIfNull: true)
+  final ConsentPaper? consent;
   final PrescriptionContent content;
   final List<FrozenField> customFields;
   @JsonKey(includeIfNull: true)

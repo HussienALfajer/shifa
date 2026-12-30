@@ -18,6 +18,7 @@ class ClinicalListVersion {
     required this.count,
     required this.enabled,
     required this.review,
+    required this.reviews,
     required this.source,
     required this.state,
     required this.version,
@@ -33,6 +34,7 @@ class ClinicalListVersion {
   final ClinicalListEnabling? enabled;
   @JsonKey(includeIfNull: true)
   final ClinicalListReview? review;
+  final List<ClinicalListReview> reviews;
   final ClinicalListSource source;
   final ClinicalListVersionState state;
   final String version;

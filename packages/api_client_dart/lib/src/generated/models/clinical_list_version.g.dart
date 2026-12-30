@@ -18,6 +18,9 @@ ClinicalListVersion _$ClinicalListVersionFromJson(Map<String, dynamic> json) =>
       review: json['review'] == null
           ? null
           : ClinicalListReview.fromJson(json['review'] as Map<String, dynamic>),
+      reviews: (json['reviews'] as List<dynamic>)
+          .map((e) => ClinicalListReview.fromJson(e as Map<String, dynamic>))
+          .toList(),
       source: $enumDecode(_$ClinicalListSourceEnumMap, json['source']),
       state: $enumDecode(_$ClinicalListVersionStateEnumMap, json['state']),
       version: json['version'] as String,
@@ -30,6 +33,7 @@ Map<String, dynamic> _$ClinicalListVersionToJson(
   'count': instance.count,
   'enabled': instance.enabled,
   'review': instance.review,
+  'reviews': instance.reviews,
   'source': instance.source,
   'state': instance.state,
   'version': instance.version,

@@ -301,7 +301,17 @@ enum ValidationIssueReason {
   @JsonValue('guardian_needed')
   guardianNeeded('guardian_needed'),
   @JsonValue('signature_short')
-  signatureShort('signature_short');
+  signatureShort('signature_short'),
+  @JsonValue('one_kind')
+  oneKind('one_kind'),
+  @JsonValue('empty_signature')
+  emptySignature('empty_signature'),
+  @JsonValue('photo_missing')
+  photoMissing('photo_missing'),
+  @JsonValue('missing_part')
+  missingPart('missing_part'),
+  @JsonValue('reason_needed')
+  reasonNeeded('reason_needed');
 
   const ValidationIssueReason(this.json);
 
