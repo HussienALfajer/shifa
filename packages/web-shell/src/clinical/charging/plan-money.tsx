@@ -195,6 +195,8 @@ export function PlanMoney({
           target={{ kind: 'read', invoiceId: opened.id, pay: opened.pay }}
           onClose={() => {
             setOpened(null);
+            // What was paid, reduced or voided there changes what may be done with the plan.
+            void onChanged();
           }}
         />
       )}

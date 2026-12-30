@@ -6388,6 +6388,18 @@
       }
     }
   },
+  "patientPlanArrivedOver": "ما غيّرته بعده لم يصل إلى العيادة، ولم يعد تغييره ممكنًا من هنا. اتصل بها.",
+  "@patientPlanArrivedOver": {
+    "description": "patientPlan.arrivedOver"
+  },
+  "patientPlanArrivedText": "ما غيّرته بعده لم يصل إلى العيادة. راجعه ثم أرسله.",
+  "@patientPlanArrivedText": {
+    "description": "patientPlan.arrivedText"
+  },
+  "patientPlanArrivedTitle": "وصل ردك الأول دون تعديلك",
+  "@patientPlanArrivedTitle": {
+    "description": "patientPlan.arrivedTitle"
+  },
   "patientPlanAskNote": "الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.",
   "@patientPlanAskNote": {
     "description": "patientPlan.askNote"
@@ -6427,7 +6439,7 @@
       }
     }
   },
-  "patientPlanBandCompleted": "أُنجز كل ما قبلته في هذه الخطة.",
+  "patientPlanBandCompleted": "انتهى العمل في هذه الخطة.",
   "@patientPlanBandCompleted": {
     "description": "patientPlan.bandCompleted"
   },
@@ -6943,6 +6955,19 @@
       }
     }
   },
+  "patientPlanSentRest": "ما لم تقبله لن يبدأ. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.",
+  "@patientPlanSentRest": {
+    "description": "patientPlan.sentRest"
+  },
+  "patientPlanSentRestOpen": "ما لم تقرره يبقى معروضًا عليك حتى {date}.",
+  "@patientPlanSentRestOpen": {
+    "description": "patientPlan.sentRestOpen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "patientPlanSentSome": "ردك لا يحجز موعدًا ولا يدفع شيئًا. لتحجز اتصل بالعيادة، أو انتظر اتصالها.",
   "@patientPlanSentSome": {
     "description": "patientPlan.sentSome"
@@ -6950,6 +6975,10 @@
   "patientPlanSentTitle": "وصل ردك إلى العيادة",
   "@patientPlanSentTitle": {
     "description": "patientPlan.sentTitle"
+  },
+  "patientPlanShowChange": "راجع ما غيّرته",
+  "@patientPlanShowChange": {
+    "description": "patientPlan.showChange"
   },
   "patientPlanShowNewest": "اعرض الأحدث",
   "@patientPlanShowNewest": {
@@ -6990,6 +7019,14 @@
   "patientPlanSumPlan": "مجموع الخطة",
   "@patientPlanSumPlan": {
     "description": "patientPlan.sumPlan"
+  },
+  "patientPlanSumTaken": "ما قبلته أو أُنجز",
+  "@patientPlanSumTaken": {
+    "description": "patientPlan.sumTaken"
+  },
+  "patientPlanSumTakenWithNow": "ما قبلته من قبل أو أُنجز، مع ما تقبله الآن",
+  "@patientPlanSumTakenWithNow": {
+    "description": "patientPlan.sumTakenWithNow"
   },
   "patientPlanSumWaiting": "ما لم تقرره بعد",
   "@patientPlanSumWaiting": {

@@ -14453,6 +14453,7 @@ export interface components {
             timeZone: string;
             today: string;
             versions: components["schemas"]["ToothVersion"][];
+            withoutConsent: components["schemas"]["WorkWithoutConsent"][];
             writing: components["schemas"]["MouthWriting"] | null;
         };
         /** @enum {string} */
@@ -21479,6 +21480,15 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             expectVersion: number;
+        };
+        WorkWithoutConsent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            on: string | null;
+            recordIds: string[];
+            wentOn: boolean;
+            word: components["schemas"]["ConsentStanding"];
         };
         WriteTeethRequest: {
             commands: components["schemas"]["ToothCommand"][];

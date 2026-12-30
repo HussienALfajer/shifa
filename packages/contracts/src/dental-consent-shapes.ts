@@ -168,6 +168,22 @@ export const ToothConsent = z
   .meta({ id: 'ToothConsent' });
 export type ToothConsent = z.infer<typeof ToothConsent>;
 
+/** What was kept with work that was done without a consent in order (criterion 12): who, and when. */
+export const WorkWithoutConsent = z
+  .object({
+    /** The work on the chart. */
+    recordIds: z.array(z.uuid()),
+    word: ConsentStanding,
+    /** Of the consent the word speaks of; null with `none`. */
+    on: CalendarDate.nullable(),
+    /** They were told and went on; false: it was recorded where nobody could be asked. */
+    wentOn: z.boolean(),
+    byName: z.string().nullable(),
+    at: Stamp,
+  })
+  .meta({ id: 'WorkWithoutConsent' });
+export type WorkWithoutConsent = z.infer<typeof WorkWithoutConsent>;
+
 /** What an issued consent prints, beside the clinic, the dentist and the patient of every document. */
 export const ConsentPaper = z
   .object({

@@ -117,6 +117,8 @@ export function AnswerDialog({
             return text(isDesk ? 'deskOfferExpired' : 'offerExpired');
           case 'item_done':
             return text('answerDone');
+          case 'item_charged':
+            return text('answerCharged');
           case 'currency_off':
             return text(isDesk ? 'deskCurrencyOff' : 'currencyOff');
           case 'plan_stopped':

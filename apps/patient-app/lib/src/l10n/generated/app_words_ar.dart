@@ -5300,6 +5300,17 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientPlanArrivedOver =>
+      'ما غيّرته بعده لم يصل إلى العيادة، ولم يعد تغييره ممكنًا من هنا. اتصل بها.';
+
+  @override
+  String get patientPlanArrivedText =>
+      'ما غيّرته بعده لم يصل إلى العيادة. راجعه ثم أرسله.';
+
+  @override
+  String get patientPlanArrivedTitle => 'وصل ردك الأول دون تعديلك';
+
+  @override
   String get patientPlanAskNote =>
       'الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.';
 
@@ -5335,7 +5346,7 @@ class AppWordsAr extends AppWords {
   }
 
   @override
-  String get patientPlanBandCompleted => 'أُنجز كل ما قبلته في هذه الخطة.';
+  String get patientPlanBandCompleted => 'انتهى العمل في هذه الخطة.';
 
   @override
   String patientPlanBandExpired({required String date}) {
@@ -5714,11 +5725,23 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientPlanSentRest =>
+      'ما لم تقبله لن يبدأ. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.';
+
+  @override
+  String patientPlanSentRestOpen({required String date}) {
+    return 'ما لم تقرره يبقى معروضًا عليك حتى $date.';
+  }
+
+  @override
   String get patientPlanSentSome =>
       'ردك لا يحجز موعدًا ولا يدفع شيئًا. لتحجز اتصل بالعيادة، أو انتظر اتصالها.';
 
   @override
   String get patientPlanSentTitle => 'وصل ردك إلى العيادة';
+
+  @override
+  String get patientPlanShowChange => 'راجع ما غيّرته';
 
   @override
   String get patientPlanShowNewest => 'اعرض الأحدث';
@@ -5749,6 +5772,13 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientPlanSumPlan => 'مجموع الخطة';
+
+  @override
+  String get patientPlanSumTaken => 'ما قبلته أو أُنجز';
+
+  @override
+  String get patientPlanSumTakenWithNow =>
+      'ما قبلته من قبل أو أُنجز، مع ما تقبله الآن';
 
   @override
   String get patientPlanSumWaiting => 'ما لم تقرره بعد';

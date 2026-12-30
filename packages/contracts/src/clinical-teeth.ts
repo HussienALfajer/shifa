@@ -44,7 +44,7 @@ import {
   ToothCharge,
   ToothChargeOption,
 } from './dental-charge-shapes.ts';
-import { ToothConsent } from './dental-consent-shapes.ts';
+import { ToothConsent, WorkWithoutConsent } from './dental-consent-shapes.ts';
 import { ConsentKind } from './dental-service-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
@@ -108,6 +108,8 @@ export const Mouth = z
     photos: z.array(AttachmentSummary),
     /** The chart's consents but drafts, newest first (B-02-09). */
     consents: z.array(ToothConsent),
+    /** The work that stands and was done without one in order, of the branches the member reads. */
+    withoutConsent: z.array(WorkWithoutConsent),
     /** A verified dentist who may print it (B-01-06). */
     mayPrint: z.boolean(),
   })

@@ -182,6 +182,25 @@ export async function keptWordsOf(
   return new Map(rows.flatMap((r) => (r.planItemId === null ? [] : [[r.planItemId, r] as const])));
 }
 
+/** Of the work of a chart that stands: the last word kept with each, where it is not `signed`. */
+export async function wordsOfChart(tx: Tx, patientId: string) {
+  const { word, consentOn: on, wentOn, createdBy, createdAt, id } = dentalDoneConsent;
+  const rows = await tx
+    .select({
+      ...{ doneId: dentalDone.id, branchId: visit.branchId },
+      ...{ word, on, wentOn, createdBy, createdAt },
+    })
+    .from(dentalDoneConsent)
+    .innerJoin(dentalDone, eq(dentalDone.id, dentalDoneConsent.doneId))
+    .innerJoin(visit, eq(visit.id, dentalDone.visitId))
+    .where(and(eq(visit.patientId, patientId), isNull(dentalDone.undoneAt)))
+    .orderBy(createdAt, id);
+  const last = new Map(rows.map((r) => [r.doneId, r]));
+  return [...last.values()].flatMap(({ word: kept, ...r }) =>
+    kept === 'signed' ? [] : [{ ...r, word: kept }],
+  );
+}
+
 export async function insertDoneConsent(
   tx: Tx,
   row: typeof dentalDoneConsent.$inferInsert,

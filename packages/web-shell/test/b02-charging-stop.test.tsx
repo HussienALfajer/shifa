@@ -199,6 +199,16 @@ describe('a stop of what is charged', () => {
     expect(has(STOP)).toBe(true);
   });
 
+  it('a reason in the member’s own words says who reads it', async () => {
+    const server = agreed(4700);
+    const api = await openMoney(server);
+    await ask();
+    await chooseOption(page(), 'لماذا؟', 'سبب آخر');
+    expect(seen(page().textContent)).toContain('يظهر على الفاتورة لمن يفتحها');
+    expect(seen(page().textContent)).toContain('اكتب السبب أولًا.');
+    expect(callsTo(api, `POST ${moneyApi(server.first.id, 'stop')}`)).toBe(0);
+  });
+
   it('cancels what was on no invoice with it, and says so', async () => {
     const server = accepted().billed([CANAL.name]);
     await openMoney(server);
@@ -211,6 +221,30 @@ describe('a stop of what is charged', () => {
     expect(words()).toContain(
       `وخرج من الخطة ما ليس على فاتورة الآن: ${FILLING.name}، 26، ${ZIRCONIA.name}، 46.`,
     );
+  });
+
+  it('says of what was booked for it that it stands: before, once, and after', async () => {
+    const at = '2027-01-20T07:30:00.000Z';
+    const server = accepted().billed([CANAL.name]);
+    server.bookedFor(FILLING.name, at, AID(950)).bookedFor(ZIRCONIA.name, at, AID(950));
+    await openMoney(server);
+    await ask();
+    const stands = 'للمريضة موعد في 20/01/2027 الساعة 10:30 حُجز لما سيخرج من الخطة. لا يُلغى وحده';
+    expect(sums().split(stands)).toHaveLength(2);
+    await click(boxIn(page(), FILLING.name));
+    await rested();
+    expect(sums()).toContain(stands);
+    await click(boxIn(page(), ZIRCONIA.name));
+    await rested();
+    expect(sums()).not.toContain(stands);
+    await click(boxIn(page(), ZIRCONIA.name));
+    await click(boxIn(page(), FILLING.name));
+    await rested();
+    await because();
+    await press(STOP);
+    await inDialog('أكّد التخفيض');
+    await flush(100);
+    expect(words()).toContain('حُجز لما خرج من الخطة. لا يُلغى وحده: عدّله أو ألغه من «المواعيد».');
   });
 
   it('a payment came between: nothing stops, and the new amounts are asked for', async () => {
@@ -297,9 +331,10 @@ describe('who may not reduce an invoice', () => {
   });
 
   it('a plan with nothing charged stops as before', async () => {
-    await openMoney(accepted());
+    await openMoney(accepted().bookedFor(CANAL.name, '2027-01-20T07:30:00.000Z'));
     await press(STOP);
     expect(seen(dialog().textContent)).toContain('إيقاف الخطة');
+    expect(seen(dialog().textContent)).toContain('موعد في 20/01/2027 الساعة 10:30 حُجز لما سيخرج');
     expect(plans().querySelector('[data-testid="stop"]')).toBeNull();
   });
 });

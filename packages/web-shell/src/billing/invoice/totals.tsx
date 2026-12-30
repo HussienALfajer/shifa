@@ -68,11 +68,14 @@ export function InvoiceTotals({ inv, timeZone }: { inv: Invoice; timeZone: strin
           </div>
         ))}
       </dl>
-      {inv.reductions.map((r) => (
-        <span key={r.id} className="text-caption text-text-muted">
-          {charging('reductionWhy', { number: r.number, reason: r.reason })}
-        </span>
-      ))}
+      {/* Kept on this device without a connection, it does not say why. */}
+      {inv.reductions
+        .filter((r) => r.reason !== '')
+        .map((r) => (
+          <span key={r.id} className="text-caption text-text-muted">
+            {charging('reductionWhy', { number: r.number, reason: r.reason })}
+          </span>
+        ))}
       {eq !== null && <span className="text-caption text-text-muted">{eq}</span>}
     </section>
   );

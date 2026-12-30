@@ -29,11 +29,31 @@ type Records = Pick<Mouth, 'records'>;
 const kindIn = (said: string | null) => ConsentKind.safeParse(said).data ?? null;
 
 type Birth = Pick<ClinicalChart, 'birthDate'>;
+/** Who signs for a patient under 18 (OD-345). */
+export const GUARDIANS: readonly (string | null)[] = ['father', 'mother', 'guardian'];
+
 /** What a consent did not say yet at a moment that is over. */
 export interface Later {
   /** The refusal or the withdrawal. */
   readonly said: (row: ConsentRow) => boolean;
   readonly signed: (row: ConsentRow) => boolean;
+}
+/**
+ * How a signature covers by the birth date as it is now, which may have been corrected since; null: it
+ * does not, for under 18 a parent or guardian signs. `adultOn`: the day the patient turns 18, where it
+ * ends: also of a guardian who signed, without a reason, for who turns out to have been 18 by then. A
+ * paper whose signer was not typed stands as its photo shows.
+ */
+function signedFor(
+  { signerName, signerRelation, signerReason }: ConsentRow,
+  { birth, on }: { readonly birth: Birth; readonly on: string },
+): Pick<ConsentGiven, 'adultOn'> | null {
+  const adult = signsFrom(birth);
+  if (on < adult) {
+    return signerName === null || GUARDIANS.includes(signerRelation) ? { adultOn: adult } : null;
+  }
+  const isTheirs = signerName === null || signerRelation === null || signerReason !== null;
+  return { adultOn: isTheirs ? null : adult };
 }
 /** On the day a work was done; a signature that came later counts. */
 const afterDay = (day: string): Later => ({
@@ -61,7 +81,7 @@ export const afterWork = ({
     (photoId === null || wentOn ? signedOn >= day : signedOn > day),
 });
 /** Work that is done, by the row it is accounted for by. */
-type Done = ConsentDone & { readonly id: string };
+type Done = ConsentDone & { readonly id: string; readonly serviceId: string | null };
 
 /**
  * What the patient said last with one consent; null: nothing yet, or it was a mistake. `later`: as it was
@@ -84,8 +104,8 @@ export function givenOf(
     if (!['signed', 'on_paper', 'withdrawn'].includes(state) || unseen) return null;
     if (row.signedOn === null || row.signedAt === null || later?.signed(row)) return null;
     const { signedOn: on, signedAt } = row;
-    const grown = on < signsFrom(birth) ? signsFrom(birth) : null;
-    return { state: 'signed', on, at: signedAt.getTime(), adultOn: grown };
+    const covers = signedFor(row, { birth, on });
+    return covers && { state: 'signed', on, at: signedAt.getTime(), ...covers };
   };
   const last = said();
   return last && { id, kind, ...last, items };
@@ -170,7 +190,7 @@ function doneOf(
   const kind = named ? serviceKind(services, serviceId, work.offered) : kindOfRecords(units);
   if (!kind) return null;
   const place = { planItemId, recordIds, teeth: teethOf(units), area: units[0]?.area ?? null };
-  return { ...place, kind, id: work.id, at: createdAt.getTime() };
+  return { ...place, kind, id: work.id, serviceId, at: createdAt.getTime() };
 }
 
 export const saidOf = ({ word, consent }: ConsentStands): PlanItemConsent => ({

@@ -9,12 +9,13 @@ import type {
   DeviceReturned,
   SignConsentRequest,
 } from '@shifa/contracts';
+import type { Tx } from '@shifa/db';
 import { handOverScope, type Principal } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { RequestMeta } from '../../platform/request-meta.ts';
 import { memberNames, userNames } from '../billing/index.ts';
 import {
-  auditedRead,
+  auditedReads,
   auditVisit,
   type ClinicalWho,
   consentsViewRow,
@@ -49,9 +50,9 @@ export class ConsentPageService {
   async page(who: ClinicalWho, requestId: string): Promise<ConsentPage> {
     const handOverId = handOverOf(who.principal);
     const { tenants, files } = this.writes;
-    const { page, logo } = await auditedRead(tenants, who, async (tx) => {
+    const { page, logo } = await auditedReads(tenants, who, async (tx) => {
       const found = await consentOfHandOver(tx, handOverId);
-      if (!found) throw new ApiError(409, 'not_with_patient');
+      if (!found) return this.#gone(tx, who);
       const chart = await visibleRecord(tx, who, found.patientId);
       const kept = await keptConsent(tx, found.id);
       const { row, number } = kept;
@@ -85,7 +86,7 @@ export class ConsentPageService {
       };
       return {
         answer: { page: answer, logo: clinic.logo },
-        row: consentsViewRow(who, chart.id, requestId, row.id, 'consent_page'),
+        rows: [consentsViewRow(who, chart.id, requestId, row.id, 'consent_page')],
       };
     });
     const images =
@@ -94,6 +95,22 @@ export class ConsentPageService {
         ...{ logo: { fileId: logo.fileId, clean: false }, signature: null, stamp: null },
       }));
     return { ...page, logo: images?.logo ?? null };
+  }
+
+  /**
+   * The consent was handed over again on another device, or was taken from here: this one is still locked,
+   * and says that there is nothing to sign, with the way back for the member. No chart is read.
+   */
+  async #gone(tx: Tx, who: ClinicalWho) {
+    const { tenantId, branchId, userId } = who.scope;
+    const clinic =
+      branchId === null ? null : await letterheadOf(tx, { tenantId, branchId }, this.writes.files);
+    const memberName = (await userNames(tx, [userId])).get(userId) ?? '';
+    const page = {
+      ...{ clinicName: clinic?.name ?? '', memberName, content: null },
+      ...{ state: 'left' as const, number: null, signedAt: null },
+    };
+    return { answer: { page, logo: clinic?.logo ?? null }, rows: [] };
   }
 
   sign(who: ClinicalWho, body: SignConsentRequest, requestId: string): Promise<ConsentSigned> {

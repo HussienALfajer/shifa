@@ -19,6 +19,7 @@ import { PlanMoney } from '../charging/plan-money.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { booksPlansOf } from './book-from-plan.tsx';
 import type { PatientPlans } from './data.ts';
+import type { PlanItem } from './draft.ts';
 import { MakeDialog } from './make-dialog.tsx';
 import { OtherPlans } from './other-plans.tsx';
 import { type PlanPatient, usePlanWords } from './place.ts';
@@ -47,7 +48,12 @@ export interface PlansTabProps {
   active: boolean;
 }
 
-/** What was planned, or is planned no more, on the teeth since the plans were read; empty: nothing. */
+const WAITS: readonly PlanItem['state'][] = ['draft', 'offered', 'accepted', 'expired'];
+
+/**
+ * What was planned, is planned no more, was done or undone on the teeth since the plans were read;
+ * empty: nothing.
+ */
 function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): string {
   const mouth = teeth?.view.mouth ?? null;
   if (mouth === null || data === undefined) return '';
@@ -57,14 +63,26 @@ function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): str
       .filter((r) => r.ended === null && r.values.status === 'planned' && !r.values.referred)
       .map((r) => r.id),
   );
+  const items = data.plans.flatMap((p) => [...p.items, ...(p.draftOf?.items ?? [])]);
+  const isPlanned = (id: string) => planned.has(id);
+  // A plan that still waits for what the teeth have as done, or has as done, or as gone, what waits
+  // again.
+  const moved = items
+    .filter(({ state, recordIds }) =>
+      state === 'done' || state === 'impossible'
+        ? recordIds.every(isPlanned)
+        : WAITS.includes(state) && recordIds.length > 0 && !recordIds.some(isPlanned),
+    )
+    .flatMap((i) => i.recordIds);
   const loose = [...data.free.flatMap((f) => f.recordIds), ...data.held.map((h) => h.recordId)];
-  const known = new Set([
-    ...loose,
-    ...data.plans.flatMap((p) =>
-      [...p.items, ...(p.draftOf?.items ?? [])].flatMap((i) => i.recordIds),
-    ),
-  ]);
-  return [...[...planned].filter((id) => !known.has(id)), ...loose.filter((id) => !planned.has(id))]
+  const known = new Set([...loose, ...items.flatMap((i) => i.recordIds)]);
+  return [
+    ...new Set([
+      ...[...planned].filter((id) => !known.has(id)),
+      ...loose.filter((id) => !planned.has(id)),
+      ...moved,
+    ]),
+  ]
     .toSorted()
     .join();
 }
@@ -108,6 +126,8 @@ export function PlansTab({
   const asked = useRef('');
   const saver = teeth?.saver;
   useEffect(() => {
+    // The same teeth may be behind once more after they were not.
+    if (since === '') asked.current = '';
     if (!active || since === '' || asked.current === since || !isQuiet || !online) return;
     asked.current = since;
     void (async () => {

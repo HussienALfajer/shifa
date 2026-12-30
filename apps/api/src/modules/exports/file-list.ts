@@ -19,7 +19,8 @@ const FOLDERS: Readonly<Partial<Record<StoredPurposeName, string>>> = {
   stamp: 'branding',
 };
 const PLAIN: readonly StoredPurposeName[] = ['expense_photo', 'logo', 'signature', 'stamp'];
-const CLINICAL: readonly StoredPurposeName[] = [
+/** Of patients: kept from who may not read the clinical record, down to their line in the list. */
+export const CLINICAL: readonly StoredPurposeName[] = [
   'attachment',
   'document',
   'plan_signature',

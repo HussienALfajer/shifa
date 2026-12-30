@@ -1839,6 +1839,7 @@ export 'models/window_voice_report.dart';
 export 'models/withdraw_consent_request.dart';
 export 'models/withdraw_plan_request.dart';
 export 'models/withdraw_summary_request.dart';
+export 'models/work_without_consent.dart';
 export 'models/write_teeth_request.dart';
 export 'models/write_teeth_result.dart';
 export 'models/z_report.dart';

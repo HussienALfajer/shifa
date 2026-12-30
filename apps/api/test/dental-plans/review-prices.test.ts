@@ -9,6 +9,7 @@ import { snapshot } from '../offline/support.ts';
 import { activeMember } from '../team/support.ts';
 import {
   accountNow,
+  agreed,
   agreedOne,
   atWork,
   bridgeOf,
@@ -25,6 +26,7 @@ import {
   pricesNow,
   pricesRaw,
   reviewsFor,
+  scheduleOf,
   stopCharged,
 } from './charge-support.ts';
 import { refusal } from './support.ts';
@@ -165,6 +167,20 @@ it('a reception device keeps today’s invoices without their teeth', async () =
   const { billing } = await snapshot(w.money.day, w.money.desk.cookie);
   const kept = billing?.openInvoices.find((i) => i.id === inv.id);
   expect(kept?.lines.map((l) => [l.serviceId, l.teeth])).toEqual([[inv.lines[0]?.serviceId, []]]);
+});
+
+it('nor why a treatment was stopped, which may be said of the patient', async () => {
+  const { patientId } = await visitOf(w.money, '10:00');
+  const { plan } = await planOfWork(w, [ROOT, ['extracted', 38, 'extraction']], { patientId });
+  const [root = '', out = ''] = plan.items.map((i) => i.id);
+  const [inv] = await agreed(w, plan, [root, out], [scheduleOf('SYP', '380000')]);
+  const reason = 'لا يحتمل التخدير';
+  await stopCharged(w, plan.id, await previewStop(w, plan.id, [out]), { itemIds: [out], reason });
+  expect((await invoiceNow(w, inv?.id ?? '')).reductions).toMatchObject([{ reason }]);
+  const read = await snapshot(w.money.day, w.money.desk.cookie);
+  const kept = read.billing?.openInvoices.find((i) => i.id === inv?.id);
+  expect(kept?.reductions).toMatchObject([{ number: 1, reason: '', total: syp('80000') }]);
+  expect(JSON.stringify(read)).not.toContain(reason);
 });
 
 it('a line names the teeth of its work, and of an agreement those of its treatment', async () => {

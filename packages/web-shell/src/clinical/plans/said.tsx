@@ -41,7 +41,10 @@ function refusedWords(
       return text('refusedStopped');
     case 'record_held': {
       const plans = [...new Set((error.held ?? []).map((h) => `«${h.planName}»`))];
-      return text('refusedHeld', { plans: listed(plans) });
+      // Another plan of theirs that this member is not told by its name.
+      return plans.length === 0
+        ? text('refusedHeldAny')
+        : text('refusedHeld', { plans: listed(plans) });
     }
     case 'record_changed':
       return text('refusedChanged');

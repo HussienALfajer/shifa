@@ -148,6 +148,7 @@ export class TeethService {
           writing,
           diagnosisList: open?.by === 'dentist' ? await liveDentalDiagnoses(tx, this.lists) : null,
           consents: await this.consents.ofChart(tx, chart.id, (b) => mayRead(who, b)),
+          withoutConsent: await this.consents.without(tx, chart.id, (b) => mayRead(who, b)),
           photos: await this.attachments.of(tx, who, chart, photos),
           mayPrint: await this.#mayPrint(tx, who, chart, open?.branchId ?? null),
         },

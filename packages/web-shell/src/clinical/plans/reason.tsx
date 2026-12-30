@@ -22,11 +22,14 @@ export function useReason(text: PlansText) {
 export function ReasonFields({
   of: { reason, setReason, own, setOwn },
   label,
+  hint,
   text,
   onChange,
 }: {
   of: ReturnType<typeof useReason>;
   label: string;
+  /** Who reads what the member writes. */
+  hint?: string | undefined;
   text: PlansText;
   /** Something of it was changed. */
   onChange: () => void;
@@ -46,6 +49,7 @@ export function ReasonFields({
       {reason === 'other' && (
         <Input
           label={text('stopOther')}
+          hint={hint}
           required
           dir="auto"
           maxLength={REASON_MAX}

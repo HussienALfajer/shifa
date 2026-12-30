@@ -215,8 +215,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     };
     final isOver = switch (plan.state) {
       PlanState.expired || PlanState.newerNotSent => true,
-      // All answered, and no longer to be changed here.
-      PlanState.answered => plan.whyNot == null && !plan.mayAnswer,
+      // All answered, and no longer to be changed here: its last day is over,
+      // or what is left of it is on an invoice.
+      PlanState.answered =>
+        !plan.mayAnswer &&
+            (plan.whyNot == null || plan.whyNot == PlanWhyNot.expired),
       _ => false,
     };
     if (plan.whyNot == PlanWhyNot.phoneUnproven && isStanding) {

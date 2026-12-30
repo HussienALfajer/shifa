@@ -28,11 +28,19 @@ export const askedOf = (plan: Plan, offer: NonNullable<Plan['offer']>): Asked =>
   items: plan.items.filter((i) => i.allowed.includes('answer')),
 });
 const ANSWERED: readonly AnyItem['state'][] = ['offered', 'accepted', 'declined'];
-export const askedAtDesk = (plan: DeskPlan): Asked => ({
-  ...{ id: plan.id, offerNumber: plan.offerNumber, answersVersion: plan.answersVersion },
-  ...{ validUntil: plan.validUntil, phases: plan.phases, isDesk: true },
-  items: plan.items.filter((i) => ANSWERED.includes(i.state)),
-});
+export const askedAtDesk = (plan: DeskPlan): Asked => {
+  // One that was done or is on an invoice settled its place: no other way of it can be taken now.
+  const settled = new Set(
+    plan.items.flatMap((i) => (i.charged || i.state === 'done' ? (i.choice?.groupId ?? []) : [])),
+  );
+  return {
+    ...{ id: plan.id, offerNumber: plan.offerNumber, answersVersion: plan.answersVersion },
+    ...{ validUntil: plan.validUntil, phases: plan.phases, isDesk: true },
+    items: plan.items.filter(
+      (i) => ANSWERED.includes(i.state) && !i.charged && !settled.has(i.choice?.groupId ?? ''),
+    ),
+  };
+};
 
 export const takenIn = (groups: readonly Group[]): string[] =>
   groups.flatMap((g) => g.filter((i) => i.state === 'accepted').map((i) => i.id));

@@ -3,7 +3,14 @@
 // patient's answer, the sum of the minutes, and what is free again.
 import { afterEach, describe, expect, it } from 'vitest';
 import { must } from './a03-support.ts';
-import { book, buttonIn, lastFreeTimeQuery, pickTime, textOf } from './a04-book-support.tsx';
+import {
+  book,
+  buttonIn,
+  lastFreeTimeQuery,
+  pickTime,
+  radioNamed,
+  textOf,
+} from './a04-book-support.tsx';
 import { AID, DOCTORS } from './a04-support.ts';
 import { closePage, dialog, noDialog, toasts } from './a05d-support.ts';
 import { PATIENT } from './a07-chart-support.ts';
@@ -11,6 +18,7 @@ import { callsTo } from './a07-visit-support.ts';
 import { CREATE, DESK_API, DESK_KEYS, deskApi, openDesk } from './b02-desk-support.ts';
 import {
   answersApi,
+  BRIDGE,
   boxIn,
   CANAL,
   chartApi,
@@ -138,6 +146,39 @@ describe('the patient’s answer at reception', () => {
     expect(toasts()).toContain('سُجّل رد المريض');
     expect(row(CANAL.name).dataset['state']).toBe('accepted');
     expect(callsTo(api, `GET ${DESK_API}`)).toBe(1);
+  });
+
+  it('is of no treatment that is on an invoice, nor of the other ways of its place', async () => {
+    const server = withChoice(plansOn())
+      .offered()
+      .answered({ [IMPLANT.name]: 'yes' });
+    server.charged.set(server.itemOf(IMPLANT.name), { invoiceId: AID(981), by: 'agreement' });
+    const api = await openDesk(server);
+    await press('سجّل رد المريض');
+    const asked = dialog().textContent;
+    expect(asked).toContain(CANAL.name);
+    for (const { name } of [IMPLANT, BRIDGE]) expect(asked).not.toContain(name);
+    await inDialog('قبل الخطة كلها');
+    await inDialog('أكّد شفهيًا');
+    await inDialog('سجّل القبول (1)');
+    expect(lastBody(api, answersApi(server.first.id))['items']).toEqual([
+      { id: server.itemOf(CANAL.name), answer: 'yes' },
+    ]);
+    expect(row(CANAL.name).dataset['state']).toBe('accepted');
+  });
+
+  it('charged meanwhile: it is told, and the plan is read again', async () => {
+    const server = offered();
+    const api = await openDesk(server);
+    await press('سجّل رد المريض');
+    server.answered({ [FILLING.name]: 'yes' });
+    server.first.answersVersion -= 1;
+    server.charged.set(server.itemOf(FILLING.name), { invoiceId: AID(981), by: 'agreement' });
+    await click(radioNamed(dialog(), 'رفض الخطة كلها'));
+    await inDialog('سجّل الرفض');
+    expect(noDialog()).toBe(true);
+    expect(words()).toContain('صار علاج مما علّمته على فاتورة');
+    expect(callsTo(api, `GET ${DESK_API}`)).toBe(2);
   });
 
   it('another answer meanwhile: it is told, and the plan is read again', async () => {

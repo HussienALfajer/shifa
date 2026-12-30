@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { useConsentsHere } from '../consents/consents.tsx';
+import { KeptWithout } from '../consents/marks.tsx';
 import { useConsentsText } from '../consents/text.ts';
 import type { Attachment } from '../files/data.ts';
 import { usePlansText } from '../plans/words.ts';
@@ -222,7 +223,15 @@ export function History({
                       {...entryWords(text, n, e)}
                       by={view.facts.get(e.event.id)?.byName ?? null}
                       text={text}
-                    />
+                    >
+                      {e.tone === 'done' && e.until === null && (
+                        <KeptWithout
+                          record={e.record}
+                          view={view}
+                          beside={view.facts.get(e.event.id)?.byName ?? null}
+                        />
+                      )}
+                    </Event>
                   ))}
                 {consents
                   .filter((c) => c.on === on)

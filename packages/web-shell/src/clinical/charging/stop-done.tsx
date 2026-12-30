@@ -11,6 +11,7 @@ import { type ReceiptPrintWidth, useBillingPrint } from '../../billing/print/use
 import { INVOICE_STATE, useBillingText } from '../../billing/text.ts';
 import { Line, Pairs, ROW, ROWS } from '../plans/ask.tsx';
 import { type PlanWords, usePlanWords } from '../plans/place.ts';
+import { type Booking, StopBooked } from '../plans/stop-booked.tsx';
 import { Box, useArrival } from './box.tsx';
 import { useInvoices } from './invoices.ts';
 import { withTeeth } from './line-name.ts';
@@ -199,6 +200,7 @@ export function StopDone({
   of: { plan, tenantId, zone, text, words },
   stopped: { reductions, receipts },
   cancelled,
+  bookings,
   count,
   whole,
   onBack,
@@ -207,6 +209,8 @@ export function StopDone({
   stopped: Stopped;
   /** What left and was on no invoice; empty: nothing. */
   cancelled: string;
+  /** Made for what left; they stand. */
+  bookings: readonly Booking[];
   count: number;
   whole: boolean;
   onBack: () => void;
@@ -240,6 +244,7 @@ export function StopDone({
           ].join(' ')}
         </Callout>
       </div>
+      <StopBooked isOver bookings={bookings} zone={zone} text={words.text} />
       {receipts
         .filter((r) => handedBack(r).length > 0)
         .map((receipt) => (

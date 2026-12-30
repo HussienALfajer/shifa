@@ -3,10 +3,10 @@
 // to a row that is there, the hashes of the manifest, the clinic's files as they were sent, and
 // nothing of the secrets, of another clinic, or written after the start.
 import { createHash, randomUUID } from 'node:crypto';
-import { branch, branchPlaceCheck, exportPlan, permissionOverride } from '@shifa/db';
+import { branch, branchPlaceCheck, exportPlan, permissionOverride, storedFile } from '@shifa/db';
 import { ObjectMissingError } from '@shifa/storage';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ExportStorage } from '../../src/modules/files/index.ts';
 import { typeId } from '../appointments/support.ts';
@@ -345,6 +345,17 @@ describe('an owner who may not read notes', () => {
       hasFiles: true,
     });
     await notesFor(false);
+    // The signature under a consent is the patient's as much as what they attached.
+    const [attached] = await db()
+      .select()
+      .from(storedFile)
+      .where(and(eq(storedFile.tenantId, clinicId()), eq(storedFile.purpose, 'attachment')))
+      .limit(1);
+    if (!attached) throw new Error('no attachment');
+    const signature = randomUUID();
+    await db()
+      .insert(storedFile)
+      .values({ ...attached, id: signature, purpose: 'consent_signature' });
     expect((await pageOf(team(), owner.cookie)).contents).toEqual({
       clinical: false,
       hasFiles: false,
@@ -356,6 +367,8 @@ describe('an owner who may not read notes', () => {
     }
     const all = [...without.values()].map((e) => e.content.toString('utf8')).join('\n');
     expect(all).not.toContain('ألم في الطاحنة');
+    expect(without.has('csv/stored_file.csv')).toBe(true);
+    expect(all).not.toContain(signature);
     expect([...without.keys()].some((n) => n.startsWith('files/attachments/'))).toBe(false);
   });
 });

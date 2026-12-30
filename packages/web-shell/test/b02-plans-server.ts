@@ -254,12 +254,20 @@ export class FakePlans extends PlansBook {
         const answer = said.get(item.line.id);
         if (answer === undefined) continue;
         if (item.doneOn !== null) throw new Refused(409, 'item_done', { itemIds: [item.line.id] });
+        if (this.charged.has(item.line.id) && answer !== item.answer)
+          throw new Refused(409, 'item_charged', { itemIds: [item.line.id] });
         if (isOver({ validUntil: item.validUntil, today: this.today }))
           throw new Refused(409, 'offer_expired');
         const group = answer === 'yes' ? item.line.choice?.groupId : undefined;
         if (group !== undefined && groups.has(group)) throw invalid('one_of_choice');
         if (group !== undefined) groups.add(group);
       }
+      const charged = plan.items.filter(
+        ({ line }) => groups.has(line.choice?.groupId ?? '') && this.charged.has(line.id),
+      );
+      const others = charged.filter(({ line }) => said.get(line.id) !== 'yes');
+      if (others.length > 0)
+        throw new Refused(409, 'item_charged', { itemIds: others.map(({ line }) => line.id) });
       for (const item of plan.items) {
         const answer = said.get(item.line.id);
         if (answer !== undefined) item.answer = answer;

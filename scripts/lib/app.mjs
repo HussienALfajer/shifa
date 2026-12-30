@@ -21,6 +21,8 @@ export const ROLES = [
   'owner-2',
   'dentist',
   'assistant',
+  'dental-owner',
+  'dental-reception',
 ];
 /** The iPhone 14 of the drawings' phone frame, and a desktop. */
 export const PHONE = { width: 390, height: 844 };

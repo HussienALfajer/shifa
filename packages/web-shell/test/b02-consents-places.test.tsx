@@ -48,6 +48,25 @@ it('a treatment of the plan and its tooth say what is missing, until it is signe
   expect(seen(row(item.name).textContent)).toContain('رفض المريض الموافقة');
 });
 
+it('work that was done without a consent says so on its tooth, with who and when', async () => {
+  const plans = plansOn();
+  const mouth = plans.mouth.add('root_canal', 16, { status: 'done_here' }, { day: '2026-12-01' });
+  mouth.withoutConsent = [
+    {
+      ...{ recordIds: [mouth.idOf('root_canal', 16)], word: 'none', on: null, wentOn: true },
+      ...{ byName: 'د. ريم التجريبية', at: '2026-12-01T09:05:00.000Z' },
+    },
+  ];
+  await openConsents(new FakeConsents(), { plans });
+  await goTo('الأسنان');
+  await pressTooth(16);
+  const told = 'أُنجز دون موافقةسجّله د. ريم التجريبية، 01/12/2026 12:05';
+  expect(seen(recordRow('معالجة لبّية').textContent)).toContain(told);
+  await pressIn(document, 'تاريخ السن');
+  await flush(80);
+  expect(seen(one('[data-testid="tooth-history"]').textContent)).toContain(told);
+});
+
 it('the history of a tooth holds the consents that name it, and opens them', async () => {
   const kept = signed();
   const plans = plansOn();

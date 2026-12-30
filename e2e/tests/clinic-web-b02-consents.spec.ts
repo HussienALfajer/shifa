@@ -21,7 +21,9 @@ import {
   consents,
   draw,
   enrol,
+  expectKept,
   expectPatientPage,
+  openVisit,
   review,
   takeBack,
   unanswered,
@@ -54,13 +56,6 @@ async function look(page: Page, name: string) {
       window.scrollTo(0, 0);
     });
   await lookAt(page, name);
-}
-async function openVisit(page: Page, { visitId }: DentalPatient, tab: 'teeth' | 'plans') {
-  await page.goto(`${urls().clinic}/visits/${visitId}`);
-  await expect(page.getByTestId('teeth')).toBeVisible();
-  if (tab === 'teeth') return;
-  await page.getByRole('tab', { name: 'الخطط' }).click();
-  await expect(consents(page)).toBeVisible();
 }
 const held = ({ chart }: DentalPatient) =>
   expectCall<PatientConsents>(
@@ -313,6 +308,8 @@ test('(4) «تم اليوم» asks where no consent is, and never stops the work
   await press(dialog(page), 'متابعة دون موافقة');
   await expect(record(page, 'معالجة لبّية')).toContainText('أُنجز دون موافقة');
   await look(page, 'b02-done-without');
+  await expectKept(page, 46, 'أُنجز دون موافقة');
+  await look(page, 'b02-history-without');
 });
 
 test('(5) refused and withdrawn: the question says it, with its day', async () => {

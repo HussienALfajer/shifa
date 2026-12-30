@@ -52,6 +52,9 @@ Mouth _$MouthFromJson(Map<String, dynamic> json) => Mouth(
   versions: (json['versions'] as List<dynamic>)
       .map((e) => ToothVersion.fromJson(e as Map<String, dynamic>))
       .toList(),
+  withoutConsent: (json['withoutConsent'] as List<dynamic>)
+      .map((e) => WorkWithoutConsent.fromJson(e as Map<String, dynamic>))
+      .toList(),
   writing: json['writing'] == null
       ? null
       : MouthWriting.fromJson(json['writing'] as Map<String, dynamic>),
@@ -77,6 +80,7 @@ Map<String, dynamic> _$MouthToJson(Mouth instance) => <String, dynamic>{
   'timeZone': instance.timeZone,
   'today': instance.today,
   'versions': instance.versions,
+  'withoutConsent': instance.withoutConsent,
   'writing': instance.writing,
 };
 

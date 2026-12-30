@@ -20,6 +20,7 @@ export function AgreementDone({
   tenantId,
   text,
   money,
+  onChanged,
   onBack,
 }: {
   /** As they were issued. */
@@ -27,6 +28,8 @@ export function AgreementDone({
   tenantId: string;
   text: ChargingText;
   money: PlanWords['money'];
+  /** An invoice was open: the plan is read again. */
+  onChanged: () => Promise<void>;
   onBack: () => void;
 }) {
   const top = useArrival<HTMLDivElement>();
@@ -104,6 +107,7 @@ export function AgreementDone({
           target={{ kind: 'read', invoiceId: paying, pay: true }}
           onClose={() => {
             setPaying(null);
+            void onChanged();
           }}
         />
       )}

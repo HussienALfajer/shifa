@@ -9,7 +9,7 @@
 // stays as credit; (9) every other end of «حسابات تحتاج مراجعة»; (10) at a phone's width. In order (the
 // links are one-time). Every screen looked at is axe clean in light and dark.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
-import type { DentalPlan, Invoice, PatientPlans, Reviews, TotpEnrolStart } from '@shifa/contracts';
+import type { DentalPlan, Invoice, PatientPlans, Reviews } from '@shifa/contracts';
 import { damascusDate } from '../scripts/seed-a04.ts';
 import { addMember } from '../scripts/seed-a05.ts';
 import { BRIDGE, CANAL, CROWN, FILLING, IMPLANT, itemOf, offerPlan } from '../scripts/seed-plan.ts';
@@ -29,12 +29,12 @@ import {
   teeth,
   tooth,
 } from '../support/charging.ts';
+import { enrol } from '../support/consents.ts';
 import { look as lookAt } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
 import { dueInThePast } from '../support/past.ts';
 import { catchPrints, printed } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
-import { nextCode } from '../support/totp.ts';
 
 const PASSWORD = 'جملة-سرية-لرحلات-التحصيل';
 
@@ -53,12 +53,6 @@ let owner: Page;
 let dentist: Page;
 let desk: Page;
 
-async function enrol(page: Page) {
-  const start = await expectCall<TotpEnrolStart>(page, 200, 'POST', '/auth/mfa/enrol/start');
-  await expectCall(page, 200, 'POST', '/auth/mfa/enrol/confirm', {
-    code: await nextCode(start.manualKey),
-  });
-}
 async function look(page: Page, name: string) {
   if ((await dialog(page).count()) === 0)
     await page.evaluate(() => {
@@ -357,6 +351,11 @@ test('(8) the plan stops, and what was paid for the rest stays as credit', async
   await press(plans(page), 'أوقف الخطة أو أخرج علاجًا');
   const stop = page.getByTestId('stop');
   await expect(page.getByTestId('stop-sums')).toContainText('360 دولار');
+  // Their own words are read on the invoice, and the field says so.
+  await page.getByLabel(/^لماذا؟/).click();
+  await page.getByRole('option', { name: 'سبب آخر', exact: true }).click();
+  await expect(page.getByLabel(/^اكتب السبب/)).toHaveAccessibleDescription(/يظهر على الفاتورة/);
+  await look(page, 'b02-stop-other');
   await why(page);
   await excess(page, /تبقى رصيدًا لها في العيادة/);
   await look(page, 'b02-stop');

@@ -57,6 +57,9 @@ enum PlanRefusal {
   /// Another answer was recorded meanwhile.
   stale,
 
+  /// The one that went out before this one did arrive, though the line broke.
+  arrived,
+
   /// The offer's last day is over.
   expired,
 
@@ -142,12 +145,16 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
   /// The answer that went out last, or is about to.
   api.AnswerPaperRequest? _request;
 
+  /// The answers of which nobody knows whether they arrived.
+  final List<api.AnswerPaperRequest> _lost = [];
+
   /// The appointments of what it takes back.
   List<Booking> _booked = const [];
 
   @override
   PlanAnswering build() {
     _request = null;
+    _lost.clear();
     // Another account, or none: nothing of this one is left.
     ref.watch(appGateProvider.select((s) => s.store));
     // An answer that was not sent outlives the page: the file may lock over
@@ -194,7 +201,10 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
   /// Whether [plan] is what the lost answer made of it: it arrived.
   bool _landed(TreatmentPlan plan) {
     final request = _request;
-    if (!state.unsure || request == null) return false;
+    return state.unsure && request != null && _isMadeBy(request, plan);
+  }
+
+  static bool _isMadeBy(api.AnswerPaperRequest request, TreatmentPlan plan) {
     if (plan.offerNumber != request.offerNumber) return false;
     if (plan.answersVersion <= request.answersVersion) return false;
     final items = {for (final item in plan.items) item.id: item};
@@ -221,6 +231,7 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
 
   void _sent([List<Booking>? stillBooked]) {
     _request = null;
+    _lost.clear();
     state = PlanAnswering(
       step: PlanStep.sent,
       stillBooked: stillBooked ?? _booked,
@@ -394,6 +405,7 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
     void stay(PlanUnsent told, {bool unsure = false}) {
       final plan = _plan;
       final isUnsure = unsure || state.unsure;
+      if (_request case final request? when unsure) _lost.add(request);
       state = PlanAnswering(draft: draft, kept: state.kept, unsure: isUnsure);
       if (plan != null && _landed(plan)) return _sent();
       // The first of them may have arrived, whatever became of this one.
@@ -470,12 +482,18 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
     ref.read(papersProvider.notifier).again().ignore();
     final now = _plan;
     final left = now == null ? draft : draft.on(now);
+    // No answer of somebody else's: their own, whose reply was lost.
+    final isOwn =
+        why == PlanRefusal.stale &&
+        now != null &&
+        _lost.any((request) => _isMadeBy(request, now));
+    _lost.clear();
     state = PlanAnswering(
       step: PlanStep.refused,
       draft: left,
       // Said with the plan, where the plan is what changed.
       kept: why != PlanRefusal.clinic && !left.isEmpty,
-      refusal: why,
+      refusal: isOwn ? PlanRefusal.arrived : why,
     );
   }
 }

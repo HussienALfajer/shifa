@@ -68,6 +68,13 @@ The invoice:
 
 Server, added here without a table: the route above, `InvoiceLine.teeth`, `EndReviewRequest.units` and `.excess`, `PlanAccount.patientCredit`.
 
+After the audit of B-02 (2026-12-30):
+- **The plan is read again when an invoice opened from it closes:** one that was voided there left its treatments "on an invoice", and the next agreement passed over them without a word.
+- **The answer to a plan leaves out what is on an invoice,** and every way of a place that is settled; `item_charged` has its own sentence.
+- **A stop says of an appointment booked for what leaves that it stands** (the audit of B-02): on the stop page, in the dialog of a stop without an invoice, and after it. It is cancelled by hand, as when a patient takes a treatment back. Not in the drawing.
+- **Without a registered device** an agreement, a stop or a review's end binds the one kept in the browser and is sent again; with none, the refusal says to open «الدور اليوم», which asks for it.
+- **Under «سبب آخر» the stop page says who reads the reason,** where the invoice is reduced: it is printed on the invoice. The offline copy of a reception computer has none of it ([OD-346](../open-decisions.md)). Not in the drawing.
+
 ## Locked test changes
 Own tests before they passed: wording alone, after the two rounds of the `critic`. Older ones:
 - `packages/web-shell/test/b01-teeth-visit.test.tsx`: the line of the visit names the treatment («تم اليوم: السن 46، معالجة لبّية.»).

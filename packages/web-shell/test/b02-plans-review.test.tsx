@@ -399,14 +399,6 @@ it('a new plan counts a treatment as its price does: by quadrant, four for the m
   expect(sums()).toContain('80 دولار');
 });
 
-it('what is done elsewhere is no reason to read the plans again', async () => {
-  const server = withPlan(plansOn());
-  server.mouth.add('root_canal', 16, { ...planned, referred: true });
-  const api = await openPlans(server);
-  await press('أضف علاجًا');
-  expect(callsTo(api, `GET ${PLANS_API}`)).toBe(1);
-});
-
 it('a tooth whose treatment was refused is in no plan', async () => {
   const server = offered().answered({ [CANAL.name]: 'no', [FILLING.name]: 'yes' });
   await openPlans(server);
