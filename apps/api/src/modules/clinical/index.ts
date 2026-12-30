@@ -45,6 +45,12 @@ export {
   sharingsOf,
   ToldByPatient,
 } from './told-by-patient.ts';
+export {
+  TREATMENT_WORK_PORT,
+  type TreatmentWork,
+  type TreatmentWorkPort,
+  type WorkedVisit,
+} from './treatment-work-port.ts';
 export { unbookedFollowUps } from './unbooked-follow-ups.ts';
 export { lateVisits, ownWaiting, unsignedCounts } from './unsigned.ts';
 export { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';

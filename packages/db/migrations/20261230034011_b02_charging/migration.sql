@@ -128,7 +128,7 @@ CREATE INDEX "invoice_reduction_line_tenant_id_line_id_idx" ON "invoice_reductio
 CREATE INDEX "invoice_reduction_line_tenant_id_invoice_id_idx" ON "invoice_reduction_line" ("tenant_id","invoice_id");--> statement-breakpoint
 CREATE INDEX "payment_allocation_tenant_id_reduction_id_idx" ON "payment_allocation" ("tenant_id","reduction_id") WHERE "reduction_id" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "dental_charge_tenant_id_plan_item_id_live_key" ON "dental_charge" ("tenant_id","plan_item_id") WHERE "ended_at" is null and "by" <> 'extra';--> statement-breakpoint
-CREATE UNIQUE INDEX "dental_charge_tenant_id_done_id_live_key" ON "dental_charge" ("tenant_id","done_id") WHERE "ended_at" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "dental_charge_tenant_id_done_id_live_key" ON "dental_charge" ("tenant_id","done_id") WHERE "ended_at" is null and "by" <> 'extra';--> statement-breakpoint
 CREATE UNIQUE INDEX "dental_charge_tenant_id_line_id_live_key" ON "dental_charge" ("tenant_id","line_id") WHERE "ended_at" is null;--> statement-breakpoint
 CREATE INDEX "dental_charge_tenant_id_plan_item_id_idx" ON "dental_charge" ("tenant_id","plan_item_id");--> statement-breakpoint
 CREATE INDEX "dental_charge_tenant_id_line_id_idx" ON "dental_charge" ("tenant_id","line_id");--> statement-breakpoint

@@ -40,14 +40,19 @@ export const teethOf = (units: readonly ToothHeld[]): number[] =>
   units.flatMap((u) => (u.tooth === null ? [] : [u.tooth]));
 
 /**
- * Whether one of the records ended otherwise than by being carried out (criterion 15): its tooth was
- * extracted, the plan was taken back or was a mistake. One done and replaced years later was done.
+ * Whether one of the records ended otherwise than by being carried out here (criterion 15): its tooth
+ * was extracted, the plan was taken back or was a mistake, or it was done in another clinic. One done
+ * and replaced years later was done.
  */
 export function recordEnded(mouth: Records, recordIds: readonly string[]): boolean {
   const units = unitsOf(mouth, recordIds);
   if (units.length < recordIds.length) return true;
   return units.some((unit) => {
-    if (unit.ended === null || unit.ended.how === 'done') return false;
+    if (unit.ended === null) return unit.values.status === 'elsewhere';
+    if (unit.ended.how === 'done') {
+      const by = mouth.records.find((r) => r.id === unit.ended?.byRecordId);
+      return by?.values.status === 'elsewhere';
+    }
     return unit.ended.how !== 'replaced' || isPlanned(unit);
   });
 }

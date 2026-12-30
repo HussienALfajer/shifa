@@ -176,7 +176,9 @@ describe('the dentist’s answer', () => {
     await mergeInto(keep, left);
     const { recordId, sent } = settle(16, 2, [crown.recordId]);
     const result = await wrote(w, doctor.cookie, keep.visitId, sent);
-    expect(result.applied).toEqual([{ commandId: sent.commandId, teeth: [16] }]);
+    expect(result.applied).toEqual([
+      { commandId: sent.commandId, teeth: [16], charges: [], consent: null },
+    ]);
     expect(result.mouth).toMatchObject({ settle: [], settlements: [{ id: recordId, tooth: 16 }] });
     const body = await read(keep);
     const end = body.records.find((r) => r.id === caries.recordId)?.ended;

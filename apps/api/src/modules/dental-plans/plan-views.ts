@@ -42,6 +42,7 @@ const totalsIn = (lines: readonly PlanLine[]): NonNullable<DentalPlan['totals']>
 const shownOf = (line: PlanLine) => ({
   ...{ id: line.id, name: line.name, teeth: [...line.teeth], area: line.area, phase: line.phase },
   ...{ choice: line.choice, state: line.state, minutes: line.minutes },
+  unaccepted: line.unaccepted,
 });
 const amountsOf = (line: PlanLine) => {
   const { currency, discount } = line;
@@ -62,6 +63,7 @@ const itemOf = (
   ...shownOf(line),
   ...{ serviceId: line.serviceId, plain: line.plain, recordIds: [...line.recordIds] },
   ...{ count: line.count, per: line.per, doneOn: line.doneOn, allowed, appointment },
+  charged: line.charged && { ...line.charged },
   ...(prices ? amountsOf(line) : {}),
 });
 
@@ -220,6 +222,7 @@ export async function deskPlans(
       phases: offer.phases.map((name) => ({ name })),
       items: now.lines.map((l) => ({
         ...{ ...shownOf(l), doneOn: l.doneOn, ...(bookings.get(l.id) ?? NOT_BOOKED) },
+        charged: l.charged !== null,
         ...(prices ? pricesOf(l) : {}),
       })),
       ...(prices ? { totals: totalsIn(now.lines) } : {}),

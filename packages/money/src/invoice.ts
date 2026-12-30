@@ -181,29 +181,43 @@ export interface Totals {
   invoiceDiscount: bigint;
 }
 
+/**
+ * A line whose price was agreed whole, in a dental plan (spec B-02b criterion 1): the invoice's own
+ * discount never reaches it, and what was taken off it was measured when it was offered.
+ */
+export interface AgreedPrice {
+  agreed?: boolean;
+}
+/** What the invoice's own discount is taken from. */
+export const discountableOf = (lines: readonly ({ total: bigint } & AgreedPrice)[]): bigint =>
+  lines.reduce((sum, l) => (l.agreed ? sum : sum + l.total), 0n);
+
 /** The invoice's totals from its lines' amounts and its own discount. */
 export function totalsOf(
-  lines: readonly { gross: bigint; total: bigint }[],
+  lines: readonly ({ gross: bigint; total: bigint } & AgreedPrice)[],
   discount: Discount | null,
 ): Totals {
   const subtotal = lines.reduce((sum, l) => sum + l.gross, 0n);
   const afterLines = lines.reduce((sum, l) => sum + l.total, 0n);
-  const invoiceDiscount = discountOf(discount, afterLines);
+  const invoiceDiscount = discountOf(discount, discountableOf(lines));
   const total = afterLines - invoiceDiscount;
   return { subtotal, discount: subtotal - total, total, invoiceDiscount };
 }
 
 /** The largest share taken off, in percent: each line's own, and the whole invoice's. */
 export function discountShare(
-  lines: readonly Pick<LineAmounts, 'exactGross' | 'exactTotal' | 'ownShare'>[],
+  all: readonly (Pick<LineAmounts, 'exactGross' | 'exactTotal' | 'ownShare'> & AgreedPrice)[],
   discount: Discount | null,
 ): Decimal {
+  const lines = all.filter((l) => !l.agreed);
+  // An agreed line is a part of the whole at what it costs.
+  const agreed = all.reduce((sum, l) => (l.agreed ? sum.plus(l.exactTotal) : sum), new Decimal(0));
   // Measured before rounding (review B1): 10% of 1155 is 115.5, cut to 116 minor units, and
   // still 10%; a converted line keeps its share through the conversion.
   const subtotal = lines.reduce((sum, l) => sum.plus(l.exactGross), new Decimal(0));
   const afterLines = lines.reduce((sum, l) => sum.plus(l.exactTotal), new Decimal(0));
   const total = afterLines.minus(exactDiscountOf(discount, afterLines));
-  let largest = shareOf(subtotal.minus(total), subtotal);
+  let largest = shareOf(subtotal.minus(total), subtotal.plus(agreed));
   for (const l of lines) if (l.ownShare.greaterThan(largest)) largest = l.ownShare;
   // Six places: division leaves noise in the twentieth digit (10.0000…01 for an exact 10%).
   return largest.toDecimalPlaces(6, Decimal.ROUND_HALF_EVEN);

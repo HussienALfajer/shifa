@@ -201,6 +201,7 @@ export async function lineFacts(
       serviceId: invoiceLine.serviceId,
       name: invoiceLine.name,
       total: invoiceLine.totalMinor,
+      treatment: invoiceLine.treatment,
       labCost: invoiceLine.labCostMinor,
       patientId: invoice.patientId,
       currency: invoice.currency,
@@ -222,12 +223,8 @@ export async function lineFacts(
     const [first] = mine;
     if (!first) continue;
     const nets = netOfLines({
-      id,
-      currency: first.currency,
       total: first.invoiceTotal,
-      paid: 0n,
-      lines: mine.map((l) => ({ id: l.id, total: l.total })),
-      linePaid: new Map(),
+      lines: mine.map((l) => ({ id: l.id, total: l.total, agreed: l.treatment === 'plan' })),
     });
     for (const l of mine) {
       if (!wanted.has(l.id)) continue;

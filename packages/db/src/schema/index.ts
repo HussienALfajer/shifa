@@ -86,6 +86,7 @@ export {
   type ClinicalCommandKind,
   type ClinicalCommandResult,
   clinicalCommand,
+  type KeptToothCharge,
   VISIT_STATES,
   type VisitStateName,
   visit,

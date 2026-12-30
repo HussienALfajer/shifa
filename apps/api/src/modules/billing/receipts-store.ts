@@ -14,7 +14,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 
 const money = (currency: Currency, minor: bigint) => ({ currency, minor: minor.toString() });
 const decimalText = (value: string): string => dec(value).toString();
@@ -102,7 +102,8 @@ export async function receiptView(tx: Tx, row: ReceiptRow): Promise<Receipt> {
     })
     .from(paymentAllocation)
     .innerJoin(invoice, eq(invoice.id, paymentAllocation.invoiceId))
-    .where(eq(paymentAllocation.receiptId, row.id))
+    // What a reduction moved between lines later is not what the receipt was printed with.
+    .where(and(eq(paymentAllocation.receiptId, row.id), isNull(paymentAllocation.reductionId)))
     .orderBy(asc(paymentAllocation.id));
   return {
     id: row.id,

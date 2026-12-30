@@ -23,7 +23,7 @@ import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { writeCredit } from './credit-store.ts';
-import { type InvoiceRow, linesOf } from './invoices-store.ts';
+import { dueOf, type InvoiceRow, linesOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
 import { writtenAt } from './payments-offline.ts';
 import { nextReceiptNumber } from './payments-writes.ts';
@@ -178,7 +178,7 @@ export async function writeRefund(
     const paid = row.paidMinor - plan.paidDrop;
     let state = row.state;
     if (row.state !== 'draft') {
-      state = paid === 0n ? 'issued' : paid < row.totalMinor ? 'partly_paid' : 'paid';
+      state = paid === 0n ? 'issued' : paid < dueOf(row) ? 'partly_paid' : 'paid';
     }
     await saveInvoice(tx, row, scope, at, { paidMinor: paid, state });
   }

@@ -6,13 +6,14 @@ import {
   type DentalAnswerWay,
   dentalAnswer,
   dentalAnswerItem,
+  dentalCharge,
   dentalOffer,
   dentalOfferItem,
   dentalPlan,
   dentalPlanItem,
   type Tx,
 } from '@shifa/db';
-import { and, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, ne, type SQL, sql } from 'drizzle-orm';
 import { type Draft, draftOf } from './plan-draft.ts';
 
 export type PlanRow = typeof dentalPlan.$inferSelect;
@@ -25,6 +26,13 @@ export interface KeptItem extends ItemRow {
   readonly terms: OfferItemRow;
   /** The last day of the offer these terms are of. */
   readonly validUntil: string;
+  /** The invoice its line is on; null: none. */
+  readonly charged: ItemCharged | null;
+}
+export interface ItemCharged {
+  readonly invoiceId: string;
+  /** `agreement`: before it was done, in installments. */
+  readonly by: 'visit' | 'agreement';
 }
 export interface KeptPlan {
   readonly row: PlanRow;
@@ -62,6 +70,10 @@ async function plansWhere(tx: Tx, where: SQL): Promise<KeptPlan[]> {
     .innerJoin(dentalOffer, eq(dentalOffer.id, dentalOfferItem.offerId))
     .where(inArray(dentalPlanItem.planId, ids))
     .orderBy(dentalPlanItem.phase, dentalPlanItem.position, dentalPlanItem.id);
+  const charged = await chargedOf(
+    tx,
+    items.map((i) => i.item.id),
+  );
   const offers = await tx
     .select({ offer: dentalOffer })
     .from(dentalOffer)
@@ -78,11 +90,30 @@ async function plansWhere(tx: Tx, where: SQL): Promise<KeptPlan[]> {
       draft: draftOf(row.draft),
       items: items
         .filter((i) => i.item.planId === row.id)
-        .map(({ item, terms, validUntil }) => ({ ...item, terms, validUntil })),
+        .map(({ item, terms, validUntil }) => ({
+          ...{ ...item, terms, validUntil, charged: charged.get(item.id) ?? null },
+        })),
       offer,
     };
   });
 }
+async function chargedOf(tx: Tx, itemIds: readonly string[]): Promise<Map<string, ItemCharged>> {
+  if (itemIds.length === 0) return new Map();
+  const { planItemId, invoiceId, by, endedAt } = dentalCharge;
+  const rows = await tx
+    .select({ planItemId, invoiceId, by })
+    .from(dentalCharge)
+    // Units above those of an agreement are a line beside its own.
+    .where(and(inArray(planItemId, [...itemIds]), isNull(endedAt), ne(by, 'extra')));
+  return new Map(
+    rows.flatMap((r) =>
+      r.planItemId === null || r.by === 'extra'
+        ? []
+        : [[r.planItemId, { invoiceId: r.invoiceId, by: r.by }] as const],
+    ),
+  );
+}
+
 /** Every plan of a chart, the newest first. */
 export const plansOfChart = (tx: Tx, patientId: string): Promise<KeptPlan[]> =>
   plansWhere(tx, eq(dentalPlan.patientId, patientId));
@@ -94,6 +125,21 @@ export async function plansByIds(tx: Tx, ids: readonly string[]): Promise<Map<st
   if (ids.length === 0) return new Map();
   const plans = await plansWhere(tx, inArray(dentalPlan.id, [...new Set(ids)]));
   return new Map(plans.map((p) => [p.row.id, p]));
+}
+
+/** The offered treatments with these ids, by id. */
+export async function itemsById(tx: Tx, ids: readonly string[]): Promise<Map<string, KeptItem>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .selectDistinct({ planId: dentalPlanItem.planId })
+    .from(dentalPlanItem)
+    .where(inArray(dentalPlanItem.id, [...ids]));
+  const plans = await plansByIds(
+    tx,
+    rows.map((r) => r.planId),
+  );
+  const items = [...plans.values()].flatMap((p) => p.items);
+  return new Map(items.filter((i) => ids.includes(i.id)).map((i) => [i.id, i]));
 }
 
 /** What was ever offered of a plan, and the last word on each treatment under each offer. */
@@ -230,6 +276,7 @@ type ItemChange = Partial<
     | 'cancelledBy'
     | 'cancelReason'
     | 'droppedAt'
+    | 'doneOn'
   >
 >;
 export async function changeItems(

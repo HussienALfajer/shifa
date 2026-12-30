@@ -45,6 +45,9 @@ afterAll(async () => {
 const tenantId = () => w.clinic.clinicId;
 const signals = async (id: string) => visited(await visitOf(w, doctor.cookie, id)).version;
 
+/** Nothing of what these tests record was charged. */
+const UNCHARGED = { charges: [], consent: null };
+
 describe('recording (criteria 3, 12, 16)', () => {
   it('a caries, a plan and the plan done today: the mouth, its versions and the visit’s', async () => {
     const { visitId, patientId } = await draftOf(w, doctor);
@@ -53,8 +56,8 @@ describe('recording (criteria 3, 12, 16)', () => {
     const crown = add('crown', 16, 0, { status: 'planned' });
     const first = await wrote(w, doctor.cookie, visitId, caries.sent, crown.sent);
     expect(first.applied).toEqual([
-      { commandId: caries.sent.commandId, teeth: [46] },
-      { commandId: crown.sent.commandId, teeth: [16] },
+      { commandId: caries.sent.commandId, teeth: [46], ...UNCHARGED },
+      { commandId: crown.sent.commandId, teeth: [16], ...UNCHARGED },
     ]);
     expect(first.visit).toMatchObject({ version: before + 1, writtenOn: before });
     expect(first.mouth.versions).toEqual(at([16, 1], [46, 1]));
@@ -207,7 +210,7 @@ describe('a refusal (criteria 13, 14, 16)', () => {
     const beside = { ...add('veneer', 12, 0).sent, after };
     const result = written(await writeOf(w, doctor.cookie, visitId, [first.sent, next, beside]));
     expect(result.refused.map((r) => r.code)).toEqual(['stale_tooth', 'earlier_refused']);
-    expect(result.applied).toEqual([{ commandId: beside.commandId, teeth: [12] }]);
+    expect(result.applied).toEqual([{ commandId: beside.commandId, teeth: [12], ...UNCHARGED }]);
     expect(await keptCommands([next.commandId])).toHaveLength(1);
   });
 
@@ -328,8 +331,8 @@ describe('two who write (criterion 20)', () => {
     const { sent } = add('caries', 46, 0, { surfaces: ['O'] });
     const all = await Promise.all([1, 2].map(() => writeOf(w, doctor.cookie, visitId, [sent])));
     expect(all.map((r) => written(r).applied)).toEqual([
-      [{ commandId: sent.commandId, teeth: [46] }],
-      [{ commandId: sent.commandId, teeth: [46] }],
+      [{ commandId: sent.commandId, teeth: [46], ...UNCHARGED }],
+      [{ commandId: sent.commandId, teeth: [46], ...UNCHARGED }],
     ]);
     expect(await eventRows(visitId)).toHaveLength(1);
   });

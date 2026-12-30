@@ -21,6 +21,7 @@ import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { writeCredit } from './credit-store.ts';
+import { dueOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
 import { writtenAt } from './payments-offline.ts';
 import type { Plan } from './payments-plan.ts';
@@ -181,7 +182,7 @@ export async function writePayment(
     const paid = row.paidMinor + applied;
     const lock = row.currencyLock ?? (plan.kind === 'deposit' ? 'deposit' : 'payment');
     // A draft holds its deposit until it is issued (A-06-07, OD-206).
-    const state = plan.draft ? 'draft' : paid === row.totalMinor ? 'paid' : 'partly_paid';
+    const state = plan.draft ? 'draft' : paid === dueOf(row) ? 'paid' : 'partly_paid';
     await saveInvoice(tx, row, scope, at, {
       paidMinor: paid,
       state,

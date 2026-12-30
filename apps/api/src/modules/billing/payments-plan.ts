@@ -32,6 +32,7 @@ import { memberOfUser } from '../scheduling/index.ts';
 import { creditBalance, lockCredit } from './credit-store.ts';
 import { depositChart, depositInvoice } from './deposit-target.ts';
 import { type Who, writeReach } from './invoice-access.ts';
+import { reducedByLine } from './invoice-reductions.ts';
 import {
   type BranchMoney,
   findInvoice,
@@ -41,7 +42,7 @@ import {
   lockInvoice,
   moneyOf,
 } from './invoices-store.ts';
-import { invalid } from './invoices-writes.ts';
+import { invalid, isAgreed } from './invoices-writes.ts';
 import { type Context, linesOfResult, tableFor } from './payment-table.ts';
 import {
   cashierAllocation,
@@ -226,16 +227,19 @@ export function planInvoice(
   row: InvoiceRow,
   lines: readonly LineRow[],
   linePaid: ReadonlyMap<string, bigint>,
+  reduced: ReadonlyMap<string, bigint> = new Map(),
 ): PlanInvoice {
+  const mine = lines.filter((l) => l.invoiceId === row.id);
   return {
     id: row.id,
     currency: row.currency,
     total: row.totalMinor,
     paid: row.paidMinor,
-    lines: lines
-      .filter((l) => l.invoiceId === row.id)
-      .map((l) => ({ id: l.id, total: l.totalMinor })),
+    lines: mine.map((l) => ({ id: l.id, total: l.totalMinor, agreed: isAgreed(l) })),
     linePaid,
+    reduced: new Map(
+      mine.flatMap((l) => (reduced.has(l.id) ? [[l.id, reduced.get(l.id) ?? 0n]] : [])),
+    ),
   };
 }
 
@@ -273,9 +277,13 @@ export async function paymentPlan(
     tx,
     rows.map((r) => r.id),
   );
+  const reduced = await reducedByLine(
+    tx,
+    rows.filter((r) => r.reducedMinor > 0n).map((r) => r.id),
+  );
   // A voided invoice owes nothing (offline only: a payment online refuses it).
   const plans = rows.map((r) => {
-    const plan = planInvoice(r, lines, linePaid);
+    const plan = planInvoice(r, lines, linePaid, reduced);
     return r.state === 'voided' ? { ...plan, paid: plan.total } : plan;
   });
   const values = await billingValues(tx, who.scope.tenantId);

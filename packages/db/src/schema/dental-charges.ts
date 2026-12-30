@@ -9,7 +9,7 @@
 //   record: that is what keeps the same work from being charged twice.
 // * dental_charge: the line of an invoice that a treatment is charged by. `visit`: when it was done;
 //   `agreement`: before, in installments; `extra`: units above those of an agreement. One live row
-//   for a plan's treatment, one for each work, one for each line (criterion 2). The line of one that
+//   for a plan's treatment, one for each work (extra units aside), one for each line (criterion 2). The line of one that
 //   was undone on a draft is gone, and with it its id.
 // * dental_review: a row of «حسابات تحتاج مراجعة», written when its cause arises: work on no
 //   invoice, or an invoice of what is not done any more. One open row for each.
@@ -176,7 +176,7 @@ export const dentalCharge = pgTable(
       .where(sql`${t.endedAt} is null and ${t.by} <> 'extra'`),
     uniqueIndex('dental_charge_tenant_id_done_id_live_key')
       .on(t.tenantId, t.doneId)
-      .where(sql`${t.endedAt} is null`),
+      .where(sql`${t.endedAt} is null and ${t.by} <> 'extra'`),
     uniqueIndex('dental_charge_tenant_id_line_id_live_key')
       .on(t.tenantId, t.lineId)
       .where(sql`${t.endedAt} is null`),

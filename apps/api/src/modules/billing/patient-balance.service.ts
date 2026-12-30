@@ -11,6 +11,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { creditBalance, creditRows, creditSince } from './credit-store.ts';
 import type { Who } from './invoice-access.ts';
+import { planNamesOf } from './invoice-reductions.ts';
 import { converted, NoRateError } from './invoice-rules.ts';
 import {
   type BranchMoney,
@@ -142,6 +143,10 @@ async function openItems(tx: Tx, open: readonly InvoiceRow[]) {
     tx,
     open.map((r) => r.doctorMemberId),
   );
+  const plans = await planNamesOf(
+    tx,
+    open.map((r) => r.id),
+  );
   return open.map((r) => ({
     id: r.id,
     number: numberText(r),
@@ -150,5 +155,6 @@ async function openItems(tx: Tx, open: readonly InvoiceRow[]) {
     total: money(r.currency, r.totalMinor),
     balance: money(r.currency, balanceOf(r)),
     state: r.state,
+    planName: plans.get(r.id) ?? null,
   }));
 }

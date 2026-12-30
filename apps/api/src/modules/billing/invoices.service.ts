@@ -27,6 +27,7 @@ import { findAppointment, isWaiting } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { settleDeposits } from './deposit-issue.ts';
+import { assertCurrencyFree, assertTreatmentsKept, ownCurrencyOnly } from './draft-currencies.ts';
 import {
   assertBillingDevice,
   assertChart,
@@ -180,11 +181,15 @@ export class BillingInvoicesService {
           ]);
         }
       });
-      const lines = await pricedLines(tx, row, body.lines, existing);
+      const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
+      const at = this.clock.now();
+      const asked = await pricedLines(tx, row, body.lines, existing);
+      assertTreatmentsKept(existing, asked);
+      const lines = await ownCurrencyOnly(tx, who, { row, existing }, asked, { m, at });
       // An empty draft takes its first line's currency until a currency is chosen.
       const currency = !row.currencyChosen && lines[0] ? lines[0].unitCurrency : row.currency;
+      if (currency !== row.currency) await assertCurrencyFree(tx, row, currency);
       await checkLabCosts(tx, who, reach, { row, lines, existing, currency, requestId });
-      const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       const discount: Discount | null = body.discount ?? null;
       const p = priced(lines, discount, currency, m);
       const approval = await discountApproval(tx, who, {
@@ -195,7 +200,7 @@ export class BillingInvoicesService {
         requestId,
       });
       await writeLines(tx, row, lines, p);
-      const saved = await saveInvoice(tx, row, scope, this.clock.now(), {
+      const saved = await saveInvoice(tx, row, scope, at, {
         currency,
         currencyChosen: row.currencyChosen || lines.length > 0,
         discountKind: discount?.kind ?? null,
@@ -231,7 +236,12 @@ export class BillingInvoicesService {
       // Amounts held in the invoice's currency follow it: the invoice's amount discount and each
       // line's lab cost (review B2), at the receive rates in force.
       const move = (minor: bigint) => movedAmount(minor, row.currency, body.currency, m);
-      const lines = (await linesOf(tx, [row.id])).map((l) => {
+      const held = await linesOf(tx, [row.id]);
+      if (body.currency !== row.currency) {
+        if (held.some((l) => l.treatment !== null)) throw new ApiError(409, 'line_of_plan');
+        await assertCurrencyFree(tx, row, body.currency);
+      }
+      const lines = held.map((l) => {
         const line = keptLine(l);
         return line.labCostMinor === null
           ? line

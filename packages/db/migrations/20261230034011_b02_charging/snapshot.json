@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "07a647a8-bc23-4eeb-b04c-efd7fdef11bd",
+  "id": "be93ebf6-0d6f-4d9f-9a5f-c27e33824db5",
   "prevIds": [
     "31dbcef3-3ddf-4724-b981-f6a3111bc015"
   ],
@@ -3008,7 +3008,7 @@
           }
         ],
         "isUnique": true,
-        "where": "\"ended_at\" is null",
+        "where": "\"ended_at\" is null and \"by\" <> 'extra'",
         "with": "",
         "method": "btree",
         "concurrently": false,

@@ -14,7 +14,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import type { Currency } from '@shifa/money';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, notInArray, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -22,6 +22,7 @@ import { signal } from '../realtime/index.ts';
 import {
   baseTotalOf,
   type Discount,
+  discountableOf,
   discountFits,
   discountShare,
   type LineAmounts,
@@ -136,7 +137,13 @@ export interface PricedLine {
   doctorMemberId: string;
   /** The doctor who added it in the visit (A-07-06), only with the source `visit`. */
   addedByMemberId: string | null;
+  /** Done on the teeth or in an agreement (B-02-07). */
+  treatment?: LineRow['treatment'];
 }
+
+/** A dental plan's line: its price was agreed whole (`AgreedPrice` of @shifa/money). */
+export const isAgreed = ({ treatment }: Pick<PricedLine, 'treatment'>): boolean =>
+  treatment === 'plan';
 
 const discountOfRow = (kind: LineRow['discountKind'], value: string | null): Discount | null =>
   kind === null || value === null ? null : { kind, value };
@@ -156,6 +163,7 @@ export function keptLine(line: LineRow): PricedLine {
     labCostMinor: line.labCostMinor,
     doctorMemberId: line.doctorMemberId,
     addedByMemberId: line.addedByMemberId,
+    treatment: line.treatment,
   };
 }
 
@@ -217,21 +225,20 @@ export function priced(
   currency: Currency,
   m: BranchMoney,
 ) {
-  let amounts: LineAmounts[];
+  let amounts: (LineAmounts & { agreed: boolean })[];
   try {
     amounts = lines.map((l, i) => {
       const gross = l.unitPriceMinor * BigInt(l.quantity);
       if (l.discount && !discountFits(l.discount, gross)) {
         throw invalid(`body.lines.${String(i)}.discount.value`, 'discount_value');
       }
-      return lineAmounts(l, currency, m.base, m.rates);
+      return { ...lineAmounts(l, currency, m.base, m.rates), agreed: isAgreed(l) };
     });
   } catch (err) {
     if (err instanceof NoRateError) throw new ApiError(409, 'no_rate_today');
     throw err;
   }
-  const afterLines = amounts.reduce((sum, a) => sum + a.total, 0n);
-  if (discount && !discountFits(discount, afterLines)) {
+  if (discount && !discountFits(discount, discountableOf(amounts))) {
     throw invalid('body.discount.value', 'discount_value');
   }
   const totals = totalsOf(amounts, discount);
@@ -256,21 +263,26 @@ export function movedAmount(minor: bigint, from: Currency, to: Currency, m: Bran
   }
 }
 
-/** Replaces the invoice's lines with `lines` (kept ids kept) and stores its totals. */
+/** The invoice's lines are `lines` now, those kept in their rows: a treatment's charge names its own. */
 export async function writeLines(
   tx: Tx,
   row: InvoiceRow,
   lines: readonly PricedLine[],
   p: Priced,
 ): Promise<void> {
-  await tx.delete(invoiceLine).where(eq(invoiceLine.invoiceId, row.id));
+  const kept = lines.flatMap((l) => l.id ?? []);
+  await tx
+    .delete(invoiceLine)
+    .where(
+      and(
+        eq(invoiceLine.invoiceId, row.id),
+        kept.length > 0 ? notInArray(invoiceLine.id, kept) : undefined,
+      ),
+    );
   for (const [i, l] of lines.entries()) {
     const a = p.amounts[i];
     if (!a) continue;
-    await tx.insert(invoiceLine).values({
-      tenantId: row.tenantId,
-      ...(l.id ? { id: l.id } : {}),
-      invoiceId: row.id,
+    const values = {
       position: i,
       serviceId: l.serviceId,
       name: l.name,
@@ -288,12 +300,22 @@ export async function writeLines(
       labCostMinor: l.labCostMinor,
       doctorMemberId: l.doctorMemberId,
       addedByMemberId: l.addedByMemberId,
-    });
+      treatment: l.treatment ?? null,
+    };
+    const { tenantId, id: invoiceId } = row;
+    await tx
+      .insert(invoiceLine)
+      .values({ tenantId, ...(l.id ? { id: l.id } : {}), invoiceId, ...values })
+      .onConflictDoUpdate({
+        target: [invoiceLine.tenantId, invoiceLine.id],
+        set: values,
+        setWhere: eq(invoiceLine.invoiceId, invoiceId),
+      });
   }
 }
 
 /** The stored totals of `p` in `currency`. */
-export function totalsSet(p: Priced, m: BranchMoney) {
+export function totalsSet(p: Pick<Priced, 'totals' | 'base'>, m: BranchMoney) {
   return {
     subtotalMinor: p.totals.subtotal,
     discountMinor: p.totals.discount,

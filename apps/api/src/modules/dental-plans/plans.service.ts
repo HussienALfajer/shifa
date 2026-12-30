@@ -173,6 +173,11 @@ export class PlansService {
     return this.writes.change(who, { id, requestId, what: 'stop', body }, async (w) => {
       const { row, draft, offer } = w.now.kept;
       const { items, reason } = body;
+      // What an invoice has is stopped with it («إيقاف وتخفيض الفاتورة»).
+      const charged = w.now.kept.items
+        .filter((i) => i.charged !== null && i.doneOn === null && (items?.includes(i.id) ?? true))
+        .map((i) => i.id);
+      if (charged.length > 0) throw conflict('item_charged', { itemIds: charged });
       if (items) return this.#takeOff(w, items, reason);
       await changePlan(
         w.tx,
@@ -188,7 +193,6 @@ export class PlansService {
     });
   }
 
-  /** What was charged is taken off by B-02-07's own stop. */
   async #takeOff({ tx, who, now, at }: Writing, ids: readonly string[], reason: string) {
     const { row, items, draft } = now.kept;
     const asked = ids.map((id) => {

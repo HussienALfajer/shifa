@@ -58,13 +58,14 @@ async function activity(userId = desk.userId) {
 const signedIn = async (cookie: string) => (await ask('/auth/session', cookie)).statusCode;
 
 describe('the routes that honour the mark', () => {
-  it('are these six and no other', () => {
+  it('are these seven and no other', () => {
     const marked = Object.values(contracts as Record<string, unknown>).flatMap((c) => {
       const { background, method, path } = (c ?? {}) as Partial<Contract>;
       return background === true ? [`${String(method)} ${String(path)}`] : [];
     });
     expect(marked.sort()).toEqual([
       'GET /billing/plan-answers',
+      'GET /billing/reviews',
       'GET /booking/requests/count',
       'GET /home',
       'GET /me/notices/count',

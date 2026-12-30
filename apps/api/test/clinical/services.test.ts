@@ -305,7 +305,7 @@ describe('a discount on the draft', () => {
 });
 
 describe('after the invoice is issued', () => {
-  it('a service opens a new draft of its own; a void’s lines join that draft', async () => {
+  it('a service opens a new draft of its own; a void’s lines open one of their currency', async () => {
     const { visitId, appointmentId, patientId } = await seen();
     const draft = parsed(await openInvoiceOf(w, { appointmentId, patientId }), 201);
     const first = serviced(await add(visitId, w.services.implant));
@@ -325,15 +325,20 @@ describe('after the invoice is issued', () => {
       [w.services.cleaning, true],
     ]);
     const { replacement } = voided(await voidOf(w, costed, { reopenWithLines: true }));
-    expect(replacement).toMatchObject({ id: later.invoiceId, currency: 'TRY', replacesId: null });
+    // Nothing is converted (B-02b criterion 3): the later draft is in another currency.
+    expect(replacement).toMatchObject({ currency: 'SYP', replacesId: draft.id });
+    expect(replacement?.id).not.toBe(later.invoiceId);
     expect(replacement?.lines.map((l) => [l.serviceId, l.labCost?.minor])).toEqual([
-      [w.services.cleaning, undefined],
       [w.services.visit, undefined],
-      [w.services.implant, '40000'],
+      [w.services.implant, '130000'],
     ]);
+    expect(await invoiceOf(later.invoiceId)).toMatchObject({
+      currency: 'TRY',
+      lines: [{ serviceId: w.services.cleaning }],
+    });
     const { services } = await read(visitId);
     expect(services).toHaveLength(3);
-    expect(services.map((s) => s.removable)).toEqual([true, false, false]);
+    expect(services.map((s) => s.removable)).toEqual([false, false, true]);
   });
 });
 

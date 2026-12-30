@@ -75,6 +75,11 @@ const OWNED_BY_PLANS: readonly string[] = [
   // B-02-04: what came from the app, and which appointment was booked for which treatment
   'dentalAppAnswer',
   'dentalItemBooking',
+  // B-02-07: what was done, its records, what charges it, what waits to be reviewed
+  'dentalDone',
+  'dentalDoneRecord',
+  'dentalCharge',
+  'dentalReview',
   'auditEvent',
 ];
 

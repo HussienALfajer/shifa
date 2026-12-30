@@ -1,7 +1,8 @@
 // Opening and finding an appointment's or a visit's draft invoice (spec A-06 criterion 12; A-07
 // criterion 17), for the drawer's `open`, a void that opens its lines again, and the services a
-// doctor adds in the visit (visit-services.ts). One open draft per appointment and per visit:
-// partial unique indexes, so of two writers at once the second takes the first one's draft.
+// doctor adds in the visit (visit-services.ts). One open draft per appointment and per visit in each
+// currency (B-02b criterion 3): partial unique indexes, so of two writers at once the second takes
+// the first one's draft.
 import type { BranchService } from '@shifa/contracts';
 import { INVOICE_RULES } from '@shifa/contracts';
 import { invoice, type Tx } from '@shifa/db';
@@ -9,11 +10,10 @@ import { type Currency, dec } from '@shifa/money';
 import { and, desc, eq, notInArray, or, type SQL } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import type { Discount } from './invoice-rules.ts';
+import { type Discount, discountableOf } from './invoice-rules.ts';
 import { type BranchMoney, type InvoiceRow, type LineRow, linesOf } from './invoices-store.ts';
 import {
   keptLine,
-  movedAmount,
   type Priced,
   type PricedLine,
   priced,
@@ -38,22 +38,32 @@ export function ofSubject({ appointmentId, visitId }: InvoiceSubject): SQL | und
   );
 }
 
-/** Its open draft, locked until the transaction ends. */
-export async function openDraftOf(
-  tx: Tx,
-  subject: InvoiceSubject,
-): Promise<InvoiceRow | undefined> {
+/** Its open drafts, one for each currency, the oldest first; locked until the transaction ends. */
+export async function openDraftsOf(tx: Tx, subject: InvoiceSubject): Promise<InvoiceRow[]> {
   const of = ofSubject(subject);
-  if (!of) return undefined;
-  const [row] = await tx
+  if (!of) return [];
+  const rows = await tx
     .select()
     .from(invoice)
     .where(and(of, eq(invoice.state, 'draft')))
-    .orderBy(invoice.createdAt, invoice.id)
-    .limit(1)
+    .orderBy(invoice.id)
     .for('update');
-  return row;
+  return rows.toSorted(
+    (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1),
+  );
 }
+export const openDraftOf = async (
+  tx: Tx,
+  subject: InvoiceSubject,
+): Promise<InvoiceRow | undefined> => (await openDraftsOf(tx, subject))[0];
+
+/** The draft a line of `currency` goes on: its own, or one that is empty and of none yet. */
+export const draftFor = (
+  drafts: readonly InvoiceRow[],
+  currency: Currency,
+): InvoiceRow | undefined =>
+  drafts.find((d) => d.currencyChosen && d.currency === currency) ??
+  drafts.find((d) => !d.currencyChosen);
 
 /** The appointment's newest invoice that stands (issued, partly paid or paid; never a voided one). */
 export async function standingInvoiceOf(
@@ -139,8 +149,18 @@ export async function insertDraft(
   return row;
 }
 
+/** An invoice's discount on the lines it has now: an amount is never more than what they come to. */
+export function fitting(
+  discount: Discount | null,
+  amounts: Parameters<typeof discountableOf>[0],
+): Discount | null {
+  const most = discountableOf(amounts);
+  if (discount?.kind !== 'amount' || BigInt(discount.value) <= most) return discount;
+  return most > 0n ? { kind: 'amount', value: most.toString() } : null;
+}
+
 /** Whether the lines' discounts take a larger share than `row` had (a moved amount's rounding aside). */
-const shareGrew = (row: InvoiceRow, p: Priced): boolean =>
+const shareGrew = (row: InvoiceRow, p: Pick<Priced, 'share'>): boolean =>
   p.share.greaterThan(dec(row.discountPct).plus('0.01'));
 
 /**
@@ -149,7 +169,10 @@ const shareGrew = (row: InvoiceRow, p: Priced): boolean =>
  * larger share (an amount over fewer) clears it. Who may approve saves the discount again, audited,
  * before the issue (A-06 criteria 12, 36).
  */
-export function approvalLeft(row: InvoiceRow, p: Priced): { discountApprovedBy?: null } {
+export function approvalLeft(
+  row: InvoiceRow,
+  p: Pick<Priced, 'totals' | 'share'>,
+): { discountApprovedBy?: null } {
   const grew = p.totals.discount > row.discountMinor || shareGrew(row, p);
   return grew ? { discountApprovedBy: null } : {};
 }
@@ -169,7 +192,7 @@ function joinedDiscount(
   price: (discount: Discount | null) => Priced,
 ) {
   // Rates may have moved since: never more than the lines come to now.
-  const most = price(null).totals.total;
+  const most = discountableOf(price(null).amounts);
   const amount = taken < most ? taken : most;
   const discount: Discount | null =
     amount > 0n ? { kind: 'amount', value: amount.toString() } : null;
@@ -190,8 +213,8 @@ function joinedDiscount(
 }
 
 /**
- * The lines of a voided invoice joined to the open draft its appointment has already (services a
- * doctor added after it was issued), in the draft's currency, each with the discount it had.
+ * The lines of a voided invoice joined to the open draft of its currency that its visit has already
+ * (services a doctor added after it was issued), each with the discount it had.
  */
 export async function joinDraft(
   tx: Tx,
@@ -201,17 +224,12 @@ export async function joinDraft(
   { m, at }: { m: BranchMoney; at: Date },
 ): Promise<InvoiceRow> {
   const [mine, theirs] = [await linesOf(tx, [draft.id]), await linesOf(tx, [from.id])];
-  const currency = !draft.currencyChosen && lines[0] ? from.currency : draft.currency;
-  const moved = (minor: bigint) =>
-    minor === 0n ? minor : movedAmount(minor, from.currency, currency, m);
-  const joined = lines.map((l) =>
-    l.labCostMinor === null ? l : { ...l, labCostMinor: moved(l.labCostMinor) },
-  );
-  const all = [...mine.map(keptLine), ...joined];
+  const { currency } = from;
+  const all = [...mine.map(keptLine), ...lines];
   if (all.length > INVOICE_RULES.linesMax) throw new ApiError(409, 'invoice_full');
   const { p, set } = joinedDiscount(
     { draft, from },
-    takenOff(draft, mine) + moved(takenOff(from, theirs)),
+    takenOff(draft, mine) + takenOff(from, theirs),
     (discount) => priced(all, discount, currency, m),
   );
   await writeLines(tx, draft, all, p);

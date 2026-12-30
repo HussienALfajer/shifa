@@ -25,8 +25,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { PrintBranding } from '../print/index.ts';
 import { readReach, type Who, writeReach } from './invoice-access.ts';
-import { storedDiscount } from './invoice-checks.ts';
-import { joinDraft, openDraftOf } from './invoice-drafts.ts';
+import { reopened } from './invoice-reopen.ts';
 import {
   type BranchMoney,
   balanceOf,
@@ -41,17 +40,13 @@ import {
   moneyOf,
   numberText,
 } from './invoices-store.ts';
-import {
-  auditInvoice,
-  keptLine,
-  type PricedLine,
-  priced,
-  saveInvoice,
-  signalInvoice,
-  totalsSet,
-  writeLines,
-} from './invoices-writes.ts';
+import { auditInvoice, saveInvoice } from './invoices-writes.ts';
 import { activeBranches } from './settings-store.ts';
+import {
+  type ChargedLine,
+  TREATMENT_LINES_PORT,
+  type TreatmentLinesPort,
+} from './treatment-lines-port.ts';
 import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 import { unpaidTodayRows } from './waiting.ts';
 
@@ -62,6 +57,7 @@ export class BillingInvoiceActionsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(VISIT_INVOICES_PORT) private readonly visits: VisitInvoicesPort,
     @Inject(PrintBranding) private readonly branding: PrintBranding,
+    @Inject(TREATMENT_LINES_PORT) private readonly treatments: TreatmentLinesPort,
   ) {}
 
   void(
@@ -77,11 +73,16 @@ export class BillingInvoiceActionsService {
   ): Promise<InvoiceVoidResult> {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
-      const row = await this.#locked(tx, id);
-      await readReach(tx, who, row);
-      if (!who.permissions.holdsIn(who.principal, 'billing.void', row.branchId)) {
+      const found = await findInvoice(tx, id);
+      if (!found) throw new NotFoundException();
+      await readReach(tx, who, found);
+      if (!who.permissions.holdsIn(who.principal, 'billing.void', found.branchId)) {
         throw new ApiError(403, 'forbidden');
       }
+      await this.treatments.hold(tx, scope, found.patientId);
+      const row = await this.#locked(tx, id);
+      // The charts were merged at this moment: the mouth held is another's.
+      if (row.patientId !== found.patientId) await this.#fresh(tx, row, -1);
       if (row.state === 'voided') throw new ApiError(409, 'voided');
       // The replacement is a new draft: it needs `billing.charge` there too (review N9).
       const reopens = body.reopenWithLines === true;
@@ -94,6 +95,7 @@ export class BillingInvoiceActionsService {
         error.figures = { paid: money(row.currency, row.paidMinor) };
         throw error;
       }
+      if (row.reducedMinor > 0n) throw new ApiError(409, 'has_reductions');
       const at = this.clock.now();
       let gone = await saveInvoice(tx, row, scope, at, {
         state: 'voided',
@@ -104,22 +106,13 @@ export class BillingInvoiceActionsService {
       });
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       let replacement: Invoice | null = null;
+      let moved: ReadonlyMap<string, ChargedLine> | null = null;
       if (reopens) {
-        // The same lines at the prices they had, as new rows of the new draft.
-        const fresh = (await linesOf(tx, [row.id])).map(
-          (l): PricedLine => ({ ...keptLine(l), id: undefined }),
-        );
-        // The doctor's services after its issue opened a draft already, or do so at this moment (the
-        // insert waits for them and finds theirs): the lines join it.
-        const joined = async () => {
-          const draft = await openDraftOf(tx, row);
-          return draft ? joinDraft(tx, scope, { draft, from: row }, fresh, { m, at }) : null;
-        };
-        const next =
-          (await joined()) ??
-          (await this.#reopened(tx, who, row, fresh, { m, at })) ??
-          (await joined());
-        if (!next) throw new Error('replacement not written');
+        const undone = await this.treatments.undone(tx, row.id);
+        const lines = (await linesOf(tx, [row.id])).filter((l) => !undone.has(l.id));
+        const draft = await reopened(tx, scope, row, lines, { m, at });
+        const { next } = draft;
+        moved = draft.moved;
         const [linked] = await tx
           .update(invoice)
           .set({ replacedById: next.id })
@@ -128,6 +121,8 @@ export class BillingInvoiceActionsService {
         if (linked) gone = linked;
         replacement = await invoiceView(tx, next, m);
       }
+      const writer = { scope, clock: this.clock, at, requestId };
+      await this.treatments.voided(tx, writer, row.id, moved);
       await this.visits.changed(tx, row);
       await auditInvoice(tx, scope, {
         requestId,
@@ -137,46 +132,6 @@ export class BillingInvoiceActionsService {
       });
       return { invoice: await invoiceView(tx, gone, m), replacement };
     });
-  }
-
-  /** A new draft like the voided `row` (lines, currency, discount); null beside another's draft. */
-  async #reopened(
-    tx: Tx,
-    { scope }: Who,
-    row: InvoiceRow,
-    fresh: readonly PricedLine[],
-    { m, at }: { m: BranchMoney; at: Date },
-  ): Promise<InvoiceRow | null> {
-    const p = priced(fresh, storedDiscount(row), row.currency, m);
-    const [next] = await tx
-      .insert(invoice)
-      .values({
-        tenantId: scope.tenantId,
-        patientId: row.patientId,
-        branchId: row.branchId,
-        doctorMemberId: row.doctorMemberId,
-        appointmentId: row.appointmentId,
-        visitId: row.visitId,
-        currency: row.currency,
-        currencyChosen: true,
-        discountKind: row.discountKind,
-        discountValue: row.discountValue,
-        discountReasonCode: row.discountReasonCode,
-        discountApprovedBy: row.discountApprovedBy,
-        discountPct: p.share.toString(),
-        replacesId: row.id,
-        ...totalsSet(p, m),
-        createdBy: scope.userId,
-        updatedBy: scope.userId,
-        createdAt: at,
-        updatedAt: at,
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (!next) return null;
-    await writeLines(tx, next, fresh, p);
-    await signalInvoice(tx, next);
-    return next;
   }
 
   labCost(
@@ -293,6 +248,7 @@ export class BillingInvoiceActionsService {
         totals: view.totals,
         equivalents: view.equivalents,
         plan: withPlan ? view.plan : null,
+        reduced: row.reducedMinor === 0n ? null : money(row.currency, row.reducedMinor),
         ratesFooter: ratesFooter(m),
         sypDisplay: m.sypDisplay,
         copy: copy ? { printedAt: this.clock.now().toISOString() } : null,

@@ -11,6 +11,7 @@ import { bookedCharts } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
 import { paymentsOf } from './invoice-payments.ts';
+import { planNamesOf, reductionsOf } from './invoice-reductions.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
@@ -126,10 +127,14 @@ export async function userNames(
   return new Map(rows.flatMap((r) => (r.userId ? [[r.userId, r.name] as const] : [])));
 }
 
+/** What the invoice asks for: its total less what reductions took off it (B-02-07). */
+export const dueOf = (row: Pick<InvoiceRow, 'totalMinor' | 'reducedMinor'>): bigint =>
+  row.totalMinor - row.reducedMinor;
+
 /** What is still owed: nothing on a draft's payments yet, nothing once voided. */
 export function balanceOf(row: InvoiceRow): bigint {
   if (row.state === 'voided') return 0n;
-  const left = row.totalMinor - row.paidMinor;
+  const left = dueOf(row) - row.paidMinor;
   return left > 0n ? left : 0n;
 }
 
@@ -179,6 +184,7 @@ export function lineWire(row: InvoiceRow, line: LineRow): InvoiceLine {
     labCost: line.labCostMinor === null ? null : money(row.currency, line.labCostMinor),
     doctorMemberId: line.doctorMemberId,
     addedByMemberId: line.addedByMemberId,
+    treatment: line.treatment,
   };
 }
 
@@ -256,6 +262,9 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
     equivalents: equivalentsWire(m, row.currency, balance),
     payments: (await paymentsOf(tx, [row.id])).get(row.id) ?? [],
     plan: await planView(tx, row, m.today),
+    reductions: await reductionsOf(tx, row),
+    due: money(row.currency, dueOf(row)),
+    planName: (await planNamesOf(tx, [row.id])).get(row.id) ?? null,
     voided:
       row.voidedAt === null || row.voidReasonCode === null
         ? null

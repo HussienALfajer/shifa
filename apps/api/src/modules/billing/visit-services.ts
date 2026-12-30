@@ -16,7 +16,9 @@ import {
   type VisitServiceChoices,
 } from '@shifa/contracts';
 import { invoice, invoiceLine, type Tx } from '@shifa/db';
+import type { Currency } from '@shifa/money';
 import { and, asc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -25,13 +27,15 @@ import { reachIn, visibleCharts, type Who } from './invoice-access.ts';
 import { storedDiscount } from './invoice-checks.ts';
 import {
   approvalLeft,
+  draftFor,
   insertDraft,
   lineOf,
   ofSubject,
-  openDraftOf,
+  openDraftsOf,
   typeService,
 } from './invoice-drafts.ts';
 import {
+  type BranchMoney,
   type InvoiceRow,
   type LineRow,
   linesOf,
@@ -73,8 +77,11 @@ async function invoicesOf(tx: Tx, visit: BilledVisit, lock = false): Promise<Inv
     .select()
     .from(invoice)
     .where(and(ofSubject(subject(visit)), ne(invoice.state, 'voided')))
-    .orderBy(asc(invoice.createdAt), asc(invoice.id));
-  return lock ? await rows.for('update') : await rows;
+    // Held by id, as everyone holds several of them.
+    .orderBy(asc(invoice.id));
+  return (lock ? await rows.for('update') : await rows).toSorted(
+    (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+  );
 }
 
 async function seesPrices(tx: Tx, who: Who, visit: BilledVisit): Promise<boolean> {
@@ -87,6 +94,8 @@ const removable = (visit: BilledVisit, row: InvoiceRow, line: LineRow): boolean 
   visit.state === 'draft' &&
   row.state === 'draft' &&
   line.addedByMemberId === visit.doctorMemberId &&
+  // A treatment's leaves with its work, on the teeth.
+  line.treatment === null &&
   line.labCostMinor === null;
 
 /** A service of a visit: a line of its invoices, or the copy a signed visit keeps of one. */
@@ -221,14 +230,13 @@ export async function visitServiceChoices(
 }
 
 /** The draft saved with `lines`; 409 `discount_exceeds` when its discount no longer fits them. */
-async function saveLines(
+export async function saveLines(
   tx: Tx,
-  who: Who,
+  scope: RequestScope,
   row: InvoiceRow,
   lines: readonly PricedLine[],
-  clock: Clock,
+  { m, at }: { readonly m: BranchMoney; readonly at: Date },
 ): Promise<InvoiceRow> {
-  const m = await moneyOf(tx, who.scope.tenantId, row.branchId, clock);
   const currency = !row.currencyChosen && lines[0] ? lines[0].unitCurrency : row.currency;
   let p: ReturnType<typeof priced>;
   try {
@@ -238,7 +246,7 @@ async function saveLines(
     throw err;
   }
   await writeLines(tx, row, lines, p);
-  return saveInvoice(tx, row, who.scope, clock.now(), {
+  return saveInvoice(tx, row, scope, at, {
     currency,
     currencyChosen: row.currencyChosen || lines.length > 0,
     discountPct: p.share.toString(),
@@ -248,10 +256,30 @@ async function saveLines(
 }
 
 /** Whether the visit's appointment, when it has one, was not cancelled or missed. */
-async function attended(tx: Tx, { appointmentId }: BilledVisit): Promise<boolean> {
+export async function attended(tx: Tx, { appointmentId }: BilledVisit): Promise<boolean> {
   if (appointmentId === null) return true;
   const status = (await findAppointment(tx, appointmentId))?.status;
   return status !== 'cancelled' && status !== 'no_show';
+}
+
+/**
+ * The draft a service goes on: that of its own currency. Without one, the visit's draft takes it
+ * converted, as before there were treatments, unless it holds a treatment's line (B-02b criterion 3).
+ */
+export async function draftOfService(
+  tx: Tx,
+  { id: visitId, appointmentId }: Pick<BilledVisit, 'appointmentId'> & { id: string | null },
+  currency: Currency,
+): Promise<InvoiceRow | undefined> {
+  const drafts = await openDraftsOf(tx, { appointmentId, visitId });
+  const own = draftFor(drafts, currency);
+  if (own) return own;
+  const lines = await linesOf(
+    tx,
+    drafts.map((d) => d.id),
+  );
+  const holds = new Set(lines.flatMap((l) => (l.treatment === null ? [] : [l.invoiceId])));
+  return drafts.find((d) => !holds.has(d.id));
 }
 
 /** The line added and its invoice; null when no active service has that id. */
@@ -275,7 +303,7 @@ export async function addVisitService(
     id: randomUUID(),
   };
   const lineId = line.id ?? '';
-  let draft = await openDraftOf(tx, subject(visit));
+  let draft = await draftOfService(tx, visit, svc.currency);
   if (!draft) {
     // A consultation is charged once, and not for an appointment cancelled or missed.
     const first = (await invoicesOf(tx, visit)).length === 0 && (await attended(tx, visit));
@@ -296,12 +324,13 @@ export async function addVisitService(
       { m: await moneyOf(tx, who.scope.tenantId, branchId, clock), at: clock.now() },
     );
     if (opened) return { lineId, invoiceId: opened.id };
-    draft = await openDraftOf(tx, subject(visit));
+    draft = await draftOfService(tx, visit, svc.currency);
     if (!draft) throw new Error('a visit’s draft neither opened nor found');
   }
   const held = (await linesOf(tx, [draft.id])).map(keptLine);
   if (held.length >= INVOICE_RULES.linesMax) throw new ApiError(409, 'invoice_full');
-  await saveLines(tx, who, draft, [...held, line], clock);
+  const m = await moneyOf(tx, who.scope.tenantId, draft.branchId, clock);
+  await saveLines(tx, who.scope, draft, [...held, line], { m, at: clock.now() });
   return { lineId, invoiceId: draft.id };
 }
 
@@ -322,8 +351,11 @@ export async function removeVisitService(
   if (!row || !line || row.state === 'voided') return null;
   if (line.addedByMemberId !== visit.doctorMemberId) throw new ApiError(403, 'forbidden');
   if (row.state !== 'draft') throw new ApiError(409, 'invoice_not_draft');
+  if (line.treatment !== null) throw new ApiError(409, 'line_of_plan');
   // What reception wrote on a doctor's own line is not the doctor's to drop (gap 61 of A-06).
   if (line.labCostMinor !== null) throw new ApiError(403, 'own_line');
-  await saveLines(tx, who, row, lines.filter((l) => l.id !== lineId).map(keptLine), clock);
+  const left = lines.filter((l) => l.id !== lineId).map(keptLine);
+  const m = await moneyOf(tx, who.scope.tenantId, row.branchId, clock);
+  await saveLines(tx, who.scope, row, left, { m, at: clock.now() });
   return { invoiceId: row.id, serviceId: line.serviceId };
 }

@@ -16,6 +16,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { type Who, writeReach } from './invoice-access.ts';
 import {
+  dueOf,
   findInvoice,
   type InvoiceRow,
   invoiceView,
@@ -77,7 +78,7 @@ export class BillingPlansService {
         (s, i) => s + BigInt(i.amount),
         BigInt(body.downPayment),
       );
-      const owed = row.totalMinor - paidBefore;
+      const owed = dueOf(row) - paidBefore;
       if (sum !== owed) {
         throw new RequestValidationError(
           [{ path: 'body.installments', code: 'custom', reason: 'plan_sum_mismatch' }],

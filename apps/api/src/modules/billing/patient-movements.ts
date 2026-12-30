@@ -1,10 +1,17 @@
 // The patient's billing movements (spec A-06 criterion 45; A-06-01 improvement 15; slice A-06-07;
-// contract row «الحركات»): invoices issued, receipts, deposits, refunds, voids and credit spent,
+// contract row «الحركات»): invoices issued, receipts, deposits, refunds, voids, reductions and credit spent,
 // newest first, `MOVEMENTS_PAGE` at a time. The order is (time, rank, id, kind) descending and the cursor
 // is the last item's key, so a page never repeats or skips a movement written meanwhile. A
 // patient's movements are few (one clinic's visits), so they are gathered and ordered here.
 import { MOVEMENTS_PAGE, type PatientMovements } from '@shifa/contracts';
-import { invoice, patientCreditEntry, receipt, receiptLine, type Tx } from '@shifa/db';
+import {
+  invoice,
+  invoiceReduction,
+  patientCreditEntry,
+  receipt,
+  receiptLine,
+  type Tx,
+} from '@shifa/db';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { memberNames, money, numberText, userNames } from './invoices-store.ts';
@@ -30,6 +37,7 @@ const RANK: Readonly<Record<PatientMovement['kind'], string>> = {
   deposit: '1',
   credit_applied: '1',
   refund: '2',
+  reduction: '3',
   void: '3',
 };
 
@@ -98,6 +106,18 @@ async function invoiceRows(tx: Tx, reach: PatientReach): Promise<Row[]> {
   });
 }
 
+async function reductionRows(tx: Tx, reach: PatientReach): Promise<Row[]> {
+  const rows = await tx
+    .select({ reduction: invoiceReduction, of: invoice })
+    .from(invoiceReduction)
+    .innerJoin(invoice, eq(invoice.id, invoiceReduction.invoiceId))
+    .where(and(inArray(invoice.patientId, reach.ids), inArray(invoice.branchId, reach.branches)));
+  return rows.map(({ reduction: r, of }) => ({
+    ...{ at: r.createdAt.toISOString(), kind: 'reduction', number: numberText(of) },
+    ...{ amount: money(of.currency, r.amountMinor), byName: null, ref: of.id, byUser: r.createdBy },
+  }));
+}
+
 async function receiptRows(tx: Tx, reach: PatientReach): Promise<Row[]> {
   const rows = await tx
     .select({
@@ -162,6 +182,7 @@ export async function movementsPage(
   const after = cursor === undefined ? null : decode(cursor);
   const all = [
     ...(await invoiceRows(tx, reach)),
+    ...(await reductionRows(tx, reach)),
     ...(await receiptRows(tx, reach)),
     ...(await creditSpent(tx, reach)),
   ].sort((a, b) => compare(keyOf(a), keyOf(b)));

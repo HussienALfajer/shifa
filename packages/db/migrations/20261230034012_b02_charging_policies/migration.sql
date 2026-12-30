@@ -1,4 +1,4 @@
--- B-02-07 (expand): row security, grants and guards of what 20261230031539_b02_charging added. Runs
+-- B-02-07 (expand): row security, grants and guards of what 20261230034011_b02_charging added. Runs
 -- as shifa_owner, which is NOBYPASSRLS; the triggers run as the caller, under its row security. That
 -- migration adds tables and columns (nullable, or a constant default: no row is rewritten), makes the
 -- two unique indexes of a draft wider by its currency, and widens word checks.

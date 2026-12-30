@@ -12,6 +12,7 @@ export const SOFT: Readonly<Record<string, string>> = {
   'cash_movement.receipt_id': 'receipt.id',
   'queue_entry.manual_after': 'queue_entry.appointment_id',
   'queue_entry.placed_after': 'queue_entry.appointment_id',
+  'dental_done_record.record_id': 'tooth_event.record_id',
   'dental_offer_item.record_ids': 'tooth_event.record_id',
   'tooth_event.ended_by_record_id': 'tooth_event.record_id',
   'visit_condition.diagnosis_id': 'visit_diagnosis.id',
@@ -21,6 +22,7 @@ export const SOFT: Readonly<Record<string, string>> = {
 const USERS = new Set(['by', 'actor_id']);
 /** Codes that end as a user's id does. */
 const NO_USER = new Set([
+  'dental_charge.by',
   'queue_entry.no_show_by',
   'queue_entry.arrived_by',
   'chart_link.linked_by',

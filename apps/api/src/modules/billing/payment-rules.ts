@@ -1,13 +1,13 @@
 // Pure rules of a payment's allocation (spec A-06 criteria 16, 30; OD-201; slice A-06-06), exact in
 // bigint minor units, no I/O:
 // * a line's net due is its total less its share of the invoice's own discount (Σ line totals −
-//   invoice total), shared in proportion by largest remainder (a tie to the first position);
+//   invoice total; none of it for a dental plan's line, whose price was agreed whole), shared in proportion by largest remainder (a tie to the first position);
 // * an amount fills an invoice's lines in position order, each up to its net less what earlier
 //   receipts gave it;
 // * several invoices are worked out in the oldest one's currency: each balance converted at receive
 //   rates (half-even to whole minor units); the amount applied settles them oldest first, and a
 //   part goes back into its invoice's currency, never above its balance.
-import { type Currency, convert, dec, type RateTable, toMinor } from '@shifa/money';
+import { type Currency, convert, dec, discountableOf, type RateTable, toMinor } from '@shifa/money';
 
 export interface PlanInvoice {
   id: string;
@@ -15,9 +15,11 @@ export interface PlanInvoice {
   total: bigint;
   paid: bigint;
   /** In position order. */
-  lines: readonly { id: string; total: bigint }[];
+  lines: readonly { id: string; total: bigint; agreed?: boolean }[];
   /** What earlier receipts gave each line (line id → amount). */
   linePaid: ReadonlyMap<string, bigint>;
+  /** What reductions took off each line (line id → amount; B-02-07). */
+  reduced?: ReadonlyMap<string, bigint>;
 }
 
 export interface LinePart {
@@ -35,17 +37,33 @@ export interface InvoicePart {
 
 const RECEIVE = { from: 'receive', to: 'receive' } as const;
 
+/** What is left to pay of the whole. */
+export function leftOf(inv: Pick<PlanInvoice, 'total' | 'paid' | 'reduced'>): bigint {
+  let left = inv.total - inv.paid;
+  for (const amount of inv.reduced?.values() ?? []) left -= amount;
+  return left;
+}
+
+/** Each line's net less its reductions: what is asked for it in the end. */
+export function netsLeft(
+  inv: Pick<PlanInvoice, 'total' | 'lines' | 'reduced'>,
+): Map<string, bigint> {
+  const nets = netOfLines(inv);
+  for (const [id, amount] of inv.reduced ?? []) nets.set(id, (nets.get(id) ?? 0n) - amount);
+  return nets;
+}
+
 /** Each line's net due (line id → amount), adding up to the invoice total exactly. */
-export function netOfLines(inv: PlanInvoice): Map<string, bigint> {
-  const sum = inv.lines.reduce((s, l) => s + l.total, 0n);
-  const discount = sum - inv.total;
+export function netOfLines(inv: Pick<PlanInvoice, 'total' | 'lines'>): Map<string, bigint> {
+  const discount = inv.lines.reduce((s, l) => s + l.total, 0n) - inv.total;
+  const sum = discountableOf(inv.lines);
   const nets = new Map<string, bigint>();
   if (discount <= 0n || sum === 0n) {
     for (const l of inv.lines) nets.set(l.id, l.total);
     return nets;
   }
   const shares = inv.lines.map((l, i) => {
-    const raw = discount * l.total;
+    const raw = l.agreed ? 0n : discount * l.total;
     return { i, floor: raw / sum, rest: raw % sum };
   });
   let left = discount - shares.reduce((s, x) => s + x.floor, 0n);
@@ -66,7 +84,7 @@ export function netOfLines(inv: PlanInvoice): Map<string, bigint> {
 
 /** `amount` of the invoice's currency spread over its lines in position order. */
 export function allocateToLines(inv: PlanInvoice, amount: bigint): LinePart[] {
-  const nets = netOfLines(inv);
+  const nets = netsLeft(inv);
   const parts: LinePart[] = [];
   let left = amount;
   for (const l of inv.lines) {
@@ -83,7 +101,7 @@ export function allocateToLines(inv: PlanInvoice, amount: bigint): LinePart[] {
 
 /** The invoice's balance in `to` at receive rates, half-even to whole minor units. */
 export function balanceIn(inv: PlanInvoice, to: Currency, table: RateTable): bigint {
-  const balance = inv.total - inv.paid;
+  const balance = leftOf(inv);
   if (inv.currency === to) return balance;
   return toMinor(convert(table, inv.currency, to, dec(balance), RECEIVE));
 }
@@ -97,7 +115,7 @@ export function spreadOldestFirst(
 ): InvoicePart[] {
   let left = applied;
   return invoices.map((inv) => {
-    const balance = inv.total - inv.paid;
+    const balance = leftOf(inv);
     const owed = balanceIn(inv, to, table);
     const take = left < owed ? left : owed;
     left -= take;

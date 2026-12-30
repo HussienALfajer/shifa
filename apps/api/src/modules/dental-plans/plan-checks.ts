@@ -46,6 +46,7 @@ export function conflict(
     | 'record_ended'
     | 'service_off'
     | 'item_done'
+    | 'item_charged'
     | 'item_not_accepted'
     | 'item_booked'
     | 'already_handled',

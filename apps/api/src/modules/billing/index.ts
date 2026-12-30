@@ -60,6 +60,22 @@ export { receiptNumber } from './receipts-store.ts';
 export { afterCount } from './sessions-late.ts';
 export { billingValues } from './settings-store.ts';
 export { type ShownPrice, shownPrices } from './shown-prices.ts';
+export {
+  addTreatmentLine,
+  giveLineTo,
+  type HeldInvoice,
+  holdInvoices,
+  type LineWriter,
+  lineCosts,
+  removeTreatmentLine,
+  resizeTreatmentLine,
+  type TreatmentLine,
+} from './treatment-lines.ts';
+export {
+  type ChargedLine,
+  TREATMENT_LINES_PORT,
+  type TreatmentLinesPort,
+} from './treatment-lines-port.ts';
 export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 export {
   addVisitService,
