@@ -8,6 +8,10 @@ import {
   type Invoice,
   PlanAccount,
   PlanAgreed,
+  PlanStoppedCharged,
+  ReviewDone,
+  Reviews,
+  StopPreview,
   type ToothRefusalCode,
 } from '@shifa/contracts';
 import { dentalCharge, dentalDone, dentalDoneRecord, dentalReview, invoice } from '@shifa/db';
@@ -261,9 +265,15 @@ export async function agreedOne(
   return { plan, patientId, record: records[0] ?? '', itemId, inv, now };
 }
 /** Paid in cash in the invoice’s own currency; its receipt’s id. */
-export async function payIn(w: ChargeWorld, invoiceId: string, currency: string, amount: string) {
+export async function payIn(
+  w: ChargeWorld,
+  invoiceId: string,
+  currency: string,
+  amount: string,
+  cookie = w.desk.cookie,
+) {
   const tenders = [{ currency, amount }];
-  const { receipt } = paid(await payOf(w.money, { invoiceIds: [invoiceId], tenders }));
+  const { receipt } = paid(await payOf(w.money, { invoiceIds: [invoiceId], tenders }, cookie));
   return receipt.id;
 }
 export const accountRaw = (w: ChargeWorld, planId: string, cookie = w.desk.cookie) =>
@@ -280,3 +290,48 @@ export async function itemReviews(itemId: string) {
     .orderBy(asc(dentalReview.openedAt), asc(dentalReview.id));
   return rows.map(({ review: r }) => [r.cause, r.units, r.endedHow] as const);
 }
+
+// ---- «إيقاف وتخفيض الفاتورة» ----
+
+export const previewStopRaw = (
+  w: ChargeWorld,
+  planId: string,
+  itemIds: readonly string[] = [],
+  cookie = w.accountant.cookie,
+) => post(w.world.app, `/billing/plans/${planId}/stop/preview`, { itemIds }, cookie);
+export const previewStop = async (...asked: Parameters<typeof previewStopRaw>) =>
+  StopPreview.parse(okBody(await previewStopRaw(...asked)));
+/** As it was previewed. */
+export const stopChargedRaw = (
+  w: ChargeWorld,
+  planId: string,
+  { versions }: Pick<StopPreview, 'versions'>,
+  body: Body = {},
+  cookie = w.accountant.cookie,
+) =>
+  post(
+    w.world.app,
+    `/billing/plans/${planId}/stop`,
+    {
+      ...{ commandId: randomUUID(), versions, itemIds: [], reason: 'غيّر رأيه' },
+      ...{ excessAs: null, ...body },
+    },
+    cookie,
+  );
+export async function stopCharged(...asked: Parameters<typeof stopChargedRaw>) {
+  return PlanStoppedCharged.parse(okBody(await stopChargedRaw(...asked)));
+}
+
+// ---- «حسابات تحتاج مراجعة» ----
+
+export const reviewsRaw = (w: ChargeWorld, query = '', cookie = w.accountant.cookie) =>
+  get(w.world.app, `/billing/reviews${query}`, cookie);
+export const reviewsNow = async (...asked: Parameters<typeof reviewsRaw>) =>
+  Reviews.parse(okBody(await reviewsRaw(...asked)));
+/** What waits of a patient, as `cookie` reads it. */
+export const reviewsFor = async (w: ChargeWorld, patientId: string, cookie?: string) =>
+  (await reviewsNow(w, '', cookie)).rows.filter((r) => r.patient.id === patientId);
+export const endRaw = (w: ChargeWorld, id: string, body: Body, cookie = w.accountant.cookie) =>
+  post(w.world.app, `/billing/reviews/${id}/end`, { commandId: randomUUID(), ...body }, cookie);
+export const ended = async (...asked: Parameters<typeof endRaw>) =>
+  ReviewDone.parse(okBody(await endRaw(...asked)));
