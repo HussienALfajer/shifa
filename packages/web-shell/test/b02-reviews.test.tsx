@@ -225,7 +225,7 @@ describe('without a price', () => {
     const api = reviewsApi({ keys: ['clinical.notes.view'] });
     await openReviews(api);
     await press(SET);
-    expect(words(dialog())).toContain('لهذا المريض، هذه المرة.');
+    expect(words(dialog())).toContain('لهذه المريضة، هذه المرة.');
     expect(buttonNamed(dialog(), 'أضفه إلى الحساب').disabled).toBe(true);
     await chooseTreatment('وجه خزفي');
     expect(field(dialog(), 'السعر').value).toBe('150');
@@ -355,6 +355,6 @@ describe('its invoice reduced', () => {
 
 it('the row of a tooth that is gone is of its own invoice', async () => {
   await openReviews(reviewsApi({ rows: [PULLED], keys: ['billing.void'] }));
-  expect(said(0)).toContain('لم يعد السن يقبله منذ 10/01/2027');
+  expect(said(0)).toContain('لم يعد ممكنًا على هذا السن منذ 10/01/2027');
   expect(routerOf().state.location.pathname).toBe('/billing/reviews');
 });

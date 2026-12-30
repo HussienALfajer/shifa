@@ -178,12 +178,12 @@ describe('a stop of what is charged', () => {
     const server = accepted().billed([CANAL.name]);
     await openMoney(server);
     await ask();
-    expect(seen(page().textContent)).toContain('لم يُحسب، فيُلغى فورًا دون تخفيض');
+    expect(seen(page().textContent)).toContain('ليس على فاتورة الآن، فيُلغى دون تخفيض');
     await because();
     await press(STOP);
     await inDialog('أكّد التخفيض');
     await flush(100);
-    expect(words()).toContain(`أُلغي ولم يكن محسوبًا: ${FILLING.name} 26، ${ZIRCONIA.name} 46.`);
+    expect(words()).toContain(`أُلغي دون تخفيض: ${FILLING.name} 26، ${ZIRCONIA.name} 46.`);
   });
 
   it('a payment came between: nothing stops, and the new amounts are asked for', async () => {

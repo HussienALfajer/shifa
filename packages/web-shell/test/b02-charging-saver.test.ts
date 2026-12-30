@@ -193,3 +193,73 @@ it('records work whose consent nobody can be asked about yet, without the questi
   expect(statusOf(server, 'root_canal')).toBe('done_here');
   expect(own.saver.view().refusals).toEqual([]);
 });
+
+describe('work taken back before its question came', () => {
+  const planned = (own: Page) =>
+    own.saver.write({
+      ...{
+        kind: 'add',
+        item: 'filling',
+        said: { status: 'planned', surfaces: ['O'] },
+        groupId: null,
+        ends: [],
+      },
+      parts: [{ recordId: crypto.randomUUID(), tooth: 26, beside: false, area: null, role: null }],
+    });
+  it('is not asked about, and what was planned in this visit stays', async () => {
+    const server = asking();
+    const own = page(server);
+    planned(own);
+    expect(await own.saver.flush()).toBe('saved');
+    own.saver.write({
+      ...{ kind: 'mark_done', recordId: idOn(own, 'filling', 26), doneOn: null, ends: [] },
+    });
+    // The first request is on its way.
+    expect(own.saver.undo()).toMatchObject({ undone: expect.anything() as unknown });
+    expect(await own.saver.flush()).toBe('saved');
+    expect(own.saver.view().asks).toEqual([]);
+    const [filling] = server.mouth.records.filter(
+      (r) => r.tooth === 26 && r.values.item === 'filling',
+    );
+    expect(filling).toMatchObject({ ended: null, values: { status: 'planned' } });
+    expect(commands(own).map((c) => c.kind)).toEqual(['add', 'mark_done']);
+    expect(own.saver.view().refusals).toEqual([]);
+    // The planning is the last step again.
+    own.saver.undo();
+    expect(await own.saver.flush()).toBe('saved');
+    expect(own.saver.view().canUndo).toBe(false);
+  });
+
+  it('nor is what was said of it since, once the question is left', async () => {
+    const server = asking();
+    const own = page(server);
+    const recordId = crypto.randomUUID();
+    own.saver.write({
+      ...{ kind: 'add', item: 'veneer', said: { status: 'done_here' }, groupId: null, ends: [] },
+      parts: [{ recordId, tooth: 11, beside: false, area: null, role: null }],
+    });
+    own.saver.write({ kind: 'change', recordId, said: { detail: 'porcelain' }, ends: [] });
+    await own.saver.flush();
+    own.saver.answer(must(own.saver.view().asks[0], 'a question').commandId, null);
+    expect(await own.saver.flush()).toBe('saved');
+    expect(own.saver.view().refusals).toEqual([]);
+    expect(own.saver.view().canUndo).toBe(false);
+    expect(statusOf(server, 'veneer')).toBeUndefined();
+  });
+});
+
+it('asks about work that is corrected too: another material may be another treatment', async () => {
+  const server = asking();
+  const own = page(server);
+  const recordId = crypto.randomUUID();
+  own.saver.write({
+    ...{ kind: 'add', item: 'veneer', said: { status: 'done_here' }, groupId: null, ends: [] },
+    parts: [{ recordId, tooth: 11, beside: false, area: null, role: null }],
+  });
+  await own.saver.flush();
+  own.saver.answer(must(own.saver.view().asks[0], 'a question').commandId, [{ free: true }]);
+  await own.saver.flush();
+  own.saver.write({ kind: 'change', recordId, said: { detail: 'porcelain' }, ends: [] });
+  await own.saver.flush();
+  expect(commands(own).at(-1)).toMatchObject({ kind: 'change', ask: true });
+});

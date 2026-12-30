@@ -344,7 +344,7 @@ describe('beside a treatment of a plan', () => {
   it('stands its price and the answer it has, and what is done without one says so', async () => {
     await openPlanned(true);
     const row = () => seen(recordRow('معالجة لبّية').textContent);
-    expect(row()).toContain('معروض في «خطة العلاج» بسعر 90 دولار، لم يردّ المريض بعد');
+    expect(row()).toContain('معروض في «خطة العلاج» بسعر 90 دولار، لم تردّ المريضة بعد');
     await done('معالجة لبّية');
     expect(row()).toContain('أُنجز دون قبول مسجّل');
   });
