@@ -3,6 +3,8 @@
 // the live one for every clinic, a hiding takes the list from them. Each call is one
 // withPlatformAdmin() transaction with its audit row: the list and version, never the reason, which
 // stays on the change's own row.
+// The texts of consents (B-02-09, spec B-02c criterion 2) need a review of each profession; the second
+// makes a version newer than the live one live at once, unless the super admin took the list away.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   CLINICAL_LIST_RULES,
@@ -19,7 +21,10 @@ import {
   type HiddenClinicalList,
   REVIEWER_ROLE_LISTS,
   type ReviewClinicalListRequest,
+  ReviewerProfession,
+  ReviewerRole,
   type SearchClinicalListRequest,
+  TWO_REVIEWS_LIST,
 } from '@shifa/contracts';
 import {
   clinicalListChange,
@@ -45,14 +50,35 @@ export const CLINICAL_LISTS_PLATFORM_DB = Symbol('CLINICAL_LISTS_PLATFORM_DB');
 type ReviewRow = typeof clinicalListReview.$inferSelect;
 type ChangeRow = typeof clinicalListChange.$inferSelect;
 
+/** Kept with the change that a second review makes; the reviews say who and when. */
+const BOTH_REVIEWED = 'اكتملت مراجعة طبيب الأسنان ومراجعة المحامي';
+
 const listView = (key: ClinicalListKey, state: ListState): ClinicalList => ({ key, ...state });
+
+const isTwice = (key: string) => key === TWO_REVIEWS_LIST;
+/** The review that made the version ready; undefined: one is missing still. */
+function completeReview(reviews: readonly ReviewRow[]): ReviewRow | undefined {
+  const last = reviews.at(-1);
+  if (!last || !isTwice(last.listKey)) return last;
+  const all = ReviewerProfession.options.every((p) => reviews.some((r) => r.reviewerRole === p));
+  return all ? last : undefined;
+}
+/** One column holds the profession of either kind of review. */
+function reviewView(row: ReviewRow): ClinicalListVersion['reviews'][number] {
+  const { reviewerName, reviewerRole, reviewedOn, note } = row;
+  const profession = ReviewerProfession.safeParse(reviewerRole).data ?? null;
+  const role = ReviewerRole.safeParse(reviewerRole).data ?? null;
+  return { reviewerName, reviewerRole: role, profession, reviewedOn, note };
+}
 
 function versionView(
   { version, source, codeSystem, items }: ListVersion,
   { live }: ListState,
-  review: ReviewRow | undefined,
+  /** The first first. */
+  reviews: readonly ReviewRow[],
   enabled: ChangeRow | undefined,
 ): ClinicalListVersion {
+  const review = completeReview(reviews);
   const settled = enabled ? 'previous' : review ? 'reviewed' : 'pending_review';
   return {
     version,
@@ -60,14 +86,8 @@ function versionView(
     source,
     codeSystem,
     state: version === live ? 'live' : settled,
-    review: review
-      ? {
-          reviewerName: review.reviewerName,
-          reviewerRole: review.reviewerRole,
-          reviewedOn: review.reviewedOn,
-          note: review.note,
-        }
-      : null,
+    review: review ? reviewView(review) : null,
+    reviews: reviews.map(reviewView),
     enabled: enabled
       ? { at: enabled.at.toISOString(), byName: enabled.changedByName, reason: enabled.reason }
       : null,
@@ -76,10 +96,11 @@ function versionView(
 
 /** Everything a list says of an item but its drug group, which has its own part of the diff. */
 const said = (item: ClinicalListItem) => {
-  const { nameAr, nameEn, lateral, low, high, drug, lines, diagnosisKind } = item;
+  const { nameAr, nameEn, lateral, low, high, drug, lines, diagnosisKind, consent } = item;
   return JSON.stringify([
     [nameAr, nameEn, lateral, low, high, lines ?? null, diagnosisKind ?? null],
     drug ? [drug.strength, drug.form, drug.route, drug.tradeNames, drug.special] : null,
+    consent ? [Object.entries(consent.parts), consent.statement] : null,
   ]);
 };
 const same = (a: ClinicalListItem, b: ClinicalListItem) => said(a) === said(b);
@@ -161,7 +182,8 @@ export class PlatformClinicalLists {
       const reviews = await tx
         .select()
         .from(clinicalListReview)
-        .where(eq(clinicalListReview.listKey, key));
+        .where(eq(clinicalListReview.listKey, key))
+        .orderBy(clinicalListReview.recordedAt, clinicalListReview.id);
       const enablings = await tx
         .select()
         .from(clinicalListChange)
@@ -175,7 +197,7 @@ export class PlatformClinicalLists {
             versionView(
               v,
               state,
-              reviews.find((r) => r.version === v.version),
+              reviews.filter((r) => r.version === v.version),
               enablings.find((e) => e.version === v.version),
             ),
           ),
@@ -245,11 +267,11 @@ export class PlatformClinicalLists {
     );
   }
 
-  /** The clinical review of a version, once (criterion 60). */
+  /** The clinical review of a version, once (criterion 60); of the consents, once by each profession. */
   async review(
     principal: Principal,
     { key, version }: { key: ClinicalListKey; version: string },
-    { reviewerName, reviewerRole, reviewedOn, note }: ReviewClinicalListRequest,
+    { reviewerName, reviewerRole, profession, reviewedOn, note }: ReviewClinicalListRequest,
     requestId: string,
   ): Promise<ClinicalListVersion> {
     const found = this.#version(key, version);
@@ -260,21 +282,25 @@ export class PlatformClinicalLists {
     }
     // The older lists' reviews name a person alone.
     const asked = REVIEWER_ROLE_LISTS.includes(key);
-    if (asked && reviewerRole === undefined) {
+    const twice = isTwice(key);
+    if ((asked && reviewerRole === undefined) || (twice && profession === undefined)) {
+      const path = twice ? 'body.profession' : 'body.reviewerRole';
       throw new RequestValidationError([
-        { path: 'body.reviewerRole', code: 'custom', reason: 'reviewer_role_required' },
+        { path, code: 'custom', reason: 'reviewer_role_required' },
       ]);
     }
     const name = await this.#nameOf(principal);
     const data = { list: key, version };
     return this.#run(principal, 'clinical_list.reviewed', requestId, data, async (tx) => {
+      // Two at once would each miss the other's.
+      const before = twice ? await this.#locked(tx, key) : null;
       const [row] = await tx
         .insert(clinicalListReview)
         .values({
           listKey: key,
           version,
           reviewerName,
-          reviewerRole: asked ? (reviewerRole ?? null) : null,
+          reviewerRole: twice ? (profession ?? null) : asked ? (reviewerRole ?? null) : null,
           reviewedOn,
           note: note ?? null,
           recordedBy: principal.userId,
@@ -283,8 +309,19 @@ export class PlatformClinicalLists {
         })
         .onConflictDoNothing()
         .returning();
-      if (!row) throw new ApiError(409, 'already_reviewed');
-      return versionView(found, await this.#inForce(tx, key), row, undefined);
+      if (!row) {
+        throw new ApiError(409, twice ? 'reviewed_by_this_profession' : 'already_reviewed');
+      }
+      if (!before) return versionView(found, await this.#inForce(tx, key), [row], undefined);
+      const reviews = await this.#reviewsOf(tx, key, version);
+      const { live, hidden } = before;
+      const isOpened = !hidden && completeReview(reviews) && this.#isNewer(key, version, live);
+      const enabled = isOpened
+        ? await this.#change(tx, principal, name, {
+            ...{ listKey: key, action: 'enable', version, reason: BOTH_REVIEWED },
+          })
+        : undefined;
+      return versionView(found, await this.#inForce(tx, key), reviews, enabled);
     });
   }
 
@@ -306,11 +343,8 @@ export class PlatformClinicalLists {
         if (drugs.live === null || drugs.hidden) throw new ApiError(409, 'needs_drug_list');
       }
       const state = await this.#locked(tx, key);
-      const [review] = await tx
-        .select({ id: clinicalListReview.id })
-        .from(clinicalListReview)
-        .where(and(eq(clinicalListReview.listKey, key), eq(clinicalListReview.version, version)));
-      if (!review) throw new ApiError(409, 'not_reviewed');
+      const reviews = await this.#reviewsOf(tx, key, version);
+      if (!completeReview(reviews)) throw new ApiError(409, 'not_reviewed');
       if (state.live !== version || state.hidden) {
         await this.#change(tx, principal, name, {
           listKey: key,
@@ -368,6 +402,20 @@ export class PlatformClinicalLists {
     return found;
   }
 
+  #reviewsOf(tx: PlatformTx, key: ClinicalListKey, version: string): Promise<ReviewRow[]> {
+    return tx
+      .select()
+      .from(clinicalListReview)
+      .where(and(eq(clinicalListReview.listKey, key), eq(clinicalListReview.version, version)))
+      .orderBy(clinicalListReview.recordedAt, clinicalListReview.id);
+  }
+
+  /** Whether `version` came after the live one, or none is live. */
+  #isNewer(key: ClinicalListKey, version: string, live: string | null): boolean {
+    const versions = versionsOf(this.content, key).map((v) => v.version);
+    return live === null || versions.indexOf(version) > versions.indexOf(live);
+  }
+
   /**
    * What clinics have now: the state recorded, and before any the first published vital ranges,
    * which are in force without an enabling (OD-247; clinical/vital-ranges.ts) and may be hidden.
@@ -395,18 +443,23 @@ export class PlatformClinicalLists {
     { userId }: Principal,
     changedByName: string,
     change: Pick<ChangeRow, 'listKey' | 'action' | 'version' | 'reason'>,
-  ): Promise<void> {
+  ): Promise<ChangeRow> {
     const [last] = await tx
       .select({ seq: max(clinicalListChange.seq) })
       .from(clinicalListChange)
       .where(eq(clinicalListChange.listKey, change.listKey));
-    await tx.insert(clinicalListChange).values({
-      ...change,
-      seq: (last?.seq ?? 0) + 1,
-      changedBy: userId,
-      changedByName,
-      at: this.clock.now(),
-    });
+    const [row] = await tx
+      .insert(clinicalListChange)
+      .values({
+        ...change,
+        seq: (last?.seq ?? 0) + 1,
+        changedBy: userId,
+        changedByName,
+        at: this.clock.now(),
+      })
+      .returning();
+    if (!row) throw new Error('a change of a list not written');
+    return row;
   }
 
   #run<T>(

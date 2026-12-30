@@ -218,6 +218,7 @@ export class TeethPrintService {
         report: null,
         mouth: MouthCopy.parse(mouthCopy(mouthOn(mouth, day, ageOn(chart, day)), head)),
         offer: null,
+        consent: null,
         diagnosis: null,
         customFields: [],
         template: { ...MOUTH_PAGE },

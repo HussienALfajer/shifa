@@ -1,8 +1,8 @@
 // The commands of a request on the dental chart, decided one after the other in memory (spec B-01a
 // criteria 12–16, 19; slices B-01-02, B-01-03): each is a repeat of one made before, refused, or becomes events on
 // which the next is decided. The rules are @shifa/dental-chart's; here is what only the server knows.
-import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
-import type { ClinicalCommandResult, clinicalCommand, KeptToothCharge } from '@shifa/db';
+import type { ConsentStanding, ToothChargeOption, ToothCommand } from '@shifa/contracts';
+import type { ClinicalCommandResult, clinicalCommand } from '@shifa/db';
 import {
   type Command,
   type Context,
@@ -14,7 +14,7 @@ import {
   type ToothEvent,
   versionKey,
 } from '@shifa/dental-chart';
-import type { TreatmentWork } from './treatment-work-port.ts';
+import type { TreatmentWork, WorkKept } from './treatment-work-port.ts';
 
 export type RefusalCode =
   | Refusal['code']
@@ -23,7 +23,8 @@ export type RefusalCode =
   | 'visit_signed'
   | 'command_id_taken'
   | 'unknown_diagnosis'
-  | 'needs_charge';
+  | 'needs_charge'
+  | 'needs_consent_answer';
 export interface Refused {
   readonly code: RefusalCode;
   readonly reason?: Extract<Refusal, { code: 'impossible' }>['reason'];
@@ -32,6 +33,8 @@ export interface Refused {
   readonly recordIds?: readonly string[];
   /** With `needs_charge`. */
   readonly treatments?: readonly ToothChargeOption[];
+  /** With `needs_consent_answer`, and with `needs_charge` where that is asked too. */
+  readonly consent?: { readonly word: ConsentStanding; readonly on: string | null };
 }
 export interface Decided {
   readonly commandId: string;
@@ -42,8 +45,8 @@ export interface Decided {
   readonly about?: readonly number[] | undefined;
   /** Answered as the first time: nothing is written now. */
   readonly repeat: boolean;
-  /** Of a repeat, what its work was charged as. */
-  readonly charges?: readonly KeptToothCharge[] | undefined;
+  /** Of a repeat, what its work was charged as and how its consent stood. */
+  readonly kept?: WorkKept | undefined;
 }
 
 function must<T>(value: T | undefined): T {
@@ -123,16 +126,18 @@ const NAMED = 80;
 const CHARGES_KEPT = 12;
 type Held = typeof clinicalCommand.$inferSelect;
 
+export const NOTHING_KEPT: WorkKept = { charges: [], consent: null };
 /** What is kept of a command, for its repeat. */
 export function keptResult(
   body: string,
   { teeth, refused, about }: Decided,
-  charges: readonly KeptToothCharge[] = [],
+  { charges, consent }: WorkKept = NOTHING_KEPT,
 ): ClinicalCommandResult {
   if (!refused) {
     return {
       ...{ body, teeth },
       ...(charges.length > 0 && { charges: charges.slice(0, CHARGES_KEPT) }),
+      ...(consent && { consent }),
     };
   }
   const { code, reason, tooth, teeth: on, recordIds } = refused;
@@ -153,6 +158,7 @@ const PASSING: readonly RefusalCode[] = [
   'visit_signed',
   'command_id_taken',
   'needs_charge',
+  'needs_consent_answer',
 ];
 export const isKept = ({ repeat, refused }: Decided) =>
   !repeat && !(refused && PASSING.includes(refused.code));
@@ -181,10 +187,10 @@ function repeated(held: Held, command: ToothCommand, batch: Batch): Decided {
     held.targetId === batch.visitId &&
     held.userId === batch.userId &&
     held.result.body === batch.hashOf(command);
-  const { teeth = [], refused, charges } = held.result;
+  const { teeth = [], refused, charges = [], consent = null } = held.result;
   if (!same) return { commandId, teeth: [], refused: { code: 'command_id_taken' }, repeat: true };
   return {
-    ...{ commandId, teeth, charges, repeat: true },
+    ...{ commandId, teeth, kept: { charges, consent }, repeat: true },
     refused: refused ? (refused as Refused) : null,
   };
 }
@@ -273,9 +279,15 @@ export function decideAll(
       no(outcome.refused);
       continue;
     }
-    const treatments = batch.work.decide(command, mouth, outcome.mouth);
-    if (treatments) {
-      no({ code: 'needs_charge', treatments });
+    const question = batch.work.decide(command, mouth, outcome.mouth);
+    if (question) {
+      const { treatments, consent } = question;
+      const asked = consent && { consent };
+      no(
+        treatments.length > 0
+          ? { code: 'needs_charge', treatments, ...asked }
+          : { code: 'needs_consent_answer', ...asked },
+      );
       continue;
     }
     mouth = outcome.mouth;

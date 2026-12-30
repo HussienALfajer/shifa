@@ -23,6 +23,7 @@ export {
   RequirePermission,
   SignedIn,
   SupportSessionWrite,
+  WhileWithPatient,
 } from './decorators.ts';
 export { GATE_PORT, type GatePort } from './gates.ts';
 export {
@@ -60,6 +61,7 @@ export {
   CurrentScope,
   deviceScope,
   gatewayScope,
+  handOverScope,
   jobScope,
   linkScope,
   NO_PERSON,

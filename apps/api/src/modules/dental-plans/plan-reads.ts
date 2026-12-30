@@ -79,7 +79,7 @@ export class PlanReads {
       const over = all.plans.filter(isOverNow);
       return {
         answer: {
-          plans: await planViews(tx, member, chart, [...live, ...over]),
+          plans: await planViews(tx, member, all, [...live, ...over]),
           treatments: treatments.map(treatmentOf(prices)),
           free: all.places
             .filter((p) => !p.recordIds.some((id) => taken.has(id)))

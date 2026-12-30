@@ -2,7 +2,8 @@
 // commands of one request did on the teeth, matched to the treatments of the chart's plans and to
 // the price list, and charged. Decided in memory beside the chart, command by command
 // (@shifa/dental-plans, desk.ts), so a question is asked before anything is written; then written in
-// the same order (work-ledger.ts). Audit rows name ids and counts alone.
+// the same order (work-ledger.ts). Whether the patient's consent covers it is asked beside it, and never
+// stops it (work-consents.ts; spec B-02c criterion 12). Audit rows name ids and counts alone.
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
@@ -31,12 +32,16 @@ import {
   type TreatmentWork,
   type TreatmentWorkPort,
   type WorkedVisit,
+  type WorkKept,
+  type WorkQuestion,
 } from '../clinical/index.ts';
 import { appointmentBranch, todayIn } from '../scheduling/index.ts';
 import { chargeOptions, teethOf } from './charge-options.ts';
+import { ConsentsNow } from './consent-standing.ts';
 import { seesPrices } from './plan-access.ts';
 import { recordEnded } from './plan-chart.ts';
 import { type KeptItem, type KeptPlan, plansOfChart } from './plans-store.ts';
+import { type NeededWork, WorkConsents } from './work-consents.ts';
 import { writeDone } from './work-items.ts';
 import { WorkLedger } from './work-ledger.ts';
 import { itemPrice, listPrice, type WorkPrice } from './work-prices.ts';
@@ -60,6 +65,7 @@ interface Found {
   readonly today: ReadonlyMap<string, string>;
   readonly listed: ReadonlyMap<string, ListedTreatment>;
   readonly works: readonly KeptWork[];
+  readonly consents: WorkConsents;
   readonly ledger: Omit<ConstructorParameters<typeof WorkLedger>[0], 'tx' | 'writer' | 'visit'>;
 }
 
@@ -99,6 +105,11 @@ export class TreatmentWorks implements TreatmentWorkPort {
       plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
     return new RequestWork(tx, this.clock, visit, {
       ...{ plans, today, listed, works },
+      consents: new WorkConsents(
+        await ConsentsNow.read(tx, visit.chart, mouth),
+        visit,
+        this.clock.now(),
+      ),
       ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
     });
   }
@@ -114,6 +125,8 @@ class RequestWork implements TreatmentWork {
     readonly commandId: string;
     readonly doneAt: Date;
     readonly acts: readonly DeskAct[];
+    readonly needed: readonly NeededWork[];
+    readonly wentOn: boolean;
   }[] = [];
   readonly #priced: readonly Listed[];
   #mouth: Mouth | null = null;
@@ -182,10 +195,11 @@ class RequestWork implements TreatmentWork {
       deviceTime,
       ask = false,
       charges: answers,
-    }: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges'>,
+      consentAnswer,
+    }: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges' | 'consentAnswer'>,
     before: Mouth,
     after: Mouth,
-  ): readonly ToothChargeOption[] | null {
+  ): WorkQuestion | null {
     const change = workBetween(before, after);
     if ([change.done, change.undone, change.altered].every((of) => of.length === 0)) {
       this.#mouth = after;
@@ -194,17 +208,53 @@ class RequestWork implements TreatmentWork {
     const listed = this.#priced;
     const said = { answers, ask, listed, newId: randomUUID };
     let outcome = decideWork(this.#desk, change, after, said);
+    const { consents } = this.found;
+    const done = change.done.map((w) => w.record.id);
+    /** What the work needs a consent for, and whether that is still to be asked. */
+    const neededBy = (acts: readonly DeskAct[]) => {
+      const needed = consents.neededBy(acts, after, (row, carried) => this.#named(row, carried));
+      const asks = ask && consentAnswer === undefined;
+      return { needed, question: asks ? consents.questionOf(needed, done) : null };
+    };
     if ('question' in outcome) {
-      const options = this.#options(outcome.question.sorted);
-      if (options.length > 0) return options;
+      const treatments = this.#options(outcome.question.sorted);
+      if (treatments.length > 0) {
+        // Of work not told apart yet, by what it is on the chart.
+        const { acts } = this.#unasked(change, after);
+        return { treatments, consent: neededBy(acts).question };
+      }
       // Nothing to choose: the answer named what is not there any more.
       outcome = decideWork(this.#desk, change, after, { ...said, answers: undefined });
       if ('question' in outcome) throw new Error('a question without a choice');
     }
+    const { needed, question } = neededBy(outcome.acts);
+    if (question) return { treatments: [], consent: question };
+    consents.record(outcome.acts, needed);
     this.#mouth = after;
     this.#desk = outcome.desk;
-    this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts: outcome.acts });
+    const { acts } = outcome;
+    const wentOn = consentAnswer === 'went_on';
+    this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts, needed, wentOn });
     return null;
+  }
+
+  /** What the command would do if nobody were asked. */
+  #unasked(change: ReturnType<typeof workBetween>, after: Mouth) {
+    const quiet = { answers: undefined, ask: false, listed: this.#priced, newId: randomUUID };
+    const outcome = decideWork(this.#desk, change, after, quiet);
+    if ('question' in outcome) throw new Error('a question of one that was not asked');
+    return outcome;
+  }
+
+  /** The treatment a work is, as far as anybody named one. */
+  #named(
+    row: DeskRow,
+    carried: Carried | null,
+  ): { serviceId: string; offered: string | null } | null {
+    const item = this.#item(row.itemId)?.item;
+    if (item) return { serviceId: item.terms.serviceId, offered: item.terms.consentKind };
+    const serviceId = carried ? serviceOf(carried, undefined) : row.serviceId;
+    return serviceId === null ? null : { serviceId, offered: null };
   }
 
   /** What the dentist picks from. */
@@ -219,8 +269,8 @@ class RequestWork implements TreatmentWork {
     });
   }
 
-  async write(at: Date): Promise<ReadonlyMap<string, readonly KeptToothCharge[]>> {
-    const told = new Map<string, readonly KeptToothCharge[]>();
+  async write(at: Date): Promise<ReadonlyMap<string, WorkKept>> {
+    const told = new Map<string, WorkKept>();
     const { scope } = this.visit.who;
     const { tenantId, userId } = scope;
     const { tx, clock, visit } = this;
@@ -229,7 +279,7 @@ class RequestWork implements TreatmentWork {
     const ledger = new WorkLedger({ ...this.found.ledger, tx, writer, visit: visit.row });
     const works = new Map<string, DoneRow>(this.found.works.map(({ row }) => [row.id, row]));
     const items = new Map<string, string | null>();
-    for (const { commandId, doneAt, acts } of this.#acts) {
+    for (const { commandId, doneAt, acts, needed, wentOn } of this.#acts) {
       // On a device that was offline it was done before it is written, and in this visit.
       const { createdAt: opened } = visit.row;
       ledger.since = doneAt > at ? at : doneAt < opened ? opened : doneAt;
@@ -252,7 +302,8 @@ class RequestWork implements TreatmentWork {
         }
       }
       await ledger.close();
-      told.set(commandId, own);
+      const consent = await this.found.consents.keep(tx, { commandId, needed, wentOn, at });
+      told.set(commandId, { charges: own, consent });
     }
     await this.#agreedLeft(ledger, items);
     if (items.size > 0) await writeDone(tx, this.found.plans, items, at);

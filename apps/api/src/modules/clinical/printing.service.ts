@@ -13,6 +13,7 @@ import { MemberLimit } from '../patients/index.ts';
 import { PdfRenderer } from '../print/index.ts';
 import { signal } from '../realtime/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
+import { CONSENTS_PORT, type ConsentsPort } from './consents-port.ts';
 import {
   firstPrint,
   insertPrint,
@@ -52,7 +53,8 @@ export class PrintingService {
     @Inject(PdfRenderer) private readonly renderer: PdfRenderer,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
-    @Inject(OFFERS_PORT) private readonly offers: OffersPort,
+    @Inject(OFFERS_PORT) readonly offers: OffersPort,
+    @Inject(CONSENTS_PORT) readonly consents: ConsentsPort,
   ) {
     const { printsPerMinute, downloadsPerMinute } = DOCUMENT_PRINT_RULES;
     this.#prints = new MemberLimit({ max: printsPerMinute, windowMs: 60_000 }, clock);
@@ -95,7 +97,7 @@ export class PrintingService {
 
   /** A print asked for again after the document was cancelled, or the offer ended, says so too. */
   async #mark(tx: Tx, row: DocumentRow, { mark, printedAt }: PrintRow): Promise<PageData['mark']> {
-    const ended = await endedMark(tx, this.offers, row);
+    const ended = await endedMark(tx, this, row);
     return ended ?? (mark === 'copy' ? copyMark(printedAt) : null);
   }
 
@@ -139,7 +141,7 @@ export class PrintingService {
       if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();
       const desk = row.kind === 'dental_offer' && opensOffers(who, row.branchId);
       if (!desk && !mayPrintIn(who, row.branchId)) throw new ApiError(403, 'forbidden');
-      const mark = await endedMark(tx, this.offers, row);
+      const mark = await endedMark(tx, this, row);
       const fileId = mark ? null : ((await pdfsOf(tx, [id])).get(id) ?? null);
       // Nothing was opened, so no row says so.
       if (!mark && fileId === null) throw new ApiError(409, 'copy_pending');

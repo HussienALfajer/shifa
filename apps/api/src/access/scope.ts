@@ -5,9 +5,11 @@
 // linkScope(), a route bound to a verified link (invitation acceptance) takes the link's tenant,
 // because the person is not yet a member there; deviceScope() (A-05-06), a waiting-room TV takes
 // the clinic of a device token whose signature was checked; ticketScope() (A-05-07),
-// gatewayScope() (A-09-02), jobScope() (A-12-04) and patientScope() (A-11a-04) below.
+// gatewayScope() (A-09-02), jobScope() (A-12-04), patientScope() (A-11a-04) and
+// handOverScope() (B-02-09) below.
 // test/architecture/tenant-access lists the only files that may call them.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
+import type { Principal } from './principal.ts';
 
 export interface RequestScope {
   readonly tenantId: string;
@@ -105,6 +107,21 @@ export function gatewayScope(scope: { tenantId: string }): RequestScope {
  */
 export function jobScope(scope: { tenantId: string; userId?: string }): RequestScope {
   return issue({ tenantId: scope.tenantId, branchId: null, userId: scope.userId ?? NO_PERSON });
+}
+
+/**
+ * The eighth exception (B-02-09): a member takes back the device they handed to a patient, on a route
+ * of their own session, whose clinic the adapter read from it. Call only once their password was
+ * checked again; null: no clinic is open in it (it was suspended meanwhile).
+ */
+export function handOverScope({
+  tenantId,
+  userId,
+  withPatient,
+  support,
+}: Principal): RequestScope | null {
+  if (withPatient === undefined || support !== undefined) throw new Error('no device handed over');
+  return tenantId === null ? null : issue({ tenantId, branchId: null, userId });
 }
 
 /**

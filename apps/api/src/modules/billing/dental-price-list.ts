@@ -51,6 +51,17 @@ export async function listedTreatments(tx: Tx, branchId: string): Promise<Listed
     .sort((a, b) => a.name.localeCompare(b.name, 'ar') || a.serviceId.localeCompare(b.serviceId));
 }
 
+/** What each dental treatment of the clinic says of itself, switched off too; no price. */
+export async function treatmentsOfClinic(tx: Tx): Promise<ReadonlyMap<string, ServiceDental>> {
+  const rows = await tx.select().from(service).where(isNotNull(service.dental));
+  return new Map(
+    rows.flatMap((r) => {
+      const dental = dentalOf(r);
+      return dental === null ? [] : [[r.id, dental] as const];
+    }),
+  );
+}
+
 /**
  * The clinic's setup row, held so that no currency is switched off until the transaction ends (the
  * settings lock it `for update`); then the currencies the branch takes.

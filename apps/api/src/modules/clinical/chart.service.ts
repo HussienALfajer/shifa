@@ -31,6 +31,7 @@ import {
   mayEditHistory,
   recordViewRow,
 } from './chart-access.ts';
+import { CONSENTS_PORT, type ConsentsPort, type RefusalRow } from './consents-port.ts';
 import { activeProblems, diagnosesOf, problemViews } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { type DocumentRow, documentHeads } from './documents-store.ts';
@@ -55,17 +56,18 @@ import {
   withDocumentDoctors,
 } from './timeline-documents.ts';
 import { alertsWith } from './told-by-patient.ts';
-import { type ClinicalWho, readableVisit } from './visit-access.ts';
+import { type ClinicalWho, mayRead, readableVisit } from './visit-access.ts';
 import { CHIEF_COMPLAINT, sectionsOf, type VisitRow } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
 import { rangesInForce, VITAL_RANGE_VERSIONS, type VitalRangeVersions } from './vital-ranges.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
 
-/** A row of the timeline: one of the three. */
+/** A row of the timeline: one of the four. */
 interface Row extends Cursor {
   readonly visit?: VisitRow;
   readonly file?: AttachmentRow;
   readonly document?: DocumentRow;
+  readonly refusal?: RefusalRow;
 }
 
 @Injectable()
@@ -76,6 +78,7 @@ export class ChartService {
     @Inject(DIAGNOSIS_LISTS) private readonly lists: DiagnosisLists,
     @Inject(VITAL_RANGE_VERSIONS) private readonly ranges: VitalRangeVersions,
     @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
+    @Inject(CONSENTS_PORT) private readonly consents: ConsentsPort,
   ) {}
 
   /** The day a chart is read on: it belongs to no branch. */
@@ -152,11 +155,20 @@ export class ChartService {
       const written = await documentBranches(tx, who, chart.id);
       const kinds = KINDS_SHOWN[type] ?? [];
       const documents = await chartDocuments(tx, chart.id, written, { kinds, doctorId, ...paging });
+      const refusals = kinds.includes('dental_consent')
+        ? await this.consents.refusals(tx, chart.id, {
+            branches: (await this.consents.refusalBranches(tx, chart.id)).filter((b) =>
+              mayRead(who, b),
+            ),
+            ...{ doctorId, ...paging },
+          })
+        : [];
       const { page, next } = newestOf<Row>(
         [
           visits.map((visit) => ({ at: visit.createdAt, id: visit.id, visit })),
           files.map((file) => ({ at: file.uploadedAt, id: file.id, file })),
           documents.map((document) => ({ at: document.issuedAt, id: document.id, document })),
+          refusals.map((refusal) => ({ at: refusal.at, id: refusal.id, refusal })),
         ],
         CHART_RULES.timelinePage,
       );
@@ -179,7 +191,7 @@ export class ChartService {
     chart: ClinicalChart,
     page: readonly Row[],
   ): Promise<TimelineItem[]> {
-    const none = { visit: null, attachment: null, document: null, drugs: [] };
+    const none = { visit: null, attachment: null, document: null, consent: null, drugs: [] };
     const visits = await chartVisits(
       tx,
       this.lists,
@@ -194,6 +206,10 @@ export class ChartService {
     const documents = page.flatMap((p) => p.document ?? []);
     const me = documents.length === 0 ? null : await memberOfUser(tx, who.scope.userId);
     const heads = await documentHeads(tx, who, me, documents);
+    const consents = await this.consents.ofDocuments(
+      tx,
+      documents.flatMap((d) => (d.kind === 'dental_consent' ? d.id : [])),
+    );
     const items = new Map<string, TimelineItem>();
     for (const visit of visits) {
       items.set(visit.visitId, { ...none, kind: 'visit', at: visit.at, visit });
@@ -206,7 +222,11 @@ export class ChartService {
       const document = heads.get(row.id);
       if (!document) continue;
       const at = document.issuedAt;
-      items.set(row.id, { ...none, kind: 'document', at, document, drugs: drugsIn(row) });
+      const consent = consents.get(row.id) ?? null;
+      items.set(row.id, { ...none, kind: 'document', at, document, consent, drugs: drugsIn(row) });
+    }
+    for (const { id, at, consent } of page.flatMap((p) => p.refusal ?? [])) {
+      items.set(id, { ...none, kind: 'consent', at: at.toISOString(), consent });
     }
     return page.flatMap((p) => items.get(p.id) ?? []);
   }

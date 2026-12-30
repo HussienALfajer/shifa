@@ -24,6 +24,7 @@ export const MERGED_WRITES: Readonly<Record<string, string>> = {
   attachment: 'the merge step of `attachment_patient_fk` moves them (A-07-09)',
   clinicalDocument: 'the merge step of `clinical_document_patient_fk` moves them (A-08-03)',
   dentalPlan: 'the merge step of `dental_plan_patient_fk` moves them (B-02-02)',
+  dentalConsent: 'the merge step of `dental_consent_patient_fk` moves them (B-02-09)',
   reportDraft: 'the merge step of `report_draft_patient_fk` moves them (A-08-05)',
   historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
   toothMerge: 'after the visits have moved, it keeps which one’s teeth were whose (B-01-03)',

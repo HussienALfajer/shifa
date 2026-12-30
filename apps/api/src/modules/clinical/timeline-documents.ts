@@ -1,6 +1,6 @@
 // Issued documents in a chart's timeline (spec A-08 criterion 34; slice A-08-04), shown as its visits
 // are: in the branches where the member reads the clinical record.
-import type { DocumentKind, TimelineDoctor } from '@shifa/contracts';
+import { DocumentKind, type TimelineDoctor } from '@shifa/contracts';
 import { clinicalDocument, membership, type Tx } from '@shifa/db';
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import type { DocumentRow } from './documents-store.ts';
@@ -24,7 +24,7 @@ export async function documentBranches(
 
 /** The kinds each filter shows; none for the filters of other rows. */
 export const KINDS_SHOWN: Readonly<Record<string, readonly DocumentKind[] | undefined>> = {
-  all: ['prescription', 'sick_leave', 'medical_report', 'referral', 'dental_chart', 'dental_offer'],
+  all: DocumentKind.options,
   prescriptions: ['prescription'],
   reports: ['sick_leave', 'medical_report', 'referral'],
 };

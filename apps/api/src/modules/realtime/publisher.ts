@@ -45,6 +45,11 @@ export class CentrifugoPublisher implements Publisher {
 
 /** Centrifugo's code for a disconnect without reconnect (3500–3999: the client stays away). */
 export const DISCONNECT_REVOKED = 3501;
+/**
+ * The same, of a member whose device went to a patient (B-02-09): a client that hears it asks for a new
+ * token, which the locked session does not get and the member's other devices do.
+ */
+export const DISCONNECT_WITH_PATIENT = 3502;
 
 /**
  * Ends every connection of `user` at once (A-05-06: a revoked screen), without reconnect.
@@ -53,11 +58,15 @@ export const DISCONNECT_REVOKED = 3501;
 export async function disconnectUser(
   { apiUrl, apiKey }: { apiUrl: string; apiKey: string },
   user: string,
+  code: typeof DISCONNECT_REVOKED | typeof DISCONNECT_WITH_PATIENT = DISCONNECT_REVOKED,
 ): Promise<void> {
   const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/api/disconnect`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': apiKey },
-    body: JSON.stringify({ user, disconnect: { code: DISCONNECT_REVOKED, reason: 'revoked' } }),
+    body: JSON.stringify({
+      user,
+      disconnect: { code, reason: code === DISCONNECT_REVOKED ? 'revoked' : 'with_patient' },
+    }),
     signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
   });
   if (!res.ok) throw new PublishError(`centrifugo answered ${String(res.status)}`);

@@ -4,6 +4,7 @@
 import { CHARGING_CODE_WORDS } from './words-charging.ts';
 import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
+import { CONSENT_CODE_WORDS } from './words-consents.ts';
 import { CURRENCY, DISCOUNT, DISCOUNT_REASON } from './words-money.ts';
 import { ONLINE_CODE_WORDS } from './words-online.ts';
 import { APP_CODE_WORDS } from './words-patient-app.ts';
@@ -53,6 +54,7 @@ const MOVEMENT: Words = {
 };
 
 export const CODE_WORDS: Readonly<Record<string, Words>> = {
+  ...CONSENT_CODE_WORDS,
   ...DAY_CODE_WORDS,
   ...MESSAGE_CODE_WORDS,
   ...APP_CODE_WORDS,
@@ -355,6 +357,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     stamp: 'ختم',
     document: 'وثيقة صادرة',
     plan_signature: 'توقيع مريض على خطة علاج',
+    consent_signature: 'توقيع مريض على موافقة',
     report: 'تقرير',
   },
   'stored_file.mime': {

@@ -155,6 +155,7 @@ export async function reportPage(
       },
       mouth: null,
       offer: null,
+      consent: null,
       diagnosis: null,
       customFields,
       template: { ...REPORT_PAGE },

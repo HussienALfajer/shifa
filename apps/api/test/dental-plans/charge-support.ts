@@ -58,8 +58,11 @@ export interface ChargeWorld extends PlanWorld {
   /** A visit type with no service of its own: nothing but the work is on its invoice. */
   plainType: string;
 }
-export async function chargeWorld(seed: number): Promise<ChargeWorld> {
-  const money = await paymentWorld(seed);
+export async function chargeWorld(
+  seed: number,
+  options: Parameters<typeof paymentWorld>[1] = {},
+): Promise<ChargeWorld> {
+  const money = await paymentWorld(seed, options);
   const w = await withPlans(money.day);
   const picks = [{ readyKey: 'bridge_zirconia', price: '10000', currency: 'USD' }];
   const [bridge] = rowsOf(await pickRaw(w, picks)).filter(

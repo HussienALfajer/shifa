@@ -99,7 +99,12 @@ describe('the copy rule (criterion 25)', () => {
     expect(await paperSignals(tenantId())).toBe(signals + 1);
     // Another member's next print is a copy at once.
     const copy = await printOf(w, assistant.cookie, id);
-    expect(copy.page.mark).toEqual({ kind: 'copy', printedAt: first, cancelledAt: null });
+    expect(copy.page.mark).toEqual({
+      kind: 'copy',
+      printedAt: first,
+      cancelledAt: null,
+      withdrawnOn: null,
+    });
     w.clock.advanceBy(DOCUMENT_PRINT_RULES.jamMinutes * 60_000);
     expect((await printOf(w, doctor.cookie, id)).page.mark).toBeNull();
     w.clock.advanceBy(1_000);

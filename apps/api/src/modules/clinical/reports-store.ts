@@ -161,6 +161,7 @@ export async function beginReplacement(
     kind === 'prescription' ||
     kind === 'dental_chart' ||
     kind === 'dental_offer' ||
+    kind === 'dental_consent' ||
     report === null
   )
     throw new Error('not a report');

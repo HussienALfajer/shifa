@@ -20,6 +20,7 @@ import { MemberLimit } from '../patients/index.ts';
 import { signal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
+import { CONSENTS_PORT, type ConsentsPort } from './consents-port.ts';
 import { owePdf, printsOf } from './document-copies-store.ts';
 import { DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
@@ -57,7 +58,8 @@ export class DocumentsService {
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
-    @Inject(OFFERS_PORT) private readonly offers: OffersPort,
+    @Inject(OFFERS_PORT) readonly offers: OffersPort,
+    @Inject(CONSENTS_PORT) readonly consents: ConsentsPort,
   ) {
     this.#reads = new MemberLimit(
       { max: DOCUMENT_PRINT_RULES.readsPerMinute, windowMs: 60_000 },
@@ -85,7 +87,7 @@ export class DocumentsService {
         tx,
         prints.map((p) => p.printedBy),
       );
-      const page = await pageOf(tx, row, await endedMark(tx, this.offers, row));
+      const page = await pageOf(tx, row, await endedMark(tx, this, row));
       const view = {
         document,
         release,
@@ -118,8 +120,10 @@ export class DocumentsService {
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const { row, me, chart } = await ownDocument(tx, who, id);
-      // An offer ends with its plan, or with another version of it.
-      if (row.kind === 'dental_offer') throw new ApiError(403, 'forbidden');
+      // An offer ends with its plan, or with another version of it; a consent is cancelled by its own
+      // route, which ends what it covers too.
+      if (row.kind === 'dental_offer' || row.kind === 'dental_consent')
+        throw new ApiError(403, 'forbidden');
       if (command) {
         const same =
           command.kind === 'document_cancel' &&
