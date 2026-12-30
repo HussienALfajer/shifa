@@ -19,6 +19,7 @@ import 'tooth_number.dart';
 import 'tooth_question.dart';
 import 'tooth_record.dart';
 import 'tooth_version.dart';
+import 'work_without_consent.dart';
 
 part 'mouth.g.dart';
 
@@ -44,6 +45,7 @@ class Mouth {
     required this.timeZone,
     required this.today,
     required this.versions,
+    required this.withoutConsent,
     required this.writing,
   });
 
@@ -69,6 +71,7 @@ class Mouth {
   final String timeZone;
   final String today;
   final List<ToothVersion> versions;
+  final List<WorkWithoutConsent> withoutConsent;
   @JsonKey(includeIfNull: true)
   final MouthWriting? writing;
 

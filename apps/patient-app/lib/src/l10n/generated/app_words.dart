@@ -7008,6 +7008,18 @@ abstract class AppWords {
   /// **'ردك على {treatment}'**
   String patientPlanAnswerFor({required String treatment});
 
+  /// patientPlan.arrivedText
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إلى العيادة ردك الذي لم نتأكد منه. ما غيّرته بعده لم يُرسل، فراجعه ثم أرسله.'**
+  String get patientPlanArrivedText;
+
+  /// patientPlan.arrivedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل ردك الأول'**
+  String get patientPlanArrivedTitle;
+
   /// patientPlan.askNote
   ///
   /// In ar, this message translates to:
@@ -7057,7 +7069,7 @@ abstract class AppWords {
   /// patientPlan.bandCompleted
   ///
   /// In ar, this message translates to:
-  /// **'أُنجز كل ما قبلته في هذه الخطة.'**
+  /// **'انتهى العمل في هذه الخطة.'**
   String get patientPlanBandCompleted;
 
   /// patientPlan.bandExpired
@@ -7621,6 +7633,18 @@ abstract class AppWords {
   /// **'لم تقبل شيئًا بعد. ما لم تقرره يبقى معروضًا عليك حتى {date}.'**
   String patientPlanSentOpen({required String date});
 
+  /// patientPlan.sentRest
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لم تقبله لن يبدأ. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.'**
+  String get patientPlanSentRest;
+
+  /// patientPlan.sentRestOpen
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لم تقرره يبقى معروضًا عليك حتى {date}.'**
+  String patientPlanSentRestOpen({required String date});
+
   /// patientPlan.sentSome
   ///
   /// In ar, this message translates to:
@@ -7692,6 +7716,18 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'مجموع الخطة'**
   String get patientPlanSumPlan;
+
+  /// patientPlan.sumTaken
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قبلته أو أُنجز'**
+  String get patientPlanSumTaken;
+
+  /// patientPlan.sumTakenWithNow
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قبلته من قبل أو أُنجز، مع ما تقبله الآن'**
+  String get patientPlanSumTakenWithNow;
 
   /// patientPlan.sumWaiting
   ///

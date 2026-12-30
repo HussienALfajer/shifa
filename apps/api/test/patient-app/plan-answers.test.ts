@@ -25,6 +25,7 @@ import {
   withdrawRaw,
 } from '../dental-plans/app-support.ts';
 import { bookingOf, bookRaw } from '../dental-plans/booking-support.ts';
+import { agreed, scheduleOf } from '../dental-plans/charge-support.ts';
 import {
   answerRows,
   figures,
@@ -314,6 +315,31 @@ describe('refused with the plan as it is now', () => {
     expect(refusedWith(res)).toEqual([409, 'item_done', 'open']);
     expect(figures(res)).toMatchObject({ itemIds: [done] });
     expect(await answerRows(again.plan.id)).toHaveLength(1);
+  });
+
+  it('what is on an invoice: the plan comes with it, and takes the rest', async () => {
+    const { app, paperId, plan, patientId, ids } = await sentPlan(w);
+    const [root = '', pull = ''] = ids;
+    const both = [
+      [root, 'no'],
+      [pull, 'yes'],
+    ] as const;
+    await saidAtClinic(w, me, plan, [[root, 'yes']]);
+    const copy = await readPlan(app, paperId);
+    // While they read, reception agrees with them on installments of it.
+    const { net } = (await planAgain(w, { plan, patientId })).items[0] ?? {};
+    if (!net) throw new Error('no price');
+    const now = await planAgain(w, { plan, patientId });
+    await agreed(w, now, [root], [scheduleOf(net.currency, net.minor, '0')]);
+    const res = await sayRaw(app, paperId, copy, both);
+    expect(refusedWith(res)).toEqual([409, 'item_charged', 'open']);
+    const after = PlanCopy.parse(figures(res)['planCopy']);
+    expect(after.items.map((i) => [i.charged, i.mayAnswer])).toEqual([
+      [true, false],
+      [false, true],
+    ]);
+    const { plan: taken } = await say(app, paperId, after, [[pull, 'yes']]);
+    expect(states(taken)).toEqual(['accepted', 'accepted']);
   });
 });
 

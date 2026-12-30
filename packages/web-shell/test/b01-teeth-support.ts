@@ -63,6 +63,7 @@ export class FakeMouth {
   events: Stored[] = [];
   merges: Merge[] = [];
   photos: Schemas['Mouth']['photos'] = [];
+  withoutConsent: Schemas['Mouth']['withoutConsent'] = [];
   mayPrint = false;
   age: number;
   isDraft = true;
@@ -162,6 +163,7 @@ export class FakeMouth {
       timeZone: ZONE,
       photos: this.photos,
       consents: [],
+      withoutConsent: this.withoutConsent,
       mayPrint: this.mayPrint,
       writing,
       diagnosisList: writing?.by === 'dentist' ? this.list : null,

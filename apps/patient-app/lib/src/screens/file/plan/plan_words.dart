@@ -237,15 +237,21 @@ extension PlanWords on AppWords {
       for (final item in waits)
         if (item.state != TreatmentState.expired) item,
     ];
+    // Work may be done without a yes of theirs: it is never told as accepted.
+    final hasDone = taken.any((item) => item.state == TreatmentState.done);
     final isWhole = taken.isEmpty && (over.isEmpty || open.isEmpty);
     return [
       if (taken.isNotEmpty)
         (
-          label: !says
-              ? patientPlanSumAccepted
-              : hasEarlier(plan, draft)
-              ? patientPlanSumWithNow
-              : patientPlanSumAccepting,
+          label: switch ((says, hasDone)) {
+            (false, false) => patientPlanSumAccepted,
+            (false, true) => patientPlanSumTaken,
+            (true, true) => patientPlanSumTakenWithNow,
+            (true, false) =>
+              hasEarlier(plan, draft)
+                  ? patientPlanSumWithNow
+                  : patientPlanSumAccepting,
+          },
           amounts: amounts(taken),
           note: null,
         ),

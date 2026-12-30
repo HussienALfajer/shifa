@@ -4,6 +4,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import type { ToothHeld } from '@shifa/dental-chart';
 import { Badge } from '@shifa/ui';
+import { dayClock } from '../../appointments/time.ts';
 import type { PlanItem } from '../plans/draft.ts';
 import { useItemOf } from '../plans/in-plans.tsx';
 import type { TeethView } from '../teeth/teeth-view.ts';
@@ -46,21 +47,51 @@ export function ItemConsent({ item }: { item: PlanItem }) {
   return word === null ? null : <Mark {...{ word, isDone, text }} />;
 }
 
-/** What was kept with work of this page by its last command; null: nothing was told. */
+/**
+ * What was kept with work of this page by its last command; null: its consent is in order; undefined: this
+ * page has no such command.
+ */
 function keptOf(
   record: Pick<ToothHeld, 'events'>,
   { wentOn, charged }: Pick<TeethView, 'wentOn' | 'charged'>,
-): Missing | 'here' | null {
+): Missing | 'here' | null | undefined {
   const undone = new Set<string>();
   for (const event of record.events.toReversed()) {
     if (event.kind === 'undone') undone.add(event.undoes);
     else if (!undone.has(event.id)) {
       if (wentOn.has(event.commandId)) return 'here';
-      const word = charged.get(event.commandId)?.consent ?? null;
-      if (word !== null) return word;
+      const told = charged.get(event.commandId);
+      if (told !== undefined) return told.consent;
     }
   }
-  return null;
+  return undefined;
+}
+
+/** What the clinic keeps with work that was done without a consent in order, who did it and when. */
+export function KeptWithout({
+  recordId,
+  view,
+}: {
+  recordId: string;
+  view: Pick<TeethView, 'read'>;
+}) {
+  const place = useConsentsHere();
+  const own = useConsentsText();
+  const text = place?.words.text ?? own;
+  const { read } = view;
+  const kept = read?.withoutConsent.find((w) => w.recordIds.includes(recordId));
+  if (!read || !kept) return null;
+  const when = dayClock(kept.at, read.timeZone, read.today);
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <Mark word={kept.word} isDone text={text} />
+      <span className="text-200 leading-body text-text-muted">
+        {kept.byName === null
+          ? text('keptAt', { when })
+          : text('keptBy', { name: kept.byName, when })}
+      </span>
+    </span>
+  );
 }
 
 /** Of a record on its tooth. */
@@ -79,6 +110,8 @@ export function RecordConsent({ record, view }: { record: ToothHeld; view: Teeth
   if (status !== 'done_here') return null;
   const kept = keptOf(record, view);
   if (kept === 'here') return <Badge tone="warning">{text('keptOffline')}</Badge>;
-  const word = kept ?? missing(item?.state === 'done' ? item.consent?.word : null);
-  return word === null ? null : <Mark {...{ word, isDone: true, text }} />;
+  if (kept !== undefined) {
+    return kept === null ? null : <Mark {...{ word: kept, isDone: true, text }} />;
+  }
+  return <KeptWithout recordId={record.id} view={view} />;
 }

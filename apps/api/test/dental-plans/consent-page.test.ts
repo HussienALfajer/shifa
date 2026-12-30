@@ -11,6 +11,7 @@ import { addDays } from '../../src/modules/scheduling/index.ts';
 import { okBody } from '../clinical/drugs-support.ts';
 import { documentOf } from '../clinical/prescriptions-support.ts';
 import { pdfRow, printOf } from '../clinical/prints-support.ts';
+import { setRaw } from '../clinical/releases-support.ts';
 import { dentalAudit } from '../clinical/teeth-support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { DAY, get, post } from '../queue/support.ts';
@@ -185,9 +186,11 @@ describe('the page', () => {
     // Handed over again on another tablet: this one's hand-over is no more.
     const second = await tabletOf(w, w.dentist);
     await handedOver(w, second, await consentNow(w, me, consent.id));
-    for (const res of [await pageRaw(w, tablet), await signRaw(w, tablet)]) {
-      expect(refusal(res)).toEqual([409, 'not_with_patient']);
-    }
+    // It says so, with the way back to the clinic, and nothing of the chart; nothing is signed on it.
+    expect(await pageOf(w, tablet)).toMatchObject({
+      ...{ state: 'left', content: null, number: null, memberName: expect.any(String) as string },
+    });
+    expect(refusal(await signRaw(w, tablet))).toEqual([409, 'not_with_patient']);
     expect(returned(await returnRaw(w, tablet))).toEqual({ consentId: null, patientId: null });
     expect((await sessionOf(tablet)).withPatient).toBeUndefined();
     // The other one is not taken back by it. Refused at the desk while they read:
@@ -357,6 +360,9 @@ describe('a refusal the patient signed', () => {
     const { page, images } = await documentOf(w, me, refused.documentId ?? '');
     expect(page.consent).toMatchObject({ how: 'refused', signedOn: DAY, reason: asked.reason });
     expect(images?.signature).not.toBeNull();
+    // In the patient's app it would read as a consent: it is never sent there.
+    const sent = await setRaw(w, me, 'documents', refused.documentId ?? '', true, 0);
+    expect(refusal(sent)).toEqual([403, 'forbidden']);
     // It can be asked again: another consent is started and signed.
     const [tooth] = (await itemsRow(consent.id)).recordIds;
     const again = await started(w, me, consent.patientId, { recordIds: [tooth ?? ''] });

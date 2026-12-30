@@ -289,11 +289,16 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
 
 /**
  * As a reception device keeps it for an hour without a connection, unencrypted (OD-321): without the
- * teeth of its treatments, which are the patient's record.
+ * teeth of its treatments, which are the patient's record, and without why a treatment was stopped,
+ * which a dentist may have written of the patient (OD-346).
  */
 export async function invoiceForDevice(tx: Tx, row: InvoiceRow, m: BranchMoney): Promise<Invoice> {
   const view = await invoiceView(tx, row, m);
-  return { ...view, lines: view.lines.map((l) => ({ ...l, teeth: [] })) };
+  return {
+    ...view,
+    lines: view.lines.map((l) => ({ ...l, teeth: [] })),
+    reductions: view.reductions.map((r) => ({ ...r, reason: '' })),
+  };
 }
 
 /** These invoices as the drawer reads them, in this order. */

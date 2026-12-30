@@ -35,6 +35,19 @@ export interface Later {
   readonly said: (row: ConsentRow) => boolean;
   readonly signed: (row: ConsentRow) => boolean;
 }
+/**
+ * Whether whoever signed may sign, by the birth date as it is now: it may have been corrected since. Under
+ * 18 a guardian does; from 18 on the patient, or another with the reason. A paper whose signer was not
+ * typed stands as its photo shows.
+ */
+function maySign(
+  { signerName, signerRelation, signerReason }: ConsentRow,
+  { birth, on }: { readonly birth: Birth; readonly on: string },
+): boolean {
+  if (signerName === null) return true;
+  if (on < signsFrom(birth)) return signerRelation !== null;
+  return signerRelation === null || signerReason !== null;
+}
 /** On the day a work was done; a signature that came later counts. */
 const afterDay = (day: string): Later => ({
   said: ({ saidOn }) => saidOn !== null && saidOn > day,
@@ -61,7 +74,7 @@ export const afterWork = ({
     (photoId === null || wentOn ? signedOn >= day : signedOn > day),
 });
 /** Work that is done, by the row it is accounted for by. */
-type Done = ConsentDone & { readonly id: string };
+type Done = ConsentDone & { readonly id: string; readonly serviceId: string | null };
 
 /**
  * What the patient said last with one consent; null: nothing yet, or it was a mistake. `later`: as it was
@@ -84,6 +97,7 @@ export function givenOf(
     if (!['signed', 'on_paper', 'withdrawn'].includes(state) || unseen) return null;
     if (row.signedOn === null || row.signedAt === null || later?.signed(row)) return null;
     const { signedOn: on, signedAt } = row;
+    if (!maySign(row, { birth, on })) return null;
     const grown = on < signsFrom(birth) ? signsFrom(birth) : null;
     return { state: 'signed', on, at: signedAt.getTime(), adultOn: grown };
   };
@@ -170,7 +184,7 @@ function doneOf(
   const kind = named ? serviceKind(services, serviceId, work.offered) : kindOfRecords(units);
   if (!kind) return null;
   const place = { planItemId, recordIds, teeth: teethOf(units), area: units[0]?.area ?? null };
-  return { ...place, kind, id: work.id, at: createdAt.getTime() };
+  return { ...place, kind, id: work.id, serviceId, at: createdAt.getTime() };
 }
 
 export const saidOf = ({ word, consent }: ConsentStands): PlanItemConsent => ({

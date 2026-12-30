@@ -199,6 +199,15 @@ describe('a stop of what is charged', () => {
     expect(has(STOP)).toBe(true);
   });
 
+  it('a reason in the member’s own words says who reads it', async () => {
+    const server = agreed(4700);
+    const api = await openMoney(server);
+    await ask();
+    await chooseOption(page(), 'لماذا؟', 'سبب آخر');
+    expect(seen(page().textContent)).toContain('يظهر على الفاتورة لمن يفتحها');
+    expect(callsTo(api, `POST ${moneyApi(server.first.id, 'stop')}`)).toBe(0);
+  });
+
   it('cancels what was on no invoice with it, and says so', async () => {
     const server = accepted().billed([CANAL.name]);
     await openMoney(server);

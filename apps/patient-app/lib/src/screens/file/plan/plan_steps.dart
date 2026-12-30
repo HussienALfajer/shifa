@@ -93,6 +93,7 @@ class PlanRefusedPage extends ConsumerWidget {
     final isNewer = switch (why) {
       PlanRefusal.changed ||
       PlanRefusal.stale ||
+      PlanRefusal.arrived ||
       PlanRefusal.done ||
       PlanRefusal.charged => plan.mayAnswer,
       _ => false,
@@ -130,10 +131,13 @@ class PlanRefusedPage extends ConsumerWidget {
           liveRegion: true,
           child: ShifaEmptyState(
             glyph: ShifaGlyphs.info,
-            title: words.patientPlanRefusedTitle,
+            title: why == PlanRefusal.arrived
+                ? words.patientPlanArrivedTitle
+                : words.patientPlanRefusedTitle,
             text: switch (why) {
               PlanRefusal.changed => words.patientPlanRefusedChanged,
               PlanRefusal.stale => words.patientPlanRefusedStale,
+              PlanRefusal.arrived => words.patientPlanArrivedText,
               PlanRefusal.expired => words.patientPlanRefusedExpired(
                 date: words.planDay(plan.validUntil),
               ),
@@ -235,8 +239,14 @@ class PlanSentPage extends StatelessWidget {
     if (_hasAccepted) {
       return words.patientPlanSentSome;
     }
-    return plan.items.any((item) => item.state == TreatmentState.offered)
-        ? words.patientPlanSentOpen(date: words.planDay(plan.validUntil))
-        : words.patientPlanSentNone;
+    final until = words.planDay(plan.validUntil);
+    // What was done already is no «nothing».
+    final hasDone = plan.items.any((item) => item.isTaken);
+    if (plan.items.any((item) => item.state == TreatmentState.offered)) {
+      return hasDone
+          ? words.patientPlanSentRestOpen(date: until)
+          : words.patientPlanSentOpen(date: until);
+    }
+    return hasDone ? words.patientPlanSentRest : words.patientPlanSentNone;
   }
 }

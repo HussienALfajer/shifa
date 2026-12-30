@@ -13,6 +13,7 @@ import {
   sessionQueryKey,
 } from '../../session.ts';
 import { announceHanded } from '../../tabs.ts';
+import { closeOutside } from '../files/outside.ts';
 import { clearHeldMark, markHeld } from './held-mark.ts';
 
 /** The session as `GET /auth/session` answers it once it is locked: nothing of a clinic. */
@@ -58,6 +59,7 @@ export function openHere(queryClient: QueryClient): SessionView | null {
 
 /** What this tab shows is closed now, whatever a read of the session that began before says. */
 export async function closeHere(queryClient: QueryClient): Promise<void> {
+  closeOutside();
   noteSwitch();
   await queryClient.cancelQueries({ queryKey: sessionQueryKey });
   const open = openHere(queryClient);

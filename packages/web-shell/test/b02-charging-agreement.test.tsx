@@ -7,6 +7,7 @@ import { addMonths } from '../src/billing/plan/rows.ts';
 import { must } from './a03-support.ts';
 import { closePage, dialog, hasButton, one } from './a05d-support.ts';
 import { callsTo } from './a07-visit-support.ts';
+import { pressIn } from './b01-teeth-support.ts';
 import {
   accepted,
   agreed,
@@ -287,6 +288,22 @@ describe('the account of a plan', () => {
     await click(one('[aria-label="افتحها: الفاتورة 2026-000412"]'));
     await flush(80);
     expect(seen(dialog().textContent)).toContain('2026-000412');
+  });
+
+  it('reads the plan again when an invoice closes: what it was may have changed', async () => {
+    const server = agreed(4700);
+    const api = await openMoney(server);
+    await toAccount();
+    await click(one('[aria-label="افتحها: الفاتورة 2026-000412"]'));
+    await flush(80);
+    const reads = callsTo(api, `GET ${PLANS_API}`);
+    // Voided in the drawer: its treatments may be agreed on anew.
+    server.charged.clear();
+    expect(has(AGREE)).toBe(false);
+    await pressIn(dialog(), 'إغلاق');
+    await flush(100);
+    expect(callsTo(api, `GET ${PLANS_API}`)).toBe(reads + 1);
+    expect(has(AGREE)).toBe(true);
   });
 
   it('without an invoice it says when one comes, and offers the agreement', async () => {

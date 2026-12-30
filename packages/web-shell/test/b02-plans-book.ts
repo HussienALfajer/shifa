@@ -168,10 +168,21 @@ export class PlansBook {
     const { offer } = plan;
     const own = this.writes && plan.stopped === null && plan.dentist.id === this.me.id;
     const open = plan.stopped === null && this.answersToo && this.pack;
-    const answerable = ({ id, state }: Line) =>
-      open &&
-      ['offered', 'accepted', 'declined'].includes(state) &&
-      this.today <= (plan.items.find((i) => i.line.id === id)?.validUntil ?? '');
+    // One that was done or is on an invoice settled every way of its place (`isSayable`).
+    const settles = (l: Line) => this.charged.has(l.id) || l.state === 'done';
+    const isSettled = (l: Line) =>
+      this.charged.has(l.id) ||
+      (l.choice !== null &&
+        now.lines.some((o) => o.choice?.groupId === l.choice?.groupId && settles(o)));
+    const answerable = (l: Line) => {
+      const { id, state } = l;
+      return (
+        open &&
+        !isSettled(l) &&
+        ['offered', 'accepted', 'declined'].includes(state) &&
+        this.today <= (plan.items.find((i) => i.line.id === id)?.validUntil ?? '')
+      );
+    };
     const left = now.lines.filter((l) => l.state !== 'done' && l.state !== 'cancelled');
     const isOn = ({ id }: Line) => this.charged.has(id);
     const isOpen = offer !== null && plan.stopped === null;

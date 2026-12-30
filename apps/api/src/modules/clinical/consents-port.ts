@@ -1,7 +1,7 @@
 // The consents to treatment behind the clinical module's papers, timeline and mouth (B-02-09). The
 // module of the plans keeps them and builds on this one, so it provides the port (a global provider) and
 // this module never imports it.
-import type { ConsentBrief, ToothConsent } from '@shifa/contracts';
+import type { ConsentBrief, ToothConsent, WorkWithoutConsent } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { Cursor } from './timeline.ts';
 
@@ -39,4 +39,10 @@ export interface ConsentsPort {
   ): Promise<{ readonly branchId: string; readonly doctorMemberId: string }[]>;
   /** The chart's consents of the branches `reads` says, but those nobody answered yet, newest first. */
   ofChart(tx: Tx, patientId: string, reads: (branchId: string) => boolean): Promise<ToothConsent[]>;
+  /** The chart's work that stands and was done without a consent in order, the oldest first. */
+  without(
+    tx: Tx,
+    patientId: string,
+    reads: (branchId: string) => boolean,
+  ): Promise<WorkWithoutConsent[]>;
 }

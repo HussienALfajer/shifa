@@ -38,6 +38,7 @@ const WITH_COPY: ReadonlySet<ErrorCode> = new Set([
   'offer_expired',
   'plan_stopped',
   'item_done',
+  'item_charged',
 ]);
 
 /** Ids alone: whose account, for whom of it, from which phone. */

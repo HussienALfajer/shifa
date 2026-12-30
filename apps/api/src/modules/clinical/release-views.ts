@@ -2,7 +2,7 @@
 // Permissions; slice A-11b-03): `clinical.release` in the branch, on one's own visit or document, or on
 // a file of a patient one treats; never in a support session, which reads the states.
 import { Inject, Injectable } from '@nestjs/common';
-import type { IssuedDocument, Release, ReleaseAction } from '@shifa/contracts';
+import type { ConsentPaper, IssuedDocument, Release, ReleaseAction } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
 import { type ClinicalChart, chartsTreatedBy } from '../patients/index.ts';
@@ -90,9 +90,16 @@ export const showOrHide = (row: ReleaseRow | undefined, chart: ChartState): Rele
 export const summaryActions = (row: ReleaseRow | undefined, chart: ChartState): ReleaseAction[] =>
   row?.state === 'shown' && chart === 'active' ? ['edit', 'hide'] : showOrHide(row, chart);
 
-/** Whether the patient may ever get the paper itself: not a printed mouth, nor an offer of a plan. */
-export const isReleased = ({ kind }: Pick<DocumentRow, 'kind'>): boolean =>
-  kind !== 'dental_chart' && kind !== 'dental_offer';
+/** Of a consent, what the patient signed is a no: in the app it would read as a consent. */
+const isRefusal = ({ content }: Pick<DocumentRow, 'content'>): boolean =>
+  (content['consent'] as Partial<ConsentPaper> | null | undefined)?.how === 'refused';
+
+/**
+ * Whether the patient may ever get the paper itself: not a printed mouth, an offer of a plan, nor a
+ * refusal they signed (B-02c criterion 16: a signed consent alone).
+ */
+export const isReleased = (document: Pick<DocumentRow, 'kind' | 'content'>): boolean =>
+  document.kind !== 'dental_chart' && document.kind !== 'dental_offer' && !isRefusal(document);
 
 /** Cancelled as another patient's, or a consent made by mistake: never shown again. */
 export const isBarred = ({
@@ -102,7 +109,7 @@ export const isBarred = ({
   cancelReason === 'wrong_patient' || (kind === 'dental_consent' && cancelReason !== null);
 
 export const actionsOn = (
-  document: Pick<DocumentRow, 'cancelReason' | 'kind'>,
+  document: Pick<DocumentRow, 'cancelReason' | 'kind' | 'content'>,
   row: ReleaseRow | undefined,
   chart: ChartState,
 ): ReleaseAction[] => (isBarred(document) || !isReleased(document) ? [] : showOrHide(row, chart));

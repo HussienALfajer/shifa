@@ -243,7 +243,7 @@ export function scheduleOf(currency: string, total: string, down = '0'): Part {
 }
 /** «اتفاق تقسيط» on these treatments of a plan as it was read. */
 export const agreeRaw = (
-  w: ChargeWorld,
+  w: PlanWorld,
   plan: Pick<DentalPlan, 'id' | 'version'>,
   itemIds: readonly string[],
   perCurrency: readonly Part[],

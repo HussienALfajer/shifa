@@ -182,6 +182,7 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
               <ReasonFields
                 of={reason}
                 label={text('why')}
+                hint={text('whyHint')}
                 text={words.text}
                 onChange={page.clearSaid}
               />

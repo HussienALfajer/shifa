@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { useClinicalText } from '../text.ts';
 import type { Opened } from './data.ts';
+import { openOutside } from './outside.ts';
 import { pdfPages } from './pdf-pages.ts';
 import { useObjectUrl } from './thumb.tsx';
 
@@ -127,7 +128,7 @@ function OpenOutside({ url }: { url: string }) {
       variant="secondary"
       size="sm"
       onClick={() => {
-        window.open(url, '_blank', 'noopener');
+        openOutside(url);
       }}
     >
       {text('viewerPdfOpen')}

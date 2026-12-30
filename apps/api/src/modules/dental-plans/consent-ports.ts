@@ -1,12 +1,14 @@
 // The port of consents (B-02-09) that the clinical module asks: what a paper, a row of the timeline and
 // a tooth say of the consent they show.
 import { Injectable } from '@nestjs/common';
-import type { ConsentBrief, ToothConsent } from '@shifa/contracts';
+import type { ConsentBrief, ToothConsent, WorkWithoutConsent } from '@shifa/contracts';
 import { dentalConsent, type Tx } from '@shifa/db';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
+import { userNames } from '../billing/index.ts';
 import type { ConsentsPort, RefusalRow, TakenBack } from '../clinical/index.ts';
-import { consentsOfChart } from './consent-store.ts';
+import { consentsOfChart, wordsOfChart } from './consent-store.ts';
 import { briefOf, toothConsentOf } from './consent-views.ts';
+import { recordsOfWorks } from './work-store.ts';
 
 const {
   documentId,
@@ -95,5 +97,25 @@ export class ConsentsOver implements ConsentsPort {
         .filter(({ row }) => reads(row.branchId) && (row.signedAt !== null || row.saidAt !== null))
         .map(toothConsentOf)
     );
+  }
+
+  async without(
+    tx: Tx,
+    patientId: string,
+    reads: (branchId: string) => boolean,
+  ): Promise<WorkWithoutConsent[]> {
+    const kept = (await wordsOfChart(tx, patientId)).filter((k) => reads(k.branchId));
+    const records = await recordsOfWorks(
+      tx,
+      kept.map((k) => k.doneId),
+    );
+    const names = await userNames(
+      tx,
+      kept.map((k) => k.createdBy),
+    );
+    return kept.map(({ doneId, word, on, wentOn, createdBy, createdAt }) => ({
+      recordIds: records.filter((r) => r.doneId === doneId).map((r) => r.recordId),
+      ...{ word, on, wentOn, byName: names.get(createdBy) ?? null, at: createdAt.toISOString() },
+    }));
   }
 }

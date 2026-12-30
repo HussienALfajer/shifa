@@ -36,6 +36,7 @@ const OTHER = 'علاج الأسنان';
 
 /** A treatment of the price list that fits records of the chart. */
 interface Fitting {
+  readonly serviceId: string;
   readonly name: string;
   readonly kind: ConsentKind | null;
 }
@@ -46,7 +47,7 @@ export function fitsOf(branch: Pick<BranchFacts, 'listed'> | null): Fits {
   return (units) =>
     listed
       .filter((t) => fitsRecords(t.dental, units))
-      .map((t) => ({ name: t.name, kind: t.dental.consentKind }));
+      .map((t) => ({ serviceId: t.serviceId, name: t.name, kind: t.dental.consentKind }));
 }
 
 /**
@@ -60,12 +61,22 @@ const kindIn = (fitting: readonly Fitting[], units: readonly ToothHeld[]): Conse
 export const kindOfUnits = (units: readonly ToothHeld[], fits: Fits): ConsentKind | null =>
   kindIn(fits(units), units);
 
+/** What is known of records in no plan, beside what of the list fits them. */
+interface KnownOf {
+  /** Of work that is done: the kind it needed, and the treatment it was charged as, where one was named. */
+  readonly work?: { readonly kind: ConsentKind; readonly serviceId: string | null } | undefined;
+  /** The kind that is asked for: several treatments may fit, and need others. */
+  readonly asked?: ConsentKind;
+}
 /** Records that are in no plan; what of the list fits them says which consent they need. */
-function ofRecords(units: readonly ToothHeld[], fits: Fits): Treatment {
+function ofRecords(units: readonly ToothHeld[], fits: Fits, of: KnownOf = {}): Treatment {
+  const { work, asked } = of;
   const fitting = fits(units);
-  const kind = kindIn(fitting, units);
+  const isAsked = asked !== undefined && fitting.some((f) => f.kind === asked);
+  const kind = work?.kind ?? (isAsked ? asked : kindIn(fitting, units));
   const [first] = units;
-  const [only, ...others] = fitting.filter((f) => f.kind === kind);
+  const its = fitting.filter((f) => f.serviceId === work?.serviceId);
+  const [only, ...others] = its.length > 0 ? its : fitting.filter((f) => f.kind === kind);
   return {
     planItemId: null,
     recordIds: units.map((u) => u.id),
@@ -92,6 +103,22 @@ function linesOf({ state, lines, draft }: PlanNow): PlanLine[] {
 }
 const waits = ({ state, doneOn }: PlanLine) => doneOn === null && state !== 'declined';
 
+/**
+ * The treatments of the plans that are still to be done, each record in one of them: the plan that holds
+ * it, else the newest that has it. Choices for one place name the same record.
+ */
+function waitingLines(all: ChartPlans): { readonly plan: PlanNow; readonly line: PlanLine }[] {
+  const holder = new Map(all.held().map((h) => [h.recordId, h.planId]));
+  return all.plans.flatMap((plan) => {
+    const { id } = plan.kept.row;
+    const own = linesOf(plan)
+      .filter(waits)
+      .filter((l) => l.recordIds.every((r) => (holder.get(r) ?? id) === id));
+    for (const line of own) for (const r of line.recordIds) holder.set(r, id);
+    return own.map((line) => ({ plan, line }));
+  });
+}
+
 /** What is not done yet and needs a consent, and how each stands. */
 export function needsOf(
   all: ChartPlans,
@@ -111,15 +138,15 @@ export function needsOf(
       },
     ];
   };
-  const held = new Set(all.held().map((h) => h.recordId));
+  const lines = waitingLines(all);
+  const taken = new Set([
+    ...all.held().map((h) => h.recordId),
+    ...lines.flatMap(({ line }) => line.recordIds),
+  ]);
   return [
-    ...all.plans.flatMap((plan) =>
-      linesOf(plan)
-        .filter(waits)
-        .flatMap((l) => need(ofLine(l, now), plan.kept.row.name, plan.today)),
-    ),
+    ...lines.flatMap(({ plan, line }) => need(ofLine(line, now), plan.kept.row.name, plan.today)),
     ...all.places
-      .filter((p) => !p.recordIds.some((id) => held.has(id)))
+      .filter((p) => !p.recordIds.some((id) => taken.has(id)))
       .flatMap((p) => need(ofRecords(p.units, fits), null, today)),
   ];
 }
@@ -132,12 +159,21 @@ export function chosenOf(
   all: ChartPlans,
   now: ConsentsNow,
   fits: Fits,
-  { planItemIds, recordIds }: { readonly planItemIds: string[]; readonly recordIds: string[] },
+  {
+    planItemIds,
+    recordIds,
+    kind,
+  }: {
+    readonly planItemIds: string[];
+    readonly recordIds: string[];
+    readonly kind: ConsentKind;
+  },
 ): { chosen: Treatment[]; missing: { itemIds: string[]; recordIds: string[] } } {
   const lines = all.plans.flatMap(linesOf);
   const items = planItemIds.map((id) => lines.find((l) => l.id === id));
-  const seen = new Set<string>();
-  const records = recordIds.map((id): readonly ToothHeld[] | null => {
+  // Said by its treatment of a plan already, or by another record of it.
+  const seen = new Set(items.flatMap((l) => l?.recordIds ?? []));
+  const records = recordIds.map((id): Treatment[] | null => {
     if (seen.has(id)) return [];
     const place = all.places.find((p) => p.recordIds.includes(id));
     const work = now.done.find((d) => d.recordIds.includes(id));
@@ -145,12 +181,12 @@ export function chosenOf(
     const stands = place !== undefined || units.every((u) => u.values.status === 'done_here');
     if (units.length === 0 || !stands) return null;
     for (const u of units) seen.add(u.id);
-    return units;
+    return [ofRecords(units, fits, { work, asked: kind })];
   });
   return {
     chosen: [
       ...items.flatMap((l) => (l ? [ofLine(l, now)] : [])),
-      ...records.flatMap((units) => (units && units.length > 0 ? [ofRecords(units, fits)] : [])),
+      ...records.flatMap((found) => found ?? []),
     ],
     missing: {
       itemIds: planItemIds.filter((_, i) => !items[i]),

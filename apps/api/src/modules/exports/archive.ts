@@ -19,7 +19,7 @@ import type { RequestScope, TenantDb } from '../../access/index.ts';
 import type { ExportStorage, UsedFile } from '../files/index.ts';
 import { BOOKS, bookFiles } from './books.ts';
 import { asText, BOM, csvFile, csvLine } from './csv.ts';
-import { aboutText, type ListedFile, listFiles } from './file-list.ts';
+import { aboutText, CLINICAL, type ListedFile, listFiles } from './file-list.ts';
 import { Snapshot, type TextRow } from './snapshot.ts';
 import {
   type ArchiveFacts,
@@ -71,7 +71,12 @@ export function planFor(clinical: boolean): {
 
 /** Without the clinical right a patient's file is not even a line in the list of files. */
 const onlyOf = (table: ExportTable, clinical: boolean): SQL | null =>
-  table.name === 'stored_file' && !clinical ? sql`purpose not in ('attachment', 'document')` : null;
+  table.name === 'stored_file' && !clinical
+    ? sql`purpose not in (${sql.join(
+        CLINICAL.map((purpose) => sql`${purpose}`),
+        sql`, `,
+      )})`
+    : null;
 
 export class Archive {
   readonly #entries: ManifestEntry[] = [];

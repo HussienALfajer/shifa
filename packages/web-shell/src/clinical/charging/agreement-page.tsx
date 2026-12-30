@@ -77,7 +77,8 @@ export function AgreementPage({ of, onBack }: { of: MoneyPage; onBack: () => voi
     if (result.kind === 'refused' && result.status === 409) await onChanged();
   };
 
-  if (agreed !== null) return <AgreementDone {...{ agreed, tenantId, text, money, onBack }} />;
+  if (agreed !== null)
+    return <AgreementDone {...{ agreed, tenantId, text, money, onChanged, onBack }} />;
   return (
     <PageOf
       data-testid="agreement"
