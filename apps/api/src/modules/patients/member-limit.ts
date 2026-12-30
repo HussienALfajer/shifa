@@ -18,9 +18,13 @@ export class MemberLimit {
   ) {}
 
   /** False past `budget.max` calls in a window, per member of a clinic. */
-  take(scope: RequestScope): boolean {
+  take({ tenantId, userId }: RequestScope): boolean {
+    return this.takeOf(`${tenantId}:${userId}`);
+  }
+
+  /** The same of somebody who is no member: a patient's account. */
+  takeOf(id: string): boolean {
     const now = this.clock.now().getTime();
-    const id = `${scope.tenantId}:${scope.userId}`;
     const window = this.#windows.get(id);
     if (!window || now - window.start >= this.budget.windowMs) {
       if (this.#windows.size > 10_000) this.#prune(now);

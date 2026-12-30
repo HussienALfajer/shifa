@@ -5,6 +5,7 @@ import type { TableClassification } from './classification.ts';
 import {
   ATTACHMENT_ACCESS,
   DOCUMENT_ACCESS,
+  PLAN_ACCESS,
   RELEASE_ACCESS,
   VISIT_ACCESS,
 } from './classification-patient-app.ts';
@@ -86,12 +87,16 @@ export const CLINICAL_TABLES = {
   tooth_merge: { kind: 'tenant', access: 'append-only' },
   // B-02-02: a dental plan and its treatments, the versions offered of it with their frozen terms, and
   // what the patient answered (the last four append-only; triggers refuse a change to everyone).
-  dental_plan: { kind: 'tenant' },
+  dental_plan: { kind: 'tenant', roleAccess: PLAN_ACCESS },
   dental_plan_item: { kind: 'tenant' },
   dental_offer: { kind: 'tenant', access: 'append-only' },
   dental_offer_item: { kind: 'tenant', access: 'append-only' },
   dental_answer: { kind: 'tenant', access: 'append-only' },
   dental_answer_item: { kind: 'tenant', access: 'append-only' },
+  // B-02-04: which answers came from the patient's app and who followed them up (a guard lets that be
+  // written once and nothing else), and the appointments booked for treatments (append-only).
+  dental_app_answer: { kind: 'tenant' },
+  dental_item_booking: { kind: 'tenant', access: 'append-only' },
   doctor_phrase: {
     kind: 'global',
     reason:

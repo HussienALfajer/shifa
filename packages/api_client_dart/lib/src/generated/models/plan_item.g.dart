@@ -10,6 +10,9 @@ PlanItem _$PlanItemFromJson(Map<String, dynamic> json) => PlanItem(
   allowed: (json['allowed'] as List<dynamic>)
       .map((e) => $enumDecode(_$PlanItemActionEnumMap, e))
       .toList(),
+  appointment: json['appointment'] == null
+      ? null
+      : PlanItemBooking.fromJson(json['appointment'] as Map<String, dynamic>),
   area: $enumDecodeNullable(_$MouthAreaEnumMap, json['area']),
   choice: json['choice'] == null
       ? null
@@ -50,6 +53,7 @@ PlanItem _$PlanItemFromJson(Map<String, dynamic> json) => PlanItem(
 
 Map<String, dynamic> _$PlanItemToJson(PlanItem instance) => <String, dynamic>{
   'allowed': instance.allowed,
+  'appointment': instance.appointment,
   'area': instance.area,
   'choice': instance.choice,
   'count': instance.count,

@@ -44,7 +44,8 @@ import {
   withDeadlockRetry,
 } from './db-errors.ts';
 import { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
-import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { invalid, ofLength, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { PLAN_BOOKING_PORT, type PlanBookingPort } from './plan-booking-port.ts';
 import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
 /** SHA-256 of the request as parsed, keys sorted. */
@@ -63,7 +64,7 @@ function requestHash(input: CreateAppointmentRequest): string {
 }
 
 /** A refusal a concurrent save of the same id may explain (then its replay answers). */
-const CONFLICTS = new Set(['slot_taken', 'shift_full', 'overbook_limit']);
+const CONFLICTS = new Set(['slot_taken', 'shift_full', 'overbook_limit', 'item_booked']);
 const isConflict = (err: unknown): boolean =>
   isDoubleBooking(err) ||
   isIdTaken(err) ||
@@ -84,6 +85,7 @@ export class BookingService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
     @Inject(FOLLOW_UP_PORT) private readonly followUps: FollowUpPort,
+    @Inject(PLAN_BOOKING_PORT) private readonly plans: PlanBookingPort,
   ) {}
 
   async create(
@@ -118,6 +120,11 @@ export class BookingService {
         if (visitId !== undefined) {
           await this.followUps.assertBookable(tx, who, { visitId, patientId: chart.id });
         }
+        // «حجز من الخطة» (B-02a criterion 23): their plans are held before the doctor's time is.
+        const itemIds = input.planItemIds;
+        if (itemIds !== undefined) {
+          await this.plans.assertBookable(tx, who, { itemIds, patientId: chart.id });
+        }
         const type = await bookingType(tx, input.typeId, input.doctorId, input.branchId);
         if (!type?.offered) throw invalid('body.typeId', 'not_offered');
         if (!(await isActiveDoctor(tx, input.doctorId))) {
@@ -129,7 +136,7 @@ export class BookingService {
           now: this.clock.now(),
           doctorId: input.doctorId,
           branchId: input.branchId,
-          type,
+          type: ofLength(type, input.durationMinutes),
           needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
           roomId: input.roomId,
           overbook: input.overbook,
@@ -149,6 +156,9 @@ export class BookingService {
         await joinTreatingDoctor(tx, scope, chart.id, input.doctorId, requestId);
         if (visitId !== undefined) {
           await this.followUps.booked(tx, who, { visitId, appointmentId: row.id }, requestId);
+        }
+        if (itemIds !== undefined) {
+          await this.plans.booked(tx, who, { itemIds, appointmentId: row.id });
         }
         // A-09-03: the confirmation and the reminders wait with the booking, or not at all.
         await appointmentTold(tx, 'booked', { row, now: this.clock.now() });
@@ -213,6 +223,7 @@ export class BookingService {
       branchId: input.branchId,
       typeId: input.typeId,
       source: input.source,
+      durationMinutes: input.durationMinutes ?? null,
       note: input.note === null || input.note === '' ? null : input.note,
       createHash: hash,
       createdBy: scope.userId,

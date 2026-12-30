@@ -3,6 +3,7 @@ export { shownPapersOf } from './app-paper-counts.ts';
 export { type AppPaper, AppPapers } from './app-papers.ts';
 export {
   auditedRead,
+  auditedReads,
   documentOpenedRow,
   keptRecord,
   plansViewRow,
@@ -17,9 +18,26 @@ export { findDocument, numberOf } from './documents-store.ts';
 export { seenAmong, visitWritten } from './left-visits.ts';
 export { OFFERS_PORT, type OffersPort } from './offers-port.ts';
 export { appDay } from './patient-app.ts';
+export {
+  PLAN_PAPERS_PORT,
+  type PlanPaper,
+  type PlanPapersPort,
+  type ReaderWhyNot,
+} from './plan-papers-port.ts';
 export { appointmentVisits } from './queue-visits.ts';
+export { changeRelease } from './release-change.ts';
+export { accountOf, isOwner, seenOf, standsInFor, withoutRelease } from './release-seen.ts';
+export {
+  findRelease,
+  type ReleaseRow,
+  releasesOf,
+  shownOffers,
+  writeRelease,
+} from './release-store.ts';
+export { mayRelease, releaseView } from './release-views.ts';
 export { DENTAL_PACK, isDentist } from './teeth-access.ts';
 export { ageOn, mouthOfChart } from './teeth-mouth.ts';
+export { listenerOf } from './teeth-release.service.ts';
 export {
   endSharing,
   type HealthAnswers as ToldAnswers,

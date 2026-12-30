@@ -64,6 +64,7 @@ const SAMPLED = [
   'POST /patient/consents/:id/end',
   'GET /patient/papers/:id',
   'GET /patient/papers/:id/file',
+  'POST /patient/papers/:id/answers',
   'GET /patient/persons/:id/health',
   'PUT /patient/persons/:id/health',
   'PUT /patient/persons/:id/health/sharing',

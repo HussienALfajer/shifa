@@ -174,6 +174,8 @@ enum ValidationIssueReason {
   idsMismatch('ids_mismatch'),
   @JsonValue('follow_up_patient')
   followUpPatient('follow_up_patient'),
+  @JsonValue('plan_patient')
+  planPatient('plan_patient'),
   @JsonValue('empty_visit')
   emptyVisit('empty_visit'),
   @JsonValue('missing_other_reason')

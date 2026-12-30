@@ -159,6 +159,8 @@ export const ValidationIssueReason = z
     'not_copied',
     'ids_mismatch',
     'follow_up_patient',
+    // B-02-04: a planned treatment of another patient
+    'plan_patient',
     // signing (A-07-07): a visit with no chief complaint and no diagnosis; an addendum's own
     // reason missing, or given with one of the list's
     'empty_visit',

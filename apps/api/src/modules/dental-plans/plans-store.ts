@@ -2,6 +2,7 @@
 // with its draft, each treatment that was ever offered under the terms in force, its latest offer.
 // Names, teeth, prices and reasons leave these rows into an audited answer alone.
 import {
+  type DentalAnswerName,
   type DentalAnswerWay,
   dentalAnswer,
   dentalAnswerItem,
@@ -88,6 +89,46 @@ export const plansOfChart = (tx: Tx, patientId: string): Promise<KeptPlan[]> =>
 
 export const plansById = (tx: Tx, id: string): Promise<KeptPlan[]> =>
   plansWhere(tx, eq(dentalPlan.id, id));
+
+export async function plansByIds(tx: Tx, ids: readonly string[]): Promise<Map<string, KeptPlan>> {
+  if (ids.length === 0) return new Map();
+  const plans = await plansWhere(tx, inArray(dentalPlan.id, [...new Set(ids)]));
+  return new Map(plans.map((p) => [p.row.id, p]));
+}
+
+/** What was ever offered of a plan, and the last word on each treatment under each offer. */
+export interface PlanHistory {
+  /** The oldest first. */
+  readonly offers: readonly OfferRow[];
+  readonly terms: readonly OfferItemRow[];
+  /** By the terms it was said of. */
+  readonly said: ReadonlyMap<string, DentalAnswerName>;
+}
+export async function historyOf(tx: Tx, planId: string): Promise<PlanHistory> {
+  const offers = await tx
+    .select()
+    .from(dentalOffer)
+    .where(eq(dentalOffer.planId, planId))
+    .orderBy(dentalOffer.version);
+  const terms = await tx.select().from(dentalOfferItem).where(eq(dentalOfferItem.planId, planId));
+  const { offerItemId, answer } = dentalAnswerItem;
+  const said = await tx
+    .select({ offerItemId, answer })
+    .from(dentalAnswerItem)
+    .innerJoin(dentalAnswer, eq(dentalAnswer.id, dentalAnswerItem.answerId))
+    .where(eq(dentalAnswer.planId, planId))
+    .orderBy(dentalAnswer.answersVersion);
+  return { offers, terms, said: new Map(said.map((s) => [s.offerItemId, s.answer])) };
+}
+
+export async function offersById(tx: Tx, ids: readonly string[]): Promise<Map<string, OfferRow>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(dentalOffer)
+    .where(inArray(dentalOffer.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, r]));
+}
 
 /** Offered plans of these branches where something accepted is neither done nor taken off. */
 export const plansAwaiting = (tx: Tx, branchIds: readonly string[]): Promise<KeptPlan[]> =>
@@ -236,6 +277,7 @@ export async function answersOf(tx: Tx, planIds: readonly string[]): Promise<Ans
       ),
     )
     .orderBy(dentalAnswerItem.id);
+  const byAnswer = Map.groupBy(said, (s) => s.answerId);
   return rows.map(({ answer: a, number }) => ({
     planId: a.planId,
     at: a.recordedAt,
@@ -246,8 +288,6 @@ export async function answersOf(tx: Tx, planIds: readonly string[]): Promise<Ans
       a.guardianName === null || a.guardianRelation === null
         ? null
         : { name: a.guardianName, relation: a.guardianRelation },
-    items: said
-      .filter((s) => s.answerId === a.id)
-      .map(({ id, answer: value }) => ({ id, answer: value })),
+    items: (byAnswer.get(a.id) ?? []).map(({ id, answer: value }) => ({ id, answer: value })),
   }));
 }

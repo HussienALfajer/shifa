@@ -107,6 +107,8 @@ export const TABLE_WORDS: Readonly<Record<string, string>> = {
   dental_plan_item: 'علاجات الخطط: حال كل علاج الآن وجواب المريض عنه',
   dental_answer: 'أجوبة المرضى عن الخطط: كيف أجاب كل مريض ومتى',
   dental_answer_item: 'تفصيل الأجوبة: ما قاله المريض عن كل علاج',
+  dental_app_answer: 'أجوبة التطبيق: ما أجاب به المريض من هاتفه، ومن تابعه من العيادة',
+  dental_item_booking: 'حجوزات الخطط: لأي علاج حُجز كل موعد',
   attachment: 'المرفقات: ملفات كل مريض ونوعها وتاريخها',
   prescription: 'الوصفات: وصفة كل زيارة',
   prescription_line: 'أدوية الوصفات: كل دواء وجرعته ومدته',

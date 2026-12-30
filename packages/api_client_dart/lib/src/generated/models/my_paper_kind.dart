@@ -19,7 +19,9 @@ enum MyPaperKind {
   @JsonValue('attachment')
   attachment('attachment'),
   @JsonValue('teeth')
-  teeth('teeth');
+  teeth('teeth'),
+  @JsonValue('plan')
+  plan('plan');
 
   const MyPaperKind(this.json);
 

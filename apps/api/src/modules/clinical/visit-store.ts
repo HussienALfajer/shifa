@@ -214,7 +214,8 @@ export async function writeSection(
 /** One audit row of a clinical write: the visit is the target; ids, keys and versions only. */
 export async function auditVisit(
   tx: Tx,
-  actor: ClinicalActor,
+  /** `userId` null: the patient, from their app. */
+  actor: Pick<ClinicalActor, 'tenantId' | 'requestId'> & { readonly userId: string | null },
   event: AuditEventName,
   visitId: string,
   data: Record<string, string | number | boolean | null | readonly string[]>,

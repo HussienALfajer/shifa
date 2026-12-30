@@ -16,6 +16,13 @@ Tests written first: journeys: sent, answered, handled, booked; a missed appoint
 Estimated hand-written lines: ~4,000.
 Reviewers: `reviewer`, `critic`.
 
+## From B-02-04
+- **Moving an appointment booked from a plan:** when its length differs from its type's, pass `durationMinutes` (end minus start) to `GET /scheduling/free-time`, otherwise the page offers times that are too short (409 on saving).
+- **Booking:** `planItemIds[]` and `durationMinutes` go together; `durationMinutes` alone is a 400. A 409 `item_booked` or `item_not_accepted` names the treatments in `itemIds`: read the plans again.
+- **`GET /billing/plan-answers` and `GET /home`** may be polled with the background mark; there is no live signal.
+- `DeskPlan.dentistMemberId` is null when the dentist left: choose another. `net` is absent for who sees no amounts.
+- 409 `already_handled` carries `answerHandled` (`at`, `byName`).
+
 ## Decisions
 None yet.
 

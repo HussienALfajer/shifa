@@ -1,0 +1,1290 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e893e77f-fb7a-4c39-a8ef-e1139f9ed803",
+  "prevIds": [
+    "01426b73-b345-4ea0-955c-9cd4f85c51e0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_app_answer"
+      ],
+      "writes": [
+        "s|tbl|public.dental_app_answer",
+        "n|tbl|public.dental_app_answer",
+        "e|tbl|public.dental_app_answer",
+        "n|rel|public.dental_app_answer",
+        "n|type|public.dental_app_answer",
+        "n|rel|public.dental_app_answer_pkey",
+        "n|rel|public.dental_app_answer_tenant_id_account_id_command_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_item_booking"
+      ],
+      "writes": [
+        "s|tbl|public.dental_item_booking",
+        "n|tbl|public.dental_item_booking",
+        "e|tbl|public.dental_item_booking",
+        "n|rel|public.dental_item_booking",
+        "n|type|public.dental_item_booking",
+        "n|rel|public.dental_item_booking_pkey",
+        "n|rel|public.dental_item_booking_tenant_id_appointment_id_item_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "duration_minutes"
+      ],
+      "writes": [
+        "s|col|public.appointment.duration_minutes",
+        "n|col|public.appointment.duration_minutes",
+        "e|col|public.appointment.duration_minutes"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release",
+        "plan_id"
+      ],
+      "writes": [
+        "s|col|public.patient_release.plan_id",
+        "n|col|public.patient_release.plan_id",
+        "e|col|public.patient_release.plan_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_release_version",
+        "offer_id"
+      ],
+      "writes": [
+        "s|col|public.patient_release_version.offer_id",
+        "n|col|public.patient_release_version.offer_id",
+        "e|col|public.patient_release_version.offer_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_release",
+        "patient_release_tenant_id_plan_id_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_release_tenant_id_plan_id_key",
+        "n|idx|public.patient_release_tenant_id_plan_id_key",
+        "e|idx|public.patient_release_tenant_id_plan_id_key",
+        "n|rel|public.patient_release_tenant_id_plan_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.plan_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_app_answer",
+        "dental_app_answer_tenant_id_plan_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_app_answer_tenant_id_plan_id_idx",
+        "n|idx|public.dental_app_answer_tenant_id_plan_id_idx",
+        "e|idx|public.dental_app_answer_tenant_id_plan_id_idx",
+        "n|rel|public.dental_app_answer_tenant_id_plan_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_app_answer",
+        "n|sch|public",
+        "n|col|public.dental_app_answer.tenant_id",
+        "n|col|public.dental_app_answer.plan_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_app_answer",
+        "dental_app_answer_tenant_id_waiting_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_app_answer_tenant_id_waiting_idx",
+        "n|idx|public.dental_app_answer_tenant_id_waiting_idx",
+        "e|idx|public.dental_app_answer_tenant_id_waiting_idx",
+        "n|rel|public.dental_app_answer_tenant_id_waiting_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_app_answer",
+        "n|sch|public",
+        "n|col|public.dental_app_answer.tenant_id",
+        "n|col|public.dental_app_answer.plan_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_item_booking",
+        "dental_item_booking_tenant_id_plan_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_item_booking_tenant_id_plan_id_idx",
+        "n|idx|public.dental_item_booking_tenant_id_plan_id_idx",
+        "e|idx|public.dental_item_booking_tenant_id_plan_id_idx",
+        "n|rel|public.dental_item_booking_tenant_id_plan_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_item_booking",
+        "n|sch|public",
+        "n|col|public.dental_item_booking.tenant_id",
+        "n|col|public.dental_item_booking.plan_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release"
+      ],
+      "writes": [
+        "s|fk|public.patient_release.patient_release_plan_fk",
+        "n|fk|public.patient_release.patient_release_plan_fk",
+        "e|fk|public.patient_release.patient_release_plan_fk",
+        "n|con|public.patient_release.patient_release_plan_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|tbl|public.dental_plan",
+        "n|sch|public",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.plan_id",
+        "n|col|public.dental_plan.tenant_id",
+        "n|col|public.dental_plan.id",
+        "e|uniqueness|public.dental_plan.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release_version"
+      ],
+      "writes": [
+        "s|fk|public.patient_release_version.patient_release_version_offer_fk",
+        "n|fk|public.patient_release_version.patient_release_version_offer_fk",
+        "e|fk|public.patient_release_version.patient_release_version_offer_fk",
+        "n|con|public.patient_release_version.patient_release_version_offer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public",
+        "n|tbl|public.dental_offer",
+        "n|sch|public",
+        "n|col|public.patient_release_version.tenant_id",
+        "n|col|public.patient_release_version.offer_id",
+        "n|col|public.dental_offer.tenant_id",
+        "n|col|public.dental_offer.id",
+        "e|uniqueness|public.dental_offer.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_app_answer"
+      ],
+      "writes": [
+        "s|fk|public.dental_app_answer.dental_app_answer_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_app_answer.dental_app_answer_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_app_answer.dental_app_answer_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_app_answer.dental_app_answer_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_app_answer",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_app_answer.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_app_answer"
+      ],
+      "writes": [
+        "s|fk|public.dental_app_answer.dental_app_answer_answer_fk",
+        "n|fk|public.dental_app_answer.dental_app_answer_answer_fk",
+        "e|fk|public.dental_app_answer.dental_app_answer_answer_fk",
+        "n|con|public.dental_app_answer.dental_app_answer_answer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_app_answer",
+        "n|sch|public",
+        "n|tbl|public.dental_answer",
+        "n|sch|public",
+        "n|col|public.dental_app_answer.tenant_id",
+        "n|col|public.dental_app_answer.answer_id",
+        "n|col|public.dental_answer.tenant_id",
+        "n|col|public.dental_answer.id",
+        "e|uniqueness|public.dental_answer.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_app_answer"
+      ],
+      "writes": [
+        "s|fk|public.dental_app_answer.dental_app_answer_plan_fk",
+        "n|fk|public.dental_app_answer.dental_app_answer_plan_fk",
+        "e|fk|public.dental_app_answer.dental_app_answer_plan_fk",
+        "n|con|public.dental_app_answer.dental_app_answer_plan_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_app_answer",
+        "n|sch|public",
+        "n|tbl|public.dental_plan",
+        "n|sch|public",
+        "n|col|public.dental_app_answer.tenant_id",
+        "n|col|public.dental_app_answer.plan_id",
+        "n|col|public.dental_plan.tenant_id",
+        "n|col|public.dental_plan.id",
+        "e|uniqueness|public.dental_plan.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_item_booking"
+      ],
+      "writes": [
+        "s|fk|public.dental_item_booking.dental_item_booking_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_item_booking.dental_item_booking_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_item_booking.dental_item_booking_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_item_booking.dental_item_booking_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_item_booking",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_item_booking.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_item_booking"
+      ],
+      "writes": [
+        "s|fk|public.dental_item_booking.dental_item_booking_item_fk",
+        "n|fk|public.dental_item_booking.dental_item_booking_item_fk",
+        "e|fk|public.dental_item_booking.dental_item_booking_item_fk",
+        "n|con|public.dental_item_booking.dental_item_booking_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_item_booking",
+        "n|sch|public",
+        "n|tbl|public.dental_plan_item",
+        "n|sch|public",
+        "n|col|public.dental_item_booking.tenant_id",
+        "n|col|public.dental_item_booking.item_id",
+        "n|col|public.dental_plan_item.tenant_id",
+        "n|col|public.dental_plan_item.id",
+        "e|uniqueness|public.dental_plan_item.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_item_booking"
+      ],
+      "writes": [
+        "s|fk|public.dental_item_booking.dental_item_booking_plan_fk",
+        "n|fk|public.dental_item_booking.dental_item_booking_plan_fk",
+        "e|fk|public.dental_item_booking.dental_item_booking_plan_fk",
+        "n|con|public.dental_item_booking.dental_item_booking_plan_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_item_booking",
+        "n|sch|public",
+        "n|tbl|public.dental_plan",
+        "n|sch|public",
+        "n|col|public.dental_item_booking.tenant_id",
+        "n|col|public.dental_item_booking.plan_id",
+        "n|col|public.dental_plan.tenant_id",
+        "n|col|public.dental_plan.id",
+        "e|uniqueness|public.dental_plan.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_item_booking"
+      ],
+      "writes": [
+        "s|fk|public.dental_item_booking.dental_item_booking_appointment_fk",
+        "n|fk|public.dental_item_booking.dental_item_booking_appointment_fk",
+        "e|fk|public.dental_item_booking.dental_item_booking_appointment_fk",
+        "n|con|public.dental_item_booking.dental_item_booking_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_item_booking",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.dental_item_booking.tenant_id",
+        "n|col|public.dental_item_booking.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_duration_check",
+        "n|ck|public.appointment.appointment_duration_check",
+        "e|ck|public.appointment.appointment_duration_check",
+        "n|con|public.appointment.appointment_duration_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.duration_minutes"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release_version"
+      ],
+      "writes": [
+        "s|ck|public.patient_release_version.patient_release_version_offer_check",
+        "n|ck|public.patient_release_version.patient_release_version_offer_check",
+        "e|ck|public.patient_release_version.patient_release_version_offer_check",
+        "n|con|public.patient_release_version.patient_release_version_offer_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release_version",
+        "n|sch|public",
+        "n|col|public.patient_release_version.offer_id",
+        "n|col|public.patient_release_version.state",
+        "n|col|public.patient_release_version.mouth",
+        "n|col|public.patient_release_version.found"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "618b191c0037d149"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_release"
+      ],
+      "writes": [
+        "s|ck|public.patient_release.patient_release_subject_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.patient_release.subject",
+        "n|col|public.patient_release.document_id",
+        "n|col|public.patient_release.attachment_id",
+        "n|col|public.patient_release.visit_id",
+        "n|col|public.patient_release.patient_id",
+        "n|col|public.patient_release.plan_id",
+        "e|col|public.patient_release.subject",
+        "e|col|public.patient_release.document_id",
+        "e|col|public.patient_release.attachment_id",
+        "e|col|public.patient_release.visit_id",
+        "e|col|public.patient_release.patient_id"
+      ],
+      "sqlHash": "2872c96a869b4891"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_app_answer",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_item_booking",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "duration_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "plan_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "offer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "answer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "plan_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "lock",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "handled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "handled_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "handled_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "plan_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "booked_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "booked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "patient_release_tenant_id_plan_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"plan_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_tenant_id_plan_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_tenant_id_waiting_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"handled_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_tenant_id_plan_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release",
+        "name": "patient_release_plan_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "patient_release_version_offer_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "offer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_offer",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_answer_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "answer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_answer",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_plan_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_item_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan_item",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_plan_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_pkey",
+        "columns": [
+          "tenant_id",
+          "answer_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_tenant_id_account_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "account_id",
+          "command_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_item_booking",
+        "name": "dental_item_booking_tenant_id_appointment_id_item_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id",
+          "item_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_duration_check",
+        "value": "\"duration_minutes\" is null or \"duration_minutes\" between 5 and 480",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_release_version",
+        "name": "patient_release_version_offer_check",
+        "value": "\"offer_id\" is null or (\"state\" = 'shown' and \"mouth\" is null and \"found\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_app_answer",
+        "name": "dental_app_answer_check",
+        "value": "\"body\" ~ '^[0-9a-f]{64}$' and \"lock\" in ('off', 'proven') and num_nulls(\"handled_at\", \"handled_by\", \"handled_command_id\") in (0, 3)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply', 'follow_up_plan', 'release_document', 'release_attachment', 'release_summary', 'release_withdraw', 'teeth_write', 'teeth_issue', 'release_teeth', 'dental_plan', 'release_plan')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"patient_release\",\"patient_release_subject_check\"]",
+      "set": {
+        "value": "\"subject\" in ('document', 'attachment', 'summary', 'teeth', 'plan') and (\"subject\" = 'document') = (\"document_id\" is not null) and (\"subject\" = 'attachment') = (\"attachment_id\" is not null) and (\"subject\" = 'summary') = (\"visit_id\" is not null) and (\"subject\" = 'teeth') = (\"patient_id\" is not null) and (\"subject\" = 'plan') = (\"plan_id\" is not null)"
+      }
+    }
+  ]
+}

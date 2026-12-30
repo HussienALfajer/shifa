@@ -108,6 +108,7 @@ export const PUBLIC_PAGE_PATHS = [
   '/patient/links/{id}',
   '/patient/papers',
   '/patient/papers/{id}',
+  '/patient/papers/{id}/answers',
   '/patient/papers/{id}/file',
   '/patient/persons/self',
   '/patient/persons/{id}',

@@ -126,6 +126,8 @@ export const appointment = pgTable(
     endsAt: at('ends_at').notNull(),
     /** The end with the type's buffer: the doctor and the room are busy until then. */
     bufferUntil: at('buffer_until').notNull(),
+    /** B-02-04: its own length, booked for treatments of a dental plan; null: its type's. */
+    durationMinutes: integer('duration_minutes'),
     status: text('status')
       .$type<(typeof APPOINTMENT_STATUSES)[number]>()
       .notNull()
@@ -198,6 +200,10 @@ export const appointment = pgTable(
       .where(sql`${t.queueNumber} is not null`),
     check('appointment_ends_at_check', sql`${t.endsAt} > ${t.startsAt}`),
     check('appointment_buffer_until_check', sql`${t.bufferUntil} >= ${t.endsAt}`),
+    check(
+      'appointment_duration_check',
+      sql`${t.durationMinutes} is null or ${t.durationMinutes} between 5 and 480`,
+    ),
     check('appointment_status_check', sql`${t.status} in (${sql.raw(keys(APPOINTMENT_STATUSES))})`),
     check('appointment_source_check', sql`${t.source} in (${sql.raw(keys(APPOINTMENT_SOURCES))})`),
     check(

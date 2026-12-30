@@ -13,6 +13,7 @@ import {
   mayRead,
   mayWrite,
   rolesIn,
+  visibleRecord,
   writableRecord,
 } from '../clinical/index.ts';
 import { featureOn } from '../entitlements/index.ts';
@@ -33,14 +34,16 @@ export const acceptsIn = (who: ClinicalWho, branchId: string): boolean =>
 /** What the member may do with plans, before any one of them is looked at. */
 export interface PlanMember {
   readonly who: ClinicalWho;
-  /** Their membership, where they are a dentist here. */
+  /** Their membership; null in a support session. */
+  readonly me: string | null;
+  /** The same, where they are a dentist here. */
   readonly dentist: string | null;
   readonly pack: boolean;
 }
 export async function planMember(tx: Tx, who: ClinicalWho, now: Date): Promise<PlanMember> {
   const me = await memberOfUser(tx, who.scope.userId);
   return {
-    who,
+    ...{ who, me },
     dentist: me !== null && (await isDentist(tx, me)) ? me : null,
     pack: await featureOn(tx, who.scope.tenantId, DENTAL_PACK, now),
   };
@@ -63,7 +66,7 @@ export async function planWriter(
 }
 
 /** The chart, its mouth, then the plan: a merge that was faster took the plan along, so again. */
-async function holdPlan(tx: Tx, id: string): Promise<PlanRow> {
+export async function holdPlan(tx: Tx, id: string): Promise<PlanRow> {
   let row = await findPlan(tx, id);
   for (let hop = 0; row && hop < 5; hop += 1) {
     const { patientId } = row;
@@ -87,6 +90,12 @@ export interface HeldPlan {
 export async function planToWrite(tx: Tx, who: ClinicalWho, id: string): Promise<HeldPlan> {
   const row = await holdPlan(tx, id);
   return { row, chart: await writableRecord(tx, who, row.patientId) };
+}
+
+/** The same for what its patient sees of it: of an archived chart too, which says why not. */
+export async function planToRelease(tx: Tx, who: ClinicalWho, id: string): Promise<HeldPlan> {
+  const row = await holdPlan(tx, id);
+  return { row, chart: await visibleRecord(tx, who, row.patientId) };
 }
 
 /** The same for an answer, by whoever records one in its branch, the notes theirs to read or not. */

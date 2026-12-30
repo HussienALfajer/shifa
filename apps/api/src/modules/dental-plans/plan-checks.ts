@@ -40,7 +40,15 @@ export function invalid(path: string, reason: NonNullable<ValidationIssue['reaso
   return new RequestValidationError([{ path, code: 'custom', reason }]);
 }
 export function conflict(
-  code: 'record_held' | 'record_changed' | 'record_ended' | 'service_off' | 'item_done',
+  code:
+    | 'record_held'
+    | 'record_changed'
+    | 'record_ended'
+    | 'service_off'
+    | 'item_done'
+    | 'item_not_accepted'
+    | 'item_booked'
+    | 'already_handled',
   figures: ErrorFigures,
 ): ApiError {
   const error = new ApiError(409, code);

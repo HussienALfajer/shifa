@@ -23,6 +23,9 @@ Home _$HomeFromJson(Map<String, dynamic> json) => Home(
   mine: json['mine'] == null
       ? null
       : HomeQueue.fromJson(json['mine'] as Map<String, dynamic>),
+  planAnswers: json['planAnswers'] == null
+      ? null
+      : HomePlanAnswers.fromJson(json['planAnswers'] as Map<String, dynamic>),
   queue: json['queue'] == null
       ? null
       : HomeQueue.fromJson(json['queue'] as Map<String, dynamic>),
@@ -46,6 +49,7 @@ Map<String, dynamic> _$HomeToJson(Home instance) => <String, dynamic>{
   'generatedAt': instance.generatedAt.toIso8601String(),
   'main': instance.main,
   'mine': instance.mine,
+  'planAnswers': instance.planAnswers,
   'queue': instance.queue,
   'received': instance.received,
   'second': instance.second,
@@ -59,6 +63,7 @@ const _$HomePartEnumMap = {
   HomePart.queue: 'queue',
   HomePart.billing: 'billing',
   HomePart.waiting: 'waiting',
+  HomePart.planAnswers: 'plan_answers',
   HomePart.branches: 'branches',
   HomePart.setup: 'setup',
 };

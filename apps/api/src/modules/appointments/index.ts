@@ -4,6 +4,7 @@ export { absences, LOOK_BACK_MS } from './absence.ts';
 export {
   type AppointmentRow,
   activeByOccurrence,
+  appointmentsOf,
   cardsOf,
   findAppointment,
   insertAppointment,
@@ -29,7 +30,7 @@ export {
   isMergedChart,
   withDeadlockRetry,
 } from './db-errors.ts';
-export { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
+export { FOLLOW_UP_PORT, type FollowUpPort, type FollowUpWho } from './follow-up-port.ts';
 export { expectedAt } from './free-time.ts';
 export {
   type FreeTimeContext,
@@ -70,6 +71,7 @@ export {
 } from './online-holds.ts';
 export { patientMarks } from './patient-answers.ts';
 export { type Place, type Placed, placeQueue, placeSlot, takeTurns } from './placement.ts';
+export { PLAN_BOOKING_PORT, type PlanBookingPort } from './plan-booking-port.ts';
 export {
   type DoneVisit,
   delaysByQueue,

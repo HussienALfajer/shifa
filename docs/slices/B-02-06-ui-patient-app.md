@@ -18,6 +18,13 @@ Tests written first: widget tests of each state and refusal; goldens of the main
 Estimated hand-written lines: ~4,500.
 Reviewers: `reviewer`, `critic` on screenshots.
 
+## From B-02-04
+- **The version decides:** the API sends the kind `plan` from 0.3.0 on (`PLANS_SINCE` in `apps/api/src/config/patient-app.ts`). Raise the app's version with this slice. Until then `paper.dart` reads the kind as unknown.
+- **`whyNot` has two reasons the drawings do not show:** `guardian_needed` (a holder under 18, or a child added by another relation) and `call_clinic` (the clinic is suspended; with its phone). They need words of their own, near `app-other`.
+- A refusal about the plan carries `planCopy`: show it and keep the choices on what did not change. 409 `record_held` and `currency_off` come without it: «راجع العيادة».
+- `lockProven` is null while the lock is off, true once passed; false is refused with `lock_needed`.
+- `appointment` stays on a treatment that was taken back while its appointment stands; `stillBooked[]` names it once more in the answer.
+
 ## Decisions
 None yet.
 

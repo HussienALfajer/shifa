@@ -28,6 +28,7 @@ import { owePdf, pdfsOf } from './document-copies-store.ts';
 import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { type DocumentRow, findDocument, numberOf } from './documents-store.ts';
+import { PLAN_PAPERS_PORT, type PlanPapersPort, type ReaderWhyNot } from './plan-papers-port.ts';
 import type { ReleaseRow } from './release-store.ts';
 
 type Head = Omit<Paper, 'personId' | 'linkId' | 'clinicName'>;
@@ -40,7 +41,10 @@ export interface AppPaper {
   at: Date;
   head: Head;
 }
-export type PaperBody = Pick<PaperDetail, 'number' | 'lines' | 'summary' | 'mouth' | 'file'>;
+export type PaperBody = Pick<
+  PaperDetail,
+  'number' | 'lines' | 'summary' | 'mouth' | 'plan' | 'file'
+>;
 
 /** A marked copy: as long as a reader needs between the head and the file, and a second look. */
 const KEPT_MS = 15 * 60_000;
@@ -63,6 +67,7 @@ export class AppPapers {
     @Inject(PdfRenderer) private readonly renderer: PdfRenderer,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+    @Inject(PLAN_PAPERS_PORT) private readonly plans: PlanPapersPort,
   ) {}
 
   /** The papers of these releases that are shown, in no order. */
@@ -80,12 +85,14 @@ export class AppPapers {
       state: 'valid' as const,
       replacedBy: null,
       editedAt: null,
+      mark: null,
     });
     return [
       ...(await this.#documents(tx, releases, base)),
       ...(await this.#attachments(tx, releases, base)),
       ...(await this.#summaries(tx, releases, base)),
       ...(await this.#mouths(tx, releases, base)),
+      ...(await this.#plans(tx, releases, base)),
     ];
   }
 
@@ -109,8 +116,7 @@ export class AppPapers {
       rows.map((r) => r.doctorMemberId),
     );
     return rows.flatMap((row) => {
-      // Never released (the database refuses them): the mouth has a way of its own, and an offer of
-      // a plan shows its prices, which the app has no place for yet (B-02-09).
+      // Never released (the database refuses them): the mouth and a plan have ways of their own.
       if (row.kind === 'dental_chart' || row.kind === 'dental_offer') return [];
       const release = releaseIn(of, row.id);
       // Its replacement, once the patient sees that one too.
@@ -202,6 +208,24 @@ export class AppPapers {
     });
   }
 
+  /** The plan of treatment its dentist sent, as one of its offers (B-02-04). */
+  async #plans(tx: Tx, releases: ReleaseRow[], base: Base): Promise<AppPaper[]> {
+    const of = releases.filter((r) => r.planId !== null);
+    if (of.length === 0) return [];
+    const papers = await this.plans.papers(tx, of);
+    return of.map((release) => {
+      const paper = papers.get(release.id);
+      if (!paper) throw new Error('a plan that was sent and not found');
+      const { patientId, doctorName, date, mark } = paper;
+      const own = base(release);
+      const head: Head = {
+        ...{ ...own, kind: 'plan', doctorName, date },
+        mark: mark ?? (own.isNew ? 'new' : null),
+      };
+      return { release, patientId, at: release.at, head };
+    });
+  }
+
   /**
    * The rest of one paper. A document whose copy is not made yet says so by its file's null hash, and
    * its copy is asked for again; so does a marked copy that could not be made now.
@@ -210,9 +234,15 @@ export class AppPapers {
     scope: RequestScope,
     run: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>,
     { release }: AppPaper,
-    at: Date,
+    /** `reader`: why they may not answer a plan, if so. */
+    { at, reader }: { at: Date; reader: ReaderWhyNot },
   ): Promise<PaperBody> {
-    const none: PaperBody = { number: null, lines: [], summary: null, mouth: null, file: null };
+    const none: PaperBody = {
+      ...{ number: null, lines: [], summary: null, mouth: null, plan: null, file: null },
+    };
+    if (release.planId !== null) {
+      return { ...none, plan: await run((tx) => this.plans.copy(tx, release, reader)) };
+    }
     if (release.patientId !== null) {
       const sent = (await run((tx) => mouthsOf(tx, [release]))).get(release.id);
       if (!sent) throw new Error('a mouth without its copy');

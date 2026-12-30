@@ -18,7 +18,7 @@ export const HomeSecond = z.enum(['reports', 'papers']).meta({ id: 'HomeSecond' 
 export type HomeSecond = z.infer<typeof HomeSecond>;
 
 export const HomePart = z
-  .enum(['mine', 'queue', 'billing', 'waiting', 'branches', 'setup'])
+  .enum(['mine', 'queue', 'billing', 'waiting', 'plan_answers', 'branches', 'setup'])
   .meta({ id: 'HomePart' });
 export type HomePart = z.infer<typeof HomePart>;
 
@@ -84,6 +84,25 @@ export type HomeItemParts = z.infer<typeof HomeItemParts>;
 export const HomeItemBranch = z
   .object({ branchId: z.uuid(), count: count.min(1) })
   .meta({ id: 'HomeItemBranch' });
+
+/**
+ * «ردود جديدة من التطبيق» (B-02a criterion 20): of reception and the owner, where the clinic has
+ * such answers. Beside `waiting`, so that an older page is as it was.
+ */
+export const HomePlanAnswers = z
+  .object({
+    /** Patients' answers nobody followed up; never 0. */
+    count: count.min(1),
+    /** Those that took back a treatment whose appointment stands. */
+    takesBack: count,
+    /** The nearest of those appointments. */
+    nextBooked: z.iso.datetime().nullable(),
+    oldestAt: z.iso.datetime(),
+    /** The branches they wait in, in the order of `Home.branches`. */
+    branches: z.array(HomeItemBranch),
+  })
+  .meta({ id: 'HomePlanAnswers' });
+export type HomePlanAnswers = z.infer<typeof HomePlanAnswers>;
 
 export const HomeItem = z
   .object({
@@ -155,6 +174,8 @@ export const Home = z
     /** «المقبوض اليوم» may be asked for: `GET /reports/revenue?period=today`. */
     received: z.boolean(),
     waiting: z.array(HomeItem),
+    /** Null: none waits, or the reader does not take answers. */
+    planAnswers: HomePlanAnswers.nullable(),
     /** A line for each branch in «كل الفروع»; empty for one branch and for a solo clinic. */
     branches: z.array(HomeBranch),
     /** Null for anyone but an owner, and once every step is done. */

@@ -16,6 +16,19 @@ export const DENTAL_PLAN_ERRORS = [
   'plan_stopped',
   'item_done',
   'currency_off',
+  // the app (B-02-04): a plan never offered; an answer while the clinic has a newer offer it did not
+  // send, about another adult, of a holder under 18, or without the lock passed again
+  'not_offered',
+  'newer_not_sent',
+  'other_adult',
+  'guardian_needed',
+  'lock_needed',
+  // reception (B-02-04): booking a treatment the patient has not accepted, or one that has a
+  // standing appointment (with `itemIds`); an answer another member followed up (with
+  // `answerHandled`)
+  'item_not_accepted',
+  'item_booked',
+  'already_handled',
   // billing settings: a currency switched off that accepted treatments hold (with `plans`)
   'currency_in_use',
 ] as const;

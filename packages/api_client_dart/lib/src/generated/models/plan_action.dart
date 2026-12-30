@@ -12,6 +12,8 @@ enum PlanAction {
   offer('offer'),
   @JsonValue('answer')
   answer('answer'),
+  @JsonValue('send')
+  send('send'),
   @JsonValue('stop')
   stop('stop'),
   @JsonValue('take_over')

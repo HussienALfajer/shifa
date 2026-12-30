@@ -21,7 +21,7 @@ import {
 } from '@shifa/db';
 import { and, asc, eq, inArray, lte } from 'drizzle-orm';
 import { patientScope, TenantDb } from '../../access/index.ts';
-import { knowsTeeth } from '../../config/patient-app.ts';
+import { KNOWS_KIND } from '../../config/patient-app.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { describeError } from '../../platform/errors.ts';
@@ -268,6 +268,6 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
       if ((await shown(reader.accountId))?.head.isNew) followers.push(reader);
     }
     const line = { subject: null, target: { kind: 'paper' as const, id } };
-    return { followers, line, shownBy: paper.head.kind === 'teeth' ? knowsTeeth : undefined };
+    return { followers, line, shownBy: KNOWS_KIND[paper.head.kind] };
   }
 }

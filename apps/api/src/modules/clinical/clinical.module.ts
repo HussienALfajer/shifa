@@ -5,7 +5,7 @@
 // (the guard's scope); the clock from identity. Global: it provides the realtime module's
 // VISIT_CHANNELS_PORT, the appointments module's FOLLOW_UP_PORT, billing's VISIT_INVOICES_PORT and
 // messaging's UNBOOKED_FOLLOW_UPS_PORT. The dental plans build on it (B-02-02), and provide its
-// OFFERS_PORT.
+// OFFERS_PORT and PLAN_PAPERS_PORT.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { FOLLOW_UP_PORT } from '../appointments/index.ts';
 import { VISIT_INVOICES_PORT } from '../billing/index.ts';

@@ -739,6 +739,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/patients/{id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patient’s offered plans as reception sees them (one audit row) */
+        get: operations["billingPatientPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/patients/{patientId}/balance": {
         parameters: {
             query?: never;
@@ -801,6 +818,40 @@ export interface paths {
         put?: never;
         /** The server’s lines of a payment and the change the drawer cannot cover */
         post: operations["billingPaymentPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/plan-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What patients answered from the app and nobody followed up yet */
+        get: operations["billingPlanAnswers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/plan-answers/{id}/handled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** «تمت متابعته»: this answer and those before it leave the list */
+        post: operations["billingPlanAnswerHandled"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2635,6 +2686,57 @@ export interface paths {
         get: operations["clinicalPlanPaper"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send the latest offer to the patient’s app */
+        put: operations["clinicalPlanSend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/release/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest offer as the patient would read it (one audit row); nothing is sent */
+        get: operations["clinicalPlanReleasePreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinical/plans/{id}/release/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the plan back from the patient’s app; what was answered stays */
+        post: operations["clinicalPlanWithdraw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5550,6 +5652,23 @@ export interface paths {
         get: operations["patientPaper"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/papers/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the patient accepts, refuses or has not decided of a plan (audited) */
+        post: operations["patientPaperAnswer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9774,8 +9893,21 @@ export interface components {
         AnnouncementStatus: "scheduled" | "active" | "ended";
         /** @enum {string} */
         AnnouncementTarget: "all" | "selected";
+        AnswerHandled: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+        };
         /** @enum {string} */
         AnswerHow: "signed" | "spoken" | "app";
+        AnswerPaperRequest: {
+            answersVersion: number;
+            /** Format: uuid */
+            commandId: string;
+            items: components["schemas"]["PlanAnswerInput"][];
+            lockProven: boolean | null;
+            offerNumber: string;
+        };
         AnswerPlanRequest: {
             answersVersion: number;
             /** Format: uuid */
@@ -9785,6 +9917,42 @@ export interface components {
             items: components["schemas"]["PlanAnswerInput"][];
             offerNumber: components["schemas"]["DocumentNumber"];
             signature: components["schemas"]["PlanSignature"] | null;
+        };
+        AppAnswerItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            teeth: components["schemas"]["ToothNumber"][];
+        };
+        AppAnswerPatient: {
+            fileNumber: number;
+            /** Format: uuid */
+            id: string;
+            name: string | null;
+            sex: components["schemas"]["Sex"];
+        };
+        AppAnswerRow: {
+            asked: number;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            branchId: string;
+            guardian: components["schemas"]["PlanGuardian"] | null;
+            /** Format: uuid */
+            id: string;
+            no: components["schemas"]["AppAnswerItem"][];
+            open: components["schemas"]["AppAnswerItem"][];
+            patient: components["schemas"]["AppAnswerPatient"];
+            phone: string | null;
+            /** Format: uuid */
+            planId: string;
+            takesBack: components["schemas"]["PlanItemBooking"] | null;
+            whole: boolean;
+            yes: components["schemas"]["AppAnswerItem"][];
+        };
+        AppAnswers: {
+            count: number;
+            rows: components["schemas"]["AppAnswerRow"][];
         };
         AppConfig: {
             latest: string;
@@ -11503,6 +11671,7 @@ export interface components {
             branchId: string;
             /** Format: uuid */
             doctorId: string;
+            durationMinutes?: number;
             /** Format: uuid */
             followUpOfVisitId?: string;
             /** Format: uuid */
@@ -11511,6 +11680,7 @@ export interface components {
             overbook: boolean;
             /** Format: uuid */
             patientId: string;
+            planItemIds?: string[];
             queue: components["schemas"]["QueueChoice"] | null;
             roomId: string | null;
             source: components["schemas"]["BookingSource"];
@@ -11749,6 +11919,7 @@ export interface components {
             allowed: components["schemas"]["PlanAction"][];
             answers: components["schemas"]["PlanAnswerRow"][];
             answersVersion: number;
+            app: components["schemas"]["PlanRelease"];
             /** Format: uuid */
             branchId: string;
             dentist: components["schemas"]["PlanDentist"];
@@ -11794,12 +11965,22 @@ export interface components {
             dentition: components["schemas"]["Dentition"];
             milkTeeth: components["schemas"]["ToothNumber"][];
         };
+        DeskAnswer: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            how: components["schemas"]["AnswerHow"];
+        };
         DeskItem: {
+            appointment: components["schemas"]["PlanItemBooking"] | null;
             area: components["schemas"]["MouthArea"] | null;
+            before?: components["schemas"]["Money"] | null;
             choice: components["schemas"]["PlanChoice"] | null;
+            doneOn: string | null;
             /** Format: uuid */
             id: string;
             minutes: number;
+            missedAt: string | null;
             name: string;
             net?: components["schemas"]["Money"];
             phase: number;
@@ -11807,9 +11988,11 @@ export interface components {
             teeth: components["schemas"]["ToothNumber"][];
         };
         DeskPlan: {
+            answered: components["schemas"]["DeskAnswer"] | null;
             answersVersion: number;
             /** Format: uuid */
             branchId: string;
+            dentistMemberId: string | null;
             dentistName: string;
             /** Format: uuid */
             documentId: string;
@@ -11822,6 +12005,9 @@ export interface components {
             state: components["schemas"]["PlanState"];
             totals?: components["schemas"]["PlanTotal"][];
             validUntil: string;
+        };
+        DeskPlans: {
+            plans: components["schemas"]["DeskPlan"][];
         };
         /** @enum {string} */
         DeviceBattery: "free" | "restricted" | "unknown";
@@ -12170,6 +12356,7 @@ export interface components {
         };
         ErrorBody: {
             accessReason?: components["schemas"]["AccessReason"];
+            answerHandled?: components["schemas"]["AnswerHandled"];
             attemptsLeft?: number;
             bookingLimit?: components["schemas"]["BookingLimit"];
             call?: components["schemas"]["QueueCall"];
@@ -12223,6 +12410,7 @@ export interface components {
             paid?: components["schemas"]["Money"];
             payoutPreview?: components["schemas"]["PayoutPreview"];
             place?: components["schemas"]["PlaceKind"];
+            planCopy?: components["schemas"]["PlanCopy"];
             plans?: components["schemas"]["CurrencyPlan"][];
             prescription?: components["schemas"]["Prescription"];
             previous?: string;
@@ -12259,7 +12447,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "teeth_unsettled" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "record_held" | "record_changed" | "record_ended" | "service_off" | "discount_limit" | "offer_changed" | "offer_expired" | "plan_stopped" | "item_done" | "currency_off" | "currency_in_use" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_link_platform" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "visit_written" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "teeth_unsettled" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit" | "record_held" | "record_changed" | "record_ended" | "service_off" | "discount_limit" | "offer_changed" | "offer_expired" | "plan_stopped" | "item_done" | "currency_off" | "not_offered" | "newer_not_sent" | "other_adult" | "guardian_needed" | "lock_needed" | "item_not_accepted" | "item_booked" | "already_handled" | "currency_in_use" | "session_ended" | "app_too_old" | "being_deleted" | "account_erased" | "account_in_use" | "claim_stopped" | "phone_in_use" | "proof_needed" | "phone_unproven" | "family_full" | "is_holder" | "no_match" | "reception_needed" | "no_own_chart" | "attempt_gone" | "is_minor" | "other_phone" | "not_active" | "too_early" | "nothing_today" | "approval_waiting" | "check_in_off" | "reception_only" | "not_self_recorded" | "push_off" | "withdrawn";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -12621,6 +12809,10 @@ export interface components {
         };
         /** @enum {string} */
         GuardianRelation: "father" | "mother" | "guardian";
+        HandleAppAnswer: {
+            /** Format: uuid */
+            commandId: string;
+        };
         /** @enum {string} */
         HasKind: "has" | "gone";
         HealthAnswer: {
@@ -12781,6 +12973,7 @@ export interface components {
             generatedAt: string;
             main: components["schemas"]["HomeMain"];
             mine: components["schemas"]["HomeQueue"] | null;
+            planAnswers: components["schemas"]["HomePlanAnswers"] | null;
             queue: components["schemas"]["HomeQueue"] | null;
             received: boolean;
             second: components["schemas"]["HomeSecond"] | null;
@@ -12833,7 +13026,15 @@ export interface components {
             personId: string;
         };
         /** @enum {string} */
-        HomePart: "mine" | "queue" | "billing" | "waiting" | "branches" | "setup";
+        HomePart: "mine" | "queue" | "billing" | "waiting" | "plan_answers" | "branches" | "setup";
+        HomePlanAnswers: {
+            branches: components["schemas"]["HomeItemBranch"][];
+            count: number;
+            nextBooked: string | null;
+            /** Format: date-time */
+            oldestAt: string;
+            takesBack: number;
+        };
         HomeQueue: {
             avgWaitMinutes: number | null;
             done: number;
@@ -13872,7 +14073,7 @@ export interface components {
         /** @enum {string} */
         MyMoveState: "waiting" | "declined" | "unanswered";
         /** @enum {string} */
-        MyPaperKind: "prescription" | "sick_leave" | "report" | "referral" | "summary" | "attachment" | "teeth";
+        MyPaperKind: "prescription" | "sick_leave" | "report" | "referral" | "summary" | "attachment" | "teeth" | "plan";
         /** @enum {string} */
         MyPaperState: "valid" | "cancelled";
         MyPatientsImpact: {
@@ -14717,11 +14918,16 @@ export interface components {
             kind: components["schemas"]["MyPaperKind"];
             /** Format: uuid */
             linkId: string;
+            mark: components["schemas"]["PaperMark"] | null;
             /** Format: uuid */
             personId: string;
             replacedBy: string | null;
             state: components["schemas"]["MyPaperState"];
             title: string | null;
+        };
+        PaperAnswered: {
+            plan: components["schemas"]["PlanCopy"];
+            stillBooked: components["schemas"]["StillBooked"][];
         };
         PaperDetail: {
             clinicName: string;
@@ -14737,10 +14943,12 @@ export interface components {
             lines: components["schemas"]["PaperLine"][];
             /** Format: uuid */
             linkId: string;
+            mark: components["schemas"]["PaperMark"] | null;
             mouth: components["schemas"]["MouthCopy"] | null;
             number: string | null;
             /** Format: uuid */
             personId: string;
+            plan: components["schemas"]["PlanCopy"] | null;
             replacedBy: string | null;
             state: components["schemas"]["MyPaperState"];
             summary: components["schemas"]["PaperSummary"] | null;
@@ -14767,6 +14975,8 @@ export interface components {
             nextCursor: string | null;
             unavailable: string[];
         };
+        /** @enum {string} */
+        PaperMark: "waits_for_answer" | "new" | "expired";
         /** @enum {string} */
         PaperMime: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
         /** @enum {string} */
@@ -15569,7 +15779,7 @@ export interface components {
             version: number;
         };
         /** @enum {string} */
-        PlanAction: "write" | "offer" | "answer" | "stop" | "take_over";
+        PlanAction: "write" | "offer" | "answer" | "send" | "stop" | "take_over";
         /** @enum {string} */
         PlanAnswer: "yes" | "no" | "open";
         PlanAnswerInput: {
@@ -15612,6 +15822,60 @@ export interface components {
             groupId: string;
             recommended: boolean;
         };
+        PlanCopy: {
+            again: boolean;
+            answersVersion: number;
+            clinicName: string;
+            doctorName: string;
+            items: components["schemas"]["PlanCopyItem"][];
+            mayAnswer: boolean;
+            offerNumber: components["schemas"]["DocumentNumber"];
+            phases: components["schemas"]["PlanPhase"][];
+            state: components["schemas"]["PlanCopyState"];
+            totals: components["schemas"]["PlanCopyTotal"][];
+            validUntil: string;
+            whyNot: components["schemas"]["PlanCopyWhyNot"] | null;
+        };
+        PlanCopyItem: {
+            appointment: components["schemas"]["PlanItemBooking"] | null;
+            before: components["schemas"]["Money"] | null;
+            charged: boolean;
+            choice: components["schemas"]["PlanChoice"] | null;
+            doneOn: string | null;
+            /** Format: uuid */
+            id: string;
+            mark: components["schemas"]["PlanCopyMark"] | null;
+            mayAnswer: boolean;
+            name: string;
+            net: components["schemas"]["Money"];
+            phase: number;
+            place: string | null;
+            plain: string;
+            state: components["schemas"]["PlanCopyItemState"];
+            teeth: components["schemas"]["PlanCopyTooth"][];
+        };
+        /** @enum {string} */
+        PlanCopyItemState: "offered" | "accepted" | "declined" | "expired" | "done" | "cancelled";
+        PlanCopyMark: {
+            kind: components["schemas"]["PlanCopyMarkKind"];
+            was: components["schemas"]["Money"] | null;
+        };
+        /** @enum {string} */
+        PlanCopyMarkKind: "new" | "price_changed";
+        /** @enum {string} */
+        PlanCopyState: "open" | "answered" | "completed" | "expired" | "newer_not_sent" | "stopped";
+        PlanCopyTooth: {
+            tooth: components["schemas"]["ToothNumber"];
+            words: string;
+        };
+        PlanCopyTotal: {
+            accepted: components["schemas"]["Money"];
+            currency: components["schemas"]["BillingCurrency"];
+            net: components["schemas"]["Money"];
+            waiting: components["schemas"]["Money"];
+        };
+        /** @enum {string} */
+        PlanCopyWhyNot: "other_adult" | "guardian_needed" | "phone_unproven" | "call_clinic" | "expired" | "newer_not_sent" | "stopped";
         PlanDentist: {
             active: boolean;
             /** Format: uuid */
@@ -15656,6 +15920,7 @@ export interface components {
         };
         PlanItem: {
             allowed: components["schemas"]["PlanItemAction"][];
+            appointment: components["schemas"]["PlanItemBooking"] | null;
             area: components["schemas"]["MouthArea"] | null;
             choice: components["schemas"]["PlanChoice"] | null;
             count: number;
@@ -15684,6 +15949,12 @@ export interface components {
             answer: components["schemas"]["PlanAnswer"];
             /** Format: uuid */
             id: string;
+        };
+        PlanItemBooking: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
         };
         PlanItemInput: {
             again?: boolean;
@@ -15722,6 +15993,18 @@ export interface components {
             recordIds: string[];
             /** Format: uuid */
             serviceId: string;
+        };
+        PlanRelease: {
+            account: components["schemas"]["PatientAppAccount"];
+            allowed: components["schemas"]["ReleaseAction"][];
+            at: string | null;
+            byName: string | null;
+            earlierOpenedAt: string | null;
+            how: components["schemas"]["ReleaseHow"] | null;
+            openedAt: string | null;
+            sentOffer: components["schemas"]["DocumentNumber"] | null;
+            state: components["schemas"]["ReleaseState"];
+            version: number;
         };
         PlanReminders: {
             clinicOn: boolean;
@@ -18017,6 +18300,12 @@ export interface components {
             commandId: string;
             event: components["schemas"]["ResendableEvent"];
         };
+        SendPlanRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            offerNumber: string;
+        };
         SendSummaryRequest: {
             /** Format: uuid */
             commandId: string;
@@ -18633,6 +18922,10 @@ export interface components {
             paid: components["schemas"]["Money"] | null;
             remaining: components["schemas"]["Money"] | null;
             share: components["schemas"]["Money"];
+        };
+        StillBooked: {
+            appointment: components["schemas"]["PlanItemBooking"];
+            itemIds: string[];
         };
         StopAllMessaging: {
             /** Format: uuid */
@@ -19585,7 +19878,7 @@ export interface components {
         /** @enum {string} */
         ValidationIssueCode: "invalid_type" | "too_big" | "too_small" | "invalid_format" | "not_multiple_of" | "unrecognized_keys" | "invalid_union" | "invalid_key" | "invalid_element" | "invalid_value" | "custom" | "area_not_in_city";
         /** @enum {string} */
-        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "unknown_tooth" | "teeth_not_allowed" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder" | "per_without_chart" | "no_price" | "record_needed" | "item_settled" | "choice_size" | "choice_taken" | "one_of_choice" | "empty_plan" | "guardian_needed" | "signature_short";
+        ValidationIssueReason: "time_zone" | "overlap_same_day" | "end_before_start" | "after_midnight" | "shorter_than_step" | "capacity_range" | "effective_date" | "range" | "past" | "not_offered" | "room_not_of_type" | "too_short" | "move_target" | "show_by" | "last_currency" | "override_max_bound" | "max_categories" | "cash_unit" | "percent" | "give_above_receive" | "old_pound" | "not_today" | "base_currency" | "currency_off" | "branch_scope" | "reason_required" | "rate" | "override_out_of_bound" | "branch_price_currency" | "price_required" | "branch" | "appointment_type" | "inactive_with_types" | "discount_value" | "archived_category" | "count_currency" | "note_value" | "transfer_currency" | "transfer_reference" | "allocation_sum" | "allocation_line" | "invoice_patient" | "invoice_branch" | "duplicate_invoice" | "change_currency" | "override_non_cash" | "transfer_over_due" | "credit_over_due" | "deposit_target" | "plan_sum_mismatch" | "past_due_date" | "refund_currency" | "refund_target" | "pct_range" | "lab_pct_range" | "before_month_start" | "not_a_doctor" | "rule_date_taken" | "appointment_not_in_room" | "visit_type_required" | "unknown_link_id" | "section_too_long" | "scale" | "systolic_not_above" | "taken_at" | "visit_or_appointment" | "appointment_not_arrived" | "low_above_high" | "outside_limits" | "band_not_classified" | "hours_range" | "not_lateral" | "unknown_diagnosis" | "future_date" | "before_since" | "reason_too_short" | "history_field" | "expected_date_past" | "future_year" | "missing_reason" | "history_full" | "not_copied" | "ids_mismatch" | "follow_up_patient" | "plan_patient" | "empty_visit" | "missing_other_reason" | "chunk_size" | "paper_date_future" | "include_hidden_not_allowed" | "missing_note" | "unknown_tooth" | "teeth_not_allowed" | "reviewer_role_required" | "unknown_group" | "top_range" | "bottom_range" | "unknown_branch" | "no_signature_image" | "too_many_lines" | "advice_too_long" | "not_countable" | "unknown_drug" | "nothing_to_acknowledge" | "empty_prescription" | "incomplete_line" | "unknown_line" | "replace_not_allowed" | "days_range" | "day_range" | "missing_required" | "empty_bundle" | "link" | "number" | "too_long" | "shape" | "reserved" | "no_type" | "paper_missing" | "nothing_changed" | "ended" | "periods_overlap" | "period_empty" | "too_many_periods" | "unknown_phrase" | "unknown_room" | "unknown_screen" | "period_too_long" | "period_reversed" | "unknown_rows" | "unknown_group_by" | "promise_in_past" | "archive_password_short" | "archive_password_letters" | "archive_password_easy" | "placeholder_missing" | "link_not_allowed" | "unknown_placeholder" | "per_without_chart" | "no_price" | "record_needed" | "item_settled" | "choice_size" | "choice_taken" | "one_of_choice" | "empty_plan" | "guardian_needed" | "signature_short";
         /** @enum {string} */
         VerificationAction: "upload" | "send";
         VerificationCounts: {
@@ -20200,6 +20493,11 @@ export interface components {
             branchId: string;
             results: components["schemas"]["CallReport"][];
             sound: components["schemas"]["SoundReport"];
+        };
+        WithdrawPlanRequest: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
         };
         WithdrawSummaryRequest: {
             /** Format: uuid */
@@ -23012,6 +23310,64 @@ export interface operations {
             };
         };
     };
+    billingPatientPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskPlans"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingPatientBalance: {
         parameters: {
             query?: never;
@@ -23219,6 +23575,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentPreview"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingPlanAnswers: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: {
+                "x-shifa-background"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppAnswers"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingPlanAnswerHandled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandleAppAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerHandled"];
                 };
             };
             /** @description Bad request */
@@ -30993,6 +31471,215 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRelease"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanReleasePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCopy"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    clinicalPlanWithdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRelease"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -42911,6 +43598,95 @@ export interface operations {
             };
             /** @description Gone */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientPaperAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerPaperRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperAnswered"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -56456,6 +57232,7 @@ export interface operations {
             query: {
                 branchId: string;
                 doctorId: string;
+                durationMinutes?: number;
                 from: string;
                 includeTaken?: string;
                 to: string;

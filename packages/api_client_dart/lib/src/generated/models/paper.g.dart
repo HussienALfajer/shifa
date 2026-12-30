@@ -17,6 +17,7 @@ Paper _$PaperFromJson(Map<String, dynamic> json) => Paper(
   isNew: json['isNew'] as bool,
   kind: $enumDecode(_$MyPaperKindEnumMap, json['kind']),
   linkId: json['linkId'] as String,
+  mark: $enumDecodeNullable(_$PaperMarkEnumMap, json['mark']),
   personId: json['personId'] as String,
   replacedBy: json['replacedBy'] as String?,
   state: $enumDecode(_$MyPaperStateEnumMap, json['state']),
@@ -32,6 +33,7 @@ Map<String, dynamic> _$PaperToJson(Paper instance) => <String, dynamic>{
   'isNew': instance.isNew,
   'kind': instance.kind,
   'linkId': instance.linkId,
+  'mark': instance.mark,
   'personId': instance.personId,
   'replacedBy': instance.replacedBy,
   'state': instance.state,
@@ -46,6 +48,13 @@ const _$MyPaperKindEnumMap = {
   MyPaperKind.summary: 'summary',
   MyPaperKind.attachment: 'attachment',
   MyPaperKind.teeth: 'teeth',
+  MyPaperKind.plan: 'plan',
+};
+
+const _$PaperMarkEnumMap = {
+  PaperMark.waitsForAnswer: 'waits_for_answer',
+  PaperMark.valueNew: 'new',
+  PaperMark.expired: 'expired',
 };
 
 const _$MyPaperStateEnumMap = {

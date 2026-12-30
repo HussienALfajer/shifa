@@ -35,6 +35,7 @@ import {
   openQueue,
 } from './free-time-facts.ts';
 import { holdMarks } from './online-holds.ts';
+import { ofLength } from './placement.ts';
 
 export interface FreeTimeRequest {
   branchId: string;
@@ -43,6 +44,8 @@ export interface FreeTimeRequest {
   from: string;
   to: string;
   includeTaken?: boolean | undefined;
+  /** Instead of the type's (B-02-04). */
+  durationMinutes?: number | undefined;
 }
 
 @Injectable()
@@ -84,7 +87,7 @@ export class FreeTimeService {
         doctorId: query.doctorId,
         branchId: query.branchId,
         zone: branch.timeZone,
-        type,
+        type: ofLength(type, query.durationMinutes),
         now: this.clock.now(),
       });
       const asked = await freeTimeFacts(ctx, dates);
@@ -120,7 +123,15 @@ export class FreeTimeService {
    */
   async nearest(
     tx: Tx,
-    at: { doctorId: string; branchId: string; typeId: string; zone: string; queue: boolean },
+    at: {
+      doctorId: string;
+      branchId: string;
+      typeId: string;
+      zone: string;
+      queue: boolean;
+      /** Its own length, if it has one. */
+      minutes: number | null;
+    },
   ): Promise<{ start: Date; roomId: string | null } | null> {
     const type = await bookingType(tx, at.typeId, at.doctorId, at.branchId);
     if (!type?.offered) return null;
@@ -129,7 +140,7 @@ export class FreeTimeService {
       doctorId: at.doctorId,
       branchId: at.branchId,
       zone: at.zone,
-      type,
+      type: ofLength(type, at.minutes),
       now: this.clock.now(),
     });
     const today = todayIn(ctx.zone, { now: () => ctx.now });

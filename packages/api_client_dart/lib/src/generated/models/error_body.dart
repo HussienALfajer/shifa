@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'access_reason.dart';
 import 'already_decided.dart';
+import 'answer_handled.dart';
 import 'appointment_status.dart';
 import 'billing_currency.dart';
 import 'booking_limit.dart';
@@ -22,6 +23,7 @@ import 'money.dart';
 import 'next_free.dart';
 import 'payout_preview.dart';
 import 'place_kind.dart';
+import 'plan_copy.dart';
 import 'prescription.dart';
 import 'prescription_draft.dart';
 import 'print_settings.dart';
@@ -54,7 +56,8 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.holds,
+    this.held,
+    this.bookingLimit,
     this.call,
     this.candidates,
     this.cap,
@@ -62,9 +65,9 @@ class ErrorBody {
     this.changePct,
     this.changedFields,
     this.clinicPhone,
-    this.attemptsLeft,
+    this.answerHandled,
     this.confirmPct,
-    this.bookingLimit,
+    this.attemptsLeft,
     this.currency,
     this.dailyLimit,
     this.decided,
@@ -77,8 +80,8 @@ class ErrorBody {
     this.fieldKeys,
     this.fields,
     this.firstPostingAt,
-    this.held,
     this.accessReason,
+    this.holds,
     this.invoice,
     this.invoiceId,
     this.itemIds,
@@ -101,6 +104,7 @@ class ErrorBody {
     this.paid,
     this.payoutPreview,
     this.place,
+    this.planCopy,
     this.plans,
     this.voice,
     this.previous,
@@ -136,6 +140,8 @@ class ErrorBody {
 
   @JsonKey(includeIfNull: false)
   final AccessReason? accessReason;
+  @JsonKey(includeIfNull: false)
+  final AnswerHandled? answerHandled;
   @JsonKey(includeIfNull: false)
   final int? attemptsLeft;
   @JsonKey(includeIfNull: false)
@@ -230,6 +236,8 @@ class ErrorBody {
   final PayoutPreview? payoutPreview;
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
+  @JsonKey(includeIfNull: false)
+  final PlanCopy? planCopy;
   @JsonKey(includeIfNull: false)
   final List<CurrencyPlan>? plans;
   @JsonKey(includeIfNull: false)

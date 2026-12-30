@@ -54,6 +54,8 @@ export * from './clinical-visits.ts';
 export * from './clinical-vital-shapes.ts';
 export * from './clinical-vitals.ts';
 export * from './define.ts';
+export * from './dental-plan-desk.ts';
+export * from './dental-plan-release.ts';
 export * from './dental-plans.ts';
 export * from './dental-services.ts';
 export * from './entitlements.ts';
