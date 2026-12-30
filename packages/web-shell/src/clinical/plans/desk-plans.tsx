@@ -4,21 +4,18 @@
 import { Button, Callout, Card, CardBody, EmptyState, Skeleton, SkeletonGroup } from '@shifa/ui';
 import { useState } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
-import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { dayIn, fullDate, todayIn } from '../../appointments/time.ts';
-import { isSupport } from '../../guard.ts';
-import { holds } from '../../patients/data.ts';
 import { numberWords } from '../documents/text.ts';
 import { listed } from '../teeth/text.ts';
 import { AnswerDialog } from './answer-dialog.tsx';
 import { askedAtDesk } from './answers.ts';
 import { Line } from './ask.tsx';
-import { BookFromPlan, bookable, booksFromPlans } from './book-from-plan.tsx';
+import { answersPlansOf, BookFromPlan, bookable, booksPlansOf } from './book-from-plan.tsx';
 import { type DeskPlan, inPhases } from './draft.ts';
 import { OtherPlans } from './other-plans.tsx';
 import { PaperDialog } from './paper-dialog.tsx';
-import { type PlanWords, usePlanWords } from './place.ts';
+import { type PlanPatient, type PlanWords, usePlanWords } from './place.ts';
 import { Phases } from './rows.tsx';
 import { SaidCallout } from './said.tsx';
 import { SumFrame, saidWords } from './sum-card.tsx';
@@ -160,7 +157,7 @@ export function DeskPlans({
   isOff,
 }: {
   tenantId: string;
-  patient: BookPatient;
+  patient: PlanPatient;
   /** The plan its address names; null: the newest open one. */
   planId: string | null;
   zone: string;
@@ -168,7 +165,7 @@ export function DeskPlans({
   /** The clinic has the dental pack no more: what was offered stays to be read. */
   isOff: boolean;
 }) {
-  const words = usePlanWords();
+  const words = usePlanWords(patient);
   const { text } = words;
   const online = useOnline();
   const session = useSignedIn();
@@ -212,8 +209,8 @@ export function DeskPlans({
     );
   const branch = branches.length > 1 && branches.find((b) => b.id === plan?.branchId)?.name;
   const may = {
-    answer: !isOff && !isSupport(session) && holds(session, 'dental.plans.accept'),
-    book: !isOff && booksFromPlans(session),
+    answer: !isOff && plan !== null && answersPlansOf(session, plan.branchId),
+    book: !isOff && plan !== null && booksPlansOf(session, plan.branchId),
   };
   return (
     <div data-testid="plans" className="flex min-w-0 flex-col gap-4">

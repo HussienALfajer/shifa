@@ -24,9 +24,6 @@ import type {
   PatientChart,
   PatientPlans,
   PlanCopy,
-  ReadyTreatments,
-  Schedule,
-  ServiceRows,
   TotpEnrolStart,
   Visit,
 } from '@shifa/contracts';
@@ -34,7 +31,17 @@ import { createRandom, generatePersonName, generatePhone } from '@shifa/testing'
 import { damascusDate } from '../scripts/seed-a04.ts';
 import { addMember, command } from '../scripts/seed-a05.ts';
 import { linkPlatform } from '../scripts/seed-a11.ts';
-import { type DentalWorld, seedTeeth, teethOf } from '../scripts/seed-teeth.ts';
+import {
+  BRIDGE,
+  CANAL,
+  CROWN,
+  FILLING,
+  IMPLANT,
+  itemOf,
+  numbersToday,
+  offerPlan,
+} from '../scripts/seed-plan.ts';
+import { type DentalWorld, seedTeeth } from '../scripts/seed-teeth.ts';
 import { AppPhone, commandId } from '../support/app.ts';
 import { look as lookAt } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
@@ -43,22 +50,6 @@ import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
 const PASSWORD = 'جملة-سرية-لرحلات-الاستقبال';
-const [FILLING, CANAL, CROWN, IMPLANT, BRIDGE, CLEANING] = [
-  'حشوة ضوئية، سطح واحد',
-  'معالجة لبّية لرحى',
-  'تاج زيركون',
-  'زرعة مع تاجها',
-  'جسر زيركون',
-  'تنظيف وتقليح',
-];
-const PRICES: readonly (readonly [name: string, dollars: number])[] = [
-  [FILLING, 25],
-  [CANAL, 90],
-  [CROWN, 120],
-  [IMPLANT, 450],
-  [BRIDGE, 120],
-  [CLEANING, 20],
-];
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -126,11 +117,6 @@ async function held(): Promise<DentalPlan> {
   if (!plan) throw new Error('no plan');
   return plan;
 }
-const itemOf = <T extends { name: string }>(items: readonly T[], name: string): T => {
-  const item = items.find((i) => i.name === name);
-  if (!item) throw new Error(`no treatment ${name}`);
-  return item;
-};
 async function openVisit(page: Page) {
   await page.goto(`${urls().clinic}/visits/${visitId}`);
   await page.getByRole('tab', { name: 'الخطط' }).click();
@@ -159,99 +145,6 @@ async function says(said: Readonly<Record<string, 'yes' | 'no'>>): Promise<Paper
     ...{ commandId: commandId(), offerNumber, answersVersion, lockProven: null },
     items: Object.entries(said).map(([name, answer]) => ({ id: itemOf(items, name).id, answer })),
   });
-}
-
-const write = (plan: DentalPlan) => ({ commandId: commandId(), expectVersion: plan.version });
-/** Offered for two months, its treatments as they are priced. */
-async function offer(plan: DentalPlan): Promise<DentalPlan> {
-  const { items } = plan.draftOf ?? plan;
-  return expectCall<DentalPlan>(dentist, 200, 'POST', `/clinical/plans/${plan.id}/offer`, {
-    ...write(plan),
-    validUntil: damascusDate(60),
-    seen: items.filter((i) => i.state === 'draft').map(({ id, net }) => ({ id, net })),
-  });
-}
-/** The plan of the approved drawings: a gap filled by a bridge or an implant, in two phases. */
-async function offered(): Promise<void> {
-  const { add } = await teethOf(dentist, salma.id, visitId);
-  const planned = { status: 'planned' };
-  await add('missing', 36);
-  await add('filling', 26, { ...planned, surfaces: ['O'], detail: 'composite' });
-  await add('root_canal', 46, planned);
-  await add('crown', 46, { ...planned, detail: 'zirconia' });
-  await add(
-    'bridge',
-    [
-      { tooth: 35, role: 'abutment' },
-      { tooth: 36, role: 'pontic' },
-      { tooth: 37, role: 'abutment' },
-    ],
-    { ...planned, detail: 'zirconia' },
-  );
-  await add('implant', 36, planned);
-  const ready = await expectCall<ReadyTreatments>(
-    owner,
-    200,
-    'GET',
-    '/billing/services/dental-ready',
-  );
-  const { items: services } = await expectCall<ServiceRows>(
-    owner,
-    201,
-    'POST',
-    '/billing/services/dental',
-    {
-      commandId: commandId(),
-      picks: PRICES.map(([name, dollars]) => ({
-        readyKey: ready.items.find((r) => r.name === name)?.key,
-        price: String(dollars * 100),
-        currency: 'USD',
-      })),
-    },
-  );
-  const { free } = await expectCall<PatientPlans>(
-    dentist,
-    200,
-    'GET',
-    `/clinical/patients/${salma.id}/plans?branchId=${world.branchId}`,
-  );
-  const recordsOf = (item: string) => free.find((r) => r.item === item)?.recordIds ?? [];
-  const serviceOf = (name: string) => itemOf(services, name).id;
-  const made = await expectCall<DentalPlan>(
-    dentist,
-    201,
-    'POST',
-    `/clinical/patients/${salma.id}/plans`,
-    {
-      ...{ commandId: commandId(), name: 'خطة العلاج', branchId: world.branchId },
-      records: (
-        [
-          ['filling', FILLING],
-          ['root_canal', CANAL],
-          ['crown', CROWN],
-          ['bridge', BRIDGE],
-          ['implant', IMPLANT],
-        ] as const
-      ).map(([item, name]) => ({ recordIds: recordsOf(item), serviceId: serviceOf(name) })),
-    },
-  );
-  const groupId = crypto.randomUUID();
-  const saved = await expectCall<DentalPlan>(dentist, 200, 'PUT', `/clinical/plans/${made.id}`, {
-    ...write(made),
-    name: made.name,
-    phases: [
-      { was: null, name: null },
-      { was: null, name: null },
-    ],
-    items: made.items.map(({ id, serviceId, recordIds, name }) => ({
-      ...{ id, serviceId, recordIds, discount: null },
-      phase: name === CANAL || name === FILLING ? 0 : 1,
-      choice:
-        name === BRIDGE || name === IMPLANT ? { groupId, recommended: name === BRIDGE } : null,
-    })),
-    ...{ totalDiscounts: [], discountReasonCode: null },
-  });
-  await offer(saved);
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -301,25 +194,8 @@ test.beforeAll(async ({ browser }) => {
       visitTypeId: world.typeId,
     })
   ).id;
-  // Numbers today, whatever the hour; from tomorrow on, times.
-  const path = `/scheduling/schedules/${world.dentist.id}`;
-  const { updatedAt } = await expectCall<Schedule>(
-    owner,
-    200,
-    'GET',
-    `${path}?branchId=${world.branchId}`,
-  );
-  const today = (new Date(`${damascusDate()}T00:00:00Z`).getUTCDay() + 1) % 7;
-  await expectCall(owner, 200, 'PUT', path, {
-    ...{ branchId: world.branchId, stepMinutes: 15, overbookLimit: 2, effectiveUntil: null },
-    expectedUpdatedAt: updatedAt,
-    shifts: [0, 1, 2, 3, 4, 5, 6].map((weekday) =>
-      weekday === today
-        ? { weekday, start: '00:00', end: '24:00', mode: 'queue', capacity: 40 }
-        : { weekday, start: '09:00', end: '17:00', mode: 'slot', capacity: null },
-    ),
-  });
-  await offered();
+  await numbersToday(owner, world);
+  await offerPlan(owner, world, { patientId: salma.id, visitId });
   // Her phone holds her file.
   expect(await app.signIn(PHONE)).toBe('open');
   const self = await app.call<AccountPerson>(200, 'PUT', '/patient/persons/self', {
@@ -340,15 +216,15 @@ test('(1) the dentist sees the plan as the patient will, and sends it', async ()
   const page = dentist;
   await openVisit(page);
   await expect(inApp(page)).toContainText('لم تُرسل');
-  await inApp(page).getByRole('button', { name: 'أرسلها إلى المريض' }).click();
-  const phone = dialog(page).getByRole('group', { name: 'كما يراها المريض' });
+  await inApp(page).getByRole('button', { name: 'أرسلها إلى المريضة' }).click();
+  const phone = dialog(page).getByRole('group', { name: 'كما تراها المريضة' });
   await expect(phone).toContainText(CANAL);
   await expect(phone).toContainText('السن 46');
   await look(page, 'b02-send');
   // Only looked at so far.
   expect(await paper()).toBeNull();
-  await confirm(page, 'أرسلها إلى المريض');
-  await expect(inApp(page)).toContainText('لم يفتحها بعد');
+  await confirm(page, 'أرسلها إلى المريضة');
+  await expect(inApp(page)).toContainText('لم تفتحها بعد');
   await look(page, 'b02-sent');
 });
 
@@ -361,10 +237,10 @@ test('(2) she reads it and takes a part of it from her phone', async () => {
     expect(mine?.plan.items.find((i) => i.id === id)?.net).toEqual(net);
   }
   await openVisit(dentist);
-  await expect(inApp(dentist)).toContainText('وفتحها');
+  await expect(inApp(dentist)).toContainText('وفتحتها. لم تردّ بعد.');
   await says({ [CANAL]: 'yes', [FILLING]: 'yes', [BRIDGE]: 'yes', [CROWN]: 'no' });
   await openVisit(dentist);
-  await expect(inApp(dentist)).toContainText('وصل رده');
+  await expect(inApp(dentist)).toContainText('وصل ردها');
   await expect(row(dentist, CANAL)).toHaveAttribute('data-state', 'accepted');
   await expect(row(dentist, IMPLANT)).toHaveAttribute('data-state', 'declined');
   await look(dentist, 'b02-app-answered');
@@ -436,9 +312,7 @@ test('(4) two treatments are booked in one appointment, as long as both', async 
     'GET',
     `/appointments/${booked?.id ?? ''}`,
   );
-  expect(Date.parse(appointment.end ?? '') - Date.parse(appointment.start ?? '')).toBe(
-    minutes * 60_000,
-  );
+  expect(Date.parse(appointment.end) - Date.parse(appointment.start)).toBe(minutes * 60_000);
 });
 
 test('(5) she takes one back: its appointment stands until reception cancels it', async () => {
@@ -450,7 +324,7 @@ test('(5) she takes one back: its appointment stands until reception cancels it'
   await look(page, 'b02-home-took-back');
   await page.goto(`${urls().clinic}/plan-answers`);
   await expect(answers(page)).toContainText(`تراجعت عن «${CANAL}، 46»، ولها موعد غدًا`);
-  await expect(answers(page)).toContainText('الموعد باقٍ حتى تلغيه');
+  await expect(answers(page)).toContainText('الموعد باقٍ. راجع في الخطة ما حُجز معه');
   await look(page, 'b02-answers-took-back');
   await page.getByRole('button', { name: `افتح الموعد، ${NAME}` }).click();
   await page.getByRole('button', { name: 'إلغاء الموعد' }).first().click();
@@ -459,7 +333,7 @@ test('(5) she takes one back: its appointment stands until reception cancels it'
   await page.getByRole('button', { name: 'إلغاء الموعد' }).last().click();
   await expect(page.getByText('أُلغي هذا الموعد')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(answers(page)).toContainText('رفضت 1 من 4');
+  await expect(answers(page)).toContainText(`رفضت «${CANAL}، 46»`);
   await expect(answers(page)).not.toContainText('الموعد باقٍ');
   const { rows } = await expectCall<AppAnswers>(page, 200, 'GET', '/billing/plan-answers');
   expect(rows[0]?.takesBack).toBeNull();
@@ -480,11 +354,11 @@ test('(6) what a missed appointment was for is free to be booked again, and is s
   await expect(row(desk, BRIDGE)).toContainText('محجوز');
   await expectCall(owner, 200, 'POST', `/appointments/${id}/no-show`, command());
   await openPlan(desk);
-  await expect(plans(desk)).toContainText('لم يحضر المريض موعد');
+  await expect(plans(desk)).toContainText('لم تحضر المريضة موعد');
   await expect(row(desk, BRIDGE)).not.toContainText('محجوز');
   await look(desk, 'b02-desk-missed');
   await press(desk, 'احجز من الخطة');
-  await expect(dialog(desk).getByRole('checkbox', { name: new RegExp(BRIDGE) })).toBeVisible();
+  await expect(dialog(desk).getByRole('checkbox', { name: new RegExp(BRIDGE) })).toBeChecked();
   await desk.keyboard.press('Escape');
 
   // The paper of the offer, without a word of the chart.
@@ -506,14 +380,14 @@ test('(7) a new offer does not go by itself; and the plan is taken back from the
   await dentist.getByRole('menuitem', { name: 'أعد عرضه على المريض', exact: true }).click();
   await press(dentist, 'قدّم العرض الجديد');
   await confirm(dentist, 'قدّم العرض');
-  await expect(inApp(dentist)).toContainText('عند المريض العرض السابق');
+  await expect(inApp(dentist)).toContainText('عند المريضة العرض السابق');
   await look(dentist, 'b02-app-newer');
   const old = await paper();
   expect(old?.plan).toMatchObject({ mayAnswer: false, whyNot: 'newer_not_sent' });
 
   await inApp(dentist).getByRole('button', { name: 'أرسل العرض الجديد' }).click();
-  await confirm(dentist, 'أرسلها إلى المريض');
-  await expect(inApp(dentist)).not.toContainText('عند المريض العرض السابق');
+  await confirm(dentist, 'أرسلها إلى المريضة');
+  await expect(inApp(dentist)).not.toContainText('عند المريضة العرض السابق');
   expect((await paper())?.plan.mayAnswer).toBe(true);
 
   await inApp(dentist).getByRole('button', { name: 'اسحبها من التطبيق' }).click();
@@ -535,8 +409,8 @@ test('(8) it is sent from what the patient sees of a signed visit too', async ()
   await card.scrollIntoViewIfNeeded();
   await lookAt(dentist, 'b02-release-plans');
   await card.getByRole('button', { name: /^أرسل/ }).click();
-  await confirm(dentist, 'أرسلها إلى المريض');
-  await expect(card).toContainText('لم يفتحها بعد');
+  await confirm(dentist, 'أرسلها إلى المريضة');
+  await expect(card).toContainText('لم تفتحها بعد');
   expect(await paper()).not.toBeNull();
 });
 

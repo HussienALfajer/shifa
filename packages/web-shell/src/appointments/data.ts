@@ -43,7 +43,7 @@ export type Reschedule = Schemas['RescheduleAppointmentRequest'];
 export type StaleChange = Schemas['StaleChange'];
 export type ValidationIssue = NonNullable<Schemas['ErrorBody']['details']>[number];
 
-/** One booked from a treatment plan has a length of its own; a number in a queue does not tell it. */
+/** As long as it stands; for a number in a queue as long as the server says it would be moved with. */
 export const lengthOf = ({
   start,
   end,

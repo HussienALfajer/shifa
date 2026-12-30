@@ -25,11 +25,26 @@ const MINUTES = { min: 5, max: 480 } as const;
 export const bookable = <T extends AnyItem>(items: readonly T[]): T[] =>
   items.filter((i) => i.state === 'accepted' && i.appointment === null);
 
-/** Who books takes the patient's answers too: the server asks for both. */
-export const booksFromPlans = (session: SessionView | undefined): boolean =>
+type Role = SessionView['roles'][number]['role'];
+/** Who takes the patients' answers, and who reads what was offered (the server's `access/roles.ts`). */
+const TAKES: readonly Role[] = ['owner', 'doctor', 'receptionist'];
+const READS: readonly Role[] = [...TAKES, 'accountant'];
+/** The patient's plans are of every branch, and the server asks for a role in the plan's own. */
+const isIn = (session: SessionView | undefined, branchId: string, roles: readonly Role[]) =>
+  session?.roles.some(
+    (r) => roles.includes(r.role) && (r.branchId === null || r.branchId === branchId),
+  ) === true;
+
+/** A plan of this branch: the member takes the patient's answer to it. */
+export const answersPlansOf = (session: SessionView | undefined, branchId: string): boolean =>
+  holds(session, 'dental.plans.accept') && !isSupport(session) && isIn(session, branchId, TAKES);
+
+/** A plan of this branch: the member books what was accepted of it, there or where they work. */
+export const booksPlansOf = (session: SessionView | undefined, branchId: string): boolean =>
   holds(session, 'appointments.manage') &&
   holds(session, 'dental.plans.accept') &&
-  !isSupport(session);
+  !isSupport(session) &&
+  isIn(session, branchId, READS);
 
 export function BookFromPlan({
   of,
@@ -57,9 +72,13 @@ export function BookFromPlan({
   const working = useWorkingBranch();
   // As they were when it was opened: the plan is read again while the booking still stands over it.
   const [{ items, dentist, branchId }] = useState(() => ({ ...of, items: bookable(of.items) }));
-  const [chosen, setChosen] = useState<readonly string[]>(() => items.slice(0, 1).map((i) => i.id));
+  // What the patient did not come to is what is booked again; else the next of the plan.
+  const [chosen, setChosen] = useState<readonly string[]>(() => {
+    const missed = items.filter((i) => 'missedAt' in i && i.missedAt !== null);
+    return (missed.length > 0 ? missed : items.slice(0, 1)).map((i) => i.id);
+  });
   const [booking, setBooking] = useState<BookPlan | null>(null);
-  // Where the plan is; who does not work there books where they do.
+  // Where the plan is; one of an archived branch is booked where the member works.
   const branch = branches.find((b) => b.id === branchId) ?? branches.find((b) => b.id === working);
   const picked = items.filter((i) => chosen.includes(i.id));
   const minutes = picked.reduce((sum, i) => sum + i.minutes, 0);
@@ -87,6 +106,7 @@ export function BookFromPlan({
           itemIds: picked.map((i) => i.id),
           minutes: minutes < MINUTES.min ? null : minutes,
           what: listed(picked.map((i) => `${i.name} ${at(i)}`)),
+          dentist: dentist.name,
           onRefused: onRead,
         });
       }}

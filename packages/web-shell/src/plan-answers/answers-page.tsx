@@ -5,7 +5,7 @@ import { Button, Callout, Card, EmptyState } from '@shifa/ui';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
-import { useSignedIn } from '../account/data.ts';
+import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { DEFAULT_ZONE, useOnline } from '../appointments/book/use-booking.ts';
 import { AppointmentDrawer } from '../appointments/detail/detail-drawer.tsx';
 import { usePlanWords } from '../clinical/plans/place.ts';
@@ -18,13 +18,39 @@ import { AnswerRow, type RowActs } from './answer-row.tsx';
 import { type AppAnswer, type FollowedUp, opensAnswers, useAnswers, useFollowUp } from './data.ts';
 import { type Clock, momentOf, nameOf, sexOf, useAnswersText } from './words.ts';
 
-function SaidCallout({ said, clock }: { said: FollowedUp | null; clock: Clock }) {
+function SaidCallout({
+  said,
+  clock,
+  onOpen,
+}: {
+  said: FollowedUp | null;
+  clock: Clock;
+  /** The plan of one that left the list, perhaps by a slip. */
+  onOpen: (answer: AppAnswer) => void;
+}) {
   const text = useAnswersText();
   if (said === null) return null;
   const name = nameOf(text, said.answer);
   switch (said.kind) {
     case 'done':
-      return <Callout tone="success">{text('wentOut', { name, sex: sexOf(said.answer) })}</Callout>;
+      return (
+        <Callout
+          tone="success"
+          action={
+            <Button
+              size="sm"
+              aria-label={text('openPlanOf', { name })}
+              onClick={() => {
+                onOpen(said.answer);
+              }}
+            >
+              {text('openPlan')}
+            </Button>
+          }
+        >
+          {text('wentOut', { name, sex: sexOf(said.answer) })}
+        </Callout>
+      );
     case 'first': {
       const who = said.byName ?? text('formerMember');
       return (
@@ -53,16 +79,23 @@ function Answers({ session, isReadOnly }: { session: SessionView; isReadOnly: bo
   const { data, isError, refetch } = useAnswers(tenantId, branchId, !isReadOnly);
   const { busy, said, followUp } = useFollowUp(tenantId, branchId);
   const [opened, setOpened] = useState<{ answer: AppAnswer; id: string } | null>(null);
+  const branches = useActiveClinic(session)?.branches ?? [];
+  // «كل الفروع»: whose patient it is decides who calls and where they come.
+  const branchOf = (answer: AppAnswer) =>
+    branchId === null && branches.length > 1
+      ? (branches.find((b) => b.id === answer.branchId)?.name ?? '')
+      : '';
+  const open = ({ patient, planId }: AppAnswer) => {
+    void router.navigate({
+      to: '/patients/$id',
+      params: { id: patient.id },
+      search: { tab: 'plans', plan: planId },
+    } as never);
+  };
   const acts: RowActs | null = isReadOnly
     ? null
     : {
-        open: ({ patient, planId }) => {
-          void router.navigate({
-            to: '/patients/$id',
-            params: { id: patient.id },
-            search: { tab: 'plans', plan: planId },
-          } as never);
-        },
+        open,
         openAppointment: holds(session, 'appointments.view')
           ? (answer) => {
               if (answer.takesBack) setOpened({ answer, id: answer.takesBack.id });
@@ -95,6 +128,7 @@ function Answers({ session, isReadOnly }: { session: SessionView; isReadOnly: bo
             <AnswerRow
               key={answer.id}
               answer={answer}
+              branch={branchOf(answer)}
               at={at}
               clock={clock}
               acts={acts}
@@ -132,7 +166,7 @@ function Answers({ session, isReadOnly }: { session: SessionView; isReadOnly: bo
         </Callout>
       )}
       <div role="status" className="contents">
-        <SaidCallout said={said} clock={clock} />
+        <SaidCallout said={said} clock={clock} onOpen={open} />
       </div>
       {body}
       {data !== undefined && data.count > data.rows.length && data.rows.length > 0 && (

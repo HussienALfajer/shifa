@@ -2,11 +2,11 @@
 // visit, where only a treatment that is not planned on its tooth yet waits for one; and for who does not
 // open the record, the offers alone (desk-plans.tsx).
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
-import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { holds } from '../../patients/data.ts';
 import type { SessionView } from '../../session.ts';
 import type { ClosedWhy } from '../chart/data.ts';
 import { DeskPlans } from './desk-plans.tsx';
+import type { PlanPatient } from './place.ts';
 import { PlansTab } from './plans-tab.tsx';
 
 /** As every date outside a visit is told: the clinics are in Syria. */
@@ -24,7 +24,7 @@ export function ChartPlans({
   /** `seesOffers`, of a record that is closed. */
   atDesk: boolean;
   tenantId: string;
-  patient: BookPatient;
+  patient: PlanPatient;
   planId: string | null;
   isMinor: boolean;
   isOff: boolean;

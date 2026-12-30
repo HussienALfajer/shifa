@@ -13,15 +13,14 @@ import {
 } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
-import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import type { Alert } from '../alerts.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
-import { booksFromPlans } from './book-from-plan.tsx';
+import { booksPlansOf } from './book-from-plan.tsx';
 import type { PatientPlans } from './data.ts';
 import { MakeDialog } from './make-dialog.tsx';
 import { OtherPlans } from './other-plans.tsx';
-import { usePlanWords } from './place.ts';
+import { type PlanPatient, usePlanWords } from './place.ts';
 import { PlanView } from './plan-view.tsx';
 import { usePlans } from './use-plans.ts';
 
@@ -30,7 +29,7 @@ export const ADULT = 18;
 
 export interface PlansTabProps {
   tenantId: string;
-  patient: BookPatient;
+  patient: PlanPatient;
   /** The plan its address names; null: the newest open one. */
   planId?: string | null;
   /** Whose prices a new plan has; null: not known yet. */
@@ -81,7 +80,7 @@ export function PlansTab({
   isOff,
   active,
 }: PlansTabProps) {
-  const words = usePlanWords();
+  const words = usePlanWords(patient);
   const { text } = words;
   const online = useOnline();
   const page = usePlans({ tenantId, patientId: patient.id, branchId }, true, words, planId);
@@ -222,7 +221,7 @@ export function PlansTab({
           key={plan.id}
           {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed, online }}
           patient={patient}
-          books={!isOff && booksFromPlans(session)}
+          books={!isOff && booksPlansOf(session, plan.branchId)}
           isBehind={isBehind}
           onAsking={setAsking}
         />

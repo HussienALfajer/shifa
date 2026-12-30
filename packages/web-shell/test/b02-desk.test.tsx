@@ -2,7 +2,9 @@
 // dental-plans/desk, desk-offered, desk-expired, desk-none, desk-missed, desk-book): nothing of the chart, the
 // patient's answer, the sum of the minutes, and what is free again.
 import { afterEach, describe, expect, it } from 'vitest';
+import { must } from './a03-support.ts';
 import { book, buttonIn, lastFreeTimeQuery, pickTime, textOf } from './a04-book-support.tsx';
+import { AID, DOCTORS } from './a04-support.ts';
 import { closePage, dialog, noDialog, toasts } from './a05d-support.ts';
 import { PATIENT } from './a07-chart-support.ts';
 import { callsTo } from './a07-visit-support.ts';
@@ -31,7 +33,7 @@ import {
   ZIRCONIA,
 } from './b02-plans-support.ts';
 import { click, flush } from './render.tsx';
-import { errorAnswer } from './support.ts';
+import { errorAnswer, json } from './support.ts';
 
 afterEach(closePage);
 
@@ -113,7 +115,7 @@ describe('the plan at reception', () => {
 
   it('asks for a new offer from the dentist once it is over', async () => {
     await openDesk(withPlan(plansOn()).offered(undefined, { days: 40 }));
-    expect(words()).toContain('ولم يردّ المريض');
+    expect(words()).toContain('ولم تردّ المريضة');
     expect(words()).toContain('عرضًا جديدًا بأسعار اليوم.');
     expect(has('سجّل رد المريض')).toBe(false);
     expect(has('احجز من الخطة')).toBe(false);
@@ -217,12 +219,15 @@ describe('booking from the plan', () => {
   });
 
   it('a missed appointment frees the treatment, and says so', async () => {
-    const server = offered().answered({ [CANAL.name]: 'yes' });
+    const server = accepted();
     server.missed.set(server.itemOf(CANAL.name), '2027-01-12T07:30:00.000Z');
     await openDesk(server);
-    expect(words()).toContain('لم يحضر المريض موعد 12/01/2027');
+    expect(words()).toContain('لم تحضر المريضة موعد 12/01/2027');
     expect(words()).toContain(`عاد «${CANAL.name} 46» إلى ما يحتاج حجزًا.`);
-    expect(has('احجز من الخطة')).toBe(true);
+    // It is what is booked again, though it is not the first of the plan.
+    await press('احجز من الخطة');
+    expect(boxIn(dialog(), CANAL.name).getAttribute('aria-checked')).toBe('true');
+    expect(boxIn(dialog(), FILLING.name).getAttribute('aria-checked')).toBe('false');
   });
 
   it('a dentist who left: another is chosen while booking', async () => {
@@ -231,6 +236,32 @@ describe('booking from the plan', () => {
     await openDesk(server);
     await press('احجز من الخطة');
     expect(dialog().textContent).toContain('اختر طبيبًا آخر في شاشة الحجز.');
+  });
+
+  it('a dentist without hours here is never changed for another unsaid', async () => {
+    const server = accepted();
+    const api = deskApi(server);
+    api.answers['/api/scheduling/doctors'] = () => json(200, DOCTORS);
+    await openDesk(server, api);
+    await press('احجز من الخطة');
+    await inDialog('اختر الموعد');
+    await flush(150);
+    const { name } = server.first.dentist;
+    expect(textOf(book())).toContain(`لا دوام لطبيب الخطة ${name} في هذا الفرع.`);
+    expect(api.requested.some((r) => r.includes('/scheduling/free-time'))).toBe(false);
+  });
+
+  it('a plan of a branch where the member does nothing is only read', async () => {
+    const server = accepted();
+    const api = deskApi(server);
+    const session = must(api.session, 'a session');
+    const [role] = session.roles;
+    api.session = { ...session, roles: [{ ...must(role, 'a role'), branchId: AID(990) }] };
+    await openDesk(server, api);
+    expect(rows()).toHaveLength(3);
+    expect(has('احجز من الخطة')).toBe(false);
+    expect(has('سجّل رد المريض')).toBe(false);
+    expect(has('اطبع العرض')).toBe(true);
   });
 
   it('longer than an appointment can be is not booked in one', async () => {

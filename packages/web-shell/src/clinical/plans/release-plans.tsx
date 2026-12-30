@@ -20,7 +20,7 @@ export function ReleasePlans({
   visit: Visit;
   online: boolean;
 }) {
-  const words = usePlanWords();
+  const words = usePlanWords(visit.patient);
   const { text } = words;
   const page = usePlans(
     { tenantId, patientId: visit.patient.id, branchId: visit.branchId },
@@ -32,7 +32,7 @@ export function ReleasePlans({
   const { state, problem } = page;
   if (state === 'failed')
     return (
-      <Panel title={text('tabPlans')} data-testid="release-plans">
+      <Panel title={text('releaseTitle')} data-testid="release-plans">
         <Callout
           tone="danger"
           title={text('plansFailedTitle')}
@@ -53,7 +53,7 @@ export function ReleasePlans({
     setOpen(null);
   };
   return (
-    <Panel title={text('tabPlans')} data-testid="release-plans">
+    <Panel title={text('releaseTitle')} data-testid="release-plans">
       {problem !== null && <SaidCallout said={problem.said} />}
       <ul className="m-0 flex list-none flex-col divide-y divide-border-default p-0">
         {offered.map((plan) => (

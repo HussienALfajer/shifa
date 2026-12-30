@@ -304,8 +304,7 @@ export class FakePlans extends PlansBook {
   withdraw(id: string, body: Schemas['WithdrawPlanRequest']): Schemas['PlanRelease'] {
     this.#once(body.commandId, () => {
       const has = this.inApp.get(id);
-      if (!has || has.offer === null || has.version !== body.expectVersion)
-        throw new Refused(409, 'stale');
+      if (!has?.offer || has.version !== body.expectVersion) throw new Refused(409, 'stale');
       this.inApp.set(id, { ...has, offer: null, version: has.version + 1 });
       return this.of(id);
     });

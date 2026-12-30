@@ -210,6 +210,16 @@ describe('answers from the app', () => {
       ...{ whole: false, asked: 2, yes: [{ id: root }], no: [{ id: metal }], open: [] },
       takesBack: { id: card.id },
     });
+    // Changed for the other way: the booked one is still what is taken back, whatever else was refused.
+    await answeredBy(one, [
+      [root, 'no'],
+      [zirconia, 'yes'],
+      [metal, 'no'],
+    ]);
+    expect(await rowOf(w, desk, plan.id)).toMatchObject({
+      ...{ yes: [{ id: zirconia }], no: [{ id: root }, { id: metal }] },
+      takesBack: { id: card.id },
+    });
   });
 
   it('are written down as read, once a day for a member and a patient', async () => {

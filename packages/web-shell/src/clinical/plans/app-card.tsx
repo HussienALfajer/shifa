@@ -54,10 +54,12 @@ function stateWords(text: PlansText, plan: Plan, zone: string): string {
       return text('appKept');
     case 'sent':
       return text('appSent', { when });
-    case 'opened':
-      return text(items.some((i) => i.state === 'offered') ? 'appOpenedWaits' : 'appOpened', {
-        when,
-      });
+    case 'opened': {
+      if (!items.some((i) => i.state === 'offered')) return text('appOpened', { when });
+      // Some of it answered at the clinic, or nothing yet.
+      const isAnswered = items.some((i) => i.state === 'accepted' || i.state === 'declined');
+      return text(isAnswered ? 'appOpenedWaits' : 'appOpenedNone', { when });
+    }
     case 'answered': {
       const at = answeredInApp(plan)?.at ?? '';
       return text('appAnswered', { date: fullDate(dayIn(at, zone)), time: wallClock(at, zone) });
@@ -93,15 +95,15 @@ export function InApp({
         {stateWords(text, plan, zone)}
       </p>
       {onAsk !== undefined && allowed.length > 0 && (
-        <div className="flex flex-wrap justify-end gap-2">
-          {allowed.includes('hide') && (
-            <Button size="sm" variant="ghost" disabled={disabled} onClick={press('withdraw')}>
-              {text('withdrawIt')}
-            </Button>
-          )}
+        <div className="flex flex-wrap gap-2">
           {allowed.includes('show') && (
             <Button size="sm" disabled={disabled} onClick={press('send')}>
               {text(stateOf(plan) === 'newer' ? 'sendNew' : 'sendIt')}
+            </Button>
+          )}
+          {allowed.includes('hide') && (
+            <Button size="sm" variant="ghost" disabled={disabled} onClick={press('withdraw')}>
+              {text('withdrawIt')}
             </Button>
           )}
         </div>

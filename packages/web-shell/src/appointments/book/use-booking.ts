@@ -15,7 +15,6 @@ import {
   appointmentsKey,
   type BookingSource,
   createAppointment,
-  lengthOf,
   newAppointmentId,
   type Result,
   rescheduleAppointment,
@@ -33,6 +32,7 @@ import {
   isOfPlan,
   type Notice,
   outcomeOf,
+  ownLengthOf,
   type Pick,
   presetDoctor,
   presetType,
@@ -82,11 +82,7 @@ export function useBooking(props: BookAppointmentProps) {
   // So are the treatments of a plan: booked once.
   const [plan, setPlan] = useState(props.plan);
   /** The length it keeps whatever its type: that of the plan, or the one it is moved with. */
-  const ownLength = moving
-    ? lengthOf(moving) === moving.type.durationMinutes
-      ? undefined
-      : lengthOf(moving)
-    : (plan?.minutes ?? undefined);
+  const ownLength = moving ? ownLengthOf(moving, types.data, typeId) : (plan?.minutes ?? undefined);
   const [id, setId] = useState(newAppointmentId);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -97,10 +93,17 @@ export function useBooking(props: BookAppointmentProps) {
 
   // The doctor: the asked one (or the moved appointment's) when it has hours, else the first.
   const doctorList = doctors.data ?? [];
+  /** The member books with themselves alone: the choice is made. */
+  const isOwnList = ownOnly && doctorList.length === 1;
+  const isDentistOff =
+    plan !== undefined &&
+    doctorList.length > 0 &&
+    !doctorList.some((d) => d.memberId === props.defaults?.doctorId && d.hasSchedule);
   useEffect(() => {
-    if (doctorId !== null || doctorList.length === 0) return;
+    // Treatments of a plan go to nobody but its dentist unless the member says so.
+    if (doctorId !== null || doctorList.length === 0 || (isDentistOff && !isOwnList)) return;
     setDoctorId(presetDoctor(doctorList, moving?.doctor.memberId ?? props.defaults?.doctorId));
-  }, [doctorList, doctorId, moving, props.defaults?.doctorId]);
+  }, [doctorList, doctorId, moving, props.defaults?.doctorId, isDentistOff, isOwnList]);
 
   // The type: the moved appointment's, else the patient's last with this doctor (improvement 11).
   const offered = typesOf(types.data ?? [], doctorId);
@@ -246,6 +249,9 @@ export function useBooking(props: BookAppointmentProps) {
     card,
     offered,
     plan,
+    /** The dentist of that plan has no hours here. */
+    isDentistOff,
+    isOwnList,
     ownLength,
     typeAuto: !typeChosen && preset.auto && preset.typeId === typeId,
     free,

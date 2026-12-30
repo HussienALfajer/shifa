@@ -35,6 +35,10 @@ export function momentOf(text: AnswersText, at: string, { zone, now }: Clock): s
   return text('whenOn', { date: fullDate(day), time });
 }
 
+/** «قبلت 2 من 4، ورفضت 2». */
+const inOneLine = (text: AnswersText, parts: readonly string[]): string =>
+  parts.length === 0 ? '' : parts.reduceRight((rest, first) => text('said', { first, rest }));
+
 /** Empty when nothing of what was said is of the plan any more. */
 export function saidLine(
   text: AnswersText,
@@ -47,19 +51,15 @@ export function saidLine(
   // Who said it: a child's father or mother, whose verb is theirs.
   const by = guardian === null ? sex : guardian.relation === 'mother' ? 'f' : 'm';
   const who = guardian === null ? '' : ` ${text(`kin_${guardian.relation}`, { sex })}`;
+  // Of a treatment without a tooth the list does not say where.
+  const nameIt = ({ name, teeth }: AppAnswer['yes'][number]) =>
+    listed([name, teeth.length === 0 ? '' : at({ teeth, area: null })]);
   if (takesBack !== null) {
     const [one, ...more] = [...no, ...open];
     // The list does not say which of several the appointment is of.
     const first =
       one !== undefined && more.length === 0
-        ? text('tookBack', {
-            ...{ by, who },
-            // Of a treatment without a tooth the list does not say where.
-            what: listed([
-              one.name,
-              one.teeth.length === 0 ? '' : at({ teeth: one.teeth, area: null }),
-            ]),
-          })
+        ? text('tookBack', { by, who, what: nameIt(one) })
         : text('tookBackSome', { by, who });
     const when = momentOf(text, takesBack.startsAt, clock);
     return listed([first, text('stillBooked', { sex, when })]);
@@ -67,6 +67,26 @@ export function saidLine(
   if (whole) return text('whole', { by, who, treatments: text('treatments', { count: asked }) });
   if (yes.length === 0 && open.length === 0 && no.length > 0 && no.length >= asked)
     return text('refusedAll', { by, who });
+  // The rest of the plan was answered before, or not yet: «1 من 4» would read as three without a yes.
+  if (yes.length + no.length + open.length < asked) {
+    const what = (of: AppAnswer['yes']) => {
+      const [one, ...more] = of;
+      return one !== undefined && more.length === 0
+        ? `«${nameIt(one)}»`
+        : text('someTreatments', { count: of.length });
+    };
+    const said = (
+      [
+        ['acceptedThese', yes],
+        ['refusedThese', no],
+        ['thinksThese', open],
+      ] as const
+    ).filter(([, of]) => of.length > 0);
+    return inOneLine(
+      text,
+      said.map(([key, of], i) => text(key, { by, who: i === 0 ? who : '', what: what(of) })),
+    );
+  }
   const parts: string[] = [];
   if (yes.length > 0) parts.push(text('accepted', { by, who, count: yes.length, asked }));
   if (no.length > 0) {
@@ -85,7 +105,5 @@ export function saidLine(
         : text('thinks', { by, count }),
     );
   }
-  const last = parts.pop();
-  if (last === undefined) return '';
-  return parts.reduceRight((rest, first) => text('said', { first, rest }), last);
+  return inOneLine(text, parts);
 }

@@ -65,7 +65,7 @@ export function takenBackOn(
   { day: today, timeZone }: Pick<Home, 'day' | 'timeZone'>,
 ): string {
   const day = dayIn(nextBooked, timeZone);
-  if (day <= today) return text('takenBackToday');
+  if (day === today) return text('takenBackToday');
   if (day === addDays(today, 1)) return text('takenBackTomorrow');
   return text('takenBackOn', { date: dayMonth(day) });
 }

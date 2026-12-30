@@ -186,6 +186,22 @@ export function presetDoctor(
   return ask?.memberId ?? doctors.find((d) => d.hasSchedule)?.memberId ?? null;
 }
 
+/**
+ * The length an appointment is moved with, where it is its own (B-02-04): its card tells that before the
+ * length of its type, as `listed` has it now. Undefined: whatever its type takes.
+ */
+export function ownLengthOf(
+  { type }: AppointmentCard,
+  listed: readonly AppointmentType[] | undefined,
+  /** The one chosen in the form. */
+  typeId: string | null,
+): number | undefined {
+  const now = listed?.find((t) => t.id === type.id)?.durationMinutes;
+  // Of a type that is not offered any more its own length cannot be told apart.
+  if (now === undefined && typeId !== type.id) return undefined;
+  return now === type.durationMinutes ? undefined : type.durationMinutes;
+}
+
 const issueAt = (details: readonly ValidationIssue[], path: string) =>
   details.find((d) => d.path === path || d.path.startsWith(`${path}.`));
 

@@ -1,6 +1,6 @@
 # B-02-05 Screens: sending the plan, reception and booking
 
-Status: In progress · Tier: T1 · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T1 · PR: auto-merge · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 16, 20, 22, 23, 25 on screen · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-05 · Requirements: DEN-30
 Needs: B-02-03, B-02-04.
 
@@ -44,16 +44,26 @@ Reception:
 
 Booking:
 - **The first question is what is done in the appointment; the usual booking follows,** with patient, doctor, branch and length, where the drawing had a day and an hour of its own: free times, queues, rooms and refusals have one screen.
-- Under 5 minutes the length is the type's; above 480 the treatments are divided. The branch is the plan's when the member works there. It needs `appointments.manage` and `dental.plans.accept`, and stands in the dentist's view too. After a refusal over the plan nothing can be saved: «عُد إلى الخطة».
-- **A moved appointment keeps its own length,** and free times are asked by it: also one lengthened by hand (from B-02-04).
+- Under 5 minutes the length is the type's; above 480 the treatments are divided. After a refusal over the plan nothing can be saved: «عُد إلى الخطة».
+- **It is for who has a role in the plan's branch,** as the server asks, with `appointments.manage` and `dental.plans.accept`; it stands in the dentist's view too. A plan of another branch is only read. One of an archived branch is booked where the member works.
+- **What the patient did not come to is chosen first,** else the first of the plan.
+- **Nobody is put in the place of the plan's dentist:** where they have no hours the booking says so and waits for a choice.
+- **A moved appointment keeps its own length,** and free times are asked by it.
 
 «ردود جديدة من التطبيق»:
 - Its page is `/plan-answers`, opened from the home page alone, for `dental.plans.accept`; a support session looks, without names, phones or buttons. In «كل الفروع» the list is of every branch. It asks again each minute, marked as nobody's activity.
 - **The treatment taken back is named when the answer has one alone,** for the list does not say which of several the appointment is of.
+- **«من» is said only when the answer is of the whole plan.** Else «قبلت «تاج زيركون، 46»»: «1 من 4» read as three without a yes, of a patient who had answered them before.
+- **One that takes back opens the appointment and the plan,** and says to look at what else is booked in it before cancelling: the appointment does not name its treatments.
 - **The home page has it as the first row of «ينتظرك»,** not the drawing's tile: since A-13 what waits is a list there.
 
-Server (no change of the contract), `saidOf()`:
-- **The ways for one place are one treatment in the list too.** Accepting one refuses the others by itself, and reception read «قبل 1 من 2، ورفض 1» of a patient who refused nothing.
+Words: the new texts speak of the patient as a man or a woman (`usePlanWords(patient)`). Those of B-02-03 are in the [backlog](../backlog/from-B-02-05.md).
+
+Server (no change of the contract's shape):
+- **The ways for one place are one treatment in the list too** (`saidOf()`). Accepting one refuses the others by itself, and reception read «قبل 1 من 2، ورفض 1» of a patient who refused nothing. The one that is still booked is always named.
+- **`AppointmentCard.type.durationMinutes` is the appointment's own length when it has one** (`cardsOf()`), and that of its type otherwise. Before, a page could only guess it from the end minus the start, which is wrong when the type was changed since, and for a number in a queue.
+
+Left open, found by the reviewer: after `pack.dental` ends, reception opens an old plan only from an address that names it, for nothing tells the page that the patient has plans ([backlog](../backlog/from-B-02-05.md)).
 
 ## Locked test changes
 All of this slice's own, before they ever passed; no case was dropped.
@@ -61,11 +71,16 @@ All of this slice's own, before they ever passed; no case was dropped.
 - `b02-desk.test.tsx`: «أكّد شفهيًا» is pressed as the button it is.
 - `b02-plan-answers.test.tsx`: «معالجة لبّية لرحى، 46», with the drawing's comma.
 - `apps/api/test/dental-plans/desk.test.ts`: a default value the linter calls useless.
+- After the review, with the texts they check: the synthetic patient is a woman and is spoken of as one (a man has a case of his own); «2 من 5» of an answer that is not of the whole plan; a moved appointment's own length comes from its card. The home page's cases moved to `b02-home-answers.test.tsx`, for `a13-home.test.tsx` is at its length limit.
 
 ## Evidence
-- Screens on a fake server that keeps the contract's rules: `packages/web-shell` `test/b02-send`, `b02-desk`, `b02-plan-answers`, `a13-home`, `a04-*`. The server: `apps/api/test/dental-plans/desk.test.ts`.
+- Screens on a fake server that keeps the contract's rules: `packages/web-shell` `test/b02-send`, `b02-desk`, `b02-plan-answers`, `b02-home-answers`, `a04-*`. The server: `apps/api/test/dental-plans/desk.test.ts`, `plan-booking.test.ts`.
 - The journey on the real server and database, with the patient's phone: `e2e/tests/clinic-web-b02-desk.spec.ts`, nine steps with axe in light, dark and on a phone.
 - Compared with `design/screens/dental-plans/*.webp`. Differences are under Decisions.
+- `critic`, one round on the journey's screens: ten points, all taken; the older texts of the first one on gender are in the backlog.
+- `reviewer` on `2cff95d9`: one high, four medium, three low. Seven are fixed, each with a test but the drawer's branch: the wrong treatment named as taken back after a change for another way; times of the wrong length for a moved appointment; acts the server refuses on a plan of another branch; another dentist chosen without a word; «موعده اليوم» of a day gone by; the branch of a moved appointment; the background mark had no test. The eighth is the tab after the pack ends, above.
+- The journey was run again after the fixes: nine of nine.
+- Not seen here: a real tablet, a real phone, and a list of many answers with real names.
 
 ## Stopped at
-In review.
+Merged with this line.

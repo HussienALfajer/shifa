@@ -5,12 +5,17 @@ import { dec } from '@shifa/money';
 import { toothName } from '@shifa/mouth';
 import { bridgeWords } from '@shifa/print-templates';
 import { useMemo } from 'react';
+import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import type { WireMoney } from '../../billing/format.ts';
 import { useBillingText } from '../../billing/text.ts';
 import { areaWord, type DentalText, sayOf, useDentalText } from '../teeth/text.ts';
 import type { AnyItem, DeskItem, Discount, PlanItem } from './draft.ts';
 import { type MoneyText, moneyText, type PlansText, usePlansText } from './words.ts';
 
+/** Whose plans they are: booked for by name, spoken of as a man or a woman. */
+export interface PlanPatient extends BookPatient {
+  sex: 'male' | 'female';
+}
 export interface Place {
   readonly teeth: readonly number[];
   readonly area: Area | null;
@@ -29,8 +34,8 @@ export interface PlanWords {
   readonly off: (discount: Discount, currency: string) => string;
 }
 
-export function usePlanWords(): PlanWords {
-  const text = usePlansText();
+export function usePlanWords(patient?: Pick<PlanPatient, 'sex'>): PlanWords {
+  const text = usePlansText(patient?.sex);
   const teeth = useDentalText();
   const billing = useBillingText();
   return useMemo(() => {

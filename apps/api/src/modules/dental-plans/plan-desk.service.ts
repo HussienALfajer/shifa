@@ -241,11 +241,12 @@ function saidOf(
     const taken = ways.filter((i) => said.get(i.id) === 'yes');
     // Every way refused, and one said yes to at the clinic since: what the patient said stays.
     const isTaken = left.length < ways.length && ways.some((i) => i.answer === 'yes');
-    if (one === undefined || taken.length > 0 || isTaken) {
-      return taken.map((item) => ({ item, word: 'yes' }));
-    }
     const isOpen = left.some((i) => said.get(i.id) === 'open');
-    return [{ item: one, word: isOpen ? 'open' : 'no' }];
+    const kept: Said[] = one === undefined ? [] : [{ item: one, word: isOpen ? 'open' : 'no' }];
+    if (taken.length === 0 && !isTaken) return kept;
+    // Changed for another way, and its appointment stands: it is what was taken back.
+    const isBooked = one?.id === takenBackId;
+    return [...taken.map((item): Said => ({ item, word: 'yes' })), ...(isBooked ? kept : [])];
   });
   const of = (asked: 'yes' | 'no' | 'open') =>
     words.flatMap(({ item: { id, terms }, word }) =>

@@ -53,6 +53,8 @@ export interface BookPlan {
   minutes: number | null;
   /** «معالجة لبّية 46، تاج زيركون 46». */
   what: string;
+  /** Whose plan it is; nobody else is chosen for the member where that dentist has no hours. */
+  dentist: string;
   /** One of them was booked, or is no longer accepted: nothing was saved. */
   onRefused: () => unknown;
 }
@@ -293,10 +295,17 @@ export function BookAppointment(props: BookAppointmentProps) {
             <span>{text('planWhat', { what: b.plan.what })}</span>
             {b.plan.minutes !== null && (
               <span className="text-caption text-text-muted">
-                {text('planLength', { minutes: b.plan.minutes })}
+                {text('planLength', { count: b.plan.minutes })}
               </span>
             )}
           </p>
+        )}
+        {b.isDentistOff && (
+          <Callout tone="warning">
+            {text(b.isOwnList ? 'planDentistOther' : 'planDentistOff', {
+              name: b.plan?.dentist ?? '',
+            })}
+          </Callout>
         )}
         <TimeStep b={b} />
       </Section>

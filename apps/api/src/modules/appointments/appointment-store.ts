@@ -391,7 +391,8 @@ export async function cardsOf(
       branchId: r.branchId,
       doctor: { memberId: r.memberId, name: doctors.get(r.memberId) ?? '' },
       patient: { ...chart, noShowCount: counts.get(r.patientId) ?? 0 },
-      type,
+      // As long as it is moved with: its own length (B-02-04) before that of its type.
+      type: { ...type, durationMinutes: r.durationMinutes ?? type.durationMinutes },
       room: r.roomId ? (rooms.get(r.roomId) ?? null) : null,
       start: r.startsAt.toISOString(),
       end: r.endsAt.toISOString(),
