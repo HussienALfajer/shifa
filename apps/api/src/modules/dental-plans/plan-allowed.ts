@@ -8,10 +8,24 @@ import type { PlanLine } from './plan-lines.ts';
 import { askedOf, type PlanNow, toOffer } from './plan-state.ts';
 
 const ANSWERED = ['offered', 'accepted', 'declined'];
+/**
+ * Whether the patient can still say something of a treatment of `lines`, as far as it and the other
+ * choices of its place go: one that was done or is on an invoice settled them all.
+ */
+export function isSayable(line: PlanLine, lines: readonly PlanLine[]): boolean {
+  const settles = (l: PlanLine) => l.charged !== null || l.state === 'done';
+  const { choice } = line;
+  return (
+    ANSWERED.includes(line.state) &&
+    !line.isOver &&
+    line.charged === null &&
+    (choice === null || !lines.some((l) => l.choice?.groupId === choice.groupId && settles(l)))
+  );
+}
 /** Treatments the patient can still say something of: offered, and their own offer not over. */
-export function answerable({ kept, today }: PlanNow, { id, state }: PlanLine): boolean {
-  const item = kept.items.find((i) => i.id === id);
-  return item !== undefined && today <= item.validUntil && ANSWERED.includes(state);
+export function answerable({ kept, today, lines }: PlanNow, line: PlanLine): boolean {
+  const item = kept.items.find((i) => i.id === line.id);
+  return item !== undefined && today <= item.validUntil && isSayable(line, lines);
 }
 
 /** What the desk may do too, wherever the plan is read. */

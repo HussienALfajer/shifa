@@ -11,7 +11,7 @@ import type { PlanCurrenciesPort } from '../billing/index.ts';
 import type { OffersPort } from '../clinical/index.ts';
 import { fileNumbersOf } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
-import { plansAwaiting, plansByIds, plansOwed } from './plans-store.ts';
+import { plansAwaiting, plansByIds, plansOwed, plansUncharged } from './plans-store.ts';
 
 @Injectable()
 export class OffersOver implements OffersPort {
@@ -52,7 +52,8 @@ export class OffersOver implements OffersPort {
 export class PlanCurrencies implements PlanCurrenciesPort {
   /**
    * One whose tooth was extracted counts too: the extraction can be taken back. So does one with an
-   * invoice in that currency that is not paid: its lines are never converted (B-02-07).
+   * invoice in that currency that is not paid, whose lines are never converted, or with work that waits
+   * to be charged in it (B-02-07).
    */
   async holding(
     tx: Tx,
@@ -60,7 +61,7 @@ export class PlanCurrencies implements PlanCurrenciesPort {
   ): Promise<CurrencyPlan[]> {
     if (off.length === 0) return [];
     const branchIds = [...new Set(off.map((o) => o.branchId))];
-    const owed = await plansOwed(tx, branchIds);
+    const owed = [...(await plansOwed(tx, branchIds)), ...(await plansUncharged(tx, branchIds))];
     const awaiting = await plansAwaiting(tx, branchIds);
     const others = await plansByIds(
       tx,

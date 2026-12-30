@@ -8,6 +8,7 @@ import {
   type Choice,
   countOf,
   grossOf,
+  isAsked,
   isOver,
   ownNetOf,
   type Per,
@@ -18,7 +19,7 @@ import {
 } from '@shifa/dental-plans';
 import type { Discount } from '@shifa/money';
 import type { ListedTreatment } from '../billing/index.ts';
-import { recordEnded, teethOf, unitsOf } from './plan-chart.ts';
+import { carriedOut, recordEnded, teethOf, unitsOf } from './plan-chart.ts';
 import type { Draft, DraftItem } from './plan-draft.ts';
 import type { ItemCharged, KeptItem, KeptPlan } from './plans-store.ts';
 
@@ -40,6 +41,10 @@ export interface PlanLine extends PricedItem {
   /** Done though the patient had not said yes. */
   readonly unaccepted: boolean;
   readonly charged: ItemCharged | null;
+  /** Not done itself, and other work carried out its record. */
+  readonly doneBeside: boolean;
+  /** The chart no longer lets it be done, whatever the patient said of it. */
+  readonly isOver: boolean;
 }
 
 /** The facts a plan is read by: its branch's day and list, and the chart. */
@@ -68,12 +73,14 @@ export function offeredLine(
   { today, mouth }: PlanFacts,
 ): PlanLine {
   const { terms } = item;
+  const doneBeside = item.doneOn === null && carriedOut(mouth, terms.recordIds);
+  const isOver = doneBeside || (item.doneOn === null && recordEnded(mouth, terms.recordIds));
   const state = stateOfItem(
     {
       answer: item.answer,
       doneOn: item.doneOn,
       cancelled: item.cancelledAt !== null,
-      recordEnded: recordEnded(mouth, terms.recordIds),
+      recordEnded: isOver,
     },
     { stopped: row.stoppedAt !== null, validUntil: item.validUntil, today },
   );
@@ -90,13 +97,13 @@ export function offeredLine(
     phase: Math.min(item.phase, (offer?.phases.length ?? 1) - 1),
     doneOn: item.doneOn,
     unaccepted: item.doneOn !== null && item.answer !== 'yes',
-    charged: item.charged,
+    ...{ charged: item.charged, doneBeside, isOver },
   };
 }
 
-/** Accepted, or done with a yes or without one: its terms stay whatever is offered next. */
+/** Accepted, done with a yes or without one, or on an invoice: its terms stay whatever is offered next. */
 const isSettled = (i: KeptItem) =>
-  (i.answer === 'yes' || i.doneOn !== null) && i.cancelledAt === null;
+  (i.answer === 'yes' || i.doneOn !== null || i.charged !== null) && i.cancelledAt === null;
 /** What a new offer asks about: neither settled nor gone, nor the other choice of what is settled. */
 export function waitingOf(items: readonly KeptItem[]): KeptItem[] {
   const taken = new Set(items.filter(isSettled).flatMap((i) => i.terms.choiceId ?? []));
@@ -175,12 +182,13 @@ function draftLine(
   }
   const treatment = facts.listed.get(item.serviceId);
   if (!treatment) throw new Error('a plan with a treatment the list does not have');
-  const charged = prior?.charged ?? null;
+  const doneBeside = carriedOut(facts.mouth, item.recordIds);
+  const isOver = doneBeside || recordEnded(facts.mouth, item.recordIds);
   const terms = priceHolds(prior, item, facts.today)
     ? offeredLine(prior, plan, facts)
     : {
         ...listedTerms(item, treatment),
-        ...{ doneOn: null, unaccepted: false, charged },
+        ...{ doneOn: null, unaccepted: false, charged: null },
       };
   const units = unitsOf(facts.mouth, item.recordIds);
   const complete = units.length > 0 && units.length === item.recordIds.length;
@@ -197,7 +205,7 @@ function draftLine(
     area: complete || !prior ? (units[0]?.area ?? null) : prior.terms.area,
     discount: own === null || falls ? null : { kind: own.kind, value: own.value },
     part: 0n,
-    state: recordEnded(facts.mouth, item.recordIds) ? 'impossible' : 'draft',
+    ...{ doneBeside, isOver, state: isOver ? 'impossible' : 'draft' },
   };
   if (!prior) return line;
   const before = offeredLine(prior, plan, facts);
@@ -213,7 +221,8 @@ export interface PricedDraft {
   readonly lines: readonly PlanLine[];
   /** The same beside what is settled, taken off or done: what the sums are made of. */
   readonly all: readonly PlanLine[];
-  /** `all` before the discounts on its totals: what those are measured on. */
+  /** Those but what an invoice has without a yes, before the discounts on its totals: what those are
+   * measured on. */
   readonly unshared: readonly PlanLine[];
 }
 /** A draft at what it would be offered for now, with the discounts on its totals shared. */
@@ -229,7 +238,8 @@ export function pricedDraft(stored: Draft, plan: Offered, facts: PlanFacts): Pri
     const prior = priorOf(l.id);
     return prior && sameTerms(l, offeredLine(prior, plan, facts));
   });
-  const unshared = [...rest, ...own];
+  // One an invoice has already without a yes is not asked: nothing new is off it.
+  const unshared = [...rest.filter((l) => !isAsked(l)), ...own];
   const parts = spread(unshared, stored.totalDiscounts);
   const lines = own.map((l) => ({ ...l, part: l.part + (parts.get(l.id) ?? 0n) }));
   const all = [...rest, ...lines];

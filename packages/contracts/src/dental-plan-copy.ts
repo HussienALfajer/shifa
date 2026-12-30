@@ -123,7 +123,10 @@ export const PlanCopy = z
     again: z.boolean(),
     state: PlanCopyState,
     mayAnswer: z.boolean(),
-    /** Null when `mayAnswer`, and of a completed plan. */
+    /**
+     * Null when `mayAnswer`, of a completed plan, and of one with nothing left to say because it is on
+     * an invoice: the clinic is asked then.
+     */
     whyNot: PlanCopyWhyNot.nullable(),
   })
   .meta({ id: 'PlanCopy' });

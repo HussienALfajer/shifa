@@ -11,6 +11,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import type { Typed } from '../billing/index.ts';
 
 export type DoneRow = typeof dentalDone.$inferSelect;
 export type ChargeRow = typeof dentalCharge.$inferSelect;
@@ -91,25 +92,41 @@ export async function recordsOfWorks(
     .where(and(inArray(doneId, [...doneIds]), held, eq(planned, false)));
 }
 
-/** Whether the visit did another work of this service that stands. */
-export async function isDoneBeside(
+/**
+ * How many of this service the visit's other works that stand had to be reviewed, as one that reception
+ * may have charged already: each of those lines is asked about once.
+ */
+export async function unitsAsked(
   tx: Tx,
   of: { readonly visitId: string; readonly serviceId: string; readonly doneId: string },
-): Promise<boolean> {
+): Promise<number> {
   const { id, visitId, serviceId, undoneAt } = dentalDone;
-  const [other] = await tx
-    .select({ id })
-    .from(dentalDone)
+  const { doneId, cause, units, endedHow } = dentalReview;
+  const rows = await tx
+    .select({ units })
+    .from(dentalReview)
+    .innerJoin(dentalDone, eq(id, doneId))
     .where(
       and(
-        eq(visitId, of.visitId),
-        eq(serviceId, of.serviceId),
-        isNull(undoneAt),
-        ne(id, of.doneId),
+        ...[eq(visitId, of.visitId), eq(serviceId, of.serviceId), isNull(undoneAt)],
+        ...[ne(id, of.doneId), eq(cause, 'not_charged')],
+        or(isNull(endedHow), ne(endedHow, 'gone')),
       ),
-    )
-    .limit(1);
-  return other !== undefined;
+    );
+  return rows.reduce((sum, r) => sum + r.units, 0);
+}
+
+/** How many lines without work gave way to this treatment in the visit, those of work undone too. */
+export async function typedBefore(
+  tx: Tx,
+  of: { readonly visitId: string; readonly planItemId: string },
+): Promise<number> {
+  const { visitId, planItemId, typedUnits } = dentalDone;
+  const rows = await tx
+    .select({ typedUnits })
+    .from(dentalDone)
+    .where(and(eq(visitId, of.visitId), eq(planItemId, of.planItemId)));
+  return rows.reduce((sum, r) => sum + r.typedUnits, 0);
 }
 
 /** The charges in force of these works and treatments, the first first. */
@@ -161,15 +178,17 @@ export async function openReviewsOf(
     .where(and(isNull(dentalReview.endedAt), or(...where)));
 }
 
-/** The charges whose row said «لم يعد ممكنًا» and was ended with a reason: it is not opened again. */
-export async function leftCharges(tx: Tx, chargeIds: readonly string[]): Promise<Set<string>> {
-  if (chargeIds.length === 0) return new Set();
+/** The charges whose row was ended with a reason, and what it said: that is not opened again. */
+export async function leftCharges(
+  tx: Tx,
+  chargeIds: readonly string[],
+): Promise<{ chargeId: string | null; cause: ReviewCauseName }[]> {
+  if (chargeIds.length === 0) return [];
   const { chargeId, cause, endedHow } = dentalReview;
-  const rows = await tx
-    .selectDistinct({ id: chargeId })
+  return tx
+    .selectDistinct({ chargeId, cause })
     .from(dentalReview)
-    .where(and(inArray(chargeId, [...chargeIds]), eq(cause, 'impossible'), eq(endedHow, 'leave')));
-  return new Set(rows.flatMap((r) => r.id ?? []));
+    .where(and(inArray(chargeId, [...chargeIds]), eq(endedHow, 'leave')));
 }
 
 export interface Writer {
@@ -192,10 +211,16 @@ export async function insertWork(
 export async function changeWork(
   tx: Tx,
   id: string,
-  change: Partial<Pick<DoneRow, 'units' | 'teeth' | 'how' | 'undoneAt' | 'serviceId'>>,
+  change: Partial<Omit<DoneRow, 'tenantId' | 'id' | 'visitId' | 'createdBy' | 'createdAt'>>,
 ): Promise<void> {
   await tx.update(dentalDone).set(change).where(eq(dentalDone.id, id));
 }
+/** What gave way to it, as its row keeps it. */
+export const typedIn = (typed: Typed | null) => ({
+  typedServiceId: typed?.serviceId ?? null,
+  typedUnits: typed?.units ?? 0,
+  typedByMemberId: typed?.by ?? null,
+});
 /** Its records are these; of the others it had, `held` says whether they stay accounted for. */
 export async function writeRecords(
   tx: Tx,

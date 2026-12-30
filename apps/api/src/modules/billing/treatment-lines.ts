@@ -6,19 +6,15 @@
 // * whichever write opens the visit's first invoice puts the visit type's service on the draft of its
 //   own currency, as a doctor's added service does;
 // * a line leaves only a draft. Whose an issued one is may change from a moment on, by a dated row.
-import { INVOICE_RULES, type InvoiceState, type Money } from '@shifa/contracts';
+import type { InvoiceState, Money } from '@shifa/contracts';
 import { invoice, invoiceLine, invoiceLineDoctor, type Tx } from '@shifa/db';
 import { type AgreedTerms, lineOfTerms } from '@shifa/dental-plans';
-import { type Currency, Decimal, dec } from '@shifa/money';
-import { and, desc, eq, inArray, isNull, ne, notInArray, or } from 'drizzle-orm';
-import type { RequestScope } from '../../access/index.ts';
-import type { Clock } from '../../platform/clock.ts';
-import { storedDiscount } from './invoice-checks.ts';
+import type { Currency } from '@shifa/money';
+import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
+import { type LineWriter, restate } from './draft-restate.ts';
 import {
-  approvalLeft,
   draftFor,
   fitting,
-  type InvoiceSubject,
   insertDraft,
   lineOf,
   type NewDraft,
@@ -26,24 +22,14 @@ import {
   openDraftsOf,
   typeService,
 } from './invoice-drafts.ts';
-import {
-  baseTotalOf,
-  type Discount,
-  discountOf,
-  discountShare,
-  totalsOf,
-} from './invoice-rules.ts';
-import {
-  type BranchMoney,
-  type InvoiceRow,
-  type LineRow,
-  linesOf,
-  money,
-  moneyOf,
-} from './invoices-store.ts';
-import { isAgreed, keptLine, type PricedLine, saveInvoice, totalsSet } from './invoices-writes.ts';
-import { type LabCost, labCostOn, labCostsGone, labCostsIn } from './lab-costs.ts';
+import { type Discount, discountOf } from './invoice-rules.ts';
+import { type LineRow, linesOf, money, moneyOf } from './invoices-store.ts';
+import { isAgreed, keptLine, type PricedLine } from './invoices-writes.ts';
+import { labCostsGone, labCostsIn } from './lab-costs.ts';
 import { lineMoneyOf } from './plan-accounts.ts';
+import type { ChargedLine } from './treatment-lines-port.ts';
+import { putLine } from './typed-back.ts';
+import { discountLeft, type LineLeft, leftBy, type Typed, takeTypedLines } from './typed-lines.ts';
 import { attended, type BilledVisit } from './visit-services.ts';
 
 export interface TreatmentLine {
@@ -56,6 +42,8 @@ export interface TreatmentLine {
   /** All that is off it, of a plan's line. */
   readonly off: bigint;
   readonly treatment: 'plan' | 'chair';
+  /** Somebody entered what it costs: no discount of a line it replaces is taken off that. */
+  readonly isEntered?: boolean;
 }
 export interface HeldInvoice {
   readonly id: string;
@@ -64,14 +52,6 @@ export interface HeldInvoice {
 }
 const amountOff = (off: bigint): Discount | null =>
   off > 0n ? { kind: 'amount', value: off.toString() } : null;
-/** Who writes, and when. */
-export interface LineWriter {
-  readonly requestId: string;
-  readonly scope: RequestScope;
-  readonly clock: Clock;
-  readonly at: Date;
-}
-
 /** As a line of the visit where this doctor did it. */
 export const pricedTreatment = (line: TreatmentLine, doctorMemberId: string): PricedLine => ({
   ...{ serviceId: line.serviceId, name: line.name, priceSource: line.priceSource },
@@ -100,65 +80,34 @@ export async function holdInvoices(
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-/** The draft's totals from its lines as they are stored: nothing is priced or converted again. */
-function restated(row: InvoiceRow, lines: readonly LineRow[], m: BranchMoney) {
-  const amounts = lines.map((l) => {
-    const [gross, total] = [l.grossMinor, l.totalMinor];
-    const off = dec(gross - total);
-    return {
-      ...{ gross, total, agreed: isAgreed(l), exactGross: dec(gross), exactTotal: dec(total) },
-      ownShare: gross === 0n ? new Decimal(0) : off.times(100).dividedBy(dec(gross)),
-    };
-  });
-  // An amount larger than the lines it was given on is what is left of them.
-  const discount = fitting(storedDiscount(row), amounts);
-  const totals = totalsOf(amounts, discount);
-  return {
-    p: {
-      totals,
-      share: discountShare(amounts, discount),
-      base: baseTotalOf(m.base, m.rates, row.currency, totals.total),
-    },
-    discount,
-  };
-}
-
-async function restate(
-  tx: Tx,
-  row: InvoiceRow,
-  { scope, clock, at }: LineWriter,
-  currency = row.currency,
-): Promise<InvoiceRow> {
-  const m = await moneyOf(tx, row.tenantId, row.branchId, clock);
-  const lines = await linesOf(tx, [row.id]);
-  const { p, discount } = restated({ ...row, currency }, lines, m);
-  return saveInvoice(tx, row, scope, at, {
-    currency,
-    // An empty draft takes the currency of its next line, unless a payment fixed it.
-    currencyChosen: lines.length > 0 || row.currencyLock !== null || row.paidMinor > 0n,
-    discountKind: discount?.kind ?? null,
-    discountValue: discount?.value ?? null,
-    discountPct: p.share.toString(),
-    ...approvalLeft(row, p),
-    ...totalsSet(p, m),
-  });
-}
-
-/** The line on its draft; null: that draft is full. `lab`: of the line it takes the place of. */
+/**
+ * The line on its draft; null: that draft is full. `before`: left by the work it takes the place of.
+ * `typed`: how many lines without work may give way to it; those that did are answered.
+ */
 export async function addTreatmentLine(
   tx: Tx,
   visit: BilledVisit,
   line: TreatmentLine,
   writer: LineWriter,
-  lab: readonly LabCost[] = [],
-): Promise<{ invoiceId: string; lineId: string } | null> {
+  { before = [], typed = line.units }: { before?: readonly LineLeft[]; typed?: number } = {},
+): Promise<(ChargedLine & { readonly typed: Typed }) | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
   const subject = { appointmentId, visitId: visit.id };
   const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
-  const labs = [await takeTypeLine(tx, subject, line.serviceId, writer), ...lab];
+  const its = { serviceId: line.serviceId, units: typed };
+  const taken = await takeTypedLines(tx, subject, its, writer);
+  const left = [...taken.left, ...before];
+  const labs = left.map((l) => l.lab);
   const { minor: labCostMinor, gone } = labCostsIn(labs, line.currency, m);
   await labCostsGone(tx, writer, gone);
-  const priced = { ...pricedTreatment(line, doctorMemberId), labCostMinor };
+  const gross = line.unitPrice * BigInt(line.units);
+  const own = pricedTreatment(line, doctorMemberId);
+  // What reception took off the line stays off: a treatment of a plan has its agreed price.
+  const discount =
+    isAgreed(line) || line.isEntered
+      ? own.discount
+      : (own.discount ?? discountLeft(left, line, gross));
+  const priced = { ...own, labCostMinor, discount };
   const draft: NewDraft = { ...subject, patientId, branchId, doctorMemberId };
   const opening = (first: PricedLine) =>
     insertDraft(tx, writer.scope, draft, [first], { m, at: writer.at });
@@ -167,7 +116,7 @@ export async function addTreatmentLine(
     // the type's own service is that charge.
     const type = await typeService(tx, branchId, visit.typeId);
     const own = { source: 'appointment_type', quantity: 1, addedByMemberId: null } as const;
-    if (type && type.id !== line.serviceId) {
+    if (type && type.id !== line.serviceId && !(await writer.isAhead?.(type.id))) {
       await opening(lineOf(type, { ...own, doctorMemberId }));
     }
   }
@@ -178,85 +127,19 @@ export async function addTreatmentLine(
     if (opened) {
       const [written] = await linesOf(tx, [opened.id]);
       if (!written) throw new Error('a treatment’s draft without its line');
-      return { invoiceId: opened.id, lineId: written.id };
+      return { invoiceId: opened.id, lineId: written.id, typed: taken.typed };
     }
     // Reception opened it at this moment.
     row = await find();
     if (!row) throw new Error('a visit’s draft neither opened nor found');
   }
-  const held = await linesOf(tx, [row.id]);
-  if (held.length >= INVOICE_RULES.linesMax) {
+  const lineId = await putLine(tx, row, priced, writer);
+  if (lineId === null) {
     const lost = labs.filter((l) => l !== null && !gone.includes(l));
     await labCostsGone(tx, writer, lost);
     return null;
   }
-  const gross = line.unitPrice * BigInt(line.units);
-  const [written] = await tx
-    .insert(invoiceLine)
-    .values({
-      ...{ tenantId: row.tenantId, invoiceId: row.id },
-      position: Math.max(-1, ...held.map((l) => l.position)) + 1,
-      ...{ serviceId: line.serviceId, name: line.name, source: 'visit' },
-      ...{ priceSource: line.priceSource, unitCurrency: line.currency },
-      ...{ unitPriceMinor: line.unitPrice, quantity: line.units },
-      discountKind: priced.discount?.kind ?? null,
-      discountValue: priced.discount?.value ?? null,
-      ...{ grossMinor: gross, totalMinor: gross - line.off, labCostMinor },
-      ...{ doctorMemberId, addedByMemberId: doctorMemberId, treatment: line.treatment },
-    })
-    .returning({ id: invoiceLine.id });
-  if (!written) throw new Error('a treatment’s line not written');
-  await restate(tx, row, writer, line.currency);
-  return { invoiceId: row.id, lineId: written.id };
-}
-
-const isTypesOwn = (serviceId: string) =>
-  and(
-    eq(invoiceLine.serviceId, serviceId),
-    eq(invoiceLine.source, 'appointment_type'),
-    isNull(invoiceLine.treatment),
-  );
-
-/**
- * The line a visit's type put on its draft for the very service that was done goes: it is charged once,
- * as it was done. What reception wrote as its lab cost, for the line that takes its place.
- */
-async function takeTypeLine(
-  tx: Tx,
-  subject: InvoiceSubject,
-  serviceId: string,
-  writer: LineWriter,
-): Promise<LabCost | null> {
-  const drafts = await openDraftsOf(tx, subject);
-  if (drafts.length === 0) return null;
-  const ids = drafts.map((d) => d.id);
-  const [own] = await tx
-    .select()
-    .from(invoiceLine)
-    .where(and(inArray(invoiceLine.invoiceId, ids), isTypesOwn(serviceId)))
-    .orderBy(invoiceLine.id)
-    .limit(1);
-  const draft = drafts.find((d) => d.id === own?.invoiceId);
-  if (!own || !draft) return null;
-  await tx.delete(invoiceLine).where(eq(invoiceLine.id, own.id));
-  await restate(tx, draft, writer);
-  return labCostOn(draft, own.labCostMinor);
-}
-
-/** Whether an issued invoice of the visit charges this service as the one of the visit's type. */
-export async function issuedAsType(
-  tx: Tx,
-  visit: Pick<BilledVisit, 'id' | 'appointmentId'>,
-  serviceId: string,
-): Promise<boolean> {
-  const own = ofSubject({ appointmentId: visit.appointmentId, visitId: visit.id });
-  const [line] = await tx
-    .select({ id: invoiceLine.id })
-    .from(invoiceLine)
-    .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
-    .where(and(own, notInArray(invoice.state, ['draft', 'voided']), isTypesOwn(serviceId)))
-    .limit(1);
-  return line !== undefined;
+  return { invoiceId: row.id, lineId, typed: taken.typed };
 }
 
 /** The visit has no invoice yet, and it is one that is charged: nobody cancelled or missed it. */
@@ -270,20 +153,17 @@ async function isFirst(tx: Tx, visit: BilledVisit): Promise<boolean> {
   return !any && (await attended(tx, visit));
 }
 
-/** Off a draft the caller holds; whatever it charged was let go before. Its lab cost is the caller's. */
+/** Off a draft the caller holds; whatever it charged was let go before. What it had is the caller's. */
 export async function removeTreatmentLine(
   tx: Tx,
   { invoiceId, lineId }: { readonly invoiceId: string; readonly lineId: string },
   writer: LineWriter,
-): Promise<LabCost | null> {
+): Promise<LineLeft | null> {
   const [row] = await tx.select().from(invoice).where(eq(invoice.id, invoiceId));
   if (row?.state !== 'draft') throw new Error('a line leaves only a draft');
-  const [gone] = await tx
-    .delete(invoiceLine)
-    .where(eq(invoiceLine.id, lineId))
-    .returning({ lab: invoiceLine.labCostMinor });
+  const [gone] = await tx.delete(invoiceLine).where(eq(invoiceLine.id, lineId)).returning();
   await restate(tx, row, writer);
-  return labCostOn(row, gone?.lab ?? null);
+  return gone ? leftBy(row, gone) : null;
 }
 
 /**

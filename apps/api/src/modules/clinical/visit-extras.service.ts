@@ -13,7 +13,13 @@ import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { addVisitService, removeVisitService, visitServiceChoices } from '../billing/index.ts';
+import {
+  addVisitService,
+  removeVisitService,
+  TREATMENT_LINES_PORT,
+  type TreatmentLinesPort,
+  visitServiceChoices,
+} from '../billing/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { copiedMarks, copyableText, previousSigned } from './copied-sections.ts';
@@ -43,6 +49,7 @@ export class VisitExtrasService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
+    @Inject(TREATMENT_LINES_PORT) private readonly treatments: TreatmentLinesPort,
   ) {}
 
   /** The section's text there and whose visit it is: a read of that visit, so it is audited. */
@@ -95,7 +102,8 @@ export class VisitExtrasService {
         return line;
       }
       const { row } = this.#ownDraft(who, visit);
-      const added = await addVisitService(tx, who, row, { serviceId, quantity }, this.clock);
+      const input = { serviceId, quantity };
+      const added = await addVisitService(tx, who, row, input, this.clock, this.treatments);
       if (!added) throw new NotFoundException();
       await keepCommand(tx, {
         tenantId,

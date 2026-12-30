@@ -74,6 +74,7 @@ import {
   writeLines,
 } from './invoices-writes.ts';
 import { activeBranches, lockSetup } from './settings-store.ts';
+import { TREATMENT_LINES_PORT, type TreatmentLinesPort } from './treatment-lines-port.ts';
 import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 
 @Injectable()
@@ -82,6 +83,7 @@ export class BillingInvoicesService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(VISIT_INVOICES_PORT) private readonly visits: VisitInvoicesPort,
+    @Inject(TREATMENT_LINES_PORT) private readonly treatments: TreatmentLinesPort,
   ) {}
 
   open(who: Who, body: OpenInvoiceRequest): Promise<Invoice> {
@@ -128,12 +130,16 @@ export class BillingInvoicesService {
       const subject = { appointmentId: body.appointmentId ?? null, visitId: null };
       const opened = async () => {
         const type = typeId === null ? null : await typeService(tx, branchId, typeId);
+        const visit = { ...subject, patientId };
+        const isCharged = type !== null && (await this.treatments.chargedAhead(tx, visit, type.id));
         const first = { source: 'appointment_type', quantity: 1 } as const;
         return insertDraft(
           tx,
           scope,
           { ...subject, patientId, branchId, doctorMemberId },
-          type ? [lineOf(type, { ...first, doctorMemberId, addedByMemberId: null })] : [],
+          type && !isCharged
+            ? [lineOf(type, { ...first, doctorMemberId, addedByMemberId: null })]
+            : [],
           {
             m: await moneyOf(tx, scope.tenantId, branchId, this.clock),
             at: this.clock.now(),

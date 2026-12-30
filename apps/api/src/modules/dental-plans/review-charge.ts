@@ -19,12 +19,13 @@ import {
 import { type ClinicalWho, mouthOfChart } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { appointmentBranch, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
+import { chargedAhead } from './charged-ahead.ts';
 import { invalid } from './plan-checks.ts';
 import { moneyOf } from './plan-views.ts';
 import { type KeptItem, plansOfItems } from './plans-store.ts';
 import type { HeldReview, ReviewOn } from './reviews-store.ts';
 import { itemPrice, lineFor, listPrice, type WorkPrice } from './work-prices.ts';
-import { changeWork, chargesOf, type DoneRow, insertCharge } from './work-store.ts';
+import { changeWork, chargesOf, type DoneRow, insertCharge, typedIn } from './work-store.ts';
 
 interface Charging {
   readonly who: ClinicalWho;
@@ -59,22 +60,30 @@ export async function chargeReviewed(
   const { tenantId, userId } = who.scope;
   // The dentist who did it, whoever has the visit now.
   const done = { ...visit, doctorMemberId: work.doctorMemberId };
-  const made = await addTreatmentLine(tx, done, line, {
-    ...{ scope: who.scope, clock, at, requestId },
-  });
+  const made = await addTreatmentLine(
+    tx,
+    done,
+    { ...line, isEntered: true },
+    {
+      ...{ scope: who.scope, clock, at, requestId, found: new Map() },
+      isAhead: (id) => chargedAhead(tx, { ...visit, visitId: visit.id }, id),
+    },
+  );
   if (!made) throw new ApiError(409, 'invoice_full');
+  const { typed, ...on } = made;
   const itemIds = work.planItemId === null ? [] : [work.planItemId];
   const others = await chargesOf(tx, { doneIds: [work.id], itemIds });
   await insertCharge(
     tx,
     { tenantId, userId, at },
     {
-      ...{ planItemId: work.planItemId, doneId: work.id, units, commandId, ...made },
+      ...{ planItemId: work.planItemId, doneId: work.id, units, commandId, ...on },
       by: others.length > 0 ? 'extra' : 'visit',
     },
   );
   const now = { serviceId, units: row.units === work.units ? units : work.units };
-  await changeWork(tx, work.id, { ...now, how: 'added' });
+  const gaveWay = typed.units > 0 ? typedIn(typed) : {};
+  await changeWork(tx, work.id, { ...now, ...gaveWay, how: 'added' });
 }
 
 /** What the row may be charged as, as `chargeReviewed` would. */

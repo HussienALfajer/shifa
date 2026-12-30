@@ -36,9 +36,12 @@ export function answersNow(now: PlanNow, said: AnswerPlanRequest['items']): Answ
     }
     if (item.cancelledAt !== null) throw new ApiError(409, 'stale');
     if (item.doneOn !== null) done.push(id);
+    // One that is on an invoice may be sent with the others as it stands: nothing is said of it.
+    else if (item.charged && answer === item.answer) return;
     else if (item.charged) charged.push(id);
     answers.set(item, answer);
   });
+  if (answers.size === 0) throw conflict('item_charged', { itemIds: said.map((s) => s.id) });
   const others = [...answers].flatMap(([item, answer]) =>
     answer === 'yes' && item.terms.choiceId !== null
       ? items.filter((o) => o !== item && o.terms.choiceId === item.terms.choiceId)
@@ -51,11 +54,13 @@ export function answersNow(now: PlanNow, said: AnswerPlanRequest['items']): Answ
   charged.push(...left.filter((o) => o.charged !== null).map((o) => o.id));
   if (charged.length > 0) throw conflict('item_charged', { itemIds: [...new Set(charged)] });
   const { today, lines } = now;
-  for (const [{ id, validUntil }, answer] of answers) {
+  for (const [{ id, validUntil, answer: before }, answer] of answers) {
     if (isOver({ validUntil, today })) throw new ApiError(409, 'offer_expired');
-    const gone = lines.some((l) => l.id === id && l.state === 'impossible');
-    // One accepted before, whose tooth was extracted since, is not accepted again.
-    if (answer === 'yes' && gone) throw new ApiError(409, 'stale');
+    // Its tooth was extracted, or other work carried it out: a no, or a yes taken back, is all that
+    // is left to say of it.
+    const gone = lines.some((l) => l.id === id && l.isOver);
+    const waits = answer === 'yes' || (answer === 'open' && before === 'no');
+    if (gone && waits) throw new ApiError(409, 'stale');
   }
   for (const other of left) answers.set(other, 'no');
   return answers;

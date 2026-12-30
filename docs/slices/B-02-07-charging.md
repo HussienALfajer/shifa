@@ -46,7 +46,7 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 **Done and charged**
 - **A question is asked** (`needs_charge`) only with `ask`, when something priced fits and it is not one treatment of a plan with the count that was planned. Without `ask` one open treatment of a plan is charged at the count that was done; the rest waits: `waits_for_review`, or `waits_for_price` when nothing priced fits.
 - **`ask` is not part of a command's fingerprint**, so a queue that sends the same command without it gets its first answer.
-- **The write to the teeth never fails for billing.** An invoice of 50 lines, a currency that is off, a price that is gone: the work is kept and goes to the review list.
+- **The write to the teeth never fails for billing.** An invoice of 50 lines, a price that is gone: the work is kept and goes to the review list. A currency switched off in the visit's branch does not stop a line in it, as the spec's edge cases say (corrected by the audit of 2026-12-30: this line said it did).
 - **Undone first, then done**, inside one command. Work undone while its line is out on an issued invoice opens `not_done`; the same record done again takes that charge up, without a second line. Fewer units than an issued line holds: `not_done` for the missing ones. More: a new line, `extra`.
 - **An agreement's treatment undone** keeps its line (it is paid ahead) and its collections go back to the plan's dentist from that moment.
 - **The invoice's own discount** never reaches a line of a plan: its price was agreed.
@@ -85,6 +85,10 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 - **A row of the review list** is of the branch where the work was done, not of the plan's. Its `charge` carries `currency`; when the price's currency is another by then: 409 `stale`.
 
 **Migrations.** Both expand, nothing is deleted or rewritten: `20261230044542_b02_charging` (four tables of the plans and two of a reduction, `invoice_line_doctor`, the columns above, the draft's indexes with `currency`) and `20261230044544_b02_charging_policies` (FORCE RLS, grants, guards). Two drafts of one visit are new to the code of before, which shows one of them: going back needs the second drafts issued or emptied first.
+
+**Migrations of the audit of B-02 (2026-12-30).** Both expand: `20261230165818_b02_typed_lines` (`dental_done.typed_service_id`, `typed_units`, `typed_by_member_id`, empty) and `20261230165820_b02_typed_lines_grants` (the app may write them, the guard lets them move). Only the code goes back; older code leaves them as they are.
+
+**Left out by the audit.** Work under an agreement whose service reception issued by hand in the visit before the agreement was made: both invoices charge it and no row is opened, since the review list has no row about a line without work. It is in the [backlog](../backlog/from-B-02-07.md).
 
 ## Locked test changes
 Each part's tests were committed before its code. Changed after that:

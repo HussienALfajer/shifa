@@ -8,12 +8,15 @@ import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import {
   type ChargedLine,
   type LineWriter,
+  type PatientVisit,
   resizeTreatmentLine,
   type TreatmentLinesPort,
 } from '../billing/index.ts';
 import { visitBranches } from '../clinical/index.ts';
 import { holdChart, holdMouth } from '../patients/index.ts';
-import { itemsById } from './plans-store.ts';
+import { chargedAhead } from './charged-ahead.ts';
+import { itemsById, plansOfItems } from './plans-store.ts';
+import { waitAgain } from './work-items.ts';
 import { termsOf } from './work-prices.ts';
 import {
   type ChargeRow,
@@ -25,6 +28,7 @@ import {
   endReview,
   openReview,
   openReviewsOf,
+  typedIn,
   type Writer,
 } from './work-store.ts';
 
@@ -84,6 +88,15 @@ export class HeldLines implements TreatmentLinesPort {
       if (branchId === undefined) throw new Error('work without its visit');
       await waits(tx, writer, work, { units, branchId });
     }
+    await waitAgain(
+      tx,
+      charges.flatMap((c) => c.planItemId ?? []),
+      at,
+    );
+  }
+
+  chargedAhead(tx: Tx, visit: PatientVisit, serviceId: string): Promise<boolean> {
+    return chargedAhead(tx, visit, serviceId);
   }
 
   /** On its new line, for the units that were done of it. */
@@ -119,13 +132,37 @@ async function heldOn(tx: Tx, invoiceId: string) {
     .orderBy(dentalCharge.createdAt, dentalCharge.id);
   const reviews = await openReviewsOf(tx, { doneIds: [], chargeIds: charges.map((c) => c.id) });
   const works = await worksUnder(tx, charges);
-  return { charges, works, missing: await notDone(tx, works), reviews };
+  const missing = await notDone(tx, works);
+  for (const { id, units } of await overWith(tx, charges, works)) missing.set(id, units);
+  return { charges, works, missing, reviews };
+}
+
+/** Those of an agreement whose plan was stopped, with no work that stands: nobody will do it. */
+async function overWith(
+  tx: Tx,
+  charges: readonly ChargeRow[],
+  works: readonly DoneRow[],
+): Promise<ChargeRow[]> {
+  const waiting = charges.filter(
+    (c) =>
+      c.by === 'agreement' &&
+      !works.some((w) => w.undoneAt === null && w.planItemId === c.planItemId),
+  );
+  const plans = await plansOfItems(
+    tx,
+    waiting.flatMap((c) => c.planItemId ?? []),
+  );
+  return waiting.filter((c) => {
+    const of = c.planItemId === null ? undefined : plans.get(c.planItemId);
+    return of !== undefined && of.plan.row.stoppedAt !== null;
+  });
 }
 
 /**
  * By charge: how many of its units were taken back, by the work as it stands now. The units done are
  * covered by the agreement first, then by the visit's line, then by those of extra units, as
- * work-ledger.ts holds them. An agreement charges before the work, so with none it lacks nothing.
+ * work-ledger.ts holds them. An agreement charges before the work, so with none it lacks
+ * nothing while its plan goes on (`overWith`).
  */
 async function notDone(tx: Tx, works: readonly DoneRow[]): Promise<Map<string, number>> {
   const itemIds = works.flatMap((w) => w.planItemId ?? []);
@@ -182,7 +219,8 @@ async function waits(
   }
   const [open] = await openReviewsOf(tx, { doneIds: [work.id], chargeIds: [] });
   if (open) await endReview(tx, writer, open.id, 'gone');
-  await changeWork(tx, work.id, { how: 'waits_for_review' });
+  // Nor did anything give way to it on the drafts there are now.
+  await changeWork(tx, work.id, { ...typedIn(null), how: 'waits_for_review' });
   await openReview(tx, writer, {
     ...{ branchId, cause: 'not_charged', doneId: work.id, day: work.doneOn },
     units: units + (open?.units ?? 0),

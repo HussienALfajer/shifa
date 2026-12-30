@@ -11,6 +11,7 @@ import {
   type PlanState,
   stateOfItem,
   stateOfPlan,
+  withChoicesMade,
 } from '../src/index.ts';
 
 const LAST = '2027-01-28';
@@ -91,6 +92,40 @@ describe('a plan and what it holds', () => {
     const known = items(...of);
     expect(stateOfPlan(known, { stopped: false, offered: true })).toBe(state);
     expect(all(heldRecords({ stopped: false, state, items: known, draft: [] }))).toEqual(held);
+  });
+
+  it('is over when all of it was treated by other work, unless something was refused', () => {
+    const [treated, gone, no] = items('a impossible', 'b impossible', 'c declined');
+    if (!treated || !gone || !no) throw new Error('three treatments');
+    const beside = { ...treated, doneBeside: true };
+    const of = (...known: Parameters<typeof stateOfPlan>[0][number][]) =>
+      stateOfPlan(known, { stopped: false, offered: true });
+    expect([of(beside, gone), of(gone), of(beside, no)]).toEqual([
+      ...['completed', 'stopped', 'declined'],
+    ]);
+  });
+
+  it('is accepted while an invoice has what can no longer be done', () => {
+    const [gone, done] = items('a impossible', 'b done');
+    if (!gone || !done) throw new Error('two treatments');
+    const known = [{ ...gone, charged: {} }, done];
+    expect(stateOfPlan(known, { stopped: false, offered: true })).toBe('accepted');
+    expect(stateOfPlan(known, { stopped: true, offered: true })).toBe('stopped');
+  });
+
+  it('the other choices of one that was done are refused, whoever said so', () => {
+    const known = items('a done/g', 'a offered/g', 'b expired/g', 'c offered/h', 'd offered');
+    expect(withChoicesMade(known).map((i) => i.state)).toEqual([
+      ...['done', 'declined', 'declined', 'offered', 'offered'],
+    ]);
+    // On the record that was treated it reads as treated beside; one that is charged stays.
+    const [made, other] = items('a done/g', 'a impossible/g');
+    if (!made || !other) throw new Error('two choices');
+    const beside = { ...other, doneBeside: true };
+    const all = [made, other, beside, { ...beside, charged: {} }];
+    expect(withChoicesMade(all).map((i) => i.state)).toEqual([
+      ...['done', 'impossible', 'declined', 'impossible'],
+    ]);
   });
 
   it('stopped by a member holds nothing, whatever was accepted', () => {

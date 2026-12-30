@@ -5,10 +5,19 @@
 import type { PlanCopy } from '@shifa/contracts';
 import { membership, type Tx, tenant } from '@shifa/db';
 import { type Listener, placeName } from '@shifa/dental-chart';
-import { counted, grossOf, isOver, netOf, stateOfPlan, totalsOf } from '@shifa/dental-plans';
+import {
+  counted,
+  grossOf,
+  isOver,
+  netOf,
+  stateOfPlan,
+  totalsOf,
+  withChoicesMade,
+} from '@shifa/dental-plans';
 import { AREA_TEXT } from '@shifa/print-templates';
 import { eq } from 'drizzle-orm';
 import { listenerOf, type ReaderWhyNot } from '../clinical/index.ts';
+import { isSayable } from './plan-allowed.ts';
 import { bookingsOf, type ItemBooking, NOT_BOOKED } from './plan-bookings.ts';
 import { offeredLine, type PlanFacts, type PlanLine } from './plan-lines.ts';
 import type { ChartPlans, PlanNow } from './plan-state.ts';
@@ -28,6 +37,8 @@ interface CopiedItem {
   readonly line: PlanLine;
   readonly state: PlanCopyItem['state'];
   readonly mark: PlanCopyItem['mark'];
+  /** Nothing was said of it, and something still can be. */
+  readonly waits: boolean;
   readonly mayAnswer: boolean;
 }
 export interface CopiedPlan extends Copied {
@@ -75,9 +86,9 @@ function linesAt(
       },
     ];
   });
-  return then
-    .toSorted((a, b) => a.phase - b.phase || a.position - b.position)
-    .map((i) => ({ line: offeredLine(i, { row, offer }, facts), validUntil: i.validUntil }));
+  const sorted = then.toSorted((a, b) => a.phase - b.phase || a.position - b.position);
+  const lines = withChoicesMade(sorted.map((i) => offeredLine(i, { row, offer }, facts)));
+  return lines.map((line, i) => ({ line, validUntil: sorted[i]?.validUntil ?? '' }));
 }
 
 const stateSaid = ({ state }: PlanLine): PlanCopyItem['state'] => {
@@ -98,8 +109,6 @@ function markOf(
   const isSame = was.currency === line.currency && was.netMinor === netOf(line);
   return isSame ? null : { kind: 'price_changed', was: moneyOf(was.currency, was.netMinor) };
 }
-
-const SAYABLE: readonly PlanCopyItem['state'][] = ['offered', 'accepted', 'declined'];
 
 /**
  * `sent`: the offers the patient got, the one they have at the end (`shownOffers`); `reader`: why
@@ -123,19 +132,13 @@ export async function copiedPlan(
   const stopped = row.stoppedAt !== null || all.chart.state !== 'active';
   const newer = offer.version < row.offered;
   const open = !stopped && !newer;
-  const made = new Set(
-    lines.flatMap(({ line }) => (line.state === 'done' ? (line.choice?.groupId ?? []) : [])),
-  );
+  const own = lines.map((l) => l.line);
   const items = lines.map(({ line, validUntil }): CopiedItem => {
     const state = stateSaid(line);
-    const sayable =
-      open &&
-      SAYABLE.includes(state) &&
-      !isOver({ validUntil, today: now.today }) &&
-      // The other choice for its place was made: there is nothing left to choose.
-      !(line.choice !== null && made.has(line.choice.groupId));
+    const sayable = open && isSayable(line, own) && !isOver({ validUntil, today: now.today });
     return {
-      ...{ line, state, mayAnswer: sayable && reader === null },
+      ...{ line, state, waits: sayable && state === 'offered' },
+      mayAnswer: sayable && reader === null,
       mark: markOf(
         line,
         kept.find((i) => i.id === line.id),
@@ -144,10 +147,7 @@ export async function copiedPlan(
       ),
     };
   });
-  const whole = stateOfPlan(
-    lines.map((l) => l.line),
-    { stopped, offered: true },
-  );
+  const whole = stateOfPlan(own, { stopped, offered: true });
   const has = (state: PlanCopyItem['state']) => items.some((i) => i.state === state);
   const state: PlanCopy['state'] =
     stopped || (whole === 'stopped' && !newer)
@@ -156,13 +156,15 @@ export async function copiedPlan(
         ? 'newer_not_sent'
         : whole === 'completed'
           ? 'completed'
-          : has('offered')
+          : items.some((i) => i.waits)
             ? 'open'
             : has('expired')
               ? 'expired'
               : 'answered';
   const mayAnswer = items.some((i) => i.mayAnswer);
-  const over = state === 'stopped' || state === 'newer_not_sent' ? state : 'expired';
+  const isLate = lines.every((l) => isOver({ validUntil: l.validUntil, today: now.today }));
+  const over =
+    state === 'stopped' || state === 'newer_not_sent' ? state : isLate ? 'expired' : null;
   const whyNot = mayAnswer || state === 'completed' ? null : (reader ?? over);
   return { now, offer, again: before !== undefined, items, state, mayAnswer, whyNot };
 }

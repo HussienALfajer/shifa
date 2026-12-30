@@ -49,6 +49,7 @@ import { type KeptItem, type KeptPlan, plansOfItems } from './plans-store.ts';
 import { unwritten, visibleTo } from './read-lists.ts';
 import { chargeReviewed, pricesOfReview } from './review-charge.ts';
 import { holdReview, type ReviewOn, reviewNow, waitingReviews } from './reviews-store.ts';
+import { waitAgain } from './work-items.ts';
 import { itemPrice, lineFor, listPrice } from './work-prices.ts';
 import { changeWork, chargesOf, endReview, recordsOfWorks } from './work-store.ts';
 
@@ -299,6 +300,7 @@ export class ReviewsService {
     const { clock } = this.writes;
     const as = excessAs ?? 'credit';
     await cut(tx, { who, clock, at, requestId, commandId, reason, as }, cuts, invoices);
+    if (charge.planItemId !== null) await waitAgain(tx, [charge.planItemId], at);
   }
 
   /** What the command that ended it wrote. */

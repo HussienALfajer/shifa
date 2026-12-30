@@ -54,7 +54,8 @@ export async function cut(
       else await endCharge(tx, { at }, charge.id, reduction ? 'reduced' : 'undone');
       if (!reduction) {
         const line = { invoiceId: invoice.id, lineId };
-        await labCostsGone(tx, writer, [await removeTreatmentLine(tx, line, writer)]);
+        const left = await removeTreatmentLine(tx, line, writer);
+        await labCostsGone(tx, writer, [left?.lab ?? null]);
       }
     }
   }

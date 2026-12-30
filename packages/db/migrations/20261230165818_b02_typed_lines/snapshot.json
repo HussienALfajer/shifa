@@ -1,0 +1,240 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "35e7d852-0f41-4492-944d-6efd7da065ae",
+  "prevIds": [
+    "96d5ac94-c986-4e27-ba98-9b809292e5c7"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dental_done",
+        "typed_service_id"
+      ],
+      "writes": [
+        "s|col|public.dental_done.typed_service_id",
+        "n|col|public.dental_done.typed_service_id",
+        "e|col|public.dental_done.typed_service_id"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dental_done",
+        "typed_units"
+      ],
+      "writes": [
+        "s|col|public.dental_done.typed_units",
+        "n|col|public.dental_done.typed_units",
+        "e|col|public.dental_done.typed_units"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dental_done",
+        "typed_by_member_id"
+      ],
+      "writes": [
+        "s|col|public.dental_done.typed_by_member_id",
+        "n|col|public.dental_done.typed_by_member_id",
+        "e|col|public.dental_done.typed_by_member_id"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_typed_service_fk",
+        "n|fk|public.dental_done.dental_done_typed_service_fk",
+        "e|fk|public.dental_done.dental_done_typed_service_fk",
+        "n|con|public.dental_done.dental_done_typed_service_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.service",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.typed_service_id",
+        "n|col|public.service.tenant_id",
+        "n|col|public.service.id",
+        "e|uniqueness|public.service.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_typed_by_fk",
+        "n|fk|public.dental_done.dental_done_typed_by_fk",
+        "e|fk|public.dental_done.dental_done_typed_by_fk",
+        "n|con|public.dental_done.dental_done_typed_by_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.typed_by_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|ck|public.dental_done.dental_done_typed_check",
+        "n|ck|public.dental_done.dental_done_typed_check",
+        "e|ck|public.dental_done.dental_done_typed_check",
+        "n|con|public.dental_done.dental_done_typed_check"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_done.typed_units",
+        "n|col|public.dental_done.typed_service_id",
+        "n|col|public.dental_done.typed_by_member_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "typed_service_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "typed_units",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "typed_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_typed_service_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "typed_service_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "service",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_typed_by_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "typed_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_typed_check",
+        "value": "\"typed_units\" between 0 and 100 and (\"typed_units\" = 0) = (\"typed_service_id\" is null) and (\"typed_by_member_id\" is null or \"typed_service_id\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
