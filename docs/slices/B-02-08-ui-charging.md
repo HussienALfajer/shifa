@@ -17,6 +17,11 @@ Tests written first: journeys: done to paid, agreement to second installment, st
 Estimated hand-written lines: ~6,500.
 Reviewers: `reviewer`, `critic`.
 
+## From B-02-03
+- `stop-dialog.tsx` stops a whole plan or the ticked treatments and says that no invoice changes: that line goes once something is charged. What the patient refused is not listed.
+- Totals of a plan are drawn in `sums.tsx` (`PlanTotals`), rows in `rows.tsx`; a treatment done says its day there already.
+- `packages/dental-chart` lets an implant and a bridge be planned for one gap: carrying one out ends the plan of the other, and an undo brings both back.
+
 ## Decisions
 None yet.
 

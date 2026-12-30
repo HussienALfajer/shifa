@@ -365,6 +365,9 @@ it('a price is not carried to another currency', async () => {
   await click(radioNamed(currencyOf(ZIRCONIA.name), 'ل.س'));
   expect(priceOf(ZIRCONIA.name).value).toBe('');
   expect(dialog().textContent).toContain('تتغير العملة لكل الفروع');
+  await click(radioNamed(currencyOf(ZIRCONIA.name), 'دولار'));
+  expect(priceOf(ZIRCONIA.name).value).toBe('120');
+  expect(dialog().textContent).not.toContain('تتغير العملة لكل الفروع');
 });
 
 describe('the billing settings', () => {

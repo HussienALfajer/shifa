@@ -48,7 +48,10 @@ function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): str
   const mouth = teeth?.view.mouth ?? null;
   if (mouth === null || data === undefined) return '';
   const planned = new Set(
-    mouth.records.filter((r) => r.ended === null && r.values.status === 'planned').map((r) => r.id),
+    mouth.records
+      // What is done elsewhere is no plan's: the server does not list it.
+      .filter((r) => r.ended === null && r.values.status === 'planned' && !r.values.referred)
+      .map((r) => r.id),
   );
   const loose = [...data.free.flatMap((f) => f.recordIds), ...data.held.map((h) => h.recordId)];
   const known = new Set([

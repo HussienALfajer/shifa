@@ -383,7 +383,7 @@ test('(8) the patient’s file, a phone, and the teeth that are in a plan', asyn
   await page.getByRole('tab', { name: 'الأسنان' }).click();
   await page.locator('[data-tooth="46"]').click();
   await expect(page.getByTestId('tooth-record').filter({ hasText: 'معالجة لبّية' })).toContainText(
-    'في خطة «خطة العلاج»',
+    'في «خطة العلاج»',
   );
   await look(page, 'b02-plans-teeth');
 });

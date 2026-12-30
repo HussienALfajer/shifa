@@ -71,6 +71,7 @@ export function AddDialog(props: AddProps) {
   const [kept, setKept] = useState<Kept | null>(null);
   /** Materials taken back from the teeth for a choice that is not in the plan yet. */
   const opening = useRef<Opened[]>([]);
+  const [hasOpened, setOpened] = useState(false);
   /** The change as it was sent: another press after a lost answer sends the same. */
   const sent = useRef<{ what: string; edit: Edit } | null>(null);
 
@@ -209,6 +210,7 @@ export function AddDialog(props: AddProps) {
           said: { detail: was.detail, detailText: was.detailText },
         });
       changed += 1;
+      setOpened(true);
     }
     return changed > 0 ? reached() : true;
   }
@@ -216,6 +218,17 @@ export function AddDialog(props: AddProps) {
   function closeAgain() {
     for (const one of opening.current.splice(0))
       teeth?.saver.write({ kind: 'change', ...one, ends: [] });
+    setOpened(false);
+  }
+  /** «إلغاء»: what was asked before a lost answer may be in the plan all the same; else nothing of it stays. */
+  async function leave() {
+    onClose();
+    if (opening.current.length === 0) return;
+    const now = sent.current === null ? null : await page.reread();
+    const isIn = now?.plans.some((p) =>
+      [...p.items, ...(p.draftOf?.items ?? [])].some((i) => i.id === itemId),
+    );
+    if (isIn !== true) closeAgain();
   }
 
   async function save() {
@@ -277,7 +290,7 @@ export function AddDialog(props: AddProps) {
       off={!isReady || !online}
       busy={isSaving}
       onOk={() => void save()}
-      onClose={onClose}
+      onClose={() => void leave()}
       text={text}
     >
       <Combobox
@@ -298,10 +311,13 @@ export function AddDialog(props: AddProps) {
           };
         })}
         value={serviceId}
-        disabled={isSaving}
+        // The teeth were made ready for this one: it is tried again, or given up.
+        disabled={isSaving || hasOpened}
         onValueChange={choose}
       />
-      {isSame && <Line icon="info">{text(isOpening ? 'sameOpened' : 'toothPlanned')}</Line>}
+      {isSame && (
+        <Line icon="info">{text(isOpening || hasOpened ? 'sameOpened' : 'toothPlanned')}</Line>
+      )}
       {isOutside && (
         <Callout tone="warning" title={text('outsideTitle')}>
           {text('outsideText')}

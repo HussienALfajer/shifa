@@ -21,6 +21,7 @@ import {
   type PlanItem,
   removed,
   shownOf,
+  tidy,
   waysOf,
 } from './draft.ts';
 import { PlanNotices } from './notices.tsx';
@@ -140,7 +141,7 @@ export function PlanView({
         return;
       case 'remove':
         // What the teeth no longer allow is not in the change already: there is nothing to bring back.
-        if (isStuck(plan, item)) void page.change(edit, text('didRemove', about));
+        if (isStuck(plan, item)) void page.change(tidy(edit, plan), text('didRemove', about));
         else void page.takeOut(removed(edit, id, plan), name, text('didRemove', about));
     }
   };

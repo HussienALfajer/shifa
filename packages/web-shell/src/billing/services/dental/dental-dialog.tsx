@@ -55,8 +55,8 @@ export function DentalDialog({
   const [busy, setBusy] = useState(false);
   /** A new one whose details did not arrive: it is in the list, so only they are sent again. */
   const [made, setMade] = useState<Service | null>(null);
-  /** A service was sent and no answer came: the clinic may have it, without its details. */
-  const [mayBeThere, setMayBeThere] = useState(false);
+  /** What was sent and got no answer: the clinic may have it, without its dental details. */
+  const [unanswered, setUnanswered] = useState<ReturnType<typeof createBody> | null>(null);
   useUnsaved({ unsaved: () => JSON.stringify(draft) !== JSON.stringify(first) });
   const { service } = draft;
   const plain = isPlainTyped ? draft.dental.plain : service.name;
@@ -102,7 +102,7 @@ export function DentalDialog({
       const created = await sendBilling(() => shell.api.POST('/billing/services', { body }));
       const isTaken =
         !created.ok && created.failure.kind !== 'offline' && created.failure.code === 'name_taken';
-      const mine = isTaken && mayBeThere ? await sentBefore(shell.api, body) : undefined;
+      const mine = isTaken && unanswered ? await sentBefore(shell.api, unanswered) : undefined;
       if (mine === null) {
         setBusy(false);
         setNotice('lost');
@@ -112,7 +112,7 @@ export function DentalDialog({
         setBusy(false);
         const { failure } = created;
         if (failure.kind === 'offline') {
-          setMayBeThere(true);
+          setUnanswered(body);
           setNotice('lost');
         } else if (failure.code === 'name_taken') setProblems(['nameTaken']);
         else setNotice('refused');

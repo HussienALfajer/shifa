@@ -35,11 +35,16 @@ Plans:
 - **The notice of a conflict does not name who changed the plan:** `stale` carries no name (backlog).
 - **Phases are not renamed:** the drawings show names and no way to give them.
 - **The visit's bar («توقيع») is not over «الخطط»,** as drawn. Dialogs are 560 wide where the drawing has 720, and «إلغاء» comes before the act, as everywhere in the app.
+- **Accepted treatments stand first in their phase once an offer is changed:** the server orders them so (`placed`, B-02-02), and the screen shows the order the next offer will have.
+- **«حسم» as a percent is a decimal field, not − / +:** a percent may have a fraction, and every discount of the app is typed so.
+- **An implant and a bridge are two ways only when the bridge hangs over the implant's place,** which the chart says in a visit; outside one the dentist ticks it. A bridge that rests on the implant needs both.
+- **A stopped plan offers no printing:** its paper stays in «المستندات».
+- **A plan of another branch takes the prices of its own branch,** read when a treatment is added.
 - Left to their slices: sending to the app and reception (B-02-05), what was charged and booked (B-02-08), consents (B-02-10).
 
 ## Locked test changes
 - `packages/dental-chart/test/refuse.test.ts` (B-01): the line that refused a planned implant under a planned bridge is gone, because the approved drawing needs both; new cases say what holds instead.
-- This slice's own, before they ever passed: `press`, `inDialog`, the document's answer and `pulled()` moved to `b02-plans-support.ts`; the fake server was cut in two for the lines limit (`b02-plans-book.ts`); «قبل الخطة كلها» is a button and a lost save says «لم يصل الحفظ», as drawn; the «تراجع» of the message is looked for in the message. No case was dropped.
+- This slice's own, before they ever passed: `press`, `inDialog`, the document's answer and `pulled()` moved to `b02-plans-support.ts`; the fake server was cut in two for the lines limit (`b02-plans-book.ts`); «قبل الخطة كلها» is a button and a lost save says «لم يصل الحفظ», as drawn; the «تراجع» of the message is looked for in the message. No case was dropped. After the critic and the reviews: the words of a recorded answer («سُجّل … بيد …»), of a tooth that is in a plan («في «…»»).
 
 ## Stopped at
 Not started.

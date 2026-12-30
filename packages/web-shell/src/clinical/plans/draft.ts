@@ -116,7 +116,7 @@ const isKept = (plan: Plan | undefined, was: number | null) =>
   was !== null && plan?.items.some((i) => i.phase === was && isTaken(i)) === true;
 
 /** Without the phases that hold nothing. */
-function tidy(edit: Edit, plan: Plan | undefined): Edit {
+export function tidy(edit: Edit, plan: Plan | undefined): Edit {
   const full = edit.phases.map(
     ({ was }, at) => isKept(plan, was) || edit.items.some((i) => i.phase === at),
   );

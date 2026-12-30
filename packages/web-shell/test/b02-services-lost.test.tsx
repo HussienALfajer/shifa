@@ -42,9 +42,11 @@ it('one sent whose answer was lost is found again by its name and price, and get
   await chooseOption(dialog(), 'العلامة على المخطط', 'حشوة · كومبوزيت');
   await press(dialog(), 'احفظ');
   expect(dialog().textContent).toContain('لم يصل الحفظ');
+  // Corrected meanwhile: it is still the one that was sent.
+  await type(field(dialog(), 'السعر'), '45');
   await press(dialog(), 'احفظ');
   expect(bodiesOf(api, pathOf(made.id))).toMatchObject([
-    { expectVersion: 1, dental: { plain: 'ترميم حافة' } },
+    { expectVersion: 1, price: '4500', dental: { plain: 'ترميم حافة' } },
   ]);
   expect(noDialog()).toBe(true);
 });

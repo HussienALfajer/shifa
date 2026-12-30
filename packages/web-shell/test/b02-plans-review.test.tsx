@@ -228,6 +228,28 @@ describe('what the teeth no longer allow', () => {
     expect(server.first.offer).not.toBeNull();
   });
 
+  it('leaves no empty phase behind it', async () => {
+    const server = withPlan(plansOn());
+    const { id, items, version } = server.view(server.first);
+    server.save(id, {
+      ...{ commandId: nextId(), expectVersion: version, name: 'خطة العلاج' },
+      phases: [
+        { name: null, was: null },
+        { name: null, was: null },
+      ],
+      items: items.map((i) => ({
+        ...{ id: i.id, serviceId: i.serviceId, recordIds: i.recordIds, choice: null },
+        ...{ discount: null, phase: i.name === FILLING.name ? 0 : 1 },
+      })),
+      ...{ totalDiscounts: [], discountReasonCode: null },
+    });
+    pulled(server, 26);
+    await openPlans(server);
+    await act(FILLING.name, 'أخرجه من الخطة');
+    expect(server.first.draft?.phases).toHaveLength(1);
+    expect(server.first.draft?.items.map((i) => i.phase)).toEqual([0, 0]);
+  });
+
   it('leaves the other way of its place by itself', async () => {
     const server = withChoice(plansOn());
     server.mouth.put({ kind: 'set_aside', recordId: server.mouth.idOf('implant', 36) });
@@ -309,6 +331,35 @@ describe('adding a treatment', () => {
     expect(crown().values.detail).toBe('zirconia');
   });
 
+  it.each([
+    ['the teeth', TEETH_API, 'POST'],
+    ['the plan', '', 'PUT'],
+  ])('nor is it lost when %s got no answer and the dentist gave up', async (_, path, method) => {
+    const mouth = new FakeMouth().add('crown', 46, { ...planned, detail: 'zirconia' });
+    const server = withPlan(plansOn(mouth), { only: [ZIRCONIA] });
+    const api = plansApi(server);
+    const answer = api.answers[path];
+    if (path === '') loseOnce(api, planApi(server.first.id), method, false);
+    else api.answers[path] = () => Promise.reject(new TypeError('no network'));
+    await openPlans(server, api);
+    await act(ZIRCONIA.name, 'أضف بديلًا عنه');
+    await chooseOption(dialog(), 'العلاج', METAL.name);
+    await inDialog('أضف البديل');
+    await flush(150);
+    expect(noDialog()).toBe(false);
+    expect(dialog().textContent).toContain('تُرفع عنه المادة المسجّلة');
+    await pressIn(dialog(), 'إلغاء');
+    if (answer) api.answers[path] = answer;
+    await vi.waitFor(async () => {
+      await flush(100);
+      expect(mouth.mouth.records.find((r) => r.values.item === 'crown')?.values.detail).toBe(
+        'zirconia',
+      );
+      expect(callsTo(api, `POST ${TEETH_API}`)).toBeGreaterThan(1);
+    }, 6000);
+    expect(rows()).toHaveLength(1);
+  });
+
   it('has the prices of the plan’s own branch', async () => {
     const server = withPlan(plansOn());
     Object.assign(server.first, { branchId: OTHER_BRANCH });
@@ -346,6 +397,14 @@ it('a new plan counts a treatment as its price does: by quadrant, four for the m
   expect(dialog().textContent).toContain('80 دولار');
   await inDialog('أنشئ الخطة (1)');
   expect(sums()).toContain('80 دولار');
+});
+
+it('what is done elsewhere is no reason to read the plans again', async () => {
+  const server = withPlan(plansOn());
+  server.mouth.add('root_canal', 16, { ...planned, referred: true });
+  const api = await openPlans(server);
+  await press('أضف علاجًا');
+  expect(callsTo(api, `GET ${PLANS_API}`)).toBe(1);
 });
 
 it('a tooth whose treatment was refused is in no plan', async () => {

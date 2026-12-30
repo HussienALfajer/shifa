@@ -78,6 +78,11 @@ export function PricesDialog({
           <li key={s.id} className={cn(ROW, 'justify-between')}>
             <span className="flex min-w-0 flex-col">
               <b className="font-semibold">{s.name}</b>
+              {changed.some((r) => r.id === s.id && toMinor(r.price, r.currency) === null) && (
+                <span role="status" className="text-caption leading-body text-status-danger-fg">
+                  {text('priceWrong', { example: '120' })}
+                </span>
+              )}
               {s.price !== null && (typed[s.id]?.currency ?? s.currency) !== s.currency && (
                 <span className="text-caption leading-body text-text-muted">
                   {text('currencyClears')}
@@ -98,7 +103,12 @@ export function PricesDialog({
                 const now = typed[s.id] ?? typedOf(s);
                 // The price it has is of the other currency; one that was just typed is not.
                 const isOld = s.price !== null && now.price === typedOf(s).price;
-                const price = next.currency !== now.currency && isOld ? '' : next.price;
+                const isBack = s.price !== null && next.currency === s.currency && now.price === '';
+                let { price } = next;
+                if (next.currency !== now.currency) {
+                  if (isOld) price = '';
+                  else if (isBack) ({ price } = typedOf(s));
+                }
                 setTyped({ ...typed, [s.id]: { ...next, price } });
               }}
               text={text}
