@@ -1,6 +1,6 @@
 # B-02-07 API: done and charged, agreements, reductions, review
 
-Status: In review · Tier: T0 (money, clinical records) · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T0 (money, clinical records) · PR: auto-merge · Branch: the thread's
 Specs: [B-02b](../specs/dental/B-02b-charging-and-installments.md), all criteria · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-07 · Requirements: DEN-31, DEN-32, BIL-16
 Needs: B-02-02.
 
@@ -104,8 +104,8 @@ Older tests that follow the contract or the new rules:
 - Tests on a real database, by criterion: `apps/api/test/dental-plans/` `charge-done`, `charge-undo`, `charge-corrections` (1 to 8, 11), `agreement`, `agreement-sums`, `whose-money` (9, 12 to 15), `account`, `account-cases` (16), `stop`, `stop-money` (17 to 21, a seeded source), `reviews`; `apps/api/test/reports/` `reductions`, `shared-line` (14, 21, 22); the guards in `packages/db/test/dental-charge-guards.test.ts`.
 - `reviewer`, three of them with a part each, and `security-reviewer` at `8fb38c0f`: about 25 findings. Two blocked the merge (the type's own service charged twice; two emptied drafts of a visit ended a command with an error), one security finding was high (a line moved to another currency's draft passed no discount limit). They found no way for a stop to make or lose money, and tenants, routes, device, support sessions and audit rows right. All are fixed in `fe4bc7d4`, each with a test but the lock order of a save.
 - Second look at `fe4bc7d4` by `reviewer`: 21 of its findings closed. One new and blocking: a filling over a part of an older one made that one count as corrected, and charged it again. One medium: a moved line's lab cost in the wrong currency on an emptied draft. Two low.
-- Second look by `security-reviewer`: the six closed, but for how the review list is read (backlog). Two medium: the same lab cost, and a lab cost that went without a trace when its line left the draft. Two low: a device's time from before the visit, and a moved line over the 50 of a draft. All are fixed, each with a test but the last.
+- Second look by `security-reviewer`: the six closed, but for how the review list is read (backlog). Two medium: the same lab cost, and a lab cost that went without a trace when its line left the draft. Two low: a device's time from before the visit, and a moved line over the 50 of a draft. All are fixed in `f570e221`, each with a test but the last.
 - Not checked: a real tablet, since no screen shows any of it yet (B-02-08); a load of many clinics. The review list reads every open row of its branches before it cuts to 200 ([backlog](../backlog/from-B-02-07.md)).
 
 ## Stopped at
-Built and reviewed. Next: B-02-08 (its screens) and B-02-09 (consents, the server); hints for both stand in their files, what was left in `docs/backlog/from-B-02-07.md`.
+Merged with this line. Next: B-02-08 (its screens) and B-02-09 (consents, the server); hints for both stand in their files, what was left in `docs/backlog/from-B-02-07.md`.

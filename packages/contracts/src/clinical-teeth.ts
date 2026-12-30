@@ -11,6 +11,7 @@ import {
   type CommandKind as Kind,
   MILK_TEETH,
 } from '@shifa/dental-chart';
+import { PLAN_LIMITS } from '@shifa/dental-plans/kinds';
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
 import { AttachmentSummary } from './clinical-attachment-shapes.ts';
@@ -40,8 +41,8 @@ import {
   AppliedToothCharge,
   ConsentAnswer,
   ConsentStanding,
+  ToothCharge,
   ToothChargeOption,
-  ToothCharges,
 } from './dental-charge-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
@@ -200,6 +201,18 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
   };
 
 /**
+ * One command can carry out several treatments: each one of a plan is named once, and at most one
+ * other says what the rest of the work is. What none of them covers is charged as without `ask`.
+ */
+const charges = z
+  .array(ToothCharge)
+  .min(1)
+  .max(PLAN_LIMITS.items)
+  .refine((all) => {
+    const planned = all.flatMap((c) => c.planItemId ?? []);
+    return new Set(planned).size === planned.length && all.length - planned.length <= 1;
+  });
+/**
  * One thing a person did. `add`: `item`, `parts` (a record id for each place; a bridge's units share
  * `groupId`) and what is said of it; without a status, a finding, or a treatment found in the
  * mouth. `change`: only what changes. `mark_done`: `doneOn`, today without it. `note` and
@@ -230,7 +243,7 @@ export const ToothCommand = z
     ...said,
     ...own,
     ask: z.boolean().optional(),
-    charges: ToothCharges.optional(),
+    charges: charges.optional(),
     consentAnswer: ConsentAnswer.optional(),
   })
   .superRefine((c, ctx) => {

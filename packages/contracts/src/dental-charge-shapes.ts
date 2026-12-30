@@ -21,18 +21,6 @@ export const ToothCharge = z
   .refine((c) => [c.planItemId, c.serviceId, c.free].filter((v) => v !== undefined).length === 1)
   .meta({ id: 'ToothCharge' });
 export type ToothCharge = z.infer<typeof ToothCharge>;
-/**
- * One command can carry out several treatments: each one of a plan is named once, and at most one
- * other says what the rest of the work is. What none of them covers is charged as without `ask`.
- */
-export const ToothCharges = z
-  .array(ToothCharge)
-  .min(1)
-  .max(PLAN_LIMITS.items)
-  .refine((all) => {
-    const planned = all.flatMap((c) => c.planItemId ?? []);
-    return new Set(planned).size === planned.length && all.length - planned.length <= 1;
-  });
 /** The patient's consent as it stands; `went_on`: the dentist was told and went on. */
 export const ConsentStanding = z
   .enum(['none', 'refused', 'withdrawn', 'old'])
