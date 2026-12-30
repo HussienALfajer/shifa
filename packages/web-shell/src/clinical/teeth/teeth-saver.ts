@@ -17,7 +17,6 @@ import {
   charges,
   type Draft,
   decideHere,
-  isWork,
   namedTeeth,
   type Queued,
   queued,
@@ -31,11 +30,12 @@ import { Retry } from './retry.ts';
 import { type Fact, isBehind, joined, type MouthRead, type ServerMouth } from './server-mouth.ts';
 import {
   askedOf,
+  asWork,
   chargedIn,
   clashedBy,
-  isDoneHere,
   isTakenBack,
   refusalOf,
+  refusedOf,
   restoredQueue,
   shownClashes,
   stateOf,
@@ -95,9 +95,7 @@ export class TeethSaver {
   #left = false;
   #behind = false;
   #savedAt: string | null = null;
-  readonly #retry = new Retry(() => {
-    void this.flush();
-  });
+  readonly #retry = new Retry(() => void this.flush());
   #view: TeethView;
 
   constructor(options: TeethSaverOptions) {
@@ -145,8 +143,8 @@ export class TeethSaver {
 
   /** What is to be kept on the device now; null when the server has everything. */
   kept(): KeptTeeth | null {
-    if (!this.unsaved) return null;
-    return { queue: this.#queue, clashes: this.#clashes, refused: this.#refused };
+    const all = { queue: this.#queue, clashes: this.#clashes, refused: this.#refused };
+    return this.unsaved ? all : null;
   }
 
   /** Takes back what the device held, before what was recorded here meanwhile. */
@@ -155,8 +153,7 @@ export class TeethSaver {
     this.#queue = [...before, ...since];
     this.#steps = [...stepsIn(before), ...this.#steps];
     for (const clash of clashes) this.#clashes = withClash(this.#clashes, clash);
-    const told = new Set(this.#refused.map((r) => r.commandId));
-    this.#refused = [...refused.filter((r) => !told.has(r.commandId)), ...this.#refused];
+    this.#refused = refusedOf(refused, this.#refused);
     this.#replay();
   }
 
@@ -222,11 +219,8 @@ export class TeethSaver {
   answer(commandId: string, charges: readonly ToothCharge[] | null): void {
     if (!this.#asked.has(commandId)) return;
     this.#asked = new Map([...this.#asked].filter(([id]) => id !== commandId));
-    if (charges === null) {
-      this.#forget(commandId);
-    } else {
-      this.#queue = this.#queue.map((q) => (q.commandId === commandId ? { ...q, charges } : q));
-    }
+    if (charges === null) this.#forget(commandId);
+    else this.#queue = this.#queue.map((q) => (q.commandId === commandId ? { ...q, charges } : q));
     this.#replay();
     void this.flush();
   }
@@ -371,9 +365,9 @@ export class TeethSaver {
       }
       if (no.code === 'earlier_missing' && !isStuck) continue;
       if (no.code === 'needs_charge') {
+        const asked = [own.commandId, askedOf(own, no, this.#mouth)] as const;
         if (isTakenBack(this.#queue, own)) this.#forget(own.commandId);
-        else
-          this.#asked = new Map([...this.#asked, [own.commandId, askedOf(own, no, this.#mouth)]]);
+        else this.#asked = new Map([...this.#asked, asked]);
         continue;
       }
       if (no.code === 'needs_consent_answer') {
@@ -418,14 +412,8 @@ export class TeethSaver {
   ): Queued {
     const server = this.#server?.mouth ?? { versions: new Map<number, number>() };
     const made = queued(step, server, this.#queue, deviceTime, ofChoice);
-    const isOfWork = step.draft.kind === 'change' && isDoneHere(this.#mouth, step.draft.recordId);
-    const isQuiet = (isWork(made.draft) || isOfWork) && this.#options.asks?.() !== true;
-    const own: Queued = {
-      ...made,
-      ...(undoes === undefined ? {} : { undoes }),
-      ...(isOfWork ? { ofWork: true } : {}),
-      ...(isQuiet ? { quiet: true } : {}),
-    };
+    const said = asWork(made, this.#mouth, this.#options.asks?.() === true);
+    const own = undoes === undefined ? said : { ...said, undoes };
     this.#queue = [...this.#queue, own];
     return own;
   }

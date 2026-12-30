@@ -1,6 +1,6 @@
 // The questions a row of «حسابات تحتاج مراجعة» is ended with (slice B-02-08; design/screens/dental-plans/
 // review): why it is left as it is, what a reduction changes, and the price of what has none.
-import { type Currency, minorToMajor } from '@shifa/money';
+import { minorToMajor } from '@shifa/money';
 import {
   Button,
   Callout,
@@ -12,22 +12,16 @@ import {
   SkeletonText,
   Textarea,
 } from '@shifa/ui';
-import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { typedMinor } from '../../clinical/charging/agreement.ts';
 import { useInvoices } from '../../clinical/charging/invoices.ts';
 import type { ExcessAs } from '../../clinical/charging/use-stop.ts';
-import { ONCE } from '../../clinical/chart/data.ts';
 import { Ask, Line, Pairs } from '../../clinical/plans/ask.tsx';
-import { treatmentsIn } from '../../clinical/plans/data.ts';
 import { minorOf } from '../../clinical/plans/place.ts';
 import { REASON_MAX } from '../../clinical/plans/reason.tsx';
 import type { Said } from '../../clinical/plans/said.tsx';
-import { useShell } from '../../providers.tsx';
-import { billingKey } from '../data.ts';
-import { useBranchServices } from '../invoice-data.ts';
 import { CURRENCY_SYMBOL, useBillingText } from '../text.ts';
-import type { Ending, ReviewRow } from './data.ts';
+import { type Ending, type ReviewRow, usePrices } from './data.ts';
 import { isWork, type ReviewWords, whatOf, whyOf } from './words.ts';
 
 export interface DialogProps {
@@ -144,12 +138,17 @@ export function ReduceDialog({
       about={text('rvReduceAbout', { what: whatOf(words, row) })}
       ok={text('rvReduceNow', { amount })}
       danger
-      off={!isReady || reason.trim() === '' || (excess > 0n && how === null)}
+      off={!isReady || read.isStale || reason.trim() === '' || (excess > 0n && how === null)}
       busy={busy}
       text={plans.text}
       onClose={onClose}
       onOk={() => {
-        onEnd({ how: 'reduce', reason: reason.trim(), excessAs: excess > 0n ? how : null });
+        onEnd({
+          how: 'reduce',
+          reason: reason.trim(),
+          excessAs: excess > 0n ? how : null,
+          excess: String(excess),
+        });
       }}
     >
       {read.isReading && <Loading label={text('rvInvoiceLoading')} />}
@@ -195,57 +194,24 @@ export function ReduceDialog({
   );
 }
 
-interface Priced {
-  readonly id: string;
-  readonly name: string;
-  readonly currency: Currency;
-  readonly minor: bigint;
-}
-/** What the branch charges: the dental list for who opens it, else all that it charges. */
-function usePriced(tenantId: string, branchId: string, opensDental: boolean) {
-  const { shell } = useShell();
-  const dental = useQuery({
-    queryKey: [...billingKey(tenantId), 'reviews-priced', branchId],
-    queryFn: async () => {
-      const all = await treatmentsIn(shell.api, branchId);
-      if (all === null) throw new Error('GET /clinical/dental-services failed');
-      return all;
-    },
-    enabled: opensDental,
-    ...ONCE,
-  });
-  const listed = useBranchServices(tenantId, branchId, !opensDental);
-  const items: readonly Priced[] | undefined = opensDental
-    ? dental.data?.flatMap(({ serviceId: id, name, price }) =>
-        price ? [{ id, name, currency: price.currency, minor: BigInt(price.minor) }] : [],
-      )
-    : listed.data?.map(({ id, name, price: { currency, minor } }) => ({
-        ...{ id, name, currency, minor: BigInt(minor) },
-      }));
-  const { isError, refetch } = opensDental ? dental : listed;
-  return { items, isLost: isError && items === undefined, again: () => void refetch() };
-}
-
 export function PriceDialog({
   row,
   words,
   tenantId,
   busy,
   said,
-  opensDental,
   onEnd,
   onClose,
-}: DialogProps & { opensDental: boolean }): ReactNode {
+}: DialogProps): ReactNode {
   const { text, plans } = words;
   const billing = useBillingText();
-  const { count, serviceId: own } = row.treatment;
-  const { items, isLost, again } = usePriced(tenantId, row.branchId, opensDental);
-  const [picked, setPicked] = useState<string | null>(own);
+  const { items, isLost, again } = usePrices(tenantId, row.id);
+  const [picked, setPicked] = useState<string | null>(row.treatment.serviceId);
   const [typed, setTyped] = useState<string | null>(null);
-  const chosen = items?.find((i) => i.id === picked);
-  const list = chosen && chosen.minor * BigInt(count);
-  const price = typed ?? (chosen && list !== undefined ? minorToMajor(chosen.currency, list) : '');
-  const minor = chosen === undefined ? null : typedMinor(chosen.currency, price);
+  const chosen = items?.find((i) => i.serviceId === picked);
+  const { amount, count } = chosen ?? { amount: undefined, count: 1 };
+  const price = typed ?? (amount ? minorToMajor(amount.currency, BigInt(amount.minor)) : '');
+  const minor = amount === undefined ? null : typedMinor(amount.currency, price);
   return (
     <Ask
       title={text('rvPriceTitle', { what: whatOf(words, row) })}
@@ -257,10 +223,8 @@ export function PriceDialog({
       onClose={onClose}
       onOk={() => {
         if (chosen === undefined || minor === null) return;
-        onEnd({
-          ...{ how: 'charge', serviceId: chosen.id },
-          ...{ price: String(minor), currency: chosen.currency },
-        });
+        const { serviceId, amount: of } = chosen;
+        onEnd({ how: 'charge', serviceId, price: String(minor), currency: of.currency });
       }}
     >
       {isLost && <Lost words={text('otherFailed')} retry={text('retry')} again={again} />}
@@ -270,10 +234,10 @@ export function PriceDialog({
           <Combobox
             label={text('treatment')}
             emptyMessage={text(items.length === 0 ? 'rvNoTreatments' : 'otherNone')}
-            value={chosen?.id ?? null}
+            value={chosen?.serviceId ?? null}
             items={items.map((i) => ({
-              ...{ value: i.id, label: i.name },
-              description: plans.money(minorOf(i.currency, i.minor)),
+              ...{ value: i.serviceId, label: i.name },
+              description: plans.money(i.amount),
             }))}
             onValueChange={(id) => {
               setPicked(id);
@@ -281,16 +245,14 @@ export function PriceDialog({
             }}
           />
           <Line icon="info">{text('rvPriceFrom')}</Line>
-          {chosen !== undefined && list !== undefined && (
+          {amount !== undefined && (
             <DecimalField
-              key={chosen.id}
+              key={picked}
               label={count > 1 ? text('rvPriceAll', { count }) : text('rvPrice')}
-              unit={billing(CURRENCY_SYMBOL[chosen.currency])}
+              unit={billing(CURRENCY_SYMBOL[amount.currency])}
               scale={2}
               value={price}
-              hint={text('rvListPrice', {
-                amount: plans.money(minorOf(chosen.currency, list)),
-              })}
+              hint={text('rvListPrice', { amount: plans.money(amount) })}
               onValueChange={(next) => {
                 if (next !== price) setTyped(next);
               }}

@@ -59,6 +59,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         doctorMemberId: DOCTOR_ID,
         addedByMemberId: null,
         treatment: null,
+        teeth: [],
       },
       {
         id: ID(53),
@@ -75,6 +76,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         doctorMemberId: DOCTOR_ID,
         addedByMemberId: null,
         treatment: null,
+        teeth: [],
       },
     ],
     discount: null,

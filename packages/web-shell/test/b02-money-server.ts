@@ -19,6 +19,7 @@ interface Line {
   readonly itemId: string;
   readonly lineId: string;
   readonly name: string;
+  readonly teeth: number[];
   readonly amount: bigint;
 }
 interface Bill {
@@ -85,7 +86,7 @@ export class FakeMoney extends FakePlans {
     const bill: Bill = {
       ...{ id: nextId(), number: this.#next(), currency, kind, version: 3 },
       lines: items.map((i) => ({
-        ...{ itemId: i.id, lineId: nextId(), name: `${i.name}، ${i.teeth.join(' ')}` },
+        ...{ itemId: i.id, lineId: nextId(), name: i.name, teeth: i.teeth },
         amount: BigInt(must(i.net, 'a price').minor),
       })),
       ...{ paid: BigInt(paid), reduced: 0n, reductions: [] },
@@ -168,6 +169,7 @@ export class FakeMoney extends FakePlans {
       state: left === 0n ? 'paid' : bill.paid > 0n ? 'partly_paid' : 'issued',
       lines: bill.lines.map((l) => ({
         ...{ ...must(like, 'a line'), id: l.lineId, name: l.name, converted: null },
+        teeth: l.teeth,
         ...{ unitPrice: money(l.amount), total: money(l.amount), source: 'visit' as const },
         treatment: 'plan' as const,
       })),

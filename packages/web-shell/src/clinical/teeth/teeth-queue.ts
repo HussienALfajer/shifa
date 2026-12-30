@@ -3,7 +3,15 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import type { Area, Mouth, ToothEvent } from '@shifa/dental-chart';
 import { type KeptClash, theirsOf, withClash, writersOf } from './clash.ts';
-import { charges, type Draft, madeBy, type Queued, recordOf, sharesTooth } from './command.ts';
+import {
+  charges,
+  type Draft,
+  isWork,
+  madeBy,
+  type Queued,
+  recordOf,
+  sharesTooth,
+} from './command.ts';
 import type { ServerMouth } from './server-mouth.ts';
 import type { AskedCharge, Charged, KeptRefusal, TeethState, TeethView } from './teeth-view.ts';
 
@@ -77,6 +85,14 @@ export const refusalOf = (own: Queued, { code, reason, tooth, teeth }: Told): Ke
   ...{ commandId: own.commandId, draft: own.draft, code, reason, tooth },
   teeth: teeth.length > 0 ? teeth : own.teeth,
 });
+/** What the device held, before what was refused here meanwhile. */
+export const refusedOf = (
+  held: readonly KeptRefusal[],
+  here: readonly KeptRefusal[],
+): KeptRefusal[] => {
+  const told = new Set(here.map((r) => r.commandId));
+  return [...held.filter((r) => !told.has(r.commandId)), ...here];
+};
 export const shownClashes = (
   clashes: readonly KeptClash[],
   server: ServerMouth | null,
@@ -87,8 +103,15 @@ export const shownClashes = (
     theirs: server ? theirsOf(c, server) : [],
   }));
 
-export const isDoneHere = (mouth: Mouth | null, recordId: string): boolean =>
-  mouth?.records.find((r) => r.id === recordId)?.values.status === 'done_here';
+/** With what it is of the account: work, or a correction of work; quiet where nobody can be asked. */
+export function asWork(own: Queued, mouth: Mouth | null, asks: boolean): Queued {
+  const { draft } = own;
+  const record =
+    draft.kind === 'change' ? mouth?.records.find((r) => r.id === draft.recordId) : undefined;
+  const ofWork = record?.values.status === 'done_here';
+  if (!ofWork && !isWork(draft)) return own;
+  return { ...own, ...(ofWork ? { ofWork } : {}), ...(asks ? {} : { quiet: true }) };
+}
 
 /** Of work on no tooth. */
 function areaOf(draft: Draft, mouth: Mouth | null): Area | null {

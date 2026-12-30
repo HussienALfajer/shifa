@@ -61,6 +61,11 @@ const EXAM = service({
   ...{ invoiceLineId: EXAM_LINE, invoiceId: EXAM_INVOICE, name: 'كشف أسنان', price: lira(35000) },
 });
 const CROWN = service();
+/** Of the visit’s type: of no tooth. */
+const examInvoice = () => {
+  const own = visitInvoice(EXAM, lira(35000));
+  return { ...own, lines: own.lines.map((l) => ({ ...l, treatment: null, teeth: [] })) };
+};
 interface World {
   readonly asks?: readonly Option[];
   readonly charges?: (kind: string) => readonly Charge[];
@@ -86,7 +91,7 @@ async function open({ asks, charges = () => [ADDED], sees = true, mouth }: World
   api.session = { ...session, permissions: [...keys, ...(sees ? ['billing.view'] : [])] };
   api.answers[VISIT_API] = () =>
     json(200, visit({ teeth: 'record', alerts: [], services: now.services }));
-  api.answers[invoiceApi(EXAM_INVOICE)] = () => json(200, visitInvoice(EXAM, lira(35000)));
+  api.answers[invoiceApi(EXAM_INVOICE)] = () => json(200, examInvoice());
   api.answers[invoiceApi(DRAFT_INVOICE)] = () => json(200, now.crown);
   api.answers['/api/clinical/dental-services'] = () => json(200, { items: TREATMENTS });
   const net = { on: true };
@@ -123,6 +128,7 @@ describe('«حساب الزيارة»', () => {
     expect(account()).toContain('لم يصدر بعد');
     await pressTooth(46);
     await done();
+    expect(account()).toContain('تاج زيركون، 46');
     expect(account()).toContain('أضيف الآن');
     expect(account()).toContain('بالدولار120 دولار');
     expect(account()).toContain('بالليرة التركية350 ل.ت');

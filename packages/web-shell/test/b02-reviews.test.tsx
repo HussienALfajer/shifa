@@ -11,6 +11,7 @@ import {
   AZAZ,
   BILL_ID,
   billOf,
+  CLEANING_ID,
   DONE,
   openReviews,
   PRICELESS,
@@ -237,12 +238,12 @@ describe('without a price', () => {
     expect(rowsShown()).toHaveLength(3);
   });
 
-  it('reception picks from what the branch charges, and is told what is refused', async () => {
+  it('reception picks from the same list, and is told what is refused', async () => {
     const api = reviewsApi();
     await openReviews(api);
     await press(SET);
     expect(api.requested.some((r) => r.startsWith('/api/clinical/dental-services'))).toBe(false);
-    await chooseTreatment('معاينة');
+    await chooseTreatment('تنظيف وتقليح');
     refuse(api, PRICELESS, 400, 'validation_failed', {
       details: [{ path: 'body.serviceId', code: 'invalid_value', reason: 'no_price' }],
     });
@@ -256,13 +257,21 @@ describe('without a price', () => {
     expect(field(dialog(), 'السعر').value).toBe('10');
   });
 
-  it('of several units is priced for all of them', async () => {
+  it('of several units is priced as the server counts them for each treatment', async () => {
     const three = { ...PRICELESS, treatment: { ...PRICELESS.treatment, count: 3 } };
-    await openReviews(reviewsApi({ rows: [three] }));
+    const api = reviewsApi({ rows: [three] });
+    await openReviews(api);
     expect(said(0)).toContain('3 وحدات');
     await press(SET);
     await chooseTreatment('وجه خزفي');
     expect(field(dialog(), 'السعر، لكل الوحدات، وهي 3').value).toBe('450');
+    // One cleaning, however many teeth the work is of.
+    await chooseTreatment('تنظيف وتقليح');
+    expect(field(dialog(), 'السعر').value).toBe('500');
+    await press('أضفه إلى الحساب', dialog());
+    expect(api.ends).toMatchObject([
+      { how: 'charge', serviceId: CLEANING_ID, price: '50000', currency: 'TRY' },
+    ]);
   });
 });
 
@@ -301,7 +310,9 @@ describe('its invoice reduced', () => {
     expect(shown).not.toContain('ماذا نفعل بها؟');
     await why();
     await press('خفّضها 900 ل.ت', dialog());
-    expect(api.ends).toMatchObject([{ how: 'reduce', reason: 'سافرت', excessAs: null }]);
+    expect(api.ends).toMatchObject([
+      { how: 'reduce', reason: 'سافرت', excessAs: null, excess: '0' },
+    ]);
     expect(page()).toContain('خُفّضت الفاتورة 2026-000398 بمبلغ 900 ل.ت.');
   });
 
@@ -312,7 +323,7 @@ describe('its invoice reduced', () => {
     expect(buttonNamed(dialog(), 'خفّضها 900 ل.ت').disabled).toBe(true);
     await click(radio(dialog(), 'تُردّ إليها الآن نقدًا'));
     await press('خفّضها 900 ل.ت', dialog());
-    expect(api.ends).toMatchObject([{ excessAs: 'refund' }]);
+    expect(api.ends).toMatchObject([{ excessAs: 'refund', excess: '90000' }]);
     expect(page()).toContain('ورُدّت الزيادة نقدًا.');
     expect(page()).toContain('أعطِ المريضة الآن: 900 ل.ت');
     expect(hasButton(document, 'اطبع الإيصال')).toBe(true);

@@ -8,7 +8,6 @@ import { useChargingText } from '../../clinical/charging/words.ts';
 import { usePlanWords } from '../../clinical/plans/place.ts';
 import type { Said } from '../../clinical/plans/said.tsx';
 import { PageDenied, PageFailed, PageLoading } from '../../clinical/printing/page-parts.tsx';
-import { holds } from '../../patients/data.ts';
 import { accountAccess } from '../account-data.ts';
 import { useBillingContext } from '../data.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
@@ -125,7 +124,7 @@ function Question({
   if (act === 'leave') return <LeaveDialog {...given} />;
   if (act === 'reduce')
     return <ReduceDialog {...given} mayRefund={accountAccess(session).refund} />;
-  return <PriceDialog {...given} opensDental={holds(session, 'clinical.notes.view')} />;
+  return <PriceDialog {...given} />;
 }
 
 function ReviewList({ place }: { place: BillingPlace }) {

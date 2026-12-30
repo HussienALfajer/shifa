@@ -12,9 +12,9 @@ import {
   PlanCopy,
   PlanRelease,
   PlanStoppedCharged,
-  PlanTreatments,
   ReadyTreatments,
   ReviewDone,
+  ReviewPrices,
   Reviews,
   Service,
   ServiceRows,
@@ -28,7 +28,7 @@ import { nextId } from './b01-teeth-support.ts';
 import { ANSWERS_API, answerRow, answersApi } from './b02-desk-support.ts';
 import { accepted } from './b02-money-support.ts';
 import { CANAL, plansOn, withChoice, withPlan } from './b02-plans-support.ts';
-import { billOf, doneAs, lira, ROWS, treatment, UNDONE, VENEER_ID } from './b02-reviews-support.ts';
+import { billOf, doneAs, lira, priced, ROWS, UNDONE, VENEER_ID } from './b02-reviews-support.ts';
 import { dentalApi, LIST, READY_LIST } from './b02-services-support.ts';
 
 const words: Readonly<Record<string, string>> = texts;
@@ -131,7 +131,7 @@ describe('«حسابات تحتاج مراجعة» (B-02-08)', () => {
     const reduced = { commandId: nextId(), how: 'reduce', reason: 'سافرت' } as const;
     for (const excessAs of ['refund', 'credit', null] as const)
       parses(ReviewDone, doneAs({ ...reduced, excessAs }, UNDONE, '125000'));
-    parses(PlanTreatments, { items: [treatment(VENEER_ID, 'وجه خزفي', lira('90000'))] });
+    parses(ReviewPrices, { items: [priced(VENEER_ID, 'وجه خزفي', 3, lira('90000'))] });
   });
 });
 

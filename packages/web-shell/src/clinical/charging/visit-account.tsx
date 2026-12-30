@@ -10,6 +10,7 @@ import { Panel } from '../panel.tsx';
 import { Line, ROW, ROWS } from '../plans/ask.tsx';
 import { minorOf, SUM_ORDER, usePlanWords } from '../plans/place.ts';
 import type { TeethView } from '../teeth/teeth-view.ts';
+import { withTeeth } from './line-name.ts';
 import { reducedOf } from './reduced.ts';
 import { useVisitMoney } from './visit-money.tsx';
 import { useChargingText } from './words.ts';
@@ -55,7 +56,8 @@ function sumsOf(invoices: readonly Invoice[]): WireMoney[] {
 
 export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView }) {
   const text = useChargingText(visit.patient.sex);
-  const { money } = usePlanWords();
+  const words = usePlanWords();
+  const { money } = words;
   const { sees, invoices, isReading, isLost, retry } = useVisitMoney();
   const added = new Set(
     [...view.charged.values()].flatMap((c) => c.charges.map((one) => one.lineId)),
@@ -125,7 +127,9 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
                 data-new={isNew ? 'true' : undefined}
               >
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <b className={cn('font-semibold', isGone && GONE)}>{s.name}</b>
+                  <b className={cn('font-semibold', isGone && GONE)}>
+                    {withTeeth(words, { name: s.name, teeth: at?.line.teeth ?? [] })}
+                  </b>
                   {under.length > 0 && (
                     <small className="text-caption leading-body text-text-muted">
                       {under.join(' · ')}

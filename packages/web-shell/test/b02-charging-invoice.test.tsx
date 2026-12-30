@@ -86,7 +86,9 @@ describe('a treatment’s line on a draft', () => {
   const open = async (treatment: 'plan' | 'chair' | null) => {
     const api = invoiceApi();
     const [line] = invoice().lines;
-    const held = draft({ lines: [{ ...must(line, 'a line'), treatment }] });
+    const held = draft({
+      lines: [{ ...must(line, 'a line'), treatment, teeth: treatment === null ? [] : [46] }],
+    });
     api.answers[`/api/billing/invoices/${DRAFT_ID}`] = () => json(200, held);
     await openFromDueList(api, null);
   };
@@ -99,6 +101,7 @@ describe('a treatment’s line on a draft', () => {
 
   it('done in the chair takes a discount, and is not taken out', async () => {
     await open('chair');
+    expect(seen(drawer().textContent)).toContain('معاينة، 46');
     expect(await menuOf(drawer(), 'خيارات السطر 1')).toHaveLength(2);
   });
 

@@ -19,6 +19,8 @@ export function useInvoicesAgain(tenantId: string): () => void {
 const combine = (reads: readonly UseQueryResult<Invoice>[]) => ({
   invoices: reads.flatMap((r) => r.data ?? []),
   isReading: reads.some((r) => r.isFetching && r.data === undefined),
+  /** Asked for again: what is shown may be of before. */
+  isStale: reads.some((r) => r.isFetching),
   isLost: reads.some((r) => r.isError && r.data === undefined),
 });
 

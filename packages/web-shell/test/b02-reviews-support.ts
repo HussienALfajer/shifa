@@ -5,7 +5,6 @@ import { EndReviewRequest } from '@shifa/contracts';
 import { must } from './a03-support.ts';
 import { DRAFT_ID, draft, invoice } from './a06-invoice-support.ts';
 import { AZAZ, billingApi, ID, openPage, SHAHBA } from './a06-support.ts';
-import { ZIRCONIA } from './b02-plans-support.ts';
 import { flush } from './render.tsx';
 import { errorAnswer, type FakeApi, json } from './support.ts';
 
@@ -15,7 +14,7 @@ export const REVIEWS = '/billing/reviews';
 export const REVIEWS_API = '/api/billing/reviews';
 export const CROWN_ID = ID(701);
 export const VENEER_ID = ID(702);
-const VISIT_ID = ID(703);
+export const CLEANING_ID = ID(703);
 export const BILL_ID = ID(710);
 const usd = (minor: string): Money => ({ currency: 'USD', minor });
 export const lira = (minor: string): Money => ({ currency: 'TRY', minor });
@@ -84,19 +83,14 @@ export const billOf = (paid: string): Schemas['Invoice'] => {
   };
 };
 
-const listed = (id: string, name: string, price: Money) => ({
-  ...{ id, name, code: null, currency: price.currency, price },
-  ...{ priceSource: 'clinic' as const, appointmentTypeIds: [] },
-});
-export const treatment = (serviceId: string, name: string, price: Money) => ({
-  ...ZIRCONIA,
-  ...{ serviceId, name, price },
+export const priced = (serviceId: string, name: string, count: number, amount: Money) => ({
+  ...{ serviceId, name, count, amount },
 });
 
 export interface ReviewsApi extends FakeApi {
   rows: readonly ReviewRow[];
   /** What each end sent. */
-  ends: Schemas['EndReviewRequest'][];
+  ends: EndReviewRequest[];
 }
 export interface Setting {
   rows?: readonly ReviewRow[];
@@ -126,15 +120,15 @@ export function reviewsApi({
   api.answers['/api/clinic/capabilities'] = () =>
     json(200, { entitlements: { 'pack.dental': pack }, limits: [] });
   api.answers[REVIEWS_API] = () => json(200, { rows: api.rows, count: api.rows.length });
-  api.answers['/api/billing/services'] = () =>
-    json(200, {
-      items: [
-        listed(VENEER_ID, 'وجه خزفي', usd('15000')),
-        listed(VISIT_ID, 'معاينة', lira('50000')),
-      ],
-    });
-  api.answers['/api/clinical/dental-services'] = () =>
-    json(200, { items: [treatment(VENEER_ID, 'وجه خزفي', usd('15000'))] });
+  // Counted on the work by the server: a veneer for each of its teeth, a cleaning once.
+  for (const { id, treatment } of rows)
+    api.answers[`${REVIEWS_API}/${id}/prices`] = () =>
+      json(200, {
+        items: [
+          priced(VENEER_ID, 'وجه خزفي', treatment.count, usd(String(15000 * treatment.count))),
+          priced(CLEANING_ID, 'تنظيف وتقليح', 1, lira('50000')),
+        ],
+      });
   api.answers[`/api/billing/invoices/${BILL_ID}`] = () => json(200, billOf(paid));
   api.answers[`/api/billing/invoices/${DRAFT_ID}`] = () => json(200, draft());
   for (const r of ROWS)

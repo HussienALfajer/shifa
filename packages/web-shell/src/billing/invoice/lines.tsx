@@ -18,8 +18,10 @@ import {
   SegmentedControl,
 } from '@shifa/ui';
 import { useState } from 'react';
+import { withTeeth } from '../../clinical/charging/line-name.ts';
 import { reducedOf } from '../../clinical/charging/reduced.ts';
 import { useChargingText } from '../../clinical/charging/words.ts';
+import { usePlanWords } from '../../clinical/plans/place.ts';
 import { formatPrice } from '../format.ts';
 import type { BranchService, Invoice, InvoiceLine, InvoiceLineInput } from '../invoice-data.ts';
 import { linesInput } from '../invoice-data.ts';
@@ -57,6 +59,7 @@ export function InvoiceLines({
   const busy = editor.busy !== null;
   const lines = linesInput(inv);
   const charging = useChargingText();
+  const plans = usePlanWords();
   const reduced = reducedOf(inv);
   const add = (serviceId: string, source: 'price_list' | 'frequent') => {
     if (busy) return;
@@ -112,7 +115,7 @@ export function InvoiceLines({
                       isGone && 'text-text-muted line-through',
                     )}
                   >
-                    {line.name}
+                    {withTeeth(plans, line)}
                   </strong>
                   <span className="flex flex-wrap items-center gap-x-2 text-caption text-text-muted">
                     {lineMeta(text, inv, line).map((m) => (
@@ -162,7 +165,7 @@ export function InvoiceLines({
                       disabled={busy}
                       aria-label={text('invLineMenu', { n: i + 1 })}
                     />
-                    <MenuContent title={line.name} closeLabel={text('invClose')}>
+                    <MenuContent title={withTeeth(plans, line)} closeLabel={text('invClose')}>
                       {editable && !ofPlan && (
                         <MenuItem value="discount">{text('invLineDiscountAction')}</MenuItem>
                       )}

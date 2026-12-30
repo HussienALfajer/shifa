@@ -1,6 +1,7 @@
 // A row of «حسابات تحتاج مراجعة» in words (slice B-02-08; design/screens/dental-plans/review): what the
 // treatment is, why it waits, and why an end of it was not kept.
 import { fullDate } from '../../appointments/time.ts';
+import { withTeeth } from '../../clinical/charging/line-name.ts';
 import type { NotDone } from '../../clinical/charging/refused.ts';
 import { chargingRefused } from '../../clinical/charging/refused.ts';
 import type { ChargingText } from '../../clinical/charging/words.ts';
@@ -22,9 +23,8 @@ export const causeOf = (row: ReviewRow): ReviewRow['cause'] =>
 
 /** «تاج زيركون، 46». */
 export function whatOf({ text, plans }: ReviewWords, { treatment }: ReviewRow): string {
-  const name = treatment.name ?? text('rvWork');
   const { teeth } = treatment;
-  return teeth.length === 0 ? name : `${name}، ${plans.at({ teeth, area: null })}`;
+  return withTeeth(plans, { name: treatment.name ?? text('rvWork'), teeth });
 }
 
 export function whyOf({ text, plans }: ReviewWords, row: ReviewRow): string {

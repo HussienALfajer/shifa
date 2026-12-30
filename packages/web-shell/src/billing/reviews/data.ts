@@ -2,8 +2,9 @@
 // not agree, and the one way each of them ends. The page asks again each minute by itself; a support
 // session never does. Ids only in keys and addresses.
 import type { Schemas } from '@shifa/api-client-ts';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { ONCE } from '../../clinical/chart/data.ts';
 import type { ClinicalResult } from '../../clinical/data.ts';
 import { isSupport } from '../../guard.ts';
 import { useWrite } from '../../patient-app/use-write.ts';
@@ -45,6 +46,23 @@ export function useReviews(tenantId: string, branchId: string | null, asksAgain:
     enabled: tenantId !== '',
     asksAgain,
   });
+}
+
+/** What the row's work may be charged as, counted on it by the server; read once for each question. */
+export function usePrices(tenantId: string, rowId: string) {
+  const { shell } = useShell();
+  const { data, isError, refetch } = useQuery({
+    queryKey: [...billingKey(tenantId), 'review-prices', rowId],
+    queryFn: async (): Promise<Schemas['ReviewPrice'][]> => {
+      const read = await shell.api.GET('/billing/reviews/{id}/prices', {
+        params: { path: { id: rowId } },
+      });
+      if (!read.data) throw new Error('GET /billing/reviews/:id/prices failed');
+      return read.data.items;
+    },
+    ...ONCE,
+  });
+  return { items: data, isLost: isError && data === undefined, again: () => void refetch() };
 }
 
 /** One row at a time: it leaves the list when the server said that it ended, by whomever. */

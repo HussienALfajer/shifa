@@ -68,6 +68,7 @@ export function visitInvoice(
       {
         ...{ ...line, id: invoiceLineId, serviceId, name, quantity },
         ...{ unitPrice: amount, total: amount, source: 'visit', treatment: 'chair' },
+        teeth: [46],
       },
     ],
     totals: {

@@ -10,9 +10,10 @@ import { useReceiptOnce } from '../../billing/print/receipt-once.tsx';
 import { type ReceiptPrintWidth, useBillingPrint } from '../../billing/print/use-print.tsx';
 import { INVOICE_STATE, useBillingText } from '../../billing/text.ts';
 import { Line, Pairs, ROW, ROWS } from '../plans/ask.tsx';
-import type { PlanWords } from '../plans/place.ts';
+import { type PlanWords, usePlanWords } from '../plans/place.ts';
 import { Box, useArrival } from './box.tsx';
 import { useInvoices } from './invoices.ts';
+import { withTeeth } from './line-name.ts';
 import type { MoneyPage } from './plan-money.tsx';
 import { type Reduction, reducedOf } from './reduced.ts';
 import type { Stopped } from './use-stop.ts';
@@ -65,7 +66,7 @@ export function ReducedInvoice({
   latest,
   receipt,
   zone,
-  words: { text, money },
+  words,
 }: {
   invoice: Invoice;
   /** The one that was just made. */
@@ -74,6 +75,8 @@ export function ReducedInvoice({
   zone: string;
   words: Words;
 }) {
+  const { text, money } = words;
+  const plans = usePlanWords();
   const prints = useBillingPrint();
   const billing = useBillingText();
   const [busy, setBusy] = useState(false);
@@ -114,7 +117,7 @@ export function ReducedInvoice({
             <li key={line.id} className={ROW} data-gone={isGone ? 'true' : undefined}>
               <span className="flex min-w-0 flex-1 flex-col">
                 <b className={cn('font-semibold', isGone && 'text-text-muted line-through')}>
-                  {line.name}
+                  {withTeeth(plans, line)}
                 </b>
                 {out !== undefined && (
                   <span className="text-caption leading-body text-text-muted">
