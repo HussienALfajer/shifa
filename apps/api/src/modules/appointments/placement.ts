@@ -43,7 +43,7 @@ export const invalid = (path: string, reason?: 'past' | 'not_offered' | 'room_no
 
 /** A type with the length an appointment has of its own (B-02-04); its rooms and buffer stay. */
 export const ofLength = (type: BookingType, minutes: number | null | undefined): BookingType =>
-  minutes == null ? type : { ...type, durationMinutes: minutes };
+  minutes === null || minutes === undefined ? type : { ...type, durationMinutes: minutes };
 
 /** What a placement needs to know. */
 export interface Place {

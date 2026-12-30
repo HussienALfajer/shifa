@@ -49,7 +49,7 @@ export const AppAnswerRow = z
     yes: z.array(AppAnswerItem),
     no: z.array(AppAnswerItem),
     open: z.array(AppAnswerItem),
-    /** How many treatments the offer asks about, several choices for one place as one. */
+    /** How many treatments the plan has, those taken off aside, several choices as one. */
     asked: z.int().min(0),
     /** «قبل الخطة كلها»: nothing of the plan waits or was refused. */
     whole: z.boolean(),

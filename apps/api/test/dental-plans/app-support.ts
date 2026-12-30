@@ -130,7 +130,7 @@ export async function sentPlan(
   treatments: readonly Three[] = [ROOT, PULL],
   of: Parameters<typeof withOwnChart>[1] = {},
 ) {
-  const own = await withOwnChart(w as unknown as AppWorld, of);
+  const own = await withOwnChart(w, of);
   own.app.browser.version = KNOWS;
   return { ...own, ...(await sentTo(w, own.app, own.chart.id, treatments)) };
 }

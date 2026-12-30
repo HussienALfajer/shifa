@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { dentalPack } from '../clinical/teeth-support.ts';
-import { type AppWorld, auditOf, withOwnChart } from '../patient-app/support.ts';
+import { auditOf, withOwnChart } from '../patient-app/support.ts';
 import { DAY, jumpTo, post } from '../queue/support.ts';
 import {
   CROWN,
@@ -88,7 +88,7 @@ describe('the preview', () => {
 
 describe('sending', () => {
   it('shows the offer, once for a command, and says so on the plan', async () => {
-    const { app, chart } = await withOwnChart(w as unknown as AppWorld);
+    const { app, chart } = await withOwnChart(w);
     const { plan, patientId } = await offeredPlan(w, [ROOT], chart.id);
     expect(plan.allowed).toContain('send');
     const commandId = randomUUID();

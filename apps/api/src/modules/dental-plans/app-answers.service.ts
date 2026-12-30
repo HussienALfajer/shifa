@@ -106,7 +106,7 @@ export class AppAnswers {
     if (row.stoppedAt !== null || chart.state !== 'active') throw new ApiError(409, 'plan_stopped');
     const copied = await copiedPlan(tx, all, planId, sent, null);
     if (copied.offer.number !== offerNumber) throw new ApiError(409, 'offer_changed');
-    if (!offer || copied.offer.id !== offer.id) throw new ApiError(409, 'newer_not_sent');
+    if (offer?.id !== copied.offer.id) throw new ApiError(409, 'newer_not_sent');
     if (row.answersVersion !== seen) throw new ApiError(409, 'stale');
     if (guardian === null && isMinor(chart, now.today)) throw new ApiError(403, 'guardian_needed');
     const answers = answersNow(now, items);

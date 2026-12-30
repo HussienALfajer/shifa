@@ -299,7 +299,9 @@
           }
         ],
         "summary": null,
-        "mouth": null
+        "mouth": null,
+        "mark": null,
+        "plan": null
       }
     },
     {
@@ -348,11 +350,7 @@
                 "gone": null,
                 "out": false
               },
-              "kinds": {
-                "found": "found",
-                "has": "has",
-                "plan": "plan"
-              },
+              "kinds": { "found": "found", "has": "has", "plan": "plan" },
               "dot": null,
               "found": ["نخر على وجه المضغ"],
               "has": [],
@@ -360,13 +358,10 @@
               "words": "في السن نخر على وجه المضغ. نزيل النخر ونضع حشوة."
             }
           ],
-          "whole": [
-            {
-              "text": "تنظيف الأسنان من القلح وتلميعها",
-              "kind": "plan"
-            }
-          ]
-        }
+          "whole": [{ "text": "تنظيف الأسنان من القلح وتلميعها", "kind": "plan" }]
+        },
+        "mark": null,
+        "plan": null
       }
     },
     {
@@ -11244,12 +11239,7 @@
             "count": 2,
             "oldestAt": "2026-12-10T17:00:00.000Z",
             "parts": null,
-            "branches": [
-              {
-                "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
-                "count": 2
-              }
-            ]
+            "branches": [{ "branchId": "0193a4c2-7d1e-7a00-8000-000000000503", "count": 2 }]
           },
           {
             "key": "statements",
@@ -11264,10 +11254,7 @@
             "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
             "name": "الفرع الرئيسي",
             "working": true,
-            "queue": {
-              "waiting": 3,
-              "done": 5
-            },
+            "queue": { "waiting": 3, "done": 5 },
             "billing": null,
             "items": 2
           },
@@ -11275,16 +11262,20 @@
             "branchId": "0193a4c2-7d1e-7a00-8000-000000000509",
             "name": "فرع أعزاز",
             "working": false,
-            "queue": {
-              "waiting": 0,
-              "done": 0
-            },
+            "queue": { "waiting": 0, "done": 0 },
             "billing": null,
             "items": 0
           }
         ],
         "setup": null,
-        "failed": ["setup"]
+        "failed": ["setup"],
+        "planAnswers": {
+          "count": 3,
+          "takesBack": 1,
+          "nextBooked": "2026-12-13T06:00:00.000Z",
+          "oldestAt": "2026-12-11T16:00:00.000Z",
+          "branches": [{ "branchId": "0193a4c2-7d1e-7a00-8000-000000000503", "count": 3 }]
+        }
       }
     },
     {
@@ -11308,29 +11299,21 @@
           "working": false
         },
         "queue": null,
-        "billing": {
-          "unpaidToday": 2,
-          "openSessions": 1
-        },
+        "billing": { "unpaidToday": 2, "openSessions": 1 },
         "received": false,
         "waiting": [
           {
             "key": "unsigned",
             "count": 2,
             "oldestAt": "2026-12-10T08:00:00.000Z",
-            "parts": {
-              "overdue": 1,
-              "addenda": 1
-            },
+            "parts": { "overdue": 1, "addenda": 1 },
             "branches": []
           },
           {
             "key": "rates_stale",
             "count": 1,
             "oldestAt": null,
-            "parts": {
-              "currencies": ["SYP"]
-            },
+            "parts": { "currencies": ["SYP"] },
             "branches": []
           }
         ],
@@ -11343,7 +11326,8 @@
           "rates": false,
           "missingRates": ["TRY"]
         },
-        "failed": []
+        "failed": [],
+        "planAnswers": null
       }
     },
     {
@@ -11484,7 +11468,8 @@
                 "part": { "currency": "SYP", "minor": "0" },
                 "net": { "currency": "SYP", "minor": "300000" },
                 "doneOn": null,
-                "allowed": ["answer", "stop"]
+                "allowed": ["answer", "stop"],
+                "appointment": null
               },
               {
                 "id": "01960000-0000-7000-8000-00000000b206",
@@ -11510,7 +11495,8 @@
                 "part": { "currency": "SYP", "minor": "0" },
                 "net": { "currency": "SYP", "minor": "76000" },
                 "doneOn": null,
-                "allowed": ["answer", "stop"]
+                "allowed": ["answer", "stop"],
+                "appointment": null
               }
             ],
             "totals": [
@@ -11557,7 +11543,8 @@
                   "part": { "currency": "SYP", "minor": "0" },
                   "net": { "currency": "SYP", "minor": "76000" },
                   "doneOn": null,
-                  "allowed": []
+                  "allowed": [],
+                  "appointment": null
                 },
                 {
                   "id": "01960000-0000-7000-8000-00000000b20a",
@@ -11579,7 +11566,8 @@
                   "part": { "currency": "SYP", "minor": "0" },
                   "net": { "currency": "SYP", "minor": "50000" },
                   "doneOn": null,
-                  "allowed": []
+                  "allowed": [],
+                  "appointment": null
                 }
               ],
               "totals": [
@@ -11605,7 +11593,19 @@
               }
             ],
             "stopped": null,
-            "allowed": ["write", "offer", "answer", "stop"]
+            "allowed": ["write", "offer", "answer", "stop"],
+            "app": {
+              "state": "shown",
+              "how": "by_doctor",
+              "at": "2026-12-30T08:00:00.000Z",
+              "byName": "موظف تجريبي",
+              "openedAt": "2026-12-30T09:10:00.000Z",
+              "earlierOpenedAt": null,
+              "version": 1,
+              "allowed": ["hide"],
+              "sentOffer": "2026-000001",
+              "account": "linked"
+            }
           }
         ],
         "treatments": [
@@ -11681,7 +11681,14 @@
               "choice": null,
               "state": "accepted",
               "minutes": 90,
-              "net": { "currency": "SYP", "minor": "300000" }
+              "net": { "currency": "SYP", "minor": "300000" },
+              "appointment": {
+                "id": "01960000-0000-7000-8000-00000000b210",
+                "startsAt": "2027-01-10T06:00:00.000Z"
+              },
+              "doneOn": null,
+              "before": null,
+              "missedAt": null
             },
             {
               "id": "01960000-0000-7000-8000-00000000b206",
@@ -11692,7 +11699,11 @@
               "choice": null,
               "state": "offered",
               "minutes": 30,
-              "net": { "currency": "SYP", "minor": "76000" }
+              "net": { "currency": "SYP", "minor": "76000" },
+              "appointment": null,
+              "doneOn": null,
+              "before": { "currency": "SYP", "minor": "80000" },
+              "missedAt": null
             }
           ],
           "totals": [
@@ -11702,7 +11713,9 @@
               "net": { "currency": "SYP", "minor": "376000" },
               "accepted": { "currency": "SYP", "minor": "300000" }
             }
-          ]
+          ],
+          "answered": { "at": "2026-12-30T09:12:00.000Z", "how": "app", "byName": null },
+          "dentistMemberId": "01960000-0000-7000-8000-00000000b201"
         }
       }
     },
@@ -11808,6 +11821,466 @@
               "currency": "USD"
             }
           ]
+        }
+      }
+    },
+    {
+      "name": "a dental plan that waits for an answer, offered again",
+      "schema": "PaperDetail",
+      "body": {
+        "id": "01960000-0000-7000-8000-00000000b211",
+        "kind": "plan",
+        "title": null,
+        "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "linkId": "0193a4c2-7d1e-7a00-8000-000000000e01",
+        "clinicName": "عيادة تجريبية",
+        "doctorName": "طبيب تجريبي",
+        "date": "2026-12-30",
+        "isNew": true,
+        "state": "valid",
+        "replacedBy": null,
+        "editedAt": null,
+        "number": null,
+        "clinicPhone": null,
+        "file": null,
+        "lines": [],
+        "summary": null,
+        "mouth": null,
+        "mark": "waits_for_answer",
+        "plan": {
+          "offerNumber": "2026-000002",
+          "answersVersion": 1,
+          "clinicName": "عيادة تجريبية",
+          "doctorName": "طبيب تجريبي",
+          "validUntil": "2027-01-29",
+          "phases": [{ "name": null }, { "name": "بعد شهر" }],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-00000000b203",
+              "plain": "سحب عصب",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [{ "tooth": 36, "words": "ضرس تحت، يسارك" }],
+              "place": null,
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "300000" },
+              "before": null,
+              "choice": null,
+              "state": "accepted",
+              "doneOn": null,
+              "charged": false,
+              "mark": null,
+              "appointment": {
+                "id": "01960000-0000-7000-8000-00000000b210",
+                "startsAt": "2027-01-10T06:00:00.000Z"
+              },
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b206",
+              "plain": "قلع سن",
+              "name": "قلع بسيط",
+              "teeth": [{ "tooth": 48, "words": "ضرس العقل تحت، يمينك" }],
+              "place": null,
+              "phase": 1,
+              "net": { "currency": "SYP", "minor": "76000" },
+              "before": { "currency": "SYP", "minor": "80000" },
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "price_changed", "was": { "currency": "SYP", "minor": "80000" } },
+              "appointment": null,
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b20a",
+              "plain": "تنظيف الأسنان",
+              "name": "تنظيف وتقليح",
+              "teeth": [],
+              "place": "الفم كله",
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "50000" },
+              "before": null,
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "new", "was": null },
+              "appointment": null,
+              "mayAnswer": true
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "net": { "currency": "SYP", "minor": "426000" },
+              "accepted": { "currency": "SYP", "minor": "300000" },
+              "waiting": { "currency": "SYP", "minor": "126000" }
+            }
+          ],
+          "again": true,
+          "state": "open",
+          "mayAnswer": true,
+          "whyNot": null
+        }
+      }
+    },
+    {
+      "name": "a treatment taken back whose appointment stands",
+      "schema": "PaperAnswered",
+      "body": {
+        "plan": {
+          "offerNumber": "2026-000002",
+          "answersVersion": 2,
+          "clinicName": "عيادة تجريبية",
+          "doctorName": "طبيب تجريبي",
+          "validUntil": "2027-01-29",
+          "phases": [{ "name": null }, { "name": "بعد شهر" }],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-00000000b203",
+              "plain": "سحب عصب",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [{ "tooth": 36, "words": "ضرس تحت، يسارك" }],
+              "place": null,
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "300000" },
+              "before": null,
+              "choice": null,
+              "state": "declined",
+              "doneOn": null,
+              "charged": false,
+              "mark": null,
+              "appointment": {
+                "id": "01960000-0000-7000-8000-00000000b210",
+                "startsAt": "2027-01-10T06:00:00.000Z"
+              },
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b206",
+              "plain": "قلع سن",
+              "name": "قلع بسيط",
+              "teeth": [{ "tooth": 48, "words": "ضرس العقل تحت، يمينك" }],
+              "place": null,
+              "phase": 1,
+              "net": { "currency": "SYP", "minor": "76000" },
+              "before": { "currency": "SYP", "minor": "80000" },
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "price_changed", "was": { "currency": "SYP", "minor": "80000" } },
+              "appointment": null,
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b20a",
+              "plain": "تنظيف الأسنان",
+              "name": "تنظيف وتقليح",
+              "teeth": [],
+              "place": "الفم كله",
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "50000" },
+              "before": null,
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "new", "was": null },
+              "appointment": null,
+              "mayAnswer": true
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "net": { "currency": "SYP", "minor": "126000" },
+              "accepted": { "currency": "SYP", "minor": "0" },
+              "waiting": { "currency": "SYP", "minor": "126000" }
+            }
+          ],
+          "again": true,
+          "state": "open",
+          "mayAnswer": true,
+          "whyNot": null
+        },
+        "stillBooked": [
+          {
+            "appointment": {
+              "id": "01960000-0000-7000-8000-00000000b210",
+              "startsAt": "2027-01-10T06:00:00.000Z"
+            },
+            "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a patient’s plans at reception, answered from the app",
+      "schema": "DeskPlans",
+      "body": {
+        "plans": [
+          {
+            "id": "01960000-0000-7000-8000-00000000b200",
+            "name": "خطة العلاج",
+            "state": "part",
+            "dentistName": "موظف تجريبي",
+            "branchId": "01960000-0000-7000-8000-00000000b202",
+            "offerNumber": "2026-000001",
+            "documentId": "01960000-0000-7000-8000-00000000b209",
+            "answersVersion": 2,
+            "validUntil": "2027-01-29",
+            "phases": [{ "name": null }, { "name": "بعد شهر" }],
+            "items": [
+              {
+                "id": "01960000-0000-7000-8000-00000000b203",
+                "name": "معالجة لبّية لرحى",
+                "teeth": [36],
+                "area": null,
+                "phase": 0,
+                "choice": null,
+                "state": "accepted",
+                "minutes": 90,
+                "net": { "currency": "SYP", "minor": "300000" },
+                "appointment": {
+                  "id": "01960000-0000-7000-8000-00000000b210",
+                  "startsAt": "2027-01-10T06:00:00.000Z"
+                },
+                "doneOn": null,
+                "before": null,
+                "missedAt": null
+              },
+              {
+                "id": "01960000-0000-7000-8000-00000000b206",
+                "name": "قلع بسيط",
+                "teeth": [48],
+                "area": null,
+                "phase": 1,
+                "choice": null,
+                "state": "offered",
+                "minutes": 30,
+                "net": { "currency": "SYP", "minor": "76000" },
+                "appointment": null,
+                "doneOn": null,
+                "before": { "currency": "SYP", "minor": "80000" },
+                "missedAt": null
+              }
+            ],
+            "totals": [
+              {
+                "currency": "SYP",
+                "before": { "currency": "SYP", "minor": "380000" },
+                "net": { "currency": "SYP", "minor": "376000" },
+                "accepted": { "currency": "SYP", "minor": "300000" }
+              }
+            ],
+            "answered": { "at": "2026-12-30T09:12:00.000Z", "how": "app", "byName": null },
+            "dentistMemberId": "01960000-0000-7000-8000-00000000b201"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that takes back a booked treatment, and one as a support session reads it",
+      "schema": "AppAnswers",
+      "body": {
+        "rows": [
+          {
+            "id": "01960000-0000-7000-8000-00000000b212",
+            "patient": {
+              "id": "01960000-0000-7000-8000-00000000b213",
+              "name": "ليلى سعيد التجريبية",
+              "fileNumber": 12,
+              "sex": "female"
+            },
+            "phone": "+963900000001",
+            "planId": "01960000-0000-7000-8000-00000000b200",
+            "branchId": "01960000-0000-7000-8000-00000000b202",
+            "at": "2026-12-30T09:12:00.000Z",
+            "guardian": null,
+            "yes": [],
+            "no": [
+              {
+                "id": "01960000-0000-7000-8000-00000000b203",
+                "name": "معالجة لبّية لرحى",
+                "teeth": [36]
+              }
+            ],
+            "open": [],
+            "asked": 3,
+            "whole": false,
+            "takesBack": {
+              "id": "01960000-0000-7000-8000-00000000b210",
+              "startsAt": "2027-01-10T06:00:00.000Z"
+            }
+          },
+          {
+            "id": "01960000-0000-7000-8000-00000000b214",
+            "patient": {
+              "id": "01960000-0000-7000-8000-00000000b213",
+              "name": null,
+              "fileNumber": 12,
+              "sex": "female"
+            },
+            "phone": null,
+            "planId": "01960000-0000-7000-8000-00000000b215",
+            "branchId": "01960000-0000-7000-8000-00000000b202",
+            "at": "2026-12-30T09:12:00.000Z",
+            "guardian": null,
+            "yes": [
+              {
+                "id": "01960000-0000-7000-8000-00000000b203",
+                "name": "معالجة لبّية لرحى",
+                "teeth": [36]
+              }
+            ],
+            "no": [],
+            "open": [],
+            "asked": 1,
+            "whole": true,
+            "takesBack": null
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "a plan never offered is not sent",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_offered", "message": "not_offered" } }
+    },
+    {
+      "name": "a newer offer the clinic has not sent, with the plan as it is",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "newer_not_sent",
+          "message": "newer_not_sent",
+          "planCopy": {
+            "offerNumber": "2026-000002",
+            "answersVersion": 1,
+            "clinicName": "عيادة تجريبية",
+            "doctorName": "طبيب تجريبي",
+            "validUntil": "2027-01-29",
+            "phases": [{ "name": null }, { "name": "بعد شهر" }],
+            "items": [
+              {
+                "id": "01960000-0000-7000-8000-00000000b203",
+                "plain": "سحب عصب",
+                "name": "معالجة لبّية لرحى",
+                "teeth": [{ "tooth": 36, "words": "ضرس تحت، يسارك" }],
+                "place": null,
+                "phase": 0,
+                "net": { "currency": "SYP", "minor": "300000" },
+                "before": null,
+                "choice": null,
+                "state": "accepted",
+                "doneOn": null,
+                "charged": false,
+                "mark": null,
+                "appointment": {
+                  "id": "01960000-0000-7000-8000-00000000b210",
+                  "startsAt": "2027-01-10T06:00:00.000Z"
+                },
+                "mayAnswer": false
+              },
+              {
+                "id": "01960000-0000-7000-8000-00000000b206",
+                "plain": "قلع سن",
+                "name": "قلع بسيط",
+                "teeth": [{ "tooth": 48, "words": "ضرس العقل تحت، يمينك" }],
+                "place": null,
+                "phase": 1,
+                "net": { "currency": "SYP", "minor": "76000" },
+                "before": { "currency": "SYP", "minor": "80000" },
+                "choice": null,
+                "state": "offered",
+                "doneOn": null,
+                "charged": false,
+                "mark": { "kind": "price_changed", "was": { "currency": "SYP", "minor": "80000" } },
+                "appointment": null,
+                "mayAnswer": false
+              },
+              {
+                "id": "01960000-0000-7000-8000-00000000b20a",
+                "plain": "تنظيف الأسنان",
+                "name": "تنظيف وتقليح",
+                "teeth": [],
+                "place": "الفم كله",
+                "phase": 0,
+                "net": { "currency": "SYP", "minor": "50000" },
+                "before": null,
+                "choice": null,
+                "state": "offered",
+                "doneOn": null,
+                "charged": false,
+                "mark": { "kind": "new", "was": null },
+                "appointment": null,
+                "mayAnswer": false
+              }
+            ],
+            "totals": [
+              {
+                "currency": "SYP",
+                "net": { "currency": "SYP", "minor": "426000" },
+                "accepted": { "currency": "SYP", "minor": "300000" },
+                "waiting": { "currency": "SYP", "minor": "126000" }
+              }
+            ],
+            "again": true,
+            "state": "newer_not_sent",
+            "mayAnswer": false,
+            "whyNot": "newer_not_sent"
+          }
+        }
+      }
+    },
+    {
+      "name": "an adult who reads by consent does not answer",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "other_adult", "message": "other_adult" } }
+    },
+    {
+      "name": "a child needs a parent",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "guardian_needed", "message": "guardian_needed" } }
+    },
+    {
+      "name": "the lock of the file was not passed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "lock_needed", "message": "lock_needed" } }
+    },
+    {
+      "name": "a treatment to book that is not accepted",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "item_not_accepted",
+          "message": "item_not_accepted",
+          "itemIds": ["01960000-0000-7000-8000-00000000b206"]
+        }
+      }
+    },
+    {
+      "name": "a treatment to book that is booked",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "item_booked",
+          "message": "item_booked",
+          "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+        }
+      }
+    },
+    {
+      "name": "an answer another member followed up",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "already_handled",
+          "message": "already_handled",
+          "answerHandled": { "at": "2026-12-30T10:00:00.000Z", "byName": "موظف تجريبي" }
         }
       }
     }
@@ -12368,7 +12841,11 @@
               "choice": null,
               "state": "paid",
               "minutes": 90,
-              "net": { "currency": "SYP", "minor": "300000" }
+              "net": { "currency": "SYP", "minor": "300000" },
+              "appointment": null,
+              "doneOn": null,
+              "before": null,
+              "missedAt": null
             },
             {
               "id": "01960000-0000-7000-8000-00000000b206",
@@ -12379,7 +12856,11 @@
               "choice": null,
               "state": "offered",
               "minutes": 30,
-              "net": { "currency": "SYP", "minor": "76000" }
+              "net": { "currency": "SYP", "minor": "76000" },
+              "appointment": null,
+              "doneOn": null,
+              "before": { "currency": "SYP", "minor": "80000" },
+              "missedAt": null
             }
           ],
           "totals": [
@@ -12389,7 +12870,110 @@
               "net": { "currency": "SYP", "minor": "376000" },
               "accepted": { "currency": "SYP", "minor": "300000" }
             }
-          ]
+          ],
+          "answered": { "at": "2026-12-30T09:12:00.000Z", "how": "app", "byName": null },
+          "dentistMemberId": "01960000-0000-7000-8000-00000000b201"
+        }
+      }
+    },
+    {
+      "name": "a dental plan with a treatment in an unknown state",
+      "schema": "PaperDetail",
+      "body": {
+        "id": "01960000-0000-7000-8000-00000000b211",
+        "kind": "plan",
+        "title": null,
+        "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "linkId": "0193a4c2-7d1e-7a00-8000-000000000e01",
+        "clinicName": "عيادة تجريبية",
+        "doctorName": "طبيب تجريبي",
+        "date": "2026-12-30",
+        "isNew": true,
+        "state": "valid",
+        "replacedBy": null,
+        "editedAt": null,
+        "number": null,
+        "clinicPhone": null,
+        "file": null,
+        "lines": [],
+        "summary": null,
+        "mouth": null,
+        "mark": "waits_for_answer",
+        "plan": {
+          "offerNumber": "2026-000002",
+          "answersVersion": 1,
+          "clinicName": "عيادة تجريبية",
+          "doctorName": "طبيب تجريبي",
+          "validUntil": "2027-01-29",
+          "phases": [{ "name": null }, { "name": "بعد شهر" }],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-00000000b203",
+              "plain": "سحب عصب",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [{ "tooth": 36, "words": "ضرس تحت، يسارك" }],
+              "place": null,
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "300000" },
+              "before": null,
+              "choice": null,
+              "state": "paid",
+              "doneOn": null,
+              "charged": false,
+              "mark": null,
+              "appointment": {
+                "id": "01960000-0000-7000-8000-00000000b210",
+                "startsAt": "2027-01-10T06:00:00.000Z"
+              },
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b206",
+              "plain": "قلع سن",
+              "name": "قلع بسيط",
+              "teeth": [{ "tooth": 48, "words": "ضرس العقل تحت، يمينك" }],
+              "place": null,
+              "phase": 1,
+              "net": { "currency": "SYP", "minor": "76000" },
+              "before": { "currency": "SYP", "minor": "80000" },
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "price_changed", "was": { "currency": "SYP", "minor": "80000" } },
+              "appointment": null,
+              "mayAnswer": true
+            },
+            {
+              "id": "01960000-0000-7000-8000-00000000b20a",
+              "plain": "تنظيف الأسنان",
+              "name": "تنظيف وتقليح",
+              "teeth": [],
+              "place": "الفم كله",
+              "phase": 0,
+              "net": { "currency": "SYP", "minor": "50000" },
+              "before": null,
+              "choice": null,
+              "state": "offered",
+              "doneOn": null,
+              "charged": false,
+              "mark": { "kind": "new", "was": null },
+              "appointment": null,
+              "mayAnswer": true
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "net": { "currency": "SYP", "minor": "426000" },
+              "accepted": { "currency": "SYP", "minor": "300000" },
+              "waiting": { "currency": "SYP", "minor": "126000" }
+            }
+          ],
+          "again": true,
+          "state": "open",
+          "mayAnswer": true,
+          "whyNot": null
         }
       }
     }

@@ -27,7 +27,7 @@ import { said as answeredAtClinic, item, setPrice, stopRaw } from '../dental-pla
 import { merged } from '../patients/merge-support.ts';
 import { DAY, jumpTo } from '../queue/support.ts';
 import { type FakePush, newsRun, reachable, startFakePush } from './push.ts';
-import { type App, type AppWorld, auditOf, said, withOwnChart } from './support.ts';
+import { type App, auditOf, said, withOwnChart } from './support.ts';
 
 let push: FakePush;
 let w: PlanApps;
@@ -129,7 +129,7 @@ describe('a plan in the app', () => {
 
   it('taken back it is gone at the next request; another account never had it', async () => {
     const { app, paperId, plan } = await sentPlan(w);
-    const stranger = await withOwnChart(w as unknown as AppWorld);
+    const stranger = await withOwnChart(w);
     stranger.app.browser.version = KNOWS;
     expect((await paperRaw(stranger.app, paperId)).statusCode).toBe(404);
     releaseOf(await withdrawRaw(w, me, plan.id));
@@ -166,9 +166,9 @@ describe('an app that does not know the kind', () => {
   });
 
   it('gets no notice of it; one that knows it gets one without a clinical word', async () => {
-    const old = await withOwnChart(w as unknown as AppWorld);
+    const old = await withOwnChart(w);
     const oldToken = await reachable(old.app, { appVersion: OLD });
-    const known = await withOwnChart(w as unknown as AppWorld);
+    const known = await withOwnChart(w);
     known.app.browser.version = KNOWS;
     const token = await reachable(known.app, { appVersion: KNOWS });
     old.app.browser.version = KNOWS;

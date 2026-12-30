@@ -297,7 +297,7 @@ export const appointmentsCreate = defineContract({
   // member may not see. With `followUpOfVisitId`: 404 a visit the member may not read, 403
   // `forbidden` another doctor's, 400 `validation_failed` (`follow_up_patient`) another chart's. With
   // `planItemIds` (B-02-04): 409 `item_not_accepted`, `item_booked` with `itemIds`, 403 `forbidden`
-  // without `dental.plans.view`, 400 `plan_patient` for another patient's.
+  // without `dental.plans.view` or `.accept` in the plan's branch, 400 `plan_patient` for another patient's.
   request: { body: CreateAppointmentRequest },
   responses: { 201: AppointmentCard, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

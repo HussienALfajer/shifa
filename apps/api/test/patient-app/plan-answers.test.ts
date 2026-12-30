@@ -44,7 +44,7 @@ import {
 } from '../dental-plans/support.ts';
 import { Browser } from '../online-booking/support.ts';
 import { DAMASCUS_DAY, DAY, jumpTo } from '../queue/support.ts';
-import { App, type AppWorld, auditOf, db, LAILA, ok, withOwnChart } from './support.ts';
+import { App, auditOf, db, LAILA, ok, withOwnChart } from './support.ts';
 
 let w: PlanApps;
 let me: string;
@@ -114,7 +114,7 @@ describe('an answer', () => {
   });
 
   it('takes one of several for one place', async () => {
-    const own = await withOwnChart(w as unknown as AppWorld);
+    const own = await withOwnChart(w);
     own.app.browser.version = KNOWS;
     const crown = planned('crown', 45);
     await mouthWith(w, [crown], own.chart.id);
@@ -331,7 +331,7 @@ describe('who may', () => {
     const { app, paperId, plan, ids } = await sentPlan(w);
     const copy = await readPlan(app, paperId);
     const yes = [[ids[0] ?? '', 'yes']] as const;
-    const stranger = await withOwnChart(w as unknown as AppWorld);
+    const stranger = await withOwnChart(w);
     stranger.app.browser.version = KNOWS;
     expect((await sayRaw(stranger.app, paperId, copy, yes)).statusCode).toBe(404);
     await db()
@@ -339,7 +339,11 @@ describe('who may', () => {
       .set({ endedAt: w.clock.now() })
       .where(eq(chartLink.accountId, app.accountId));
     expect((await sayRaw(app, paperId, copy, yes)).statusCode).toBe(404);
-    const nobody = new App({ ...app, browser: new Browser(w.app, 'app') });
+    const nobody = new App({
+      accountId: app.accountId,
+      phone: app.phone,
+      browser: new Browser(w.app, 'app'),
+    });
     expect((await sayRaw(nobody, paperId, copy, yes)).statusCode).toBe(401);
     expect(await answerRows(plan.id)).toEqual([]);
   });
