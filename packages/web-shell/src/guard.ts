@@ -13,6 +13,8 @@ export type ShellApp = 'clinic' | 'admin';
  * - `admin-web`: clinic web's page for a super admin.
  * - `choose`: clinic web's chooser, for a finished session (with or without a clinic).
  * - `export`: «تصدير بيانات العيادة»: as `signed-in`, and the one page of a suspended clinic's owner.
+ * - `with-patient`: the page of a device that is in a patient's hands (B-02-10), and the only one but the
+ *   `open` pages that such a session shows.
  * - `signed-in`: everything else; on clinic web it needs a clinic, else the chooser.
  */
 export type RouteKind =
@@ -22,6 +24,7 @@ export type RouteKind =
   | 'admin-web'
   | 'choose'
   | 'export'
+  | 'with-patient'
   | 'signed-in';
 
 /**
@@ -50,6 +53,7 @@ export type GuardOutcome =
         | '/admin-web'
         | '/choose'
         | '/settings/export'
+        | '/consent'
         | '/support/ended';
       reason?: SignInReason;
     }
@@ -68,6 +72,13 @@ export function isSupport(session: SessionView | undefined): boolean {
  */
 export const isExportOnly = (session: SessionView | undefined): boolean =>
   session?.suspended === true && session.exportAllowed === true;
+
+/**
+ * The device is with a patient, who reads and signs a consent (spec B-02c criterion 6): the server
+ * answers nothing of the clinic in any tab until its member takes it back.
+ */
+export const isWithPatient = (session: SessionView | undefined): boolean =>
+  session?.withPatient === true;
 
 /** The MFA step owed: enrolment where required, or the challenge of an enrolled factor. */
 export function owesMfa(session: SessionView): boolean {
@@ -88,6 +99,10 @@ export function decideRoute(app: ShellApp, kind: RouteKind, state: SessionState)
       : { action: 'redirect', to: '/sign-in', reason: state.reason ?? state.code };
   }
   const { session } = state;
+  // Before anything else is asked of the session: the patient holds it.
+  if (app === 'clinic' && isWithPatient(session)) {
+    return kind === 'with-patient' ? STAY : { action: 'redirect', to: '/consent' };
+  }
   // Admin web never serves a support session (it lives on clinic web's host only).
   if (app === 'admin' && (!session.platformAdmin || isSupport(session))) {
     // On sign-in it stays: if the sign-out failed (5xx), signing out again would loop.
@@ -106,6 +121,7 @@ export function decideRoute(app: ShellApp, kind: RouteKind, state: SessionState)
   }
   // Several clinics, or roles in several branches of one: the server chose none (A-01-05).
   if (app === 'clinic' && session.tenantId === null) return { action: 'redirect', to: '/choose' };
-  if (kind === 'signed-out' || kind === 'mfa') return { action: 'redirect', to: '/' };
+  if (kind === 'signed-out' || kind === 'mfa' || kind === 'with-patient')
+    return { action: 'redirect', to: '/' };
   return STAY;
 }

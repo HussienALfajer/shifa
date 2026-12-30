@@ -47,6 +47,8 @@ export interface Seeded {
   deskAdmin: SeededPerson;
   /** The B-02-08 journeys': gives a clinic the dental chart. */
   chargesAdmin: SeededPerson;
+  /** The B-02-10 journeys': the same, and records the reviews of Shifa's consent texts. */
+  consentsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

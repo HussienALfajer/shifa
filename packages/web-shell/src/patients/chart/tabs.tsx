@@ -19,11 +19,12 @@ import { readsRecord } from '../../clinical/chart/data.ts';
 import { RecordClosed } from '../../clinical/chart/denied.tsx';
 import { useCanAttach, useFilesChanged } from '../../clinical/chart/files-slots.tsx';
 import { useChartRecord } from '../../clinical/chart/use-chart-record.ts';
+import { ConsentsHere } from '../../clinical/consents/consents.tsx';
 import { FilesPanel } from '../../clinical/files/files-panel.tsx';
 import { PatientTeeth, teethAtAge } from '../../clinical/files/patient-teeth.ts';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
-import { ChartPlans, seesOffers } from '../../clinical/plans/chart-plans.tsx';
+import { ChartPlans, seesOffers, ZONE } from '../../clinical/plans/chart-plans.tsx';
 import { ADULT } from '../../clinical/plans/plans-tab.tsx';
 import { usePlansText } from '../../clinical/plans/words.ts';
 import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
@@ -218,7 +219,13 @@ export function ChartTabs({
   };
 
   return (
-    <>
+    <ConsentsHere
+      of={{
+        ...{ tenantId, patient: chart, zone: ZONE, visitId: null },
+        isMinor: yearsOf(chart.birthDate) < ADULT,
+      }}
+      enabled={seesPlans && !closed && into === null && shown.includes('plans')}
+    >
       {may && into === null && <ChartAlerts read={record.alerts} onSelect={onAlert} />}
       <Tabs
         value={tab}
@@ -332,6 +339,6 @@ export function ChartTabs({
           </TabPanel>
         )}
       </Tabs>
-    </>
+    </ConsentsHere>
   );
 }

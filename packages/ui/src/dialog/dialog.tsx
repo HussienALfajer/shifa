@@ -76,13 +76,19 @@ export interface DialogContentProps {
   description?: ReactNode | undefined;
   /** The name of the close button, for screen readers. */
   closeLabel?: string | undefined;
+  /** `close`: its first field is not what is answered first, and opens no keyboard over the question. */
+  startsOn?: 'field' | 'close' | undefined;
   className?: string | undefined;
   children?: ReactNode;
 }
 
 /** Where focus lands when the dialog opens: a field, else the safe action, else the close button. */
-function initialFocus(content: HTMLElement | null): HTMLElement | null {
+function initialFocus(
+  content: HTMLElement | null,
+  startsOn: 'field' | 'close',
+): HTMLElement | null {
   if (content === null) return null;
+  if (startsOn === 'close') return content.querySelector<HTMLElement>('[data-slot="dialog-close"]');
   // A field a person can Tab to: not disabled, not hidden (UI SDK's Select keeps a hidden
   // textarea for forms), and a Select's trigger counts as a field.
   const field = [
@@ -104,6 +110,7 @@ export function DialogContent({
   title,
   description,
   closeLabel = 'إغلاق',
+  startsOn = 'field',
   className,
   children,
 }: DialogContentProps) {
@@ -111,7 +118,7 @@ export function DialogContent({
   return (
     <BaseDialogContent
       ref={ref}
-      initialFocus={() => initialFocus(ref.current)}
+      initialFocus={() => initialFocus(ref.current, startsOn)}
       className={cn(
         // Centred in the top layer; inset-4 keeps a 16 px margin from the screen's edges, which a
         // set width would run over on a phone (a caller's own `w-*` too), and a tall one too.

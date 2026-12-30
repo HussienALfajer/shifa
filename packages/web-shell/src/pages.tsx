@@ -40,6 +40,8 @@ import {
   ClinicDrugsSettingsPage,
   MyClinicDrugsPage,
 } from './clinical/clinic-drugs/clinic-drugs-page.tsx';
+import { ConsentPage } from './clinical/consents/page/consent-page.tsx';
+import { ConsentTextsPage } from './clinical/consents/texts/texts-page.tsx';
 import { PapersPage } from './clinical/papers/papers-page.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
 import { PrescriptionPage } from './clinical/prescription/prescription-page.tsx';
@@ -325,6 +327,7 @@ export const shellPages: ShellPages = {
   clinicDrugs: ClinicDrugsSettingsPage,
   patientAppSettings: PatientAppSettingsPage,
   branding: BrandingPage,
+  consentTexts: ConsentTextsPage,
   myPrint: MyPrintPage,
   papers: PapersPage,
   publicPage: PublicPagePage,
@@ -355,6 +358,7 @@ export const shellPages: ShellPages = {
   schedulingRooms: RoomsPage,
   myHours: MyHoursPage,
   myLeave: MyLeavePage,
+  consentPage: ConsentPage,
   supportHandoff: SupportHandoffPage,
   supportEnded: SupportEndedPage,
   clinics: ClinicsPage,

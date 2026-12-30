@@ -176,22 +176,79 @@ it('asks nothing of what is no work: a plan, a finding, a note', async () => {
   expect(commands(own)[0]).not.toHaveProperty('ask');
 });
 
-it('records work whose consent nobody can be asked about yet, without the question', async () => {
-  const server = recorded();
-  const own = page(server);
-  const real = server.write.bind(server);
-  server.write = (body, ...rest) => {
-    const [c] = body.commands;
-    if (c?.ask !== true) return real(body, ...rest);
-    const answer = real({ commands: [] }, ...rest);
-    const { commandId } = c;
-    const no = { commandId, code: 'needs_consent_answer', reason: null, tooth: null } as const;
-    return { ...answer, refused: [{ ...no, teeth: [], recordIds: [], consent: 'none' }] };
+describe('work whose consent is not in order', () => {
+  /** Nothing is signed for what is done, and `also` what it can be charged as. */
+  const unsigned = (also = false) => {
+    const server = recorded();
+    server.charging = {
+      asks: (c) => (also && c.charges === undefined ? fits : null),
+      charges: () => [],
+      stands: (c) => (c.kind === 'mark_done' ? { word: 'none', on: null } : null),
+    };
+    return server;
   };
-  done(own);
-  expect(await own.saver.flush()).toBe('saved');
-  expect(statusOf(server, 'root_canal')).toBe('done_here');
-  expect(own.saver.view().refusals).toEqual([]);
+
+  it('waits for the answer, and goes again under its own id with it', async () => {
+    const server = unsigned();
+    const own = page(server);
+    done(own);
+    expect(await own.saver.flush()).toBe('failed');
+    const [asked] = own.saver.view().asks;
+    expect(asked).toMatchObject({ consent: { word: 'none', on: null }, treatments: [] });
+    expect(statusOf(server, 'root_canal')).toBe('planned');
+    own.saver.answer(must(asked, 'a question').commandId, [], true);
+    expect(await own.saver.flush()).toBe('saved');
+    const [first, second] = commands(own);
+    expect(second?.commandId).toBe(first?.commandId);
+    expect([first?.consentAnswer, second?.consentAnswer]).toEqual([undefined, 'went_on']);
+    // Nothing was asked of its charge, so nothing is said of it.
+    expect(second?.charges).toBeUndefined();
+    expect(statusOf(server, 'root_canal')).toBe('done_here');
+    expect(own.saver.view().refusals).toEqual([]);
+  });
+
+  it('is asked together with its charge, and both answers go in one command', async () => {
+    const server = unsigned(true);
+    const own = page(server);
+    done(own);
+    await own.saver.flush();
+    const asked = must(own.saver.view().asks[0], 'a question');
+    expect(asked).toMatchObject({ consent: { word: 'none' }, treatments: fits });
+    own.saver.answer(asked.commandId, [{ serviceId: fits[0].serviceId }], true);
+    expect(await own.saver.flush()).toBe('saved');
+    expect(commands(own)).toHaveLength(2);
+    expect(commands(own).at(-1)).toMatchObject({
+      charges: [{ serviceId: fits[0].serviceId }],
+      consentAnswer: 'went_on',
+    });
+  });
+
+  it('is not recorded when the question is left', async () => {
+    const server = unsigned();
+    const own = page(server);
+    done(own);
+    await own.saver.flush();
+    own.saver.answer(must(own.saver.view().asks[0], 'a question').commandId, null);
+    expect(await own.saver.flush()).toBe('saved');
+    expect(statusOf(server, 'root_canal')).toBe('planned');
+  });
+
+  it('made without a connection it goes with its answer, and is not asked about again', async () => {
+    const server = unsigned();
+    const own = page(server);
+    own.net.on = false;
+    own.net.asks = false;
+    own.saver.write(
+      { ...{ kind: 'mark_done', recordId: idOn(own, 'root_canal', 46), doneOn: null, ends: [] } },
+      true,
+    );
+    await own.saver.flush();
+    own.net.on = true;
+    expect(await own.saver.flush()).toBe('saved');
+    const last = commands(own).at(-1);
+    expect([last?.ask, last?.consentAnswer]).toEqual([undefined, 'went_on']);
+    expect(statusOf(server, 'root_canal')).toBe('done_here');
+  });
 });
 
 describe('work taken back before its question came', () => {

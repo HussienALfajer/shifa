@@ -256,6 +256,9 @@ test('(3) «تم اليوم», and the extraction of a patient on an anticoagula
   await tooth(page, 46).click();
   await look(page, 'b01-teeth-records');
   await row(page, 'معالجة لبّية').getByRole('button', { name: 'تم اليوم' }).click();
+  // No consent was signed for it: it is asked about, and never stops the work (B-02-10).
+  await expect(page.getByRole('dialog')).toContainText('لا موافقة موقّعة');
+  await page.getByRole('button', { name: 'متابعة دون موافقة' }).click();
   await expect(line(page)).toContainText('تم اليوم: ');
 
   await tooth(page, 27).click();

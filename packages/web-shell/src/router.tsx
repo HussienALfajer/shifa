@@ -12,12 +12,7 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.ts';
-import {
-  changeBranch,
-  endNoticeAway,
-  onlyBranchChanged,
-  type SignedIn,
-} from './branch-change/follow.ts';
+import { changeBranch, endNoticeAway, onlyBranchChanged } from './branch-change/follow.ts';
 import { setBranchNotice } from './branch-change/notice.tsx';
 import { setOnward } from './branch-change/onward.ts';
 import { BranchOutlet } from './branch-change/rebuild.tsx';
@@ -28,8 +23,11 @@ import {
   keepReturn,
 } from './branch-change/return.ts';
 import { causeOfEnd, forgetReturn } from './branch-change/return-kept.ts';
+import { answerUnsaved } from './branch-change/unsaved-tabs.ts';
 import type { ShellClient } from './client.ts';
-import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
+import { followHanding } from './clinical/consents/follow.ts';
+import { forgetReturned, noteOpen } from './clinical/consents/lock.ts';
+import { decideRoute, isWithPatient, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
 import { type AdminPages, adminRoutes } from './router-admin.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
@@ -45,8 +43,8 @@ import {
   sessionQuery,
   sessionQueryKey,
   signOut,
-  takeOwnRotation,
 } from './session.ts';
+import { isMfaRotation, isOwnRotation } from './session-rotation.ts';
 import { HeardSwitch } from './switcher/now-in.tsx';
 import { onOtherTabSignOut, onOtherTabSwitch } from './tabs.ts';
 import { IdleBoundary } from './use-idle.tsx';
@@ -70,6 +68,8 @@ export interface ShellPages extends ClinicPages, AdminPages {
   choose?: ComponentType;
   /** Clinic web only: the owner's team (A-01-08 checkpoint 3); `?branch=` from a branch card. */
   team?: ComponentType;
+  /** Clinic web only: what a patient reads and signs on the clinic's own device (B-02-10). */
+  consentPage?: ComponentType;
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
@@ -288,6 +288,9 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     children.push(route('/admin-web', 'admin-web', pages.adminWeb));
   }
   if (app === 'clinic' && pages.choose) children.push(route('/choose', 'choose', pages.choose));
+  if (app === 'clinic' && pages.consentPage) {
+    children.push(route('/consent', 'with-patient', pages.consentPage));
+  }
   if (app === 'clinic' && pages.supportHandoff) {
     children.push(route('/support', 'open', pages.supportHandoff));
   }
@@ -304,36 +307,6 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     children.push(...adminRoutes(pages, (path, page) => route(path, 'signed-in', page)));
   }
   return root.addChildren(children);
-}
-
-/**
- * A new session id for the same person and clinic, from a session that still owed the second
- * factor to one that passed it: the cookie rotated by enrol/confirm or the challenge.
- */
-function isMfaRotation(previous: SessionState | undefined, next: SignedIn): boolean {
-  if (previous?.kind !== 'signed-in') return false;
-  const a = previous.session;
-  const b = next.session;
-  // Before the second factor no clinic route answers, so nothing cached belongs to a clinic: a
-  // session that had none may name one now.
-  const sameClinic = a.tenantId === b.tenantId || a.tenantId === null;
-  // `owesMfa`, not "not verified": a staff session without TOTP is complete and reads clinic
-  // routes; its successor gets no exception (security review L3).
-  return a.userId === b.userId && sameClinic && owesMfa(a) && b.mfa === 'verified';
-}
-
-/**
- * A rotation this tab asked for (a change of password, a TOTP enrolment from My account): the
- * same person, clinic and branch, from the session id it named (`expectOwnRotation`).
- */
-function isOwnRotation(previous: SessionState | undefined, next: SignedIn): boolean {
-  if (previous?.kind !== 'signed-in') return false;
-  const a = previous.session;
-  const b = next.session;
-  if (a.userId !== b.userId || a.tenantId !== b.tenantId || a.branchId !== b.branchId) {
-    return false;
-  }
-  return takeOwnRotation(a.sessionId);
 }
 
 export interface ShellRouterOptions extends ShellRouterContext {
@@ -416,6 +389,8 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
         .catch(() => askUntilAnswered(shell, queryClient));
     }
   });
+  const offHanding = followHanding(shell, queryClient);
+  const offUnsaved = app === 'clinic' ? answerUnsaved() : () => undefined;
   // Another person, session or clinic behind the same page (a switch or a sign-in in another
   // tab): nothing cached for the previous one may stay on screen (security review M1).
   const SESSION_HASH = hashKey(sessionQueryKey);
@@ -427,6 +402,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     if (event.type === 'removed') {
       identity = undefined;
       before = undefined;
+      forgetReturned();
       setBranchNotice(null);
       setOnward(null);
       return;
@@ -439,6 +415,9 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     const { userId, sessionId, tenantId, branchId } = state.session;
     const next = `${userId}|${sessionId}|${tenantId ?? ''}|${branchId ?? ''}`;
     const changed = identity !== undefined && identity !== next;
+    // Open: should another tab hand the device over next, the patient reads there and not here. Only an
+    // answer says so, not a reading that begins: this tab may just have handed it over, unheard.
+    if (event.action.type === 'success' && !isWithPatient(state.session)) noteOpen();
     const rotated = changed && (isMfaRotation(before, state) || isOwnRotation(before, state));
     const previous = before;
     identity = next;
@@ -456,6 +435,9 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
       });
       return;
     }
+    // The device is with a patient: this tab comes back to its page when the member does.
+    if (isWithPatient(state.session)) keepReturn(router, previous, Date.now());
+    else if (previous?.kind === 'signed-in' && !isWithPatient(previous.session)) forgetReturned();
     // Another clinic or person: what was said of the last one is not true here.
     setBranchNotice(null);
     setOnward(null);
@@ -484,6 +466,8 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     offEnded();
     offTabs();
     offSwitch();
+    offHanding();
+    offUnsaved();
     offCache();
     offLeft();
   };

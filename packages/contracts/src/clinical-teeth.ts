@@ -45,6 +45,7 @@ import {
   ToothChargeOption,
 } from './dental-charge-shapes.ts';
 import { ToothConsent } from './dental-consent-shapes.ts';
+import { ConsentKind } from './dental-service-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -356,6 +357,8 @@ export const RefusedToothCommand = z
     consent: ConsentStanding.optional(),
     /** The day it was signed, refused or withdrawn; null with `none`. */
     consentOn: CalendarDate.nullable().optional(),
+    /** Which consent the work needs, by the price list as it is now. */
+    consentKind: ConsentKind.optional(),
   })
   .meta({ id: 'RefusedToothCommand' });
 export type RefusedToothCommand = z.infer<typeof RefusedToothCommand>;

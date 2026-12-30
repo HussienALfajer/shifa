@@ -3,7 +3,16 @@
 // admin did meanwhile (409) closes the dialog and reads the list again. The review of a list of A-08
 // says the reviewer's profession too (spec A-08 criterion 57).
 import { CLINICAL_LIST_RULES, DEFAULT_TIME_ZONE, REVIEWER_ROLE_LISTS } from '@shifa/contracts';
-import { Button, DatePicker, Input, Radio, RadioGroup, Textarea, useToast } from '@shifa/ui';
+import {
+  Button,
+  Callout,
+  DatePicker,
+  Input,
+  Radio,
+  RadioGroup,
+  Textarea,
+  useToast,
+} from '@shifa/ui';
 import { useState } from 'react';
 import { dayIn, fullDate } from '../../appointments/time.ts';
 import { type ClinicalResult, clinicalResult } from '../../clinical/data.ts';
@@ -13,6 +22,8 @@ import {
   type ClinicalList,
   LIST_WORDS,
   type ListVersion,
+  PROFESSION_WORD,
+  type Profession,
   REVIEWER_HINT,
   ROLE_WORD,
 } from './data.ts';
@@ -23,7 +34,22 @@ const { reasonMin, reasonMax, reviewerMax, noteMax } = CLINICAL_LIST_RULES;
 const NAMES_ROLE = new Set<string>(REVIEWER_ROLE_LISTS);
 const ROLES = ['pharmacist', 'doctor'] as const;
 
-export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { version: string }) {
+/** Whose review of a consent's texts it is. */
+interface ReviewedAs {
+  readonly profession: Profession;
+  /** The other one is there. */
+  readonly isLast: boolean;
+  /** Then clinics have it at once; a list that was hidden waits for its enabling. */
+  readonly opens: boolean;
+}
+
+export function ReviewDialog({
+  list,
+  version,
+  as = null,
+  onDone,
+  onClose,
+}: WriteProps & { version: string; as?: ReviewedAs | null }) {
   const text = useSetupText();
   const toast = useToast();
   const { shell } = useShell();
@@ -57,6 +83,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
           reviewerName: name,
           reviewedOn: day,
           ...(asksRole && role !== null ? { reviewerRole: role } : {}),
+          ...(as === null ? {} : { profession: as.profession }),
           ...(note.trim() === '' ? {} : { note: note.trim() }),
         },
       }),
@@ -70,9 +97,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
               type: 'success',
               title: text('reviewSaved', { list: named, version }),
               // The first vital ranges are in force before their review: nothing to enable.
-              ...(result.kind === 'ok' && result.value.state === 'live'
-                ? {}
-                : { description: text('reviewSavedText') }),
+              ...savedAs(result.kind === 'ok' ? result.value.state : null),
             }
           : { type: 'warning', title: already },
       );
@@ -83,6 +108,14 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
     else setFailed(true);
   }
 
+  function savedAs(state: ListVersion['state'] | null): { description?: string } {
+    if (as !== null) {
+      if (state === 'live') return { description: text('reviewOpened') };
+      return { description: text(as.isLast ? 'reviewSavedText' : 'reviewWaitsOther') };
+    }
+    return state === 'live' ? {} : { description: text('reviewSavedText') };
+  }
+
   const dayError = future
     ? text('reviewedOnFuture')
     : tried && day === null
@@ -90,8 +123,12 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
       : undefined;
   return (
     <FormDialog
-      title={text('reviewTitle', { list: named, version })}
-      description={text('reviewText')}
+      title={
+        as === null
+          ? text('reviewTitle', { list: named, version })
+          : text(`reviewTitle_${as.profession}`, { version })
+      }
+      description={text(as === null ? 'reviewText' : 'reviewTextRead')}
       busy={busy}
       failed={failed}
       onSubmit={() => void save()}
@@ -104,7 +141,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
     >
       <Input
         label={text('reviewer')}
-        {...(asksRole ? {} : { hint: text(REVIEWER_HINT[list] ?? 'reviewerHint') })}
+        {...(asksRole || as !== null ? {} : { hint: text(REVIEWER_HINT[list] ?? 'reviewerHint') })}
         required
         maxLength={reviewerMax}
         value={reviewer}
@@ -140,6 +177,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
         error={dayError}
       />
       <Textarea label={text('note')} maxLength={noteMax} value={note} onValueChange={setNote} />
+      {as?.isLast === true && as.opens && <Callout tone="info">{text('reviewOpens')}</Callout>}
     </FormDialog>
   );
 }
@@ -239,7 +277,7 @@ function effectOf(text: SetupText, list: ClinicalList, version: string): string[
 
 export function EnableDialog({
   state,
-  version: { version, review },
+  version: { version, review, reviews },
   onDone,
   onClose,
 }: Omit<WriteProps, 'list'> & { state: ClinicalList; version: ListVersion }) {
@@ -249,12 +287,24 @@ export function EnableDialog({
   const { key: list, hidden } = state;
   const facts = review && { name: review.reviewerName, date: fullDate(review.reviewedOn) };
   const role = review?.reviewerRole ?? null;
-  const who =
+  const professions = reviews.flatMap(({ profession, reviewerName, reviewedOn }) =>
+    profession === null
+      ? []
+      : [
+          text('professionBy', {
+            profession: text(PROFESSION_WORD[profession]),
+            name: reviewerName,
+            date: fullDate(reviewedOn),
+          }),
+        ],
+  );
+  const single =
     facts === null
       ? []
       : role === null
         ? [text('enableReview', facts)]
         : [text('enableReviewRole', { ...facts, role: text(ROLE_WORD[role]) })];
+  const who = professions.length > 0 ? [`${professions.join(' · ')}.`] : single;
   const named = text(LIST_WORDS[list].tab);
   const effect =
     list !== 'vital_ranges' ? 'enabledText' : hidden ? 'enabledRangesBack' : 'enabledRangesText';

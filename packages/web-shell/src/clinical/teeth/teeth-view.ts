@@ -23,23 +23,36 @@ export interface KeptRefusal {
   readonly teeth: readonly number[];
   readonly draft: Draft;
 }
-/** Work that is not recorded before the dentist has said what it is charged as (B-02-08). */
-export interface AskedCharge {
+/** How the consent to a work stands, and since which day; the day is null where there is none. */
+export interface AskedConsent {
+  readonly word: Schemas['ConsentStanding'];
+  readonly on: string | null;
+  /** Which consent it needs, where the server was asked. */
+  readonly kind?: Schemas['ConsentKind'] | undefined;
+}
+/** Work that is not recorded before the dentist has answered what it is charged as (B-02-08), that its
+ * consent is not in order (B-02-10), or both. */
+export interface AskedWork {
   readonly commandId: string;
   readonly draft: Draft;
   readonly teeth: readonly number[];
   /** Of work on no tooth; null: on teeth, or on the whole mouth without saying so. */
   readonly area: Area | null;
+  /** Null: nothing is asked of a consent. */
+  readonly consent: AskedConsent | null;
+  /** Empty: nothing is asked of its charge. */
   readonly treatments: readonly Schemas['ToothChargeOption'][];
   /** An answer was given, and what it named is not to be had any more. */
   readonly again: boolean;
 }
-/** What became of the money of a command, as the server said it. */
+/** What became of the money and of the consent of a command, as the server said it. */
 export interface Charged {
   readonly kind: Draft['kind'];
   /** The record it was said by. */
   readonly recordId: string;
   readonly charges: readonly Schemas['AppliedToothCharge'][];
+  /** Of work whose consent was not in order, as it is kept. */
+  readonly consent: Schemas['ConsentStanding'] | null;
 }
 /** What the server does not have, as the device keeps it. */
 export interface KeptTeeth {
@@ -84,11 +97,13 @@ export interface TeethView {
   readonly refusals: readonly KeptRefusal[];
   readonly canUndo: boolean;
   /** The first one is asked; the rest wait behind it. */
-  readonly asks: readonly AskedCharge[];
+  readonly asks: readonly AskedWork[];
   /** By command: of this page alone, since it was opened. */
   readonly charged: ReadonlyMap<string, Charged>;
   /** The work that waits here, by its command. */
   readonly works: ReadonlySet<string>;
+  /** Those of it that went on without a consent. */
+  readonly wentOn: ReadonlySet<string>;
 }
 
 export interface TeethSaverOptions {
@@ -98,7 +113,7 @@ export interface TeethSaverOptions {
   send: (body: Schemas['WriteTeethRequest']) => Promise<TeethAnswer>;
   /** The visit after an answer that wrote on it. */
   onVisit?: (visit: Schemas['WriteTeethResult']['visit']) => void;
-  /** A question about a charge can be shown now; without it none is ever asked. */
+  /** A question about a charge or a consent can be shown now; without it none is ever asked. */
   asks?: () => boolean;
   /** Something was put on the visit's account, or taken off it. */
   onCharged?: () => void;

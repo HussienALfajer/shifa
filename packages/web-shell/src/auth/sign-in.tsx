@@ -13,6 +13,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type KeyboardEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { buttonLinkClass } from '../admin/button-link.tsx';
 import { errorFacts } from '../client.ts';
+import { clearHeldMark, heldMark, onMayBeHeld } from '../clinical/consents/held-mark.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { forgetOwed } from '../owed-sign-out.ts';
 import { useShell } from '../providers.tsx';
@@ -29,6 +30,8 @@ import { SignInNotice } from './sign-in-notice.tsx';
  */
 function rememberedFor(reason: string | undefined): string {
   if (reason === 'signed_out') writeRememberedPhone(null);
+  // A patient may still hold the device (B-02-10): whose session it was is not for them.
+  if (heldMark() !== null) return '';
   return readRememberedPhone();
 }
 
@@ -64,11 +67,25 @@ export function SignInPage() {
     app === 'clinic' ? rememberedFor(search.reason) : '',
   );
   const [phone, setPhone] = useState(remembered);
+  const [isHeld, setIsHeld] = useState(() => heldMark() !== null);
   const [password, setPassword] = useState('');
   const [empty, setEmpty] = useState({ phone: false, password: false });
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [capsLock, setCapsLock] = useState(false);
+  // The device goes to a patient while this page is open in another tab: what is filled in goes too, and
+  // the browser puts no saved password here.
+  useEffect(
+    () =>
+      onMayBeHeld(() => {
+        if (isHeld || heldMark() === null) return;
+        setIsHeld(true);
+        setRemembered('');
+        setPhone('');
+        setPassword('');
+      }),
+    [isHeld],
+  );
   // One request at a time: a double press or a flapping connection never sends two (each wrong
   // attempt costs the phone and the clinic's address an attempt on the server).
   const inFlight = useRef(false);
@@ -90,6 +107,7 @@ export function SignInPage() {
       if (data) {
         // The server ended what this browser had before.
         forgetOwed();
+        clearHeldMark();
         // Never a super admin's phone, on clinic web either (checkpoint 5 security review L2).
         if (app === 'clinic' && !data.platformAdmin) writeRememberedPhone(values.phone);
         queryClient.setQueryData(sessionQueryKey, { kind: 'signed-in', session: data });
@@ -253,8 +271,10 @@ export function SignInPage() {
         {/* Keys bubble here from the password field: Caps Lock is read from them (improvement g). */}
         <div className="flex flex-col gap-2" onKeyDown={watchCaps} onKeyUp={watchCaps}>
           <PasswordInput
+            // Another field: what the browser filled in the first stays with it.
+            key={isHeld ? 'held' : 'own'}
             label={text('signInPassword')}
-            autoComplete="current-password"
+            autoComplete={isHeld ? 'new-password' : 'current-password'}
             value={password}
             onValueChange={(value) => {
               setPassword(value);

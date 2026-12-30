@@ -73,6 +73,7 @@ export interface ClinicPages {
   patientAppSettings?: ComponentType;
   /** «هوية العيادة والطباعة» (A-08-08, `clinic.settings.manage`) and a doctor's own «طباعتي». */
   branding?: ComponentType;
+  consentTexts?: ComponentType;
   myPrint?: ComponentType;
   /** «أوراق اليوم» (A-08-08, `clinical.documents.print`). */
   papers?: ComponentType;
@@ -159,6 +160,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/account/clinic-drugs', 'myClinicDrugs'],
   ['/settings/clinic-drugs', 'clinicDrugs'],
   ['/settings/print', 'branding'],
+  ['/settings/consent-texts', 'consentTexts'],
   ['/account/print', 'myPrint'],
   ['/papers', 'papers'],
   ['/settings/patient-app', 'patientAppSettings'],

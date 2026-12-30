@@ -17,6 +17,8 @@ export interface SignPadStroke {
 export interface SignPadProps {
   /** Whose signature it is («توقيع المريض»); shown under the box. */
   label: string;
+  /** Read by a patient, under a text that is large. */
+  large?: boolean | undefined;
   value: readonly SignPadStroke[];
   onValueChange: (strokes: readonly SignPadStroke[]) => void;
   className?: string | undefined;
@@ -51,7 +53,7 @@ const pathOf = ({ points }: SignPadStroke) => {
 const pointsIn = (strokes: readonly SignPadStroke[]) =>
   strokes.reduce((sum, s) => sum + s.points.length / 2, 0);
 
-export function SignPad({ label, value, onValueChange, className }: SignPadProps) {
+export function SignPad({ label, large = false, value, onValueChange, className }: SignPadProps) {
   const words = WORDS[useDirection()];
   /** What is drawn so far: several moves may come before the next render. */
   const drawn = useRef(value);
@@ -145,7 +147,15 @@ export function SignPad({ label, value, onValueChange, className }: SignPadProps
         ))}
       </svg>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <span className="text-caption leading-body text-text-muted">{label}</span>
+        <span
+          className={cn(
+            large ? 'text-body text-text-default' : 'text-caption text-text-muted',
+            // Last: a size after it would take it away.
+            'leading-body',
+          )}
+        >
+          {label}
+        </span>
         <Button
           size="sm"
           variant="ghost"

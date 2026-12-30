@@ -1,5 +1,6 @@
 // One photo of a form that waits for it (slice A-07-14; drawing `A07Extras`; spec A-07 criterion 57;
-// gap 28): the paper of an expense. Chosen, made ready and sent at once, on from where it was cut; it
+// gap 28): the paper of an expense, or with `patientId` one that belongs on a chart (a consent signed by
+// hand, B-02-10). Chosen, made ready and sent at once, on from where it was cut; it
 // lives with its form and is never kept on the device. The form reads `fileId` once it has arrived.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
@@ -43,7 +44,7 @@ const pause = (ms: number, signal: AbortSignal) =>
     });
   });
 
-export function usePhoto(): Photo {
+export function usePhoto(patientId: string | null = null): Photo {
   const { shell } = useShell();
   const online = useOnline();
   const chosen = useChosen(1);
@@ -69,7 +70,7 @@ export function usePhoto(): Photo {
         const before = offset;
         outcome = await sendFile(
           shell.api,
-          { blob: one.blob, mime: one.mime, sha256, fileName: one.name, patientId: null },
+          { blob: one.blob, mime: one.mime, sha256, fileName: one.name, patientId },
           upload.current,
           {
             onUpload: (id) => {
@@ -98,7 +99,7 @@ export function usePhoto(): Photo {
       else if (outcome.kind === 'refused') say({ kind: 'failed', offset, code: outcome.code });
       else say({ kind: 'failed', offset, code: 'server' });
     },
-    [shell],
+    [shell, patientId],
   );
 
   const giveUp = useCallback(() => {

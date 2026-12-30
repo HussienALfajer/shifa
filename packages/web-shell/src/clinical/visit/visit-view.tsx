@@ -2,18 +2,19 @@
 // 20, 29–35, 38): the note is written or read by what `allowed` says, never by the role; beside it
 // what the doctor needs from the chart. Vitals, diagnoses, services and the follow-up are each
 // written by their own card (A-07-12), through `around`: one read of the visit after each write.
-import { Tab, TabList, Tabs } from '@shifa/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { TeethNotSigned } from '../../patient-app/release/teeth-card.tsx';
 import { useTeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import { holds } from '../../patients/data.ts';
-import { AskCharge } from '../charging/ask-charge.tsx';
+import { AskWork } from '../charging/ask-work.tsx';
 import { useInvoicesAgain } from '../charging/invoices.ts';
 import { VisitAccount } from '../charging/visit-account.tsx';
 import { VisitMoneyOf } from '../charging/visit-money.tsx';
 import { PatientSex } from '../charging/words.ts';
+import { cameBackFrom } from '../consents/lock.ts';
+import { VisitConsents } from '../consents/visit-consents.tsx';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
@@ -23,7 +24,6 @@ import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { InPlans } from '../plans/in-plans.tsx';
 import { VisitPlans } from '../plans/visit-plans.tsx';
-import { usePlansText } from '../plans/words.ts';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
 import { TeethMark } from '../teeth/mark.tsx';
@@ -48,7 +48,7 @@ import { useSigning } from './use-signing.ts';
 import { subjectOf, useTeethOf, type VisitTab } from './use-teeth-of.ts';
 import { VisitBar } from './visit-bar.tsx';
 import { AlertsAndSave, SlimHead, VisitHeader } from './visit-head.tsx';
-import { SignNotice, VisitCrumbs } from './visit-parts.tsx';
+import { SignNotice, VisitCrumbs, VisitTabs } from './visit-parts.tsx';
 import { VitalsCard } from './vitals-card.tsx';
 
 const COMPLAINT = 'chief_complaint';
@@ -66,7 +66,6 @@ export function VisitView({
   gone: ReactNode;
 }) {
   const text = useClinicalText();
-  const plansText = usePlansText();
   const session = useSignedIn();
   const online = useOnline();
   const saver = useNote(visit);
@@ -78,7 +77,11 @@ export function VisitView({
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
   // The dentist's own place in the visit opens first (criterion 1).
-  const [picked, setTab] = useState<VisitTab>(visit.teeth === 'record' ? 'teeth' : 'note');
+  const [picked, setTab] = useState<VisitTab>(() => {
+    // The device came back from the patient: what they signed is there (B-02-10).
+    if (cameBackFrom(visit.patient.id)) return 'plans';
+    return visit.teeth === 'record' ? 'teeth' : 'note';
+  });
   const hasTeeth = visit.teeth !== null;
   const tab = hasTeeth ? picked : 'note';
   const dental = useTeethOf({
@@ -189,228 +192,221 @@ export function VisitView({
       ? (teeth.view.mouth?.teeth ?? teethAtAge(visit.patient.age.years))
       : null;
   return (
-    <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
-      <VisitCrumbs visit={visit} canOpen={canOpen} />
-      {onNote ? (
-        <VisitHeader visit={visit} />
-      ) : (
-        <SlimHead visit={visit} identity={words('identity')} />
-      )}
-      {day !== null && teeth.view.mouth !== null && (
-        <DayNotice mouth={teeth.view.mouth} day={day} text={words} />
-      )}
-      {hasTeeth && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <Tabs
-            value={tab}
-            onValueChange={(to) => {
-              setTab(to === 'teeth' || to === 'plans' ? to : 'note');
-            }}
-          >
-            <TabList aria-label={words('tabs')}>
-              <Tab value="note">{words('tabNote')}</Tab>
-              <Tab value="teeth">{words('tabTeeth')}</Tab>
-              <Tab value="plans">{plansText('tabPlans')}</Tab>
-            </TabList>
-          </Tabs>
-          {/* Over the note it is told only when it is not simply saved: the note says its own. */}
-          {(onTeeth || (dental.records && teeth.view.state.kind !== 'saved')) && (
-            <TeethMark visit={visit} teeth={teeth} text={words} />
-          )}
-        </div>
-      )}
-      {onNote && (
-        <AlertsAndSave
+    <VisitConsents tenantId={tenantId} visit={visit} onPlans={tab === 'plans'} view={teeth.view}>
+      <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
+        <VisitCrumbs visit={visit} canOpen={canOpen} />
+        {onNote ? (
+          <VisitHeader visit={visit} />
+        ) : (
+          <SlimHead visit={visit} identity={words('identity')} />
+        )}
+        {day !== null && teeth.view.mouth !== null && (
+          <DayNotice mouth={teeth.view.mouth} day={day} text={words} />
+        )}
+        {hasTeeth && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <VisitTabs tab={tab} onTab={setTab} text={words} />
+            {/* Over the note it is told only when it is not simply saved: the note says its own. */}
+            {(onTeeth || (dental.records && teeth.view.state.kind !== 'saved')) && (
+              <TeethMark visit={visit} teeth={teeth} text={words} />
+            )}
+          </div>
+        )}
+        {onNote && (
+          <AlertsAndSave
+            visit={visit}
+            state={view.state}
+            writing={writing}
+            online={online}
+            keeps={kept.keeps}
+          />
+        )}
+        <VisitNotices
           visit={visit}
-          state={view.state}
+          view={view}
           writing={writing}
           online={online}
-          keeps={kept.keeps}
+          session={session}
+          kept={kept}
+          savedAt={saver.savedAt}
+          onTeeth={!onNote}
         />
-      )}
-      <VisitNotices
-        visit={visit}
-        view={view}
-        writing={writing}
-        online={online}
-        session={session}
-        kept={kept}
-        savedAt={saver.savedAt}
-        onTeeth={!onNote}
-      />
-      {owesTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
-      {owesTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
-      {onTeeth && <MergedNotices page={teeth} rec={rec} text={words} />}
-      {onTeeth && (
-        <AccessNotice
-          access={visit.teeth}
-          isOpen={visit.state === 'draft'}
-          offline={online ? null : { kept: teeth.kept.keeps }}
-          text={words}
-        />
-      )}
-      {writing && problem !== null && <SignNotice problem={problem} />}
-      {bundles.applied}
-      {writing && bundles.dialog}
-      {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
-      {hasTeeth && (
-        <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
-          <PatientSex value={visit.patient.sex}>
-            <InPlans
-              of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
-              enabled={visit.teeth === 'record' || visit.teeth === 'read'}
-              view={reading.page.view}
-            >
-              <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
-                <TeethTab
-                  reading={reading}
-                  subject={subject}
-                  account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
-                  rec={rec}
-                  text={words}
-                  phone={dental.phone}
-                  active={onTeeth}
-                  alerts={visit.alerts}
-                  favourites={dental.favourites}
-                />
-              </VisitMoneyOf>
-            </InPlans>
-          </PatientSex>
-        </div>
-      )}
-      {hasTeeth && (
-        <VisitPlans
-          visit={visit}
-          tenantId={tenantId}
-          teeth={dental.records ? teeth : null}
-          active={tab === 'plans'}
-        />
-      )}
-      <div
-        {...(hasTeeth ? { role: 'tabpanel', 'aria-label': words('tabNote') } : {})}
-        hidden={!onNote}
-        className={!onNote ? undefined : 'grid grid-cols-1 items-start gap-5 lg:grid-cols-3'}
-      >
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
-          {writing ? (
-            <NoteCard
+        {owesTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
+        {owesTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
+        {onTeeth && <MergedNotices page={teeth} rec={rec} text={words} />}
+        {onTeeth && (
+          <AccessNotice
+            access={visit.teeth}
+            isOpen={visit.state === 'draft'}
+            offline={online ? null : { kept: teeth.kept.keeps }}
+            text={words}
+          />
+        )}
+        {writing && problem !== null && <SignNotice problem={problem} />}
+        {bundles.applied}
+        {writing && bundles.dialog}
+        {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
+        {hasTeeth && (
+          <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
+            <PatientSex value={visit.patient.sex}>
+              <InPlans
+                of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
+                enabled={visit.teeth === 'record' || visit.teeth === 'read'}
+                view={reading.page.view}
+              >
+                <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
+                  <TeethTab
+                    reading={reading}
+                    subject={subject}
+                    account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
+                    rec={rec}
+                    text={words}
+                    phone={dental.phone}
+                    active={onTeeth}
+                    alerts={visit.alerts}
+                    favourites={dental.favourites}
+                  />
+                </VisitMoneyOf>
+              </InPlans>
+            </PatientSex>
+          </div>
+        )}
+        {hasTeeth && (
+          <VisitPlans
+            visit={visit}
+            tenantId={tenantId}
+            teeth={dental.records ? teeth : null}
+            active={tab === 'plans'}
+          />
+        )}
+        <div
+          {...(hasTeeth ? { role: 'tabpanel', 'aria-label': words('tabNote') } : {})}
+          hidden={!onNote}
+          className={!onNote ? undefined : 'grid grid-cols-1 items-start gap-5 lg:grid-cols-3'}
+        >
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+            {writing ? (
+              <NoteCard
+                tenantId={tenantId}
+                visit={visit}
+                saver={saver}
+                view={view}
+                online={online}
+                locked={signing.locked}
+                copying={copying}
+                onCopying={setCopying}
+                complaintError={problem === 'empty' ? text('refusedSign') : null}
+                planAction={bundles.button}
+                teethAction={
+                  note !== null && (
+                    <TeethInNote
+                      note={note}
+                      text={words}
+                      disabled={signing.locked}
+                      onAdd={() => {
+                        setAdding(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            ) : (
+              <ReadNote visit={visit} />
+            )}
+            <SignedCards {...{ tenantId, visit, online, around, sending }} />
+            {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
+            <DiagnosesCard
               tenantId={tenantId}
               visit={visit}
-              saver={saver}
-              view={view}
-              online={online}
-              locked={signing.locked}
-              copying={copying}
-              onCopying={setCopying}
-              complaintError={problem === 'empty' ? text('refusedSign') : null}
-              planAction={bundles.button}
-              teethAction={
-                note !== null && (
-                  <TeethInNote
-                    note={note}
-                    text={words}
-                    disabled={signing.locked}
-                    onAdd={() => {
-                      setAdding(true);
-                    }}
-                  />
-                )
-              }
-            />
-          ) : (
-            <ReadNote visit={visit} />
-          )}
-          <SignedCards {...{ tenantId, visit, online, around, sending }} />
-          {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
-          <DiagnosesCard
-            tenantId={tenantId}
-            visit={visit}
-            start={start}
-            online={online}
-            around={around}
-          />
-          <PrescriptionsCard
-            tenantId={tenantId}
-            visit={visit}
-            online={online}
-            onChanged={papersChanged}
-          />
-          {writesNotes(session) && <ReportsCard patientId={visit.patient.id} visitId={visit.id} />}
-          <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
-          <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
-        </div>
-        {/* One column on a tablet or a phone: the vitals just taken are read before writing. */}
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
-          <div className="order-first min-w-0 lg:order-none">
-            <VitalsCard tenantId={tenantId} visit={visit} online={online} around={around} />
-          </div>
-          {diagnosing && (
-            <ProblemsCard
-              tenantId={tenantId}
-              patientId={visit.patient.id}
-              timeZone={visit.timeZone}
               start={start}
               online={online}
+              around={around}
             />
-          )}
-          <FromFileCard visit={visit} canOpen={canOpen} />
-          <PatientTeeth value={teethHere}>
-            <VisitFilesCard visit={visit} onChanged={filesChanged} />
-          </PatientTeeth>
+            <PrescriptionsCard
+              tenantId={tenantId}
+              visit={visit}
+              online={online}
+              onChanged={papersChanged}
+            />
+            {writesNotes(session) && (
+              <ReportsCard patientId={visit.patient.id} visitId={visit.id} />
+            )}
+            <ServicesCard tenantId={tenantId} visit={visit} online={online} around={around} />
+            <FollowUpCard tenantId={tenantId} visit={visit} online={online} onBooked={refetch} />
+          </div>
+          {/* One column on a tablet or a phone: the vitals just taken are read before writing. */}
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+            <div className="order-first min-w-0 lg:order-none">
+              <VitalsCard tenantId={tenantId} visit={visit} online={online} around={around} />
+            </div>
+            {diagnosing && (
+              <ProblemsCard
+                tenantId={tenantId}
+                patientId={visit.patient.id}
+                timeZone={visit.timeZone}
+                start={start}
+                online={online}
+              />
+            )}
+            <FromFileCard visit={visit} canOpen={canOpen} />
+            <PatientTeeth value={teethHere}>
+              <VisitFilesCard visit={visit} onChanged={filesChanged} />
+            </PatientTeeth>
+          </div>
         </div>
+        {/* Nothing of the visit is signed from its plans (design/screens/dental-plans). */}
+        {tab !== 'plans' && day === null && (
+          <VisitBar
+            visit={visit}
+            writing={writing}
+            conflict={conflict}
+            online={online}
+            copying={copying}
+            signing={signing}
+            problem={problem}
+            next={next}
+            sending={hasTeeth ? sending : null}
+            teeth={
+              owesTeeth
+                ? barOf(words, {
+                    visit,
+                    teeth,
+                    rec,
+                    note,
+                    section: sectionTitle(text, TEETH_SECTION),
+                    onAdd: () => {
+                      setAdding(true);
+                    },
+                    inFront: onTeeth && writing,
+                    elsewhere,
+                  })
+                : null
+            }
+          />
+        )}
+        {day !== null && (
+          <DayBar
+            mouth={teeth.view.mouth}
+            day={day}
+            text={words}
+            onBack={() => {
+              reading.goTo(null);
+            }}
+          />
+        )}
+        {adding && note !== null && (
+          <LinesDialog
+            note={note}
+            text={words}
+            onClose={() => {
+              setAdding(false);
+            }}
+          />
+        )}
+        <AskWork visit={visit} teeth={teeth} rec={rec} />
+        {sending.dialog}
+        {leaving}
       </div>
-      {/* Nothing of the visit is signed from its plans (design/screens/dental-plans). */}
-      {tab !== 'plans' && day === null && (
-        <VisitBar
-          visit={visit}
-          writing={writing}
-          conflict={conflict}
-          online={online}
-          copying={copying}
-          signing={signing}
-          problem={problem}
-          next={next}
-          sending={hasTeeth ? sending : null}
-          teeth={
-            owesTeeth
-              ? barOf(words, {
-                  visit,
-                  teeth,
-                  rec,
-                  note,
-                  section: sectionTitle(text, TEETH_SECTION),
-                  onAdd: () => {
-                    setAdding(true);
-                  },
-                  inFront: onTeeth && writing,
-                  elsewhere,
-                })
-              : null
-          }
-        />
-      )}
-      {day !== null && (
-        <DayBar
-          mouth={teeth.view.mouth}
-          day={day}
-          text={words}
-          onBack={() => {
-            reading.goTo(null);
-          }}
-        />
-      )}
-      {adding && note !== null && (
-        <LinesDialog
-          note={note}
-          text={words}
-          onClose={() => {
-            setAdding(false);
-          }}
-        />
-      )}
-      <AskCharge visit={visit} teeth={teeth} onTaken={rec.say} />
-      {sending.dialog}
-      {leaving}
-    </div>
+    </VisitConsents>
   );
 }

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'consent_kind.dart';
 import 'consent_standing.dart';
 import 'tooth_charge_option.dart';
 import 'tooth_impossible.dart';
@@ -22,6 +23,7 @@ class RefusedToothCommand {
     required this.teeth,
     required this.tooth,
     this.consent,
+    this.consentKind,
     this.consentOn,
     this.treatments,
   });
@@ -33,6 +35,8 @@ class RefusedToothCommand {
   final String commandId;
   @JsonKey(includeIfNull: false)
   final ConsentStanding? consent;
+  @JsonKey(includeIfNull: false)
+  final ConsentKind? consentKind;
   @JsonKey(includeIfNull: false)
   final String? consentOn;
   @JsonKey(includeIfNull: true)

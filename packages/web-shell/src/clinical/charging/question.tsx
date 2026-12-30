@@ -9,7 +9,7 @@ import { Ask, Line } from '../plans/ask.tsx';
 import { treatmentsIn } from '../plans/data.ts';
 import { type PlanPatient, usePlanWords } from '../plans/place.ts';
 import type { ToothCharge } from '../teeth/command.ts';
-import type { AskedCharge } from '../teeth/teeth-view.ts';
+import type { AskedWork } from '../teeth/teeth-view.ts';
 import {
   addedBy,
   amountOf,
@@ -295,7 +295,7 @@ export function ChargeQuestion({
   branchId,
   onAnswer,
 }: {
-  asked: AskedCharge;
+  asked: AskedWork;
   patient: Pick<PlanPatient, 'sex'>;
   branchId: string;
   /** Null: the work is not recorded after all. */

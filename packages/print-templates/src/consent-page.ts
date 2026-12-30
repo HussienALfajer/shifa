@@ -10,10 +10,10 @@ import type {
   PageData,
   PageImages,
 } from '@shifa/contracts';
-import { footOf, headOf, paperClass, picture, type Sheet } from './parts.ts';
+import { doctorName, footOf, headOf, paperClass, picture, type Sheet } from './parts.ts';
 import { across, mark } from './patient.ts';
 import { paragraphs } from './report.ts';
-import { ageText, bdi, dayText, esc, KIND_TEXT, ltr, momentText, prose } from './text.ts';
+import { ageText, bdi, dayText, KIND_TEXT, ltr, momentText, prose } from './text.ts';
 import { AREA_TEXT, toothText } from './tooth-words.ts';
 
 const WORDS = {
@@ -63,17 +63,17 @@ const SECTIONS = [
   ['without', 'إن لم تفعل شيئًا'],
 ] as const;
 
-/** A title stands with its first words, never alone at the end of a page. */
+/** A title stands with its first words, never alone at the end of a page. `title` is safe HTML. */
 const section = (title: string, text: string, className = ''): string =>
   paragraphs(text)
     .map((p, i) =>
       i === 0
-        ? `<li class="t${className}"><b>${esc(title)}</b><p>${prose(p)}</p></li>`
+        ? `<li class="t${className}"><b>${title}</b><p>${prose(p)}</p></li>`
         : `<li${className === '' ? '' : ` class="${className.trim()}"`}><p>${prose(p)}</p></li>`,
     )
     .join('');
 
-function sections({ text, line, how, reason }: ConsentPaper): string {
+function sections({ text, line, how, reason }: ConsentPaper, doctor: PageData['doctor']): string {
   const said = text
     ? SECTIONS.map(([part, title]) =>
         section(title, text.parts[part], part === 'risks' ? ' risk' : ''),
@@ -81,7 +81,7 @@ function sections({ text, line, how, reason }: ConsentPaper): string {
     : [];
   return [
     ...said,
-    ...(line === null ? [] : [section('كلمة من طبيبك', line)]),
+    ...(line === null ? [] : [section(`كلمة من ${doctorName(doctor)}`, line)]),
     ...(how === 'refused' && reason !== null ? [section('ما قاله المريض', reason)] : []),
   ].join('');
 }
@@ -159,7 +159,7 @@ export function consentSheet(
       .map((i) => `<p data-first><b>${treatmentText(i)}</b></p>`)
       .join(
         '',
-      )}</div><ol class="lines words consent">${sections(consent)}</ol><div class="end words"><span data-goes-on>&nbsp;</span></div>${
+      )}</div><ol class="lines words consent">${sections(consent, page.doctor)}</ol><div class="end words"><span data-goes-on>&nbsp;</span></div>${
       statement === null
         ? ''
         : `<p class="states" data-tail="before"><b>${prose(statement)}</b></p>`

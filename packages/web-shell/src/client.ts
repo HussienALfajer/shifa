@@ -19,6 +19,8 @@ export interface ShellClient {
   onSessionEnded(listener: SessionEndedListener): () => void;
   /** Calls `listener` on each 403 `support_read_only` (a support session's write, A-02-10). */
   onReadOnly(listener: () => void): () => void;
+  /** Calls `listener` on each 423 `with_patient`: the device is in a patient's hands (B-02-10). */
+  onWithPatient(listener: () => void): () => void;
 }
 
 export interface ShellClientOptions {
@@ -113,11 +115,18 @@ export function createShellClient(options: ShellClientOptions = {}): ShellClient
   });
   const listeners = new Set<SessionEndedListener>();
   const readOnly = new Set<() => void>();
+  const withPatient = new Set<() => void>();
   api.use({
     async onResponse({ request, response }) {
       if (response.status === 403) {
         if ((await endOf(response)).code === 'support_read_only') {
           for (const listener of readOnly) listener();
+        }
+        return undefined;
+      }
+      if (response.status === 423) {
+        if ((await endOf(response)).code === 'with_patient') {
+          for (const listener of withPatient) listener();
         }
         return undefined;
       }
@@ -151,6 +160,12 @@ export function createShellClient(options: ShellClientOptions = {}): ShellClient
       readOnly.add(listener);
       return () => {
         readOnly.delete(listener);
+      };
+    },
+    onWithPatient(listener) {
+      withPatient.add(listener);
+      return () => {
+        withPatient.delete(listener);
       };
     },
   };

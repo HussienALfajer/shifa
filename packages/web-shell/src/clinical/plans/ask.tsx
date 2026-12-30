@@ -2,7 +2,6 @@
 // acts stays in sight while a long question scrolls; while an answer is on its way nothing closes it.
 import { Button, cn, Dialog, DialogActions, DialogContent, Icon, type IconName } from '@shifa/ui';
 import type { ReactNode } from 'react';
-import type { PlansText } from './words.ts';
 
 export function Ask({
   title,
@@ -15,6 +14,10 @@ export function Ask({
   icon,
   onOk,
   no,
+  noBusy = false,
+  okBusy = false,
+  startsOn,
+  onNo,
   onClose,
   text,
   children,
@@ -30,34 +33,47 @@ export function Ask({
   icon?: IconName | undefined;
   onOk?: () => void;
   no?: string | undefined;
+  /** `no` is on its way to the server. */
+  noBusy?: boolean;
+  /** Whether `ok` may be offered is still being read; the rest can be answered. */
+  okBusy?: boolean;
+  /** `close`: what is written here is not asked first. */
+  startsOn?: 'field' | 'close';
+  /** What `no` does, where it is an answer too; closing is then only «×». */
+  onNo?: (() => void) | undefined;
   onClose: () => void;
-  text: PlansText;
+  text: (key: 'close' | 'cancel') => string;
   children?: ReactNode;
 }) {
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !busy) onClose();
+        if (!open && !busy && !noBusy) onClose();
       }}
     >
       <DialogContent
         title={title}
         description={about}
         closeLabel={text('close')}
-        // A long question scrolls; nothing in it is pressed flat to fit.
-        className={cn('*:shrink-0', wide && 'w-(--shifa-size-command)')}
+        startsOn={startsOn}
+        // A long question scrolls; nothing in it is pressed flat to fit, and what gets the focus stops
+        // above the answers.
+        className={cn(
+          '*:shrink-0 scroll-pb-(--shifa-width-24)',
+          wide && 'w-(--shifa-size-command)',
+        )}
       >
         {children}
-        <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
-          <Button variant="ghost" disabled={busy} onClick={onClose}>
+        <DialogActions className="sticky -mx-2 px-2 -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
+          <Button variant="ghost" disabled={busy} loading={noBusy} onClick={onNo ?? onClose}>
             {no ?? text('cancel')}
           </Button>
           {ok !== undefined && (
             <Button
               variant={danger ? 'danger' : 'primary'}
-              disabled={off}
-              loading={busy}
+              disabled={off || noBusy}
+              loading={busy || okBusy}
               {...(icon === undefined ? {} : { startIcon: icon })}
               onClick={onOk}
             >

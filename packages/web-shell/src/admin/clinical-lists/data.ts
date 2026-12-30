@@ -8,10 +8,9 @@ import { rangeName, type SetupText, unitOf } from '../../clinical/setup/text.ts'
 import { plain } from '../../clinical/vitals/model.ts';
 import { useShell } from '../../providers.tsx';
 
-/** The texts of the consents have a page of their own, with two reviews (B-02-10). */
-export type ListKey = Exclude<Schemas['ClinicalList']['key'], 'consent_texts'>;
-export type ClinicalList = Schemas['ClinicalList'] & { key: ListKey };
-export type ListVersions = Schemas['ClinicalListVersions'] & { list: ClinicalList };
+export type ListKey = Schemas['ClinicalList']['key'];
+export type ClinicalList = Schemas['ClinicalList'];
+export type ListVersions = Schemas['ClinicalListVersions'];
 export type ListVersion = Schemas['ClinicalListVersion'];
 export type ListItem = Schemas['ClinicalListItem'];
 export type ListDiff = Schemas['ClinicalListDiff'];
@@ -28,9 +27,6 @@ export const inUse = (list: ClinicalList) => list.live !== null && !list.hidden;
 
 export const listsKey = ['platform', 'clinical-lists'] as const;
 
-export const isShown = (list: Schemas['ClinicalList']): list is ClinicalList =>
-  list.key !== 'consent_texts';
-
 export function useClinicalLists() {
   const { shell } = useShell();
   return useQuery({
@@ -38,7 +34,7 @@ export function useClinicalLists() {
     queryFn: async (): Promise<ClinicalList[]> => {
       const { data } = await shell.api.GET('/platform/clinical-lists');
       if (!data) throw new Error('GET /platform/clinical-lists failed');
-      return data.lists.filter(isShown);
+      return data.lists;
     },
     ...QUIET,
   });
@@ -53,9 +49,7 @@ export function useListVersions(key: ListKey) {
         params: { path: { key } },
       });
       if (!data) throw new Error('GET /platform/clinical-lists/:key/versions failed');
-      const { list } = data;
-      if (!isShown(list)) throw new Error('another list than was asked for');
-      return { ...data, list };
+      return data;
     },
     ...QUIET,
   });
@@ -213,6 +207,15 @@ export const LIST_WORDS: Readonly<Record<ListKey, Words>> = {
     enable: 'enableDentalText',
     hide: 'hideDentalText',
   },
+  consent_texts: {
+    tab: 'listConsents',
+    title: 'listConsentsTitle',
+    text: 'listConsentsText',
+    hidden: 'listConsentsHidden',
+    count: 'countConsents',
+    enable: 'enableConsentsText',
+    hide: 'hideConsentsText',
+  },
 };
 
 /** Whom to name as the reviewer where it is not the general advisor. */
@@ -226,6 +229,22 @@ export const ROLE_WORD = {
   pharmacist: 'rolePharmacist',
   doctor: 'roleDoctor',
 } as const satisfies Record<Schemas['ReviewerRole'], ClinicalSetupKey>;
+
+export type Profession = Schemas['ReviewerProfession'];
+/** Each reviews a version of the consents' texts once (B-02-09), in this order on the page. */
+export const PROFESSIONS = ['dentist', 'lawyer'] as const satisfies readonly Profession[];
+export const PROFESSION_WORD = {
+  dentist: 'professionDentist',
+  lawyer: 'professionLawyer',
+} as const satisfies Record<Profession, ClinicalSetupKey>;
+/** Whose review of a version is still waited for; of a list with one review, nobody's by name. */
+export const waitedFor = (
+  list: ListKey,
+  { reviews }: Pick<ListVersion, 'reviews'>,
+): Profession[] =>
+  list === 'consent_texts'
+    ? PROFESSIONS.filter((p) => reviews.every((r) => r.profession !== p))
+    : [];
 
 const ROUTE_WORD = {
   oral: 'routeOral',

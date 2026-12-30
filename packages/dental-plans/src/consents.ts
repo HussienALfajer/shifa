@@ -52,6 +52,9 @@ const MONTHS: Readonly<Partial<Record<ConsentKind, number>>> = {
 /** A treatment that goes on for months is not over because a part of it was done. */
 const LASTING: readonly ConsentKind[] = ['orthodontics'];
 
+/** For how long after its day a consent of this kind covers; null: no limit. */
+export const consentMonths = (kind: ConsentKind): number | null => MONTHS[kind] ?? null;
+
 const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
 function monthsLater(day: string, months: number): string {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number);

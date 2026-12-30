@@ -328,7 +328,10 @@ const refusedView = (commandId: string, refused: Refused) => ({
   teeth: [...(refused.teeth ?? [])],
   recordIds: [...(refused.recordIds ?? [])],
   ...(refused.treatments && { treatments: [...refused.treatments] }),
-  ...(refused.consent && { consent: refused.consent.word, consentOn: refused.consent.on }),
+  ...(refused.consent && {
+    ...{ consent: refused.consent.word, consentOn: refused.consent.on },
+    consentKind: refused.consent.kind,
+  }),
 });
 
 /**

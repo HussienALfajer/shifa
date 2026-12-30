@@ -32,6 +32,7 @@ import {
   listsKey,
   useClinicalLists,
   useListVersions,
+  waitedFor,
 } from './data.ts';
 import { EnableDialog, HideDialog, ReviewDialog } from './dialogs.tsx';
 import { DiffPanel } from './items.tsx';
@@ -152,7 +153,19 @@ function ListBody({
         {diff !== null && from !== null && <DiffPanel list={list.key} version={diff} from={from} />}
       </Panel>
       {open?.kind === 'review' && (
-        <ReviewDialog list={list.key} version={open.version} onDone={done} onClose={close} />
+        <ReviewDialog
+          list={list.key}
+          version={open.version.version}
+          as={
+            open.profession && {
+              profession: open.profession,
+              isLast: waitedFor(list.key, open.version).length === 1,
+              opens: !list.hidden,
+            }
+          }
+          onDone={done}
+          onClose={close}
+        />
       )}
       {open?.kind === 'enable' && (
         <EnableDialog state={list} version={open.version} onDone={done} onClose={close} />

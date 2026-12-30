@@ -216,6 +216,8 @@ test('(6) an idle sign-out leads the same person back to the page, once', async 
   const chart = `${base}/patients/${world.charts[1]?.id ?? ''}`;
   await member.goto(chart);
   await inBranch(member, main);
+  // What the chart still reads as it opens is activity, and would undo the two hours.
+  await member.waitForLoadState('networkidle');
   await expireSession((await sessionOf(member)).sessionId);
   // The page hears it from the next thing it asks.
   await member.getByRole('tab', { name: 'المواعيد' }).click();

@@ -11,11 +11,14 @@ import {
   type ToothValues,
 } from '@shifa/dental-chart';
 import { toothName } from '@shifa/mouth';
-import { cn, Drawer, DrawerContent } from '@shifa/ui';
+import { Button, cn, Drawer, DrawerContent } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { useConsentsHere } from '../consents/consents.tsx';
+import { useConsentsText } from '../consents/text.ts';
 import type { Attachment } from '../files/data.ts';
+import { usePlansText } from '../plans/words.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { Film, type PhotosOf, useFilmViewer } from './film.tsx';
 import type { TeethView } from './teeth-view.ts';
@@ -37,7 +40,15 @@ const EDGE = {
   wrong: 'border-s-border-strong',
   words: 'border-s-border-strong',
   photo: 'border-s-border-strong',
+  consent: 'border-s-border-strong',
 } as const;
+
+/** The consents that name a tooth and were answered until `day`. */
+const consentsOf = (view: TeethView, n: number, day: string | null) =>
+  (view.read?.consents ?? []).filter(
+    (c): c is typeof c & { on: string } =>
+      c.teeth.includes(n) && c.on !== null && (day === null || c.on <= day),
+  );
 
 function Event({
   tone,
@@ -73,6 +84,43 @@ function Event({
         {children}
       </div>
     </li>
+  );
+}
+
+function ConsentEvent({
+  consent,
+  online,
+  text,
+}: {
+  consent: NonNullable<TeethView['read']>['consents'][number];
+  online: boolean;
+  text: DentalText;
+}) {
+  const place = useConsentsHere();
+  const own = useConsentsText();
+  const say = place?.words.text ?? own;
+  const what = say('historyTitle', { what: usePlansText()(`consent_${consent.kind}`) });
+  return (
+    <Event
+      tone="consent"
+      what={what}
+      more={say(`history_${consent.state}`)}
+      by={consent.number}
+      text={text}
+    >
+      {place !== null && (
+        <Button
+          size="sm"
+          disabled={!online}
+          aria-label={`${say('open')}: ${what}`}
+          onClick={() => {
+            place.open({ kind: 'view', id: consent.id });
+          }}
+        >
+          {say('open')}
+        </Button>
+      )}
+    </Event>
   );
 }
 
@@ -128,8 +176,13 @@ export function History({
   const entries = historyOf(mouth, n);
   const photos = photosOf(view.read?.photos ?? [], n, day);
   const { open, viewer } = useFilmViewer(of, photos);
+  const consents = consentsOf(view, n, day);
   const days = [
-    ...new Set([...entries.map((e) => e.day), ...photos.map((p) => p.paperDate)]),
+    ...new Set([
+      ...entries.map((e) => e.day),
+      ...photos.map((p) => p.paperDate),
+      ...consents.map((c) => c.on),
+    ]),
   ].toSorted((a, b) => b.localeCompare(a));
   return (
     <Drawer
@@ -170,6 +223,11 @@ export function History({
                       by={view.facts.get(e.event.id)?.byName ?? null}
                       text={text}
                     />
+                  ))}
+                {consents
+                  .filter((c) => c.on === on)
+                  .map((c) => (
+                    <ConsentEvent key={c.id} consent={c} online={of.online} text={text} />
                   ))}
                 {photos
                   .filter((p) => p.paperDate === on)
