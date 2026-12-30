@@ -6,7 +6,7 @@ import { ClinicalListItems, ClinicalListVersion, ClinicalListVersions } from '@s
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { okBody } from '../clinical/drugs-support.ts';
-import { DAY, get, post } from '../queue/support.ts';
+import { DAMASCUS_DAY, get, post } from '../queue/support.ts';
 import {
   archiveTextRaw,
   consentNow,
@@ -50,7 +50,7 @@ const reviewRaw = (version: string, body: Body) =>
   post(
     w.world.app,
     `${BASE}/versions/${version}/review`,
-    { reviewerName: 'مراجع تجريبي', reviewedOn: DAY, note: 'مراجعة كاملة', ...body },
+    { reviewerName: 'مراجع تجريبي', reviewedOn: DAMASCUS_DAY, note: 'مراجعة كاملة', ...body },
     w.world.admin.cookie,
   );
 const reviewed = async (version: string, profession: string) =>
