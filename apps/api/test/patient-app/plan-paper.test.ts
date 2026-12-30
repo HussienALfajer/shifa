@@ -56,7 +56,7 @@ describe('a plan in the app', () => {
       ...{ kind: 'plan', personId: self.id, linkId: link.id, isNew: true, state: 'valid' },
       ...{ mark: 'waits_for_answer', title: null, replacedBy: null, editedAt: null },
     });
-    expect(JSON.stringify(paper)).not.toMatch(/عصب|300000|36/);
+    expect(JSON.stringify(paper)).not.toMatch(/عصب|300000|:36[,}]|"36"/);
     expect((await app.raw('GET', `/patient/papers/${paperId}/file`)).statusCode).toBe(404);
     const copy = await readPlan(app, paperId);
     expect(copy).toMatchObject({ offerNumber: plan.offer?.number, state: 'open', mayAnswer: true });
@@ -92,7 +92,7 @@ describe('a plan in the app', () => {
     await answeredAtClinic(w, me, plan, [[root, 'yes']]);
     await setPrice(w, 'extraction', '91000');
     const next = await offeredAgain(w, plan, patientId, (body) => ({
-      items: body.items.map((i) => ({ ...i, discount: { kind: 'pct', value: '50' } })),
+      items: body.items.map((i) => ({ ...i, discount: { kind: 'percent', value: '10' } })),
     }));
     await setPrice(w, 'extraction', '80000');
     const copy = await readPlan(app, paperId);

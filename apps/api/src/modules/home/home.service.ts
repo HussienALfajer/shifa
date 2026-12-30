@@ -30,12 +30,14 @@ import {
 } from './home-day.ts';
 import { type Place, type Reader, rolesIn, type Who } from './home-reader.ts';
 import { setupOf } from './home-setup.ts';
-import { type Lists, waitingOf } from './home-waiting.ts';
+import { type Lists, planAnswersOf, waitingOf } from './home-waiting.ts';
 
 /** A page asks once a minute, and again on return: this is only for what is no page. */
 const READS = { max: 60, windowMs: 60_000 };
 
-const PARTS: readonly HomePart[] = ['mine', 'queue', 'billing', 'waiting', 'branches', 'setup'];
+const PARTS: readonly HomePart[] = [
+  ...(['mine', 'queue', 'billing', 'waiting', 'plan_answers', 'branches', 'setup'] as const),
+];
 
 /** `null`: it could not be read. */
 type Part = <T>(name: HomePart, read: (tx: Tx) => Promise<T>) => Promise<T | null>;
@@ -149,6 +151,7 @@ export class HomeService {
     const queue = again ? none : whole;
     const billing = (await part('billing', (tx) => billingOf(tx, r))) ?? new Map();
     const waiting: HomeItem[] | null = await part('waiting', (tx) => waitingOf(tx, r, this.#lists));
+    const planAnswers = await part('plan_answers', (tx) => planAnswersOf(tx, r));
     const several = branchId === null && r.places.length > 1;
     // A line stands on the figures above: without them it would say nobody is there.
     if (several && (['mine', 'queue', 'billing'] as const).some((name) => failed.has(name))) {
@@ -174,6 +177,7 @@ export class HomeService {
       billing: totalBilling(billing),
       received: receivedOf(r),
       waiting: waiting ?? [],
+      planAnswers,
       branches: lines ?? [],
       setup,
       failed: PARTS.filter((name) => failed.has(name)),

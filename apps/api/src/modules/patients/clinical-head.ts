@@ -6,7 +6,7 @@ import { patientDisplayName } from '@shifa/contracts';
 import { patient, type Tx } from '@shifa/db';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { findChart } from './charts.ts';
-import { viewerOf } from './visibility.ts';
+import { SEES_ALL, type Viewer, viewerOf } from './visibility.ts';
 
 export interface ClinicalChart {
   id: string;
@@ -101,7 +101,13 @@ export async function clinicalChart(
   roles: readonly string[],
   id: string,
 ): Promise<ClinicalChart | null> {
-  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  return headOf(tx, id, await viewerOf(tx, scope.tenantId, scope.userId, roles));
+}
+/** The chart whoever asks: for what is made for its own patient, after their link was asked. */
+export const chartOfPatient = (tx: Tx, id: string): Promise<ClinicalChart | null> =>
+  headOf(tx, id, SEES_ALL);
+
+async function headOf(tx: Tx, id: string, viewer: Viewer): Promise<ClinicalChart | null> {
   const row = await findChart(tx, id, viewer);
   if (!row) return null;
   const [kept] = row.mergedIntoId

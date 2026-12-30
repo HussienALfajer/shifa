@@ -3,7 +3,7 @@
 // phones at once, and that nothing is charged, booked or cancelled by it.
 import { randomUUID } from 'node:crypto';
 import { ConsentCode, PlanCopy } from '@shifa/contracts';
-import { chartLink, dentalAppAnswer, invoice } from '@shifa/db';
+import { chartLink, dentalAppAnswer, dentalPlanItem, invoice } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -175,7 +175,7 @@ describe('once', () => {
     // Even once the plan is over: what was said was taken.
     await stopRaw(w, me, await planAgain(w, { plan, patientId }), { reason: 'تجربة' });
     expect((await say(app, paperId, copy, yes, { commandId })).plan).toMatchObject({
-      ...{ state: 'stopped', answersVersion: 1 },
+      ...{ state: 'stopped', answersVersion: 2 },
     });
   });
 
@@ -205,7 +205,7 @@ describe('refused with the plan as it is now', () => {
     await saidAtClinic(w, me, plan, [[pull, 'yes']]);
     expect(refusedWith(await sayRaw(app, paperId, copy, yes))).toEqual([409, 'stale', 'open']);
     const next = await offeredAgain(w, plan, patientId, (body) => ({
-      items: body.items.map((i) => ({ ...i, discount: { kind: 'pct', value: '50' } })),
+      items: body.items.map((i) => ({ ...i, discount: { kind: 'percent', value: '10' } })),
     }));
     const seen = await readPlan(app, paperId);
     expect(refusedWith(await sayRaw(app, paperId, seen, yes))).toEqual([
@@ -233,17 +233,32 @@ describe('refused with the plan as it is now', () => {
       ...{ items: [root], reason: 'تجربة' },
     });
     const copy = await readPlan(app, paperId);
-    const res = await sayRaw(app, paperId, copy, [
+    const both = [
       [root, 'no'],
       [pull, 'yes'],
+    ] as const;
+    // Not offered any more, as at the clinic.
+    expect(refusedWith(await sayRaw(app, paperId, copy, both))).toEqual([409, 'stale', 'open']);
+    const again = await sentPlan(w);
+    const [done = '', other = ''] = again.ids;
+    await saidAtClinic(w, me, again.plan, [[done, 'yes']]);
+    await db().update(dentalPlanItem).set({ doneOn: DAY }).where(eq(dentalPlanItem.id, done));
+    const res = await sayRaw(again.app, again.paperId, await readPlan(again.app, again.paperId), [
+      [done, 'no'],
+      [other, 'yes'],
     ]);
-    expect(refusal(res).slice(0, 2)).toEqual([409, 'item_done']);
-    expect(figures(res)).toMatchObject({ itemIds: [root] });
-    expect(await answerRows(plan.id)).toHaveLength(1);
+    expect(refusedWith(res)).toEqual([409, 'item_done', 'open']);
+    expect(figures(res)).toMatchObject({ itemIds: [done] });
+    expect(await answerRows(again.plan.id)).toHaveLength(1);
   });
 });
 
 describe('who may', () => {
+  /** A child of seven has these. */
+  const FIRST_MOLARS = [
+    [ROOT[0], 36, ROOT[2]],
+    [PULL[0], 46, PULL[2]],
+  ] as const;
   const RELATIVE = { sex: 'male', birthDate: '1980-01-01' };
   it('a parent for a child until it turns 18, named as the guardian', async () => {
     const year = Number(DAMASCUS_DAY.slice(0, 4)) - 7;
@@ -255,7 +270,7 @@ describe('who may', () => {
     const chart = await w.chart(child);
     const person = await app.add('child', child.birthDate);
     await app.linkNamed('سامي', person.id, year);
-    const { paperId, plan, ids } = await sentTo(w, app, chart.id);
+    const { paperId, plan, ids } = await sentTo(w, app, chart.id, FIRST_MOLARS);
     const copy = await readPlan(app, paperId);
     expect(copy).toMatchObject({ mayAnswer: true, whyNot: null });
     await say(app, paperId, copy, [[ids[0] ?? '', 'yes']]);

@@ -10,7 +10,7 @@ import {
   PlanTotalDiscount,
 } from '@shifa/contracts';
 import { membership, type Tx } from '@shifa/db';
-import { netOf, ownDiscountOf, totalsOf } from '@shifa/dental-plans';
+import { grossOf, netOf, ownDiscountOf, totalsOf } from '@shifa/dental-plans';
 import type { Currency } from '@shifa/money';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -19,6 +19,8 @@ import { isDentist } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { type PlanMember, seesPrices } from './plan-access.ts';
 import { allowedOn } from './plan-allowed.ts';
+import { type PlanInApp, plansInApp } from './plan-app.ts';
+import { bookingsOf, type ItemBooking, NOT_BOOKED } from './plan-bookings.ts';
 import type { PlanLine, PricedDraft } from './plan-lines.ts';
 import type { PlanNow } from './plan-state.ts';
 import { type AnswerView, answersOf } from './plans-store.ts';
@@ -51,10 +53,15 @@ const amountsOf = (line: PlanLine) => {
     net: moneyOf(currency, netOf(line)),
   };
 };
-const itemOf = (line: PlanLine, prices: boolean, allowed: PlanItem['allowed']): PlanItem => ({
+const itemOf = (
+  line: PlanLine,
+  prices: boolean,
+  allowed: PlanItem['allowed'],
+  { appointment }: ItemBooking = NOT_BOOKED,
+): PlanItem => ({
   ...shownOf(line),
   ...{ serviceId: line.serviceId, plain: line.plain, recordIds: [...line.recordIds] },
-  ...{ count: line.count, per: line.per, doneOn: line.doneOn, allowed },
+  ...{ count: line.count, per: line.per, doneOn: line.doneOn, allowed, appointment },
   ...(prices ? amountsOf(line) : {}),
 });
 
@@ -87,16 +94,24 @@ function planView(
     dentist,
     names,
     answers,
-  }: { dentist: Dentist; names: Map<string, string>; answers: AnswerView[] },
+    inApp,
+    bookings,
+  }: {
+    dentist: Dentist;
+    names: Map<string, string>;
+    answers: AnswerView[];
+    inApp: PlanInApp;
+    bookings: ReadonlyMap<string, ItemBooking>;
+  },
 ): DentalPlan {
   const { row, offer } = now.kept;
   const prices = seesPrices(member.who, row.branchId);
-  const allowed = allowedOn(member, now, chart);
+  const allowed = allowedOn(member, now, chart, inApp);
   const nameOf = (userId: string) => names.get(userId) ?? null;
   const first = offer === null ? now.draft && draftView(now.draft, prices) : null;
   const offered = offer && {
     phases: offer.phases.map((name) => ({ name })),
-    items: now.lines.map((l) => itemOf(l, prices, allowed.item(l))),
+    items: now.lines.map((l) => itemOf(l, prices, allowed.item(l), bookings.get(l.id))),
     ...(prices
       ? { totals: totalsIn(now.lines), totalDiscounts: Discounts.parse(offer.discounts) }
       : {}),
@@ -120,6 +135,7 @@ function planView(
     answers: answers.map(({ at, offerNumber, how, recordedBy, guardian, items }) => ({
       ...{ at: at.toISOString(), offerNumber, how, byName: nameOf(recordedBy), guardian, items },
     })),
+    app: inApp.app,
     stopped:
       row.stoppedAt === null || row.stoppedBy === null || row.stopReason === null
         ? null
@@ -139,10 +155,10 @@ export async function planViews(
   chart: ClinicalChart,
   plans: readonly PlanNow[],
 ): Promise<DentalPlan[]> {
-  const answers = await answersOf(
-    tx,
-    plans.map((p) => p.kept.row.id),
-  );
+  const ids = plans.map((p) => p.kept.row.id);
+  const answers = await answersOf(tx, ids);
+  const apps = await plansInApp(tx, member, chart, plans);
+  const bookings = await bookingsOf(tx, ids);
   const names = await userNames(tx, [
     ...answers.map((a) => a.recordedBy),
     ...plans.map((p) => p.kept.row.stoppedBy),
@@ -155,9 +171,10 @@ export async function planViews(
   return plans.map((now) => {
     const { id, dentistMemberId } = now.kept.row;
     const dentist = dentists.get(dentistMemberId);
-    if (!dentist) throw new Error('a plan without its dentist');
+    const inApp = apps.get(id);
+    if (!dentist || !inApp) throw new Error('a plan without its dentist or its release');
     const of = answers.filter((a) => a.planId === id);
-    return planView(member, chart, now, { dentist, names, answers: of });
+    return planView(member, chart, now, { dentist, names, answers: of, inApp, bookings });
   });
 }
 
@@ -172,21 +189,54 @@ export async function planOne(
   return view;
 }
 
-/** What reception reads of an offered plan (criterion 22). */
-export async function deskPlan(tx: Tx, { who }: PlanMember, now: PlanNow): Promise<DeskPlan> {
-  const { row, offer } = now.kept;
-  if (!offer) throw new Error('a plan for the desk that was never offered');
-  const prices = seesPrices(who, row.branchId);
-  const { name: dentistName } = await dentistNamed(tx, row.dentistMemberId);
+/** What reception reads of offered plans (criterion 22). */
+export async function deskPlans(
+  tx: Tx,
+  { who }: PlanMember,
+  plans: readonly PlanNow[],
+): Promise<DeskPlan[]> {
+  const ids = plans.map((p) => p.kept.row.id);
+  const answers = await answersOf(tx, ids);
+  const names = await userNames(
+    tx,
+    answers.map((a) => a.recordedBy),
+  );
+  const bookings = await bookingsOf(tx, ids);
+  const views: DeskPlan[] = [];
+  for (const now of plans) {
+    const { row, offer } = now.kept;
+    if (!offer) throw new Error('a plan for the desk that was never offered');
+    const prices = seesPrices(who, row.branchId);
+    const dentist = await dentistNamed(tx, row.dentistMemberId);
+    const last = answers.find((a) => a.planId === row.id);
+    views.push({
+      ...{ id: row.id, name: row.name, state: now.state, branchId: row.branchId },
+      ...{ dentistName: dentist.name, dentistMemberId: dentist.active ? dentist.id : null },
+      ...{ offerNumber: offer.number, documentId: offer.documentId, validUntil: offer.validUntil },
+      answersVersion: row.answersVersion,
+      answered: last
+        ? { at: last.at.toISOString(), how: last.how, byName: names.get(last.recordedBy) ?? null }
+        : null,
+      phases: offer.phases.map((name) => ({ name })),
+      items: now.lines.map((l) => ({
+        ...{ ...shownOf(l), doneOn: l.doneOn, ...(bookings.get(l.id) ?? NOT_BOOKED) },
+        ...(prices ? pricesOf(l) : {}),
+      })),
+      ...(prices ? { totals: totalsIn(now.lines) } : {}),
+    });
+  }
+  return views;
+}
+const pricesOf = (line: PlanLine) => {
+  const [gross, net] = [grossOf(line), netOf(line)];
   return {
-    ...{ id: row.id, name: row.name, state: now.state, dentistName, branchId: row.branchId },
-    ...{ offerNumber: offer.number, documentId: offer.documentId, validUntil: offer.validUntil },
-    answersVersion: row.answersVersion,
-    phases: offer.phases.map((name) => ({ name })),
-    items: now.lines.map((l) => ({
-      ...shownOf(l),
-      ...(prices ? { net: moneyOf(l.currency, netOf(l)) } : {}),
-    })),
-    ...(prices ? { totals: totalsIn(now.lines) } : {}),
+    net: moneyOf(line.currency, net),
+    before: gross === net ? null : moneyOf(line.currency, gross),
   };
+};
+
+export async function deskPlan(tx: Tx, member: PlanMember, now: PlanNow): Promise<DeskPlan> {
+  const [view] = await deskPlans(tx, member, [now]);
+  if (!view) throw new Error('a plan and no view of it');
+  return view;
 }

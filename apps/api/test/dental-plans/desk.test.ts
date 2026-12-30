@@ -8,7 +8,7 @@ import { homeOf } from '../home/support.ts';
 import { auditOf } from '../patient-app/support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { get } from '../queue/support.ts';
-import { addBranchViaApi } from '../scheduling/support.ts';
+import { addBranchViaApi, openBranchLimit } from '../scheduling/support.ts';
 import { activeMember } from '../team/support.ts';
 import {
   deskOf,
@@ -67,7 +67,7 @@ describe('the plans at reception', () => {
     expect(more).toEqual([]);
     expect(read).toEqual(again);
     expect(read).toMatchObject({
-      ...{ id: plan.id, state: 'partly', dentistMemberId: w.dentist.membershipId },
+      ...{ id: plan.id, state: 'part', dentistMemberId: w.dentist.membershipId },
       answered: { how: 'spoken' },
     });
     expect(read?.items).toMatchObject([
@@ -177,6 +177,7 @@ describe('answers from the app', () => {
     const accountant = w.accountant.cookie;
     expect(refusal(await listRaw(w, accountant))).toEqual([403, 'forbidden']);
     expect(refusal(await handleRaw(w, accountant, row?.id ?? ''))).toEqual([403, 'forbidden']);
+    await openBranchLimit(w.world, w.clinic.id);
     const { id: second } = await addBranchViaApi(w.world.app, w.owner, 'فرع تجريبي');
     const there = await activeMember(w.world, w.clinic, [
       { role: 'receptionist', branchId: second },
@@ -197,10 +198,10 @@ describe('answers from the app', () => {
     await answeredBy(one, [[one.ids[0] ?? '', 'yes']]);
     const { tab } = await supportTabOn(w.world, w.clinic);
     const res = await get(w.world.app, '/billing/plan-answers', tab);
-    if (res.statusCode === 200) {
-      expect(res.body).not.toContain(one.app.phone);
-      expect(res.body).not.toContain('ليلى');
-    } else expect(res.statusCode).toBe(403);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain(one.plan.id);
+    expect(res.body).not.toContain(one.app.phone.slice(-9));
+    expect(res.body).not.toContain('ليلى');
     const row = await rowOf(w, desk, one.plan.id);
     expect((await handleRaw(w, tab, row?.id ?? '')).statusCode).toBe(403);
   });

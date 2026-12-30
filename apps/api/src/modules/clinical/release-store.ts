@@ -13,7 +13,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import type { SentRecord } from '@shifa/dental-chart';
-import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { linksOfChart } from '../patients/index.ts';
 import { addAppNews } from '../realtime/index.ts';
 
@@ -25,7 +25,9 @@ export type ReleaseOf =
   | { readonly attachmentId: string }
   | { readonly visitId: string }
   /** The chart whose mouth it is: the only one a merge moves by itself (patients/merge-clinical.ts). */
-  | { readonly patientId: string };
+  | { readonly patientId: string }
+  /** A dental plan (B-02-04): shown as one of its offers. */
+  | { readonly planId: string };
 
 export interface ReleaseActor {
   readonly tenantId: string;
@@ -43,25 +45,28 @@ const subjectOf = (of: ReleaseOf) =>
       ? ({ subject: 'attachment', id: of.attachmentId } as const)
       : 'patientId' in of
         ? ({ subject: 'teeth', id: of.patientId } as const)
-        : ({ subject: 'summary', id: of.visitId } as const);
+        : 'planId' in of
+          ? ({ subject: 'plan', id: of.planId } as const)
+          : ({ subject: 'summary', id: of.visitId } as const);
 
 export async function findRelease(tx: Tx, of: ReleaseOf): Promise<ReleaseRow | undefined> {
-  const { documentId, attachmentId, visitId, patientId } = patientRelease;
+  const { documentId, attachmentId, visitId, patientId, planId } = patientRelease;
   const { subject, id } = subjectOf(of);
   const column = {
     document: documentId,
     attachment: attachmentId,
     summary: visitId,
     teeth: patientId,
+    plan: planId,
   }[subject];
   const [row] = await tx.select().from(patientRelease).where(eq(column, id));
   return row;
 }
 
-/** The releases of these documents, or of these attachments, by the subject's id. */
+/** The releases of these documents, attachments or plans, by the subject's id. */
 export async function releasesOf(
   tx: Tx,
-  kind: 'documentId' | 'attachmentId',
+  kind: 'documentId' | 'attachmentId' | 'planId',
   ids: readonly string[],
 ): Promise<Map<string, ReleaseRow>> {
   if (ids.length === 0) return new Map();
@@ -113,6 +118,35 @@ export async function sentMouth(tx: Tx, release: ReleaseRow): Promise<SentMouth 
   return { visitId: row.visitId, copy: MouthCopy.parse(row.mouth), sent: records };
 }
 
+/**
+ * Of each release of a plan that is shown, the offers its patient got since it was last shown anew, the
+ * one they have now at the end (B-02-04): what was taken back in between starts over.
+ */
+export async function shownOffers(
+  tx: Tx,
+  releases: readonly ReleaseRow[],
+): Promise<Map<string, string[]>> {
+  const shown = releases.filter((r) => r.state === 'shown' && r.planId !== null);
+  if (shown.length === 0) return new Map();
+  const { offerId } = patientReleaseVersion;
+  const rows = await tx
+    .select({ releaseId: ofRelease, offerId })
+    .from(patientReleaseVersion)
+    .where(
+      inArray(
+        ofRelease,
+        shown.map((r) => r.id),
+      ),
+    )
+    .orderBy(asc(atVersion));
+  return new Map(
+    shown.map(({ id }) => {
+      const offers = rows.filter((r) => r.releaseId === id).map((r) => r.offerId);
+      return [id, offers.slice(offers.lastIndexOf(null) + 1).flatMap((o) => o ?? [])];
+    }),
+  );
+}
+
 /** The next version of `before`, or the first; `because`: what else in the clinic caused it. */
 export async function writeRelease(
   tx: Tx,
@@ -124,10 +158,12 @@ export async function writeRelease(
     how: ReleaseHowName;
     words?: VisitSummaryDraft;
     mouth?: SentMouth;
+    /** Of a plan that is shown: the offer that is sent. */
+    offerId?: string;
     because?: 'issue' | 'wrong_patient' | 'file_hidden';
   },
 ): Promise<ReleaseRow> {
-  const { state, how, words, mouth: sentNow, because } = next;
+  const { state, how, words, mouth: sentNow, offerId, because } = next;
   const { subject, id } = subjectOf(of);
   const now = { state, how, at, by: userId };
   const [row] = before
@@ -147,6 +183,7 @@ export async function writeRelease(
     version: row.version,
     ...now,
     ...(words ? { found: words.found, todo: words.todo, followUp: words.followUp } : {}),
+    ...(offerId === undefined ? {} : { offerId }),
     ...(sentNow ? { visitId: sentNow.visitId, mouth: sentNow.copy, sent: sentNow.sent } : {}),
   });
   await tx.insert(auditEvent).values({

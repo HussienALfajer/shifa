@@ -102,6 +102,7 @@ export class NeedsMovingService {
                 typeId: entry.row.typeId,
                 zone: entry.zone,
                 queue: entry.row.queueNumber !== null,
+                minutes: entry.row.durationMinutes,
               })
             : null;
         items.push({

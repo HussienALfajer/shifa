@@ -3,12 +3,13 @@
 import type { DentalPlan, PlanItem } from '@shifa/contracts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { acceptsIn, type PlanMember, writesPlansIn } from './plan-access.ts';
+import type { PlanInApp } from './plan-app.ts';
 import type { PlanLine } from './plan-lines.ts';
 import { askedOf, type PlanNow, toOffer } from './plan-state.ts';
 
 const ANSWERED = ['offered', 'accepted', 'declined'];
 /** Treatments the patient can still say something of: offered, and their own offer not over. */
-function answerable({ kept, today }: PlanNow, { id, state }: PlanLine): boolean {
+export function answerable({ kept, today }: PlanNow, { id, state }: PlanLine): boolean {
   const item = kept.items.find((i) => i.id === id);
   return item !== undefined && today <= item.validUntil && ANSWERED.includes(state);
 }
@@ -17,7 +18,12 @@ export interface Allowed {
   readonly plan: DentalPlan['allowed'];
   readonly item: (line: PlanLine) => PlanItem['allowed'];
 }
-export function allowedOn(member: PlanMember, now: PlanNow, chart: ClinicalChart): Allowed {
+export function allowedOn(
+  member: PlanMember,
+  now: PlanNow,
+  chart: ClinicalChart,
+  { maySend }: Pick<PlanInApp, 'maySend'>,
+): Allowed {
   const { row, offer } = now.kept;
   const open = chart.state === 'active' && row.stoppedAt === null;
   const writes = open && writesPlansIn(member, row.branchId);
@@ -35,6 +41,7 @@ export function allowedOn(member: PlanMember, now: PlanNow, chart: ClinicalChart
       ...(own ? (['write'] as const) : []),
       ...(own && next !== null && askedOf(next).length > 0 ? (['offer'] as const) : []),
       ...(answers ? (['answer'] as const) : []),
+      ...(maySend ? (['send'] as const) : []),
       ...(own && (left.length > 0 || now.draft !== null) ? (['stop'] as const) : []),
       ...(writes && !own ? (['take_over'] as const) : []),
     ],

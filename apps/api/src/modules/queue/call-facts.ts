@@ -117,9 +117,12 @@ export async function walkInTiming(
     tx,
     rows.flatMap((r) => (r ? [r.typeId] : [])),
   );
-  const typeOf = new Map(rows.flatMap((r) => (r ? [[r.id, r.typeId] as const] : [])));
-  const length = (id: string) =>
-    visitMinutes(pace, types.get(typeOf.get(id) ?? '')?.durationMinutes ?? 0);
+  const byId = new Map(rows.flatMap((r) => (r ? [[r.id, r] as const] : [])));
+  const length = (id: string) => {
+    const row = byId.get(id);
+    const usual = types.get(row?.typeId ?? '')?.durationMinutes ?? 0;
+    return visitMinutes(pace, row?.durationMinutes ?? usual);
+  };
   const waiting = state.waiting.slice(0, ahead).map((w) => ({ id: w.id, minutes: length(w.id) }));
   const inRoom = state.inRoom;
   const since = inRoom ? (await entriesByAppointment(tx, [inRoom.id])).get(inRoom.id) : undefined;

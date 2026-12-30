@@ -160,7 +160,7 @@ describe('sending', () => {
     await takeOverRaw(w, w.other.cookie, plan);
     expect(refusal(await sendRaw(w, me, plan))).toEqual([403, 'forbidden']);
     const theirs = await planAgain(w, { plan, patientId });
-    expect(releaseOf(await sendRaw(w, w.other.cookie, theirs)).state).toBe('shown');
+    expect(releaseOf(await sendRaw(w, w.other.cookie, theirs)).state).toBe('waiting_account');
     await dentalPack(w, false);
     try {
       expect(refusal(await sendRaw(w, w.other.cookie, theirs))).toEqual([
@@ -234,7 +234,7 @@ describe('a new offer', () => {
         ...body.items.filter((i) => i.id !== root),
         {
           ...{ id: randomUUID(), serviceId: w.service.crown_zirconia, phase: 0 },
-          ...{ recordIds: [crown.recordId], choice: null, discount: { kind: 'pct', value: '10' } },
+          ...{ recordIds: [crown.recordId], choice: null, discount: { kind: 'percent', value: '10' } },
         },
       ],
     }));

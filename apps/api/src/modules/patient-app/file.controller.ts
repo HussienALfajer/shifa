@@ -5,14 +5,17 @@ import {
   Controller,
   Get,
   Header,
+  HttpCode,
   Inject,
   Param,
+  Post,
   Put,
   Query,
   StreamableFile,
 } from '@nestjs/common';
 import {
   type FileOpeningList,
+  type PaperAnswered,
   type PaperDetail,
   type PaperList,
   type PersonHealth,
@@ -21,6 +24,7 @@ import {
   patientHealthSharing,
   patientOpenings,
   patientPaper,
+  patientPaperAnswer,
   patientPaperFile,
   patientPapers,
   type RequestBody,
@@ -57,6 +61,19 @@ export class PapersController {
     @ClientRequest() request: RequestMeta,
   ): Promise<PaperDetail> {
     return this.papers.one(patient, params.id, request.requestId);
+  }
+
+  @PatientOnly()
+  @Contract(patientPaperAnswer)
+  @HttpCode(200)
+  @Post(':id/answers')
+  answer(
+    @CurrentPatient() patient: PatientPrincipal,
+    @Param() params: RequestParams<typeof patientPaperAnswer>,
+    @Body() body: RequestBody<typeof patientPaperAnswer>,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PaperAnswered> {
+    return this.papers.answer(patient, params.id, body, request.requestId);
   }
 
   @PatientOnly()

@@ -1,13 +1,15 @@
 // «ينتظرك» of the home page (spec A-13 criteria 1–3, 27, 28, 31; slice A-13-02; the screen contract's
 // "Waiting items"): each item counts the list it opens through the module that owns that list, over
 // the branches where the member's role and key are. In the page's order; an empty one is left out.
-import type { HomeItem, HomeItemKey } from '@shifa/contracts';
+import type { HomeItem, HomeItemKey, HomePlanAnswers } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import type { NeedsMovingService } from '../appointments/index.ts';
+import { clinicRoles, type NeedsMovingService } from '../appointments/index.ts';
 import { awaitingSessions, ownPastDay, staleRates } from '../billing/index.ts';
 import { lateVisits, ownWaiting } from '../clinical/index.ts';
+import { waitingAnswers } from '../dental-plans/index.ts';
 import type { FollowUpRemindersService, TasksService } from '../messaging/index.ts';
 import { waitingRequests } from '../online-booking/index.ts';
+import { chartVisibility } from '../patients/index.ts';
 import { overdueInstallments, waitingStatements } from '../reports/index.ts';
 import { DEFAULT_TIME_ZONE, instantOf, todayIn } from '../scheduling/index.ts';
 import { listed, type Place, type Reader, where } from './home-reader.ts';
@@ -187,4 +189,32 @@ export async function waitingOf(tx: Tx, r: Reader, lists: Lists): Promise<HomeIt
     });
   }
   return items;
+}
+
+/**
+ * «ردود جديدة من التطبيق» (B-02a criterion 20): reception's and the owner's, over the list it opens.
+ */
+export async function planAnswersOf(tx: Tx, r: Reader): Promise<HomePlanAnswers | null> {
+  const places = listed(r, ['owner', 'receptionist'], 'dental.plans.accept');
+  const { visible } = await chartVisibility(tx, r.who.scope, clinicRoles(r.who.principal));
+  const rows = await waitingAnswers(
+    tx,
+    places.map((p) => p.id),
+    visible,
+  );
+  const oldest = earliest(rows.map((a) => a.at));
+  if (oldest === null) return null;
+  const back = rows.flatMap((a) => a.takesBack ?? []);
+  const branches = byBranch(rows);
+  return {
+    count: rows.length,
+    takesBack: back.length,
+    // Of the list's order: the nearest of them is its first.
+    nextBooked: back[0]?.startsAt ?? null,
+    oldestAt: oldest.toISOString(),
+    branches: r.places.flatMap(({ id }) => {
+      const here = branches.get(id) ?? 0;
+      return here > 0 ? [{ branchId: id, count: here }] : [];
+    }),
+  };
 }

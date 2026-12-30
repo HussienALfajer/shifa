@@ -122,9 +122,11 @@ export const plansViewRow = (
   chartId: string,
   requestId: string,
   planId?: string,
+  /** `desk_plans`: as reception reads them, without the chart (B-02-04). */
+  part: 'plans' | 'desk_plans' = 'plans',
 ): ReadAudit =>
   readRow(who, chartId, requestId, 'dental.chart_viewed', {
-    part: 'plans',
+    part,
     ...(planId === undefined ? {} : { planId }),
   });
 
