@@ -132,6 +132,7 @@ const BILLING: [ClinicPath, string][] = [
   ['/billing/commission', 'billing.setup.manage'],
   ['/billing/drawer', 'billing.cash.session'],
   ['/billing/sessions', 'billing.cash.approve'],
+  ['/billing/reviews', 'billing.charge'],
 ];
 /** A doctor's own pages, with the keys they need beside the role. */
 const DOCTORS: [ClinicPath, string[]][] = [
