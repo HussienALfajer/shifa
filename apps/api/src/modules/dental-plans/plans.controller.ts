@@ -14,8 +14,6 @@ import {
   billingPlanAnswers,
   billingPlanStop,
   billingPlanStopPreview,
-  billingReviewEnd,
-  billingReviews,
   clinicalDentalServices,
   clinicalPatientPlans,
   clinicalPlanDiscard,
@@ -42,8 +40,6 @@ import {
   type RequestBody,
   type RequestParams,
   type RequestQuery,
-  type ReviewDone,
-  type Reviews,
   type StopPreview,
 } from '@shifa/contracts';
 import {
@@ -67,7 +63,6 @@ import { PlanReads } from './plan-reads.ts';
 import { PlanReleaseService } from './plan-release.service.ts';
 import { PlanStopsService } from './plan-stops.service.ts';
 import { PlansService } from './plans.service.ts';
-import { ReviewsService } from './reviews.service.ts';
 
 @Controller('clinical')
 export class PlansController {
@@ -347,7 +342,6 @@ export class PlanAnswersController {
 export class PlanDeskController {
   constructor(
     @Inject(PlanDeskService) private readonly desk: PlanDeskService,
-    @Inject(ReviewsService) private readonly reviews: ReviewsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -390,32 +384,5 @@ export class PlanDeskController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<AnswerHandled> {
     return this.desk.handled(this.#who(scope, principal), params.id, body.commandId);
-  }
-
-  @RequirePermission('billing.charge')
-  @Contract(billingReviews)
-  @Get('reviews')
-  waiting(
-    @Query() query: RequestQuery<typeof billingReviews>,
-    @CurrentScope() scope: RequestScope,
-    @CurrentPrincipal() principal: Principal,
-    @ClientRequest() request: RequestMeta,
-  ): Promise<Reviews> {
-    return this.reviews.list(this.#who(scope, principal), query.branchId, request.requestId);
-  }
-
-  @RequirePermission('billing.charge')
-  @RequireEntitlement(DENTAL_PACK)
-  @Contract(billingReviewEnd)
-  @HttpCode(200)
-  @Post('reviews/:id/end')
-  end(
-    @Param() params: RequestParams<typeof billingReviewEnd>,
-    @Body() body: RequestBody<typeof billingReviewEnd>,
-    @CurrentScope() scope: RequestScope,
-    @CurrentPrincipal() principal: Principal,
-    @ClientRequest() request: RequestMeta,
-  ): Promise<ReviewDone> {
-    return this.reviews.end(this.#who(scope, principal), params.id, body, request.requestId);
   }
 }

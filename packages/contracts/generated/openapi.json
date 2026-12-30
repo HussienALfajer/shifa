@@ -14152,6 +14152,9 @@
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
+          "excess": {
+            "$ref": "#/components/schemas/AmountMinor"
+          },
           "excessAs": {
             "anyOf": [
               {
@@ -19067,6 +19070,12 @@
           "source": {
             "$ref": "#/components/schemas/InvoiceLineSource"
           },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
           "total": {
             "$ref": "#/components/schemas/Money"
           },
@@ -19098,7 +19107,8 @@
           "labCost",
           "doctorMemberId",
           "addedByMemberId",
-          "treatment"
+          "treatment",
+          "teeth"
         ],
         "type": "object"
       },
@@ -42319,6 +42329,47 @@
         ],
         "type": "object"
       },
+      "ReviewPrice": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serviceId",
+          "name",
+          "count",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ReviewPrices": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPrice"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "ReviewRow": {
         "properties": {
           "allowed": {
@@ -62193,6 +62244,87 @@
           }
         },
         "summary": "End a row: charge the treatment, reduce its invoice, or leave it with a reason",
+        "x-permission": "billing.charge"
+      }
+    },
+    "/billing/reviews/{id}/prices": {
+      "get": {
+        "operationId": "billingReviewPrices",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPrices"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "What the work of a row may be charged as in its branch, each with its count and amount",
         "x-permission": "billing.charge"
       }
     },

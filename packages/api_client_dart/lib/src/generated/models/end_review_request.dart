@@ -17,6 +17,7 @@ class EndReviewRequest {
     required this.commandId,
     required this.how,
     this.currency,
+    this.excess,
     this.excessAs,
     this.price,
     this.reason,
@@ -29,6 +30,8 @@ class EndReviewRequest {
   final String commandId;
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
+  @JsonKey(includeIfNull: false)
+  final AmountMinor? excess;
   @JsonKey(includeIfNull: false)
   final ExcessAs? excessAs;
   final ReviewAction how;

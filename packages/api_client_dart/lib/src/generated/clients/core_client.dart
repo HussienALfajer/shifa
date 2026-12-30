@@ -510,6 +510,7 @@ import '../models/reverse_payout_request.dart';
 import '../models/review_booking_request.dart';
 import '../models/review_clinical_list_request.dart';
 import '../models/review_done.dart';
+import '../models/review_prices.dart';
 import '../models/reviews.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
@@ -1104,6 +1105,10 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Body() required EndReviewRequest body,
   });
+
+  /// What the work of a row may be charged as in its branch, each with its count and amount
+  @GET('/billing/reviews/{id}/prices')
+  Future<ReviewPrices> billingReviewPrices({@Path('id') required String id});
 
   /// The active services with the branch’s prices applied
   @GET('/billing/services')

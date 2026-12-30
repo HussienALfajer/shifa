@@ -11,6 +11,7 @@ EndReviewRequest _$EndReviewRequestFromJson(Map<String, dynamic> json) =>
       commandId: json['commandId'] as String,
       how: $enumDecode(_$ReviewActionEnumMap, json['how']),
       currency: $enumDecodeNullable(_$BillingCurrencyEnumMap, json['currency']),
+      excess: json['excess'] as AmountMinor?,
       excessAs: $enumDecodeNullable(_$ExcessAsEnumMap, json['excessAs']),
       price: json['price'] as AmountMinor?,
       reason: json['reason'] as String?,
@@ -21,6 +22,7 @@ Map<String, dynamic> _$EndReviewRequestToJson(EndReviewRequest instance) =>
     <String, dynamic>{
       'commandId': instance.commandId,
       'currency': ?instance.currency,
+      'excess': ?instance.excess,
       'excessAs': ?instance.excessAs,
       'how': instance.how,
       'price': ?instance.price,

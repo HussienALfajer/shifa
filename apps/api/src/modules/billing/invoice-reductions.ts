@@ -4,6 +4,8 @@
 import type { InvoiceReduction } from '@shifa/contracts';
 import {
   dentalCharge,
+  dentalDone,
+  dentalOfferItem,
   dentalPlan,
   dentalPlanItem,
   invoiceReduction,
@@ -73,9 +75,26 @@ export async function reductionsOf(
   }));
 }
 
+/** The teeth each treatment's line is of (line id → FDI numbers): those of its work, or of its plan. */
+export async function teethByLine(tx: Tx, invoiceId: string): Promise<Map<string, number[]>> {
+  const rows = await tx
+    .select({ lineId: dentalCharge.lineId, done: dentalDone.teeth, planned: dentalOfferItem.teeth })
+    .from(dentalCharge)
+    .leftJoin(dentalDone, eq(dentalDone.id, dentalCharge.doneId))
+    .leftJoin(dentalPlanItem, eq(dentalPlanItem.id, dentalCharge.planItemId))
+    .leftJoin(dentalOfferItem, eq(dentalOfferItem.id, dentalPlanItem.offerItemId))
+    .where(and(eq(dentalCharge.invoiceId, invoiceId), isNotNull(dentalCharge.lineId)))
+    .orderBy(asc(dentalCharge.createdAt), asc(dentalCharge.id));
+  return new Map(
+    rows.flatMap((r) =>
+      r.lineId === null ? [] : [[r.lineId, r.done ?? r.planned ?? []] as const],
+    ),
+  );
+}
+
 /**
- * The dental plan each invoice's treatments are of; none for an invoice of several plans. The one
- * read billing makes of the plans: they write what they charge, and an invoice only names them.
+ * The dental plan each invoice's treatments are of; none for an invoice of several plans. With the
+ * teeth above, all that billing reads of the plans: they write what they charge.
  */
 export async function planNamesOf(
   tx: Tx,

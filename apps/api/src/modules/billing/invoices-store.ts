@@ -11,7 +11,7 @@ import { bookedCharts } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { creditBalance } from './credit-store.ts';
 import { paymentsOf } from './invoice-payments.ts';
-import { planNamesOf, reductionsOf } from './invoice-reductions.ts';
+import { planNamesOf, reductionsOf, teethByLine } from './invoice-reductions.ts';
 import { equivalentsOf, type Rates } from './invoice-rules.ts';
 import { planView } from './plans-store.ts';
 import { chooseRate } from './rate-rules.ts';
@@ -156,7 +156,7 @@ function discountWire(
   return { kind, value: decimalText(value), amount: money(currency, amount) };
 }
 
-export function lineWire(row: InvoiceRow, line: LineRow): InvoiceLine {
+export function lineWire(row: InvoiceRow, line: LineRow, teeth: readonly number[]): InvoiceLine {
   return {
     id: line.id,
     serviceId: line.serviceId,
@@ -185,6 +185,7 @@ export function lineWire(row: InvoiceRow, line: LineRow): InvoiceLine {
     doctorMemberId: line.doctorMemberId,
     addedByMemberId: line.addedByMemberId,
     treatment: line.treatment,
+    teeth: [...teeth],
   };
 }
 
@@ -222,6 +223,7 @@ export function numberText(row: Pick<InvoiceRow, 'number' | 'numberYear'>): stri
 /** The contract's `Invoice` for `row`, with today's equivalents in its branch. */
 export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Promise<Invoice> {
   const lines = await linesOf(tx, [row.id]);
+  const teeth = await teethByLine(tx, row.id);
   const chart = (await bookedCharts(tx, [row.patientId])).get(row.patientId);
   const doctors = await memberNames(tx, [row.doctorMemberId]);
   const users = await userNames(tx, [row.issuedBy, row.voidedBy]);
@@ -243,7 +245,7 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
     currency: row.currency,
     currencyLocked: row.currencyLock !== null || row.paidMinor > 0n,
     lockReason: row.currencyLock ?? (row.paidMinor > 0n ? 'payment' : null),
-    lines: lines.map((l) => lineWire(row, l)),
+    lines: lines.map((l) => lineWire(row, l, teeth.get(l.id) ?? [])),
     discount: discountWire(
       row.discountKind,
       row.discountValue,

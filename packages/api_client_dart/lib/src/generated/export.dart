@@ -1345,6 +1345,8 @@ export 'models/review_end_how.dart';
 export 'models/review_ended.dart';
 export 'models/review_invoice.dart';
 export 'models/review_paper.dart';
+export 'models/review_price.dart';
+export 'models/review_prices.dart';
 export 'models/review_row.dart';
 export 'models/review_treatment.dart';
 export 'models/reviewer_role.dart';

@@ -9,6 +9,7 @@ import {
   REVIEWS_MAX,
   type ReviewDone,
   type ReviewEnded,
+  type ReviewPrices,
   type Reviews,
   type ReviewRow as ReviewWire,
 } from '@shifa/contracts';
@@ -46,7 +47,7 @@ import { moneyOf } from './plan-views.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { type KeptItem, type KeptPlan, plansOfItems } from './plans-store.ts';
 import { unwritten, visibleTo } from './read-lists.ts';
-import { chargeReviewed } from './review-charge.ts';
+import { chargeReviewed, pricesOfReview } from './review-charge.ts';
 import { holdReview, type ReviewOn, reviewNow, waitingReviews } from './reviews-store.ts';
 import { itemPrice, lineFor, listPrice } from './work-prices.ts';
 import { changeWork, chargesOf, endReview, recordsOfWorks } from './work-store.ts';
@@ -195,6 +196,28 @@ export class ReviewsService {
     return { amounts, names };
   }
 
+  /** What its work may be charged as: the count and the price that `charge` goes by. */
+  prices(who: ClinicalWho, id: string, requestId: string): Promise<ReviewPrices> {
+    const { tenants, clock } = this.writes;
+    return auditedReads(tenants, who, async (tx) => {
+      const review = await reviewNow(tx, id);
+      if (!review) throw new NotFoundException();
+      const { row, patientId } = review;
+      await writeReach(tx, who, { branchId: row.branchId, patientId });
+      const roles = rolesIn(who.principal, row.branchId);
+      const chart = await clinicalChart(tx, who.scope, roles, patientId);
+      if (!chart) throw new NotFoundException();
+      if (row.endedAt !== null) throw conflict('ended', { reviewEnded: await endedOf(tx, review) });
+      if (!isWork(review)) throw new ApiError(403, 'forbidden');
+      const items = await pricesOfReview(tx, { clock, chart }, review);
+      const news = await unwritten(tx, who, [chart.id], { clock, part: 'reviews' });
+      return {
+        answer: { items },
+        rows: news.map((of) => plansViewRow(who, of, requestId, undefined, 'reviews')),
+      };
+    });
+  }
+
   end(
     who: ClinicalWho,
     id: string,
@@ -252,6 +275,7 @@ export class ReviewsService {
       commandId,
       reason,
       excessAs,
+      excess: shown,
       requestId,
       at,
     }: Extract<EndReviewRequest, { how: 'reduce' }> & {
@@ -264,7 +288,9 @@ export class ReviewsService {
     const invoices = await cutsOf(tx, cuts, { lock: true });
     for (const { invoice, reduction } of invoices) {
       assertReduces(who, invoice.branchId);
-      if ((reduction?.excess ?? 0n) > 0n !== (excessAs !== null)) throw new ApiError(409, 'stale');
+      const excess = reduction?.excess ?? 0n;
+      const isOther = shown !== undefined && BigInt(shown) !== excess;
+      if (isOther || excess > 0n !== (excessAs !== null)) throw new ApiError(409, 'stale');
     }
     const { clock } = this.writes;
     const as = excessAs ?? 'credit';

@@ -10,6 +10,7 @@ import 'invoice_line_source.dart';
 import 'line_price_source.dart';
 import 'line_treatment.dart';
 import 'money.dart';
+import 'tooth_number.dart';
 
 part 'invoice_line.g.dart';
 
@@ -27,6 +28,7 @@ class InvoiceLine {
     required this.quantity,
     required this.serviceId,
     required this.source,
+    required this.teeth,
     required this.total,
     required this.treatment,
     required this.unitPrice,
@@ -50,6 +52,7 @@ class InvoiceLine {
   final int quantity;
   final String serviceId;
   final InvoiceLineSource source;
+  final List<ToothNumber> teeth;
   final Money total;
   @JsonKey(includeIfNull: true)
   final LineTreatment? treatment;
