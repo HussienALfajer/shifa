@@ -175,6 +175,7 @@ function ReviewList({ place }: { place: BillingPlace }) {
       void finish(row, {
         ...{ how: 'charge', serviceId: row.treatment.serviceId },
         ...{ price: row.amount.minor, currency: row.amount.currency },
+        units: row.treatment.count,
       });
   };
   // As the list has it now: another device may have changed what it is worth.

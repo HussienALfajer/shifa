@@ -167,6 +167,7 @@ export function PlanMoney({
           ) : (
             <Account
               read={account}
+              items={plan.items}
               words={{ text, money: words.money }}
               zone={zone}
               online={online && !disabled}

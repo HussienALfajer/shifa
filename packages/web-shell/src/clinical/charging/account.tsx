@@ -3,7 +3,8 @@
 import { Badge, Button, Callout, cn, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { dayIn, fullDate } from '../../appointments/time.ts';
 import { Line, ROW, ROWS } from '../plans/ask.tsx';
-import { type PlanWords, SUM_ORDER } from '../plans/place.ts';
+import type { AnyItem } from '../plans/draft.ts';
+import { minorOf, type PlanWords, SUM_ORDER } from '../plans/place.ts';
 import { Box } from './box.tsx';
 import {
   type AccountRead,
@@ -20,7 +21,16 @@ interface Words {
 }
 const isZero = (m: { minor: string }) => BigInt(m.minor) === 0n;
 
-function PartCard({ part, words: { text, money } }: { part: AccountPart; words: Words }) {
+function PartCard({
+  part,
+  waiting,
+  words: { text, money },
+}: {
+  part: AccountPart;
+  /** Of treatments that are not done and on no invoice, in minor units. */
+  waiting: bigint;
+  words: Words;
+}) {
   const { currency, agreed, done, invoiced, paid, left, prepaid, overdue } = part;
   const rows = [
     ['agreedSum', agreed],
@@ -60,6 +70,11 @@ function PartCard({ part, words: { text, money } }: { part: AccountPart; words: 
       {overdue !== null && (
         <Line icon="warning">
           {text('lateSince', { date: fullDate(overdue.since), amount: money(overdue.amount) })}
+        </Line>
+      )}
+      {waiting > 0n && (
+        <Line icon="info">
+          {text('notYetBilled', { amount: money(minorOf(currency, waiting)) })}
         </Line>
       )}
       {!isZero(prepaid) && <Line icon="info">{text('prepaid', { amount: money(prepaid) })}</Line>}
@@ -118,8 +133,15 @@ function InvoiceRow({
   );
 }
 
+/** Accepted, and neither done nor charged. */
+const waitingOf = (items: readonly AnyItem[], currency: AccountPart['currency']): bigint =>
+  items
+    .filter((i) => i.state === 'accepted' && !i.charged && i.net?.currency === currency)
+    .reduce((n, i) => n + BigInt(i.net?.minor ?? 0), 0n);
+
 export function Account({
   read,
+  items,
   words,
   zone,
   online,
@@ -127,6 +149,7 @@ export function Account({
   onOpen,
 }: {
   read: AccountRead;
+  items: readonly AnyItem[];
   words: Words;
   zone: string;
   online: boolean;
@@ -157,13 +180,17 @@ export function Account({
         <SkeletonText lines={6} />
       </SkeletonGroup>
     );
-  const { parts, invoices } = data;
+  const { parts, invoices, patientCredit } = data;
   const has = invoices.length > 0;
   const { agree, pay, stop } = acts;
   return (
     <div data-testid="plan-account" className="flex min-w-0 flex-col gap-4">
       {SUM_ORDER.flatMap((c) => parts.filter((p) => p.currency === c)).map((part) => (
-        <PartCard key={part.currency} part={part} words={words} />
+        <PartCard
+          key={part.currency}
+          {...{ part, words }}
+          waiting={has ? waitingOf(items, part.currency) : 0n}
+        />
       ))}
       {has ? (
         <Box level={3} title={text('planInvoices')}>
@@ -180,6 +207,11 @@ export function Account({
             ? text('elsewhere')
             : text(agree === null ? 'noInvoiceRead' : 'noInvoiceText')}
         </Callout>
+      )}
+      {!isZero(patientCredit) && (
+        <Line icon="wallet-money">
+          {text('patientCredit', { amount: words.money(patientCredit) })}
+        </Line>
       )}
       <div className="flex flex-wrap gap-2 empty:hidden">
         {pay !== null && (

@@ -155,7 +155,7 @@ export class ReviewsService {
       if (zone) today.set(id, todayIn(zone, this.writes.clock));
       return today.get(id) ?? '';
     };
-    for (const [branchId, of] of Map.groupBy(shown, (r) => r.row.branchId)) {
+    for (const [branchId, of] of Map.groupBy(shown, (r) => r.pricedIn)) {
       const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
       for (const review of of) {
         const { row, work, charge, invoice } = review;
@@ -202,8 +202,9 @@ export class ReviewsService {
     return auditedReads(tenants, who, async (tx) => {
       const review = await reviewNow(tx, id);
       if (!review) throw new NotFoundException();
-      const { row, patientId } = review;
-      await writeReach(tx, who, { branchId: row.branchId, patientId });
+      const { row, patientId, pricedIn } = review;
+      for (const branchId of new Set([row.branchId, pricedIn]))
+        await writeReach(tx, who, { branchId, patientId });
       const roles = rolesIn(who.principal, row.branchId);
       const chart = await clinicalChart(tx, who.scope, roles, patientId);
       if (!chart) throw new NotFoundException();
@@ -246,6 +247,9 @@ export class ReviewsService {
       if (row.endedAt !== null) throw conflict('ended', { reviewEnded: await endedOf(tx, review) });
       if (chart.state !== 'active') throw new ApiError(409, 'patient_archived');
       if (!endsOf(review).includes(how)) throw new ApiError(403, 'forbidden');
+      // Another unit was done or taken back since the row was read.
+      if (body.how !== 'leave' && body.units !== undefined && body.units !== row.units)
+        throw new ApiError(409, 'stale');
       if (body.how === 'charge')
         await chargeReviewed(tx, { who, clock, at, requestId, chart }, held, body);
       else if (body.how === 'reduce')

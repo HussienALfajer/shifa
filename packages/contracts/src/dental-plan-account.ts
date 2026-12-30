@@ -99,8 +99,10 @@ export const PlanAccount = z
     planId: z.uuid(),
     /** One for each currency of the plan; none: nothing is agreed, done or charged. */
     parts: z.array(PlanAccountPart),
-    /** Oldest first, the drafts last; those voided aside. */
+    /** Oldest first, the drafts last; those voided aside, those all of it was taken off by a reduction too. */
     invoices: z.array(PlanInvoice),
+    /** The patient's credit in the clinic, not of this plan alone; in its base currency (B-02-08). */
+    patientCredit: Money,
   })
   .meta({ id: 'PlanAccount' });
 export type PlanAccount = z.infer<typeof PlanAccount>;
@@ -274,6 +276,8 @@ export type ReviewPrice = z.infer<typeof ReviewPrice>;
 export const ReviewPrices = z.object({ items: z.array(ReviewPrice) }).meta({ id: 'ReviewPrices' });
 export type ReviewPrices = z.infer<typeof ReviewPrices>;
 export const ReviewParams = z.object({ id: z.uuid() }).meta({ id: 'ReviewParams' });
+/** The row's `treatment.count` as it was shown; 409 `stale` when it is of another by now. */
+const ShownUnits = z.int().min(1).optional();
 /** `price`: of all the row's units, in minor units of `currency`, which is the treatment's. */
 const EndByCharge = z.strictObject({
   commandId: z.uuid(),
@@ -281,6 +285,7 @@ const EndByCharge = z.strictObject({
   serviceId: z.uuid(),
   price: AmountMinor.refine((s) => s.length <= 12),
   currency: BillingCurrency,
+  units: ShownUnits,
 });
 const EndByReduction = z.strictObject({
   commandId: z.uuid(),
@@ -290,6 +295,7 @@ const EndByReduction = z.strictObject({
   excessAs: ExcessAs.nullable(),
   /** What `excessAs` was chosen for, in the invoice's currency; 409 `stale` when it is another now. */
   excess: AmountMinor.optional(),
+  units: ShownUnits,
 });
 const EndByLeaving = z.strictObject({
   commandId: z.uuid(),
@@ -319,6 +325,7 @@ export const EndReviewRequest = z
     /** With `reduce`. */
     excessAs: ExcessAs.nullable().optional(),
     excess: AmountMinor.optional(),
+    units: ShownUnits,
   })
   .superRefine((body, ctx) => {
     const { error } = endBy[body.how].safeParse(body);

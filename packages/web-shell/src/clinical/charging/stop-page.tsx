@@ -126,7 +126,7 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
   const count = chosen.length;
   // Named as the plan is now: once it stopped they are among the others.
   const cancelled = listed(
-    chosen.filter((i) => !i.charged && i.state !== 'draft').map((i) => `${i.name} ${words.at(i)}`),
+    chosen.filter((i) => !i.charged && i.state !== 'draft').map((i) => `${i.name}، ${words.at(i)}`),
   );
   const confirm = async () => {
     const stopped = await page.stop(reason.why, excess === '' ? null : excessAs);

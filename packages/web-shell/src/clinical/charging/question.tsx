@@ -199,7 +199,7 @@ function Pick({
 }) {
   const { money } = words;
   const { teeth } = place;
-  const [shown] = useState(() => inOrder(options, lastChosen()));
+  const [shown] = useState(() => inOrder(options, lastChosen(branchId)));
   const [first] = shown;
   // The only one that fits is proposed; of several none is.
   const [which, setWhich] = useState<string | null>(
@@ -243,10 +243,10 @@ function Pick({
   const finish = () => {
     if (which === FREE) onAnswer({ free: true });
     else if (chosen) {
-      if (chosen.planItemId === null) keepChosen(chosen.serviceId);
+      if (chosen.planItemId === null) keepChosen(branchId, chosen.serviceId);
       onAnswer(chargeOf(chosen));
     } else if (extra) {
-      keepChosen(extra.key);
+      keepChosen(branchId, extra.key);
       onAnswer(extra.charge);
     }
   };

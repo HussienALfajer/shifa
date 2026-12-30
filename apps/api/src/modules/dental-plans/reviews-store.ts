@@ -4,7 +4,7 @@ import { NotFoundException } from '@nestjs/common';
 import { dentalCharge, dentalDone, dentalReview, type Tx } from '@shifa/db';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { type InvoiceHead, invoiceHeads } from '../billing/index.ts';
-import { lockVisit, visitCharts } from '../clinical/index.ts';
+import { lockVisit, visitBranches, visitCharts } from '../clinical/index.ts';
 import { holdChart, holdMouth } from '../patients/index.ts';
 import type { ChargeRow, DoneRow, ReviewRow } from './work-store.ts';
 
@@ -12,6 +12,8 @@ type VisitRow = NonNullable<Awaited<ReturnType<typeof lockVisit>>>;
 export interface ReviewOn {
   readonly row: ReviewRow;
   readonly patientId: string;
+  /** Whose prices its work is charged at: the branch of the visit it was done in, wherever it waits. */
+  readonly pricedIn: string;
   /** The work; of a charge, what it was charged with: null for an agreement. */
   readonly work: DoneRow | null;
   readonly charge: ChargeRow | null;
@@ -49,10 +51,9 @@ async function about(tx: Tx, rows: readonly ReviewRow[]): Promise<ReviewOn[]> {
     tx,
     charges.map((c) => c.invoiceId),
   );
-  const charts = await visitCharts(
-    tx,
-    works.map((w) => w.visitId),
-  );
+  const visitIds = works.map((w) => w.visitId);
+  const charts = await visitCharts(tx, visitIds);
+  const branches = await visitBranches(tx, visitIds);
   const chargeBy = new Map(charges.map((c) => [c.id, c]));
   const workBy = new Map(works.map((w) => [w.id, w]));
   return rows.map((row) => {
@@ -61,7 +62,8 @@ async function about(tx: Tx, rows: readonly ReviewRow[]): Promise<ReviewOn[]> {
     const invoice = (charge && heads.get(charge.invoiceId)) ?? null;
     const patientId = invoice?.patientId ?? charts.get(work?.visitId ?? '');
     if (patientId === undefined) throw new Error('a row to review and nobody it is of');
-    return { row, patientId, work, charge, invoice };
+    const pricedIn = branches.get(work?.visitId ?? '') ?? row.branchId;
+    return { row, patientId, pricedIn, work, charge, invoice };
   });
 }
 

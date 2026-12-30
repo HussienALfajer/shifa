@@ -71,6 +71,7 @@ export {
 } from './online-join.ts';
 export { type DayOpening, openingsOf } from './openings.ts';
 export { PatientsModule } from './patients.module.ts';
+export { notReadToday } from './read-today.ts';
 export { chartViewRow, writeChartView } from './reads.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';
 export { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';

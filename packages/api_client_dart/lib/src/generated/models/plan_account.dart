@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'money.dart';
 import 'plan_account_part.dart';
 import 'plan_invoice.dart';
 
@@ -14,6 +15,7 @@ class PlanAccount {
   const PlanAccount({
     required this.invoices,
     required this.parts,
+    required this.patientCredit,
     required this.planId,
   });
 
@@ -22,6 +24,7 @@ class PlanAccount {
 
   final List<PlanInvoice> invoices;
   final List<PlanAccountPart> parts;
+  final Money patientCredit;
   final String planId;
 
   Map<String, Object?> toJson() => _$PlanAccountToJson(this);

@@ -12467,6 +12467,7 @@ export interface components {
             reason?: string;
             /** Format: uuid */
             serviceId?: string;
+            units?: number;
         };
         /** @enum {string} */
         EndedBy: "patient" | "clinic" | "system";
@@ -15984,6 +15985,7 @@ export interface components {
         PlanAccount: {
             invoices: components["schemas"]["PlanInvoice"][];
             parts: components["schemas"]["PlanAccountPart"][];
+            patientCredit: components["schemas"]["Money"];
             /** Format: uuid */
             planId: string;
         };

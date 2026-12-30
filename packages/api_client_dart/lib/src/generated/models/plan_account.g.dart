@@ -13,6 +13,7 @@ PlanAccount _$PlanAccountFromJson(Map<String, dynamic> json) => PlanAccount(
   parts: (json['parts'] as List<dynamic>)
       .map((e) => PlanAccountPart.fromJson(e as Map<String, dynamic>))
       .toList(),
+  patientCredit: Money.fromJson(json['patientCredit'] as Map<String, dynamic>),
   planId: json['planId'] as String,
 );
 
@@ -20,5 +21,6 @@ Map<String, dynamic> _$PlanAccountToJson(PlanAccount instance) =>
     <String, dynamic>{
       'invoices': instance.invoices,
       'parts': instance.parts,
+      'patientCredit': instance.patientCredit,
       'planId': instance.planId,
     };

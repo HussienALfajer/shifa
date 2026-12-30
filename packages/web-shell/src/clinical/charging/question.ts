@@ -81,20 +81,23 @@ export function addedBy(option: Option, units: number): { units: number; amount?
 }
 
 // The service chosen last comes first, on this device: ids of the clinic's own list, of no patient.
-const LAST = 'shifa.charged-last';
+const lastKey = (branchId: string) => `shifa.charged-last.${branchId}`;
 const LAST_MAX = 60;
-export function lastChosen(): string[] {
+export function lastChosen(branchId: string): string[] {
   try {
-    const kept: unknown = JSON.parse(localStorage.getItem(LAST) ?? '[]');
+    const kept: unknown = JSON.parse(localStorage.getItem(lastKey(branchId)) ?? '[]');
     return Array.isArray(kept) ? kept.filter((id) => typeof id === 'string') : [];
   } catch {
     return [];
   }
 }
-export function keepChosen(serviceId: string): void {
+export function keepChosen(branchId: string, serviceId: string): void {
   try {
-    const rest = lastChosen().filter((id) => id !== serviceId);
-    localStorage.setItem(LAST, JSON.stringify([serviceId, ...rest].slice(0, LAST_MAX)));
+    const rest = lastChosen(branchId).filter((id) => id !== serviceId);
+    localStorage.setItem(
+      lastKey(branchId),
+      JSON.stringify([serviceId, ...rest].slice(0, LAST_MAX)),
+    );
   } catch {
     // A device that keeps nothing: the list stays in the server's order.
   }

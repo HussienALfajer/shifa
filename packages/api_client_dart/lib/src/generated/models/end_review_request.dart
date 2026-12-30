@@ -22,6 +22,7 @@ class EndReviewRequest {
     this.price,
     this.reason,
     this.serviceId,
+    this.units,
   });
 
   factory EndReviewRequest.fromJson(Map<String, Object?> json) =>
@@ -41,6 +42,8 @@ class EndReviewRequest {
   final String? reason;
   @JsonKey(includeIfNull: false)
   final String? serviceId;
+  @JsonKey(includeIfNull: false)
+  final int? units;
 
   Map<String, Object?> toJson() => _$EndReviewRequestToJson(this);
 }

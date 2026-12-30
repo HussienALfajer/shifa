@@ -287,6 +287,15 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
   };
 }
 
+/**
+ * As a reception device keeps it for an hour without a connection, unencrypted (OD-321): without the
+ * teeth of its treatments, which are the patient's record.
+ */
+export async function invoiceForDevice(tx: Tx, row: InvoiceRow, m: BranchMoney): Promise<Invoice> {
+  const view = await invoiceView(tx, row, m);
+  return { ...view, lines: view.lines.map((l) => ({ ...l, teeth: [] })) };
+}
+
 /** These invoices as the drawer reads them, in this order. */
 export async function invoiceViews(
   tx: Tx,

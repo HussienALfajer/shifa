@@ -132,6 +132,16 @@ export async function chargesOf(
     .orderBy(dentalCharge.createdAt, dentalCharge.id);
 }
 
+/** The invoices that a reduction took one of these treatments off whole: it charges them no more. */
+export async function reducedInvoicesOf(tx: Tx, itemIds: readonly string[]) {
+  if (itemIds.length === 0) return [];
+  const { invoiceId, by, planItemId, endedHow } = dentalCharge;
+  return tx
+    .selectDistinct({ invoiceId, by })
+    .from(dentalCharge)
+    .where(and(inArray(planItemId, [...itemIds]), eq(endedHow, 'reduced')));
+}
+
 /** What waits in «حسابات تحتاج مراجعة» of these works and charges. */
 export async function openReviewsOf(
   tx: Tx,

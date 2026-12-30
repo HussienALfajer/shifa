@@ -16,6 +16,7 @@ EndReviewRequest _$EndReviewRequestFromJson(Map<String, dynamic> json) =>
       price: json['price'] as AmountMinor?,
       reason: json['reason'] as String?,
       serviceId: json['serviceId'] as String?,
+      units: (json['units'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$EndReviewRequestToJson(EndReviewRequest instance) =>
@@ -28,6 +29,7 @@ Map<String, dynamic> _$EndReviewRequestToJson(EndReviewRequest instance) =>
       'price': ?instance.price,
       'reason': ?instance.reason,
       'serviceId': ?instance.serviceId,
+      'units': ?instance.units,
     };
 
 const _$ReviewActionEnumMap = {

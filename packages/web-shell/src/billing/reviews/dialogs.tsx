@@ -148,6 +148,7 @@ export function ReduceDialog({
           reason: reason.trim(),
           excessAs: excess > 0n ? how : null,
           excess: String(excess),
+          units: row.treatment.count,
         });
       }}
     >
@@ -167,6 +168,9 @@ export function ReduceDialog({
               : [text('leftAfter'), money(minorOf(currency, after - paid)), true],
           ]}
         />
+      )}
+      {isReady && excess === 0n && invoice.plan !== null && after > paid && (
+        <Line icon="info">{text('scheduleHow')}</Line>
       )}
       {isReady && excess > 0n && (
         <RadioGroup
@@ -224,7 +228,8 @@ export function PriceDialog({
       onOk={() => {
         if (chosen === undefined || minor === null) return;
         const { serviceId, amount: of } = chosen;
-        onEnd({ how: 'charge', serviceId, price: String(minor), currency: of.currency });
+        const { count: units } = row.treatment;
+        onEnd({ how: 'charge', serviceId, price: String(minor), currency: of.currency, units });
       }}
     >
       {isLost && <Lost words={text('otherFailed')} retry={text('retry')} again={again} />}

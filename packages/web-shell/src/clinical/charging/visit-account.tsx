@@ -60,7 +60,15 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
   const { money } = words;
   const { sees, invoices, isReading, isLost, retry } = useVisitMoney();
   const added = new Set(
-    [...view.charged.values()].flatMap((c) => c.charges.map((one) => one.lineId)),
+    [...view.charged.values()].flatMap((c) =>
+      c.charges.flatMap((one) => (one.how === 'added' ? [one.lineId] : [])),
+    ),
+  );
+  /** Undone, or done as something else, after its invoice was issued. */
+  const waiting = new Set(
+    [...view.charged.values()].flatMap((c) =>
+      c.charges.flatMap((one) => (one.how === 'waits_for_review' ? [one.lineId] : [])),
+    ),
   );
   const { services } = visit;
   if (!sees)
@@ -76,6 +84,8 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
   const isWhole = services.every((s) => invoices.has(s.invoiceId));
   const sums = isWhole ? sumsOf(own) : [];
   const lines = new Map(own.flatMap((i) => i.lines.map((l) => [l.id, { line: l, invoice: i }])));
+  // An issued one beside a draft: each line says which it is on.
+  const isMixed = new Set(own.map((i) => i.state === 'draft')).size > 1;
   const reduced = new Map(own.flatMap((i) => [...reducedOf(i)]));
   return (
     <Panel
@@ -107,14 +117,22 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
         <ul className={ROWS}>
           {services.map((s) => {
             const at = lines.get(s.invoiceLineId);
-            const isNew = added.has(s.invoiceLineId);
+            const isWaiting = waiting.has(s.invoiceLineId);
+            const isNew = added.has(s.invoiceLineId) && !isWaiting;
             const isIssued = at !== undefined && at.invoice.state !== 'draft';
             const out = reduced.get(s.invoiceLineId);
             const isGone = out?.isWhole === true;
             const under = [
               ...(out === undefined ? [] : [text(isGone ? 'lineOut' : 'lineLess', out)]),
               ...(s.quantity > 1 ? [text('units', { count: s.quantity })] : []),
-              ...(isNew ? [text(isIssued ? 'lineIssued' : 'lineNew')] : []),
+              ...(isMixed && isIssued
+                ? [text('lineOn', { number: at.invoice.number ?? '' })]
+                : isNew
+                  ? [text(isIssued ? 'lineIssued' : 'lineNew')]
+                  : isMixed && at !== undefined
+                    ? [text('lineDraft')]
+                    : []),
+              ...(isWaiting ? [text('lineWaits')] : []),
             ];
             return (
               <li

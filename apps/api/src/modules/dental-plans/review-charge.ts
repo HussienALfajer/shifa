@@ -81,10 +81,10 @@ export async function chargeReviewed(
 export async function pricesOfReview(
   tx: Tx,
   of: Pick<Charging, 'clock' | 'chart'>,
-  { row, work }: ReviewOn,
+  { row, work, pricedIn }: ReviewOn,
 ): Promise<ReviewPrice[]> {
   if (!work) throw new Error('a row to charge without its work');
-  const { ids, as } = await chargeableAs(tx, of, { row, work }, row.branchId);
+  const { ids, as } = await chargeableAs(tx, of, { row, work }, pricedIn);
   return ids.flatMap((id) => {
     const found = as(id);
     if (!found) return [];

@@ -86,6 +86,8 @@ export function ReducedInvoice({
   const { excess } = latest;
   const back = receipt === undefined ? [] : handedBack(receipt);
   const kept = receipt?.toCredit ?? null;
+  // What reductions before this one gave back, or kept as credit: their receipts are in the drawer.
+  const before = reductions.flatMap((r) => (r.id !== latest.id && r.excess ? [r.excess] : []));
   const print = async () => {
     setLost(false);
     setBusy(true);
@@ -154,10 +156,19 @@ export function ReducedInvoice({
             money({
               ...totals.paid,
               // What was handed back, or kept as credit, is of the invoice no more.
-              minor: String(BigInt(totals.paid.minor) + BigInt(excess?.amount.minor ?? 0)),
+              minor: String(
+                [...before, ...(excess ? [excess] : [])].reduce(
+                  (n, e) => n + BigInt(e.amount.minor),
+                  BigInt(totals.paid.minor),
+                ),
+              ),
             }),
             false,
           ],
+          ...before.map(
+            (e) =>
+              [text(e.as === 'refund' ? 'refunded' : 'credited'), money(e.amount), false] as const,
+          ),
           ...back.map((m) => [text('refunded'), money(m), false] as const),
           ...(excess?.as === 'credit'
             ? [[text('credited'), money(excess.amount), false] as const]

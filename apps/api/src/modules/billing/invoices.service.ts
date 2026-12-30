@@ -4,6 +4,7 @@
 //   service comes first, in its currency; an open draft of the same appointment, else its
 //   issued or paid invoice, is answered instead of a second; `commandId` replays;
 // * `read`: `billing.view` in its branch (404 otherwise, and a doctor's not-own patient);
+//   one whose lines name teeth writes who saw them (`invoice-read.ts`);
 // * `update`: a draft's lines and discounts with `expectVersion` (409 `stale` with the invoice);
 //   lines keep the price they were added at; a discount above the clinic's limit needs
 //   `billing.discount.above_limit` (403 `discount_above_limit`) and a reason code; a doctor never
@@ -49,6 +50,7 @@ import {
   typeService,
 } from './invoice-drafts.ts';
 import { issueDraft } from './invoice-issue.ts';
+import { invoiceViewRow, writeInvoiceView } from './invoice-read.ts';
 import type { Discount } from './invoice-rules.ts';
 import {
   type BranchMoney,
@@ -153,12 +155,19 @@ export class BillingInvoicesService {
     });
   }
 
-  read(who: Who, id: string): Promise<Invoice> {
-    return this.tenants.run(who.scope, async (tx) => {
+  async read(who: Who, id: string, requestId: string): Promise<Invoice> {
+    const support = who.scope.readOnly === true;
+    const { view, seen } = await this.tenants.run(who.scope, async (tx) => {
       const row = await this.#found(tx, id);
       await readReach(tx, who, row);
-      return this.#view(tx, row);
+      const view = await this.#view(tx, row);
+      const seen = await invoiceViewRow(tx, who, view, { clock: this.clock, requestId });
+      if (seen && !support) await writeInvoiceView(tx, who, seen);
+      return { view, seen };
     });
+    // A support session's transaction is READ ONLY: its row follows, before the answer is sent.
+    if (seen && support) await this.tenants.recordRead(who.scope, seen);
+    return view;
   }
 
   update(who: Who, id: string, body: UpdateInvoiceRequest, requestId: string): Promise<Invoice> {
