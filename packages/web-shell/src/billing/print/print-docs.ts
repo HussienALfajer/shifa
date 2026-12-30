@@ -282,6 +282,11 @@ const INSTALLMENT_MARK = {
   upcoming: 'prtMarkUpcoming',
 } as const satisfies Record<'paid' | 'due' | 'overdue' | 'upcoming', BillingKey>;
 
+const less = <M extends { minor: string }>(total: M, by: { minor: string }): M => ({
+  ...total,
+  minor: String(BigInt(total.minor) - BigInt(by.minor)),
+});
+
 /** The invoice on A5, with its plan when it has one (improvement 13). */
 export function invoiceDoc(text: BillingText, p: InvoicePrint): PrintDoc {
   const zone = p.timeZone;
@@ -355,6 +360,22 @@ export function invoiceDoc(text: BillingText, p: InvoicePrint): PrintDoc {
             },
           ]),
       { kind: 'row', label: text('prtTotal'), value: amountText(text, t.total), strong: true },
+      // Every line stays as it was issued: what left it is said between the total and what was paid.
+      ...(p.reduced === null
+        ? []
+        : [
+            {
+              kind: 'row' as const,
+              label: text('prtReduced'),
+              value: amountText(text, abs(p.reduced)),
+            },
+            {
+              kind: 'row' as const,
+              label: text('prtTotalAfter'),
+              value: amountText(text, less(t.total, p.reduced)),
+              strong: true,
+            },
+          ]),
       { kind: 'row', label: text('prtPaid'), value: amountText(text, t.paid) },
       {
         kind: 'row',

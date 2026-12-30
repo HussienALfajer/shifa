@@ -47,6 +47,7 @@ export { mayRelease, releaseView } from './release-views.ts';
 export { DENTAL_PACK, isDentist } from './teeth-access.ts';
 export { ageOn, mouthOfChart } from './teeth-mouth.ts';
 export { listenerOf } from './teeth-release.service.ts';
+export { saidByRecords } from './teeth-store.ts';
 export {
   endSharing,
   type HealthAnswers as ToldAnswers,

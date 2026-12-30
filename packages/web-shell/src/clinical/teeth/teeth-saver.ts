@@ -5,58 +5,61 @@
 //   shown on the mouth, and sent in its order. One without an answer is sent again as it was.
 // * A tooth another person wrote on since is refused: the two wait for a choice (`clash.ts`), and
 //   until then nothing more is recorded on that tooth. The others go on.
+// * What work is charged as is asked where the server cannot tell (B-02-08): the command waits for the
+//   answer and goes again under its own id; «إلغاء» takes it back. One made where no question can be
+//   shown is never asked about: the server records it, and what is not clear waits for review.
 // * A visit signed meanwhile, or a right that was taken away, takes nothing more: what was not sent
 //   stays, to be read.
 import type { Schemas } from '@shifa/api-client-ts';
 import type { Decision, Mouth, Refusal } from '@shifa/dental-chart';
+import { type Choices, type Keep, type KeptClash, stepsOf, withClash } from './clash.ts';
 import {
-  type Choices,
-  type Keep,
-  type KeptClash,
-  stepsOf,
-  theirsOf,
-  withClash,
-  writersOf,
-} from './clash.ts';
-import {
+  charges,
   type Draft,
   decideHere,
   namedTeeth,
   type Queued,
   queued,
   recordOf,
-  sharesTooth,
   stepsIn,
+  type ToothCharge,
   type Writer,
   wireOf,
 } from './command.ts';
+import { Retry } from './retry.ts';
 import { type Fact, isBehind, joined, type MouthRead, type ServerMouth } from './server-mouth.ts';
+import {
+  askedOf,
+  asWork,
+  chargedIn,
+  clashedBy,
+  isTakenBack,
+  refusalOf,
+  refusedOf,
+  restoredQueue,
+  shownClashes,
+  stateOf,
+  type Told,
+  undoesOnly,
+  withoutCommand,
+} from './teeth-queue.ts';
 import type {
+  AskedCharge,
+  Charged,
   Checked,
   KeptRefusal,
   KeptTeeth,
-  TeethAnswer,
   TeethEnd,
-  TeethState,
+  TeethSaverOptions,
   TeethView,
   Undone,
   Written,
 } from './teeth-view.ts';
 
-type Body = Schemas['WriteTeethRequest'];
 type Result = Schemas['WriteTeethResult'];
-type RefusedCommand = Schemas['RefusedToothCommand'];
 
-export interface TeethSaverOptions {
-  visitId: string;
-  /** Who writes here, by the name that is shown; asked for when it may not have come yet. */
-  me: string | (() => string);
-  send: (body: Body) => Promise<TeethAnswer>;
-  /** The visit after an answer that wrote on it. */
-  onVisit?: (visit: Result['visit']) => void;
-}
+export type { TeethSaverOptions } from './teeth-view.ts';
 
-export const TEETH_TIMES = { retryMs: 2000, retryMaxMs: 60_000 } as const;
 /** The contract's `TEETH_RULES.commandsMax`. */
 const BATCH = 50;
 const NO_FACTS = new Map<string, never>();
@@ -78,6 +81,8 @@ export class TeethSaver {
   #steps: readonly Queued[] = [];
   /** Sent once at least: they go again as they are. */
   readonly #sent = new Set<string>();
+  #asked: ReadonlyMap<string, AskedCharge> = NO_FACTS;
+  #charged: ReadonlyMap<string, Charged> = NO_FACTS;
   #mouth: Mouth | null = null;
   /** Of the events that wait. */
   #facts: ReadonlyMap<string, Fact> = NO_FACTS;
@@ -90,8 +95,7 @@ export class TeethSaver {
   #left = false;
   #behind = false;
   #savedAt: string | null = null;
-  #retry: number = TEETH_TIMES.retryMs;
-  #timer: ReturnType<typeof setTimeout> | null = null;
+  readonly #retry = new Retry(() => void this.flush());
   #view: TeethView;
 
   constructor(options: TeethSaverOptions) {
@@ -122,7 +126,7 @@ export class TeethSaver {
     return () => {
       this.#open = false;
       this.#left = true;
-      this.#stopTimer();
+      this.#retry.stop();
     };
   }
 
@@ -139,24 +143,17 @@ export class TeethSaver {
 
   /** What is to be kept on the device now; null when the server has everything. */
   kept(): KeptTeeth | null {
-    if (!this.unsaved) return null;
-    return { queue: this.#queue, clashes: this.#clashes, refused: this.#refused };
+    const all = { queue: this.#queue, clashes: this.#clashes, refused: this.#refused };
+    return this.unsaved ? all : null;
   }
 
   /** Takes back what the device held, before what was recorded here meanwhile. */
   restore({ queue, clashes, refused }: KeptTeeth): void {
-    const known = new Set(this.#queue.map((q) => q.commandId));
-    const before = queue.filter((q) => !known.has(q.commandId));
-    const since = this.#queue.map((q) => {
-      if (this.#sent.has(q.commandId)) return q;
-      const ids = before.filter((b) => sharesTooth(b, q.teeth)).map((b) => b.commandId);
-      return { ...q, after: [...ids, ...q.after] };
-    });
+    const { before, since } = restoredQueue(queue, this.#queue, this.#sent);
     this.#queue = [...before, ...since];
     this.#steps = [...stepsIn(before), ...this.#steps];
     for (const clash of clashes) this.#clashes = withClash(this.#clashes, clash);
-    const told = new Set(this.#refused.map((r) => r.commandId));
-    this.#refused = [...refused.filter((r) => !told.has(r.commandId)), ...this.#refused];
+    this.#refused = refusedOf(refused, this.#refused);
     this.#replay();
   }
 
@@ -207,19 +204,32 @@ export class TeethSaver {
     const decided = decideHere(mouth, draft, commandId, writer);
     if ('refused' in decided) return decided;
     // Another wrote on the record after it: theirs is not taken back from here.
-    const by = new Map(mouth.events.map((e) => [e.id, e.commandId]));
-    const isOwn = decided.events.every(
-      (e) => e.kind !== 'undone' || by.get(e.undoes) === last.commandId,
-    );
-    if (!isOwn || held.length > 0) {
+    if (!undoesOnly(mouth, decided.events, last.commandId) || held.length > 0) {
       return { refused: { code: 'impossible', reason: 'changed_elsewhere' } };
     }
     this.#steps = this.#steps.slice(0, -1);
     const teeth = [...new Set([...last.teeth, ...decided.teeth])];
-    this.#shown(decided, this.#put({ commandId, draft, teeth }));
+    this.#shown(decided, this.#put({ commandId, draft, teeth, undoes: last.commandId }));
     this.#publish();
     void this.flush();
     return { undone: last };
+  }
+
+  /** What the work is charged as; null: it is not recorded after all. */
+  answer(commandId: string, charges: readonly ToothCharge[] | null): void {
+    if (!this.#asked.has(commandId)) return;
+    this.#asked = new Map([...this.#asked].filter(([id]) => id !== commandId));
+    if (charges === null) this.#forget(commandId);
+    else this.#queue = this.#queue.map((q) => (q.commandId === commandId ? { ...q, charges } : q));
+    this.#replay();
+    void this.flush();
+  }
+
+  /** It is not recorded, and nothing here knows it any more. */
+  #forget(commandId: string): void {
+    const { queue, gone } = withoutCommand(this.#queue, commandId);
+    this.#queue = queue;
+    this.#steps = this.#steps.filter((q) => !gone.has(q.commandId));
   }
 
   choices(clash: KeptClash): Choices {
@@ -259,19 +269,20 @@ export class TeethSaver {
     this.#queue = [];
     this.#clashes = [];
     this.#refused = [];
+    this.#asked = NO_FACTS;
     this.#replay();
   }
 
   /** Sends all that waits, and says how it ended. */
   async flush(): Promise<TeethEnd> {
-    this.#stopTimer();
+    this.#retry.stop();
     // One on its way may have begun without the connection that is back now: then it is tried again.
     let isEarlier = this.#running !== null;
     for (;;) {
       this.#running ??= this.#run().finally(() => {
         this.#running = null;
         this.#publish();
-        if (this.#waiting && this.#open && this.#closed === null) this.#later();
+        if (this.#waiting && this.#open && this.#closed === null) this.#retry.later();
       });
       const end = await this.#running;
       const again = end === 'failed' && isEarlier && this.#closed === null;
@@ -285,25 +296,31 @@ export class TeethSaver {
   /** Back online: what waits goes now. */
   wake(): void {
     if (this.#queue.length === 0 || this.#closed !== null) return;
-    this.#retry = TEETH_TIMES.retryMs;
+    this.#retry.reset();
     void this.flush();
   }
 
   async #run(): Promise<TeethEnd> {
     for (;;) {
-      const batch = this.#queue.slice(0, this.#batch);
-      if (batch.length === 0) return this.#end();
+      if (this.#queue.length === 0) return this.#end();
       if (this.#closed !== null || this.#left) return 'failed';
+      // What is asked about, and all that was done after it, wait for the answer.
+      const at = this.#queue.findIndex((q) => this.#asked.has(q.commandId));
+      const batch = this.#queue.slice(0, at === -1 ? this.#batch : Math.min(at, this.#batch));
+      if (batch.length === 0) return 'failed';
       this.#waiting = false;
       for (const { commandId } of batch) this.#sent.add(commandId);
-      const answer = await this.#options.send({ commands: batch.map(wireOf) });
+      const asks = this.#options.asks?.() ?? false;
+      const answer = await this.#options.send({ commands: batch.map((q) => wireOf(q, asks)) });
       if (answer.kind === 'none') {
         this.#waiting = true;
         return 'failed';
       }
-      this.#retry = TEETH_TIMES.retryMs;
-      if (answer.kind === 'refused') this.#closed = answer.code;
-      else if (answer.kind === 'unreadable') this.#findUnreadable(batch);
+      this.#retry.reset();
+      if (answer.kind === 'refused') {
+        this.#closed = answer.code;
+        this.#asked = NO_FACTS;
+      } else if (answer.kind === 'unreadable') this.#findUnreadable(batch);
       else this.#take(batch, answer.result);
       this.#replay();
     }
@@ -347,30 +364,34 @@ export class TeethSaver {
         continue;
       }
       if (no.code === 'earlier_missing' && !isStuck) continue;
+      if (no.code === 'needs_charge') {
+        const asked = [own.commandId, askedOf(own, no, this.#mouth)] as const;
+        if (isTakenBack(this.#queue, own)) this.#forget(own.commandId);
+        else this.#asked = new Map([...this.#asked, asked]);
+        continue;
+      }
+      if (no.code === 'needs_consent_answer') {
+        // Until its question is built (B-02-10) it goes as work of a device that cannot ask: recorded,
+        // with the consent as it stands.
+        this.#queue = this.#queue.map((q) => (q === own ? { ...q, quiet: true } : q));
+        continue;
+      }
       gone.add(no.commandId);
       this.#steps = this.#steps.filter((q) => q.commandId !== no.commandId);
       this.#refuse(own, no);
     }
     this.#queue = this.#queue.filter((q) => !gone.has(q.commandId));
     this.#options.onVisit?.(visit);
+    const charged = chargedIn(applied, all);
+    if (charged.length === 0) return;
+    this.#charged = new Map([...this.#charged, ...charged]);
+    this.#options.onCharged?.();
   }
 
-  #refuse(
-    own: Queued,
-    { code, reason, tooth, teeth }: Omit<RefusedCommand, 'commandId' | 'recordIds'>,
-  ): void {
-    if (code === 'stale_tooth') {
-      this.#clashes = withClash(this.#clashes, { teeth, mine: [own] });
-      return;
-    }
-    const before = this.#clashes.find((c) => c.mine.some((q) => own.after.includes(q.commandId)));
-    if (code === 'earlier_refused' && before) {
-      this.#clashes = withClash(this.#clashes, { teeth: before.teeth, mine: [own] });
-      return;
-    }
-    const { commandId, draft } = own;
-    const about = teeth.length > 0 ? teeth : own.teeth;
-    this.#refused = [...this.#refused, { commandId, code, reason, tooth, teeth: about, draft }];
+  #refuse(own: Queued, told: Told): void {
+    const clashes = clashedBy(this.#clashes, own, told);
+    if (clashes === null) this.#refused = [...this.#refused, refusalOf(own, told)];
+    else this.#clashes = clashes;
   }
 
   /** Those of the teeth on which a choice is waited for. */
@@ -385,12 +406,14 @@ export class TeethSaver {
   }
 
   #put(
-    step: Pick<Queued, 'commandId' | 'draft' | 'teeth'>,
+    { undoes, ...step }: Pick<Queued, 'commandId' | 'draft' | 'teeth' | 'undoes'>,
     deviceTime?: string,
     ofChoice = false,
   ): Queued {
     const server = this.#server?.mouth ?? { versions: new Map<number, number>() };
-    const own = queued(step, server, this.#queue, deviceTime, ofChoice);
+    const made = queued(step, server, this.#queue, deviceTime, ofChoice);
+    const said = asWork(made, this.#mouth, this.#options.asks?.() === true);
+    const own = undoes === undefined ? said : { ...said, undoes };
     this.#queue = [...this.#queue, own];
     return own;
   }
@@ -422,28 +445,6 @@ export class TeethSaver {
     this.#facts = new Map([...this.#facts, ...events.map((e) => [e.id, fact] as const)]);
   }
 
-  #later(): void {
-    this.#stopTimer();
-    const wait = this.#retry;
-    this.#retry = Math.min(wait * 2, TEETH_TIMES.retryMaxMs);
-    this.#timer = setTimeout(() => {
-      this.#timer = null;
-      void this.flush();
-    }, wait);
-  }
-  #stopTimer(): void {
-    if (this.#timer !== null) clearTimeout(this.#timer);
-    this.#timer = null;
-  }
-
-  #state(): TeethState {
-    const count = this.#queue.length;
-    if (this.#closed !== null) return { kind: 'closed', code: this.#closed, count };
-    if (this.#clashes.length > 0) return { kind: 'conflict', count: this.#clashes.length };
-    if (count > 0) return { kind: this.#waiting ? 'waiting' : 'sending', count };
-    if (this.#refused.length > 0) return { kind: 'refused', count: this.#refused.length };
-    return { kind: 'saved', at: this.#savedAt };
-  }
   #draw(): TeethView {
     const server = this.#server;
     return {
@@ -451,14 +452,20 @@ export class TeethSaver {
       read: this.#read,
       facts: this.#factsNow(),
       visits: server?.visits ?? NO_FACTS,
-      state: this.#state(),
-      clashes: this.#clashes.map((c) => ({
-        ...c,
-        by: server ? writersOf(c, server) : [],
-        theirs: server ? theirsOf(c, server) : [],
-      })),
+      state: stateOf({
+        closed: this.#closed,
+        clashes: this.#clashes.length,
+        queued: this.#queue.length,
+        refused: this.#refused.length,
+        isWaiting: this.#waiting,
+        savedAt: this.#savedAt,
+      }),
+      clashes: shownClashes(this.#clashes, server),
       refusals: this.#refused,
       canUndo: this.#steps.length > 0 && this.#writer() !== null,
+      asks: this.#closed === null ? [...this.#asked.values()] : [],
+      charged: this.#charged,
+      works: new Set(this.#queue.flatMap((q) => (charges(q) ? [q.commandId] : []))),
     };
   }
   #factsNow(): ReadonlyMap<string, Fact> {

@@ -1,17 +1,14 @@
 // «إيقاف الخطة» (slice B-02-03; spec B-02a criterion 10; design/screens/dental-plans/stop-light): the whole
-// of it, or some of its treatments, with why. Nothing is charged from a plan yet, so no invoice changes.
-import { Checkbox, Input, Select, useToast } from '@shifa/ui';
+// of it, or some of its treatments, with why. Only what is on no invoice, so none changes: what is charged
+// and waits is taken off by «إيقاف الخطة» with its reduction (slice B-02-08; charging/stop-page.tsx).
+import { Checkbox, useToast } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Line } from './ask.tsx';
-import type { Plan } from './draft.ts';
+import { type Plan, waitsCharged } from './draft.ts';
 import type { PlanWords } from './place.ts';
+import { ReasonFields, useReason } from './reason.tsx';
 import { type Said, SaidCallout } from './said.tsx';
 import type { PlansPage } from './use-plans.ts';
-
-const REASONS = ['travelled', 'changed', 'impossible', 'other'] as const;
-type Reason = (typeof REASONS)[number];
-/** The contract's limit. */
-const REASON_MAX = 500;
 
 export function StopDialog({
   page,
@@ -32,14 +29,17 @@ export function StopDialog({
   const left =
     plan.offer === null
       ? []
-      : plan.items.filter((i) => i.allowed.includes('stop') && i.state !== 'declined');
+      : plan.items.filter(
+          (i) => i.allowed.includes('stop') && i.state !== 'declined' && i.charged === null,
+        );
+  // Something charged still waits: the plan goes on with it.
+  const keeps = plan.items.some(waitsCharged);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
-  const [reason, setReason] = useState<Reason | null>(null);
-  const [own, setOwn] = useState('');
+  const reason = useReason(text);
   const [said, setSaid] = useState<Said | null>(null);
   const chosen = left.filter((i) => !off.has(i.id));
-  const isWhole = off.size === 0;
-  const why = reason === null ? '' : reason === 'other' ? own.trim() : text(`stop_${reason}`);
+  const isWhole = off.size === 0 && !keeps;
+  const { why } = reason;
   const count = chosen.length;
 
   const stop = async () => {
@@ -74,7 +74,7 @@ export function StopDialog({
   return (
     <Ask
       title={text('stopTitle')}
-      about={text('stopText')}
+      about={plan.items.some((i) => i.charged !== null) ? undefined : text('stopText')}
       ok={isWhole ? text('stopPlan') : text('stopItemOk', { count })}
       off={!online || why === '' || (!isWhole && count === 0)}
       danger
@@ -83,7 +83,7 @@ export function StopDialog({
       onClose={onClose}
       text={text}
     >
-      {left.length > 1 && (
+      {(left.length > 1 || keeps) && (
         <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
           <legend className="p-0 text-body leading-heading font-medium">{text('stopWhich')}</legend>
           {left.map((i) => (
@@ -103,29 +103,14 @@ export function StopDialog({
           ))}
         </fieldset>
       )}
-      <Select
+      <ReasonFields
+        of={reason}
         label={text('reason')}
-        required
-        items={REASONS.map((r) => ({ value: r, label: text(`stop_${r}`) }))}
-        value={reason}
-        onValueChange={(next) => {
+        text={text}
+        onChange={() => {
           setSaid(null);
-          setReason(next as Reason | null);
         }}
       />
-      {reason === 'other' && (
-        <Input
-          label={text('stopOther')}
-          required
-          dir="auto"
-          maxLength={REASON_MAX}
-          value={own}
-          onValueChange={(next) => {
-            setSaid(null);
-            setOwn(next);
-          }}
-        />
-      )}
       <Line icon="info">
         {isWhole
           ? text('stopLine', { count: (plan.offer === null ? plan.items : left).length })

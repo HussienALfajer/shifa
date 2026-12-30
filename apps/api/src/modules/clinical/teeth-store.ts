@@ -16,7 +16,7 @@ import {
   type ToothEvent,
   type ToothValues,
 } from '@shifa/dental-chart';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 
 type Row = typeof toothEvent.$inferSelect;
 /** An event with who wrote it, and when. */
@@ -96,6 +96,25 @@ export async function eventsOf(tx: Tx, patientId: string): Promise<StoredEvent[]
     .where(eq(visit.patientId, patientId))
     .orderBy(...inOrder);
   return rows.map((r) => eventOf(r.event));
+}
+
+/** What these records say last, for a name of the work: not who may read their chart. */
+export async function saidByRecords(
+  tx: Tx,
+  recordIds: readonly string[],
+): Promise<Map<string, Pick<StoredEvent, 'tooth' | 'area'> & { readonly values: ToothValues }>> {
+  if (recordIds.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(toothEvent)
+    .where(and(inArray(toothEvent.recordId, [...recordIds]), isNotNull(toothEvent.item)))
+    .orderBy(asc(toothEvent.version));
+  return new Map(
+    rows.map((row) => [
+      row.recordId,
+      { tooth: row.tooth, area: row.area, values: toothValues(row) },
+    ]),
+  );
 }
 
 export async function chartHasTeeth(tx: Tx, patientId: string): Promise<boolean> {

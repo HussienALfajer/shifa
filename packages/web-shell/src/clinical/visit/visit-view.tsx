@@ -6,10 +6,14 @@ import { Tab, TabList, Tabs } from '@shifa/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
-import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { TeethNotSigned } from '../../patient-app/release/teeth-card.tsx';
 import { useTeethSending } from '../../patient-app/release/use-teeth-sending.tsx';
 import { holds } from '../../patients/data.ts';
+import { AskCharge } from '../charging/ask-charge.tsx';
+import { useInvoicesAgain } from '../charging/invoices.ts';
+import { VisitAccount } from '../charging/visit-account.tsx';
+import { VisitMoneyOf } from '../charging/visit-money.tsx';
+import { PatientSex } from '../charging/words.ts';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
@@ -18,7 +22,6 @@ import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { InPlans } from '../plans/in-plans.tsx';
-import { ReleasePlans } from '../plans/release-plans.tsx';
 import { VisitPlans } from '../plans/visit-plans.tsx';
 import { usePlansText } from '../plans/words.ts';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
@@ -32,7 +35,6 @@ import { TeethTab } from '../teeth/teeth-tab.tsx';
 import { TEETH_SECTION, useTeethNote } from '../teeth/use-teeth-note.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
 import { sectionTitle, useClinicalText } from '../text.ts';
-import { AddendaCard } from './addenda.tsx';
 import { FollowUpCard } from './follow-up-card.tsx';
 import { LeaveQuestion } from './leave.tsx';
 import { useNext } from './next-button.tsx';
@@ -40,6 +42,7 @@ import { NoteCard } from './note-card.tsx';
 import { UnsavedText, VisitNotices } from './notices.tsx';
 import { FromFileCard, ReadNote } from './read-cards.tsx';
 import { ServicesCard } from './services-card.tsx';
+import { SignedCards } from './signed-cards.tsx';
 import { useKept, useNote, useNoteView, useVisitSignals } from './use-note.ts';
 import { useSigning } from './use-signing.ts';
 import { subjectOf, useTeethOf, type VisitTab } from './use-teeth-of.ts';
@@ -70,6 +73,7 @@ export function VisitView({
   const kept = useKept(visit, saver);
   const view = useNoteView(saver);
   const { reread, during, filesChanged, papersChanged } = useVisitSignals(tenantId, visit, saver);
+  const invoicesAgain = useInvoicesAgain(tenantId);
   const refused = view.state.kind === 'refused';
   const writing = visit.allowed.includes('edit_note') && !refused;
   const conflict = view.sections.some((s) => s.conflict !== null);
@@ -84,6 +88,10 @@ export function VisitView({
     during,
     made: (version) => {
       saver.made(version);
+    },
+    charged: () => {
+      papersChanged();
+      invoicesAgain();
     },
   });
   const { teeth, rec, reading } = dental;
@@ -174,6 +182,8 @@ export function VisitView({
   const { text: words } = dental;
   const day = onTeeth ? reading.day : null;
   const subject = subjectOf({ tenantId, visit, online, onChanged: filesChanged });
+  // What is charged comes of what is done on the teeth: beside them, and on no day but today's.
+  const hasAccount = (visit.teeth === 'record' || visit.teeth === 'read') && day === null;
   const teethHere =
     visit.teeth === 'record' || visit.teeth === 'read'
       ? (teeth.view.mouth?.teeth ?? teethAtAge(visit.patient.age.years))
@@ -245,22 +255,27 @@ export function VisitView({
       {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
       {hasTeeth && (
         <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
-          <InPlans
-            of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
-            enabled={visit.teeth === 'record' || visit.teeth === 'read'}
-            view={reading.page.view}
-          >
-            <TeethTab
-              reading={reading}
-              subject={subject}
-              rec={rec}
-              text={words}
-              phone={dental.phone}
-              active={onTeeth}
-              alerts={visit.alerts}
-              favourites={dental.favourites}
-            />
-          </InPlans>
+          <PatientSex value={visit.patient.sex}>
+            <InPlans
+              of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
+              enabled={visit.teeth === 'record' || visit.teeth === 'read'}
+              view={reading.page.view}
+            >
+              <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
+                <TeethTab
+                  reading={reading}
+                  subject={subject}
+                  account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
+                  rec={rec}
+                  text={words}
+                  phone={dental.phone}
+                  active={onTeeth}
+                  alerts={visit.alerts}
+                  favourites={dental.favourites}
+                />
+              </VisitMoneyOf>
+            </InPlans>
+          </PatientSex>
         </div>
       )}
       {hasTeeth && (
@@ -305,21 +320,7 @@ export function VisitView({
           ) : (
             <ReadNote visit={visit} />
           )}
-          {visit.state === 'signed' && (
-            <AddendaCard visit={visit} online={online} onAdded={around} />
-          )}
-          {visit.state === 'signed' && (
-            <ReleaseCards
-              tenantId={tenantId}
-              visit={visit}
-              online={online}
-              read={sending.read}
-              onSendTeeth={sending.open}
-            />
-          )}
-          {visit.state === 'signed' && visit.teeth !== null && (
-            <ReleasePlans tenantId={tenantId} visit={visit} online={online} />
-          )}
+          <SignedCards {...{ tenantId, visit, online, around, sending }} />
           {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
           <DiagnosesCard
             tenantId={tenantId}
@@ -407,6 +408,7 @@ export function VisitView({
           }}
         />
       )}
+      <AskCharge visit={visit} teeth={teeth} onTaken={rec.say} />
       {sending.dialog}
       {leaving}
     </div>

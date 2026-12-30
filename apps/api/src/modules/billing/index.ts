@@ -13,6 +13,7 @@ export {
   rulesOf,
   ruleWire,
 } from './commission-store.ts';
+export { creditBalance } from './credit-store.ts';
 export {
   holdCurrencies,
   type ListedTreatment,

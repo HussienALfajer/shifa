@@ -67,7 +67,12 @@ export function CurrencyAndDiscount({
   const [value, setValue] = useState<number | null>(null);
   const [reason, setReason] = useState<DiscountReasonCode | null>(inv.discountReasonCode);
   const others = enabled.filter((c): c is Currency => isCurrency(c) && c !== inv.currency);
-  const canChange = editable && !inv.currencyLocked && others.length > 0;
+  const canChange =
+    editable &&
+    !inv.currencyLocked &&
+    others.length > 0 &&
+    // A treatment is charged in the currency it was priced in.
+    inv.lines.every((l) => l.treatment === null);
 
   const typedMinor = kind === 'amount' ? minorOf(inv.currency, value) : null;
   const typedPct =

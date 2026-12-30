@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import type { Alert } from '../alerts.tsx';
+import { PlanMoney } from '../charging/plan-money.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { booksPlansOf } from './book-from-plan.tsx';
 import type { PatientPlans } from './data.ts';
@@ -95,7 +96,15 @@ export function PlansTab({
   const since = sinceRead(teeth, data);
   const isBehind = page.isBehind || since !== '';
   const [isAsking, setAsking] = useState(false);
-  const isQuiet = !isAsking && open === null && busy === null;
+  // An agreement or a stop is asked in the place of the plan: it stays the one in front.
+  const planOn = plan?.id;
+  const { choose } = page;
+  const [isMoney, setMoney] = useState(false);
+  const onMoney = (is: boolean) => {
+    if (is && planOn !== undefined) choose(planOn);
+    setMoney(is);
+  };
+  const isQuiet = !isAsking && !isMoney && open === null && busy === null;
   const asked = useRef('');
   const saver = teeth?.saver;
   useEffect(() => {
@@ -160,7 +169,7 @@ export function PlansTab({
       startIcon="plus"
       variant={word === 'newPlan' ? 'primary' : 'secondary'}
       size={word === 'newPlan' ? 'md' : 'sm'}
-      disabled={!online || busy !== null}
+      disabled={!online || busy !== null || isMoney}
       onClick={() => void openMake()}
     >
       {text(word)}
@@ -185,6 +194,7 @@ export function PlansTab({
             {plans.length > 1 && (
               <Button
                 size="sm"
+                disabled={isMoney}
                 onClick={() => {
                   setOpen('others');
                 }}
@@ -217,14 +227,25 @@ export function PlansTab({
           </CardBody>
         </Card>
       ) : (
-        <PlanView
+        <PlanMoney
           key={plan.id}
-          {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed, online }}
-          patient={patient}
-          books={!isOff && booksPlansOf(session, plan.branchId)}
-          isBehind={isBehind}
-          onAsking={setAsking}
-        />
+          {...{ plan, words, tenantId, zone, online, isOff }}
+          sex={patient.sex}
+          isReading={busy !== null}
+          disabled={busy !== null || page.conflict !== null}
+          hasAccount={plan.offer !== null}
+          reread={async () => (await reread()) !== null}
+          onMoney={onMoney}
+        >
+          {(money) => (
+            <PlanView
+              {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed }}
+              {...{ patient, online, isBehind, money }}
+              books={!isOff && booksPlansOf(session, plan.branchId)}
+              onAsking={setAsking}
+            />
+          )}
+        </PlanMoney>
       )}
       {open === 'make' && branchId !== null && (
         <MakeDialog

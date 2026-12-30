@@ -10,6 +10,7 @@ import {
   PlanAgreed,
   PlanStoppedCharged,
   ReviewDone,
+  ReviewPrices,
   Reviews,
   StopPreview,
   type ToothRefusalCode,
@@ -338,6 +339,10 @@ export const reviewsNow = async (...asked: Parameters<typeof reviewsRaw>) =>
 /** What waits of a patient, as `cookie` reads it. */
 export const reviewsFor = async (w: ChargeWorld, patientId: string, cookie?: string) =>
   (await reviewsNow(w, '', cookie)).rows.filter((r) => r.patient.id === patientId);
+export const pricesRaw = (w: ChargeWorld, id: string, cookie = w.accountant.cookie) =>
+  get(w.world.app, `/billing/reviews/${id}/prices`, cookie);
+export const pricesNow = async (...asked: Parameters<typeof pricesRaw>) =>
+  ReviewPrices.parse(okBody(await pricesRaw(...asked))).items;
 export const endRaw = (w: ChargeWorld, id: string, body: Body, cookie = w.accountant.cookie) =>
   post(w.world.app, `/billing/reviews/${id}/end`, { commandId: randomUUID(), ...body }, cookie);
 export const ended = async (...asked: Parameters<typeof endRaw>) =>

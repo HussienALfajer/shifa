@@ -17,10 +17,12 @@ class EndReviewRequest {
     required this.commandId,
     required this.how,
     this.currency,
+    this.excess,
     this.excessAs,
     this.price,
     this.reason,
     this.serviceId,
+    this.units,
   });
 
   factory EndReviewRequest.fromJson(Map<String, Object?> json) =>
@@ -30,6 +32,8 @@ class EndReviewRequest {
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)
+  final AmountMinor? excess;
+  @JsonKey(includeIfNull: false)
   final ExcessAs? excessAs;
   final ReviewAction how;
   @JsonKey(includeIfNull: false)
@@ -38,6 +42,8 @@ class EndReviewRequest {
   final String? reason;
   @JsonKey(includeIfNull: false)
   final String? serviceId;
+  @JsonKey(includeIfNull: false)
+  final int? units;
 
   Map<String, Object?> toJson() => _$EndReviewRequestToJson(this);
 }

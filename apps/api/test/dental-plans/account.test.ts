@@ -84,7 +84,10 @@ describe('the account of a plan (criterion 16)', () => {
 
   it('of a plan with nothing agreed is empty, and one never offered is its dentist’s alone', async () => {
     const { plan, patientId } = await planOfWork(w, [['root_canal', 36, 'root_molar']], { yes: 0 });
-    expect(await accountNow(w, plan.id)).toEqual({ planId: plan.id, parts: [], invoices: [] });
+    expect(await accountNow(w, plan.id)).toEqual({
+      ...{ planId: plan.id, parts: [], invoices: [] },
+      patientCredit: { currency: 'USD', minor: '0' },
+    });
     const draft = await made(w, w.dentist.cookie, patientId, []);
     expect(refusal(await accountRaw(w, draft.id))).toEqual([404, 'not_found']);
     expect((await accountNow(w, draft.id, w.dentist.cookie)).parts).toEqual([]);

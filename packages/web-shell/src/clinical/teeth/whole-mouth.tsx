@@ -69,7 +69,6 @@ function WideAsk({
           item: draft.item,
           title: `${text(NAME[item])}: ${areaWord(text, area)}`,
           action: text('takeIt', { item: text(NAME[item]) }),
-          telling: { after: isScaling && !planned ? text('lineBill') : undefined },
         });
         onDone();
       }}

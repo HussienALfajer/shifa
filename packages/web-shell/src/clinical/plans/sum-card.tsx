@@ -4,6 +4,7 @@ import { Badge, Button, Card, CardBody, CardHeader } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { dayIn, timeIn } from '../../billing/format.ts';
+import { useChargingText } from '../charging/words.ts';
 import { numberWords } from '../documents/text.ts';
 import { Line } from './ask.tsx';
 import type { Plan, PlanDraft } from './draft.ts';
@@ -19,6 +20,10 @@ export interface SumActs {
   readonly edit: () => void;
   /** Something of it waits for an appointment, and the member books. */
   readonly books: boolean;
+  /** «اتفاق تقسيط»; null: nothing of it can be agreed on, or not by this member. */
+  readonly agree: (() => void) | null;
+  /** Something charged waits, so the stop reduces its invoice. */
+  readonly stops: boolean;
   /** Waiting for an answer, or without a connection. */
   readonly disabled: boolean;
 }
@@ -54,10 +59,20 @@ export function saidWords(
   });
 }
 
+/** The dentist's and reception's. */
+export function AgreeButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  const text = useChargingText();
+  return (
+    <Button startIcon="wallet-money" disabled={disabled} onClick={onClick}>
+      {text('agree')}
+    </Button>
+  );
+}
+
 function Acts({
   plan,
   isEditing,
-  acts: { ask, edit, books, disabled },
+  acts: { ask, edit, books, agree, stops, disabled },
   words: { text },
 }: {
   plan: Plan;
@@ -102,6 +117,7 @@ function Acts({
           {text('bookFromPlan')}
         </Button>
       )}
+      {agree !== null && !isEditing && <AgreeButton disabled={disabled} onClick={agree} />}
       {renews && (
         <Button
           variant="primary"
@@ -129,7 +145,7 @@ function Acts({
           {text('recordAnswer')}
         </Button>
       )}
-      {allowed.includes('stop') && (offer === null || !isEditing) && (
+      {(stops || allowed.includes('stop')) && (offer === null || !isEditing) && (
         <Button variant="ghost" disabled={disabled} onClick={press('stop')}>
           {text('stopPlan')}
         </Button>

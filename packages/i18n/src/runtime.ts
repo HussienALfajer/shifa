@@ -9,9 +9,11 @@ import { FORMAT_LOCALE } from './format-locale.ts';
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 // A-06-10: the billing screens' words.
 import billing from './locales/ar/billing.json' with { type: 'json' };
+// A-07-11: the visit, its addenda and «عباراتي».
+// B-02-08: charging what was done, agreements, a plan's account, stopping and the review list.
+import charging from './locales/ar/charging.json' with { type: 'json' };
 // A-11b-06: the clinic's side of the patient app: «حساب المريض», what a patient sees, its settings.
 import clinicApp from './locales/ar/clinicApp.json' with { type: 'json' };
-// A-07-11: the visit, its addenda and «عباراتي».
 import clinical from './locales/ar/clinical.json' with { type: 'json' };
 // A-07-15: «الإعدادات السريرية» and admin web's «القوائم السريرية».
 import clinicalSetup from './locales/ar/clinicalSetup.json' with { type: 'json' };
@@ -80,6 +82,7 @@ const RESOURCES = {
     billing,
     clinicApp,
     clinicExport,
+    charging,
     clinical,
     clinicalSetup,
     common,
@@ -159,6 +162,7 @@ export function createI18n(): i18n {
     ns: [
       'appointments',
       'billing',
+      'charging',
       'clinical',
       'clinicalSetup',
       'common',

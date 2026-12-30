@@ -1080,6 +1080,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/reviews/{id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the work of a row may be charged as in its branch, each with its count and amount */
+        get: operations["billingReviewPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/services": {
         parameters: {
             query?: never;
@@ -12890,12 +12907,14 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             currency?: components["schemas"]["BillingCurrency"];
+            excess?: components["schemas"]["AmountMinor"];
             excessAs?: components["schemas"]["ExcessAs"] | null;
             how: components["schemas"]["ReviewAction"];
             price?: components["schemas"]["AmountMinor"];
             reason?: string;
             /** Format: uuid */
             serviceId?: string;
+            units?: number;
         };
         /** @enum {string} */
         EndedBy: "patient" | "clinic" | "system";
@@ -13819,6 +13838,7 @@ export interface components {
             /** Format: uuid */
             serviceId: string;
             source: components["schemas"]["InvoiceLineSource"];
+            teeth: components["schemas"]["ToothNumber"][];
             total: components["schemas"]["Money"];
             treatment: components["schemas"]["LineTreatment"] | null;
             unitPrice: components["schemas"]["Money"];
@@ -16424,6 +16444,7 @@ export interface components {
         PlanAccount: {
             invoices: components["schemas"]["PlanInvoice"][];
             parts: components["schemas"]["PlanAccountPart"][];
+            patientCredit: components["schemas"]["Money"];
             /** Format: uuid */
             planId: string;
         };
@@ -18553,6 +18574,16 @@ export interface components {
             state: components["schemas"]["PaperState"];
             /** Format: date-time */
             uploadedAt: string;
+        };
+        ReviewPrice: {
+            amount: components["schemas"]["Money"];
+            count: number;
+            name: string;
+            /** Format: uuid */
+            serviceId: string;
+        };
+        ReviewPrices: {
+            items: components["schemas"]["ReviewPrice"][];
         };
         ReviewRow: {
             allowed: components["schemas"]["ReviewAction"][];
@@ -25529,6 +25560,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewDone"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    billingReviewPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPrices"];
                 };
             };
             /** @description Bad request */

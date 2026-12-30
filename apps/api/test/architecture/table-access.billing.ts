@@ -64,6 +64,8 @@ export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: an invoice names the dental plan its treatments are of (B-02-07, contract row `Invoice.planName`)',
   dentalPlanItem: 'read: as dentalCharge (B-02-07)',
   dentalPlan: 'read: as dentalCharge (B-02-07)',
+  dentalDone: 'read: the teeth of a treatment’s line, of its work (B-02-08, `InvoiceLine.teeth`)',
+  dentalOfferItem: 'read: as dentalDone, of an agreement’s line before any work (B-02-08)',
   queueCommand:
     'read: one command id space, so a billing write refuses an id a queue write kept (A-06-08, backlog A-06-04b)',
   offlineCommand:

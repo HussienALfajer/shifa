@@ -99,8 +99,10 @@ export const PlanAccount = z
     planId: z.uuid(),
     /** One for each currency of the plan; none: nothing is agreed, done or charged. */
     parts: z.array(PlanAccountPart),
-    /** Oldest first, the drafts last; those voided aside. */
+    /** Oldest first, the drafts last; those voided aside, those all of it was taken off by a reduction too. */
     invoices: z.array(PlanInvoice),
+    /** The patient's credit in the clinic, not of this plan alone; in its base currency (B-02-08). */
+    patientCredit: Money,
   })
   .meta({ id: 'PlanAccount' });
 export type PlanAccount = z.infer<typeof PlanAccount>;
@@ -260,7 +262,22 @@ export const ReviewsQuery = z
   })
   .meta({ id: 'ReviewsQuery' });
 export type ReviewsQuery = z.infer<typeof ReviewsQuery>;
+/** What the work of a row may be charged as: a priced treatment, counted on this work as `charge` does. */
+export const ReviewPrice = z
+  .object({
+    serviceId: z.uuid(),
+    name: z.string(),
+    count: z.int().min(1),
+    /** Of all `count`: what is agreed with the patient for the row's own treatment, else the list's. */
+    amount: Money,
+  })
+  .meta({ id: 'ReviewPrice' });
+export type ReviewPrice = z.infer<typeof ReviewPrice>;
+export const ReviewPrices = z.object({ items: z.array(ReviewPrice) }).meta({ id: 'ReviewPrices' });
+export type ReviewPrices = z.infer<typeof ReviewPrices>;
 export const ReviewParams = z.object({ id: z.uuid() }).meta({ id: 'ReviewParams' });
+/** The row's `treatment.count` as it was shown; 409 `stale` when it is of another by now. */
+const ShownUnits = z.int().min(1).optional();
 /** `price`: of all the row's units, in minor units of `currency`, which is the treatment's. */
 const EndByCharge = z.strictObject({
   commandId: z.uuid(),
@@ -268,6 +285,7 @@ const EndByCharge = z.strictObject({
   serviceId: z.uuid(),
   price: AmountMinor.refine((s) => s.length <= 12),
   currency: BillingCurrency,
+  units: ShownUnits,
 });
 const EndByReduction = z.strictObject({
   commandId: z.uuid(),
@@ -275,6 +293,9 @@ const EndByReduction = z.strictObject({
   reason: Reason,
   /** Null: nothing was paid above what stays; else 409 `stale`. */
   excessAs: ExcessAs.nullable(),
+  /** What `excessAs` was chosen for, in the invoice's currency; 409 `stale` when it is another now. */
+  excess: AmountMinor.optional(),
+  units: ShownUnits,
 });
 const EndByLeaving = z.strictObject({
   commandId: z.uuid(),
@@ -303,6 +324,8 @@ export const EndReviewRequest = z
     reason: Reason.optional(),
     /** With `reduce`. */
     excessAs: ExcessAs.nullable().optional(),
+    excess: AmountMinor.optional(),
+    units: ShownUnits,
   })
   .superRefine((body, ctx) => {
     const { error } = endBy[body.how].safeParse(body);
@@ -378,6 +401,16 @@ export const billingReviews = defineContract({
   // 403 `branch_not_held` for a branch the member does not work in.
   request: { query: ReviewsQuery },
   responses: { 200: Reviews },
+});
+
+export const billingReviewPrices = defineContract({
+  operationId: 'billingReviewPrices',
+  method: 'GET',
+  path: '/billing/reviews/:id/prices',
+  summary: 'What the work of a row may be charged as in its branch, each with its count and amount',
+  // 409 `ended` with `reviewEnded`; 403 `forbidden` for a row that `charge` does not end.
+  request: { params: ReviewParams },
+  responses: { 200: ReviewPrices, ...failed },
 });
 
 export const billingReviewEnd = defineContract({

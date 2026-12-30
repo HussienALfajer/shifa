@@ -1,6 +1,6 @@
 # B-02-09 API: consents, their texts and the locked tablet
 
-Status: In review · Tier: T0 (signed documents, session lock, patient data) · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T0 (signed documents, session lock, patient data) · PR: auto-merge · Branch: the thread's
 Specs: [B-02c](../specs/dental/B-02c-consents.md), all criteria · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-09 · Requirements: DEN-27, CLN-22
 Needs: B-02-02, B-02-07 (the question at «تم اليوم»).
 
@@ -89,4 +89,4 @@ Older tests that follow the contract, none loosened:
 - The lists of routes, chart foreign keys (`patients/merge-steps.test.ts`), tables, grants and paths (`route-matrix.plans.ts`, `table-access.*.ts`, `tenant-access.test.ts`, `privileges*`), and the shared response fixtures: the new fields, and an answer of each new shape and error.
 
 ## Stopped at
-The second look at the fixes of the first review, then the pull request.
+Merged (PR 425).

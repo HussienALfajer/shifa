@@ -54,6 +54,8 @@ export const PLAN_ROWS: Matrix = {
   'POST /billing/plans/:id/stop/preview': refused,
   'POST /billing/plans/:id/stop': refused,
   'GET /billing/reviews': billingViewers,
+  // B-02-08: what a row's work may be charged as.
+  'GET /billing/reviews/:id/prices': refused,
   'POST /billing/reviews/:id/end': refused,
   // B-02-09: consents stay readable after the pack ends, with the chart. Nobody of the matrix holds a
   // device that is with a patient: the page answers 409 to who reads the notes, and the way back to
@@ -203,6 +205,7 @@ export const PLAN_SAMPLES: Readonly<Record<string, Sample>> = {
       ...{ reason: 'مصفوفة', excessAs: null },
     },
   }),
+  'GET /billing/reviews/:id/prices': () => ({ url: `/billing/reviews/${randomUUID()}/prices` }),
   'POST /billing/reviews/:id/end': () => ({
     url: `/billing/reviews/${randomUUID()}/end`,
     body: { commandId: randomUUID(), how: 'leave', reason: 'مصفوفة' },

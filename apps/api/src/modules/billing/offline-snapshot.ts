@@ -15,7 +15,7 @@ import type { Clock } from '../../platform/clock.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { contextIn } from './context.service.ts';
 import type { Who } from './invoice-access.ts';
-import { invoiceView, money, moneyOf } from './invoices-store.ts';
+import { invoiceForDevice, money, moneyOf } from './invoices-store.ts';
 import { branchDay, ratesNow } from './rates-store.ts';
 import { branchServices } from './services-store.ts';
 import {
@@ -191,7 +191,7 @@ export async function offlineBilling(
         .orderBy(asc(invoice.createdAt), asc(invoice.id))
     : [];
   const openInvoices = [];
-  for (const row of open) openInvoices.push(await invoiceView(tx, row, m));
+  for (const row of open) openInvoices.push(await invoiceForDevice(tx, row, m));
   const credit = await creditOf(tx, patientIds);
   const rates = await offlineRates(tx, tenantId, branchId, zone, clock);
   return {

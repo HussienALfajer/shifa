@@ -9,8 +9,11 @@ import {
   type ToothHeld,
   unitsWith,
 } from '@shifa/dental-chart';
-import { Button, IconButton } from '@shifa/ui';
-import { useInPlan } from '../plans/in-plans.tsx';
+import { Badge, Button, IconButton } from '@shifa/ui';
+import { useOnline } from '../../appointments/book/use-booking.ts';
+import { AfterDone } from '../charging/after.tsx';
+import { useChargingText } from '../charging/words.ts';
+import { useInPlan, useIsUnaccepted } from '../plans/in-plans.tsx';
 import { Answers, RecordMark } from './parts.tsx';
 import type { TeethView } from './teeth-view.ts';
 import {
@@ -47,7 +50,6 @@ export const isWhenAsked = ({ values }: ToothHeld) =>
 
 /** What can be done with a record, wherever it is shown. */
 export function actsOf(rec: Recording, text: DentalText, mouth: Mouth | null) {
-  const bill = text('lineBill');
   return {
     done: (r: ToothHeld, doneOn: string | null = null) => {
       const draft = { kind: 'mark_done' as const, recordId: r.id, doneOn, ends: [] };
@@ -55,7 +57,6 @@ export function actsOf(rec: Recording, text: DentalText, mouth: Mouth | null) {
         item: r.values.item,
         title: draftWords(text, draft, mouth),
         action: text('recordDone'),
-        telling: { after: r.values.referred ? undefined : bill },
       });
     },
     when: (r: ToothHeld, when: When) => {
@@ -71,7 +72,7 @@ export function actsOf(rec: Recording, text: DentalText, mouth: Mouth | null) {
         item: r.values.item,
         title: draftWords(text, draft, mouth),
         action: text('recordDone'),
-        telling: { after: when === 'today' ? bill : undefined, no: 'lineNotChanged' },
+        telling: { no: 'lineNotChanged' },
       });
     },
     detail: (r: ToothHeld, detail: Detail) => {
@@ -117,6 +118,9 @@ function Row({
   const details = detailsOf(text, values.item);
   const by = facts.get(record.said?.id ?? '')?.byName ?? null;
   const inPlan = useInPlan(record.id);
+  const charging = useChargingText();
+  const isUnaccepted = useIsUnaccepted(record);
+  const online = useOnline();
   const asksWhen = mine && may.includes('change') && values.status === 'existing';
   const asksDetail =
     details !== null &&
@@ -155,6 +159,11 @@ function Row({
               ...(visits.get(record.visitId)?.cancelled === true ? [text('visitCancelled')] : []),
             ].join(' · ')}
           </small>
+          {isUnaccepted && (
+            <span className="flex pt-1">
+              <Badge tone="warning">{charging('doneUnaccepted')}</Badge>
+            </span>
+          )}
         </div>
         {may.length > 0 && (
           <div className="flex items-center gap-1">
@@ -194,6 +203,7 @@ function Row({
           </div>
         )}
       </div>
+      <AfterDone record={record} view={view} online={online} />
       {asksWhen && isWhenAsked(record) && (
         <Answers
           label={listed([name, text(values.item === 'extracted' ? 'whenOut' : 'whenMade')])}

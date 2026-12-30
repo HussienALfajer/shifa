@@ -9,10 +9,12 @@ import {
   REVIEWS_MAX,
   type ReviewDone,
   type ReviewEnded,
+  type ReviewPrices,
   type Reviews,
   type ReviewRow as ReviewWire,
 } from '@shifa/contracts';
 import { branch, type Tx } from '@shifa/db';
+import { readyNameOf } from '@shifa/dental-plans';
 import { ApiError } from '../../platform/errors.ts';
 import {
   assertBillingDevice,
@@ -33,6 +35,7 @@ import {
   heldCommand,
   plansViewRow,
   rolesIn,
+  saidByRecords,
 } from '../clinical/index.ts';
 import { featureOn } from '../entitlements/index.ts';
 import { type AppChart, appCharts, clinicalChart } from '../patients/index.ts';
@@ -44,10 +47,10 @@ import { moneyOf } from './plan-views.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { type KeptItem, type KeptPlan, plansOfItems } from './plans-store.ts';
 import { unwritten, visibleTo } from './read-lists.ts';
-import { chargeReviewed } from './review-charge.ts';
+import { chargeReviewed, pricesOfReview } from './review-charge.ts';
 import { holdReview, type ReviewOn, reviewNow, waitingReviews } from './reviews-store.ts';
 import { itemPrice, lineFor, listPrice } from './work-prices.ts';
-import { changeWork, chargesOf, endReview } from './work-store.ts';
+import { changeWork, chargesOf, endReview, recordsOfWorks } from './work-store.ts';
 
 type Action = ReviewWire['allowed'][number];
 const isWork = ({ row: { cause } }: ReviewOn) => cause === 'not_charged' || cause === 'no_price';
@@ -152,7 +155,7 @@ export class ReviewsService {
       if (zone) today.set(id, todayIn(zone, this.writes.clock));
       return today.get(id) ?? '';
     };
-    for (const [branchId, of] of Map.groupBy(shown, (r) => r.row.branchId)) {
+    for (const [branchId, of] of Map.groupBy(shown, (r) => r.pricedIn)) {
       const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
       for (const review of of) {
         const { row, work, charge, invoice } = review;
@@ -172,7 +175,48 @@ export class ReviewsService {
         amounts.set(row.id, moneyOf(price.currency, unitPrice * BigInt(row.units) - less));
       }
     }
+    // Nothing of the clinic's list fits them: called as Shifa's ready list does.
+    const bare = shown.filter((r) => r.work && !names.has(r.row.id) && !itemIdOf(r));
+    const records = Map.groupBy(
+      await recordsOfWorks(
+        tx,
+        bare.flatMap(({ work }) => work?.id ?? []),
+      ),
+      (r) => r.doneId,
+    );
+    const said = await saidByRecords(
+      tx,
+      [...records.values()].flat().map((r) => r.recordId),
+    );
+    for (const { row, work } of bare) {
+      const units = (records.get(work?.id ?? '') ?? []).flatMap((r) => said.get(r.recordId) ?? []);
+      const name = readyNameOf(units);
+      if (name !== null) names.set(row.id, name);
+    }
     return { amounts, names };
+  }
+
+  /** What its work may be charged as: the count and the price that `charge` goes by. */
+  prices(who: ClinicalWho, id: string, requestId: string): Promise<ReviewPrices> {
+    const { tenants, clock } = this.writes;
+    return auditedReads(tenants, who, async (tx) => {
+      const review = await reviewNow(tx, id);
+      if (!review) throw new NotFoundException();
+      const { row, patientId, pricedIn } = review;
+      for (const branchId of new Set([row.branchId, pricedIn]))
+        await writeReach(tx, who, { branchId, patientId });
+      const roles = rolesIn(who.principal, row.branchId);
+      const chart = await clinicalChart(tx, who.scope, roles, patientId);
+      if (!chart) throw new NotFoundException();
+      if (row.endedAt !== null) throw conflict('ended', { reviewEnded: await endedOf(tx, review) });
+      if (!isWork(review)) throw new ApiError(403, 'forbidden');
+      const items = await pricesOfReview(tx, { clock, chart }, review);
+      const news = await unwritten(tx, who, [chart.id], { clock, part: 'reviews' });
+      return {
+        answer: { items },
+        rows: news.map((of) => plansViewRow(who, of, requestId, undefined, 'reviews')),
+      };
+    });
   }
 
   end(
@@ -203,6 +247,9 @@ export class ReviewsService {
       if (row.endedAt !== null) throw conflict('ended', { reviewEnded: await endedOf(tx, review) });
       if (chart.state !== 'active') throw new ApiError(409, 'patient_archived');
       if (!endsOf(review).includes(how)) throw new ApiError(403, 'forbidden');
+      // Another unit was done or taken back since the row was read.
+      if (body.how !== 'leave' && body.units !== undefined && body.units !== row.units)
+        throw new ApiError(409, 'stale');
       if (body.how === 'charge')
         await chargeReviewed(tx, { who, clock, at, requestId, chart }, held, body);
       else if (body.how === 'reduce')
@@ -232,6 +279,7 @@ export class ReviewsService {
       commandId,
       reason,
       excessAs,
+      excess: shown,
       requestId,
       at,
     }: Extract<EndReviewRequest, { how: 'reduce' }> & {
@@ -244,7 +292,9 @@ export class ReviewsService {
     const invoices = await cutsOf(tx, cuts, { lock: true });
     for (const { invoice, reduction } of invoices) {
       assertReduces(who, invoice.branchId);
-      if ((reduction?.excess ?? 0n) > 0n !== (excessAs !== null)) throw new ApiError(409, 'stale');
+      const excess = reduction?.excess ?? 0n;
+      const isOther = shown !== undefined && BigInt(shown) !== excess;
+      if (isOther || excess > 0n !== (excessAs !== null)) throw new ApiError(409, 'stale');
     }
     const { clock } = this.writes;
     const as = excessAs ?? 'credit';

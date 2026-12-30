@@ -162,6 +162,7 @@ function Sheet({ rec, text, children }: { rec: Recording; text: DentalText; chil
 export function TeethTab({
   reading,
   subject,
+  account = null,
   rec,
   text,
   phone,
@@ -171,6 +172,8 @@ export function TeethTab({
 }: {
   reading: Reading;
   subject: ReadSubject;
+  /** «حساب الزيارة»; null: these teeth are of no open visit. */
+  account?: ReactNode;
   rec: Recording;
   text: DentalText;
   phone: boolean;
@@ -207,6 +210,7 @@ export function TeethTab({
     <Ready
       reading={reading}
       subject={subject}
+      account={account}
       page={page}
       mouth={mouth}
       rec={rec}
@@ -222,6 +226,7 @@ export function TeethTab({
 function Ready({
   reading,
   subject,
+  account,
   page,
   mouth,
   rec,
@@ -233,6 +238,7 @@ function Ready({
 }: Shared & {
   reading: Reading;
   subject: ReadSubject;
+  account: ReactNode;
   phone: boolean;
   active: boolean;
   alerts: readonly Alert[];
@@ -355,6 +361,7 @@ function Ready({
               <WholeMouth mouth={mouth} rec={rec} text={text} view={view} />
             </div>
           )}
+          {account !== null && <div className="order-1">{account}</div>}
         </div>
         {!phone && <div className="flex min-w-0 flex-1 flex-col gap-3">{panel}</div>}
       </div>

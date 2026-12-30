@@ -5,6 +5,7 @@ import { Button, Card, CardBody, EmptyState } from '@shifa/ui';
 import { useEffect, useState } from 'react';
 import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import type { Alert } from '../alerts.tsx';
+import type { MoneyActs } from '../charging/plan-money.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { AddDialog } from './add-dialog.tsx';
 import { AnswerDialog } from './answer-dialog.tsx';
@@ -76,6 +77,7 @@ export function PlanView({
   failed,
   online,
   isBehind,
+  money,
   onAsking,
 }: {
   page: PlansPage;
@@ -96,11 +98,13 @@ export function PlanView({
   online: boolean;
   /** Something was planned or written since the plans were read. */
   isBehind: boolean;
+  /** An agreement on it, and a stop that needs an invoice reduced. */
+  money: MoneyActs;
   /** A question is open: what it is about is not read again under it. */
   onAsking: (is: boolean) => void;
 }) {
   const { text, at } = words;
-  const [open, setOpen] = useState<Open | null>(null);
+  const [open, setOpen] = useState<Open | null>(money.asksRest ? 'stop' : null);
   const { isEditing } = page;
   // What another device changed is read first: nothing is done with this one.
   const isClash = page.conflict !== null;
@@ -174,7 +178,12 @@ export function PlanView({
               isClash
                 ? null
                 : {
-                    ...{ ask: setOpen, edit: page.startEditing, disabled },
+                    ...{ edit: page.startEditing, disabled, agree: money.agree },
+                    ask: (what) => {
+                      if (what === 'stop' && money.stop !== null) money.stop();
+                      else setOpen(what);
+                    },
+                    stops: money.stop !== null,
                     books: books && plan.stopped === null && bookable(plan.items).length > 0,
                   }
             }

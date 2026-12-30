@@ -105,6 +105,11 @@ export class PlansBook {
   /** By treatment: the appointment that stands, and the last one the patient did not come to. */
   readonly booked = new Map<string, Schemas['PlanItemBooking']>();
   readonly missed = new Map<string, string>();
+  /** By treatment: the invoice it is on (B-02-08; `b02-money-server.ts`). */
+  readonly charged = new Map<string, NonNullable<Schemas['PlanItem']['charged']>>();
+  /** What the member may of the money: agree on installments, and take a treatment off an invoice. */
+  agrees = false;
+  reduces = false;
 
   constructor(mouth: FakeMouth, treatments: readonly Treatment[]) {
     this.mouth = mouth;
@@ -168,6 +173,9 @@ export class PlansBook {
       ['offered', 'accepted', 'declined'].includes(state) &&
       this.today <= (plan.items.find((i) => i.line.id === id)?.validUntil ?? '');
     const left = now.lines.filter((l) => l.state !== 'done' && l.state !== 'cancelled');
+    const isOn = ({ id }: Line) => this.charged.has(id);
+    const isOpen = offer !== null && plan.stopped === null;
+    const agreeable = now.lines.some((l) => l.state === 'accepted' && !isOn(l));
     const next = now.draft ?? now.renewal;
     const app = this.app(plan);
     const allowed: Plan['allowed'] = [
@@ -175,7 +183,9 @@ export class PlansBook {
       ...(own && next && askedIn(next).length > 0 ? (['offer'] as const) : []),
       ...(offer && now.lines.some(answerable) ? (['answer'] as const) : []),
       ...(app.allowed.includes('show') ? (['send'] as const) : []),
-      ...(own && (left.length > 0 || plan.draft) ? (['stop'] as const) : []),
+      ...(own && (left.some((l) => !isOn(l)) || plan.draft) ? (['stop'] as const) : []),
+      ...(this.agrees && isOpen && agreeable ? (['agree'] as const) : []),
+      ...(this.reduces && isOpen && left.some(isOn) ? (['reduce'] as const) : []),
       ...(this.writes && !own && plan.stopped === null ? (['take_over'] as const) : []),
     ];
     const items = now.lines.map((l) => ({
@@ -184,6 +194,7 @@ export class PlansBook {
         ...(own && left.includes(l) ? (['stop'] as const) : []),
       ]),
       appointment: this.booked.get(l.id) ?? null,
+      charged: this.charged.get(l.id) ?? null,
     }));
     const first = now.draft && draftView(now.draft, this.prices);
     const body = offer
@@ -217,8 +228,8 @@ export class PlansBook {
     const [last] = answers;
     return {
       ...{ id: of.id, version: of.version, name: of.name, state: of.state },
-      // Nothing is charged here: neither an agreement nor a stop with one is drawn yet (B-02-08).
-      ...{ branchId: of.branchId, phases: of.phases, allowed: [] },
+      ...{ branchId: of.branchId, phases: of.phases },
+      allowed: of.allowed.filter((a) => a === 'agree' || a === 'reduce'),
       ...{ dentistName: dentist.name, dentistMemberId: dentist.active ? dentist.id : null },
       ...{ offerNumber: number, documentId, validUntil, answersVersion: of.answersVersion },
       answered: last ? { at: last.at, how: last.how, byName: last.byName } : null,

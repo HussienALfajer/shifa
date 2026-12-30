@@ -71,25 +71,45 @@ export function Ask({
 }
 
 /** A quiet line with its icon, under what it explains. */
-export function Line({ icon, children }: { icon: IconName; children: ReactNode }) {
+export function Line({
+  icon,
+  good = false,
+  children,
+}: {
+  icon: IconName;
+  /** It is as it should be. */
+  good?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <p className="m-0 flex gap-2 text-caption leading-body text-text-muted">
+    <p
+      className={cn(
+        'm-0 flex gap-2 text-caption leading-body',
+        good ? 'text-status-success-fg' : 'text-text-muted',
+      )}
+    >
       <Icon name={icon} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{children}</span>
     </p>
   );
 }
 
-/** Names and amounts, one under the other; the last one is what comes out. */
-export function Pairs({ rows }: { rows: readonly (readonly [name: string, value: string])[] }) {
+/** Names and amounts, one under the other; the last one is what comes out, or those named so. */
+export function Pairs({
+  rows,
+}: {
+  rows: readonly (readonly [name: string, value: string, isSum?: boolean])[];
+}) {
+  const named = rows.some(([, , isSum]) => isSum !== undefined);
   return (
     <dl className="m-0 flex flex-col gap-2">
-      {rows.map(([name, value], at) => (
+      {rows.map(([name, value, isSum], at) => (
         <div
           key={name}
           className={cn(
             'flex justify-between gap-3',
-            at === rows.length - 1 && 'border-t border-border-default pt-2 font-semibold',
+            (named ? isSum === true : at === rows.length - 1) &&
+              'border-t border-border-default pt-2 font-semibold',
           )}
         >
           <dt>{name}</dt>

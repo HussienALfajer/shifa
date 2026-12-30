@@ -13,6 +13,7 @@ import {
 } from '@shifa/dental-chart';
 
 export type ToothCommand = Schemas['ToothCommand'];
+export type ToothCharge = Schemas['ToothCharge'];
 type Bare<C> = C extends Command ? Omit<C, 'commandId' | 'baseVersions' | 'after'> : never;
 /** A command before it is given its place among the others. */
 export type Draft = Bare<Command>;
@@ -31,6 +32,14 @@ export interface Queued {
   readonly draft: Draft;
   /** Of a choice between two: not a step of the person's own to take back. Kept here, never sent. */
   readonly ofChoice?: true;
+  /** What the dentist said the work is charged as (B-02-08). */
+  readonly charges?: readonly ToothCharge[];
+  /** With an undo: the command it takes back. Kept here, never sent. */
+  readonly undoes?: string;
+  /** What it says again is work done here. Kept here, never sent. */
+  readonly ofWork?: true;
+  /** Made where no question could be shown: nothing is asked about it, now or later. Never sent. */
+  readonly quiet?: true;
 }
 
 /** Of `after` one command may name (the contract's `TEETH_RULES.namedMax`). */
@@ -61,8 +70,24 @@ export const sharesTooth = (a: Pick<Queued, 'teeth'>, teeth: readonly number[]) 
 
 const parts = (draft: Extract<Draft, { kind: 'add' }>) => draft.parts.map((p) => ({ ...p }));
 
-/** As the contract has it. */
-export function wireOf({ commandId, deviceTime, base, after, draft }: Queued): ToothCommand {
+/** Work done here, which is charged with it (spec B-02b criterion 1). */
+export const isWork = (draft: Draft): boolean =>
+  draft.kind === 'mark_done' ||
+  ((draft.kind === 'add' || draft.kind === 'change') && draft.said.status === 'done_here');
+
+/** The same of what waits: a correction is work when what it corrects is. */
+export const charges = ({ draft, ofWork }: Pick<Queued, 'draft' | 'ofWork'>): boolean =>
+  isWork(draft) || ofWork === true;
+
+/** As the contract has it. `asks`: a question about its charge can be shown now. */
+export function wireOf(own: Queued, asks = false): ToothCommand {
+  return {
+    ...bareWire(own),
+    ...(asks && own.quiet === undefined && charges(own) ? { ask: true } : {}),
+    ...(own.charges === undefined ? {} : { charges: own.charges.map((c) => ({ ...c })) }),
+  };
+}
+function bareWire({ commandId, deviceTime, base, after, draft }: Queued): ToothCommand {
   const common = {
     commandId,
     deviceTime,

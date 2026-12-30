@@ -7,6 +7,7 @@
 // percentages are decimal strings. Routes and requests: billing-invoice-routes.ts.
 import { z } from 'zod';
 import { Plan } from './billing-plans.ts';
+import { ToothNumber } from './clinical-teeth-shapes.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { ReceiptBranding } from './page-images.ts';
 
@@ -107,6 +108,8 @@ export const InvoiceLine = z
      * the drawer's to change, nor its discount when it is a plan's (409 `line_of_plan`).
      */
     treatment: z.enum(['plan', 'chair']).meta({ id: 'LineTreatment' }).nullable(),
+    /** Those a treatment's line is of, as FDI numbers (B-02-08); empty for another line. */
+    teeth: z.array(ToothNumber),
   })
   .meta({ id: 'InvoiceLine' });
 export type InvoiceLine = z.infer<typeof InvoiceLine>;

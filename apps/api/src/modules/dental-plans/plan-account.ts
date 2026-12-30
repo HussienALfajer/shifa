@@ -1,13 +1,15 @@
 // The account of a plan (spec B-02b criterion 16; slice B-02-07): in each of its currencies what the
 // patient agreed to, what was done, and what its invoices say of it. A line on a draft is not
-// invoiced yet, though its invoice is in the list; an invoice of a branch whose billing the member does
-// not read is not.
+// invoiced yet, though its invoice is in the list, as is one that a reduction took it all off; an invoice
+// of a branch whose billing the member does not read is not.
 import type { PlanAccount } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { accountOf, lineOfTerms, netOf } from '@shifa/dental-plans';
 import type { Currency } from '@shifa/money';
 import type { Clock } from '../../platform/clock.ts';
 import {
+  billingValues,
+  creditBalance,
   invoiceBriefs,
   type LineMoney,
   lineMoneyOf,
@@ -20,7 +22,13 @@ import type { PlanNow } from './plan-state.ts';
 import { moneyOf } from './plan-views.ts';
 import type { KeptItem } from './plans-store.ts';
 import { termsOf } from './work-prices.ts';
-import { type ChargeRow, chargesOf, type DoneRow, worksOf } from './work-store.ts';
+import {
+  type ChargeRow,
+  chargesOf,
+  type DoneRow,
+  reducedInvoicesOf,
+  worksOf,
+} from './work-store.ts';
 
 const sum = <T>(all: readonly T[], of: (one: T) => bigint) => all.reduce((n, x) => n + of(x), 0n);
 
@@ -64,9 +72,10 @@ export async function planAccount(
   const itemIds = kept.items.map((i) => i.id);
   const charges = await chargesOf(tx, { doneIds: [], itemIds });
   const works = (await worksOf(tx, { recordIds: [], itemIds })).filter((w) => !w.row.undoneAt);
+  const off = await reducedInvoicesOf(tx, itemIds);
   const invoices = await invoiceBriefs(
     tx,
-    charges.map((c) => c.invoiceId),
+    [...charges, ...off].map((c) => c.invoiceId),
     clock,
   );
   const lines = await lineMoneyOf(
@@ -74,7 +83,9 @@ export async function planAccount(
     invoices.map((i) => i.id),
   );
   const issued = new Set(invoices.flatMap((i) => (i.state === 'draft' ? [] : [i.id])));
-  const agreement = new Set(charges.flatMap((c) => (c.by === 'agreement' ? [c.invoiceId] : [])));
+  const agreement = new Set(
+    [...charges, ...off].flatMap((c) => (c.by === 'agreement' ? [c.invoiceId] : [])),
+  );
   const itemOf = (id: string | null) => kept.items.find((i) => i.id === id);
   const isAgreed = (l: PlanLine) => l.state === 'accepted' || l.state === 'done';
   const counted = treatments.filter((l) => isAgreed(l) || (l.charged && l.state === 'impossible'));
@@ -124,5 +135,9 @@ export async function planAccount(
       nextInstallment: i.nextInstallment,
       kind: agreement.has(i.id) ? 'agreement' : 'visit',
     })),
+    patientCredit: moneyOf(
+      (await billingValues(tx, who.scope.tenantId)).base,
+      await creditBalance(tx, [kept.row.patientId]),
+    ),
   };
 }

@@ -81,6 +81,7 @@ export function OpenInvoicesCard({ tenantId, patientId }: { tenantId: string; pa
                       {[
                         o.issuedAt === null ? '' : dayText(dayIn(o.issuedAt, timeZone)),
                         o.doctor.name ?? '',
+                        o.planName ?? '',
                       ]
                         .filter((s) => s !== '')
                         .join(' · ')}

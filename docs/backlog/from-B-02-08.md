@@ -1,0 +1,7 @@
+# Backlog: from B-02-08 (charging, agreements, stopping and the review list, the screens)
+
+Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
+
+- **low** · The teeth of an invoice's line are read from the work as it is now (`teethByLine`), not as it was issued: a bridge with one unit taken back names two teeth on a line of three units, a line of units above an agreement names every tooth of its work, and a voided invoice whose lines were opened again names none. Keep them on `dental_charge` when the line is made. · With the next migration of the dental tables · B-02-08, reviewer and security review
+- **low** · The printed page of an invoice does not name the teeth of its lines, which the screen does. · If a clinic asks for it · B-02-08, critic
+- **low** · A row «impossible» of the review list does not say why («قُلع السن …، والعلاج محسوب في اتفاق تقسيط»), as its drawing does: the contract has the cause alone. · When the contract of the list is next changed · B-02-08, critic

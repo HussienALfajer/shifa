@@ -426,7 +426,8 @@ function moreActions(inv: Invoice, access: ReturnType<typeof accountAccess>): Mo
   const owed = inv.state === 'issued' || inv.state === 'partly_paid';
   if (owed && access.charge) out.push('plan');
   if (inv.totals.paid.minor !== '0' && (access.charge || access.refund)) out.push('refund');
-  if (access.charge || access.void) out.push('void');
+  // One that was reduced is reduced again, never voided.
+  if ((access.charge || access.void) && inv.reductions.length === 0) out.push('void');
   out.push('print');
   return out;
 }

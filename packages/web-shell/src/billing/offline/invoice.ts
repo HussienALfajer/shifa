@@ -233,6 +233,7 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
       labCost: null,
       doctorMemberId: inv.doctor.memberId,
       addedByMemberId: held?.addedByMemberId ?? null,
+      teeth: held?.teeth ?? [],
       treatment: held?.treatment ?? null,
     });
   }

@@ -38,6 +38,7 @@ import { PlanStopsService } from './plan-stops.service.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { PlanAnswersController, PlanDeskController, PlansController } from './plans.controller.ts';
 import { PlansService } from './plans.service.ts';
+import { ReviewsController } from './reviews.controller.ts';
 import { ReviewsService } from './reviews.service.ts';
 import { TreatmentWorks } from './treatment-work.ts';
 
@@ -62,6 +63,7 @@ export class DentalPlansModule {
         PlansController,
         PlanAnswersController,
         PlanDeskController,
+        ReviewsController,
         ConsentsController,
         ConsentPageController,
       ],

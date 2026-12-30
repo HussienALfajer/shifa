@@ -16,7 +16,7 @@ import { inArray } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import type { Who } from './invoice-access.ts';
-import { invoiceView, moneyOf } from './invoices-store.ts';
+import { invoiceForDevice, moneyOf } from './invoices-store.ts';
 import { chargesIn, OPEN_STATES, offlineRates, offlineSession } from './offline-snapshot.ts';
 import { receiptView } from './receipts-store.ts';
 import { branchServices } from './services-store.ts';
@@ -94,7 +94,7 @@ export async function offlineBillingChanges(
         patientIds.has(row.patientId) && (OPEN_STATES as readonly string[]).includes(row.state);
       out.push(
         kept
-          ? { entity: 'invoice', id, op: 'upsert', data: await invoiceView(tx, row, m) }
+          ? { entity: 'invoice', id, op: 'upsert', data: await invoiceForDevice(tx, row, m) }
           : { entity: 'invoice', id, op: 'delete', data: null },
       );
     } else if (r.entity === 'receipt') {

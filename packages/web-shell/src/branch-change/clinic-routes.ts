@@ -132,6 +132,10 @@ export const CLINIC_ROUTES = {
     name: 'billing:drawerTitle',
     opens: (s) => billingAccess(s).view && billingAccess(s).cash,
   },
+  '/billing/reviews': {
+    name: 'charging:rvTitle',
+    opens: (s) => billingAccess(s).view && (holds(s, 'billing.charge') || isSupport(s)),
+  },
   '/billing/sessions': {
     name: 'billing:sessionsTitle',
     opens: (s) => billingAccess(s).view && billingAccess(s).approve,

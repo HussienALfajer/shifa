@@ -77,8 +77,9 @@ export class BillingInvoicesController {
     @Param() params: RequestParams<typeof billingInvoice>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<Invoice> {
-    return this.invoices.read(this.#who(scope, principal), params.id);
+    return this.invoices.read(this.#who(scope, principal), params.id, request.requestId);
   }
 
   @RequirePermission('billing.charge')

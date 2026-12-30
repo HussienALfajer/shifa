@@ -6,6 +6,7 @@ import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { wallClock } from '../../appointments/time.ts';
 import { useBelowDesktop, useIsPhone } from '../../auth/media.ts';
 import { AlertChips } from '../alerts.tsx';
+import { useOverdue } from '../charging/overdue.ts';
 import type { Visit } from '../data.ts';
 import { ageOfHead, dateOn, momentOn, useClinicalText } from '../text.ts';
 import type { SaveState } from './note-saver.ts';
@@ -48,6 +49,7 @@ export function VisitHeader({ visit }: { visit: Visit }) {
     time: wallClock(instant, visit.timeZone),
   });
   const age = ageOfHead(text, patient);
+  const overdue = useOverdue(patient);
   return (
     <>
       {/* A compact header is a panel's (h2): the page still has its title. */}
@@ -65,6 +67,7 @@ export function VisitHeader({ visit }: { visit: Visit }) {
           signed === null
             ? { label: text('stateDraft'), tone: 'warning' as const, icon: 'pencil' as const }
             : { label: text('stateSigned'), tone: 'success' as const },
+          ...overdue.map((label) => ({ label, tone: 'danger' as const })),
           ...(state === 'cancelled'
             ? [{ label: text('apptCancelled'), tone: 'queue-cancelled' as const }]
             : []),
@@ -109,6 +112,7 @@ export function SlimHead({ visit, identity }: { visit: Visit; identity: string }
   const text = useClinicalText();
   const phone = useIsPhone();
   const { patient, signed } = visit;
+  const overdue = useOverdue(patient);
   return (
     <section
       aria-label={identity}
@@ -131,6 +135,11 @@ export function SlimHead({ visit, identity }: { visit: Visit; identity: string }
           <Badge tone={signed === null ? 'warning' : 'success'}>
             {text(signed === null ? 'stateDraft' : 'stateSigned')}
           </Badge>
+          {overdue.map((words) => (
+            <Badge key={words} tone="danger">
+              {words}
+            </Badge>
+          ))}
         </>
       )}
       <div className="ms-auto shrink-0">

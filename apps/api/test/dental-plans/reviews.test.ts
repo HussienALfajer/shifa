@@ -91,7 +91,7 @@ describe('the list', () => {
     await work.chair('extracted', 36, { ends: [impossible.record], reasonText: 'كُسر' });
     expect(a.row).toMatchObject({
       ...{ cause: 'no_price', invoice: null, amount: null, allowed: ['charge', 'leave'] },
-      treatment: { serviceId: null, name: null, teeth: [21], count: 1, planId: null },
+      treatment: { serviceId: null, name: 'وجه', teeth: [21], count: 1, planId: null },
       patient: { id: a.patientId, name: expect.any(String) as unknown },
     });
     expect(b.row).toMatchObject({

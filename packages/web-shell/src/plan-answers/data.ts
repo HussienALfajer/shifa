@@ -2,20 +2,17 @@
 // page asks again each minute by itself, marked so that it keeps no session alive; a support session,
 // whose every request is a line of the clinic's record, never does. Ids only in keys and addresses.
 import type { Schemas } from '@shifa/api-client-ts';
-import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { BACKGROUND } from '../background.ts';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { isSupport } from '../guard.ts';
-import { QUIET } from '../messaging/data.ts';
 import { useWrite } from '../patient-app/use-write.ts';
 import { holds } from '../patients/data.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
+import { useWatched } from '../watched.ts';
 
 export type AppAnswer = Schemas['AppAnswerRow'];
 type AppAnswers = Schemas['AppAnswers'];
-
-const REFRESH_MS = 60_000;
 
 /** Who records patients' answers; a support session looks. */
 export const opensAnswers = (session: SessionView | undefined): boolean =>
@@ -27,49 +24,19 @@ const answersKey = (tenantId: string, branchId: string | null) =>
 /** `branchId` null: every branch the member works in. */
 export function useAnswers(tenantId: string, branchId: string | null, asksAgain: boolean) {
   const { shell } = useShell();
-  /** The next read is the page's own. */
-  const own = useRef(false);
-  const read = useQuery({
+  return useWatched({
     queryKey: answersKey(tenantId, branchId),
-    queryFn: async ({ signal }): Promise<AppAnswers> => {
-      const isBackground = own.current;
-      own.current = false;
+    read: async ({ mark, signal }): Promise<AppAnswers> => {
       const { data } = await shell.api.GET('/billing/plan-answers', {
-        params: {
-          query: branchId === null ? {} : { branchId },
-          ...(isBackground ? { header: BACKGROUND } : {}),
-        },
+        params: { query: branchId === null ? {} : { branchId }, ...mark },
         signal,
       });
       if (!data) throw new Error('GET /billing/plan-answers failed');
       return data;
     },
     enabled: tenantId !== '',
-    ...QUIET,
-    staleTime: 0,
+    asksAgain,
   });
-  const { refetch } = read;
-  useEffect(() => {
-    if (!asksAgain) return undefined;
-    const refresh = () => {
-      if (document.visibilityState === 'hidden' || !onlineManager.isOnline()) return;
-      own.current = true;
-      void refetch({ cancelRefetch: false });
-      // Taken at once by the read it started; one already under way is left as it was.
-      own.current = false;
-    };
-    const timer = setInterval(refresh, REFRESH_MS);
-    const back = onlineManager.subscribe((on) => {
-      if (on) refresh();
-    });
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      clearInterval(timer);
-      back();
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [asksAgain, refetch]);
-  return read;
 }
 
 export type FollowedUp =

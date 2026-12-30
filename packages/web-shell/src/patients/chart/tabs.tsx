@@ -6,7 +6,7 @@
 // who reads them. The alert chips stand over every tab.
 import { Button, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { AppointmentsCard } from '../../appointments/chart-card/appointments-card.tsx';
 import { accountAccess, BalanceReadError, usePatientBalance } from '../../billing/account-data.ts';
 import { MovementsCard, OpenInvoicesCard } from '../../billing/balance/account-lists.tsx';
@@ -29,6 +29,7 @@ import { usePlansText } from '../../clinical/plans/words.ts';
 import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
 import { useClinicalText } from '../../clinical/text.ts';
 import type { SessionView } from '../../session.ts';
+import { useTabInView } from '../../tab-in-view.ts';
 import { holds, type PatientChart } from '../data.ts';
 import { ageOf } from '../format.ts';
 
@@ -80,20 +81,6 @@ const yearsOf = (birthDate: string) => {
   const { value, unit } = ageOf(birthDate);
   return unit === 'years' ? value : Math.floor(value / 12);
 };
-
-/** On a phone the tabs scroll sideways: the open one is brought into view. */
-function useTabInView(index: number) {
-  const place = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const open = place.current?.querySelectorAll('[role="tab"]').item(index);
-    const list = open?.closest('[role="tablist"]');
-    if (!open || !list) return;
-    const [seen, room] = [open.getBoundingClientRect(), list.getBoundingClientRect()];
-    if (seen.left < room.left) list.scrollLeft += seen.left - room.left;
-    else if (seen.right > room.right) list.scrollLeft += seen.right - room.right;
-  }, [index]);
-  return place;
-}
 
 /** A merged chart holds no record of its own: it went to the kept one. */
 function MergedRecord({

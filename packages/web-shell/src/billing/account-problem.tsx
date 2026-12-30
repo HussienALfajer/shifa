@@ -44,6 +44,7 @@ const WORDS: Record<string, Parameters<BillingText>[0]> = {
   session_past_day: 'paySessionPastDay',
   command_id_taken: 'payCommandTaken',
   has_payments: 'voidHasPaymentsText',
+  has_reductions: 'voidHasReductions',
   voided: 'voidAlready',
   forbidden: 'accForbidden',
   device_required: 'invDeviceText',

@@ -18,12 +18,15 @@ export function useTeethOf({
   tab,
   during,
   made,
+  charged,
 }: {
   tenantId: string;
   visit: Visit;
   tab: VisitTab;
   during: <T>(write: () => Promise<T>) => Promise<T>;
   made: (version: number) => void;
+  /** Its account has another line, or one less. */
+  charged: () => void;
 }) {
   const text = useDentalText();
   const phone = useIsPhone();
@@ -32,7 +35,7 @@ export function useTeethOf({
   // Each reading of the mouth is audited: it is read once somebody looks at it.
   const [opened, setOpened] = useState(active);
   if (active && !opened) setOpened(true);
-  const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made });
+  const teeth: VisitTeeth = useVisitTeeth({ tenantId, visit, opened, during, made, charged });
   const reading = useReading(teeth);
   // An old day is only read; the visit's bar, its note and signing go on with the mouth of today.
   const writes = records && reading.day === null;

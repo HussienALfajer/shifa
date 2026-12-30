@@ -1,6 +1,6 @@
 // What a page shows of the teeth it records on (slice B-01-05), as its saver draws it.
 import type { Schemas } from '@shifa/api-client-ts';
-import type { Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
+import type { Area, Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
 import type { KeptClash } from './clash.ts';
 import type { Draft, Queued } from './command.ts';
 import type { Fact, MouthRead, VisitFact } from './server-mouth.ts';
@@ -22,6 +22,24 @@ export interface KeptRefusal {
   readonly tooth: number | null;
   readonly teeth: readonly number[];
   readonly draft: Draft;
+}
+/** Work that is not recorded before the dentist has said what it is charged as (B-02-08). */
+export interface AskedCharge {
+  readonly commandId: string;
+  readonly draft: Draft;
+  readonly teeth: readonly number[];
+  /** Of work on no tooth; null: on teeth, or on the whole mouth without saying so. */
+  readonly area: Area | null;
+  readonly treatments: readonly Schemas['ToothChargeOption'][];
+  /** An answer was given, and what it named is not to be had any more. */
+  readonly again: boolean;
+}
+/** What became of the money of a command, as the server said it. */
+export interface Charged {
+  readonly kind: Draft['kind'];
+  /** The record it was said by. */
+  readonly recordId: string;
+  readonly charges: readonly Schemas['AppliedToothCharge'][];
 }
 /** What the server does not have, as the device keeps it. */
 export interface KeptTeeth {
@@ -65,4 +83,23 @@ export interface TeethView {
   readonly clashes: readonly Clash[];
   readonly refusals: readonly KeptRefusal[];
   readonly canUndo: boolean;
+  /** The first one is asked; the rest wait behind it. */
+  readonly asks: readonly AskedCharge[];
+  /** By command: of this page alone, since it was opened. */
+  readonly charged: ReadonlyMap<string, Charged>;
+  /** The work that waits here, by its command. */
+  readonly works: ReadonlySet<string>;
+}
+
+export interface TeethSaverOptions {
+  visitId: string;
+  /** Who writes here, by the name that is shown; asked for when it may not have come yet. */
+  me: string | (() => string);
+  send: (body: Schemas['WriteTeethRequest']) => Promise<TeethAnswer>;
+  /** The visit after an answer that wrote on it. */
+  onVisit?: (visit: Schemas['WriteTeethResult']['visit']) => void;
+  /** A question about a charge can be shown now; without it none is ever asked. */
+  asks?: () => boolean;
+  /** Something was put on the visit's account, or taken off it. */
+  onCharged?: () => void;
 }

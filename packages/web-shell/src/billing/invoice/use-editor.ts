@@ -35,6 +35,10 @@ export type Problem =
   | { kind: 'currencyLocked'; reason: string }
   | { kind: 'noRate' }
   | { kind: 'ownLine' }
+  /** A treatment's line keeps its count and its currency (B-02-07). */
+  | { kind: 'lineOfPlan' }
+  /** The visit has another draft in that currency. */
+  | { kind: 'draftExists' }
   /** OD-180: reception takes money from a registered device only (403 `device_required`). */
   | { kind: 'device' }
   | { kind: 'offline' }
@@ -57,6 +61,10 @@ export function problemOf(f: BillingFailure, atField = false): Problem {
       return { kind: 'currencyLocked', reason: figure(f, 'lockReason') ?? 'payment' };
     case 'no_rate_today':
       return { kind: 'noRate' };
+    case 'line_of_plan':
+      return { kind: 'lineOfPlan' };
+    case 'draft_exists':
+      return { kind: 'draftExists' };
     case 'own_line':
       return { kind: 'ownLine' };
     case 'device_required':
