@@ -43,6 +43,8 @@ describe('the account of a plan (criterion 16)', () => {
     // Both crowns, 210.00 USD, 60.00 of it paid; the first is done.
     const [agreement] = await agreed(w, plan, [crown, metal], [scheduleOf('USD', '21000', '6000')]);
     await payIn(w, agreement?.id ?? '', 'USD', '17000');
+    // The next invoice is a later one: the clock stands still by itself.
+    w.clock.advanceBy(1000);
     // The root canal is done and issued, 1,000.00 SYP of its 3,000.00 paid.
     const work = await atWork(w, patientId, w.dentist);
     await work.done(records[0] ?? '', 36);

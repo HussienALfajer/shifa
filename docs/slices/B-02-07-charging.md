@@ -78,6 +78,7 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 ## Locked test changes
 Each part's tests were committed before its code. Changed after that:
 - `charge-done.test.ts`, `charge-undo.test.ts`, `reviews.test.ts`: only how a refusal is read and a matcher typed, for the linter; every expectation stands.
+- `account.test.ts`: the clock moves between the agreement and the visit's invoice. Written in the same frozen instant, their order was that of random ids, so the test failed one run in two.
 - `stop-money.test.ts` had payments go to a drawer that gives nothing back; they go to the accountant's, who does.
 
 Older tests that follow the contract or the new rules:

@@ -31,6 +31,8 @@ export const BILLING_PATHS = [
   '/billing/receipts/{id}/print',
   '/billing/refunds',
   '/billing/refunds/preview',
+  '/billing/reviews',
+  '/billing/reviews/{id}/end',
   '/billing/services',
   '/billing/services/dental',
   '/billing/services/dental-ready',
