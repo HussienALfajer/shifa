@@ -224,13 +224,15 @@ class RequestWork implements TreatmentWork {
     const { scope } = this.visit.who;
     const { tenantId, userId } = scope;
     const { tx, clock, visit } = this;
-    const writer = { tenantId, userId, at, scope, clock };
+    const { requestId } = visit;
+    const writer = { tenantId, userId, at, scope, clock, requestId };
     const ledger = new WorkLedger({ ...this.found.ledger, tx, writer, visit: visit.row });
     const works = new Map<string, DoneRow>(this.found.works.map(({ row }) => [row.id, row]));
     const items = new Map<string, string | null>();
     for (const { commandId, doneAt, acts } of this.#acts) {
-      // On a device that was offline it was done before it is written.
-      ledger.since = doneAt < at ? doneAt : at;
+      // On a device that was offline it was done before it is written, and in this visit.
+      const { createdAt: opened } = visit.row;
+      ledger.since = doneAt > at ? at : doneAt < opened ? opened : doneAt;
       const own: KeptToothCharge[] = [];
       let part = 0;
       for (const act of acts) {
@@ -249,6 +251,7 @@ class RequestWork implements TreatmentWork {
           items.set(itemId, visit.day);
         }
       }
+      await ledger.close();
       told.set(commandId, own);
     }
     await this.#agreedLeft(ledger, items);

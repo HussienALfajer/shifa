@@ -20,7 +20,7 @@ export interface TreatmentLinesPort {
   /** The invoice is voided. `moved`: where each line went on, by its id; null: nowhere. */
   voided(
     tx: Tx,
-    writer: LineWriter & { readonly requestId: string },
+    writer: LineWriter,
     invoiceId: string,
     moved: ReadonlyMap<string, ChargedLine> | null,
   ): Promise<void>;

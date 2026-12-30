@@ -2,7 +2,7 @@
 // slice B-02-07): the lines of treatments stay as they are (409 `line_of_plan`) and hold their
 // draft's currency; a service of another one added beside them goes on the visit's draft of its own;
 // and a draft never takes the currency another of them has (409 `draft_exists` with its id).
-import type { DiscountReasonCode } from '@shifa/contracts';
+import { type DiscountReasonCode, INVOICE_RULES } from '@shifa/contracts';
 import { invoice, type Tx } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
 import { eq } from 'drizzle-orm';
@@ -83,9 +83,10 @@ async function onItsOwn(
   const { appointmentId, visitId, patientId, branchId, doctorMemberId } = from;
   const { labCostMinor: lab, unitCurrency: currency } = asked;
   const found = await draftOfService(tx, { appointmentId, id: visitId }, currency);
+  // An empty draft whose currency nobody chose takes that of its first line.
+  const to = found?.currencyChosen ? found.currency : currency;
   // Typed in the currency of the draft it was added to.
-  const labCostMinor =
-    lab === null ? null : movedAmount(lab, from.currency, found?.currency ?? currency, m);
+  const labCostMinor = lab === null ? null : movedAmount(lab, from.currency, to, m);
   const line = { ...asked, labCostMinor };
   const bare = { ...line, discount: null, labCostMinor: null };
   const beside = { appointmentId, visitId, patientId, branchId, doctorMemberId };
@@ -93,8 +94,9 @@ async function onItsOwn(
   if (!draft) throw new ApiError(409, 'stale');
   const existing = found ? await linesOf(tx, [found.id]) : [];
   const lines = [...existing.map(keptLine), line];
+  if (lines.length > INVOICE_RULES.linesMax) throw new ApiError(409, 'invoice_full');
   await checkLabCosts(tx, who, reach, {
-    ...{ row: draft, lines, existing, currency: draft.currency, requestId },
+    ...{ row: draft, lines, existing, currency: to, requestId },
   });
   const saved = await saveLines(tx, who.scope, draft, lines, { m, at });
   if (line.discount === null) return;

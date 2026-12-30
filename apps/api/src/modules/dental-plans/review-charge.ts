@@ -29,11 +29,12 @@ interface Charging {
   readonly who: ClinicalWho;
   readonly clock: Clock;
   readonly at: Date;
+  readonly requestId: string;
   readonly chart: ClinicalChart;
 }
 export async function chargeReviewed(
   tx: Tx,
-  { who, clock, at, chart }: Charging,
+  { who, clock, at, requestId, chart }: Charging,
   { review, visit }: HeldReview,
   { commandId, serviceId, price: asked, currency }: Extract<EndReviewRequest, { how: 'charge' }>,
 ): Promise<void> {
@@ -67,7 +68,9 @@ export async function chargeReviewed(
   const { tenantId, userId } = who.scope;
   // The dentist who did it, whoever has the visit now.
   const done = { ...visit, doctorMemberId: work.doctorMemberId };
-  const made = await addTreatmentLine(tx, done, line, { scope: who.scope, clock, at });
+  const made = await addTreatmentLine(tx, done, line, {
+    ...{ scope: who.scope, clock, at, requestId },
+  });
   if (!made) throw new ApiError(409, 'invoice_full');
   const others = await chargesOf(tx, { doneIds: [work.id], itemIds });
   await insertCharge(

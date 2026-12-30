@@ -19,6 +19,8 @@ const treatment = (key: string) => {
   return { fits, teeth, per };
 };
 const LIST = ['crown_zirconia', 'filling_one'].map((id) => ({ id, treatment: treatment(id) }));
+/** Two fillings that fit: only the dentist knows which one it was. */
+const FILLINGS = ['filling_one', 'filling_two'].map((id) => ({ id, treatment: treatment(id) }));
 const item = (id: string, records: readonly string[]): OpenItem => ({
   ...{ id, records, accepted: true, treatment: null, per: 'tooth', count: records.length || 1 },
 });
@@ -32,7 +34,7 @@ class Room {
     this.chart = chart;
     this.desk = { rows: [], items: items.map((i) => ({ ...i, done: false })) };
   }
-  step(act: (c: Chart) => unknown, { answers, ask = false }: Said = {}) {
+  step(act: (c: Chart) => unknown, { answers, ask = false, listed = LIST }: Said = {}) {
     const before = this.chart.mouth;
     act(this.chart);
     const after = this.chart.mouth;
@@ -40,7 +42,7 @@ class Room {
       this.#next += 1;
       return `row-${String(this.#next)}`;
     };
-    const said = { answers, ask, listed: LIST, newId };
+    const said = { answers, ask, listed, newId };
     const outcome = decideWork(this.desk, workBetween(before, after), after, said);
     if ('question' in outcome) return 'asked' as const;
     this.desk = outcome.desk;
@@ -63,6 +65,7 @@ class Room {
 interface Said {
   answers?: ChargeAnswer[];
   ask?: boolean;
+  listed?: typeof LIST;
 }
 const crowned = () => {
   const c = new Chart().plan(16, 'crown', { detail: 'zirconia' });
@@ -101,6 +104,34 @@ describe('work taken back and done again (criterion 8)', () => {
     expect(again.step(act)).toEqual(['done row-1 - 1']);
     again.issue('row-1');
     expect(again.step((x) => x.on('undo', 16, 'crown'))).toEqual(['undone row-1 - 1']);
+  });
+});
+
+describe('a filling over a part of an older one (criteria 1, 2)', () => {
+  const filled = (surfaces: ('O' | 'D' | 'M')[]) => (c: Chart) =>
+    c.add(24, 'filling', { status: 'done_here', surfaces });
+  const one = [{ serviceId: 'filling_one' }];
+  it('leaves the older one as it was charged, and asks about the new one alone', () => {
+    const room = new Room(new Chart());
+    const said = { ask: true, listed: FILLINGS };
+    room.step(filled(['O', 'D']), { ...said, answers: [{ serviceId: 'filling_two' }] });
+    room.issue('row-1');
+    expect(room.step(filled(['O']), { ...said, answers: one })).toEqual(['done row-2 - 1']);
+    expect(room.desk.rows.map((r) => [r.id, r.undone])).toEqual([
+      ['row-1', false],
+      ['row-2', false],
+    ]);
+  });
+  it('is a plan’s treatment without a question about the older one', () => {
+    const c = new Chart();
+    const room = new Room(c);
+    const said = { ask: true, listed: FILLINGS };
+    room.step(filled(['O', 'D']), { ...said, answers: [{ serviceId: 'filling_two' }] });
+    room.step((x) => x.plan(24, 'filling', { surfaces: ['O'] }));
+    const planned = c.record(24, 'filling').id;
+    room.desk = { ...room.desk, items: [{ ...item('a', [planned]), done: false }] };
+    const acts = room.step((x) => x.done(24, 'filling'), said);
+    expect(acts).toEqual(['done row-2 a 1']);
   });
 });
 

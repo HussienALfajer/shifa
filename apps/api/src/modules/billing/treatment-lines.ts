@@ -42,6 +42,7 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import { isAgreed, keptLine, type PricedLine, saveInvoice, totalsSet } from './invoices-writes.ts';
+import { type LabCost, labCostOn, labCostsGone, labCostsIn } from './lab-costs.ts';
 import { lineMoneyOf } from './plan-accounts.ts';
 import { attended, type BilledVisit } from './visit-services.ts';
 
@@ -65,6 +66,7 @@ const amountOff = (off: bigint): Discount | null =>
   off > 0n ? { kind: 'amount', value: off.toString() } : null;
 /** Who writes, and when. */
 export interface LineWriter {
+  readonly requestId: string;
   readonly scope: RequestScope;
   readonly clock: Clock;
   readonly at: Date;
@@ -142,22 +144,24 @@ async function restate(
   });
 }
 
-/** The line on its draft; null: that draft is full. */
+/** The line on its draft; null: that draft is full. `lab`: of the line it takes the place of. */
 export async function addTreatmentLine(
   tx: Tx,
   visit: BilledVisit,
   line: TreatmentLine,
   writer: LineWriter,
+  lab: readonly LabCost[] = [],
 ): Promise<{ invoiceId: string; lineId: string } | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
   const subject = { appointmentId, visitId: visit.id };
-  const labCostMinor = await takeTypeLine(tx, subject, line, writer);
+  const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
+  const labs = [await takeTypeLine(tx, subject, line.serviceId, writer), ...lab];
+  const { minor: labCostMinor, gone } = labCostsIn(labs, line.currency, m);
+  await labCostsGone(tx, writer, gone);
   const priced = { ...pricedTreatment(line, doctorMemberId), labCostMinor };
   const draft: NewDraft = { ...subject, patientId, branchId, doctorMemberId };
-  const opening = async (first: PricedLine) => {
-    const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
-    return insertDraft(tx, writer.scope, draft, [first], { m, at: writer.at });
-  };
+  const opening = (first: PricedLine) =>
+    insertDraft(tx, writer.scope, draft, [first], { m, at: writer.at });
   if (await isFirst(tx, visit)) {
     // A consultation is charged once, whoever opens the visit's first invoice; a treatment that is
     // the type's own service is that charge.
@@ -181,7 +185,11 @@ export async function addTreatmentLine(
     if (!row) throw new Error('a visit’s draft neither opened nor found');
   }
   const held = await linesOf(tx, [row.id]);
-  if (held.length >= INVOICE_RULES.linesMax) return null;
+  if (held.length >= INVOICE_RULES.linesMax) {
+    const lost = labs.filter((l) => l !== null && !gone.includes(l));
+    await labCostsGone(tx, writer, lost);
+    return null;
+  }
   const gross = line.unitPrice * BigInt(line.units);
   const [written] = await tx
     .insert(invoiceLine)
@@ -216,9 +224,9 @@ const isTypesOwn = (serviceId: string) =>
 async function takeTypeLine(
   tx: Tx,
   subject: InvoiceSubject,
-  { serviceId, currency }: TreatmentLine,
+  serviceId: string,
   writer: LineWriter,
-): Promise<bigint | null> {
+): Promise<LabCost | null> {
   const drafts = await openDraftsOf(tx, subject);
   if (drafts.length === 0) return null;
   const ids = drafts.map((d) => d.id);
@@ -232,7 +240,7 @@ async function takeTypeLine(
   if (!own || !draft) return null;
   await tx.delete(invoiceLine).where(eq(invoiceLine.id, own.id));
   await restate(tx, draft, writer);
-  return draft.currency === currency ? own.labCostMinor : null;
+  return labCostOn(draft, own.labCostMinor);
 }
 
 /** Whether an issued invoice of the visit charges this service as the one of the visit's type. */
@@ -262,16 +270,20 @@ async function isFirst(tx: Tx, visit: BilledVisit): Promise<boolean> {
   return !any && (await attended(tx, visit));
 }
 
-/** Off a draft the caller holds; whatever it charged was let go before. */
+/** Off a draft the caller holds; whatever it charged was let go before. Its lab cost is the caller's. */
 export async function removeTreatmentLine(
   tx: Tx,
   { invoiceId, lineId }: { readonly invoiceId: string; readonly lineId: string },
   writer: LineWriter,
-): Promise<void> {
+): Promise<LabCost | null> {
   const [row] = await tx.select().from(invoice).where(eq(invoice.id, invoiceId));
   if (row?.state !== 'draft') throw new Error('a line leaves only a draft');
-  await tx.delete(invoiceLine).where(eq(invoiceLine.id, lineId));
+  const [gone] = await tx
+    .delete(invoiceLine)
+    .where(eq(invoiceLine.id, lineId))
+    .returning({ lab: invoiceLine.labCostMinor });
   await restate(tx, row, writer);
+  return labCostOn(row, gone?.lab ?? null);
 }
 
 /**

@@ -10,7 +10,9 @@ import {
   giveLineTo,
   type HeldInvoice,
   issuedAsType,
+  type LabCost,
   type LineWriter,
+  labCostsGone,
   removeTreatmentLine,
   resizeTreatmentLine,
 } from '../billing/index.ts';
@@ -51,6 +53,8 @@ export class WorkLedger {
   readonly #facts: LedgerFacts;
   #charges: ChargeRow[];
   #reviews: ReviewRow[];
+  /** Of the lines the command now written took off their drafts, for the one that takes their place. */
+  #labs: LabCost[] = [];
   /** When the work now settled was done or taken back, as far as it is known. */
   since: Date;
   constructor(facts: LedgerFacts) {
@@ -123,7 +127,8 @@ export class WorkLedger {
     if (!agreed && this.isDraft(charge)) {
       if (units === 0) {
         await this.#end(charge);
-        await removeTreatmentLine(tx, line, writer);
+        const lab = await removeTreatmentLine(tx, line, writer);
+        if (lab) this.#labs.push(lab);
         return { how: 'line_removed', planItemId, invoiceId, lineId: null };
       }
       await this.#resize(charge, units);
@@ -179,7 +184,10 @@ export class WorkLedger {
     const isAsked = !isExtra && price !== null && (await this.#isPaidAsType(doneId, price));
     const line: ChargedLine | null =
       price && !isAsked
-        ? await addTreatmentLine(tx, visit, lineFor(price, units, treatment), writer)
+        ? await addTreatmentLine(
+            ...([tx, visit, lineFor(price, units, treatment), writer] as const),
+            this.#labs.splice(0),
+          )
         : null;
     if (!line) {
       const cause = price ? 'not_charged' : 'no_price';
@@ -201,6 +209,11 @@ export class WorkLedger {
     const { tx, visit } = this.#facts;
     if (!(await issuedAsType(tx, visit, serviceId))) return false;
     return !(await isDoneBeside(tx, { visitId: visit.id, serviceId, doneId }));
+  }
+
+  /** The command is written: a lab cost no line took is gone with its line. */
+  async close(): Promise<void> {
+    await labCostsGone(this.#facts.tx, this.#facts.writer, this.#labs.splice(0));
   }
 
   async #end(charge: ChargeRow): Promise<void> {

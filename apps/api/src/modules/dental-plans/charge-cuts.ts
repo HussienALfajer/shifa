@@ -3,10 +3,10 @@
 // plan and by a row of «حسابات تحتاج مراجعة» that ends so. The caller holds the mouth.
 import { dentalDone, dentalDoneRecord, type Tx } from '@shifa/db';
 import { and, eq, inArray, isNotNull, or } from 'drizzle-orm';
-import type { Clock } from '../../platform/clock.ts';
 import {
   type CutInvoice,
   cutInvoices,
+  labCostsGone,
   type Reducing,
   reduceInvoice,
   removeTreatmentLine,
@@ -43,7 +43,8 @@ export async function cut(
   cuts: readonly ChargeCut[],
   invoices: readonly CutInvoice[],
 ): Promise<void> {
-  const { at, clock, who } = by;
+  const { at, clock, who, requestId } = by;
+  const writer = { scope: who.scope, clock, at, requestId };
   for (const { invoice, reduction } of invoices) {
     const own = cuts.filter((c) => c.charge.invoiceId === invoice.id);
     if (reduction) await reduceInvoice(tx, by, reduction);
@@ -52,17 +53,13 @@ export async function cut(
       if (units < charge.units) await changeCharge(tx, charge.id, { units: charge.units - units });
       else await endCharge(tx, { at }, charge.id, reduction ? 'reduced' : 'undone');
       if (!reduction) {
-        await removeTreatmentLine(tx, { invoiceId: invoice.id, lineId }, writerOf(who, clock, at));
+        const line = { invoiceId: invoice.id, lineId };
+        await labCostsGone(tx, writer, [await removeTreatmentLine(tx, line, writer)]);
       }
     }
   }
   await letGo(tx, cuts);
 }
-const writerOf = (who: Reducing['who'], clock: Clock, at: Date) => ({
-  scope: who.scope,
-  clock,
-  at,
-});
 
 /** Work taken back that nothing charges any more: done again, it is accounted for anew. */
 async function letGo(tx: Tx, cuts: readonly ChargeCut[]): Promise<void> {

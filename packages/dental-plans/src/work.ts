@@ -3,7 +3,7 @@
 // done by it and what left them was taken back, whatever the command was: an undo, a mistake found
 // later, another status. One whose plans changed is both; one that stays and is corrected (another
 // material, other surfaces) may no longer be what it was charged as.
-import { type Mouth, type ToothHeld, unitsWith } from '@shifa/dental-chart';
+import { isValue, type Mouth, type ToothHeld, unitsWith } from '@shifa/dental-chart';
 
 type Records = Pick<Mouth, 'records'>;
 export interface Work {
@@ -37,7 +37,7 @@ export interface WorkChange {
   readonly done: readonly Work[];
   /** Record ids. */
   readonly undone: readonly string[];
-  /** Those that are the same work, and say something else of it. */
+  /** The same work, of which the dentist says something else: not one that a later work took a part of. */
   readonly altered: readonly string[];
 }
 export function workBetween(before: Records, after: Records): WorkChange {
@@ -45,8 +45,10 @@ export function workBetween(before: Records, after: Records): WorkChange {
   const is = worksIn(after);
   const stays = (id: string) => was.get(id)?.planned.join() === is.get(id)?.planned.join();
   const saidOf = (id: string, works: typeof was) => {
-    const values = works.get(id)?.record.values;
-    return [values?.item, values?.detail, ...(values?.surfaces ?? []).toSorted()].join('|');
+    const said = works.get(id)?.record.said;
+    if (!said || !isValue(said) || said.subject !== 'tooth') return '';
+    const { item, detail, surfaces } = said.values;
+    return [item, detail, ...surfaces.toSorted()].join('|');
   };
   return {
     done: [...is.values()].filter(({ record: { id } }) => !stays(id)),

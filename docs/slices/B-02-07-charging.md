@@ -34,7 +34,7 @@ Reviewers: `reviewer`, `security-reviewer`; a fresh agent critiques the plan bef
 
 **Prices.** A plan's line is its unit price × count with one discount amount: own discount and part together, so the line is exactly the treatment's net. Another count takes the same share of the discount. Of a plan the clinic's limit was already asked: such a line counts at its net in the measure. A chair line has the day's list price. Neither is ever converted.
 
-**A reduction** of units of lines, for each invoice in one transaction: a line loses its net (after the invoice's discount) by units, the last units taking the rest. Excess = paid − new due, given back first as a refund of A-06 in an exact mode: the invoice's `paid` falls by the excess exactly, the cash is in the invoice's currency down to its smallest note (what is below it, or all of it, becomes credit), and what is taken back is split by line and doctor as said, not by A-06's order; then the reduction; then what is still above a line's cost moves to the lines with room, oldest first, as pairs of allocations that sum to zero on their receipt; then the schedule loses its last rows (a shortened last installment is retired and written anew). Golden numbers are in the tests. The invoice guard lets `reduced_minor` rise only by a reduction row of this transaction.
+**A reduction** of units of lines, for each invoice in one transaction: a line loses its net (after the invoice's discount) by units, the last units taking the rest. Excess = paid − new due, given back first as a refund of A-06 in an exact mode: the invoice's `paid` falls by the excess exactly, the cash is in the invoice's currency down to its smallest note, what is below it being the rounding of the refund; when not even one note comes out, all of it becomes credit, and what is taken back is split by line and doctor as said, not by A-06's order; then the reduction; then what is still above a line's cost moves to the lines with room, oldest first, as pairs of allocations that sum to zero on their receipt; then the schedule loses its last rows (a shortened last installment is retired and written anew). Golden numbers are in the tests. The invoice guard lets `reduced_minor` rise only by a reduction row of this transaction.
 
 **Reports.** A reduction is revenue `issued` of its day, negative, by the line's doctor and service. A pair of entries is `collected` of its day, both sides at what the receipt was worth, so its sum is zero in every currency. `collected` counts for `allocation.doctor_member_id`, else the line's. A statement takes the negative side as an adjustment of the month the money came in, with the rule of that day. Debts age by `due`. Every read of the reports that shares a receipt out leaves the pairs aside, so the month the money came in never changes.
 
@@ -73,20 +73,39 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 
 **Not raised yet:** `needs_consent_answer`; `consent` is always null (B-02-09).
 
+**After the first review**
+- **Corrected work** (another material, other surfaces, by a `change` and not by an undo) of no plan is charged as what it is now: the old line leaves or waits as `not_done`, the new one is asked about or waits. A plan's treatment stays that treatment; the dentist may say its count. A later work that takes a part of an older one corrects nothing. A correction taken back after the invoice went out leaves two rows to review, what was issued and what stands now, and charges nothing again.
+- **The service of the visit's own type** is on the visit's invoices once. Done as a treatment it takes the place of the type's line on a draft, with its lab cost; when that line is already issued, the first such work waits as `not_charged` instead of being charged twice.
+- **Only who does the work gets the line.** A correction by another dentist takes nothing. From when: the device's time of the command, never later than the server's nor earlier than the opening of the visit. A payment recorded between the work and its late upload stays with the dentist it was recorded for.
+- **Money given back by a named receipt** leaves first the dentist and the line that receipt was collected for, and only then the last collected.
+- **An approved discount** is asked for again after a void with a new draft when it is a larger share of what is left.
+- **A line that moves to the draft of its own currency** passes the same discount limit, reason and lab cost rules as one typed there, and finds a full draft full (`invoice_full`).
+- **The lab cost reception wrote on a treatment's line** goes with the line that takes its place in the same command, in its currency. Without one, or without a rate, it is gone, which the audit log says as `billing.lab_cost_set` with `cleared`: a dentist's work is not refused for it, and does not drop it unseen.
+- **The plan's account** sums the plan's own lines wherever they are, and lists only the invoices the member may read; what is late is said of those alone.
+- **A row of the review list** is of the branch where the work was done, not of the plan's. Its `charge` carries `currency`; when the price's currency is another by then: 409 `stale`.
+
 **Migrations.** Both expand, nothing is deleted or rewritten: `20261230044542_b02_charging` (four tables of the plans and two of a reduction, `invoice_line_doctor`, the columns above, the draft's indexes with `currency`) and `20261230044544_b02_charging_policies` (FORCE RLS, grants, guards). Two drafts of one visit are new to the code of before, which shows one of them: going back needs the second drafts issued or emptied first.
 
 ## Locked test changes
 Each part's tests were committed before its code. Changed after that:
 - `charge-done.test.ts`, `charge-undo.test.ts`, `reviews.test.ts`: only how a refusal is read and a matcher typed, for the linter; every expectation stands.
 - `account.test.ts`: the clock moves between the agreement and the visit's invoice. Written in the same frozen instant, their order was that of random ids, so the test failed one run in two.
-- `stop-money.test.ts` had payments go to a drawer that gives nothing back; they go to the accountant's, who does.
+- `stop-money.test.ts` had payments go to a drawer that gives nothing back; they go to the accountant's, who does. Its last line, that what was given back is not negative, now says that it is all that was paid.
+- After the review, with the contract: `reviews.test.ts` sends the price's `currency`; `reports/statement-math.test.ts` names the doctor of what it gives back.
 
 Older tests that follow the contract or the new rules:
 - `clinical/services.test.ts`, `clinical/services-invoices.test.ts`: one draft for each currency (criterion 3). The lines of a voided invoice no longer join a later draft of another currency, converted: they open a draft of their own currency, unconverted. The second service of a test is one of the draft's currency.
 - `clinical/teeth-merge.test.ts`, `clinical/teeth-write.test.ts`: an answer has `charges`.
 - `home/background.test.ts`: the review list is asked again by itself.
-- `packages/db`: `dental-plan-guards.test.ts`: a treatment may be done without a recorded yes («أُنجز دون قبول مسجّل»), where the guard refused it; the reviewed lists of grants gain `installment_plan.paid_before_minor` (a reduction lowers it), and `credit-plan-guards.test.ts` tries the plan's `invoice_id`, which stays refused, in its place.
+- `packages/db`: `dental-plan-guards.test.ts`: a treatment may be done without a recorded yes («أُنجز دون قبول مسجّل»), where the guard refused it; the reviewed lists of grants gain `installment_plan.paid_before_minor` (a reduction lowers it, and a trigger refuses every other change).
 - The lists of routes, tables and paths.
 
+## Evidence
+- Tests on a real database, by criterion: `apps/api/test/dental-plans/` `charge-done`, `charge-undo`, `charge-corrections` (1 to 8, 11), `agreement`, `agreement-sums`, `whose-money` (9, 12 to 15), `account`, `account-cases` (16), `stop`, `stop-money` (17 to 21, a seeded source), `reviews`; `apps/api/test/reports/` `reductions`, `shared-line` (14, 21, 22); the guards in `packages/db/test/dental-charge-guards.test.ts`.
+- `reviewer`, three of them with a part each, and `security-reviewer` at `8fb38c0f`: about 25 findings. Two blocked the merge (the type's own service charged twice; two emptied drafts of a visit ended a command with an error), one security finding was high (a line moved to another currency's draft passed no discount limit). They found no way for a stop to make or lose money, and tenants, routes, device, support sessions and audit rows right. All are fixed in `fe4bc7d4`, each with a test but the lock order of a save.
+- Second look at `fe4bc7d4` by `reviewer`: 21 of its findings closed. One new and blocking: a filling over a part of an older one made that one count as corrected, and charged it again. One medium: a moved line's lab cost in the wrong currency on an emptied draft. Two low.
+- Second look by `security-reviewer`: the six closed, but for how the review list is read (backlog). Two medium: the same lab cost, and a lab cost that went without a trace when its line left the draft. Two low: a device's time from before the visit, and a moved line over the 50 of a draft. All are fixed, each with a test but the last.
+- Not checked: a real tablet, since no screen shows any of it yet (B-02-08); a load of many clinics. The review list reads every open row of its branches before it cuts to 200 ([backlog](../backlog/from-B-02-07.md)).
+
 ## Stopped at
-Built; the reviews and the pull request are next. Hints for B-02-08 and B-02-09 stand in their files, what was left in `docs/backlog/from-B-02-07.md`.
+Built and reviewed. Next: B-02-08 (its screens) and B-02-09 (consents, the server); hints for both stand in their files, what was left in `docs/backlog/from-B-02-07.md`.

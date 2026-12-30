@@ -31,6 +31,7 @@ export { assertPriced } from './invoice-checks.ts';
 export { type Reducing, reduceInvoice, reductionsBy } from './invoice-reduce.ts';
 export { dueOf, invoiceViews, memberNames, numberText, userNames } from './invoices-store.ts';
 export { heldBillingCommand } from './invoices-writes.ts';
+export { type LabCost, labCostsGone } from './lab-costs.ts';
 export {
   type OfflineBillingResult,
   offlineIssue,

@@ -108,14 +108,25 @@ describe('work corrected on the chart by a third dentist', () => {
 describe('work sent late by a device that was offline (criterion 9)', () => {
   it('counts for its dentist from the moment it was done, not from its sending', async () => {
     const { patientId, record, inv } = await agreedOne(w, ROOT, SYP);
+    const opened = w.clock.now();
     const work = await atWork(w, patientId, w.other);
+    w.clock.advanceBy(20 * 60_000);
     const now = w.clock.now().getTime();
-    const deviceTime = new Date(now - 5 * 3_600_000).toISOString();
+    const deviceTime = new Date(now - 600_000).toISOString();
     await work.charged(await work.doneSent(record, 36, { deviceTime }));
     expect(await turnsOf(inv.id)).toEqual([
       { doctor: w.other.membershipId, since: new Date(deviceTime) },
     ]);
-    // A device whose clock runs ahead does nothing in the future.
+    // A device whose clock is years behind did nothing before its visit.
+    const early = await agreedOne(w, ROOT, SYP);
+    const visit = await atWork(w, early.patientId, w.other);
+    const from = w.clock.now();
+    w.clock.advanceBy(60_000);
+    const long = { deviceTime: '2020-01-01T08:00:00.000Z' };
+    await visit.charged(await visit.doneSent(early.record, 36, long));
+    expect((await turnsOf(early.inv.id)).map((t) => t.since)).toEqual([from]);
+    expect(from.getTime()).toBeGreaterThan(opened.getTime());
+    // One whose clock runs ahead does nothing in the future.
     const next = await agreedOne(w, ROOT, SYP);
     const other = await atWork(w, next.patientId, w.other);
     const ahead = new Date(now + 3_600_000).toISOString();

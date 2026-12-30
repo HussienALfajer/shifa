@@ -203,7 +203,8 @@ export class ReviewsService {
       if (row.endedAt !== null) throw conflict('ended', { reviewEnded: await endedOf(tx, review) });
       if (chart.state !== 'active') throw new ApiError(409, 'patient_archived');
       if (!endsOf(review).includes(how)) throw new ApiError(403, 'forbidden');
-      if (body.how === 'charge') await chargeReviewed(tx, { who, clock, at, chart }, held, body);
+      if (body.how === 'charge')
+        await chargeReviewed(tx, { who, clock, at, requestId, chart }, held, body);
       else if (body.how === 'reduce')
         await this.#reduce(tx, who, review, { ...body, requestId, at });
       else await leave(tx, review);

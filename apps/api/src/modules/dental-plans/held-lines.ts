@@ -43,13 +43,13 @@ export class HeldLines implements TreatmentLinesPort {
 
   async voided(
     tx: Tx,
-    { scope, clock, at }: LineWriter,
+    { scope, clock, at, requestId }: LineWriter,
     invoiceId: string,
     moved: ReadonlyMap<string, ChargedLine> | null,
   ): Promise<void> {
     const { charges, works, missing, reviews } = await heldOn(tx, invoiceId);
     const { tenantId, userId } = scope;
-    const writer: Writer & LineWriter = { tenantId, userId, at, scope, clock };
+    const writer: Writer & LineWriter = { tenantId, userId, at, scope, clock, requestId };
     const lost = new Map<string, number>();
     for (const charge of charges) {
       const line = moved?.get(charge.lineId ?? '');
