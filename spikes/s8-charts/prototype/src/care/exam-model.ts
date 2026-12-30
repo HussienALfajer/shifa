@@ -37,15 +37,19 @@ export interface Found {
   side: string;
   mm: string;
   photo: boolean;
-  /** The day it is looked at again. */
+  /** The day it is looked at again, 'no' when it need not be, and '' until that is said. */
   again: string;
 }
 export type Look = { s: 'well' } | { s: 'found'; f: Found };
 export const NEW: Found = { text: '', side: '', mm: '', photo: false, again: '' };
+/** A number that may stand below zero keeps its sign on its left, inside an Arabic line too. */
+export const mmWords = (v: string) => `\u2066${v}\u2069 مم`;
+/** The day it waits for, where it waits. */
+export const waitsFor = (f: Found) => (f.again === 'no' ? '' : f.again);
 export const foundWords = (id: string, f: Found) =>
   [
     `${placeName(id)}${f.side ? `، ${f.side}` : ''}: ${f.text || 'مشاهدة لم تُكتب'}`,
-    f.mm ? `${f.mm} مم` : '',
+    f.mm ? mmWords(f.mm) : '',
   ]
     .filter(Boolean)
     .join('، ');
@@ -78,9 +82,21 @@ export const BITE_MM = [
 ] as const;
 
 export const JOINT_ASKS = [
-  { id: 'pain', name: 'ألم في الصدغ أو الفك، مرة في الأسبوع أو أكثر' },
-  { id: 'move', name: 'ألم عند فتح الفم أو المضغ، مرة في الأسبوع أو أكثر' },
-  { id: 'lock', name: 'يعلق الفك أو لا ينفتح، مرة في الأسبوع أو أكثر' },
+  {
+    id: 'pain',
+    short: 'ألم في الصدغ أو الفك',
+    name: 'ألم في الصدغ أو الفك، مرة في الأسبوع أو أكثر',
+  },
+  {
+    id: 'move',
+    short: 'ألم عند الفتح أو المضغ',
+    name: 'ألم عند فتح الفم أو المضغ، مرة في الأسبوع أو أكثر',
+  },
+  {
+    id: 'lock',
+    short: 'يعلق الفك أو لا ينفتح',
+    name: 'يعلق الفك أو لا ينفتح، مرة في الأسبوع أو أكثر',
+  },
 ] as const;
 export const JOINT_SIGNS = [
   {
@@ -163,46 +179,89 @@ export function progress(e: Exam, part: PartId) {
   return { done, of: rows.length };
 }
 
-/** The examination as lines of the note; what nobody looked at is named, never skipped. */
-export function noteLines(e: Exam, milk = false): readonly string[] {
-  const lines: string[] = [];
-  for (const [title, list] of [
-    ['الوجه والعنق', FACE],
-    ['الأنسجة الرخوة', SOFT],
-  ] as const) {
-    const well = list.filter((p) => e.looks[p.id]?.s === 'well').map((p) => p.name);
-    const not = list.filter((p) => !e.looks[p.id]).map((p) => p.name);
-    if (not.length === list.length) continue;
-    for (const p of list) {
-      const l = e.looks[p.id];
-      if (l?.s === 'found')
-        lines.push(`${foundWords(p.id, l.f)}${l.f.again ? `. يُراجع ${l.f.again}` : ''}.`);
-    }
-    if (well.length > 0) lines.push(`${title}، سليم: ${well.join('، ')}.`);
-    if (not.length > 0) lines.push(`${title}، لم يُفحص: ${not.join('، ')}.`);
-  }
-  const bite = [
-    ...BITE.filter((b) => saidOf(e, b.id)).map((b) => `${b.name}: ${saidOf(e, b.id)}`),
-    ...BITE_MM.filter((b) => saidOf(e, b.id)).map((b) => `${b.name}: ${saidOf(e, b.id)} مم`),
-  ];
-  if (bite.length > 0) lines.push(`الإطباق. ${bite.join('، ')}.`);
-  if (progress(e, 'joint').done > 0) {
-    const j = joint(e);
-    const signs = JOINT_SIGNS.filter((s) => !['', 'لا'].includes(saidOf(e, s.id))).map((s) =>
-      saidOf(e, s.id),
-    );
-    const mm = saidOf(e, 'mm');
-    lines.push(
-      `مفصل الفك: ${j.word === 'needs' ? 'يحتاج تقييمًا' : j.word === 'none' ? 'لا علامات' : 'لم يكتمل السؤال'}${mm ? `، الفتح ${mm} مم` : ''}${signs.length > 0 ? `، ${signs.join('، ')}` : ''}.`,
-    );
-  }
-  const w = wear(e);
-  if (!milk && w.sum !== undefined && w.level)
-    lines.push(`تآكل الأسنان: المجموع ${String(w.sum)}، ${w.level}.`);
-  return lines;
+/** How many of the sections are finished. */
+export function finished(e: Exam, milk: boolean) {
+  const parts = PARTS.filter((p) => !(milk && p.id === 'wear'));
+  const done = parts.filter((p) => progress(e, p.id).done === progress(e, p.id).of).length;
+  return { done, of: parts.length };
 }
 
-/** The examination of six months ago, and what it left to be looked at again. */
+const notLooked = (names: readonly string[]) =>
+  names.length > 0 ? ` لم يُفحص: ${names.join('، ')}.` : '';
+function placeLines(e: Exam, title: string, list: readonly Place[]): readonly string[] {
+  const named = (keep: (l: Look | undefined) => boolean) =>
+    list.filter((p) => keep(e.looks[p.id])).map((p) => p.name);
+  const well = named((l) => l?.s === 'well');
+  const not = named((l) => l === undefined);
+  const found = list.flatMap((p) => {
+    const l = e.looks[p.id];
+    if (l?.s !== 'found') return [];
+    const again = waitsFor(l.f);
+    return [`${foundWords(p.id, l.f)}${again ? `. يُراجع في ${again}` : ''}.`];
+  });
+  return [
+    ...found,
+    ...(well.length > 0 ? [`${title}، سليم: ${well.join('، ')}.`] : []),
+    ...(not.length > 0 ? [`${title}، لم يُفحص: ${not.join('، ')}.`] : []),
+  ];
+}
+function biteLine(e: Exam): string {
+  const rows = [...BITE, ...BITE_MM];
+  const said = rows
+    .filter((b) => saidOf(e, b.id))
+    .map((b) => {
+      const v = saidOf(e, b.id);
+      return `${b.name}: ${BITE_MM.some((m) => m.id === b.id) ? mmWords(v) : v}`;
+    });
+  const not = rows.filter((b) => !saidOf(e, b.id)).map((b) => b.name);
+  return `الإطباق. ${said.join('، ')}.${notLooked(not)}`;
+}
+function jointLine(e: Exam, adult: boolean): string {
+  const j = joint(e, adult);
+  const asked = JOINT_ASKS.filter((q) => saidOf(e, q.id));
+  const asks = JOINT_ASKS.every((q) => saidOf(e, q.id) === 'لا')
+    ? ' الأسئلة الثلاثة: لا.'
+    : asked.length > 0
+      ? ` ${asked.map((q) => `${q.short}: ${saidOf(e, q.id)}`).join('، ')}.`
+      : '';
+  const mm = saidOf(e, 'mm');
+  const looked = [
+    ...(mm ? [`أقصى فتح للفم: ${mmWords(mm)}`] : []),
+    ...JOINT_SIGNS.filter((q) => saidOf(e, q.id)).map((q) => `${q.name}: ${saidOf(e, q.id)}`),
+  ];
+  const not = [
+    ...JOINT_ASKS.filter((q) => !saidOf(e, q.id)).map((q) => q.short),
+    ...(mm ? [] : ['أقصى فتح للفم']),
+    ...JOINT_SIGNS.filter((q) => !saidOf(e, q.id)).map((q) => q.name),
+  ];
+  const word = { needs: 'يحتاج تقييمًا', none: 'لا علامات في الأسئلة', left: 'لم تكتمل الأسئلة' };
+  return `مفصل الفك: ${word[j.word]}.${asks}${looked.length > 0 ? ` ${looked.join('، ')}.` : ''}${notLooked(not)}`;
+}
+function wearLine(e: Exam): string {
+  const w = wear(e);
+  if (w.sum === undefined)
+    return `تآكل الأسنان: لم يكتمل، قُيّم ${String(6 - w.left)} من 6 أجزاء، فلا مجموع.`;
+  return w.level
+    ? `تآكل الأسنان: المجموع ${String(w.sum)}، ${w.level}.`
+    : 'تآكل الأسنان: لا أسنان تُقيَّم.';
+}
+/** The examination as lines of the note; what nobody looked at is named, never skipped. */
+export function noteLines(e: Exam, milk = false): readonly string[] {
+  const begun = (id: PartId) => progress(e, id).done > 0;
+  const parts = PARTS.filter((p) => !(milk && p.id === 'wear'));
+  if (!parts.some((p) => begun(p.id))) return [];
+  const none = parts.filter((p) => !begun(p.id)).map((p) => p.name);
+  return [
+    ...(begun('face') ? placeLines(e, 'الوجه والعنق', FACE) : []),
+    ...(begun('soft') ? placeLines(e, 'الأنسجة الرخوة', SOFT) : []),
+    ...(begun('bite') ? [biteLine(e)] : []),
+    ...(begun('joint') ? [jointLine(e, !milk)] : []),
+    ...(!milk && begun('wear') ? [wearLine(e)] : []),
+    ...(none.length > 0 ? [`لم يُفحص اليوم: ${none.join('، ')}.`] : []),
+  ];
+}
+
+/** The examination of two weeks ago, and what it left to be looked at again. */
 export const LAST_DAY = '22/12/2026';
 export const LAST: Exam = {
   looks: {
@@ -225,4 +284,10 @@ export const OPEN: OpenFinding = {
   f: { text: 'تقرّح مؤلم', side: 'الجانب الأيسر', mm: '4', photo: true, again: TODAY },
   day: LAST_DAY,
   days: 14,
+};
+/** Written without the network on a visit that was signed elsewhere before it arrived. */
+export const REFUSED_DAY = '02/01/2027';
+export const REFUSED: Exam = {
+  looks: { floor: { s: 'well' }, lips: { s: 'well' }, tongue: { s: 'well' } },
+  said: { pain: 'لا', move: 'لا', lock: 'لا', mm: '44' },
 };

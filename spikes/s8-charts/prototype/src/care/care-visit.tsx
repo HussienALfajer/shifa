@@ -1,12 +1,12 @@
 // The visit with what B-03a adds: the tab «الفحص», the line about the questions in the patient's head,
 // and the page before an operation. One state runs through all of them, so a press leads on.
-import { Badge, Button, Callout, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
+import { Badge, Button, Callout, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useState } from 'react';
 import { Box } from '../plans/ask.tsx';
 import { Crumbs, Line } from '../plans/frame.tsx';
 import { Questions } from './asking.tsx';
 import { Before, type Op } from './before.tsx';
-import { askedWords, Head, type Reach } from './chips.tsx';
+import { askedTone, askedWords, Head, type Reach } from './chips.tsx';
 import { ExamPage, type ExamState } from './exam.tsx';
 import {
   EMPTY,
@@ -16,8 +16,12 @@ import {
   noteLines,
   OPEN,
   type PartId,
+  REFUSED,
+  REFUSED_DAY,
 } from './exam-model.ts';
-import { type Care, type Inr, TODAY } from './model.ts';
+import { Kept } from './kept.tsx';
+import { askedOf, byRisk, type Care, lineOf, RISKS, TODAY } from './model.ts';
+import { useSteps } from './steps.ts';
 
 export type View = 'home' | 'questions' | 'exam' | 'teeth' | 'before';
 export interface Scene {
@@ -26,7 +30,6 @@ export interface Scene {
   reach?: Reach;
   doctor?: boolean;
   op?: Op;
-  inr?: Inr;
   exam?: Exam;
   examState?: ExamState;
   hasLast?: boolean;
@@ -37,57 +40,62 @@ export interface Scene {
   /** An examination written without the network, refused because its visit was signed elsewhere. */
   refused?: boolean;
 }
-const PULL: Op = {
+export const PULL: Op = {
   kind: 'pull',
   done: false,
-  title: 'قبل قلع السن 38',
+  tooth: '38',
+  name: 'قلع جراحي',
   place: 'الرحى الثالثة السفلية اليسرى (ضرس العقل) · سبب القلع: انطمار',
+  charge: '900 ل.ت',
   consent: 'signed',
+  signed: '03/01/2027',
 };
 
-function Kept({ onTake, onDrop }: { onTake: () => void; onDrop: () => void }) {
-  return (
-    <section
-      className="c-group border-status-warning-border bg-status-warning-bg"
-      aria-label="لم يُرسل"
-    >
-      <b>فحص 02/01/2027 لم يُقبل: وُقّعت تلك الزيارة على جهاز آخر قبل أن يصل</b>
-      <p>
-        بقي محفوظًا على هذا الجهاز وحده. خذه إلى زيارة اليوم فيُكتب فيها بيومه الحقيقي و«سُجّل دون
-        اتصال»، أو احذفه. يُحذف وحده في 01/02/2027، بعد 27 يومًا.
-      </p>
-      <div className="v-acts">
-        <Button variant="primary" onClick={onTake}>
-          خذه إلى زيارة اليوم
-        </Button>
-        <Button onClick={onDrop}>احذفه</Button>
-      </div>
-    </section>
-  );
+/** The dangers of the file, as the note keeps them. */
+function riskLine(care: Care): string | undefined {
+  const risks = byRisk(care.file).filter((i) => i.risk !== undefined || i.severe === true);
+  return risks.length === 0
+    ? undefined
+    : `مخاطر في الملف: ${risks.map((i) => `${lineOf(i)}${i.risk ? ` (${RISKS[i.risk].word})` : ''}`).join('؛ ')}.`;
 }
 
-function Home({ scene, care, onView }: { scene: Scene; care: Care; onView: (v: View) => void }) {
+function Home({
+  scene,
+  care,
+  exam,
+  from,
+  onSame,
+  onView,
+}: {
+  scene: Scene;
+  care: Care;
+  exam: Exam;
+  from: string | undefined;
+  /** Takes the confirmation back that led here. */
+  onSame: (() => void) | undefined;
+  onView: (v: View) => void;
+}) {
   const reach = scene.reach ?? 'online';
-  const lines = noteLines(scene.exam ?? EMPTY).length;
+  const lines = noteLines(exam, care.child).length;
+  const at = askedOf(care);
   const go =
-    care.asked === 'today'
-      ? 'اقرأها أو صحّحها'
-      : care.asked === 'known'
-        ? 'هل تغيّر شيء؟'
-        : 'اسأل الآن';
+    reach === 'hidden'
+      ? 'لماذا؟'
+      : at === 'today'
+        ? 'اقرأها أو صحّحها'
+        : at === 'known'
+          ? 'هل تغيّر شيء؟'
+          : 'اسأل الآن';
   return (
     <div className="c-two">
+      <h2 className="sr-only">الفحص</h2>
       <Box
         title="أسئلة السلامة"
         end={
-          reach === 'hidden' ? null : (
-            <Badge
-              tone={
-                care.asked === 'today' ? 'success' : care.asked === 'known' ? 'neutral' : 'warning'
-              }
-            >
-              {askedWords(care)}
-            </Badge>
+          reach === 'hidden' ? (
+            <Badge tone="outline">غير متاحة بعد</Badge>
+          ) : (
+            <Badge tone={askedTone(care)}>{askedWords(care)}</Badge>
           )
         }
       >
@@ -95,21 +103,27 @@ function Home({ scene, care, onView }: { scene: Scene; care: Care; onView: (v: V
           ما قد يؤذي هذا المريض قبل قلع أو جراحة أو سحب عصب: أدوية، حساسية، أمراض. تسألها المساعدة
           أو الطبيب.
         </p>
-        <div>
+        <div className="v-acts">
           <Button
-            variant={care.asked === 'today' ? 'secondary' : 'primary'}
+            variant={at === 'today' || reach === 'hidden' ? 'secondary' : 'primary'}
             onClick={() => {
               onView('questions');
             }}
           >
             {go}
           </Button>
+          {onSame ? (
+            <Button variant="ghost" startIcon="restart" onClick={onSame}>
+              تراجع عن التأكيد
+            </Button>
+          ) : null}
         </div>
       </Box>
-      <Box title="فحص كامل" end={<Badge tone="neutral">{lines > 0 ? 'بدأ' : 'لم يبدأ'}</Badge>}>
+      <Box title="فحص كامل" end={<Badge>{lines > 0 ? 'بدأ' : 'لم يبدأ'}</Badge>}>
         <p>الوجه والعنق، الأنسجة الرخوة، الإطباق، مفصل الفك، تآكل الأسنان.</p>
+        {from ? <Badge tone="warning">{`من ${from}، سُجّل دون اتصال`}</Badge> : null}
         {scene.hasLast ? <Line icon="clock">{`آخر فحص في ${LAST_DAY}`}</Line> : null}
-        {scene.waiting ? (
+        {scene.waiting && !exam.looks[OPEN.place] ? (
           <Line
             icon="warning"
             tone="warn"
@@ -142,14 +156,14 @@ function Teeth({
   onOpen: (done: boolean) => void;
   onUndo: () => void;
 }) {
-  const pull = op.kind === 'pull';
   return (
     <div className="c-one">
-      <Box title={pull ? 'السن 38' : 'السن 46'}>
+      <h2 className="sr-only">الأسنان</h2>
+      <Box title={`السن ${op.tooth}`}>
         <p className="text-caption text-text-muted">{op.place}</p>
         <div className="b2-row">
           <div className="b2-what">
-            <b>{pull ? 'قلع' : 'معالجة لبّية'}</b>
+            <b>{op.name}</b>
             <span className="b2-tags">
               <Badge tone={begun ? 'success' : 'info'}>
                 {begun ? (op.done ? `أُنجز ${TODAY}` : `بدأ ${TODAY}`) : 'مخطط له'}
@@ -171,7 +185,7 @@ function Teeth({
                   onOpen(false);
                 }}
               >
-                {pull ? 'ابدأ القلع' : 'ابدأ سحب العصب'}
+                {op.kind === 'pull' ? 'ابدأ القلع' : 'ابدأ سحب العصب'}
               </Button>
               <Button
                 startIcon="check"
@@ -184,55 +198,71 @@ function Teeth({
             </div>
           )}
         </div>
-        {begun ? (
-          <Line icon="info">هنا تفتح ورقة العمل نفسه: تُرسم في المجموعة الثانية.</Line>
-        ) : (
-          <Line icon="info">
-            الضغطتان تفتحان الصفحة نفسها قبل العمل. مخطط الأسنان نفسه لا يتغير.
-          </Line>
-        )}
+        <Line icon="info">
+          {begun
+            ? 'هنا تفتح ورقة العمل نفسه: تُرسم في المجموعة الثانية.'
+            : 'الضغطتان تفتحان الصفحة نفسها قبل العمل. مخطط الأسنان نفسه لا يتغير.'}
+        </Line>
       </Box>
     </div>
   );
 }
 
 export function CareVisit({ scene }: { scene: Scene }) {
-  const [care, setCare] = useState(scene.care);
+  const care = useSteps(scene.care);
+  const exam = useSteps(scene.exam ?? EMPTY);
   const [view, setView] = useState<View>(scene.view);
   const [from, setFrom] = useState<View>(scene.view === 'questions' ? 'home' : scene.view);
+  const [straight, setStraight] = useState(false);
   const [op, setOp] = useState(scene.op ?? PULL);
-  const [inr, setInr] = useState(scene.inr);
   const [kept, setKept] = useState<readonly string[]>([]);
   const [begun, setBegun] = useState(false);
   const [refused, setRefused] = useState(scene.refused ?? false);
-  const [exam, setExam] = useState(scene.exam ?? EMPTY);
+  const [taken, setTaken] = useState<string>();
   const [said, setSaid] = useState('');
   const reach = scene.reach ?? 'online';
   const state = scene.examState ?? 'open';
   const signed = state === 'signed';
-  const ask = () => {
-    setFrom(view);
-    setView('questions');
+  const go = (v: View) => {
+    // What was done on a page is taken back on that page; a confirmation, wherever it led.
+    if (v !== view) care.settle('same');
+    setSaid('');
+    setView(v);
   };
-  const back = from === 'before' ? 'عد إلى ما قبل العمل' : 'عد إلى الزيارة';
+  const ask = (changed: boolean) => {
+    if (view === 'questions') return;
+    setStraight(changed);
+    setFrom(view);
+    go('questions');
+  };
+  const c = care.now;
   return (
     <div className="v-visit">
       <Crumbs
         way={[
           'دوري',
-          care.she ? 'مريضة تجريبية' : care.child ? 'طفل تجريبي' : 'مريض تجريبي',
+          c.she ? 'مريضة تجريبية' : c.child ? 'طفل تجريبي' : 'مريض تجريبي',
           'الزيارة',
           ...(view === 'questions' ? ['أسئلة السلامة'] : view === 'exam' ? ['فحص كامل'] : []),
         ]}
       />
-      <Head care={care} reach={reach} signed={signed} onQuestions={ask} />
+      <Head
+        care={c}
+        reach={reach}
+        signed={signed}
+        onQuestions={() => {
+          ask(false);
+        }}
+      />
       {refused ? (
         <Kept
           onTake={() => {
             setRefused(false);
-            setExam({ looks: { floor: { s: 'well' }, lips: { s: 'well' } }, said: {} });
-            setSaid('نُقل فحص 02/01/2027 إلى زيارة اليوم، بيومه و«سُجّل دون اتصال».');
-            setView('home');
+            setTaken(REFUSED_DAY);
+            exam.put(REFUSED);
+            exam.settle('');
+            go('home');
+            setSaid(`نُقل فحص ${REFUSED_DAY} إلى زيارة اليوم.`);
           }}
           onDrop={() => {
             setRefused(false);
@@ -244,7 +274,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
       <Tabs
         value={['teeth', 'before'].includes(view) ? 'teeth' : 'care'}
         onValueChange={(v) => {
-          setView(v === 'teeth' ? 'teeth' : v === 'care' ? 'home' : view);
+          go(v === 'teeth' ? 'teeth' : v === 'care' ? 'home' : view);
         }}
       >
         <TabList aria-label="أقسام الزيارة">
@@ -259,33 +289,48 @@ export function CareVisit({ scene }: { scene: Scene }) {
         </TabList>
         <TabPanel value="care" className="c-panel">
           {view === 'home' ? (
-            <Home scene={{ ...scene, exam }} care={care} onView={setView} />
+            <Home
+              scene={scene}
+              care={c}
+              exam={exam.now}
+              from={taken}
+              onSame={care.top === 'same' ? care.undo : undefined}
+              onView={(v) => {
+                if (v === 'questions') ask(false);
+                else go(v);
+              }}
+            />
           ) : null}
           {view === 'questions' ? (
             <Questions
-              care={care}
+              care={c}
               reach={signed ? 'read' : reach}
               doctor={scene.doctor ?? false}
-              back={back}
-              onCare={setCare}
+              back={from === 'before' ? 'عد إلى ما قبل العمل' : 'عد إلى الزيارة'}
+              straight={straight}
+              onCare={care.put}
+              onUndo={care.undo}
               onBack={() => {
-                setView(from === 'questions' ? 'home' : from);
+                go(from);
               }}
             />
           ) : null}
           {view === 'exam' ? (
             <ExamPage
-              exam={exam}
-              onExam={setExam}
+              exam={exam.now}
+              onExam={exam.put}
+              onUndo={exam.undo}
+              risks={riskLine(c)}
+              from={taken}
               state={state}
-              milk={care.child}
+              milk={c.child}
               hasLast={scene.hasLast ?? false}
               waiting={scene.waiting ?? false}
               besideFirst={scene.beside ?? false}
               noteFirst={scene.note ?? false}
               {...(scene.only ? { only: scene.only } : {})}
               onBack={() => {
-                setView('home');
+                go('home');
               }}
             />
           ) : null}
@@ -293,23 +338,22 @@ export function CareVisit({ scene }: { scene: Scene }) {
         <TabPanel value="teeth" className="c-panel">
           {view === 'before' ? (
             <Before
-              care={care}
+              care={c}
               op={op}
               reach={reach}
-              inr={inr}
-              onInr={setInr}
               onSigned={() => {
                 setOp({ ...op, consent: 'signed', signed: TODAY });
               }}
-              onCare={setCare}
+              onCare={care.put}
+              onUndo={care.undo}
               onAsk={ask}
               onGo={(k) => {
                 setKept(k);
                 setBegun(true);
-                setView('teeth');
+                go('teeth');
               }}
               onBack={() => {
-                setView('teeth');
+                go('teeth');
               }}
             />
           ) : (
@@ -319,7 +363,7 @@ export function CareVisit({ scene }: { scene: Scene }) {
               begun={begun}
               onOpen={(done) => {
                 setOp({ ...op, done });
-                setView('before');
+                go('before');
               }}
               onUndo={() => {
                 setBegun(false);
@@ -329,37 +373,6 @@ export function CareVisit({ scene }: { scene: Scene }) {
           )}
         </TabPanel>
       </Tabs>
-    </div>
-  );
-}
-
-/** What is there before anything is there, or when it cannot be shown. */
-export function Bare({ id }: { id: 'loading' | 'error' | 'denied' }) {
-  return (
-    <div className="v-visit">
-      <Crumbs way={['دوري', 'مريض تجريبي', 'الزيارة', 'الفحص']} />
-      {id === 'loading' ? (
-        <div className="c-wait-boxes" role="status">
-          <span className="sr-only">يُفتح الفحص</span>
-          <i />
-          <i />
-          <i />
-        </div>
-      ) : id === 'error' ? (
-        <Callout
-          tone="danger"
-          title="تعذّر فتح أسئلة السلامة والفحص"
-          action={<Button size="sm">إعادة المحاولة</Button>}
-        >
-          ما سُجّل من قبل محفوظ ولم يتغير. بقية الزيارة تعمل، والتنبيهات في الأعلى كما هي.
-        </Callout>
-      ) : (
-        <EmptyState
-          icon="eye-slash"
-          title="محتوى الفحص للطبيب والمساعدة"
-          description="لا تشمل صلاحياتك قراءة الملاحظات السريرية. يغيّر ذلك صاحب العيادة من شاشة الفريق."
-        />
-      )}
     </div>
   );
 }

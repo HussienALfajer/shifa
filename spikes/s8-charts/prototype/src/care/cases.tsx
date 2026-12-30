@@ -1,8 +1,9 @@
 // The drawings of B-03a, one address for each state.
 import { Box } from '../plans/ask.tsx';
 import type { Case } from '../plans/frame.tsx';
+import { Bare } from './bare.tsx';
 import type { Op } from './before.tsx';
-import { Bare, CareVisit, type Scene } from './care-visit.tsx';
+import { CareVisit, PULL, type Scene } from './care-visit.tsx';
 import { chipOf } from './chips.tsx';
 import { type Exam, NEW, PLACES } from './exam-model.ts';
 import { FileCards } from './file-cards.tsx';
@@ -14,8 +15,10 @@ import {
   type FileItem,
   fileOf,
   HELPER,
+  type Inr,
   RISKS,
   type RiskKey,
+  says,
   TODAY,
   yes,
 } from './model.ts';
@@ -27,7 +30,7 @@ const SAID: Answers = {
   penicillin: yes({ did: 'طفح أو حكة، ضيق نفس' }),
   pressure: yes({ since: '2015' }),
   diabetes: yes({ how: 'مضبوط', since: '2019' }),
-  kidney: { say: 'unknown', detail: {} },
+  kidney: says('unknown'),
   smoking: yes({ what: 'أركيلة' }),
 };
 const care = (over: Partial<Care> = {}): Care => ({
@@ -35,27 +38,21 @@ const care = (over: Partial<Care> = {}): Care => ({
   child: false,
   answers: {},
   before: {},
-  asked: 'never',
+  speaker: { self: !(over.child ?? false), name: '', kin: '' },
   file: [],
-  pregnancyToday: false,
   ...over,
 });
 /** Every question answered on one day, and what it wrote. */
 const full = (said: Answers, over: Partial<Care> = {}, day = THEN): Care => {
   const she = over.she ?? false;
   return care({
-    answers: all(she, said),
-    file: fileOf(all(she, said), HELPER, day),
-    asked: 'known',
-    last: { day, by: HELPER, who: 'المريض' },
+    answers: all(she, said, day),
+    file: fileOf(all(she, said, day), HELPER, day),
+    last: { day, by: HELPER, who: she ? 'المريضة' : 'المريض' },
     ...over,
   });
 };
-const TODAYS: Partial<Care> = {
-  asked: 'today',
-  last: { day: TODAY, by: HELPER, who: 'المريض' },
-  pregnancyToday: true,
-};
+const NOW = { day: TODAY, by: HELPER, who: 'المريض' };
 const WARFARIN: FileItem = {
   id: 'thinner',
   section: 'medicine',
@@ -65,7 +62,7 @@ const WARFARIN: FileItem = {
   day: '12/11/2026',
   source: 'clinic',
 };
-const some = Object.fromEntries(Object.entries(all(false, SAID)).slice(0, 12)) as Answers;
+const some = Object.fromEntries(Object.entries(all(false, SAID, TODAY)).slice(0, 12)) as Answers;
 const NEW_MEDICINE: FileItem = {
   id: 'rx',
   section: 'medicine',
@@ -77,18 +74,19 @@ const NEW_MEDICINE: FileItem = {
 };
 const WOMAN = full(
   { asthma: yes({ since: '2008' }), painkiller: yes({ did: 'طفح أو حكة' }) },
-  { she: true, last: { day: THEN, by: HELPER, who: 'المريضة' } },
+  { she: true },
 );
-const HEALTHY = full({}, TODAYS, TODAY);
+const HEALTHY = full({}, {}, TODAY);
 const RISKY = full(SAID);
-const RISKY_TODAY: Care = { ...RISKY, ...TODAYS };
+/** The same file, confirmed today. */
+const RISKY_TODAY: Care = { ...RISKY, answers: all(false, SAID, TODAY), last: NOW };
 const OLD: Care = {
-  ...full(SAID),
+  ...RISKY,
   answers: {},
-  before: all(false, SAID),
-  asked: 'old',
+  before: all(false, SAID, '02/11/2025'),
   last: { day: '02/11/2025', by: HELPER, who: 'المريض' },
 };
+const withInr = (c: Care, inr: Inr): Care => ({ ...c, inr });
 
 const visit = (id: string, name: string, scene: Scene): Case => ({
   id,
@@ -112,17 +110,15 @@ export const QUESTIONS: readonly Case[] = [
     care({
       answers: some,
       file: fileOf(some, HELPER, TODAY),
-      asked: 'part',
-      last: { day: TODAY, by: HELPER, who: 'المريض' },
+      last: NOW,
     }),
   ),
   asks(
     'asks-clash',
     'الإجابة تخالف الملف',
     care({
-      answers: { thinner: { say: 'no', detail: {} } },
+      answers: { thinner: says('no') },
       file: [WARFARIN],
-      asked: 'part',
     }),
     { doctor: true },
   ),
@@ -151,11 +147,10 @@ export const QUESTIONS: readonly Case[] = [
         },
       ],
       answers: { platelet: yes({ which: 'أسبرين' }), latex: yes({ did: 'طفح أو حكة' }) },
-      asked: 'part',
     }),
     { doctor: true },
   ),
-  asks('asks-again', 'هل تغيّر شيء؟', RISKY),
+  asks('asks-again', 'هل تغيّر شيء؟', { ...RISKY, file: [...RISKY.file, NEW_MEDICINE] }),
   asks('asks-again-woman', 'هل تغيّر شيء؟ لمريضة', WOMAN),
   asks('asks-old', 'مضى عليها أكثر من سنة', OLD),
   asks('asks-child', 'طفل يجيب عنه ولي أمره', care({ child: true })),
@@ -167,19 +162,15 @@ export const QUESTIONS: readonly Case[] = [
   { id: 'denied', name: 'لا يحق له رؤيتها', draw: () => <Bare id="denied" /> },
 ];
 
-const PULL: Op = {
-  kind: 'pull',
-  done: false,
-  title: 'قبل قلع السن 38',
-  place: 'الرحى الثالثة السفلية اليسرى (ضرس العقل) · سبب القلع: انطمار',
-  consent: 'signed',
-};
 const CANAL: Op = {
   kind: 'canal',
   done: false,
-  title: 'قبل سحب عصب السن 46',
+  tooth: '46',
+  name: 'معالجة لبّية لرحى',
   place: 'الرحى الأولى السفلية اليمنى · التشخيص: التهاب لب غير ردود',
+  charge: '60 دولارًا',
   consent: 'signed',
+  signed: '03/01/2027',
 };
 const before = (id: string, name: string, c: Care, over: Partial<Scene> = {}) =>
   visit(id, name, { care: c, view: 'before', op: PULL, doctor: true, ...over });
@@ -188,36 +179,36 @@ export const BEFORE: readonly Case[] = [
   before(
     'before',
     'فيه مخاطر، ولم يُسأل اليوم',
-    { ...RISKY, file: [...RISKY.file, NEW_MEDICINE] },
-    {
-      inr: { value: 2.6, hours: 96 },
-    },
+    withInr({ ...RISKY, file: [...RISKY.file, NEW_MEDICINE] }, { value: 2.6, hours: 96 }),
   ),
   before('before-well', 'لا مخاطر، وكل شيء جاهز', HEALTHY),
-  before('before-today', 'فيه مخاطر، وأُكّدت اليوم', RISKY_TODAY, { inr: { value: 2.4, hours: 20 } }),
+  before('before-today', 'فيه مخاطر، وأُكّدت اليوم', withInr(RISKY_TODAY, { value: 2.4, hours: 23 })),
   before('before-never', 'لم تُسأل قط، ولا موافقة', care({ file: [WARFARIN] }), {
     op: { ...PULL, consent: 'none' },
   }),
   before(
     'before-part',
     'لم تكتمل الأسئلة',
-    care({ answers: some, file: fileOf(some, HELPER, TODAY), asked: 'part' }),
+    care({ answers: some, file: fileOf(some, HELPER, TODAY) }),
   ),
-  before('before-old', 'أسئلة أقدم من سنة', OLD, { inr: { value: 3.1, hours: 5000 } }),
+  before('before-old', 'أسئلة أقدم من سنة', withInr(OLD, { value: 3.1, hours: 5000 })),
   before('before-woman', 'مريضة: سؤال الحمل', WOMAN, { op: CANAL }),
-  before('before-done', 'عند «تم اليوم»، مع الموافقة والحساب', RISKY, {
-    op: { ...PULL, done: true, consent: 'none' },
-    inr: { value: 2.8, hours: 50 },
-  }),
+  before(
+    'before-done',
+    'عند «تم اليوم»، مع الموافقة والحساب',
+    withInr(RISKY, { value: 2.8, hours: 47 }),
+    {
+      op: { ...PULL, done: true, consent: 'none' },
+    },
+  ),
   before('before-inr-none', 'وارفارين دون قيمة INR', RISKY_TODAY),
-  before('before-inr-days', 'قيمة INR من يومين', RISKY_TODAY, { inr: { value: 2.8, hours: 50 } }),
-  before('before-inr-high', 'قيمة INR مرتفعة', RISKY_TODAY, { inr: { value: 4.6, hours: 3 } }),
+  before('before-inr-days', 'قيمة INR من أمس', withInr(RISKY_TODAY, { value: 2.8, hours: 47 })),
+  before('before-inr-high', 'قيمة INR مرتفعة', withInr(RISKY_TODAY, { value: 4.6, hours: 3 })),
   before('before-canal', 'قبل سحب العصب', RISKY_TODAY, { op: CANAL }),
   before('before-hidden', 'القائمة مخفية', care({ file: [WARFARIN] }), { reach: 'hidden' }),
-  before('before-offline', 'دون اتصال', RISKY, {
+  before('before-offline', 'دون اتصال', withInr(RISKY, { value: 2.6, hours: 96 }), {
     reach: 'offline',
     op: { ...PULL, consent: 'unknown' },
-    inr: { value: 2.6, hours: 96 },
   }),
 ];
 
@@ -322,7 +313,7 @@ const JAW: readonly Case[] = [
   }),
   exam('wear-child', 'التآكل: أسنان لبنية', {
     only: ['joint', 'wear'],
-    care: full({}, { ...TODAYS, child: true }),
+    care: full({}, { child: true }, TODAY),
   }),
 ];
 export const JAWS = JAW;
@@ -355,7 +346,8 @@ function ChipSheet() {
                     source: 'clinic',
                   })}
                 </span>
-                <span>{RISKS[risk].advice}</span>
+                <span>{`قبل القلع: ${RISKS[risk].advice.pull}`}</span>
+                <span>{`قبل سحب العصب: ${RISKS[risk].advice.canal}`}</span>
                 <span className="text-caption text-text-muted">{`المصدر: ${RISKS[risk].source}`}</span>
               </div>
             </li>

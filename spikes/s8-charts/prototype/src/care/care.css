@@ -63,6 +63,9 @@
   padding-bottom: 24px;
 }
 .c-jump {
+  position: sticky;
+  top: var(--c-head, 90px);
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -75,8 +78,8 @@
   padding: 18px 20px;
   border-width: 1px;
   border-radius: 14px;
-  /* A jump from the row of sections stops under the patient's head. */
-  scroll-margin-top: 120px;
+  /* A jump stops under the patient's head and the row of sections. */
+  scroll-margin-top: calc(var(--c-head, 90px) + 64px);
 }
 .c-group h2 {
   font-size: 20px;
@@ -91,7 +94,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding-block: 12px;
-  scroll-margin-top: 160px;
+  scroll-margin-top: calc(var(--c-head, 90px) + 64px);
 }
 .c-row + .c-row,
 .c-held + .c-held {
@@ -231,4 +234,8 @@
   height: 140px;
   border-radius: 14px;
   background: var(--shifa-color-bg-surface-raised);
+}
+.c-stack {
+  display: grid;
+  gap: 12px;
 }

@@ -17,13 +17,17 @@ import {
   foundWords,
   LAST,
   LAST_DAY,
+  type Look,
   NEW,
   type PartId,
   type Place,
   progress,
+  waitsFor,
 } from './exam-model.ts';
 import { TODAY } from './model.ts';
 
+/** `typing`: more of the same word, which «تراجع» takes back in one step. */
+export type PutExam = (e: Exam, typing?: string) => void;
 const QUICK = ['تقرّح', 'كتلة', 'بقعة بيضاء', 'بقعة حمراء', 'تورم'];
 const LATER = [
   ['بعد أسبوعين', '19/01/2027'],
@@ -73,10 +77,13 @@ export function Section({
 export function RestWell({
   names,
   label = 'الباقي سليم',
+  except,
   onPress,
 }: {
   names: readonly string[];
   label?: string;
+  /** What the press leaves out, and why. */
+  except?: string | undefined;
   onPress: () => void;
 }) {
   if (names.length === 0) return null;
@@ -85,13 +92,15 @@ export function RestWell({
       <Button startIcon="check" onClick={onPress}>
         {`${label} (${String(names.length)})`}
       </Button>
-      <span className="text-caption text-text-muted">{`يُكتب على: ${names.join('، ')}.`}</span>
+      <span className="text-caption text-text-muted">{`يُكتب على: ${names.join('، ')}.${except ? ` ${except}` : ''}`}</span>
     </div>
   );
 }
 
-function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void }) {
-  const [other, setOther] = useState(f.again !== '' && !LATER.some(([, d]) => d === f.again));
+function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found, typing?: string) => void }) {
+  const [other, setOther] = useState(
+    !['', 'no'].includes(f.again) && !LATER.some(([, d]) => d === f.again),
+  );
   return (
     <div className="c-more bg-bg-surface-raised">
       <div role="group" aria-label={`أين على ${p.name}؟`} className="c-field">
@@ -117,7 +126,7 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void })
           maxLength={300}
           value={f.text}
           onValueChange={(text) => {
-            onF({ ...f, text });
+            onF({ ...f, text }, `${p.id}-text`);
           }}
         />
         <div className="c-says" role="group" aria-label="كلمات جاهزة">
@@ -143,7 +152,7 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void })
           max="99"
           value={f.mm}
           onValueChange={(mm) => {
-            onF({ ...f, mm });
+            onF({ ...f, mm }, `${p.id}-mm`);
           }}
         />
       </div>
@@ -162,10 +171,10 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void })
         <span className="text-caption text-text-muted">تحتاج مراجعة؟</span>
         <div className="c-says">
           <ToggleChip
-            pressed={f.again === '' && !other}
+            pressed={f.again === 'no' && !other}
             onClick={() => {
               setOther(false);
-              onF({ ...f, again: '' });
+              onF({ ...f, again: 'no' });
             }}
           >
             لا
@@ -195,7 +204,7 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void })
           <div className="c-short">
             <DatePicker
               label="يوم المراجعة"
-              value={iso(f.again)}
+              value={iso(waitsFor(f))}
               min="2027-01-06"
               onValueChange={(v) => {
                 onF({ ...f, again: (v ?? '').split('-').reverse().join('/') });
@@ -203,9 +212,9 @@ function Finding({ p, f, onF }: { p: Place; f: Found; onF: (f: Found) => void })
             />
           </div>
         ) : null}
-        {f.again ? (
+        {waitsFor(f) ? (
           <Line icon="calendar">
-            {`يبقى على ملف المريض «تنتظر مراجعة» من ${f.again} حتى يجيب عنه فحص.`}
+            {`يبقى على ملف المريض «تنتظر مراجعة» من يوم ${f.again} حتى يجيب عنه فحص.`}
           </Line>
         ) : null}
       </div>
@@ -220,6 +229,7 @@ export function PlaceRows({
   exam,
   beside,
   readOnly,
+  waiting,
   onExam,
 }: {
   part: PartId;
@@ -229,15 +239,18 @@ export function PlaceRows({
   /** The last examination is shown beside this one. */
   beside: boolean;
   readOnly: boolean;
-  onExam: (e: Exam) => void;
+  /** A place whose old finding is answered above, and nowhere else. */
+  waiting?: string | undefined;
+  onExam: PutExam;
 }) {
-  const put = (id: string, look: Exam['looks'][string] | undefined) => {
+  const put = (id: string, look: Look | undefined, typing?: string) => {
     const looks = { ...exam.looks };
     if (look) looks[id] = look;
     else Reflect.deleteProperty(looks, id);
-    onExam({ ...exam, looks });
+    onExam({ ...exam, looks }, typing);
   };
-  const rest = places.filter((p) => !exam.looks[p.id]);
+  const waits = (p: Place) => p.id === waiting && !exam.looks[p.id];
+  const rest = places.filter((p) => !exam.looks[p.id] && !waits(p));
   return (
     <Section id={part} name={name} exam={exam} readOnly={readOnly}>
       <ul className="c-rows">
@@ -252,11 +265,13 @@ export function PlaceRows({
                   <b>{p.name}</b>
                   {was ? (
                     <span className="text-caption text-text-muted">
-                      {`${LAST_DAY}: ${was.s === 'well' ? 'سليم' : foundWords(p.id, was.f)}`}
+                      {`في ${LAST_DAY}: ${was.s === 'well' ? 'سليم' : foundWords(p.id, was.f)}`}
                     </span>
                   ) : null}
                 </div>
-                {readOnly ? (
+                {waits(p) && !readOnly ? (
+                  <Badge tone="warning">ينتظر جوابك أعلاه</Badge>
+                ) : readOnly ? (
                   <span className="b2-tags">
                     {found ? (
                       <Badge tone="warning">مشاهدة</Badge>
@@ -292,15 +307,15 @@ export function PlaceRows({
                 <Finding
                   p={p}
                   f={found}
-                  onF={(f) => {
-                    put(p.id, { s: 'found', f });
+                  onF={(f, typing) => {
+                    put(p.id, { s: 'found', f }, typing);
                   }}
                 />
               ) : null}
               {found && readOnly ? (
                 <p>
                   {foundWords(p.id, found)}
-                  {found.again ? `. يُراجع ${found.again}` : ''}
+                  {waitsFor(found) ? `. يُراجع في ${waitsFor(found)}` : ''}
                 </p>
               ) : null}
               {found?.photo ? (
@@ -328,6 +343,14 @@ export function PlaceRows({
       {readOnly ? null : (
         <RestWell
           names={rest.map((p) => p.name)}
+          except={
+            places.some(waits)
+              ? `لا يشمل ${places
+                  .filter(waits)
+                  .map((p) => p.name)
+                  .join('، ')}: ينتظر جوابك أعلاه.`
+              : undefined
+          }
           onPress={() => {
             onExam({
               ...exam,

@@ -1,6 +1,7 @@
 // What the last examination left to be looked at again.
 import { Button, Callout } from '@shifa/ui';
 import { type Exam, foundWords, NEW, type OpenFinding, placeName } from './exam-model.ts';
+import type { PutExam } from './exam-places.tsx';
 
 /** A finding that waits: this examination says that it is gone, or that it is still there. */
 export function Waiting({
@@ -12,7 +13,7 @@ export function Waiting({
   of: OpenFinding;
   exam: Exam;
   readOnly: boolean;
-  onExam: (e: Exam) => void;
+  onExam: PutExam;
 }) {
   const look = exam.looks[of.place];
   if (look)
@@ -20,7 +21,7 @@ export function Waiting({
       <Callout tone={look.s === 'well' ? 'success' : 'warning'} title={foundWords(of.place, of.f)}>
         {look.s === 'well'
           ? `زال: ${placeName(of.place)} سليم اليوم. لم يعد ينتظر مراجعة.`
-          : `ما زال موجودًا منذ ${of.day}. سجّل قياسه وصورته اليوم أدناه، ومتى يُراجع. ما بقي أكثر من ثلاثة أسابيع دون سبب معروف فالأفضل إحالته.`}
+          : `ما زال موجودًا منذ ${of.day}. الآن سجّل قياسه وصورته اليوم أدناه، ومتى يُراجع. ما بقي أكثر من ثلاثة أسابيع دون سبب معروف فالأفضل إحالته.`}
       </Callout>
     );
   return (

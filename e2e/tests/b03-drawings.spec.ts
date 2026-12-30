@@ -19,7 +19,7 @@ const notes: string[] = [];
 function measure() {
   const out: string[] = [];
   const name = (e: Element) =>
-    `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').split(' ')[0] ?? ''} «${(e.textContent ?? '').trim().slice(0, 40)}»`;
+    `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').split(' ', 1).join('')} «${e.textContent.trim().slice(0, 40)}»`;
   const root = document.documentElement;
   if (root.scrollWidth > root.clientWidth + 1)
     out.push(`page wider by ${String(root.scrollWidth - root.clientWidth)}`);
@@ -32,19 +32,28 @@ function measure() {
     const r = e.getBoundingClientRect();
     if (frame && (r.left < frame.left - 1 || r.right > frame.right + 1))
       out.push(`outside the frame: ${name(e)}`);
-    if (
-      e.scrollWidth > e.clientWidth + 2 &&
-      e.clientWidth > 0 &&
-      getComputedStyle(e).display !== 'inline'
-    )
-      out.push(`cut or spilling by ${String(e.scrollWidth - e.clientWidth)}: ${name(e)}`);
+    // Only the box whose own child sticks out of it; the hidden inputs of the kit are not seen.
+    const box = [...e.children].find((c) => {
+      const k = c.getBoundingClientRect();
+      return (
+        k.width > 1 &&
+        !c.matches('input, [aria-hidden="true"]') &&
+        getComputedStyle(c).position !== 'absolute' &&
+        (k.left < r.left - 2 || k.right > r.right + 2)
+      );
+    });
+    if (box && getComputedStyle(e).display !== 'inline')
+      out.push(`sticks out: ${name(box)} of ${name(e)}`);
+    if (e.children.length === 0 && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0)
+      if (getComputedStyle(e).display !== 'inline' && !e.matches('input, textarea'))
+        out.push(`cut text by ${String(e.scrollWidth - e.clientWidth)}: ${name(e)}`);
   }
   const press = seen.filter((e) =>
     e.matches('button, input, textarea, [role="tab"], [role="radio"]'),
   );
   for (const [i, a] of press.entries()) {
     const r = a.getBoundingClientRect();
-    if (a.matches('button') && r.height < 35)
+    if (a.matches('button:not([role="radio"], [role="checkbox"])') && r.height < 35)
       out.push(`low button ${String(Math.round(r.height))}: ${name(a)}`);
     for (const b of press.slice(i + 1)) {
       if (
@@ -69,7 +78,7 @@ function measure() {
   }).length;
   return {
     out: [...new Set(out)].slice(0, 6),
-    note: `head ${at('.c-head')} bar ${at('.v-bar')} page ${at('.v-visit')} answers-under-name ${String(says)}/${String(document.querySelectorAll('.c-ask').length)}`,
+    note: `head ${at('.c-head')} jump ${at('.c-jump')} bar ${at('.v-bar')} page ${at('.v-visit')} under ${String(says)}/${String(document.querySelectorAll('.c-ask').length)}`,
   };
 }
 async function look(page: Page, id: string, size: string, theme: 'light' | 'dark') {
@@ -77,7 +86,7 @@ async function look(page: Page, id: string, size: string, theme: 'light' | 'dark
   await page.addScriptTag({ content: axe.source });
   const got = await page.evaluate(measure);
   for (const o of got.out) lines.push(`${where}: ${o}`);
-  if (theme === 'light') notes.push(`${where}: ${got.note}`);
+  if (theme === 'light') notes.push(`${id} ${size}: ${got.note}`);
   const found = await page.evaluate(async () => {
     const r = await (globalThis as unknown as { axe: typeof axe }).axe.run('.v-visit', {
       rules: { region: { enabled: false }, 'page-has-heading-one': { enabled: false } },
@@ -122,11 +131,31 @@ test('the drawings of B-03 in a browser', async ({ browser }) => {
     }
     await page.close();
   }
+  // GitHub keeps 4 KB of an annotation and ten of a kind: the same finding is said once, with where.
+  const wide = (text: string) => Buffer.byteLength(text);
   const say = (kind: string, title: string, all: string[]) => {
-    const text = all.join('\n').replaceAll('%', '%25').replaceAll('\n', '%0A').slice(0, 60_000);
-    console.log(`\n::${kind} title=${title}::${text}`);
+    const parts: string[] = [''];
+    for (const line of all) {
+      const now = parts.at(-1) ?? '';
+      if (wide(now) + wide(line) > 3600) parts.push(line);
+      else parts[parts.length - 1] = now ? `${now}\n${line}` : line;
+    }
+    for (const [i, p] of parts.slice(0, 9).entries())
+      process.stdout.write(
+        `\n::${kind} title=${title} ${String(i + 1)} of ${String(parts.length)}::${p.replaceAll('%', '%25').replaceAll('\n', '%0A')}\n`,
+      );
   };
+  const once = new Map<string, string[]>();
+  for (const l of lines) {
+    const [where = '', ...rest] = l.split(': ');
+    const what = rest.join(': ');
+    once.set(what, [...(once.get(what) ?? []), where]);
+  }
+  const found = [...once].map(([what, where]) => {
+    const states = [...new Set(where)];
+    return `${what} @ ${states.slice(0, 4).join(', ')}${states.length > 4 ? ` +${String(states.length - 4)}` : ''}`;
+  });
   say('notice', 'b03 sizes', notes);
-  say('error', `b03 found ${String(lines.length)}`, lines.length > 0 ? lines : ['nothing']);
+  say('error', `b03 found ${String(found.length)}`, found.length > 0 ? found : ['nothing']);
   throw new Error('temporary: ends red so that the log is shown');
 });

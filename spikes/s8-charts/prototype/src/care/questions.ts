@@ -6,7 +6,7 @@ import type { FileItem, RiskKey } from './model.ts';
 export interface Extra {
   id: string;
   label: string;
-  kind: 'chips' | 'many' | 'text' | 'number' | 'date';
+  kind: 'chips' | 'many' | 'text' | 'number' | 'date' | 'inr';
   options?: readonly string[];
   /** Only when another field holds this. */
   when?: readonly [string, string];
@@ -14,7 +14,10 @@ export interface Extra {
 export type Detail = Readonly<Record<string, string>>;
 export interface Question {
   id: string;
+  /** Beside its group's title. */
   name: string;
+  /** On its own, away from the group. */
+  full: string;
   help?: string;
   more: readonly Extra[];
   item: (d: Detail) => Omit<FileItem, 'id' | 'by' | 'day' | 'source'>;
@@ -30,11 +33,24 @@ export interface Group {
 const since: Extra = { id: 'since', label: 'منذ سنة', kind: 'number' };
 const parts = (...p: readonly (string | undefined)[]) => p.filter(Boolean).join('، ');
 const from = (d: Detail) => (d['since'] ? `منذ ${d['since']}` : undefined);
+/** What was picked, with the typed name in place of «غيرها». */
+const named = (d: Detail, other: string) =>
+  d['which']
+    ?.split('، ')
+    .map((w) => (w === other ? (d['name'] ?? 'دواء لم يُحدَّد') : w))
+    .join('، ');
 const withRisk = (risk: RiskKey) => ({ risk });
 
-const allergy = (id: string, name: string, label: string, help?: string): Question => ({
+const allergy = (
+  id: string,
+  name: string,
+  label: string,
+  help?: string,
+  full = name,
+): Question => ({
   id,
   name,
+  full: `حساسية من ${label === '' ? full : label}`,
   ...(help ? { help } : {}),
   more: [
     ...(label === '' ? [{ id: 'which', label: 'ما هو؟', kind: 'text' } as const] : []),
@@ -60,6 +76,7 @@ const ill = (
 ): Question => ({
   id,
   name,
+  full: name,
   more,
   item: (d) => ({ section: 'chronic', name: label, detail: parts(d['how'], from(d)) }),
 });
@@ -72,7 +89,8 @@ export const GROUPS: readonly Group[] = [
     questions: [
       {
         id: 'thinner',
-        name: 'دواءً مميّعًا للدم',
+        name: 'دواءً مميّعًا للدم (مضاد تخثر)',
+        full: 'مميّع للدم',
         help: 'وارفارين، ريفاروكسابان، أبيكسابان، دابيغاتران',
         more: [
           {
@@ -81,19 +99,19 @@ export const GROUPS: readonly Group[] = [
             kind: 'chips',
             options: ['وارفارين', 'ريفاروكسابان', 'أبيكسابان', 'دابيغاتران', 'غيرها'],
           },
-          { id: 'inr', label: 'آخر قيمة INR', kind: 'number', when: ['which', 'وارفارين'] },
-          { id: 'inrDay', label: 'يوم قياسها', kind: 'date', when: ['which', 'وارفارين'] },
+          { id: 'name', label: 'اسمه', kind: 'text', when: ['which', 'غيرها'] },
+          { id: 'inr', label: 'آخر قيمة INR', kind: 'inr', when: ['which', 'وارفارين'] },
         ],
         item: (d) => ({
           section: 'medicine',
-          name: d['which'] && d['which'] !== 'غيرها' ? d['which'] : 'مميّع للدم، لم يُحدَّد',
+          name: named(d, 'غيرها') ?? 'مضاد تخثر، لم يُحدَّد',
           ...withRisk('anticoagulant'),
         }),
       },
       {
         id: 'platelet',
-        name: 'أسبرين أو دواءً يمنع التجلط',
-        help: 'مثل كلوبيدوغريل',
+        name: 'أسبرين أو كلوبيدوغريل (مضاد صفيحات)',
+        full: 'أسبرين أو كلوبيدوغريل',
         more: [
           {
             id: 'which',
@@ -101,16 +119,18 @@ export const GROUPS: readonly Group[] = [
             kind: 'many',
             options: ['أسبرين', 'كلوبيدوغريل', 'غيرهما'],
           },
+          { id: 'name', label: 'اسمه', kind: 'text', when: ['which', 'غيرهما'] },
         ],
         item: (d) => ({
           section: 'medicine',
-          name: d['which'] ?? 'مانع تجلط، لم يُحدَّد',
+          name: named(d, 'غيرهما') ?? 'مضاد صفيحات، لم يُحدَّد',
           ...withRisk('antiplatelet'),
         }),
       },
       {
         id: 'bone',
         name: 'دواءً أو إبرة للعظام، الآن أو في أي وقت مضى',
+        full: 'دواء للعظام، الآن أو سابقًا',
         help: 'لهشاشة العظام، أو لورم وصل إلى العظام. حتى لو توقف منذ سنوات',
         more: [
           {
@@ -134,12 +154,14 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'cortisone',
         name: 'الكورتيزون منذ أشهر',
+        full: 'كورتيزون منذ أشهر',
         more: [{ id: 'which', label: 'الاسم أو السبب', kind: 'text' }],
         item: (d) => ({ section: 'medicine', name: 'كورتيزون', detail: d['which'] ?? '' }),
       },
       {
         id: 'others',
         name: 'أدوية أخرى بانتظام',
+        full: 'أدوية أخرى بانتظام',
         more: [{ id: 'which', label: 'ما هي؟', kind: 'text' }],
         item: (d) => ({ section: 'medicine', name: d['which'] ?? 'أدوية لم تُحدَّد' }),
       },
@@ -155,7 +177,7 @@ export const GROUPS: readonly Group[] = [
       allergy('anaesthetic', 'إبرة تخدير الأسنان', 'مخدر موضعي'),
       allergy('painkiller', 'مسكّن', 'مسكّن', 'مثل الإيبوبروفين أو الأسبرين'),
       allergy('latex', 'المطاط', 'لاتكس', 'مثل القفازات المطاطية'),
-      allergy('else', 'شيء آخر', ''),
+      allergy('else', 'شيء آخر', '', undefined, 'مادة أخرى'),
     ],
   },
   {
@@ -166,6 +188,7 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'valve',
         name: 'صمام قلب صناعي أو مُصلَح، أو التهاب في القلب، أو مرض قلب منذ الولادة',
+        full: 'صمام أو التهاب في القلب',
         more: [
           {
             id: 'which',
@@ -183,6 +206,7 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'attack',
         name: 'جلطة قلبية، أو شبكة، أو منظّم نبض',
+        full: 'جلطة قلبية أو شبكة أو منظّم نبض',
         more: [
           {
             id: 'which',
@@ -217,6 +241,7 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'bleeding',
         name: 'نزف لم يتوقف بعد جرح أو قلع، أو مرض نزفي',
+        full: 'نزف لا يتوقف بسهولة',
         more: [{ id: 'when', label: 'متى، وبعد ماذا؟', kind: 'text' }],
         item: (d) => ({
           section: 'chronic',
@@ -228,6 +253,7 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'immunity',
         name: 'مناعة ضعيفة',
+        full: 'مناعة ضعيفة',
         help: 'لا نسأل عن اسم المرض. أدواتنا تُعقَّم بالطريقة نفسها لكل مريض.',
         more: [{ id: 'how', label: 'بسبب', kind: 'chips', options: ['مرض', 'علاج'] }],
         item: (d) => ({
@@ -240,6 +266,7 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'radiation',
         name: 'علاج بالأشعة على الرأس أو العنق',
+        full: 'علاج بالأشعة على الرأس أو العنق',
         help: 'علاج لورم، لا صورة أشعة',
         more: [{ id: 'since', label: 'سنة العلاج', kind: 'number' }],
         item: (d) => ({
@@ -261,12 +288,14 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'pregnant',
         name: 'حامل',
+        full: 'الحمل',
         more: [{ id: 'due', label: 'موعد الولادة المتوقع', kind: 'date' }],
         item: (d) => ({ section: 'pregnancy', name: 'حمل', detail: d['due'] ?? '' }),
       },
       {
         id: 'nursing',
         name: 'تُرضع',
+        full: 'الإرضاع',
         more: [],
         item: () => ({ section: 'note', name: 'تُرضع' }),
       },
@@ -280,18 +309,21 @@ export const GROUPS: readonly Group[] = [
       {
         id: 'trouble',
         name: 'مشكلة سابقة مع التخدير أو علاج الأسنان',
+        full: 'مشكلة سابقة مع التخدير أو العلاج',
         more: [{ id: 'what', label: 'ماذا حدث؟', kind: 'text' }],
         item: (d) => ({ section: 'note', name: d['what'] ?? 'مشكلة سابقة مع التخدير أو العلاج' }),
       },
       {
         id: 'smoking',
         name: 'تدخين',
+        full: 'تدخين',
         more: [{ id: 'what', label: 'ماذا؟', kind: 'many', options: ['سجائر', 'أركيلة'] }],
         item: (d) => ({ section: 'social', name: 'تدخين', detail: d['what'] ?? '' }),
       },
       {
         id: 'anything',
         name: 'شيء آخر عن الصحة يجب أن نعرفه',
+        full: 'أمر صحي آخر',
         more: [{ id: 'what', label: 'ما هو؟', kind: 'text' }],
         item: (d) => ({ section: 'note', name: d['what'] ?? 'أمر صحي لم يُكتب' }),
       },

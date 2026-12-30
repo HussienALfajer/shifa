@@ -1,89 +1,48 @@
 // The page before an extraction, a surgery or a canal (B-03a 8 to 11): what was asked, what the file
 // holds, the consent and the charge, on one page with one question. Nothing here stops the dentist.
-import { Badge, Button, Callout, DecimalField } from '@shifa/ui';
+import { Badge, Button } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
-import { askedWords, chipOf, type Reach } from './chips.tsx';
+import type { History } from './asking.tsx';
+import { askedTone, askedWords, chipOf, type Reach } from './chips.tsx';
+import { InrBox, inrCaution } from './inr.tsx';
 import {
+  type Asked,
   answered,
+  askedOf,
   byRisk,
   type Care,
+  confirmed,
   DOCTOR,
   type FileItem,
   type Inr,
-  type InrWord,
-  inrAge,
-  inrWord,
+  knownDay,
   knownSafe,
   lineOf,
+  pregnancyLeft,
   RISKS,
   SECTION,
-  TODAY,
+  type Work,
 } from './model.ts';
 import { questionsFor } from './questions.ts';
-import { Answers3 } from './row.tsx';
+import { Pregnancy } from './said.tsx';
 
 export interface Op {
-  kind: 'pull' | 'canal';
+  kind: Work;
   /** «تم اليوم», with its charge; else the work begins. */
   done: boolean;
-  title: string;
+  tooth: string;
+  /** What is done, as it is written on the chart. */
+  name: string;
   place: string;
+  charge: string;
   consent: 'signed' | 'none' | 'unknown';
-  /** The day of the signature, when it was given on this page. */
-  signed?: string;
+  /** The day of the signature. */
+  signed: string;
 }
-const INR: Readonly<Record<InrWord, readonly ['warning' | 'success', string]>> = {
-  none: ['warning', 'لا قيمة مسجّلة. قِسها قبل أن تبدأ.'],
-  old: ['warning', 'مضى عليها أكثر من 72 ساعة. قِسها من جديد قبل أن تبدأ.'],
-  stable: ['warning', 'مضى عليها أكثر من يوم. تكفي فقط لمريض قيمه مستقرة، وإلا فقِسها من جديد.'],
-  high: [
-    'warning',
-    'القيمة 4 أو أكثر: أجّل العمل. إن كان عاجلًا فأحل المريض، وأخبر من يصف له الوارفارين.',
-  ],
-  fresh: ['success', 'القيمة أقل من 4، وعمرها يوم أو أقل.'],
-};
-function InrBox({ inr, onInr }: { inr: Inr | undefined; onInr: (i: Inr) => void }) {
-  const [text, setText] = useState('');
-  const word = inrWord(inr);
-  const n = Number(text);
-  return (
-    <div className="c-inr border-border-default">
-      <b>
-        {inr ? (
-          <>
-            آخر قيمة INR: <bdi dir="ltr">{inr.value.toFixed(1)}</bdi>، {inrAge(inr)}
-          </>
-        ) : (
-          'قيمة INR'
-        )}
-      </b>
-      <Callout tone={INR[word][0]}>{INR[word][1]}</Callout>
-      <div className="c-inline">
-        <div className="c-short">
-          <DecimalField
-            label="قيمة جديدة"
-            scale={1}
-            min="0.8"
-            max="15"
-            value={text}
-            onValueChange={setText}
-          />
-        </div>
-        <Button
-          disabled={!(n >= 0.8 && n <= 15)}
-          onClick={() => {
-            onInr({ value: n, hours: 0 });
-            setText('');
-          }}
-        >
-          سجّلها
-        </Button>
-      </div>
-    </div>
-  );
-}
+const DOES: Readonly<Record<Work, string>> = { pull: 'القلع', canal: 'سحب العصب' };
+const ON: Readonly<Record<Work, string>> = { pull: 'قلع السن', canal: 'سحب عصب السن' };
 
 function Holds({
   item,
@@ -108,34 +67,36 @@ function Holds({
         </div>
         <span className="b2-tags">
           {item.source === 'prescribed' ? <Badge tone="info">وُصف هنا بعد آخر إجابات</Badge> : null}
-          {item.source === 'app' ? <Badge tone="info">ذكره المريض، لم يُؤكَّد</Badge> : null}
-          {item.risk || item.severe ? chipOf(item) : null}
+          {item.risk !== undefined || item.severe || item.source === 'app' ? chipOf(item) : null}
         </span>
       </div>
       {risk ? (
         <div className="c-advice">
-          <p>{risk.advice}</p>
+          <p>{risk.advice[op.kind]}</p>
           <p className="text-caption text-text-muted">{`المصدر: ${risk.source}`}</p>
         </div>
       ) : null}
-      {item.name === 'وارفارين' && op.kind === 'pull' ? <InrBox inr={inr} onInr={onInr} /> : null}
+      {onWarfarin(item) && op.kind === 'pull' ? (
+        <InrBox inr={inr} done={op.done} onInr={onInr} />
+      ) : null}
     </li>
   );
 }
+const onWarfarin = (i: FileItem) => i.name.includes('وارفارين') && !i.past;
 
-const WAS = { pull: 'القلع', canal: 'سحب العصب' } as const;
 /** What is still missing, in the words the record keeps when the dentist goes on. */
-function missing(care: Care, op: Op, reach: Reach) {
-  const asks: Readonly<Record<Care['asked'], string | undefined>> = {
+function missing(care: Care, op: Op, reach: Reach): readonly string[] {
+  const asks: Readonly<Record<Asked, string | undefined>> = {
     never: 'دون أسئلة السلامة',
     part: 'دون إكمال أسئلة السلامة',
     old: 'بأسئلة سلامة قديمة',
     known: 'دون سؤال المريض اليوم',
     today: undefined,
   };
+  const at = askedOf(care);
   return [
-    reach === 'hidden' ? undefined : asks[care.asked],
-    care.she && !care.pregnancyToday && ['known', 'today'].includes(care.asked)
+    reach === 'hidden' ? undefined : asks[at],
+    reach !== 'hidden' && ['known', 'today'].includes(at) && pregnancyLeft(care).length > 0
       ? 'دون السؤال عن الحمل'
       : undefined,
     op.consent === 'signed'
@@ -145,28 +106,29 @@ function missing(care: Care, op: Op, reach: Reach) {
         : 'دون موافقة على هذا الجهاز',
   ].filter((x) => x !== undefined);
 }
+const ASK: Readonly<Record<'never' | 'part' | 'old', string>> = {
+  never: 'لم تُسأل من قبل. ما في الملف أدناه قد لا يكون كاملًا.',
+  part: 'بعض الأسئلة لم يُسأل، فما أدناه قد لا يكون كاملًا.',
+  old: 'مضى على الإجابات أكثر من سنة، فتُسأل من جديد.',
+};
 
 export function Before({
   care,
   op,
   reach,
-  inr,
-  onInr,
   onSigned,
   onCare,
+  onUndo,
   onAsk,
   onGo,
   onBack,
-}: {
+}: History & {
   care: Care;
   op: Op;
   reach: Reach;
-  /** The last INR of the file. */
-  inr: Inr | undefined;
-  onInr: (i: Inr) => void;
   onSigned: () => void;
-  onCare: (c: Care) => void;
-  onAsk: () => void;
+  /** Opens the questions; `straight` when something changed, so that it is not asked twice. */
+  onAsk: (straight: boolean) => void;
   /** Goes on, with the words that are kept beside the treatment. */
   onGo: (kept: readonly string[]) => void;
   onBack: () => void;
@@ -174,15 +136,22 @@ export function Before({
   const [signing, setSigning] = useState(false);
   const lacks = missing(care, op, reach);
   const file = byRisk(care.file);
-  const answerable = reach === 'online';
-  const open = questionsFor(care.she).filter((q) => care.answers[q.id]?.say === 'unknown');
-  const act = op.done ? 'تم اليوم' : op.kind === 'pull' ? 'ابدأ القلع' : 'ابدأ سحب العصب';
-  const known = care.asked === 'known';
+  const at = askedOf(care);
+  const does = DOES[op.kind];
+  const unknown = questionsFor(care.she).filter((q) => care.answers[q.id]?.say === 'unknown');
+  const cautions = [
+    op.kind === 'pull' && file.some(onWarfarin) ? inrCaution(care.inr) : undefined,
+    unknown.length > 0 ? `لا يُعرف: ${unknown.map((q) => q.full).join('، ')}` : undefined,
+  ].filter((x) => x !== undefined);
+  const act = op.done ? 'تم اليوم' : `ابدأ ${does}`;
+  const calm = lacks.length === 0 && cautions.length === 0;
   return (
     <>
       <div className="b2-between">
         <div>
-          <h2 className="b2-title">{op.title}</h2>
+          <h2 className="b2-title">
+            {op.done ? `${ON[op.kind]} ${op.tooth}: تم اليوم` : `قبل ${ON[op.kind]} ${op.tooth}`}
+          </h2>
           <p className="text-caption text-text-muted">{op.place}</p>
         </div>
         <Button variant="ghost" startIcon="arrow-back" onClick={onBack}>
@@ -194,11 +163,7 @@ export function Before({
           <Box
             title="أسئلة السلامة"
             end={
-              reach === 'hidden' ? null : (
-                <Badge tone={care.asked === 'today' ? 'success' : 'warning'}>
-                  {askedWords(care)}
-                </Badge>
-              )
+              reach === 'hidden' ? null : <Badge tone={askedTone(care)}>{askedWords(care)}</Badge>
             }
           >
             {reach === 'hidden' ? (
@@ -209,73 +174,62 @@ export function Before({
               <Line icon="wifi-slash" tone="warn">
                 لا اتصال. هذا ما يعرفه هذا الجهاز منذ 09:10، والأسئلة تحتاج اتصالًا.
               </Line>
-            ) : known ? (
+            ) : at === 'known' ? (
               <>
-                <p>
-                  {`آخر إجابات في ${care.last?.day ?? ''}. اسأل المريض الآن: هل تغيّر شيء في صحتك أو أدويتك؟`}
-                </p>
+                <p>{`آخر إجابات في ${knownDay(care)}. اسأل الآن: هل تغيّر شيء في صحتك أو أدويتك؟`}</p>
                 <div className="v-acts">
                   <Button
                     variant="primary"
                     startIcon="check"
                     onClick={() => {
-                      onCare({
-                        ...care,
-                        asked: 'today',
-                        last: { day: TODAY, by: DOCTOR, who: care.last?.who ?? 'المريض' },
-                      });
+                      onCare(confirmed(care, DOCTOR), 'same');
                     }}
                   >
                     لا تغيير
                   </Button>
-                  <Button onClick={onAsk}>تغيّر شيء</Button>
+                  <Button
+                    onClick={() => {
+                      onAsk(true);
+                    }}
+                  >
+                    تغيّر شيء
+                  </Button>
                 </div>
               </>
-            ) : care.asked === 'today' ? (
+            ) : at === 'today' ? (
               <Line icon="check" tone="good">
-                {`أُجيبت كلها وأُكّدت في هذه الزيارة. سأل ${care.last?.by ?? DOCTOR}.`}
+                {`أُكّدت في هذه الزيارة. المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}
               </Line>
             ) : (
               <>
-                <p>
-                  {care.asked === 'never'
-                    ? 'لم يُسأل هذا المريض من قبل. ما في الملف أدناه قد لا يكون كاملًا.'
-                    : care.asked === 'part'
-                      ? 'بعض الأسئلة لم يُسأل، فما أدناه قد لا يكون كاملًا.'
-                      : 'مضى على الإجابات أكثر من سنة، فتُسأل من جديد.'}
-                </p>
-                <div className="v-acts">
-                  <Button variant="primary" onClick={onAsk}>
+                <p>{ASK[at]}</p>
+                <div>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      onAsk(true);
+                    }}
+                  >
                     اسأل الآن
                   </Button>
                 </div>
               </>
             )}
-            {care.she && answerable ? (
-              <div className="c-ask c-alone border-border-default">
-                <div className="c-name">
-                  <b>حامل الآن؟</b>
-                  <span className="text-caption text-text-muted">
-                    تُسأل في كل زيارة فيها قلع أو جراحة أو سحب عصب.
-                  </span>
-                </div>
-                <Answers3
-                  name="حامل الآن؟"
-                  say={care.pregnancyToday ? care.answers['pregnant']?.say : undefined}
-                  onSay={(s) => {
-                    const next = answered(
-                      care,
-                      'pregnant',
-                      s ? { say: s, detail: {} } : { say: 'no', detail: {} },
-                      DOCTOR,
-                    );
-                    onCare({ ...next, asked: care.asked, pregnancyToday: s !== undefined });
-                  }}
-                />
-              </div>
+            {reach === 'online' ? (
+              <Pregnancy
+                care={care}
+                onAnswer={(id, a) => {
+                  onCare(answered(care, id, a, DOCTOR));
+                }}
+              />
             ) : null}
           </Box>
           <Box title="ما في الملف الآن">
+            {unknown.length > 0 ? (
+              <Line icon="warning" tone="warn">
+                {`جوابه «لا يعرف»: ${unknown.map((q) => q.full).join('، ')}. تأكد منه إن كان يغيّر عملك.`}
+              </Line>
+            ) : null}
             {file.length === 0 ? (
               knownSafe(care) ? (
                 <Line icon="check-circle" tone="good">
@@ -289,15 +243,18 @@ export function Before({
             ) : (
               <ul className="c-rows">
                 {file.map((i) => (
-                  <Holds key={i.id} item={i} op={op} inr={inr} onInr={onInr} />
+                  <Holds
+                    key={i.id}
+                    item={i}
+                    op={op}
+                    inr={care.inr}
+                    onInr={(inr) => {
+                      onCare({ ...care, inr });
+                    }}
+                  />
                 ))}
               </ul>
             )}
-            {open.length > 0 ? (
-              <Line icon="info" tone="warn">
-                {`لا يعرف المريض: ${open.map((q) => q.name).join('، ')}.`}
-              </Line>
-            ) : null}
             {file.some((i) => i.risk) ? (
               <Line icon="info">
                 ما يُكتب بجانب كل خطر تذكير بما تتأكد منه، لا جرعة فيه ولا قرار. القرار لك.
@@ -309,33 +266,33 @@ export function Before({
           <Box title="الموافقة">
             {op.consent === 'signed' ? (
               <Line icon="check" tone="good">
-                {`وُقّعت ${op.signed ?? '02/01/2027'} على ${WAS[op.kind]}.`}
+                {`وُقّعت في ${op.signed} على ${does}.`}
               </Line>
             ) : (
-              <>
-                <Line icon="warning" tone="warn">
-                  {op.consent === 'none'
-                    ? 'لا موافقة موقّعة على هذا العمل.'
-                    : 'لا موافقة على هذا الجهاز، وقد تكون موقّعة على جهاز آخر.'}
-                </Line>
-                {op.consent === 'none' ? (
-                  <Button
-                    onClick={() => {
-                      setSigning(true);
-                    }}
-                  >
-                    وقّع الآن
-                  </Button>
-                ) : null}
-              </>
+              <Line icon="warning" tone="warn">
+                {op.consent === 'none'
+                  ? 'لا موافقة موقّعة على هذا العمل.'
+                  : 'لا موافقة على هذا الجهاز، وقد تكون موقّعة على جهاز آخر.'}
+              </Line>
             )}
+            {op.consent === 'none' ? (
+              <div>
+                <Button
+                  onClick={() => {
+                    setSigning(true);
+                  }}
+                >
+                  وقّع الآن
+                </Button>
+              </div>
+            ) : null}
           </Box>
           {op.done ? (
             <Box title="الحساب">
               <div className="b2-between">
-                <span>قلع جراحي، 38</span>
+                <span>{`${op.name}، ${op.tooth}`}</span>
                 <b>
-                  <bdi>900 ل.ت</bdi>
+                  <bdi>{op.charge}</bdi>
                 </b>
               </div>
               <Line icon="info">
@@ -347,19 +304,33 @@ export function Before({
       </div>
       <section aria-label="القرار" className="v-bar border-border-default bg-bg-surface">
         <Button
-          variant={lacks.length === 0 ? 'primary' : 'secondary'}
+          variant={calm ? 'primary' : 'secondary'}
           size="lg"
-          {...(lacks.length === 0 ? { startIcon: 'check' as const } : {})}
+          {...(calm ? { startIcon: 'check' as const } : {})}
           onClick={() => {
             onGo(lacks);
           }}
         >
           {lacks.length === 0 ? act : `${act} ${lacks.join('، و')}`}
         </Button>
+        <Button
+          variant="ghost"
+          size="lg"
+          startIcon="restart"
+          disabled={onUndo === undefined}
+          onClick={onUndo}
+        >
+          تراجع
+        </Button>
         <span className="text-caption text-text-muted">
-          {lacks.length === 0
+          {calm
             ? 'لا شيء ناقص.'
-            : 'المتابعة ممكنة دائمًا. يُحفظ مع العمل ما نقص، واسمك والوقت.'}
+            : [
+                cautions.length > 0 ? `انتبه. ${cautions.join('. ')}.` : '',
+                lacks.length > 0 ? 'المتابعة ممكنة دائمًا، ويُحفظ معها ما نقص واسمك والوقت.' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
         </span>
       </section>
       {signing ? (

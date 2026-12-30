@@ -3,9 +3,11 @@ import { Badge, Button, Callout, Checkbox, EmptyState, Icon } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
+import { BackBar } from './asking.tsx';
 import {
   type Exam,
   FACE,
+  finished,
   foundWords,
   LAST,
   LAST_DAY,
@@ -18,7 +20,7 @@ import {
   SOFT,
 } from './exam-model.ts';
 import { Bite, Joint, Wear } from './exam-parts.tsx';
-import { PlaceRows } from './exam-places.tsx';
+import { PlaceRows, type PutExam } from './exam-places.tsx';
 import { Waiting } from './exam-waiting.tsx';
 
 export type ExamState = 'open' | 'signed' | 'offline' | 'read';
@@ -66,7 +68,7 @@ function NoteDialog({
 function LastExam({ beside, onBeside }: { beside: boolean; onBeside: () => void }) {
   return (
     <Box title="الفحص السابق">
-      <Line icon="clock">{`${LAST_DAY}، د. سمر العلي`}</Line>
+      <Line icon="clock">{`في ${LAST_DAY}، د. سمر العلي`}</Line>
       <ul className="b2-rows">
         {PLACES.flatMap((p) => {
           const l = LAST.looks[p.id];
@@ -91,6 +93,9 @@ function LastExam({ beside, onBeside }: { beside: boolean; onBeside: () => void 
 export function ExamPage({
   exam,
   onExam,
+  onUndo,
+  risks,
+  from,
   state,
   milk = false,
   hasLast,
@@ -101,7 +106,12 @@ export function ExamPage({
   onBack,
 }: {
   exam: Exam;
-  onExam: (e: Exam) => void;
+  onExam: PutExam;
+  onUndo: (() => void) | undefined;
+  /** The dangers the questions found, as a line of the note. */
+  risks: string | undefined;
+  /** Moved here from a day without the network. */
+  from?: string | undefined;
   state: ExamState;
   /** Milk teeth: no tooth wear, and no adult's limit for the opening. */
   milk?: boolean;
@@ -114,19 +124,18 @@ export function ExamPage({
   only?: readonly PartId[];
   onBack: () => void;
 }) {
-  const [past, setPast] = useState<readonly Exam[]>([]);
   const [beside, setBeside] = useState(besideFirst);
   const [note, setNote] = useState(noteFirst);
   const [added, setAdded] = useState(0);
   const readOnly = state === 'signed' || state === 'read';
-  const put = (next: Exam) => {
-    setPast([...past, exam]);
-    onExam(next);
+  const put: PutExam = (next, typing) => {
+    onExam(next, typing);
     setAdded(0);
   };
   const props = { exam, beside, readOnly, onExam: put };
   const lines = noteLines(exam, milk);
-  const left = PLACES.filter((p) => !exam.looks[p.id]).length;
+  const { done, of } = finished(exam, milk);
+  const open = waiting ? OPEN.place : undefined;
   const parts = PARTS.filter((p) => !only || only.includes(p.id));
   const show = (id: PartId) => parts.some((p) => p.id === id);
   if (state === 'read' && lines.length === 0)
@@ -135,6 +144,7 @@ export function ExamPage({
         icon="stethoscope"
         title="لا فحص كامل في هذه الزيارة"
         description="يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين."
+        actions={<Button onClick={onBack}>رجوع إلى الزيارة</Button>}
       />
     );
   return (
@@ -171,14 +181,17 @@ export function ExamPage({
           يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين.
         </Callout>
       ) : null}
+      {from ? (
+        <Line icon="wifi-slash">{`نُقل من فحص ${from}، وسُجّل دون اتصال. يُكتب في الملاحظة بيومه.`}</Line>
+      ) : null}
       {waiting ? <Waiting of={OPEN} exam={exam} readOnly={readOnly} onExam={put} /> : null}
       <div className={hasLast ? 'b2-plan' : 'c-one'} data-last>
         <div className="b2-stack">
           {show('face') ? (
-            <PlaceRows part="face" name="الوجه والعنق" places={FACE} {...props} />
+            <PlaceRows part="face" name="الوجه والعنق" places={FACE} waiting={open} {...props} />
           ) : null}
           {show('soft') ? (
-            <PlaceRows part="soft" name="الأنسجة الرخوة" places={SOFT} {...props} />
+            <PlaceRows part="soft" name="الأنسجة الرخوة" places={SOFT} waiting={open} {...props} />
           ) : null}
           {show('bite') ? <Bite {...props} /> : null}
           {show('joint') ? <Joint {...props} adult={!milk} /> : null}
@@ -193,7 +206,9 @@ export function ExamPage({
           />
         ) : null}
       </div>
-      {readOnly ? null : (
+      {readOnly ? (
+        <BackBar onBack={onBack} />
+      ) : (
         <section aria-label="إنهاء الفحص" className="v-bar border-border-default bg-bg-surface">
           <Button
             variant="primary"
@@ -212,19 +227,15 @@ export function ExamPage({
             variant="ghost"
             size="lg"
             startIcon="restart"
-            disabled={past.length === 0}
-            onClick={() => {
-              const last = past.at(-1);
-              if (last) onExam(last);
-              setPast(past.slice(0, -1));
-            }}
+            disabled={onUndo === undefined}
+            onClick={onUndo}
           >
             تراجع
           </Button>
           <span className="text-caption text-text-muted">
-            {left === 0
-              ? 'نُظر في كل الأماكن.'
-              : `بقي ${String(left)} من ${String(PLACES.length)} أماكن لم تُفحص، وتُكتب كذلك.`}
+            {done === of
+              ? 'اكتملت الأقسام كلها.'
+              : `اكتمل ${String(done)} من ${String(of)} أقسام. ما لم يُفحص يُكتب «لم يُفحص»، لا «سليم».`}
           </span>
           {state === 'offline' ? (
             <Badge tone="warning">ينتظر الإرسال</Badge>
@@ -235,7 +246,7 @@ export function ExamPage({
       )}
       {note ? (
         <NoteDialog
-          lines={lines}
+          lines={risks ? [risks, ...lines] : lines}
           onAdd={(n) => {
             setAdded(n);
             setNote(false);

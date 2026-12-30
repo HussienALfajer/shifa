@@ -1,7 +1,18 @@
 // One safety question: what is asked, the three answers, what a yes asks next, and what the file or
 // the patient's app says about the same thing.
 import { Badge, Button, Callout, DatePicker, Input, ToggleChip } from '@shifa/ui';
-import { type Answer, type FileItem, lineOf, NO, SAYS, type Say, UNKNOWN, yes } from './model.ts';
+import { InrEntry } from './inr.tsx';
+import {
+  type Answer,
+  type FileItem,
+  type Inr,
+  lineOf,
+  SAYS,
+  type Say,
+  says,
+  TODAY,
+  yes,
+} from './model.ts';
 import type { Extra, Question } from './questions.ts';
 
 const ORDER: readonly Say[] = ['no', 'yes', 'unknown'];
@@ -10,14 +21,11 @@ const digits = (v: string) => v.replace(/[^\d.]/g, '');
 export function Answers3({
   name,
   say,
-  off = false,
   onSay,
 }: {
   name: string;
   say: Say | undefined;
-  off?: boolean;
-  /** Nothing: the same answer was pressed again, and the question counts as not asked. */
-  onSay: (s: Say | undefined) => void;
+  onSay: (s: Say) => void;
 }) {
   return (
     <div role="group" aria-label={name} className="c-says">
@@ -25,9 +33,9 @@ export function Answers3({
         <ToggleChip
           key={s}
           pressed={say === s}
-          disabled={off}
           onClick={() => {
-            onSay(say === s ? undefined : s);
+            // Pressed again it stays: a wrong press is taken back with «تراجع», which loses nothing.
+            if (say !== s) onSay(s);
           }}
         >
           {SAYS[s]}
@@ -36,6 +44,10 @@ export function Answers3({
     </div>
   );
 }
+export const slashed = (iso: string | null) => (iso ?? '').split('-').reverse().join('/');
+export const dashed = (day: string | undefined) =>
+  day ? day.split('/').reverse().join('-') : null;
+
 function One({ x, value, onValue }: { x: Extra; value: string; onValue: (v: string) => void }) {
   if (x.kind === 'chips' || x.kind === 'many') {
     const on = value ? value.split('، ') : [];
@@ -68,9 +80,9 @@ function One({ x, value, onValue }: { x: Extra; value: string; onValue: (v: stri
       <div className="c-short">
         <DatePicker
           label={x.label}
-          value={value ? value.split('/').reverse().join('-') : null}
+          value={dashed(value)}
           onValueChange={(v) => {
-            onValue((v ?? '').split('-').reverse().join('/'));
+            onValue(slashed(v));
           }}
         />
       </div>
@@ -80,7 +92,7 @@ function One({ x, value, onValue }: { x: Extra; value: string; onValue: (v: stri
       <Input
         label={x.label}
         {...(x.kind === 'number'
-          ? { inputMode: 'decimal' as const, maxLength: 5 }
+          ? { inputMode: 'numeric' as const, maxLength: 4 }
           : { maxLength: 200 })}
         value={value}
         onValueChange={(v) => {
@@ -91,78 +103,103 @@ function One({ x, value, onValue }: { x: Extra; value: string; onValue: (v: stri
   );
 }
 
-export function Row({
-  q,
-  a,
-  before,
-  item,
-  doctor,
-  onAnswer,
-  onEnd,
-}: {
+export interface RowProps {
   q: Question;
   a: Answer | undefined;
+  /** Asked anew in every visit: an answer of another day does not count. */
+  anew: boolean;
   /** What was said the last time, when that is too old to count. */
   before?: Answer | undefined;
   /** What the file holds about the same thing. */
   item: FileItem | undefined;
   doctor: boolean;
-  onAnswer: (a: Answer | undefined) => void;
+  inr: Inr | undefined;
+  onInr: (i: Inr) => void;
+  /** `typing`: more of the same word, which «تراجع» takes back in one step. */
+  onAnswer: (a: Answer, typing?: string) => void;
   /** The item of the file is over, with a reason: the doctor's own act. */
   onEnd: () => void;
-}) {
+}
+export function Row({
+  q,
+  a: kept,
+  anew,
+  before,
+  item,
+  doctor,
+  inr,
+  onInr,
+  onAnswer,
+  onEnd,
+}: RowProps) {
+  const a = anew && kept?.day !== TODAY ? undefined : kept;
+  const past = anew && kept?.day !== TODAY ? kept : before;
+  const carried = a !== undefined && a.day !== TODAY;
   const app = item?.source === 'app';
-  const clash = a?.say === 'no' && item !== undefined;
-  const set = (id: string, v: string) => {
-    onAnswer(yes({ ...a?.detail, [id]: v }));
-  };
+  const clash = a?.say === 'no' && item !== undefined && !item.made;
+  const has = (when: readonly [string, string]) =>
+    (a?.detail[when[0]] ?? '').split('، ').includes(when[1]);
   return (
     <li className="c-row" id={`q-${q.id}`} data-open={a === undefined}>
       <div className="c-ask">
         <div className="c-name">
           <b>{q.name}</b>
           {q.help ? <span className="text-caption text-text-muted">{q.help}</span> : null}
-          <span className="b2-tags">
-            {a === undefined ? <Badge tone="outline">لم يُسأل</Badge> : null}
-            {before && a === undefined ? (
-              <span className="text-caption text-text-muted">
-                {`في المرة السابقة: ${SAYS[before.say]}`}
-              </span>
-            ) : null}
-            {app ? <Badge tone="info">ذكره المريض في التطبيق</Badge> : null}
-          </span>
+          {past && a === undefined ? (
+            <span className="text-caption text-text-muted">
+              {`في المرة السابقة: ${SAYS[past.say]}`}
+            </span>
+          ) : null}
           {app ? (
-            <span className="text-caption text-text-muted">{`كتب: «${lineOf(item)}»، ${item.day}`}</span>
+            <span className="text-caption text-text-muted">
+              {`كتب المريض في التطبيق ${item.day}: «${lineOf(item)}»`}
+            </span>
+          ) : null}
+          {item?.source === 'prescribed' ? (
+            <span className="text-caption text-text-muted">
+              {`وُصف هنا في ${item.day}: ${item.name}`}
+            </span>
           ) : null}
         </div>
-        <Answers3
-          name={q.name}
-          say={a?.say}
-          onSay={(s) => {
-            onAnswer(s === undefined ? undefined : s === 'yes' ? yes() : s === 'no' ? NO : UNKNOWN);
-          }}
-        />
+        <div className="c-says">
+          {a === undefined ? <Badge tone="outline">لم يُسأل</Badge> : null}
+          {carried ? <Badge>{`من ${a.day}`}</Badge> : null}
+          <Answers3
+            name={q.full}
+            say={a?.say}
+            onSay={(s) => {
+              onAnswer(says(s));
+            }}
+          />
+        </div>
       </div>
       {a?.say === 'yes' && q.more.length > 0 ? (
         <div className="c-more bg-bg-surface-raised">
           {q.more
-            .filter((x) => !x.when || a.detail[x.when[0]] === x.when[1])
-            .map((x) => (
-              <One
-                key={x.id}
-                x={x}
-                value={a.detail[x.id] ?? ''}
-                onValue={(v) => {
-                  set(x.id, v);
-                }}
-              />
-            ))}
+            .filter((x) => !x.when || has(x.when))
+            .map((x) =>
+              x.kind === 'inr' ? (
+                <InrEntry key={x.id} inr={inr} onInr={onInr} />
+              ) : (
+                <One
+                  key={x.id}
+                  x={x}
+                  value={a.detail[x.id] ?? ''}
+                  onValue={(v) => {
+                    onAnswer(
+                      yes({ ...a.detail, [x.id]: v }),
+                      ['text', 'number'].includes(x.kind) ? `${q.id}-${x.id}` : undefined,
+                    );
+                  }}
+                />
+              ),
+            )}
         </div>
       ) : null}
       {clash ? (
         <>
           <Callout tone="warning" title={`الملف يقول غير ذلك: ${lineOf(item)}`}>
-            {`${item.by}، ${item.day}. يبقى في الملف وفي التنبيهات حتى ينهيه طبيب بسبب.`}
+            {`سجّله: ${item.by}، ${item.day}. يبقى في الملف وفي التنبيهات حتى ينهيه طبيب بسبب.`}
           </Callout>
           <div className="v-acts">
             <Button

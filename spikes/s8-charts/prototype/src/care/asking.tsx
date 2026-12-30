@@ -15,16 +15,20 @@ import { Ask, Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { chipOf, type Reach } from './chips.tsx';
 import {
-  type Answer,
   answered,
+  askedOf,
   byRisk,
   type Care,
+  confirmed,
   DOCTOR,
   type FileItem,
   HELPER,
+  heldOf,
   leftOf,
   lineOf,
   SECTION,
+  type Speaker,
+  speakerKnown,
   TODAY,
 } from './model.ts';
 import { groupsFor, questionsFor } from './questions.ts';
@@ -61,30 +65,83 @@ function Written({ file }: { file: readonly FileItem[] }) {
   );
 }
 
-const KIN = ['الأب', 'الأم', 'الجد', 'الجدة', 'ولي بحكم قضائي'].map((v) => ({
-  value: v,
-  label: v,
-}));
-function Who({ child }: { child: boolean }) {
-  const [who, setWho] = useState(child ? 'guardian' : 'self');
-  const [name, setName] = useState('');
-  const [kin, setKin] = useState<string | null>(null);
+const KIN = [
+  'الأب',
+  'الأم',
+  'الجد',
+  'الجدة',
+  'الزوج أو الزوجة',
+  'الابن أو الابنة',
+  'ولي بحكم قضائي',
+];
+function Who({
+  child,
+  she,
+  speaker,
+  onSpeaker,
+}: {
+  child: boolean;
+  she: boolean;
+  speaker: Speaker;
+  onSpeaker: (s: Speaker) => void;
+}) {
   return (
-    <section className="c-group border-border-default bg-bg-surface" aria-label="من يجيب؟">
+    <section id="who" className="c-group border-border-default bg-bg-surface" aria-label="من يجيب؟">
       {child ? (
-        <Line icon="users">المريض دون 18 سنة، فيجيب عنه ولي أمره.</Line>
+        <>
+          <h2>من يجيب؟</h2>
+          <Line icon="users">العمر دون 18 سنة، فيجيب ولي الأمر.</Line>
+        </>
       ) : (
-        <RadioGroup label="من يجيب؟" value={who} onValueChange={setWho} orientation="horizontal">
-          <Radio value="self">المريض نفسه</Radio>
-          <Radio value="guardian">شخص آخر عنه</Radio>
+        <RadioGroup
+          label="من يجيب؟"
+          value={speaker.self ? 'self' : 'other'}
+          onValueChange={(v) => {
+            onSpeaker({ ...speaker, self: v === 'self' });
+          }}
+          orientation="horizontal"
+        >
+          <Radio value="self">{she ? 'المريضة نفسها' : 'المريض نفسه'}</Radio>
+          <Radio value="other">{she ? 'شخص آخر عنها' : 'شخص آخر عنه'}</Radio>
         </RadioGroup>
       )}
-      {who === 'guardian' ? (
+      {speaker.self ? null : (
         <div className="b2-pair">
-          <Input label="اسم من يجيب" required value={name} onValueChange={setName} />
-          <Select label="صلته بالمريض" required items={KIN} value={kin} onValueChange={setKin} />
+          <Input
+            label="اسم من يجيب"
+            required
+            value={speaker.name}
+            onValueChange={(name) => {
+              onSpeaker({ ...speaker, name });
+            }}
+          />
+          <Select
+            label="صلته بالمريض"
+            required
+            items={KIN.map((v) => ({ value: v, label: v }))}
+            value={speaker.kin || null}
+            onValueChange={(kin) => {
+              onSpeaker({ ...speaker, kin: kin ?? '' });
+            }}
+          />
         </div>
-      ) : null}
+      )}
+    </section>
+  );
+}
+
+export interface History {
+  /** `typing` joins the letters of one word into one step. */
+  onCare: (c: Care, typing?: string) => void;
+  onUndo?: (() => void) | undefined;
+}
+/** For what is only read, or cannot be answered now: the way back. */
+export function BackBar({ onBack }: { onBack: () => void }) {
+  return (
+    <section aria-label="رجوع" className="v-bar border-border-default bg-bg-surface">
+      <Button size="lg" onClick={onBack}>
+        رجوع إلى الزيارة
+      </Button>
     </section>
   );
 }
@@ -94,70 +151,84 @@ export function Questions({
   reach,
   doctor,
   back,
+  straight,
   onCare,
+  onUndo,
   onBack,
-}: {
+}: History & {
   care: Care;
   reach: Reach;
   /** The dentist asks; else the assistant. */
   doctor: boolean;
   /** Where «تم» leads. */
   back: string;
-  onCare: (c: Care) => void;
+  /** «تغيّر شيء» was pressed already: no second question about the same thing. */
+  straight: boolean;
   onBack: () => void;
 }) {
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(straight);
   const [end, setEnd] = useState<FileItem>();
   const [why, setWhy] = useState('');
   const by = doctor ? DOCTOR : HELPER;
-  const set = (id: string, a: Answer | undefined) => {
-    onCare(answered(care, id, a, by));
-  };
   if (reach === 'hidden')
     return (
-      <EmptyState
-        icon="eye-slash"
-        title="أسئلة السلامة غير متاحة بعد"
-        description="تنتظر قائمة شفاء مراجعة طبيب أسنان. حتى ذلك الحين سجّل الحساسية والأمراض والأدوية في «التاريخ المرضي» كالمعتاد، وتظهر تنبيهاتها في كل مكان."
-        actions={<Button>افتح التاريخ المرضي</Button>}
-      />
+      <>
+        <EmptyState
+          icon="eye-slash"
+          title="أسئلة السلامة غير متاحة بعد"
+          description="تنتظر قائمة شفاء مراجعة طبيب أسنان. حتى ذلك الحين سجّل الحساسية والأمراض والأدوية في «التاريخ المرضي» كالمعتاد، وتظهر تنبيهاتها في كل مكان."
+          actions={<Button>افتح التاريخ المرضي</Button>}
+        />
+        <BackBar onBack={onBack} />
+      </>
     );
-  if (reach === 'offline')
+  if (reach === 'offline' || reach === 'read')
     return (
-      <div className="c-one">
-        <Callout tone="warning" icon="wifi-slash" title="تحتاج أسئلة السلامة اتصالًا">
-          لأن كل إجابة تُكتب في التاريخ المرضي. ما تراه أدناه هو ما يعرفه هذا الجهاز منذ 09:10.
-        </Callout>
-        <ReadAnswers care={care} />
-      </div>
+      <>
+        {reach === 'offline' ? (
+          <Callout tone="warning" icon="wifi-slash" title="تحتاج أسئلة السلامة اتصالًا">
+            لأن كل إجابة تُكتب في التاريخ المرضي. ما تراه أدناه هو ما يعرفه هذا الجهاز منذ 09:10.
+          </Callout>
+        ) : null}
+        <div className="c-one">
+          <h2 className="sr-only">أسئلة السلامة</h2>
+          <ReadAnswers care={care} />
+        </div>
+        <BackBar onBack={onBack} />
+      </>
     );
-  if (reach === 'read') return <ReadAnswers care={care} />;
-  const same = () => {
-    onCare({ ...care, asked: 'today', last: { day: TODAY, by, who: care.last?.who ?? 'المريض' } });
-  };
-  if (care.asked === 'known' && !changing)
+  const at = askedOf(care);
+  if (at === 'known' && !changing)
     return (
-      <LastTime
-        care={care}
-        onSame={same}
-        onChange={() => {
-          setChanging(true);
-        }}
-        onPregnancy={(a) => {
-          onCare({
-            ...answered(care, 'pregnant', a, by),
-            asked: 'known',
-            pregnancyToday: a !== undefined,
-          });
-        }}
-      />
+      <>
+        <div className="c-one">
+          <h2 className="sr-only">أسئلة السلامة</h2>
+          <LastTime
+            care={care}
+            onSame={() => {
+              onCare(confirmed(care, by), 'same');
+              onBack();
+            }}
+            onChange={() => {
+              setChanging(true);
+            }}
+            onAnswer={(id, a) => {
+              onCare(answered(care, id, a, by));
+            }}
+          />
+        </div>
+        <BackBar onBack={onBack} />
+      </>
     );
   const groups = groupsFor(care.she);
   const left = leftOf(care);
+  const isLeft = new Set(left.map((q) => q.id));
   const total = questionsFor(care.she).length;
+  const named = speakerKnown(care);
+  const carried = Object.values(care.answers).filter((a) => a.day !== TODAY).length;
   const fromApp = care.file.filter((i) => i.source === 'app');
-  const jump = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ block: 'center' });
+  const jump = (id: string, block: 'start' | 'center') => {
+    document.getElementById(id)?.scrollIntoView({ block });
   };
   return (
     <>
@@ -167,14 +238,14 @@ export function Questions({
         aria-label="أقسام الأسئلة"
       >
         {groups.map((g) => {
-          const n = g.questions.filter((q) => care.answers[q.id]).length;
+          const n = g.questions.filter((q) => !isLeft.has(q.id)).length;
           return (
             <Button
               key={g.id}
               size="sm"
               {...(n === g.questions.length ? { startIcon: 'check' as const } : {})}
               onClick={() => {
-                document.getElementById(`g-${g.id}`)?.scrollIntoView({ block: 'start' });
+                jump(`g-${g.id}`, 'start');
               }}
             >
               {`${g.short} ${String(n)}/${String(g.questions.length)}`}
@@ -182,14 +253,14 @@ export function Questions({
           );
         })}
       </div>
-      {care.asked === 'old' ? (
-        <Callout tone="warning" title={`آخر إجابات من ${care.last?.day ?? ''}، قبل أكثر من سنة`}>
+      {at === 'old' || (at === 'part' && Object.keys(care.before).length > 0) ? (
+        <Callout tone="warning" title="آخر إجابات من أكثر من سنة">
           تُسأل كلها من جديد. ترى بجانب كل سؤال ما أُجيب به ذلك اليوم.
         </Callout>
       ) : null}
       {doctor && fromApp.length > 0 ? (
         <Callout
-          title={`ذكر المريض في التطبيق ${fromApp.length === 1 ? 'أمرًا' : 'أمورًا'} لم يؤكده طبيب`}
+          title={`ما ذكره المريض في التطبيق ولم يؤكده طبيب (${String(fromApp.length)})`}
           action={
             <Button
               size="sm"
@@ -202,7 +273,7 @@ export function Questions({
                 });
               }}
             >
-              {fromApp.length === 1 ? 'أكّده' : `أكّدها كلها (${String(fromApp.length)})`}
+              {fromApp.length === 1 ? 'أكّده' : 'أكّدها كلها'}
             </Button>
           }
         >
@@ -211,7 +282,14 @@ export function Questions({
       ) : null}
       <div className="b2-plan" data-last>
         <div className="b2-stack">
-          <Who child={care.child} />
+          <Who
+            child={care.child}
+            she={care.she}
+            speaker={care.speaker}
+            onSpeaker={(speaker) => {
+              onCare({ ...care, speaker }, 'speaker');
+            }}
+          />
           {groups.map((g) => (
             <section
               key={g.id}
@@ -227,14 +305,19 @@ export function Questions({
                     key={q.id}
                     q={q}
                     a={care.answers[q.id]}
+                    anew={g.female === true}
                     before={care.before[q.id]}
-                    item={care.file.find((i) => i.id === q.id)}
+                    item={heldOf(care, q)}
                     doctor={doctor}
-                    onAnswer={(a) => {
-                      set(q.id, a);
+                    inr={care.inr}
+                    onInr={(inr) => {
+                      onCare({ ...care, inr });
+                    }}
+                    onAnswer={(a, typing) => {
+                      onCare(answered(care, q.id, a, by), typing);
                     }}
                     onEnd={() => {
-                      setEnd(care.file.find((i) => i.id === q.id));
+                      setEnd(heldOf(care, q));
                     }}
                   />
                 ))}
@@ -245,38 +328,50 @@ export function Questions({
         <Written file={care.file} />
       </div>
       <section aria-label="إنهاء الأسئلة" className="v-bar border-border-default bg-bg-surface">
-        {left.length > 0 ? (
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => {
-              jump(`q-${left[0]?.id ?? ''}`);
-            }}
-          >
-            إلى أول سؤال باقٍ
-          </Button>
+        {left.length > 0 || !named ? (
+          <>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                if (left[0]) jump(`q-${left[0].id}`, 'center');
+                else jump('who', 'center');
+              }}
+            >
+              {left.length > 0 ? 'إلى أول سؤال باقٍ' : 'اكتب من يجيب'}
+            </Button>
+            <Button size="lg" onClick={onBack}>
+              أكمل لاحقًا
+            </Button>
+          </>
         ) : (
           <Button
             variant="primary"
             size="lg"
             startIcon="check"
             onClick={() => {
-              same();
+              onCare(confirmed(care, by), 'same');
               onBack();
             }}
           >
-            {`تم، ${back}`}
+            {carried > 0 ? `أكّد الإجابات كلها، ${back}` : `تم، ${back}`}
           </Button>
         )}
-        {left.length > 0 ? (
-          <Button size="lg" onClick={onBack}>
-            أكمل لاحقًا
-          </Button>
-        ) : null}
+        <Button
+          variant="ghost"
+          size="lg"
+          startIcon="restart"
+          disabled={onUndo === undefined}
+          onClick={onUndo}
+        >
+          تراجع
+        </Button>
         <span className="text-caption text-text-muted">
           {left.length > 0
-            ? `أُجيب ${String(total - left.length)} من ${String(total)}. كل إجابة محفوظة لحظة ضغطها.`
-            : `أُجيبت كلها، ${String(total)}. محفوظة بتاريخ اليوم.`}
+            ? `أُجيب ${String(total - left.length)} من ${String(total)}. كل إجابة تُحفظ لحظة ضغطها.`
+            : carried > 0
+              ? `من المرة السابقة: ${String(carried)} إجابة لم تُؤكَّد اليوم بعد.`
+              : 'أُجيبت كلها اليوم.'}
         </span>
         <Icon name="cloud-check" label="محفوظ" />
       </section>
@@ -287,7 +382,7 @@ export function Questions({
           ok="أنهِه"
           off={why.trim().length < 3}
           onOk={() => {
-            onCare({ ...care, file: care.file.filter((i) => i.id !== end.id) });
+            onCare({ ...care, file: care.file.filter((i) => i !== end) });
             setEnd(undefined);
             setWhy('');
           }}

@@ -4,7 +4,7 @@ import { Badge, Button, EmptyState } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Crumbs, Line } from '../plans/frame.tsx';
-import { askedWords, Head } from './chips.tsx';
+import { askedTone, askedWords, Head } from './chips.tsx';
 import { foundWords, LAST, LAST_DAY, noteLines, OPEN } from './exam-model.ts';
 import { byRisk, type Care, lineOf } from './model.ts';
 import { ReadAnswers } from './said.tsx';
@@ -23,17 +23,13 @@ export function FileCards({ care, empty = false }: { care: Care; empty?: boolean
         }}
       />
       <div className="c-two">
-        <Box
-          title="أسئلة السلامة"
-          end={
-            <Badge tone={care.asked === 'known' ? 'success' : 'warning'}>{askedWords(care)}</Badge>
-          }
-        >
+        <h2 className="sr-only">السجل السريري</h2>
+        <Box title="أسئلة السلامة" end={<Badge tone={askedTone(care)}>{askedWords(care)}</Badge>}>
           {empty ? (
             <p className="text-text-muted">تُسأل في الزيارة، من تبويب «الفحص».</p>
           ) : (
             <>
-              <Line icon="user">{`أجاب ${care.last?.who ?? ''}، وسأل ${care.last?.by ?? ''}`}</Line>
+              <Line icon="user">{`المجيب: ${care.last?.who ?? ''}. السائل: ${care.last?.by ?? ''}.`}</Line>
               <ul className="b2-rows">
                 {risks.map((i) => (
                   <li key={i.id} className="b2-row">
@@ -80,7 +76,7 @@ export function FileCards({ care, empty = false }: { care: Care; empty?: boolean
             <div className="b2-what">
               <b>{foundWords(OPEN.place, OPEN.f)}</b>
               <span className="text-caption text-text-muted">
-                {`سُجّلت في ${OPEN.day}. موعد مراجعتها ${OPEN.f.again}. ينهيها الفحص القادم.`}
+                {`سُجّلت في ${OPEN.day}. موعد مراجعتها في ${OPEN.f.again}. ينهيها الفحص القادم.`}
               </span>
             </div>
           )}

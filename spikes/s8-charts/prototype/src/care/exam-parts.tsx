@@ -10,6 +10,7 @@ import {
   joint,
   LAST,
   LAST_DAY,
+  mmWords,
   NARROW,
   NONE,
   SEXTANTS,
@@ -17,13 +18,13 @@ import {
   WEAR_WORDS,
   wear,
 } from './exam-model.ts';
-import { RestWell, Section } from './exam-places.tsx';
+import { type PutExam, RestWell, Section } from './exam-places.tsx';
 
 interface PartProps {
   exam: Exam;
   beside: boolean;
   readOnly: boolean;
-  onExam: (e: Exam) => void;
+  onExam: PutExam;
 }
 const say = (e: Exam, id: string, v: string): Exam => ({
   ...e,
@@ -55,7 +56,7 @@ function Choice({
         <div className="c-name">
           <b>{name}</b>
           {was ? (
-            <span className="text-caption text-text-muted">{`${LAST_DAY}: ${was}`}</span>
+            <span className="text-caption text-text-muted">{`في ${LAST_DAY}: ${was}`}</span>
           ) : null}
         </div>
         {readOnly ? (
@@ -100,7 +101,7 @@ function Millimetres({
     return (
       <div className="b2-between">
         <b>{name}</b>
-        {now ? <b>{`${now} مم`}</b> : <Badge tone="outline">لم يُفحص</Badge>}
+        {now ? <b>{mmWords(now)}</b> : <Badge tone="outline">لم يُفحص</Badge>}
       </div>
     );
   return (
@@ -113,10 +114,11 @@ function Millimetres({
       allowNegative={negative}
       value={now}
       hint={
-        [hint, was ? `${LAST_DAY}: ${was} مم` : undefined].filter(Boolean).join(' · ') || undefined
+        [hint, was ? `في ${LAST_DAY}: ${mmWords(was)}` : undefined].filter(Boolean).join(' · ') ||
+        undefined
       }
       onValueChange={(v) => {
-        onExam(say(exam, id, v));
+        onExam(say(exam, id, v), id);
       }}
     />
   );
@@ -201,6 +203,21 @@ export function Joint(props: PartProps & { adult: boolean }) {
           />
         ))}
       </ul>
+      {readOnly ? null : (
+        <RestWell
+          label="لا شيء من هذه"
+          names={JOINT_SIGNS.filter((q) => saidOf(exam, q.id) === '').map((q) => q.name)}
+          onPress={() => {
+            onExam({
+              ...exam,
+              said: {
+                ...Object.fromEntries(JOINT_SIGNS.map((q) => [q.id, 'لا'])),
+                ...exam.said,
+              },
+            });
+          }}
+        />
+      )}
       <div role="status">
         <Callout
           tone={j.word === 'needs' ? 'warning' : j.word === 'none' ? 'success' : 'info'}
@@ -217,21 +234,6 @@ export function Joint(props: PartProps & { adult: boolean }) {
             : 'نتيجة أسئلة، لا تشخيص. التشخيص تكتبه أنت.'}
         </Callout>
       </div>
-      {readOnly ? null : (
-        <RestWell
-          label="لا شيء من هذه"
-          names={JOINT_SIGNS.filter((q) => saidOf(exam, q.id) === '').map((q) => q.name)}
-          onPress={() => {
-            onExam({
-              ...exam,
-              said: {
-                ...Object.fromEntries(JOINT_SIGNS.map((q) => [q.id, 'لا'])),
-                ...exam.said,
-              },
-            });
-          }}
-        />
-      )}
     </Section>
   );
 }
@@ -252,7 +254,7 @@ export function Wear({ exam, readOnly, onExam, milk }: PartProps & { milk: boole
       <ul className="c-key">
         {WEAR_WORDS.map(([n, words]) => (
           <li key={n}>
-            <b>{n}</b>
+            <b>{`الدرجة ${n}`}</b>
             <span className="text-caption">{words}</span>
           </li>
         ))}
