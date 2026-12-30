@@ -65,7 +65,7 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 - **A consent's paper asked by who may not read the notes** answers as one that does not exist; it is in no list or count of reception.
 - **423 in the clinic web means "later"**, as 429: a note, a tooth, a prescription, a report, a file and the outbox keep their work and send it after the return. Live connections cut by the lock begin again with a new token, then read everything once more.
 
-**Migrations.** Both expand: `20261230091152_b02_consents` and `20261230091154_b02_consents_policies` (FORCE RLS, grants, guards). The unique of a list's review becomes two partial ones, no weaker for the other lists. Going back needs the sessions that are with a patient ended.
+**Migrations.** Both expand: `20261230100917_b02_consents` and `20261230100920_b02_consents_policies` (FORCE RLS, grants, guards). The unique of a list's review becomes two partial ones, no weaker for the other lists. Going back needs the sessions that are with a patient ended.
 
 **After the first review**
 - **Who signs for themselves** is counted from the latest day an estimated birth date allows, so somebody registered as «17» needs a parent for a year. The app's own rule (when a parent's access ends) looks the other way and stays.

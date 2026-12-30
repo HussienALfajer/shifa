@@ -1,4 +1,4 @@
--- B-02-09 (expand): row security, grants and guards of what 20261230091152_b02_consents added. Runs as
+-- B-02-09 (expand): row security, grants and guards of what 20261230100917_b02_consents added. Runs as
 -- shifa_owner, which is NOBYPASSRLS; the triggers run as the caller, under its row security. That
 -- migration adds four tables and two nullable columns of `session`, widens word checks (each table
 -- scanned once; every row there meets them), and gives the list `consent_texts` a review for each

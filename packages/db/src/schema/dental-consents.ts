@@ -253,6 +253,7 @@ export const dentalConsentItem = pgTable(
   'dental_consent_item',
   {
     tenantId: tenantId(),
+    id: id(),
     consentId: uuid('consent_id').notNull(),
     position: integer('position').notNull(),
     /** Of a plan, offered or in its draft (so no foreign key). */
@@ -266,10 +267,12 @@ export const dentalConsentItem = pgTable(
     kind: text('kind').$type<DentalConsentKind>(),
   },
   (t) => [
-    primaryKey({
-      name: 'dental_consent_item_pkey',
-      columns: [t.tenantId, t.consentId, t.position],
-    }),
+    primaryKey({ name: 'dental_consent_item_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('dental_consent_item_tenant_id_consent_id_position_key').on(
+      t.tenantId,
+      t.consentId,
+      t.position,
+    ),
     foreignKey({
       name: 'dental_consent_item_consent_fk',
       columns: [t.tenantId, t.consentId],

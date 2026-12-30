@@ -63,15 +63,16 @@ CREATE TABLE "dental_consent" (
 --> statement-breakpoint
 CREATE TABLE "dental_consent_item" (
 	"tenant_id" uuid,
-	"consent_id" uuid,
-	"position" integer,
+	"id" uuid DEFAULT uuidv7(),
+	"consent_id" uuid NOT NULL,
+	"position" integer NOT NULL,
 	"plan_item_id" uuid,
 	"record_ids" uuid[] NOT NULL,
 	"name" text NOT NULL,
 	"teeth" integer[] NOT NULL,
 	"area" text,
 	"kind" text,
-	CONSTRAINT "dental_consent_item_pkey" PRIMARY KEY("tenant_id","consent_id","position"),
+	CONSTRAINT "dental_consent_item_pkey" PRIMARY KEY("tenant_id","id"),
 	CONSTRAINT "dental_consent_item_check" CHECK ("position" between 0 and 99 and char_length("name") between 1 and 200 and "name" = btrim("name") and cardinality("teeth") <= 52 and cardinality("record_ids") <= 52 and ("plan_item_id" is not null or cardinality("record_ids") > 0) and ("area" is null or "area" in ('mouth', 'upper', 'lower', 'q1', 'q2', 'q3', 'q4')) and ("kind" is null or "kind" in ('general', 'extraction', 'root_canal', 'implant', 'orthodontics', 'whitening')))
 );
 --> statement-breakpoint
@@ -100,6 +101,7 @@ CREATE UNIQUE INDEX "clinical_list_review_list_key_version_reviewer_role_key" ON
 CREATE INDEX "dental_consent_tenant_id_patient_id_idx" ON "dental_consent" ("tenant_id","patient_id");--> statement-breakpoint
 CREATE INDEX "dental_consent_tenant_id_text_id_idx" ON "dental_consent" ("tenant_id","text_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "dental_consent_tenant_id_photo_id_key" ON "dental_consent" ("tenant_id","photo_id") WHERE "state" <> 'cancelled';--> statement-breakpoint
+CREATE UNIQUE INDEX "dental_consent_item_tenant_id_consent_id_position_key" ON "dental_consent_item" ("tenant_id","consent_id","position");--> statement-breakpoint
 CREATE INDEX "dental_done_consent_tenant_id_consent_id_idx" ON "dental_done_consent" ("tenant_id","consent_id");--> statement-breakpoint
 ALTER TABLE "consent_text" ADD CONSTRAINT "consent_text_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "dental_consent" ADD CONSTRAINT "dental_consent_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
