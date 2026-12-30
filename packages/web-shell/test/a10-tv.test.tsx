@@ -49,14 +49,25 @@ afterEach(async () => {
   localStorage.clear();
 });
 
-/** Hashing is real work outside the fake clock: lets it finish. */
+// Taken before the clock is faked: both keep to real time.
+const realNow = performance.now.bind(performance);
+const realTimeout = globalThis.setTimeout;
+
+/**
+ * Hashing is real work outside the fake clock: lets it finish, in real time and without moving that
+ * clock. A count of turns is no measure of it: a hundred last 20 ms, less than a hash on a busy machine.
+ */
 const until = async (check: () => void) => {
-  for (let i = 0; ; i += 1) {
+  const limit = realNow() + 8000;
+  for (;;) {
     try {
       check();
       return;
     } catch (error) {
-      if (i > 100) throw error;
+      if (realNow() > limit) throw error;
+      await new Promise((resolve) => {
+        realTimeout(resolve, 5);
+      });
       await settle();
     }
   }

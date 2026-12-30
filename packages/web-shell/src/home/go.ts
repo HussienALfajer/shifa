@@ -10,7 +10,7 @@ import { presetFilters } from '../reporting/filters.ts';
 import type { SessionView } from '../session.ts';
 import { focusSwitcher } from '../switcher/clinic-switcher.tsx';
 import { useNowIn } from '../switcher/now-in.tsx';
-import type { HomeItemKey } from './data.ts';
+import type { WaitingKey } from './data.ts';
 
 export interface Target {
   to: string;
@@ -22,7 +22,8 @@ export interface Target {
 export const hrefOf = ({ to, search }: Target): string =>
   search === undefined ? to : `${to}?${new URLSearchParams(search).toString()}`;
 
-const ITEM_PAGE: Readonly<Record<HomeItemKey, Target>> = {
+const ITEM_PAGE: Readonly<Record<WaitingKey, Target>> = {
+  plan_answers: { to: '/plan-answers' },
   own_drawer: { to: '/billing/drawer' },
   unsigned: { to: '/visits/unsigned' },
   own_moving: { to: '/appointments/needs-moving' },
@@ -44,7 +45,7 @@ const ownerOf = (session: SessionView) => ({
 });
 
 /** The list an item counts, over what it counted; `archived`: something of it is in an archived branch. */
-export function pageOf(key: HomeItemKey, session: SessionView, archived = false): Target {
+export function pageOf(key: WaitingKey, session: SessionView, archived = false): Target {
   const page = ITEM_PAGE[key];
   if (key === 'drawers' && archived && session.branchId !== null)
     return { ...page, search: { ...page.search, branches: 'all' } };

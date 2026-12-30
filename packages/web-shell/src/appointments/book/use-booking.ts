@@ -29,8 +29,10 @@ import type { BookAppointmentProps, BookPatient } from './book-appointment.tsx';
 import {
   dayOf,
   type FieldErrors,
+  isOfPlan,
   type Notice,
   outcomeOf,
+  ownLengthOf,
   type Pick,
   presetDoctor,
   presetType,
@@ -77,6 +79,10 @@ export function useBooking(props: BookAppointmentProps) {
   const [source, setSource] = useState<BookingSource>('phone');
   // A visit has one follow-up: «موعد آخر للمريض نفسه» after it is a plain booking.
   const [followUpOf, setFollowUpOf] = useState(props.followUpOfVisitId);
+  // So are the treatments of a plan: booked once.
+  const [plan, setPlan] = useState(props.plan);
+  /** The length it keeps whatever its type: that of the plan, or the one it is moved with. */
+  const ownLength = moving ? ownLengthOf(moving, types.data, typeId) : (plan?.minutes ?? undefined);
   const [id, setId] = useState(newAppointmentId);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -87,10 +93,17 @@ export function useBooking(props: BookAppointmentProps) {
 
   // The doctor: the asked one (or the moved appointment's) when it has hours, else the first.
   const doctorList = doctors.data ?? [];
+  /** The member books with themselves alone: the choice is made. */
+  const isOwnList = ownOnly && doctorList.length === 1;
+  const isDentistOff =
+    plan !== undefined &&
+    doctorList.length > 0 &&
+    !doctorList.some((d) => d.memberId === props.defaults?.doctorId && d.hasSchedule);
   useEffect(() => {
-    if (doctorId !== null || doctorList.length === 0) return;
+    // Treatments of a plan go to nobody but its dentist unless the member says so.
+    if (doctorId !== null || doctorList.length === 0 || (isDentistOff && !isOwnList)) return;
     setDoctorId(presetDoctor(doctorList, moving?.doctor.memberId ?? props.defaults?.doctorId));
-  }, [doctorList, doctorId, moving, props.defaults?.doctorId]);
+  }, [doctorList, doctorId, moving, props.defaults?.doctorId, isDentistOff, isOwnList]);
 
   // The type: the moved appointment's, else the patient's last with this doctor (improvement 11).
   const offered = typesOf(types.data ?? [], doctorId);
@@ -107,7 +120,10 @@ export function useBooking(props: BookAppointmentProps) {
   const free = useFreeTime(
     tenantId,
     doctorId !== null && typeId !== null
-      ? { branchId: props.branchId, doctorId, typeId, from: date, to: date, includeTaken: overbook }
+      ? {
+          ...{ branchId: props.branchId, doctorId, typeId, from: date, to: date },
+          ...{ includeTaken: overbook, durationMinutes: ownLength },
+        }
       : null,
   );
   const zone = free.data?.timeZone ?? DEFAULT_ZONE;
@@ -158,6 +174,8 @@ export function useBooking(props: BookAppointmentProps) {
       source,
       overbook,
       ...(followUpOf === undefined ? {} : { followUpOfVisitId: followUpOf }),
+      ...(plan === undefined ? {} : { planItemIds: plan.itemIds }),
+      ...(plan === undefined || plan.minutes === null ? {} : { durationMinutes: plan.minutes }),
     });
   }
 
@@ -195,6 +213,7 @@ export function useBooking(props: BookAppointmentProps) {
       const taken = pick.start;
       setGone((g) => new Set([...g, taken]));
     }
+    if (isOfPlan(outcome.notice)) plan?.onRefused();
     if (outcome.clearPick) setPick(null);
     if (outcome.newId === true) setId(newAppointmentId());
     if (outcome.overbookOff === true) setOverbook(false);
@@ -214,6 +233,7 @@ export function useBooking(props: BookAppointmentProps) {
     setNotice(null);
     setNote('');
     setFollowUpOf(undefined);
+    setPlan(undefined);
     setId(newAppointmentId());
     void free.refetch();
   }
@@ -228,6 +248,11 @@ export function useBooking(props: BookAppointmentProps) {
     rooms,
     card,
     offered,
+    plan,
+    /** The dentist of that plan has no hours here. */
+    isDentistOff,
+    isOwnList,
+    ownLength,
     typeAuto: !typeChosen && preset.auto && preset.typeId === typeId,
     free,
     zone,

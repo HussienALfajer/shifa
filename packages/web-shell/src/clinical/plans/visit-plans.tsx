@@ -27,7 +27,7 @@ export function VisitPlans({
     <div role="tabpanel" aria-label={text('tabPlans')} hidden={!active}>
       <PlansTab
         tenantId={tenantId}
-        patientId={patient.id}
+        patient={patient}
         branchId={visit.branchId}
         zone={visit.timeZone}
         isMinor={patient.age.years < ADULT}

@@ -5,16 +5,21 @@ import { dec } from '@shifa/money';
 import { toothName } from '@shifa/mouth';
 import { bridgeWords } from '@shifa/print-templates';
 import { useMemo } from 'react';
+import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import type { WireMoney } from '../../billing/format.ts';
 import { useBillingText } from '../../billing/text.ts';
 import { areaWord, type DentalText, sayOf, useDentalText } from '../teeth/text.ts';
-import type { Discount, PlanItem } from './draft.ts';
+import type { AnyItem, DeskItem, Discount, PlanItem } from './draft.ts';
 import { type MoneyText, moneyText, type PlansText, usePlansText } from './words.ts';
 
+/** Whose plans they are: booked for by name, spoken of as a man or a woman. */
+export interface PlanPatient extends BookPatient {
+  sex: 'male' | 'female';
+}
 export interface Place {
   readonly teeth: readonly number[];
   readonly area: Area | null;
-  /** Of a treatment that is not on the chart: what it is counted by. */
+  /** Of a treatment that is not on the chart: what it is counted by; reception is not told. */
   readonly per?: PlanItem['per'];
 }
 export interface PlanWords {
@@ -29,8 +34,8 @@ export interface PlanWords {
   readonly off: (discount: Discount, currency: string) => string;
 }
 
-export function usePlanWords(): PlanWords {
-  const text = usePlansText();
+export function usePlanWords(patient?: Pick<PlanPatient, 'sex'>): PlanWords {
+  const text = usePlansText(patient?.sex);
   const teeth = useDentalText();
   const billing = useBillingText();
   return useMemo(() => {
@@ -64,10 +69,15 @@ export const phaseWord = (text: PlansText, name: string | null, at: number): str
   name ?? text(`phase${String(at) as '0'}`);
 
 /** What it costs before any discount; null: the member sees no prices. */
-export const grossOf = ({ unitPrice, count }: Pick<PlanItem, 'unitPrice' | 'count'>) =>
-  unitPrice === undefined
+export function grossOf(
+  item: Pick<PlanItem, 'unitPrice' | 'count'> | Pick<DeskItem, 'net' | 'before'>,
+): NonNullable<PlanItem['net']> | null {
+  if (!('count' in item)) return item.before ?? item.net ?? null;
+  const { unitPrice, count } = item;
+  return unitPrice === undefined
     ? null
     : { currency: unitPrice.currency, minor: String(BigInt(unitPrice.minor) * BigInt(count)) };
+}
 
 export interface Sum {
   readonly currency: PlanSumCurrency;
@@ -76,11 +86,11 @@ export interface Sum {
 }
 type PlanSumCurrency = NonNullable<PlanItem['net']>['currency'];
 /** One sum for each currency of `items`, as the server priced each, the dollar first. */
-export function sumsOf(items: readonly PlanItem[]): Sum[] {
+export function sumsOf(items: readonly AnyItem[]): Sum[] {
   return SUM_ORDER.flatMap((currency) => {
     const here = items.filter((i) => i.net?.currency === currency);
     if (here.length === 0) return [];
-    const add = (of: (i: PlanItem) => WireMoney | null | undefined) =>
+    const add = (of: (i: AnyItem) => WireMoney | null | undefined) =>
       here.reduce((n, i) => n + BigInt(of(i)?.minor ?? 0), 0n);
     return [{ currency, before: add(grossOf), net: add((i) => i.net) }];
   });

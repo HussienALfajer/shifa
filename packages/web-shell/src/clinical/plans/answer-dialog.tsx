@@ -17,21 +17,13 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import { fullDate } from '../../appointments/time.ts';
-import {
-  answersOf,
-  askedPhases,
-  type Group,
-  leftOf,
-  saysAnything,
-  takenIn,
-  wholeOf,
-} from './answers.ts';
+import { type Asked, answersOf, type Group, leftOf, newIn, takenIn, wholeOf } from './answers.ts';
 import { Ask, Line, PAIR } from './ask.tsx';
-import { leadFirst, type Plan, type PlanItem } from './draft.ts';
+import { type AnyItem, inPhases, leadFirst } from './draft.ts';
 import { type PlanWords, phaseWord, sumsOf } from './place.ts';
 import { type Said, SaidCallout } from './said.tsx';
 import { Sums } from './sums.tsx';
-import type { PlansPage } from './use-plans.ts';
+import type { AnswerPage } from './use-plans.ts';
 
 const KIN = ['father', 'mother', 'guardian'] as const;
 type Kin = (typeof KIN)[number];
@@ -44,15 +36,14 @@ const pointsOf = ({ points }: SignPadStroke): [number, number][] =>
 
 export function AnswerDialog({
   page,
+  asked,
   isMinor,
   words,
   online,
   onClose,
-  ...asked
 }: {
-  page: PlansPage;
-  plan: Plan;
-  offer: NonNullable<Plan['offer']>;
+  page: AnswerPage;
+  asked: Asked;
   /** Under eighteen: a guardian answers. */
   isMinor: boolean;
   words: PlanWords;
@@ -61,9 +52,9 @@ export function AnswerDialog({
 }) {
   const { text, money, at } = words;
   // As it was opened: a signature is of these treatments, prices and offer, whatever is read since.
-  const [{ plan, offer }] = useState(asked);
+  const [offer] = useState(asked);
   const toast = useToast();
-  const phases = askedPhases(plan);
+  const phases = inPhases(offer.phases, offer.items);
   const groups = phases.flatMap((p) => p.groups);
   const [taken, setTaken] = useState<readonly string[]>(() => takenIn(groups));
   const [rest, setRest] = useState<'waits' | 'no'>('waits');
@@ -94,13 +85,14 @@ export function AnswerDialog({
   const isSigned = isSignature(ink.map(pointsOf));
   const name = who.trim();
   const hasGuardian = !asksGuardian || (name.length >= NAME.min && kin !== null);
-  const isReady = isAny && saysAnything(groups, answers) && hasGuardian && (!signs || isSigned);
+  const news = newIn(groups, answers);
+  const isReady = isAny && news.length > 0 && hasGuardian && (!signs || isSigned);
 
   const save = async () => {
     setSaid(null);
-    const { id, answersVersion } = plan;
+    const { id, answersVersion, offerNumber, isDesk } = offer;
     const body = {
-      ...{ offerNumber: offer.number, answersVersion, items: answers },
+      ...{ offerNumber, answersVersion, items: isDesk ? news : answers },
       // A refusal needs no hand.
       how: signs ? ('signed' as const) : ('spoken' as const),
       signature: signs ? { strokes: ink.map(({ points }) => ({ points: [...points] })) } : null,
@@ -125,11 +117,11 @@ export function AnswerDialog({
           case 'offer_changed':
             return text('offerChanged');
           case 'offer_expired':
-            return text('offerExpired');
+            return text(isDesk ? 'deskOfferExpired' : 'offerExpired');
           case 'item_done':
             return text('answerDone');
           case 'currency_off':
-            return text('currencyOff');
+            return text(isDesk ? 'deskCurrencyOff' : 'currencyOff');
           case 'plan_stopped':
             return text('refusedStopped');
           default:
@@ -148,8 +140,8 @@ export function AnswerDialog({
     } else setSaid(status === 503 ? { tone: 'danger', words: text('filesOff') } : end.said);
   };
 
-  const lineOf = (i: PlanItem) => `${i.name}، ${at(i)}`;
-  const wayOf = (i: PlanItem) => {
+  const lineOf = (i: AnyItem) => `${i.name}، ${at(i)}`;
+  const wayOf = (i: AnyItem) => {
     const best = i.choice?.recommended === true;
     const where = { name: i.name, at: at(i) };
     if (i.net === undefined) return best ? text('choiceItemBestNoPrice', where) : lineOf(i);
@@ -191,7 +183,7 @@ export function AnswerDialog({
       </RadioGroup>
     );
   };
-  const accepted = plan.items.filter((i) => taken.includes(i.id));
+  const accepted = offer.items.filter((i) => taken.includes(i.id));
   const sums = sumsOf(accepted);
   return (
     <Ask

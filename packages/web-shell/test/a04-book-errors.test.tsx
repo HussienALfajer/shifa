@@ -196,6 +196,22 @@ describe('«نقل» (reschedule)', () => {
     expect(document.body.textContent).toContain('نُقل الموعد');
   });
 
+  it('keeps a length of its own: the times are asked for it, not for the type’s (B-02-05)', async () => {
+    // The card tells it as the length of its type, for a number in a queue too.
+    const bench = bookApi();
+    const card = slotCard(1, '10:15');
+    const before = detail({ ...card, type: { ...card.type, durationMinutes: 75 } });
+    const root = await openBook(bench, { reschedule: before, patient: before.patient });
+    expect(lastFreeTimeQuery(bench.api)).toContain('durationMinutes=75');
+    expect(textOf(root)).toContain('75 د');
+    await closeBook();
+    // Its type was made longer after it was booked: it is moved with what its type takes now.
+    const plain = bookApi();
+    const end = new Date(Date.parse(card.start) + 10 * 60_000).toISOString();
+    await openBook(plain, { reschedule: detail({ ...card, end }), patient: before.patient });
+    expect(lastFreeTimeQuery(plain.api)).not.toContain('durationMinutes');
+  });
+
   it('stale names who changed it; cancelled and past close the form', async () => {
     const bench = bookApi();
     const before = detail(slotCard(1, '10:15'));

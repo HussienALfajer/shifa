@@ -149,9 +149,7 @@ describe('a stop (criteria 17, 18, 19, 21)', () => {
           ...{ paid: money('TRY', '50000'), left: money('TRY', '190000') },
         },
       ]);
-      expect(before.schedule.map((s) => s.after?.minor ?? null).slice(-2)).toEqual([
-        ...['150000', '90000'],
-      ]);
+      expect(before.schedule.map((s) => s.after.minor).slice(-2)).toEqual([...['150000', '90000']]);
       await stopCharged(w, plan.id, before, { itemIds: [out] });
       const [part] = (await accountNow(w, plan.id)).parts;
       expect(part).toMatchObject({

@@ -132,6 +132,8 @@ describe('booking accepted treatments', () => {
     const card = await bookingOf(w, {
       ...{ patientId, itemIds: [a], time: '09:00', date: NEXT_DAY, minutes: 60 },
     });
+    // Told with it, so that the times asked for to move it are of that length.
+    expect(card.type.durationMinutes).toBe(60);
     const { updatedAt } = await detail(w.world.app, w.desk.cookie, card.id);
     const after = changed(
       await reschedule(w.world.app, w.desk.cookie, card.id, {

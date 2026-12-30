@@ -12,9 +12,10 @@ import { type BillingText, CURRENCY_SYMBOL } from '../../billing/text.ts';
 import { type DentalText, detailWord, listed, nameOf } from '../teeth/text.ts';
 
 export type PlansText = (key: DentalPlansKey, values?: Record<string, unknown>) => string;
-export function usePlansText(): PlansText {
+/** `sex`: of the patient, where what is said names them. */
+export function usePlansText(sex: 'male' | 'female' = 'male'): PlansText {
   const { t } = useTranslation('dentalPlans');
-  return useMemo<PlansText>(() => (key, values) => t(key, values ?? {}), [t]);
+  return useMemo<PlansText>(() => (key, values) => t(key, { sex, ...values }), [t, sex]);
 }
 
 export type ServiceDental = Schemas['ServiceDental'];

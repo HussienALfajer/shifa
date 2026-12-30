@@ -3,10 +3,15 @@
 import { isAsked, PLAN_LIMITS } from '@shifa/dental-plans';
 import { Button, Card, CardBody, EmptyState } from '@shifa/ui';
 import { useEffect, useState } from 'react';
+import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import type { Alert } from '../alerts.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { AddDialog } from './add-dialog.tsx';
 import { AnswerDialog } from './answer-dialog.tsx';
+import { askedOf } from './answers.ts';
+import { type AppAsk, AppCard } from './app-card.tsx';
+import { SendDialog, WithdrawDialog } from './app-dialogs.tsx';
+import { BookFromPlan, bookable } from './book-from-plan.tsx';
 import type { PatientPlans } from './data.ts';
 import { DiscountDialog } from './discount-dialog.tsx';
 import {
@@ -35,6 +40,7 @@ import type { PlansPage } from './use-plans.ts';
 
 type Open =
   | PlanAsk
+  | AppAsk
   | { readonly discount: PlanItem | null }
   /** With the clinic's list as the plan's own branch prices it. */
   | { readonly add: PlanItem | null; readonly data: PatientPlans };
@@ -61,6 +67,8 @@ export function PlanView({
   data,
   words,
   tenantId,
+  patient,
+  books,
   zone,
   isMinor,
   teeth,
@@ -75,6 +83,9 @@ export function PlanView({
   data: PatientPlans;
   words: PlanWords;
   tenantId: string;
+  patient: BookPatient;
+  /** The member books what the patient accepted. */
+  books: boolean;
   zone: string;
   isMinor: boolean;
   /** The teeth of an open visit, where a treatment for a tooth is planned on it too. */
@@ -154,16 +165,26 @@ export function PlanView({
       <PlanNotices page={page} plan={plan} words={words} online={online} />
       <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start">
         {/* On a phone what it comes to stands before its treatments. */}
-        <div className="min-w-0 lg:order-last lg:w-(--shifa-width-90) lg:shrink-0">
+        <div className="flex min-w-0 flex-col gap-4 lg:order-last lg:w-(--shifa-width-90) lg:shrink-0">
           <SumCard
             plan={plan}
             draft={draft}
             isEditing={isEditing}
-            acts={isClash ? null : { ask: setOpen, edit: page.startEditing, disabled }}
+            acts={
+              isClash
+                ? null
+                : {
+                    ...{ ask: setOpen, edit: page.startEditing, disabled },
+                    books: books && plan.stopped === null && bookable(plan.items).length > 0,
+                  }
+            }
             words={words}
             tenantId={tenantId}
             zone={zone}
           />
+          {offer !== null && (
+            <AppCard {...{ plan, zone, text, disabled }} onAsk={isClash ? undefined : setOpen} />
+          )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           {shown.phases.length === 0 ? (
@@ -177,7 +198,7 @@ export function PlanView({
               </CardBody>
             </Card>
           ) : (
-            <Phases shown={shown} acts={acts} words={words} />
+            <Phases phases={shown.phases} acts={acts} words={words} zone={zone} />
           )}
           {acts !== null && (
             <div className="flex flex-wrap gap-2">
@@ -203,8 +224,25 @@ export function PlanView({
         <OfferDialog {...{ page, plan, words, tenantId, zone, online }} onClose={close} />
       )}
       {open === 'answer' && offer !== null && (
-        <AnswerDialog {...{ page, plan, offer, isMinor, words, online }} onClose={close} />
+        <AnswerDialog
+          {...{ page, isMinor, words, online }}
+          asked={askedOf(plan, offer)}
+          onClose={close}
+        />
       )}
+      {open === 'book' && (
+        <BookFromPlan
+          {...{ patient, words, online }}
+          of={{
+            ...{ branchId: plan.branchId, items: plan.items },
+            dentist: { id: plan.dentist.active ? plan.dentist.id : null, name: plan.dentist.name },
+          }}
+          onRead={page.reread}
+          onClose={close}
+        />
+      )}
+      {open === 'send' && <SendDialog {...{ page, plan, words, zone, online }} onClose={close} />}
+      {open === 'withdraw' && <WithdrawDialog {...{ page, plan, words, online }} onClose={close} />}
       {open === 'paper' && offer !== null && (
         <PaperDialog {...{ offer, tenantId, text, online }} onClose={close} />
       )}

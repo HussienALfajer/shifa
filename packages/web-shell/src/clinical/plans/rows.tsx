@@ -14,9 +14,10 @@ import {
   MenuTrigger,
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
-import { fullDate } from '../../appointments/time.ts';
-import { leadFirst, type PlanItem, type Shown } from './draft.ts';
-import { grossOf, type Place, type PlanWords, phaseWord } from './place.ts';
+import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
+import { type AnyItem, isFull, leadFirst, type PlanItem, type ShownPhase } from './draft.ts';
+import { grossOf, minorOf, type Place, type PlanWords, phaseWord } from './place.ts';
+import type { PlansText } from './words.ts';
 
 const TONE = {
   draft: 'neutral',
@@ -63,14 +64,20 @@ export function PlaceBox({ place, words }: { place: Place; words: PlanWords }) {
   );
 }
 
-function Price({ item, words }: { item: PlanItem; words: PlanWords }) {
-  const { text, money, off } = words;
-  const { net, unitPrice, count, discount, part, per } = item;
-  const gross = grossOf(item);
-  if (net === undefined || unitPrice === undefined || gross === null) return null;
-  const isLess = BigInt(net.minor) < BigInt(gross.minor);
+/** How the price came to be; to reception, only what was taken off. */
+function aboutPrice(item: AnyItem, { text, money, off }: PlanWords): string[] {
+  const { net } = item;
+  if (net === undefined) return [];
+  if (!isFull(item)) {
+    const less = BigInt(item.before?.minor ?? net.minor) - BigInt(net.minor);
+    return less > 0n
+      ? [text('discountAmount', { amount: money(minorOf(net.currency, less)) })]
+      : [];
+  }
+  const { unitPrice, count, discount, part, per } = item;
+  if (unitPrice === undefined) return [];
   const price = money(unitPrice);
-  const about = [
+  return [
     ...(count === 1
       ? []
       : [per === 'unit' ? text('unitsTimes', { count, price }) : `${String(count)} × ${price}`]),
@@ -85,6 +92,15 @@ function Price({ item, words }: { item: PlanItem; words: PlanWords }) {
       ? []
       : [text('discountPart', { amount: money(part) })]),
   ];
+}
+
+function Price({ item, words }: { item: AnyItem; words: PlanWords }) {
+  const { money } = words;
+  const { net } = item;
+  const gross = grossOf(item);
+  if (net === undefined || gross === null) return null;
+  const isLess = BigInt(net.minor) < BigInt(gross.minor);
+  const about = aboutPrice(item, words);
   return (
     <span
       className={cn(
@@ -134,13 +150,29 @@ function RowMenu({ item, acts, words }: { item: PlanItem; acts: RowActs; words: 
   );
 }
 
+/** «محجوز 12/01/2027 الساعة 10:30»; also of one that was taken back: its appointment stands. */
+function Booked({ item: { appointment }, zone, text }: OfRow & { text: PlansText }) {
+  if (appointment === null) return null;
+  const { startsAt } = appointment;
+  return (
+    <Badge tone="info">
+      {text('bookedAt', { date: fullDate(dayIn(startsAt, zone)), time: wallClock(startsAt, zone) })}
+    </Badge>
+  );
+}
+
+interface OfRow {
+  item: AnyItem;
+  /** The branch's, for the time of an appointment. */
+  zone: string;
+}
 function Row({
   item,
+  zone,
   acts,
   words,
   isLeading = item.choice?.recommended === true,
-}: {
-  item: PlanItem;
+}: OfRow & {
   acts: RowActs | null;
   words: PlanWords;
   /** The one that is recommended, while the choice is open. */
@@ -149,7 +181,9 @@ function Row({
   const { text, where } = words;
   const { state, doneOn } = item;
   const isGone = GONE.includes(state);
-  const caption = [where(item), item.recordIds.length === 0 ? text('fromList') : '']
+  // What stands on no record was added from the list: the dentist's own matter.
+  const isListed = isFull(item) && item.recordIds.length === 0;
+  const caption = [where(item), isListed ? text('fromList') : '']
     .filter((w) => w !== '')
     .join(' · ');
   return (
@@ -176,11 +210,12 @@ function Row({
                 ? text('itemDoneOn', { date: fullDate(doneOn) })
                 : text(`item_${state}`)}
             </Badge>
+            <Booked {...{ item, zone, text }} />
           </span>
         )}
       </div>
       <Price item={item} words={words} />
-      {acts !== null && <RowMenu item={item} acts={acts} words={words} />}
+      {acts !== null && isFull(item) && <RowMenu item={item} acts={acts} words={words} />}
     </li>
   );
 }
@@ -193,12 +228,12 @@ function Choice({
   row,
   text,
 }: {
-  group: readonly PlanItem[];
-  row: (item: PlanItem, isLeading: boolean) => ReactNode;
-  text: PlanWords['text'];
+  group: readonly AnyItem[];
+  row: (item: AnyItem, isLeading: boolean) => ReactNode;
+  text: PlansText;
 }) {
   const isTaken = group.some((i) => i.state === 'accepted' || i.state === 'done');
-  const isLead = (i: PlanItem) => i.choice?.recommended === true;
+  const isLead = (i: AnyItem) => i.choice?.recommended === true;
   return (
     <li className="my-2 min-w-0 rounded-surface border border-dashed border-border-strong p-3">
       <p className="m-0 text-caption leading-body text-text-muted">
@@ -210,23 +245,25 @@ function Choice({
 }
 
 export function Phases({
-  shown,
+  phases,
   acts,
   words,
+  zone,
 }: {
-  shown: Shown;
+  phases: readonly ShownPhase[];
   acts: RowActs | null;
   words: PlanWords;
+  zone: string;
 }) {
   const { text } = words;
-  const row = (item: PlanItem, isLeading?: boolean) => (
+  const row = (item: AnyItem, isLeading?: boolean) => (
     <Row
       key={item.id}
-      {...{ item, acts, words }}
+      {...{ item, acts, words, zone }}
       {...(isLeading === undefined ? {} : { isLeading })}
     />
   );
-  return shown.phases.map(({ name, groups }, place) => (
+  return phases.map(({ name, groups }, place) => (
     <Card key={groups[0]?.[0]?.id ?? place}>
       <CardHeader title={phaseWord(text, name, place)} />
       <CardBody>

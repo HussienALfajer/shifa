@@ -23,7 +23,7 @@ import { FilesPanel } from '../../clinical/files/files-panel.tsx';
 import { PatientTeeth, teethAtAge } from '../../clinical/files/patient-teeth.ts';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
-import { ChartPlans } from '../../clinical/plans/chart-plans.tsx';
+import { ChartPlans, seesOffers } from '../../clinical/plans/chart-plans.tsx';
 import { ADULT } from '../../clinical/plans/plans-tab.tsx';
 import { usePlansText } from '../../clinical/plans/words.ts';
 import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
@@ -68,10 +68,12 @@ function useTab(session: SessionView | undefined, hasTeeth: boolean) {
   const clinician =
     readsRecord(session) && session?.roles.some((r) => CLINICIANS.has(r.role)) === true;
   const tab: ChartTab = shown.find((t) => t === search['tab']) ?? (clinician ? 'clinical' : 'data');
+  /** The plan the address opens on, until another tab is chosen. */
+  const planId = typeof search['plan'] === 'string' ? search['plan'] : null;
   const go = (next: string) => {
     void navigate({ to: '.', search: { tab: next }, replace: true });
   };
-  return { tab, shown, go };
+  return { tab, planId, shown, go };
 }
 
 const yearsOf = (birthDate: string) => {
@@ -171,7 +173,7 @@ export function ChartTabs({
   const { data: features } = useCapabilities(tenantId);
   const pack = features ? features.entitlements['pack.dental'] === true : undefined;
   const [recorded, setRecorded] = useState(false);
-  const { tab, shown, go } = useTab(session, pack === true || recorded);
+  const { tab, planId, shown, go } = useTab(session, pack === true || recorded);
   const [opened, setOpened] = useState(false);
   if (tab === 'teeth' && !opened) setOpened(true);
   const [seesPlans, setSeesPlans] = useState(false);
@@ -184,6 +186,7 @@ export function ChartTabs({
   const closed = !may || record.denied !== undefined;
   const owner = session?.roles.some((r) => r.role === 'owner') === true;
   const why = record.denied?.why ?? (owner ? 'ownerOff' : 'role');
+  const atDesk = closed && seesOffers(session, why);
 
   const attaches = useCanAttach();
   const filesChanged = useFilesChanged(tenantId, patientId, tab === 'clinical');
@@ -204,7 +207,9 @@ export function ChartTabs({
     body: ReactNode,
   ) => {
     const title = titleOf(name);
-    if (closed && !(name === 'files' && attaches && why === 'role'))
+    const isOpen =
+      !closed || (name === 'files' && attaches && why === 'role') || (name === 'plans' && atDesk);
+    if (!isOpen)
       return (
         <RecordClosed title={title} why={why} patientId={patientId} name={chart.displayName} />
       );
@@ -285,8 +290,10 @@ export function ChartTabs({
             {clinical(
               'plans',
               <ChartPlans
+                atDesk={atDesk}
                 tenantId={tenantId}
-                patientId={patientId}
+                patient={chart}
+                planId={planId}
                 isMinor={yearsOf(chart.birthDate) < ADULT}
                 isOff={pack === false}
                 active={tab === 'plans'}

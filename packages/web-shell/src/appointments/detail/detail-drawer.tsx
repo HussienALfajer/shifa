@@ -48,7 +48,8 @@ export function AppointmentDrawer({
     const { doctor, type, start } = booking.detail;
     return (
       <BookAppointment
-        branchId={branchId}
+        // Where it was, which is not always where it was opened from.
+        branchId={booking.detail.branchId}
         defaults={{ doctorId: doctor.memberId, typeId: type.id, start, date: dayIn(start, zone) }}
         onClose={onClose}
       />
@@ -57,7 +58,7 @@ export function AppointmentDrawer({
   if (booking) {
     return booking.kind === 'move' ? (
       <BookAppointment
-        branchId={branchId}
+        branchId={booking.detail.branchId}
         reschedule={booking.detail}
         patient={booking.detail.patient}
         onClose={onClose}

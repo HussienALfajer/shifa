@@ -246,6 +246,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الأسنان',
       'عيادة رحلات شرح الأسنان',
       'عيادة رحلات خطط العلاج',
+      'عيادة رحلات إرسال الخطط',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -366,7 +367,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const plansToken = new URL(plans.setupUrl).hash.slice(1);
+    // The B-02-05 journeys' super admin: the same of another clinic, and links the platform's number.
+    const deskPhone = generatePhone(random, 'SY');
+    const desk = await seedSuperAdmin({
+      ...{ authDb, platformDb, phone: deskPhone, name: person() },
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const deskToken = new URL(desk.setupUrl).hash.slice(1);
     return {
+      deskAdmin: { phone: deskPhone, token: deskToken },
       plansAdmin: { phone: plansPhone, token: plansToken },
       explainAdmin: { phone: explainPhone, token: explainToken },
       dentalAdmin: { phone: dentalPhone, token: dentalToken },

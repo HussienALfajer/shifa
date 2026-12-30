@@ -17,6 +17,11 @@ Tests written first: a browser journey on a tablet: back button, reload, new tab
 Estimated hand-written lines: ~7,000.
 Reviewers: `reviewer`, `security-reviewer`, `critic`.
 
+## From B-02-05
+- `usePlanWords(patient)` gives every text of `dentalPlans` the patient's `sex`: write a text that names them with `{sex, select, …}`.
+- «ما يراه المريض» of a signed visit has a card for the plans (`release-plans.tsx`), beside that of the teeth.
+- `offerPlan()` in `e2e/scripts/seed-plan.ts` makes an offered plan on the real server for a journey.
+
 ## Decisions
 None yet.
 

@@ -198,7 +198,7 @@ function correctedAs(
     return { as: 'same', count: answers?.find((a) => a.planItemId === itemId)?.count };
   }
   const said = answers?.find((a) => a.planItemId === undefined);
-  if (said && said.serviceId === serviceId) return { as: 'same', count: said.count };
+  if (said?.serviceId === serviceId) return { as: 'same', count: said.count };
   // Another treatment, no charge, or one of a plan's.
   if (answers && answers.length > 0) return { as: 'other' };
   const fits = fitting(listed, works).map((s) => s.id);

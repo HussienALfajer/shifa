@@ -268,12 +268,10 @@ describe('work is never refused for its charge (criteria 1, 11)', () => {
     const { id } = await onlyInvoice(w, work.visitId);
     const [line] = await db().select().from(invoiceLine).where(eq(invoiceLine.invoiceId, id));
     if (!line) throw new Error('no line');
-    const { id: _, ...like } = line;
+    const like = { ...line, id: undefined, treatment: null };
     await db()
       .insert(invoiceLine)
-      .values(
-        Array.from({ length: 49 }, (__, i) => ({ ...like, position: i + 1, treatment: null })),
-      );
+      .values(Array.from({ length: 49 }, (_, i) => ({ ...like, position: i + 1 })));
     expect(await work.done(records[1] ?? '', 38)).toMatchObject([{ how: 'waits_for_review' }]);
     expect((await reviewsOf(work.visitId)).map((r) => r[0])).toEqual(['not_charged']);
     expect((await invoiceNow(w, id)).lines).toHaveLength(50);
