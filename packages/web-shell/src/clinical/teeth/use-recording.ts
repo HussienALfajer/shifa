@@ -67,7 +67,7 @@ export function useRecording({
   /** The record whose dialog is open, by its id. */
   const [more, setMore] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
-  /** Words begun and not saved, by `note:46` and `diagnosis:46`. */
+  /** Words begun and not saved, by `note:46` and `diagnosis:46` (`kind:46` is of the latter). */
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   /** Which words are open under a tooth, by its number. */
   const [words, setWords] = useState<Readonly<Record<number, Words | null>>>({});
