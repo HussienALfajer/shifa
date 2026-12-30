@@ -18,17 +18,17 @@ The drawings go on in the prototype of S8 (`spikes/s8-charts/prototype`, a new m
 
 | Step | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|---|
-| 1 | B-03-02 API: coded answers in the template engine (ADR), safety questions, risks and chips, their list in the platform | nothing to see yet | T0 | 7,000 |
-| 2 | B-03-03 API: the examination, findings to look at again, jaw joint, tooth wear, an examination refused after it was offline | nothing to see yet | T0 | 4,500 |
-| 2 | B-03-04 Screens: safety questions, chips everywhere, answers on the file; the questions' list and review in admin web | patients are asked | T0 | 6,500 |
-| 3 | B-03-05 API: the one question before an operation, tooth tests, root canals, «بدأ» in the plan, at reception, in the mouth and in the patient's copy | nothing to see yet | T0 | 8,000 |
-| 3 | B-03-06 Screens: examination, jaw joint, tooth wear, findings on the chart and on the file | patients are examined | T0 | 5,500 |
-| 4 | B-03-07 API: surgery note, every other surgery, a root piece and its removal | nothing to see yet | T0 | 4,500 |
-| 4 | B-03-08 Screens: the page before an operation, tooth tests, root canals | canals are documented | T0 | 8,000 |
-| 5 | B-03-09 API: handouts as papers and in the app, the clinic's texts, dental templates, their lists | nothing to see yet | T0 | 5,000 |
-| 5 | B-03-10 Screens: surgery note, every other surgery, stitches | extractions are documented | T0 | 5,000 |
-| 6 | B-03-11 Screens: handouts, the clinic's texts, dental templates, their lists in admin web | instructions on paper | T1 | 6,000 |
-| 6 | B-03-12 Patient app: instructions among «ملفي» | instructions in the app | T1 | 2,500 |
+| 1 | [B-03-02](B-03-02-safety-core.md) API: coded answers in the template engine (ADR), safety questions, risks and chips, their list in the platform | nothing to see yet | T0 | 7,000 |
+| 2 | [B-03-03](B-03-03-examination-core.md) API: the examination, findings to look at again, jaw joint, tooth wear, an examination refused after it was offline | nothing to see yet | T0 | 4,500 |
+| 2 | [B-03-04](B-03-04-ui-safety.md) Screens: safety questions, chips everywhere, answers on the file; the questions' list and review in admin web | patients are asked | T0 | 6,500 |
+| 3 | [B-03-05](B-03-05-canal-core.md) API: the one question before an operation, tooth tests, root canals, «بدأ» in the plan, at reception, in the mouth and in the patient's copy | nothing to see yet | T0 | 8,000 |
+| 3 | [B-03-06](B-03-06-ui-examination.md) Screens: examination, jaw joint, tooth wear, findings on the chart and on the file | patients are examined | T0 | 5,500 |
+| 4 | [B-03-07](B-03-07-surgery-core.md) API: surgery note, every other surgery, a root piece and its removal | nothing to see yet | T0 | 4,500 |
+| 4 | [B-03-08](B-03-08-ui-canals.md) Screens: the page before an operation, tooth tests, root canals | canals are documented | T0 | 8,000 |
+| 5 | [B-03-09](B-03-09-handouts-core.md) API: handouts as papers and in the app, the clinic's texts, dental templates, their lists | nothing to see yet | T0 | 5,000 |
+| 5 | [B-03-10](B-03-10-ui-surgery.md) Screens: surgery note, every other surgery, stitches | extractions are documented | T0 | 5,000 |
+| 6 | [B-03-11](B-03-11-ui-handouts.md) Screens: handouts, the clinic's texts, dental templates, their lists in admin web | instructions on paper | T1 | 6,000 |
+| 6 | [B-03-12](B-03-12-ui-patient-app.md) Patient app: instructions among «ملفي» | instructions in the app | T1 | 2,500 |
 | 7 | Audit of B-03 (`/audit-phase`), first across the parts, then each | | | |
 
 About 62,500 lines in eleven build slices. The first estimate was 41,000 in six. Two things changed it: the nine slices of B-02 were estimated at 57,500 and measured 83,000 with `scripts/lib/pr-size.mjs`, and the drawings of B-03 are 1.4 times as large as those of B-02. Slices of one step may run side by side: one is the API with its schema and contract, the other a client on the API of an earlier step.
