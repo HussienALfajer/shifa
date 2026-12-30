@@ -3,7 +3,7 @@
 // wider than its box, no control over another, axe clean. What it finds goes out as annotations.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import axe from 'axe-core';
 
 const HOME = fileURLToPath(new URL('../../spikes/s8-charts/prototype/', import.meta.url));
@@ -158,6 +158,6 @@ test('the drawings of B-03 in a browser', async ({ browser }) => {
     return `${what} @ ${states.slice(0, 4).join(', ')}${states.length > 4 ? ` +${String(states.length - 4)}` : ''}`;
   });
   say('notice', 'b03 sizes', notes);
-  say('error', `b03 found ${String(found.length)}`, found.length > 0 ? found : ['nothing']);
-  throw new Error('temporary: ends red so that the log is shown');
+  if (found.length > 0) say('error', `b03 found ${String(found.length)}`, found);
+  expect(found, 'the drawings hold together at both sizes').toEqual([]);
 });
