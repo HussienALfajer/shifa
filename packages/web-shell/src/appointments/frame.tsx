@@ -3,7 +3,7 @@
 // tests and journeys by `testId`.
 import { Drawer, DrawerContent, IconButton } from '@shifa/ui';
 import { type ReactNode, useId } from 'react';
-import { useIsPhone } from '../auth/media.ts';
+import { useOpenedOnPhone } from '../auth/media.ts';
 import { useAppointmentText } from './text.ts';
 
 export function SideFrame({
@@ -20,7 +20,7 @@ export function SideFrame({
   children: ReactNode;
 }) {
   const text = useAppointmentText();
-  const phone = useIsPhone();
+  const phone = useOpenedOnPhone();
   const titleId = useId();
   if (phone) {
     return (
