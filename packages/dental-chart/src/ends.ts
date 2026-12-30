@@ -108,6 +108,29 @@ function areaTakes(x: Unit, r: ToothHeld): Taken {
 
 const isGap = (values: ToothValues) => values.role !== null && values.role !== 'abutment';
 
+const plannedHere = (records: readonly ToothHeld[], tooth: number | null) =>
+  records.filter((r) => r.ended === null && r.tooth === tooth && isPlanned(r.values));
+/**
+ * One of two ways to fill a gap was taken: an implant in place ends the planned bridge that hangs
+ * over it, all of it, and a bridge the implant planned in its gap, with its crown.
+ */
+function otherWay(x: Unit, records: readonly ToothHeld[]): End[] {
+  if (isPlanned(x.values) || x.beside) return [];
+  const here = plannedHere(records, x.tooth);
+  const end = (record: ToothHeld): End => ({ record, by: x.id, how: 'replaced', surfaces: null });
+  if (x.values.item === 'implant') {
+    const over = here.find((r) => r.values.item === 'bridge' && isGap(r.values));
+    return over
+      ? unitsWith(records, over)
+          .filter((r) => r.ended === null)
+          .map(end)
+      : [];
+  }
+  if (x.values.item !== 'bridge' || !isGap(x.values)) return [];
+  const implant = here.some((r) => r.values.item === 'implant');
+  return implant ? here.filter((r) => ['implant', 'crown'].includes(r.values.item)).map(end) : [];
+}
+
 /** A bridge in the mouth ends the planned one of its gap, and a new one the old it covers. */
 function bridgeTakes(units: readonly Unit[], records: readonly ToothHeld[]): End[] {
   const [first] = units;
@@ -142,8 +165,9 @@ export function endsOf(
   });
 }
 function allTaken(records: readonly ToothHeld[], units: readonly Unit[]): End[] {
-  if (units[0]?.values.item === 'bridge') return bridgeTakes(units, records);
-  return units.flatMap((x) => {
+  const others = units.flatMap((x) => otherWay(x, records));
+  if (units[0]?.values.item === 'bridge') return [...bridgeTakes(units, records), ...others];
+  const taken = units.flatMap((x) => {
     const at = on(records, x).filter((r) => r.id !== x.id);
     const byArea = ITEM_RULES[x.values.item].on === 'area';
     const all = byArea ? records.filter((r) => r.ended === null && r.id !== x.id) : at;
@@ -152,6 +176,7 @@ function allTaken(records: readonly ToothHeld[], units: readonly Unit[]): End[] 
       return taken ? [{ record, by: x.id, ...taken }] : [];
     });
   });
+  return [...taken, ...others];
 }
 
 /**

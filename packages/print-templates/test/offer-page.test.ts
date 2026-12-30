@@ -47,6 +47,16 @@ describe('the paper of an offer', () => {
     expect(text).toContain('كان العرض صالحًا حتى');
   });
 
+  it('says where a treatment without a tooth is: the whole mouth, or a visit', () => {
+    const [cleaning, sedation] = [
+      item('تنظيف', ['USD', 20], { per: 'mouth' }),
+      item('تهدئة', ['USD', 30], { per: 'visit' }),
+    ];
+    const text = textOf(bodyOf(offerPage({ ...drawn(), items: [cleaning, sedation] })));
+    expect(text).toContain('الفم كله تنظيف');
+    expect(text).toContain('الجلسة تهدئة');
+  });
+
   it('a phase that names itself a phase is not told so twice', () => {
     const text = textOf(
       bodyOf(offerPage({ ...drawn(), phases: [{ name: 'المرحلة العاجلة' }, { name: null }] })),

@@ -23,6 +23,13 @@ Reviewers: `reviewer`, `critic`.
 - `DeskPlan.dentistMemberId` is null when the dentist left: choose another. `net` is absent for who sees no amounts.
 - 409 `already_handled` carries `answerHandled` (`at`, `byName`).
 
+## From B-02-03
+- **Where it goes:** `packages/web-shell/src/clinical/plans/`; the card beside a plan is `sum-card.tsx` (its acts follow `plan.allowed`; `send` is not shown yet), one write at a time goes through `use-plans.ts` (`write`), which also tells a conflict.
+- **An answer from the app** is said already (`answerApp`), and one that was for an earlier offer names that offer.
+- **Never read the plans again under an open question:** a signature is of the offer it was drawn for (`onAsking` in `plans-tab.tsx`); a new dialog of a plan is opened from `plan-view.tsx`, so it is covered.
+- **Test data:** the server of plans in `test/b02-plans-server.ts` answers `app` as never sent (`NOT_SENT` in `b02-plans-book.ts`) and `appointment: null`.
+- The signature pad is `SignPad` of `@shifa/ui`.
+
 ## Decisions
 None yet.
 

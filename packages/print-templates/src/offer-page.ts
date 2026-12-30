@@ -33,9 +33,14 @@ const money = (m: Money): string =>
 const isZero = ({ minor }: Money): boolean => /^0+$/.test(minor);
 
 /** What stands under «السن», and the words of the place under the treatment's name. */
-function placeOf({ teeth, area }: PaperTreatment): { at: string; words: string } {
+function placeOf({ teeth, area, per }: PaperTreatment): { at: string; words: string } {
   const [first] = teeth;
-  if (first === undefined) return { at: area ? AREA_TEXT[area] : '', words: '' };
+  if (first === undefined) {
+    // Without a record on the chart: of the whole mouth, or of a visit.
+    const whole = { mouth: AREA_TEXT.mouth, visit: 'الجلسة' } as const;
+    const at = per === 'mouth' || per === 'visit' ? whole[per] : '';
+    return { at: area ? AREA_TEXT[area] : at, words: '' };
+  }
   if (teeth.length === 1) return { at: ltr(String(first)), words: toothText(first) };
   const { from, to, place } = bridgeWords(teeth);
   return { at: `${ltr(String(from))} إلى ${ltr(String(to))}`, words: place };

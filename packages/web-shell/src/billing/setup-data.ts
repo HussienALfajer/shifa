@@ -22,6 +22,7 @@ export type ServiceDetail = Schemas['ServiceDetail'];
 export type ServiceSaved = Schemas['ServiceSaved'];
 export type ServicePage = Schemas['ServicePage'];
 export type ServiceChange = Schemas['ServiceChange'];
+export type ReadyTreatment = Schemas['ReadyTreatment'];
 export type ServiceFilter = 'all' | 'true' | 'false';
 
 export const settingsKey = (tenantId: string) => [...billingKey(tenantId), 'settings'] as const;
@@ -70,6 +71,77 @@ export function useServiceSearch(
     // The list stays while the next search answers: no flicker as the owner types.
     placeholderData: keepPreviousData,
     enabled,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
+const servicesBody = (cursor: string | null) => ({
+  active: 'all' as const,
+  dental: true,
+  limit: 100,
+  ...(cursor === null ? {} : { cursor }),
+});
+/** Every dental treatment of the clinic, priced or not, on or off (slice B-02-03). */
+export function useDentalServices(tenantId: string, enabled: boolean) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...servicesKey(tenantId), 'dental'],
+    queryFn: async (): Promise<Service[]> => {
+      const all: Service[] = [];
+      let cursor: string | null = null;
+      do {
+        const { data }: { data?: ServicePage } = await shell.api.POST('/billing/services/search', {
+          body: servicesBody(cursor),
+        });
+        if (!data) throw new Error('POST /billing/services/search failed');
+        all.push(...data.items);
+        cursor = data.nextCursor;
+      } while (cursor !== null);
+      return all;
+    },
+    enabled,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
+type Api = ReturnType<typeof useShell>['shell']['api'];
+/**
+ * A service that was sent and whose answer was lost: the one of that name and price without dental
+ * details. Undefined: the name is of another; null: not read.
+ */
+export async function sentBefore(
+  api: Api,
+  sent: Pick<Schemas['CreateServiceRequest'], 'name' | 'currency' | 'price'>,
+): Promise<Service | null | undefined> {
+  try {
+    const { data } = await api.POST('/billing/services/search', {
+      body: { active: 'all', text: sent.name, limit: 100 },
+    });
+    if (!data) return null;
+    return data.items.find(
+      ({ name, currency, price, dental }) =>
+        dental === null &&
+        name === sent.name &&
+        currency === sent.currency &&
+        price?.minor === sent.price,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** GET /billing/services/dental-ready: Shifa's ready treatments, and which the clinic has. */
+export function useReadyTreatments(tenantId: string) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...servicesKey(tenantId), 'ready'],
+    queryFn: async (): Promise<ReadyTreatment[]> => {
+      const { data } = await shell.api.GET('/billing/services/dental-ready');
+      if (!data) throw new Error('GET /billing/services/dental-ready failed');
+      return data.items;
+    },
     staleTime: 0,
     ...QUIET,
   });

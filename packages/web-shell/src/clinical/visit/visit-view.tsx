@@ -17,6 +17,9 @@ import { DiagnosesCard } from '../diagnosis/diagnoses-card.tsx';
 import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
+import { InPlans } from '../plans/in-plans.tsx';
+import { VisitPlans } from '../plans/visit-plans.tsx';
+import { usePlansText } from '../plans/words.ts';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
 import { ReportsCard } from '../reports/entry.tsx';
 import { TeethMark } from '../teeth/mark.tsx';
@@ -59,6 +62,7 @@ export function VisitView({
   gone: ReactNode;
 }) {
   const text = useClinicalText();
+  const plansText = usePlansText();
   const session = useSignedIn();
   const online = useOnline();
   const saver = useNote(visit);
@@ -165,6 +169,7 @@ export function VisitView({
       </div>
     );
   const onTeeth = tab === 'teeth';
+  const onNote = tab === 'note';
   const { text: words } = dental;
   const day = onTeeth ? reading.day : null;
   const subject = subjectOf({ tenantId, visit, online, onChanged: filesChanged });
@@ -175,10 +180,10 @@ export function VisitView({
   return (
     <div data-testid="visit" data-state={visit.state} className="flex flex-col gap-5">
       <VisitCrumbs visit={visit} canOpen={canOpen} />
-      {onTeeth ? (
-        <SlimHead visit={visit} identity={words('identity')} />
-      ) : (
+      {onNote ? (
         <VisitHeader visit={visit} />
+      ) : (
+        <SlimHead visit={visit} identity={words('identity')} />
       )}
       {day !== null && teeth.view.mouth !== null && (
         <DayNotice mouth={teeth.view.mouth} day={day} text={words} />
@@ -188,12 +193,13 @@ export function VisitView({
           <Tabs
             value={tab}
             onValueChange={(to) => {
-              setTab(to === 'teeth' ? 'teeth' : 'note');
+              setTab(to === 'teeth' || to === 'plans' ? to : 'note');
             }}
           >
             <TabList aria-label={words('tabs')}>
               <Tab value="note">{words('tabNote')}</Tab>
               <Tab value="teeth">{words('tabTeeth')}</Tab>
+              <Tab value="plans">{plansText('tabPlans')}</Tab>
             </TabList>
           </Tabs>
           {/* Over the note it is told only when it is not simply saved: the note says its own. */}
@@ -202,7 +208,7 @@ export function VisitView({
           )}
         </div>
       )}
-      {!onTeeth && (
+      {onNote && (
         <AlertsAndSave
           visit={visit}
           state={view.state}
@@ -219,7 +225,7 @@ export function VisitView({
         session={session}
         kept={kept}
         savedAt={saver.savedAt}
-        onTeeth={onTeeth}
+        onTeeth={!onNote}
       />
       {owesTeeth && <ClashNotices visit={visit} teeth={teeth} text={words} />}
       {owesTeeth && <LostNotices visit={visit} teeth={teeth} text={words} />}
@@ -238,22 +244,36 @@ export function VisitView({
       {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
       {hasTeeth && (
         <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
-          <TeethTab
-            reading={reading}
-            subject={subject}
-            rec={rec}
-            text={words}
-            phone={dental.phone}
-            active={onTeeth}
-            alerts={visit.alerts}
-            favourites={dental.favourites}
-          />
+          <InPlans
+            of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
+            enabled={visit.teeth === 'record' || visit.teeth === 'read'}
+            view={reading.page.view}
+          >
+            <TeethTab
+              reading={reading}
+              subject={subject}
+              rec={rec}
+              text={words}
+              phone={dental.phone}
+              active={onTeeth}
+              alerts={visit.alerts}
+              favourites={dental.favourites}
+            />
+          </InPlans>
         </div>
+      )}
+      {hasTeeth && (
+        <VisitPlans
+          visit={visit}
+          tenantId={tenantId}
+          teeth={dental.records ? teeth : null}
+          active={tab === 'plans'}
+        />
       )}
       <div
         {...(hasTeeth ? { role: 'tabpanel', 'aria-label': words('tabNote') } : {})}
-        hidden={onTeeth}
-        className={onTeeth ? undefined : 'grid grid-cols-1 items-start gap-5 lg:grid-cols-3'}
+        hidden={!onNote}
+        className={!onNote ? undefined : 'grid grid-cols-1 items-start gap-5 lg:grid-cols-3'}
       >
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           {writing ? (
@@ -334,7 +354,8 @@ export function VisitView({
           </PatientTeeth>
         </div>
       </div>
-      {day === null ? (
+      {/* Nothing of the visit is signed from its plans (design/screens/dental-plans). */}
+      {tab !== 'plans' && day === null && (
         <VisitBar
           visit={visit}
           writing={writing}
@@ -362,7 +383,8 @@ export function VisitView({
               : null
           }
         />
-      ) : (
+      )}
+      {day !== null && (
         <DayBar
           mouth={teeth.view.mouth}
           day={day}
