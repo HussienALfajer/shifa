@@ -40,6 +40,9 @@ export const PLAN_ROWS: Matrix = {
     ...{ ...answerTakers, owner: 200, doctor: 200, receptionist: 200 },
   },
   'POST /billing/plan-answers/:id/handled': answerTakers,
+  // B-02-07: «اتفاق تقسيط» in a clinic that has the pack; a plan's account in any.
+  'POST /billing/plans/:id/agreement': refused,
+  'GET /billing/plans/:id/account': { ...planReaders, doctor: 404 },
 };
 
 const plan = (part = '') => `/clinical/plans/${randomUUID()}${part}`;
@@ -95,6 +98,19 @@ export const PLAN_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/billing/plan-answers/${randomUUID()}/handled`,
     body: { commandId: randomUUID() },
   }),
+  'POST /billing/plans/:id/agreement': () => ({
+    url: `/billing/plans/${randomUUID()}/agreement`,
+    body: {
+      ...{ ...write(), itemIds: [randomUUID()] },
+      perCurrency: [
+        {
+          ...{ currency: 'USD', downPayment: '0' },
+          installments: [{ dueDate: '2099-01-28', amount: '5000' }],
+        },
+      ],
+    },
+  }),
+  'GET /billing/plans/:id/account': () => ({ url: `/billing/plans/${randomUUID()}/account` }),
   'POST /billing/plans/:id/answers': () => ({
     url: `/billing/plans/${randomUUID()}/answers`,
     body: {

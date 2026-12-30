@@ -324,6 +324,7 @@ describe('after the invoice is issued', () => {
       [w.services.implant, false],
       [w.services.cleaning, true],
     ]);
+    w.day.clock.advanceBy(1000);
     const { replacement } = voided(await voidOf(w, costed, { reopenWithLines: true }));
     // Nothing is converted (B-02b criterion 3): the later draft is in another currency.
     expect(replacement).toMatchObject({ currency: 'SYP', replacesId: draft.id });
@@ -338,7 +339,7 @@ describe('after the invoice is issued', () => {
     });
     const { services } = await read(visitId);
     expect(services).toHaveLength(3);
-    expect(services.map((s) => s.removable)).toEqual([false, false, true]);
+    expect(services.map((s) => s.removable)).toEqual([true, false, false]);
   });
 });
 

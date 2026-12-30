@@ -2,13 +2,21 @@
 // drawer and an accountant, work done on the chart with what it was charged as, and the invoices and
 // the rows behind it.
 import { randomUUID } from 'node:crypto';
-import type { AppliedToothCharge, DentalPlan, Invoice, ToothRefusalCode } from '@shifa/contracts';
+import {
+  type AppliedToothCharge,
+  type DentalPlan,
+  type Invoice,
+  PlanAccount,
+  PlanAgreed,
+  type ToothRefusalCode,
+} from '@shifa/contracts';
 import { dentalCharge, dentalDone, dentalDoneRecord, dentalReview, invoice } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { parsed, readOf } from '../billing/invoices-support.ts';
-import { type PaymentWorld, paymentWorld } from '../billing/payments-support.ts';
+import { type PaymentWorld, paid, paymentWorld, payOf } from '../billing/payments-support.ts';
+import { okBody } from '../clinical/drugs-support.ts';
 import {
   add,
   ask,
@@ -20,7 +28,7 @@ import {
   writeOf,
   written,
 } from '../clinical/teeth-support.ts';
-import { DAY, type Member } from '../queue/support.ts';
+import { DAY, get, type Member, post } from '../queue/support.ts';
 import { createType } from '../scheduling/support.ts';
 import {
   type Body,
@@ -31,6 +39,7 @@ import {
   offered,
   type PlanWorld,
   pickRaw,
+  planNow,
   planned,
   rowsOf,
   said,
@@ -201,4 +210,73 @@ export async function reviewsOf(visitId: string) {
   return rows
     .filter((r) => works.includes(r.review.doneId ?? r.chargeOf ?? ''))
     .map(({ review }) => [review.cause, review.units, review.endedHow] as const);
+}
+
+export interface Part {
+  currency: string;
+  downPayment: string;
+  installments: { dueDate: string; amount: string }[];
+}
+/** A down payment and two installments, a month apart, that make `total`. */
+export function scheduleOf(currency: string, total: string, down = '0'): Part {
+  const left = BigInt(total) - BigInt(down);
+  const second = left / 2n;
+  return {
+    ...{ currency, downPayment: down },
+    installments: [
+      { dueDate: addDays(DAY, 30), amount: (left - second).toString() },
+      { dueDate: addDays(DAY, 60), amount: second.toString() },
+    ],
+  };
+}
+/** «اتفاق تقسيط» on these treatments of a plan as it was read. */
+export const agreeRaw = (
+  w: ChargeWorld,
+  plan: Pick<DentalPlan, 'id' | 'version'>,
+  itemIds: readonly string[],
+  perCurrency: readonly Part[],
+  body: Body = {},
+  cookie = w.desk.cookie,
+) =>
+  post(
+    w.world.app,
+    `/billing/plans/${plan.id}/agreement`,
+    { commandId: randomUUID(), expectVersion: plan.version, itemIds, perCurrency, ...body },
+    cookie,
+  );
+export async function agreed(...asked: Parameters<typeof agreeRaw>): Promise<Invoice[]> {
+  return PlanAgreed.parse(okBody(await agreeRaw(...asked))).invoices;
+}
+/** One treatment of `total` accepted and agreed on, none of it paid. */
+export async function agreedOne(
+  w: ChargeWorld,
+  asked: Planned,
+  { currency, total, down = '0' }: { currency: string; total: string; down?: string },
+) {
+  const { plan, patientId, records } = await planOfWork(w, [asked]);
+  const itemId = itemOf(plan);
+  const [inv] = await agreed(w, plan, [itemId], [scheduleOf(currency, total, down)]);
+  if (!inv) throw new Error('no invoice');
+  const now = async () => item(await planNow(w, w.dentist.cookie, patientId, plan.id));
+  return { plan, patientId, record: records[0] ?? '', itemId, inv, now };
+}
+/** Paid in cash in the invoice’s own currency; its receipt’s id. */
+export async function payIn(w: ChargeWorld, invoiceId: string, currency: string, amount: string) {
+  const tenders = [{ currency, amount }];
+  const { receipt } = paid(await payOf(w.money, { invoiceIds: [invoiceId], tenders }));
+  return receipt.id;
+}
+export const accountRaw = (w: ChargeWorld, planId: string, cookie = w.desk.cookie) =>
+  get(w.world.app, `/billing/plans/${planId}/account`, cookie);
+export const accountNow = async (...asked: Parameters<typeof accountRaw>) =>
+  PlanAccount.parse(okBody(await accountRaw(...asked)));
+/** `[cause, units, how it ended]` of the reviews of what charges a treatment. */
+export async function itemReviews(itemId: string) {
+  const rows = await db()
+    .select({ review: dentalReview })
+    .from(dentalReview)
+    .innerJoin(dentalCharge, eq(dentalCharge.id, dentalReview.chargeId))
+    .where(eq(dentalCharge.planItemId, itemId))
+    .orderBy(asc(dentalReview.openedAt), asc(dentalReview.id));
+  return rows.map(({ review: r }) => [r.cause, r.units, r.endedHow] as const);
 }

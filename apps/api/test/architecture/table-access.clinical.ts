@@ -87,6 +87,8 @@ export const DENTAL_PLANS_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership: 'read: a plan, an answer and who followed it up are named (B-02a criteria 4, 12, 20)',
   tenant: 'read: the plan in the patient’s app names its clinic (B-02a criterion 17)',
   branch: 'read: an offer ends with its last day in the zone of its branch (B-02a criterion 9)',
+  invoice:
+    'read: which plans wait for an invoice to be paid, so that its currency stays on (B-02b criterion 13)',
 };
 /** The two modules of the clinical side, by what they own. */
 export const CLINICAL_SIDE_OWNED = { clinical: CLINICAL_OWNED, 'dental-plans': OWNED_BY_PLANS };
