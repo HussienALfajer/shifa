@@ -26,7 +26,13 @@ export type Notice =
   | { kind: 'noAnswer' }
   | { kind: 'stale'; name: string | null }
   | { kind: 'cancelled' }
-  | { kind: 'appointmentPast' };
+  | { kind: 'appointmentPast' }
+  /** A treatment of the plan it was opened from is booked, or no longer accepted. */
+  | { kind: 'planBooked' }
+  | { kind: 'planNotAccepted' };
+/** Nothing of it can be saved any more: the plan is looked at again. */
+export const isOfPlan = (notice: Notice | null): boolean =>
+  notice?.kind === 'planBooked' || notice?.kind === 'planNotAccepted';
 
 export type FieldErrors = Partial<
   Record<
@@ -243,9 +249,16 @@ export function outcomeOf(
       return notice({ kind: 'cancelled' }, { reload: false, clearPick: false, close: true });
     case 'appointment_past':
       return notice({ kind: 'appointmentPast' }, { reload: false, clearPick: false, close: true });
+    case 'item_booked':
+      return notice({ kind: 'planBooked' }, { reload: false, clearPick: false });
+    case 'item_not_accepted':
+      return notice({ kind: 'planNotAccepted' }, { reload: false, clearPick: false });
     default:
       break;
   }
+  // Of a plan that is gone, or that a merged chart took with it.
+  if (issueAt(refusal.details, 'body.planItemIds'))
+    return notice({ kind: 'planNotAccepted' }, { reload: false, clearPick: false });
   const past = issueAt(refusal.details, 'body.start') ?? issueAt(refusal.details, 'body.queue');
   if (past?.reason === 'past') return notice({ kind: 'past' });
   const errors: FieldErrors = {};

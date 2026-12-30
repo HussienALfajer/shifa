@@ -28,12 +28,20 @@ interface Answer<T> {
   error?: unknown;
   response: Response;
 }
+/** The plan as it is now, the answer to it, or what became of it in the patient's app. */
+type Written = Plan | Schemas['PlanAnswered'] | Schemas['PlanRelease'];
 
-export type End =
-  | { readonly kind: 'ok'; readonly plan: Plan }
+type NotKept =
   /** The page says it, over the plan as it is now. */
   | { readonly kind: 'told' }
   | { readonly kind: 'said'; readonly said: Said; readonly refused: Refused | null };
+export type End = { readonly kind: 'ok'; readonly plan: Plan } | NotKept;
+/** What a question needs of the plans it stands over, the dentist's and reception's alike. */
+export interface AnswerPage {
+  /** Which write is on its way; null: none. */
+  readonly busy: string | null;
+  readonly write: (of: PlanWrite) => Promise<{ readonly kind: 'ok' } | NotKept>;
+}
 
 export interface PlanWrite {
   /** Which button waits. */
@@ -43,7 +51,7 @@ export interface PlanWrite {
   /** What it wants, as it is named when it is not kept («إخراج معالجة لبّية 46»). */
   readonly did: string;
   readonly what: unknown;
-  readonly ask: (api: Api, commandId: string) => Promise<Answer<Plan | Schemas['PlanAnswered']>>;
+  readonly ask: (api: Api, commandId: string) => Promise<Answer<Written>>;
   /** A refusal after which the question makes no sense: said by the page, the plan read again. */
   readonly ends?: (refused: Refused) => string | null;
   /** A refusal the question itself deals with, `stale` too. */
@@ -52,14 +60,20 @@ export interface PlanWrite {
 
 export type PlansPage = ReturnType<typeof usePlans>;
 
-export function usePlans(of: PlansOf, opened: boolean, { text, at }: PlanWords) {
+export function usePlans(
+  of: PlansOf,
+  opened: boolean,
+  { text, at }: PlanWords,
+  /** The plan an address names; the first one while it is not among them. */
+  asked: string | null = null,
+) {
   const { shell } = useShell();
   const toast = useToast();
   const read = usePlansRead(of, opened);
   const put = usePutPlan(of);
   const writing = useWrite();
   const [reading, setReading] = useState(false);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState(asked);
   const [editing, setEditing] = useState<string | null>(null);
   const [conflict, setConflict] = useState<{ planId: string; did: string } | null>(null);
   const [problem, setProblem] = useState<{ said: Said; again: (() => void) | null } | null>(null);
@@ -104,16 +118,24 @@ export function usePlans(of: PlansOf, opened: boolean, { text, at }: PlanWords) 
     );
   };
 
+  const inApp = (id: string | null, app: Schemas['PlanRelease']): Plan | null => {
+    const of = plans.find((p) => p.id === id);
+    return of === undefined ? null : { ...of, app };
+  };
+
   async function write({ name, planId, did, what, ask, ends, own }: PlanWrite): Promise<End> {
     if (undoing.current !== null) toast.dismiss(undoing.current);
     undoing.current = null;
     setProblem(null);
     const result = await writing.send(name, what, (commandId) => ask(shell.api, commandId));
     if (result.kind === 'ok') {
-      const next = 'desk' in result.value ? result.value.plan : result.value;
+      const { value } = result;
+      const isApp = 'sentOffer' in value;
+      const next = isApp ? inApp(planId, value) : 'desk' in value ? value.plan : value;
       if (next === null) return { kind: 'told' };
       put(next);
-      setBehind(true);
+      // Sending it changes nothing on the teeth.
+      if (!isApp) setBehind(true);
       return { kind: 'ok', plan: next };
     }
     const refused = result.kind === 'refused' ? result : null;

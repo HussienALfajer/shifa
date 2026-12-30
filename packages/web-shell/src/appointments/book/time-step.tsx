@@ -157,7 +157,10 @@ export function TimeStep({ b }: { b: Booking }) {
           // The free-time answer names no step, so the head says the type and its length only.
           meta={
             type
-              ? text('typeOption', { name: type.name, minutes: type.durationMinutes })
+              ? text('typeOption', {
+                  name: type.name,
+                  minutes: b.ownLength ?? type.durationMinutes,
+                })
               : undefined
           }
           loading={b.free.isFetching && !b.free.data}

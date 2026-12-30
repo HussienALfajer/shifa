@@ -93,6 +93,11 @@
   "stepServiceText": "لتصدر أول فاتورة",
   "stepRates": "أدخل سعر صرف اليوم",
   "nameSYP": "الليرة السورية",
+  "itemPlanAnswers": "ردود جديدة من التطبيق",
+  "takenBackToday": "أولها تراجع عن علاج موعده اليوم",
+  "takenBackTomorrow": "أولها تراجع عن علاج موعده غدًا",
+  "takenBackOn": "أولها تراجع عن علاج موعده {date}",
+  "planAnswersFailed": "تعذّر عدّ الردود الجديدة من التطبيق",
   "nameTRY": "الليرة التركية",
   "nameUSD": "الدولار الأمريكي"
 }

@@ -8,6 +8,7 @@ import { dayIn, etaClock, wallClock } from '../time.ts';
 
 export function SavedView({
   card,
+  minutes,
   zone,
   source,
   onAnother,
@@ -15,6 +16,8 @@ export function SavedView({
   onDone,
 }: {
   card: AppointmentCard;
+  /** How long it was booked for. */
+  minutes: number;
   zone: string;
   source: AppointmentSource;
   onAnother: () => void;
@@ -62,7 +65,7 @@ export function SavedView({
                 label: text('labelType'),
                 value: text('typeOption', {
                   name: card.type.name,
-                  minutes: card.type.durationMinutes,
+                  minutes,
                 }),
               },
               ...(card.room ? [{ id: 'r', label: text('labelRoom'), value: card.room.name }] : []),

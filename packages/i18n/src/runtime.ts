@@ -33,8 +33,12 @@ import messaging from './locales/ar/messaging.json' with { type: 'json' };
 import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
 // A-11a-05: «طلبات الحجز», comparing two charts and the marks of online bookings.
 import onlineRequests from './locales/ar/onlineRequests.json' with { type: 'json' };
+// B-02-06: a plan in the patient app, also in what the dentist looks at before sending it (B-02-05).
+import patientPlan from './locales/ar/patientPlan.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
 import patients from './locales/ar/patients.json' with { type: 'json' };
+// B-02-05: «ردود جديدة من التطبيق».
+import planAnswers from './locales/ar/planAnswers.json' with { type: 'json' };
 // A-08-06: the prescription, its card in a visit and the question at signing.
 import prescriptions from './locales/ar/prescriptions.json' with { type: 'json' };
 // A-08-08: «هوية العيادة والطباعة», «طباعتي» and «أوراق اليوم».
@@ -87,7 +91,9 @@ const RESOURCES = {
     messaging,
     myQueue,
     onlineRequests,
+    patientPlan,
     patients,
+    planAnswers,
     prescriptions,
     printing,
     publicPage,
@@ -104,11 +110,11 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // Left out: `patientApp`, `patientFile` and `patientPlan`, which only the Flutter app reads, from the
-  // generated ARB (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
+  // Left out: `patientApp` and `patientFile`, which only the Flutter app reads, from the generated ARB
+  // (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
 } satisfies Record<
   string,
-  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'patientPlan' | 'publicBooking'>, object>
+  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'publicBooking'>, object>
 >;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */

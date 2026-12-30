@@ -10,7 +10,7 @@ import { PLAN_TONE } from './other-plans.tsx';
 import type { PlanWords } from './place.ts';
 import { PlanTotals, Worth } from './sums.tsx';
 
-export type PlanAsk = 'offer' | 'answer' | 'paper' | 'stop';
+export type PlanAsk = 'offer' | 'answer' | 'paper' | 'stop' | 'book';
 export interface SumActs {
   /** One of the questions about the whole plan. */
   readonly ask: (what: PlanAsk) => void;
@@ -18,6 +18,8 @@ export interface SumActs {
   /** Waiting for an answer, or without a connection. */
   readonly disabled: boolean;
 }
+
+type PlanAnswerRow = Plan['answers'][number];
 
 function answerWords(words: PlanWords, { answers, offer }: Plan, zone: string): string | null {
   const [last] = answers;
@@ -28,8 +30,17 @@ function answerWords(words: PlanWords, { answers, offer }: Plan, zone: string): 
     ? said
     : words.text('answerOnOffer', { said, number: numberWords(last.offerNumber) });
 }
-function saidWords({ text }: PlanWords, last: Plan['answers'][number], zone: string): string {
-  const { at, how, byName, guardian } = last;
+/** Who recorded an answer, how and when; reception is not told which guardian gave it. */
+export function saidWords(
+  { text }: PlanWords,
+  {
+    at,
+    how,
+    byName,
+    guardian = null,
+  }: Pick<PlanAnswerRow, 'at' | 'how' | 'byName'> & Partial<Pick<PlanAnswerRow, 'guardian'>>,
+  zone: string,
+): string {
   const when = { date: fullDate(dayIn(at, zone)), time: timeIn(at, zone) };
   if (how === 'app') return text('answerApp', when);
   const said = { ...when, name: byName ?? text('formerMember') };

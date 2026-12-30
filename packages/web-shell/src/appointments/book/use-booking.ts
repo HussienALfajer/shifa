@@ -15,6 +15,7 @@ import {
   appointmentsKey,
   type BookingSource,
   createAppointment,
+  lengthOf,
   newAppointmentId,
   type Result,
   rescheduleAppointment,
@@ -29,6 +30,7 @@ import type { BookAppointmentProps, BookPatient } from './book-appointment.tsx';
 import {
   dayOf,
   type FieldErrors,
+  isOfPlan,
   type Notice,
   outcomeOf,
   type Pick,
@@ -77,6 +79,14 @@ export function useBooking(props: BookAppointmentProps) {
   const [source, setSource] = useState<BookingSource>('phone');
   // A visit has one follow-up: «موعد آخر للمريض نفسه» after it is a plain booking.
   const [followUpOf, setFollowUpOf] = useState(props.followUpOfVisitId);
+  // So are the treatments of a plan: booked once.
+  const [plan, setPlan] = useState(props.plan);
+  /** The length it keeps whatever its type: that of the plan, or the one it is moved with. */
+  const ownLength = moving
+    ? lengthOf(moving) === moving.type.durationMinutes
+      ? undefined
+      : lengthOf(moving)
+    : (plan?.minutes ?? undefined);
   const [id, setId] = useState(newAppointmentId);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -107,7 +117,10 @@ export function useBooking(props: BookAppointmentProps) {
   const free = useFreeTime(
     tenantId,
     doctorId !== null && typeId !== null
-      ? { branchId: props.branchId, doctorId, typeId, from: date, to: date, includeTaken: overbook }
+      ? {
+          ...{ branchId: props.branchId, doctorId, typeId, from: date, to: date },
+          ...{ includeTaken: overbook, durationMinutes: ownLength },
+        }
       : null,
   );
   const zone = free.data?.timeZone ?? DEFAULT_ZONE;
@@ -158,6 +171,8 @@ export function useBooking(props: BookAppointmentProps) {
       source,
       overbook,
       ...(followUpOf === undefined ? {} : { followUpOfVisitId: followUpOf }),
+      ...(plan === undefined ? {} : { planItemIds: plan.itemIds }),
+      ...(plan === undefined || plan.minutes === null ? {} : { durationMinutes: plan.minutes }),
     });
   }
 
@@ -195,6 +210,7 @@ export function useBooking(props: BookAppointmentProps) {
       const taken = pick.start;
       setGone((g) => new Set([...g, taken]));
     }
+    if (isOfPlan(outcome.notice)) plan?.onRefused();
     if (outcome.clearPick) setPick(null);
     if (outcome.newId === true) setId(newAppointmentId());
     if (outcome.overbookOff === true) setOverbook(false);
@@ -214,6 +230,7 @@ export function useBooking(props: BookAppointmentProps) {
     setNotice(null);
     setNote('');
     setFollowUpOf(undefined);
+    setPlan(undefined);
     setId(newAppointmentId());
     void free.refetch();
   }
@@ -228,6 +245,8 @@ export function useBooking(props: BookAppointmentProps) {
     rooms,
     card,
     offered,
+    plan,
+    ownLength,
     typeAuto: !typeChosen && preset.auto && preset.typeId === typeId,
     free,
     zone,

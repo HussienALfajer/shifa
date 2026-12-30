@@ -1,20 +1,38 @@
 // What the patient is asked and what they said (slice B-02-03; spec B-02a criteria 7, 13–16), apart from
 // React: a treatment by itself, or one of several for its place, of which one is taken.
 import type { Schemas } from '@shifa/api-client-ts';
-import { groupsIn } from '@shifa/dental-plans';
-import type { Plan, PlanItem } from './draft.ts';
+import type { AnyItem, DeskPlan, Plan } from './draft.ts';
 
 type Answer = Schemas['PlanItemAnswer'];
 /** One treatment, or the ways for one place. */
-export type Group = readonly PlanItem[];
+export type Group = readonly AnyItem[];
 
-/** What an answer can still be about, by phase, in the plan's order. */
-export function askedPhases(plan: Plan): { name: string | null; at: number; groups: Group[] }[] {
-  const items = plan.items.filter((i) => i.allowed.includes('answer'));
-  return plan.phases
-    .map(({ name }, at) => ({ name, at, groups: groupsIn(items, at) }))
-    .filter((p) => p.groups.length > 0);
+/** An offer as the patient is asked about it, with the dentist or at reception. */
+export interface Asked {
+  readonly id: string;
+  readonly offerNumber: string;
+  readonly answersVersion: number;
+  readonly validUntil: string;
+  readonly phases: readonly { readonly name: string | null }[];
+  /** What an answer can still be about. */
+  readonly items: readonly AnyItem[];
+  /**
+   * Reception is not told which treatment was offered earlier, and may have a last day behind it: what
+   * was said of it before is not said again, or the whole answer would be refused.
+   */
+  readonly isDesk: boolean;
 }
+export const askedOf = (plan: Plan, offer: NonNullable<Plan['offer']>): Asked => ({
+  ...{ id: plan.id, offerNumber: offer.number, answersVersion: plan.answersVersion },
+  ...{ validUntil: offer.validUntil, phases: plan.phases, isDesk: false },
+  items: plan.items.filter((i) => i.allowed.includes('answer')),
+});
+const ANSWERED: readonly AnyItem['state'][] = ['offered', 'accepted', 'declined'];
+export const askedAtDesk = (plan: DeskPlan): Asked => ({
+  ...{ id: plan.id, offerNumber: plan.offerNumber, answersVersion: plan.answersVersion },
+  ...{ validUntil: plan.validUntil, phases: plan.phases, isDesk: true },
+  items: plan.items.filter((i) => ANSWERED.includes(i.state)),
+});
 
 export const takenIn = (groups: readonly Group[]): string[] =>
   groups.flatMap((g) => g.filter((i) => i.state === 'accepted').map((i) => i.id));
@@ -45,10 +63,10 @@ export function answersOf(
     }),
   );
 }
-/** Whether any of it is not what is recorded already. */
-export const saysAnything = (groups: readonly Group[], answers: readonly Answer[]): boolean => {
+/** What of it is not recorded already. */
+export const newIn = (groups: readonly Group[], answers: readonly Answer[]): Answer[] => {
   const states = new Map(groups.flat().map((i) => [i.id, i.state]));
-  return answers.some(({ id, answer }) => {
+  return answers.filter(({ id, answer }) => {
     const state = states.get(id);
     return answer === 'yes'
       ? state !== 'accepted'

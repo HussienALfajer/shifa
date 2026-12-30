@@ -177,7 +177,7 @@ export function PlanView({
               </CardBody>
             </Card>
           ) : (
-            <Phases shown={shown} acts={acts} words={words} />
+            <Phases phases={shown.phases} acts={acts} words={words} zone={zone} />
           )}
           {acts !== null && (
             <div className="flex flex-wrap gap-2">

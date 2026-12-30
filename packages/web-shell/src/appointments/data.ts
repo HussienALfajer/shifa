@@ -43,7 +43,16 @@ export type Reschedule = Schemas['RescheduleAppointmentRequest'];
 export type StaleChange = Schemas['StaleChange'];
 export type ValidationIssue = NonNullable<Schemas['ErrorBody']['details']>[number];
 
-/** A booking's note at most (the contract's `APPOINTMENT_RULES.noteMax`). */
+/** One booked from a treatment plan has a length of its own; a number in a queue does not tell it. */
+export const lengthOf = ({
+  start,
+  end,
+  queue,
+  type,
+}: Pick<AppointmentCard, 'start' | 'end' | 'queue' | 'type'>): number =>
+  queue === null ? (Date.parse(end) - Date.parse(start)) / 60_000 : type.durationMinutes;
+
+/** A booking's note at most(the contract's `APPOINTMENT_RULES.noteMax`). */
 export const APPOINTMENT_NOTE_MAX = 200;
 
 export const QUIET = {
@@ -226,6 +235,8 @@ export interface FreeTimeAsk {
   from: string;
   to: string;
   includeTaken: boolean;
+  /** Its own length, instead of its type's; undefined: as the type. */
+  durationMinutes?: number | undefined;
 }
 
 export function useFreeTime(tenantId: string, ask: FreeTimeAsk | null) {
@@ -240,6 +251,7 @@ export function useFreeTime(tenantId: string, ask: FreeTimeAsk | null) {
       ask?.from,
       ask?.to,
       ask?.includeTaken,
+      ask?.durationMinutes,
     ],
     queryFn: async () => {
       if (!ask) throw new Error('no free-time question');
@@ -252,6 +264,7 @@ export function useFreeTime(tenantId: string, ask: FreeTimeAsk | null) {
             from: ask.from,
             to: ask.to,
             ...(ask.includeTaken ? { includeTaken: 'true' } : {}),
+            ...(ask.durationMinutes === undefined ? {} : { durationMinutes: ask.durationMinutes }),
           },
         },
       });

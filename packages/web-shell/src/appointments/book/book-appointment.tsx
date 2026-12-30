@@ -17,10 +17,11 @@ import {
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import type { AppointmentCard, AppointmentDetail } from '../data.ts';
+import { type AppointmentCard, type AppointmentDetail, lengthOf } from '../data.ts';
 import { SideFrame } from '../frame.tsx';
 import { joined, longDay, shortDay, useAppointmentText, zoneWord } from '../text.ts';
 import { dayIn, dayMonth, etaClock, wallClock } from '../time.ts';
+import { isOfPlan } from './model.ts';
 import { NoticeCallout } from './notices.tsx';
 import { ChosenPatient, PatientSearch, QuickRegister } from './patient-step.tsx';
 import { SavedView } from './saved.tsx';
@@ -45,6 +46,17 @@ export interface BookDefaults {
   typeId?: string | undefined;
 }
 
+/** «احجز من الخطة» (slice B-02-05; spec B-02a criterion 23): treatments of the patient's plans. */
+export interface BookPlan {
+  itemIds: string[];
+  /** As long as they take together, instead of the type's length; null: no length is known. */
+  minutes: number | null;
+  /** «معالجة لبّية 46، تاج زيركون 46». */
+  what: string;
+  /** One of them was booked, or is no longer accepted: nothing was saved. */
+  onRefused: () => unknown;
+}
+
 export interface BookAppointmentProps {
   branchId: string;
   defaults?: BookDefaults | undefined;
@@ -54,6 +66,8 @@ export interface BookAppointmentProps {
   reschedule?: AppointmentCard | null | undefined;
   /** The visit the booking follows (A-07 criterion 18): its patient is not changed here. */
   followUpOfVisitId?: string | undefined;
+  /** What of the patient's plans is done in it: its patient is not changed here. */
+  plan?: BookPlan | undefined;
   /** After each new booking is saved, while «حُجز الموعد» shows. */
   onBooked?: (() => unknown) | undefined;
   onClose: () => void;
@@ -142,6 +156,7 @@ export function BookAppointment(props: BookAppointmentProps) {
       <Frame title={title} description={description} onClose={props.onClose} footer={null}>
         <SavedView
           card={state.saved}
+          minutes={b.plan?.minutes ?? lengthOf(state.saved)}
           zone={zone}
           source={state.source}
           onAnother={b.another}
@@ -185,6 +200,7 @@ export function BookAppointment(props: BookAppointmentProps) {
     state.saving ||
     !state.patient ||
     state.pick === null ||
+    isOfPlan(state.notice) ||
     picked?.state === 'gone' ||
     (picked?.state === 'taken' && !state.overbook) ||
     queueBlocked;
@@ -229,7 +245,10 @@ export function BookAppointment(props: BookAppointmentProps) {
       <Section
         title={text('sectionPatient')}
         action={
-          state.patient && !moving && props.followUpOfVisitId === undefined ? (
+          state.patient &&
+          !moving &&
+          props.followUpOfVisitId === undefined &&
+          props.plan === undefined ? (
             <Button
               variant="ghost"
               size="sm"
@@ -267,6 +286,16 @@ export function BookAppointment(props: BookAppointmentProps) {
             <span className="text-caption text-text-muted">{text('currentAppointment')}</span>
             <s>{`${longDay(text, dayIn(moving.start, zone))} · ${wallClock(moving.queue?.expectedAt ?? moving.start, zone)}`}</s>
             <strong>{text('newTimeBelow')}</strong>
+          </p>
+        )}
+        {b.plan !== undefined && (
+          <p className="m-0 flex flex-col gap-0.5 text-data leading-body">
+            <span>{text('planWhat', { what: b.plan.what })}</span>
+            {b.plan.minutes !== null && (
+              <span className="text-caption text-text-muted">
+                {text('planLength', { minutes: b.plan.minutes })}
+              </span>
+            )}
           </p>
         )}
         <TimeStep b={b} />

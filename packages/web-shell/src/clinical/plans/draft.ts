@@ -7,6 +7,11 @@ import { groupsIn, PLAN_LIMITS } from '@shifa/dental-plans';
 export type Plan = Schemas['DentalPlan'];
 export type PlanItem = Schemas['PlanItem'];
 export type PlanDraft = Schemas['PlanDraft'];
+export type DeskPlan = Schemas['DeskPlan'];
+export type DeskItem = Schemas['DeskItem'];
+/** A treatment as the dentist reads it, or as reception does: without its record and its price list. */
+export type AnyItem = PlanItem | DeskItem;
+export const isFull = (item: AnyItem): item is PlanItem => 'recordIds' in item;
 export type ItemInput = Schemas['PlanItemInput'];
 export type Discount = Schemas['DiscountInput'];
 export type Reason = Schemas['DiscountReasonCode'];
@@ -231,14 +236,24 @@ export function paired(edit: Edit, ids: readonly string[]): Edit {
 }
 
 /** What the page shows of a plan: phases, each with its treatments, those of one place together. */
+export interface ShownPhase<T extends AnyItem = AnyItem> {
+  readonly name: string | null;
+  readonly at: number;
+  readonly groups: readonly (readonly T[])[];
+}
 export interface Shown {
-  readonly phases: readonly {
-    readonly name: string | null;
-    readonly at: number;
-    readonly groups: readonly (readonly PlanItem[])[];
-  }[];
+  readonly phases: readonly ShownPhase<PlanItem>[];
   readonly items: readonly PlanItem[];
 }
+/** `items` under the phases that hold any. */
+export const inPhases = <T extends AnyItem>(
+  phases: readonly { readonly name: string | null }[],
+  items: readonly T[],
+): ShownPhase<T>[] =>
+  phases.flatMap(({ name }, at) => {
+    const groups = groupsIn(items, at);
+    return groups.length === 0 ? [] : [{ name, at, groups }];
+  });
 /**
  * `draft`: with the change that is not offered yet: what is settled stays where its phase went, and
  * what would be asked stands as it would be offered.
@@ -253,13 +268,7 @@ export function shownOf(plan: Plan, draft: PlanDraft | null): Shown {
         ...draft.items,
       ]
     : plan.items;
-  return {
-    items,
-    phases: phases.flatMap(({ name }, at) => {
-      const groups = groupsIn(items, at);
-      return groups.length === 0 ? [] : [{ name, at, groups }];
-    }),
-  };
+  return { items, phases: inPhases(phases, items) };
 }
 /** Left out of the change: the patient has not taken it, so it goes with the next offer. */
 const isDropped = ({ state }: PlanItem) => state === 'offered' || state === 'expired';
