@@ -14,19 +14,24 @@ The owner tries every screen of B-03 as a working prototype and approves it, wit
 
 The drawings go on in the prototype of S8 (`spikes/s8-charts/prototype`, a new mode), as B-01-01 and B-02-01 did. `critic` before each checkpoint, `reviewer` on the contract.
 
-## Slices that follow (estimates until the drawings are approved)
+## Slices that follow (counted again with everything drawn)
 
 | Step | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|---|
-| 1 | B-03-02 API: coded answers in the template engine (ADR), safety questions, risks and chips, examination | nothing to see yet | T0 | 7,500 |
-| 2 | B-03-03 API: tooth tests, root canals, surgery note; the one question before an operation; «بدأ» in the plan and at reception; «بدأ ولم يكتمل» in the mouth and in the patient's copy; a root piece on the chart and its removal | nothing to see yet | T0 | 8,000 |
-| 2 | B-03-04 Screens: safety questions, the page before an operation, examination; the questions' list and review in admin web | patients asked and examined | T0 | 7,000 |
-| 3 | B-03-05 API: handouts as papers and in the app, clinic's texts, dental templates, lists | nothing to see yet | T0 | 5,000 |
-| 3 | B-03-06 Screens: tooth tests, root canals, surgery note | canals and extractions documented | T0 | 7,500 |
-| 4 | B-03-07 Screens: handouts, templates, their lists in admin web; the patient app's page | instructions on paper and in the app | T1 | 6,000 |
-| 5 | Audit of B-03 (`/audit-phase`), first across the parts, then each | | | |
+| 1 | B-03-02 API: coded answers in the template engine (ADR), safety questions, risks and chips, their list in the platform | nothing to see yet | T0 | 7,000 |
+| 2 | B-03-03 API: the examination, findings to look at again, jaw joint, tooth wear, an examination refused after it was offline | nothing to see yet | T0 | 4,500 |
+| 2 | B-03-04 Screens: safety questions, chips everywhere, answers on the file; the questions' list and review in admin web | patients are asked | T0 | 6,500 |
+| 3 | B-03-05 API: the one question before an operation, tooth tests, root canals, «بدأ» in the plan, at reception, in the mouth and in the patient's copy | nothing to see yet | T0 | 8,000 |
+| 3 | B-03-06 Screens: examination, jaw joint, tooth wear, findings on the chart and on the file | patients are examined | T0 | 5,500 |
+| 4 | B-03-07 API: surgery note, every other surgery, a root piece and its removal | nothing to see yet | T0 | 4,500 |
+| 4 | B-03-08 Screens: the page before an operation, tooth tests, root canals | canals are documented | T0 | 8,000 |
+| 5 | B-03-09 API: handouts as papers and in the app, the clinic's texts, dental templates, their lists | nothing to see yet | T0 | 5,000 |
+| 5 | B-03-10 Screens: surgery note, every other surgery, stitches | extractions are documented | T0 | 5,000 |
+| 6 | B-03-11 Screens: handouts, the clinic's texts, dental templates, their lists in admin web | instructions on paper | T1 | 6,000 |
+| 6 | B-03-12 Patient app: instructions among «ملفي» | instructions in the app | T1 | 2,500 |
+| 7 | Audit of B-03 (`/audit-phase`), first across the parts, then each | | | |
 
-About 41,000 lines in six build slices after this one. Slices of one step may run side by side: one is the API with its schema and contract, the other the clinic web on the API of the step before. B-03-04 draws the page before an operation from B-03-02's answers; the question itself is asked by B-03-03's write, and B-03-06 joins the two.
+About 62,500 lines in eleven build slices. The first estimate was 41,000 in six. Two things changed it: the nine slices of B-02 were estimated at 57,500 and measured 83,000 with `scripts/lib/pr-size.mjs`, and the drawings of B-03 are 1.4 times as large as those of B-02. Slices of one step may run side by side: one is the API with its schema and contract, the other a client on the API of an earlier step.
 
 No permission key is added, and every migration only adds, so no pull request of these waits for the owner by the present list.
 
@@ -65,6 +70,8 @@ Checkpoint 3, drawn and waiting for approval:
 - «تعليمات للمريض» stands on the message after «تم اليوم», in the session box of a canal and at signing.
 - Without an account the paper waits for one, as a plan does.
 - Dental templates stand before the general ones for a dentist, and do not exist for another specialty or a child. A template that holds a drug of a recorded allergy says so before it is taken.
+- An aspirin a doctor prescribed before stays; for pain nobody takes any painkiller but the clinic's. For a child: none for pain.
+- The page is offered after a finished canal and between its sessions too, each with its own text.
 - The lists of the admin web are opened by a second press after the review; the templates cannot be opened while the drug list is hidden (A-08 58).
 
 ## Locked test changes

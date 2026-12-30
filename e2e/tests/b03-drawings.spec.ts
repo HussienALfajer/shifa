@@ -25,10 +25,12 @@ function measure() {
     out.push(`page wider by ${String(root.scrollWidth - root.clientWidth)}`);
   // Behind a dialog nothing is pressed.
   const dialog = document.querySelector('[role="dialog"]') !== null;
-  const seen = [...document.querySelectorAll<HTMLElement>('.v-visit *')].filter((e) => {
-    const r = e.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && !e.closest('.sr-only, svg') && !dialog;
-  });
+  const seen = [...document.querySelectorAll<HTMLElement>('.v-visit *, .pa-frame *')].filter(
+    (e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 1 && r.height > 1 && !e.closest('.sr-only, svg') && !dialog;
+    },
+  );
   const frame = document.querySelector('.v-frame')?.getBoundingClientRect();
   for (const e of seen) {
     const r = e.getBoundingClientRect();
@@ -90,9 +92,12 @@ async function look(page: Page, id: string, size: string, theme: 'light' | 'dark
   for (const o of got.out) lines.push(`${where}: ${o}`);
   if (theme === 'light') notes.push(`${id} ${size}: ${got.note}`);
   const found = await page.evaluate(async () => {
-    const r = await (globalThis as unknown as { axe: typeof axe }).axe.run('.v-visit', {
-      rules: { region: { enabled: false }, 'page-has-heading-one': { enabled: false } },
-    });
+    const r = await (globalThis as unknown as { axe: typeof axe }).axe.run(
+      document.querySelector('.v-visit') ?? '#root',
+      {
+        rules: { region: { enabled: false }, 'page-has-heading-one': { enabled: false } },
+      },
+    );
     return r.violations.map(
       (v) =>
         `${v.id}: ${v.nodes[0]?.html.slice(0, 140) ?? ''} ${v.nodes[0]?.any[0]?.message.slice(0, 160) ?? ''}`,
