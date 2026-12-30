@@ -14,11 +14,12 @@ export interface Problem {
 const has = (at: readonly ToothHeld[], item: ToothValues['item'], planned: boolean) =>
   at.some((r) => r.values.item === item && isPlanned(r.values) === planned);
 
+/** No tooth stands here, or none will once what is planned is carried out. */
+const isGap = (at: readonly ToothHeld[], planned: boolean): boolean =>
+  isGone(at) || (planned && has(at, 'extracted', true));
 /** Nothing here holds a bridge; for a planned one an implant to come does. */
-export function isEmpty(at: readonly ToothHeld[], planned: boolean): boolean {
-  if (!planned) return isGone(at);
-  return (isGone(at) || has(at, 'extracted', true)) && !has(at, 'implant', true);
-}
+export const isEmpty = (at: readonly ToothHeld[], planned: boolean): boolean =>
+  isGap(at, planned) && !(planned && has(at, 'implant', true));
 
 /** Whether what is said of the record fits its item. */
 function whyNotSaid({ tooth, beside, area, values }: Unit): Impossible | null {
@@ -101,16 +102,25 @@ export function rolesOf(empty: readonly boolean[]): Role[] {
     return first >= 0 && i > first && i < last ? 'pontic' : 'cantilever';
   });
 }
-/** The units a bridge over these teeth would have; null where they are no span of an arch. */
+/**
+ * The units a bridge over these teeth would have; null where they are no span of an arch. `instead`:
+ * gaps it hangs over although an implant is planned there too, the other way to fill them, of which
+ * the patient takes one (spec B-02a criterion 7).
+ */
 export function bridgeUnits(
   mouth: Pick<Mouth, 'teeth' | 'records'>,
   chosen: readonly number[],
   planned: boolean,
+  instead: readonly number[] = [],
 ): { tooth: number; role: Role }[] | null {
   const span = spanOf(mouth.teeth, chosen);
   if (!span) return null;
   const at = (tooth: number) => on(mouth.records, { tooth, beside: false, area: null });
-  const roles = rolesOf(span.map((n) => isEmpty(at(n), planned)));
+  const roles = rolesOf(
+    span.map(
+      (n) => isEmpty(at(n), planned) || (planned && instead.includes(n) && isGap(at(n), true)),
+    ),
+  );
   return span.map((tooth, i) => ({ tooth, role: roles[i] ?? 'pontic' }));
 }
 
@@ -122,10 +132,11 @@ function whyNoBridge(mouth: Mouth, units: readonly Unit[]): Problem | null {
   const milk = teeth.find(isMilk);
   if (milk !== undefined) return no('milk_tooth', milk);
   const planned = isPlanned(first.values);
-  const span = bridgeUnits(mouth, teeth, planned);
+  const roleOf = (n: number) => units.find((u) => u.tooth === n)?.values.role;
+  const hung = teeth.filter((n) => roleOf(n) !== 'abutment');
+  const span = bridgeUnits(mouth, teeth, planned, hung);
   if (!span) return no('not_adjacent');
   const ids = new Set(units.map((u) => u.id));
-  const roleOf = (n: number) => units.find((u) => u.tooth === n)?.values.role;
   if (units.every((u) => u.values.role === 'abutment')) return no('no_gap');
   if (units.every((u) => u.values.role !== 'abutment')) return no('no_abutment');
   for (const { tooth, role } of span) {
@@ -134,10 +145,7 @@ function whyNoBridge(mouth: Mouth, units: readonly Unit[]): Problem | null {
     if (said === 'abutment' && role !== 'abutment') {
       return no(has(at, 'implant', true) ? 'implant_not_placed' : 'no_tooth', tooth);
     }
-    if (said !== 'abutment' && role === 'abutment') {
-      const hold = planned && has(at, 'implant', true);
-      return no(hold ? 'gap_is_abutment' : 'tooth_still_there', tooth);
-    }
+    if (said !== 'abutment' && role === 'abutment') return no('tooth_still_there', tooth);
     if (said !== role) return no('wrong_role', tooth);
     const other = at.find(
       (r) => r.values.item === 'bridge' && isPlanned(r.values) === planned && !ids.has(r.id),
@@ -204,9 +212,9 @@ export function conflicts(records: readonly ToothHeld[], teeth: Teeth): Map<stri
       const { item, status } = r.values;
       const planned = status === 'planned';
       if (item === 'bridge') {
-        const empty = isEmpty(at, planned);
+        const fits = r.values.role === 'abutment' ? !isEmpty(at, planned) : isGap(at, planned);
         const whole = unitsWith(records, r).every((u) => u.ended === null);
-        if ((r.values.role === 'abutment') === empty || !whole) say(r, 'tooth_in_bridge');
+        if (!fits || !whole) say(r, 'tooth_in_bridge');
       } else if (planned && item === 'implant') {
         if (!gone && !taken) say(r, 'still_needed');
       } else if (item === 'space_maintainer') {
