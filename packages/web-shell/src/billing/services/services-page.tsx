@@ -4,6 +4,8 @@
 // service opened beside it with its history, or a new one. For `billing.setup.manage`; support
 // reads; offline shows the list as read and changes nothing; the accountant gets the denied
 // page and reads nothing.
+// With the dental chart in the clinic's features «علاجات الأسنان» stands first (slice B-02-03;
+// `dental/`; design/screens/dental-plans/list): the same services, by what they are on the teeth.
 import {
   Button,
   Callout,
@@ -20,16 +22,20 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { useCapabilities } from '../../capabilities.ts';
+import { usePlansText } from '../../clinical/plans/words.ts';
 import { typesKey, useTypes } from '../../scheduling/setup-data.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import {
   type ServiceFilter,
   type ServiceSaved,
   servicesKey,
+  useDentalServices,
   useService,
   useServiceSearch,
 } from '../setup-data.ts';
 import { useBillingText } from '../text.ts';
+import { type DentalAsk, DentalServices } from './dental/dental-services.tsx';
 import { ServiceForm } from './service-form.tsx';
 import { ServiceTable } from './service-table.tsx';
 
@@ -69,6 +75,100 @@ function Subtitle({ place }: { place: BillingPlace }) {
 type Opened = null | { kind: 'new' } | { kind: 'one'; id: string };
 
 function ServicesBody({ place }: { place: BillingPlace }) {
+  const text = usePlansText();
+  const online = useOnline();
+  const features = useCapabilities(place.tenantId);
+  const pack = features.data?.entitlements['pack.dental'] === true;
+  const [kind, setKind] = useState<'dental' | 'all'>('dental');
+  const [ask, setAsk] = useState<DentalAsk | null>(null);
+  const [opened, setOpened] = useState<Opened>(null);
+  const dental = useDentalServices(place.tenantId, pack);
+  if (features.isPending) return null;
+  if (!pack) return <AllServices place={place} opened={opened} setOpened={setOpened} adds />;
+  const readOnly = place.access.support || !online;
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <SegmentedControl
+          aria-label={text('serviceKind')}
+          items={[
+            { value: 'all', label: text('allServices') },
+            { value: 'dental', label: text('dentalServices'), count: dental.data?.length },
+          ]}
+          value={kind}
+          onValueChange={(next) => {
+            setOpened(null);
+            setKind(next === 'all' ? 'all' : 'dental');
+          }}
+        />
+        {!readOnly && (
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="primary"
+              startIcon="plus"
+              onClick={() => {
+                setAsk({ kind: 'pick' });
+              }}
+            >
+              {text('pickReady')}
+            </Button>
+            <Button
+              onClick={() => {
+                if (kind === 'all') setOpened({ kind: 'new' });
+                else setAsk({ kind: 'one', of: null });
+              }}
+            >
+              {text('newService')}
+            </Button>
+          </div>
+        )}
+      </div>
+      {kind === 'all' ? (
+        <AllServices place={place} opened={opened} setOpened={setOpened} adds={false} />
+      ) : (
+        <PlaceNotice place={place} online={online} />
+      )}
+      <DentalServices
+        place={place}
+        read={dental}
+        readOnly={readOnly}
+        hidden={kind === 'all'}
+        ask={ask}
+        onAsk={setAsk}
+      />
+    </div>
+  );
+}
+
+/** Why nothing can be changed here now. */
+function PlaceNotice({ place, online }: { place: BillingPlace; online: boolean }) {
+  const text = useBillingText();
+  if (place.access.support)
+    return (
+      <Callout tone="info" title={text('supportTitle')}>
+        {text('supportServicesText')}
+      </Callout>
+    );
+  if (online) return null;
+  return (
+    <Callout tone="warning" icon="wifi-slash" title={text('offlineServicesTitle')}>
+      {text('offlineServicesText')}
+    </Callout>
+  );
+}
+
+function AllServices({
+  place,
+  opened,
+  setOpened,
+  adds,
+}: {
+  place: BillingPlace;
+  opened: Opened;
+  setOpened: (next: Opened) => void;
+  /** Its own «خدمة جديدة»; without it one stands above, over both lists. */
+  adds: boolean;
+}) {
   const text = useBillingText();
   const toast = useToast();
   const online = useOnline();
@@ -76,7 +176,6 @@ function ServicesBody({ place }: { place: BillingPlace }) {
   const [typed, setTyped] = useState('');
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState<ServiceFilter>('all');
-  const [opened, setOpened] = useState<Opened>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
       setTerm(typed);
@@ -126,7 +225,7 @@ function ServicesBody({ place }: { place: BillingPlace }) {
           setFilter(v as ServiceFilter);
         }}
       />
-      {!readOnly && (
+      {!readOnly && adds && (
         <Button
           startIcon="plus"
           onClick={() => {
@@ -238,17 +337,7 @@ function ServicesBody({ place }: { place: BillingPlace }) {
 
   return (
     <div className="flex flex-col gap-5">
-      {place.access.support ? (
-        <Callout tone="info" title={text('supportTitle')}>
-          {text('supportServicesText')}
-        </Callout>
-      ) : (
-        !online && (
-          <Callout tone="warning" icon="wifi-slash" title={text('offlineServicesTitle')}>
-            {text('offlineServicesText')}
-          </Callout>
-        )
-      )}
+      <PlaceNotice place={place} online={online} />
       {tools}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="min-w-0 flex-1">

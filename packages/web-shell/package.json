@@ -22,6 +22,7 @@
     "@shifa/api-client-ts": "workspace:*",
     "@shifa/clinical-templates": "workspace:*",
     "@shifa/dental-chart": "workspace:*",
+    "@shifa/dental-plans": "workspace:*",
     "@shifa/i18n": "workspace:*",
     "@shifa/map": "workspace:*",
     "@shifa/money": "workspace:*",

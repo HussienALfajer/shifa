@@ -31,6 +31,8 @@ export interface SettingsDraft {
   overrideMaxPct: string;
   discountLimitPct: string;
   closeThresholdUnits: string;
+  /** How long an offer of a treatment plan usually stands (B-02-03). */
+  offerDays: number | null;
   categories: CategoryDraft[];
 }
 
@@ -43,6 +45,7 @@ export type SettingsPart =
   | 'override'
   | 'discount'
   | 'close'
+  | 'offerDays'
   | 'categories';
 
 export function draftOf(s: BillingSettings): SettingsDraft {
@@ -55,6 +58,7 @@ export function draftOf(s: BillingSettings): SettingsDraft {
     overrideMaxPct: s.overrideMaxPct,
     discountLimitPct: s.discountLimitPct,
     closeThresholdUnits: String(s.closeThresholdUnits),
+    offerDays: s.offerDays,
     categories: s.expenseCategories.map((c) => ({
       id: c.id,
       key: c.id,
@@ -145,6 +149,10 @@ export function changesOf(draft: SettingsDraft, read: BillingSettings): Settings
     body.closeThresholdUnits = close;
     parts.push('close');
   }
+  if (draft.offerDays !== null && draft.offerDays !== read.offerDays) {
+    body.offerDays = draft.offerDays;
+    parts.push('offerDays');
+  }
   const before = read.expenseCategories.map((c) => `${c.id}:${c.label}:${String(c.archived)}`);
   const after = draft.categories.map((c) => `${c.id ?? ''}:${c.label}:${String(c.archived)}`);
   if (before.join('|') !== after.join('|')) {
@@ -171,6 +179,7 @@ export function partOfPath(path: string | null): SettingsPart | null {
     overrideMaxPct: 'override',
     discountLimitPct: 'discount',
     closeThresholdUnits: 'close',
+    offerDays: 'offerDays',
     expenseCategories: 'categories',
   };
   return field === undefined ? null : (map[field] ?? null);

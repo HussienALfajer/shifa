@@ -148,7 +148,17 @@ export function DisplayCard({ draft, readOnly, change }: Omit<DraftProps, 'read'
   );
 }
 
-export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps) {
+export function LimitsCard({
+  read,
+  draft,
+  readOnly,
+  change,
+  errors,
+  offers,
+}: DraftProps & {
+  /** The clinic makes treatment plans: how long an offer of one stands. */
+  offers: boolean;
+}) {
   const text = useBillingText();
   const enabled = CURRENCIES.filter((c) =>
     Object.values(draft.branches).some((list) => list.includes(c)),
@@ -212,6 +222,21 @@ export function LimitsCard({ read, draft, readOnly, change, errors }: DraftProps
             change({ closeThresholdUnits: typed });
           }}
         />
+        {offers && (
+          <NumberInput
+            label={text('limitOfferDays')}
+            unit={text('unitDay')}
+            hint={text('limitOfferHint')}
+            value={draft.offerDays}
+            min={1}
+            max={365}
+            disabled={readOnly}
+            error={errors.get('offerDays')}
+            onValueChange={(n) => {
+              change({ offerDays: n });
+            }}
+          />
+        )}
       </CardBody>
     </Card>
   );

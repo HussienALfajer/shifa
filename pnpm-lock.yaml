@@ -1336,6 +1336,9 @@ importers:
       '@shifa/dental-chart':
         specifier: workspace:*
         version: link:../dental-chart
+      '@shifa/dental-plans':
+        specifier: workspace:*
+        version: link:../dental-plans
       '@shifa/i18n':
         specifier: workspace:*
         version: link:../i18n
