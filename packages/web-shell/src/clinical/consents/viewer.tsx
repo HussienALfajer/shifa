@@ -67,11 +67,14 @@ function PhotoOfPaper({ id, name }: { id: string; name: string }) {
     useCallback((signal) => openPhoto(shell.api, id, signal), [shell, id]),
   );
   return (
-    <ViewerStage
-      pdf={'pdf' in loaded && loaded.pdf === true}
-      pages={null}
-      {...{ name, loaded, onAgain: again }}
-    />
+    // On a phone it stands above the facts, large enough to be read.
+    <div className="flex h-(--shifa-width-100) min-w-0 shrink-0 md:h-auto md:min-h-0 md:flex-1">
+      <ViewerStage
+        pdf={'pdf' in loaded && loaded.pdf === true}
+        pages={null}
+        {...{ name, loaded, onAgain: again }}
+      />
+    </div>
   );
 }
 

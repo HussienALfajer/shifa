@@ -105,7 +105,7 @@ export function ConsentTextsPage() {
     );
     return (
       <li key={of.kind} data-testid={`consent-text-${of.kind}`} className={ROW}>
-        <div className="flex min-w-0 flex-1 basis-(--shifa-width-24) flex-col items-start gap-1">
+        <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col items-start gap-1">
           <b className="text-body leading-heading font-semibold">{name}</b>
           <span className="flex flex-wrap gap-2">
             {own ? (

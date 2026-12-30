@@ -42,7 +42,8 @@ afterEach(async () => {
 describe('one that is kept', () => {
   const kept = signed();
   const today = todayIn(ZONE);
-  const open = async (own = kept) => {
+  /** `said`: how its row stands, where it is not beside a treatment. */
+  const open = async (own = kept, said = '') => {
     const server = new FakeConsents({
       needs:
         own.state === 'signed' ? [need({ word: 'signed', on: own.on, consentId: own.id })] : [],
@@ -50,7 +51,7 @@ describe('one that is kept', () => {
     });
     const api = await openConsents(server);
     api.answers[documentApi()] = () => json(200, documentView(HEAD));
-    await inCard('افتحها: قلع، 18');
+    await inCard(`افتحها: قلع، 18${said}`);
     await flush(120);
     return { server, api };
   };
@@ -116,6 +117,7 @@ describe('one that is kept', () => {
         photoId: null,
         on: '2026-12-01',
       }),
+      '، أُخفيت صورة الورقة',
     );
     expect(viewer()).toContain('أُخفيت صورة هذه الورقة من السجل');
   });
@@ -123,6 +125,7 @@ describe('one that is kept', () => {
   it('a refusal that nobody signed has no paper', async () => {
     await open(
       consent({ state: 'refused', on: '2026-12-01', reason: 'لا يريد', allowed: ['cancel'] }),
+      '، رفضها المريض',
     );
     expect(viewer()).toContain('رفض مسجّل دون توقيع');
     expect(viewer()).toContain('قال المريض: «لا يريد»');

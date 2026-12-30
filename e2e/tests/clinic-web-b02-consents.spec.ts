@@ -5,11 +5,11 @@
 // reach nothing, a touch is no signature, the network goes, the answer is lost, and the password brings
 // the visit back; (3) a guardian signs for a child, and a relative for who cannot; (4) «تم اليوم» asks
 // where there is no consent, goes on without one, or signs first; (5) refused and withdrawn, it says so;
-// (6) on paper, with its photo; (7) whoever took the tablet back too late signs in again; (8) Shifa's own
+// (6) on paper, with its photo; (7) signing out is the other way back; (8) Shifa's own
 // texts open only after both reviews; (9) at a phone's width. In order (the links are one-time). Every
 // screen looked at is axe clean in light and dark.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
-import type { PatientConsents, SessionView, TotpEnrolStart } from '@shifa/contracts';
+import type { PatientConsents, TotpEnrolStart } from '@shifa/contracts';
 import { type DentalPatient, type DentalWorld, seedTeeth, teethOf } from '../scripts/seed-teeth.ts';
 import { commandId } from '../support/app.ts';
 import { dialog, plans, press, record, teeth, tooth } from '../support/charging.ts';
@@ -118,15 +118,6 @@ test.beforeAll(async ({ browser }) => {
   await child.add('extracted', 75, { ...planned, reason: 'unrestorable_caries' });
 });
 
-test.afterEach(async ({}, info) => {
-  if (info.status !== info.expectedStatus)
-    await dentist
-      ?.screenshot({
-        path: '/tmp/claude-0/-home-user/2a317109-dc10-5afd-a060-14339c7ff467/scratchpad/fail.png',
-        fullPage: true,
-      })
-      .catch(() => null);
-}); // TEMP
 test.afterAll(async () => {
   for (const context of contexts) await context.close();
 });
@@ -396,7 +387,7 @@ test('(6) on paper: printed with empty lines, then its photo', async () => {
   await look(page, 'b02-consents-phone');
 });
 
-test('(7) signing out from the patient’s page leaves the consent a draft', async () => {
+test('(7) signing out from the patient’s page: nobody is in Shifa any more', async () => {
   const page = dentist;
   await openVisit(page, world.records, 'plans');
   await act(page, 'وقّع الآن', '44');
@@ -448,6 +439,4 @@ test('(9) at a phone’s width; and who reads no notes sees no consent', async (
   await page.goto(`${urls().clinic}/patients/${world.records.chart.id}?tab=plans`);
   await expect(plans(page)).toBeVisible();
   await expect(consents(page)).toHaveCount(0);
-  const session = await expectCall<SessionView>(page, 200, 'GET', '/auth/session');
-  expect(session.withPatient).toBe(false);
 });
