@@ -10,6 +10,7 @@ import { Panel } from '../panel.tsx';
 import { Line, ROW, ROWS } from '../plans/ask.tsx';
 import { minorOf, SUM_ORDER, usePlanWords } from '../plans/place.ts';
 import type { TeethView } from '../teeth/teeth-view.ts';
+import { reducedOf } from './reduced.ts';
 import { useVisitMoney } from './visit-money.tsx';
 import { useChargingText } from './words.ts';
 
@@ -31,6 +32,12 @@ function States({ invoices }: { invoices: readonly Invoice[] }) {
     </span>
   );
 }
+
+const GONE = 'text-text-muted line-through';
+const leftOf = (total: WireMoney, less: bigint): WireMoney => ({
+  ...total,
+  minor: String(BigInt(total.minor) - less),
+});
 
 function sumsOf(invoices: readonly Invoice[]): WireMoney[] {
   const live = invoices.filter((i) => i.state !== 'voided');
@@ -63,8 +70,11 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
   const own = [...new Set(services.map((s) => s.invoiceId))].flatMap(
     (id) => invoices.get(id) ?? [],
   );
-  const sums = sumsOf(own);
+  // One that was not read would make a smaller sum of the others.
+  const isWhole = services.every((s) => invoices.has(s.invoiceId));
+  const sums = isWhole ? sumsOf(own) : [];
   const lines = new Map(own.flatMap((i) => i.lines.map((l) => [l.id, { line: l, invoice: i }])));
+  const reduced = new Map(own.flatMap((i) => [...reducedOf(i)]));
   return (
     <Panel
       title={text('visitAccount')}
@@ -97,18 +107,25 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
             const at = lines.get(s.invoiceLineId);
             const isNew = added.has(s.invoiceLineId);
             const isIssued = at !== undefined && at.invoice.state !== 'draft';
+            const out = reduced.get(s.invoiceLineId);
+            const isGone = out?.isWhole === true;
             const under = [
+              ...(out === undefined ? [] : [text(isGone ? 'lineOut' : 'lineLess', out)]),
               ...(s.quantity > 1 ? [text('units', { count: s.quantity })] : []),
               ...(isNew ? [text(isIssued ? 'lineIssued' : 'lineNew')] : []),
             ];
             return (
               <li
                 key={s.invoiceLineId}
-                className={cn(ROW, 'flex-nowrap')}
+                className={cn(
+                  ROW,
+                  'flex-nowrap',
+                  isNew && '-mx-2 rounded-control bg-status-success-bg px-2',
+                )}
                 data-new={isNew ? 'true' : undefined}
               >
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="font-semibold">{s.name}</b>
+                  <b className={cn('font-semibold', isGone && GONE)}>{s.name}</b>
                   {under.length > 0 && (
                     <small className="text-caption leading-body text-text-muted">
                       {under.join(' · ')}
@@ -116,7 +133,11 @@ export function VisitAccount({ visit, view }: { visit: Visit; view: TeethView })
                   )}
                 </span>
                 {at !== undefined && (
-                  <bdi className="shrink-0 tabular-nums">{money(at.line.total)}</bdi>
+                  <bdi className={cn('shrink-0 tabular-nums', isGone && GONE)}>
+                    {money(
+                      isGone || out === undefined ? at.line.total : leftOf(at.line.total, out.less),
+                    )}
+                  </bdi>
                 )}
               </li>
             );

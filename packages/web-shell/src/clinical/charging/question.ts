@@ -1,7 +1,8 @@
 // What the dentist is asked about work that nothing names a charge for (slice B-02-08; spec B-02b
 // criteria 5–7), apart from React: which questions its options make, and what the answers are sent as.
 import type { Schemas } from '@shifa/api-client-ts';
-import { countOf } from '@shifa/dental-plans';
+import type { Area } from '@shifa/dental-chart';
+import { countOf, type PlannedUnit } from '@shifa/dental-plans';
 import type { ToothCharge } from '../teeth/command.ts';
 
 export type Option = Schemas['ToothChargeOption'];
@@ -35,16 +36,25 @@ export const chargeOf = (option: Option, count = option.count): ToothCharge =>
     ? { serviceId: option.serviceId, count }
     : { planItemId: option.planItemId, count };
 
-/** The teeth of the work, as the units a treatment of the list is counted on. */
-const bare = (teeth: readonly number[]) =>
-  teeth.map((tooth) => ({ tooth, area: null, values: { item: 'filling', detail: null } as const }));
-/** A treatment of the list as one more option; its count is the server's where the teeth do not say. */
-export function listed({ serviceId, name, price, dental }: Treatment, teeth: readonly number[]) {
-  const count = countOf(dental.per, bare(teeth));
-  const amount = price && {
-    currency: price.currency,
-    minor: String(BigInt(price.minor) * BigInt(Math.max(count, 1))),
-  };
+/** Where the work was done, as far as it is said. */
+export interface Place {
+  readonly teeth: readonly number[];
+  readonly area: Area | null;
+}
+/** As the units a treatment of the list is counted on: its teeth, or its area. */
+function unitsAt({ teeth, area }: Place): PlannedUnit[] {
+  const values = { item: 'filling', detail: null } as const;
+  if (teeth.length === 0) return [{ tooth: null, area, values }];
+  return teeth.map((tooth) => ({ tooth, area: null, values }));
+}
+/** A treatment of the list as one more option. Where the work does not say how many it makes, the
+ * count is the server's, and no amount is guessed. */
+export function listed({ serviceId, name, price, dental }: Treatment, place: Place) {
+  const count = countOf(dental.per, unitsAt(place));
+  const amount =
+    price && count > 0
+      ? { currency: price.currency, minor: String(BigInt(price.minor) * BigInt(count)) }
+      : undefined;
   return {
     key: serviceId,
     name,

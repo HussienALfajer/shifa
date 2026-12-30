@@ -13,6 +13,7 @@ import { AskCharge } from '../charging/ask-charge.tsx';
 import { useInvoicesAgain } from '../charging/invoices.ts';
 import { VisitAccount } from '../charging/visit-account.tsx';
 import { VisitMoneyOf } from '../charging/visit-money.tsx';
+import { PatientSex } from '../charging/words.ts';
 import { type Visit, writesNotes } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { useDiagnosisStart } from '../diagnosis/data.ts';
@@ -254,25 +255,27 @@ export function VisitView({
       {/* Both stay as they were left: a chosen tooth, a value typed and not saved. */}
       {hasTeeth && (
         <div role="tabpanel" aria-label={words('tabTeeth')} hidden={!onTeeth}>
-          <InPlans
-            of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
-            enabled={visit.teeth === 'record' || visit.teeth === 'read'}
-            view={reading.page.view}
-          >
-            <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
-              <TeethTab
-                reading={reading}
-                subject={subject}
-                account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
-                rec={rec}
-                text={words}
-                phone={dental.phone}
-                active={onTeeth}
-                alerts={visit.alerts}
-                favourites={dental.favourites}
-              />
-            </VisitMoneyOf>
-          </InPlans>
+          <PatientSex value={visit.patient.sex}>
+            <InPlans
+              of={{ tenantId, patientId: visit.patient.id, branchId: visit.branchId }}
+              enabled={visit.teeth === 'record' || visit.teeth === 'read'}
+              view={reading.page.view}
+            >
+              <VisitMoneyOf tenantId={tenantId} visit={visit} enabled={onTeeth && hasAccount}>
+                <TeethTab
+                  reading={reading}
+                  subject={subject}
+                  account={hasAccount ? <VisitAccount visit={visit} view={teeth.view} /> : null}
+                  rec={rec}
+                  text={words}
+                  phone={dental.phone}
+                  active={onTeeth}
+                  alerts={visit.alerts}
+                  favourites={dental.favourites}
+                />
+              </VisitMoneyOf>
+            </InPlans>
+          </PatientSex>
         </div>
       )}
       {hasTeeth && (

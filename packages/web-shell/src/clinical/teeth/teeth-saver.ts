@@ -14,6 +14,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import type { Decision, Mouth, Refusal } from '@shifa/dental-chart';
 import { type Choices, type Keep, type KeptClash, stepsOf, withClash } from './clash.ts';
 import {
+  charges,
   type Draft,
   decideHere,
   isWork,
@@ -32,6 +33,8 @@ import {
   askedOf,
   chargedIn,
   clashedBy,
+  isDoneHere,
+  isTakenBack,
   refusalOf,
   restoredQueue,
   shownClashes,
@@ -209,7 +212,7 @@ export class TeethSaver {
     }
     this.#steps = this.#steps.slice(0, -1);
     const teeth = [...new Set([...last.teeth, ...decided.teeth])];
-    this.#shown(decided, this.#put({ commandId, draft, teeth }));
+    this.#shown(decided, this.#put({ commandId, draft, teeth, undoes: last.commandId }));
     this.#publish();
     void this.flush();
     return { undone: last };
@@ -220,13 +223,19 @@ export class TeethSaver {
     if (!this.#asked.has(commandId)) return;
     this.#asked = new Map([...this.#asked].filter(([id]) => id !== commandId));
     if (charges === null) {
-      this.#steps = this.#steps.filter((q) => q.commandId !== commandId);
-      this.#queue = withoutCommand(this.#queue, commandId);
+      this.#forget(commandId);
     } else {
       this.#queue = this.#queue.map((q) => (q.commandId === commandId ? { ...q, charges } : q));
     }
     this.#replay();
     void this.flush();
+  }
+
+  /** It is not recorded, and nothing here knows it any more. */
+  #forget(commandId: string): void {
+    const { queue, gone } = withoutCommand(this.#queue, commandId);
+    this.#queue = queue;
+    this.#steps = this.#steps.filter((q) => !gone.has(q.commandId));
   }
 
   choices(clash: KeptClash): Choices {
@@ -362,7 +371,9 @@ export class TeethSaver {
       }
       if (no.code === 'earlier_missing' && !isStuck) continue;
       if (no.code === 'needs_charge') {
-        this.#asked = new Map([...this.#asked, [own.commandId, askedOf(own, no)]]);
+        if (isTakenBack(this.#queue, own)) this.#forget(own.commandId);
+        else
+          this.#asked = new Map([...this.#asked, [own.commandId, askedOf(own, no, this.#mouth)]]);
         continue;
       }
       if (no.code === 'needs_consent_answer') {
@@ -401,14 +412,20 @@ export class TeethSaver {
   }
 
   #put(
-    step: Pick<Queued, 'commandId' | 'draft' | 'teeth'>,
+    { undoes, ...step }: Pick<Queued, 'commandId' | 'draft' | 'teeth' | 'undoes'>,
     deviceTime?: string,
     ofChoice = false,
   ): Queued {
     const server = this.#server?.mouth ?? { versions: new Map<number, number>() };
     const made = queued(step, server, this.#queue, deviceTime, ofChoice);
-    const isQuiet = isWork(made.draft) && this.#options.asks?.() !== true;
-    const own: Queued = isQuiet ? { ...made, quiet: true } : made;
+    const isOfWork = step.draft.kind === 'change' && isDoneHere(this.#mouth, step.draft.recordId);
+    const isQuiet = (isWork(made.draft) || isOfWork) && this.#options.asks?.() !== true;
+    const own: Queued = {
+      ...made,
+      ...(undoes === undefined ? {} : { undoes }),
+      ...(isOfWork ? { ofWork: true } : {}),
+      ...(isQuiet ? { quiet: true } : {}),
+    };
     this.#queue = [...this.#queue, own];
     return own;
   }
@@ -460,7 +477,7 @@ export class TeethSaver {
       canUndo: this.#steps.length > 0 && this.#writer() !== null,
       asks: this.#closed === null ? [...this.#asked.values()] : [],
       charged: this.#charged,
-      works: new Set(this.#queue.flatMap((q) => (isWork(q.draft) ? [q.commandId] : []))),
+      works: new Set(this.#queue.flatMap((q) => (charges(q) ? [q.commandId] : []))),
     };
   }
   #factsNow(): ReadonlyMap<string, Fact> {

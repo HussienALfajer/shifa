@@ -11,7 +11,12 @@ import type { ChargingText } from './words.ts';
 function Check({ part, text, money, onEven }: CheckProps) {
   const { currency, total, gap, problem } = part;
   const sum = money(minorOf(currency, total));
-  if (problem === null) return <Line icon="check">{text('addsUp', { amount: sum })}</Line>;
+  if (problem === null)
+    return (
+      <Line icon="check" good>
+        {text('addsUp', { amount: sum })}
+      </Line>
+    );
   // The field of the down payment says these itself.
   if (problem !== 'gap' && problem !== 'empty') return null;
   const amount = money(minorOf(currency, gap < 0n ? -gap : gap));

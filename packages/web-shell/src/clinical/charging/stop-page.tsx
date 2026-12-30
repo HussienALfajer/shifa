@@ -136,6 +136,13 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
     await of.onChanged();
   };
   const parts = preview?.parts ?? [];
+  /** What is still to be chosen, said where the button is: the choice may be below the fold. */
+  const waitsFor =
+    reason.why === ''
+      ? ('chooseWhy' as const)
+      : excess !== '' && excessAs === null
+        ? ('chooseExcess' as const)
+        : null;
   return (
     <PageOf
       data-testid="stop"
@@ -226,16 +233,13 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
               <Line icon="info">{text(isReduced ? 'invoiceStays' : 'noReduction')}</Line>
             )}
             {said !== null && <SaidCallout said={said} />}
+            {isCurrent && clash === null && waitsFor !== null && (
+              <Line icon="info">{text(waitsFor)}</Line>
+            )}
             <Button
               variant="danger"
               size="lg"
-              disabled={
-                !online ||
-                !isCurrent ||
-                clash !== null ||
-                reason.why === '' ||
-                (excess !== '' && excessAs === null)
-              }
+              disabled={!online || !isCurrent || clash !== null || waitsFor !== null}
               onClick={() => {
                 setSure(true);
               }}

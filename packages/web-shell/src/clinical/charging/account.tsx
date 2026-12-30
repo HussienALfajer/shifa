@@ -37,7 +37,7 @@ function PartCard({ part, words: { text, money } }: { part: AccountPart; words: 
       end={
         overdue !== null ? (
           <Badge tone="danger">{text('late')}</Badge>
-        ) : !isZero(invoiced) && isZero(left) ? (
+        ) : !isZero(invoiced) && isZero(left) && BigInt(invoiced.minor) >= BigInt(agreed.minor) ? (
           <Badge tone="success">{text('paidAll')}</Badge>
         ) : undefined
       }

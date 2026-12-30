@@ -1,9 +1,9 @@
 // What waits to be sent and what was asked about it, worked out apart from the saver that holds it
 // (slices B-01-05 and B-02-08; `teeth-saver.ts`).
 import type { Schemas } from '@shifa/api-client-ts';
-import type { Mouth, ToothEvent } from '@shifa/dental-chart';
+import type { Area, Mouth, ToothEvent } from '@shifa/dental-chart';
 import { type KeptClash, theirsOf, withClash, writersOf } from './clash.ts';
-import { isWork, type Queued, recordOf, sharesTooth } from './command.ts';
+import { charges, type Draft, madeBy, type Queued, recordOf, sharesTooth } from './command.ts';
 import type { ServerMouth } from './server-mouth.ts';
 import type { AskedCharge, Charged, KeptRefusal, TeethState, TeethView } from './teeth-view.ts';
 
@@ -21,7 +21,7 @@ export function restoredQueue(
   // Nobody sees any more what it was done on: it is not asked about now.
   const before = held
     .filter((q) => !known.has(q.commandId))
-    .map((q): Queued => (isWork(q.draft) ? { ...q, quiet: true } : q));
+    .map((q): Queued => (charges(q) ? { ...q, quiet: true } : q));
   const since = queue.map((q) => {
     if (sent.has(q.commandId)) return q;
     const ids = before.filter((b) => sharesTooth(b, q.teeth)).map((b) => b.commandId);
@@ -30,11 +30,27 @@ export function restoredQueue(
   return { before, since };
 }
 
-/** It is not recorded after all: nothing waits for it. */
-export const withoutCommand = (queue: readonly Queued[], commandId: string): readonly Queued[] =>
-  queue
-    .filter((q) => q.commandId !== commandId)
-    .map((q) => ({ ...q, after: q.after.filter((id) => id !== commandId) }));
+/** It is not recorded after all: neither is what takes it back, nor what was said of a record it made;
+ * nothing else waits for it. */
+export function withoutCommand(
+  queue: readonly Queued[],
+  commandId: string,
+): { readonly queue: readonly Queued[]; readonly gone: ReadonlySet<string> } {
+  const own = queue.find((q) => q.commandId === commandId);
+  const made = new Set(own === undefined ? [] : madeBy(own.draft));
+  const gone = new Set(
+    queue
+      .filter((q) => q === own || q.undoes === commandId || made.has(recordOf(q.draft)))
+      .map((q) => q.commandId),
+  );
+  const left = queue
+    .filter((q) => !gone.has(q.commandId))
+    .map((q) => ({ ...q, after: q.after.filter((id) => !gone.has(id)) }));
+  return { queue: left, gone };
+}
+/** It was taken back while it was on its way. */
+export const isTakenBack = (queue: readonly Queued[], { commandId }: Queued): boolean =>
+  queue.some((q) => q.undoes === commandId);
 
 /** Whether what is taken back was all done by `commandId`. */
 export function undoesOnly(
@@ -71,11 +87,22 @@ export const shownClashes = (
     theirs: server ? theirsOf(c, server) : [],
   }));
 
+export const isDoneHere = (mouth: Mouth | null, recordId: string): boolean =>
+  mouth?.records.find((r) => r.id === recordId)?.values.status === 'done_here';
+
+/** Of work on no tooth. */
+function areaOf(draft: Draft, mouth: Mouth | null): Area | null {
+  if (draft.kind === 'add') return draft.parts[0]?.area ?? null;
+  const id = recordOf(draft);
+  return mouth?.records.find((r) => r.id === id)?.area ?? null;
+}
 export const askedOf = (
   { commandId, draft, teeth, charges }: Queued,
   { treatments }: Pick<RefusedCommand, 'treatments'>,
+  mouth: Mouth | null,
 ): AskedCharge => ({
   ...{ commandId, draft, teeth },
+  area: areaOf(draft, mouth),
   treatments: treatments ?? [],
   again: charges !== undefined,
 });

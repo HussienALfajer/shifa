@@ -15,6 +15,7 @@ import { isSupport } from '../guard.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
+import { useTabInView } from '../tab-in-view.ts';
 import { type BillingAccess, billingAccess, billingKey, QUIET } from './data.ts';
 import { opensReviews } from './reviews/data.ts';
 import { useBillingText } from './text.ts';
@@ -76,6 +77,29 @@ export function useSupportBranches(
 
 /** The branch a clinic-wide session chose, per clinic and person, while the app runs. */
 const chosen = new Map<string, string>();
+
+function BillingTabs({
+  tabs,
+  open,
+  label,
+}: {
+  tabs: readonly { value: BillingTab; label: string }[];
+  open: BillingTab;
+  label: string;
+}) {
+  const place = useTabInView(tabs.findIndex((t) => t.value === open));
+  return (
+    <div ref={place}>
+      <TabList aria-label={label}>
+        {tabs.map((t) => (
+          <Tab key={t.value} value={t.value}>
+            {t.label}
+          </Tab>
+        ))}
+      </TabList>
+    </div>
+  );
+}
 
 interface Props {
   tab: BillingTab;
@@ -167,13 +191,7 @@ export function BillingFrame({ tab, title, subtitle, children, pickBranch = fals
             void navigate({ to: BILLING_PATHS[value as BillingTab] });
           }}
         >
-          <TabList aria-label={text('tabs')}>
-            {tabs.map((t) => (
-              <Tab key={t.value} value={t.value}>
-                {t.label}
-              </Tab>
-            ))}
-          </TabList>
+          <BillingTabs tabs={tabs} open={tab} label={text('tabs')} />
           <TabPanel value={tab} className="flex flex-col gap-5 pt-5">
             {children(place)}
           </TabPanel>

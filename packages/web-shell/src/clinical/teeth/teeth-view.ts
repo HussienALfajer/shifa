@@ -1,6 +1,6 @@
 // What a page shows of the teeth it records on (slice B-01-05), as its saver draws it.
 import type { Schemas } from '@shifa/api-client-ts';
-import type { Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
+import type { Area, Mouth, Refusal, ToothEvent } from '@shifa/dental-chart';
 import type { KeptClash } from './clash.ts';
 import type { Draft, Queued } from './command.ts';
 import type { Fact, MouthRead, VisitFact } from './server-mouth.ts';
@@ -28,6 +28,8 @@ export interface AskedCharge {
   readonly commandId: string;
   readonly draft: Draft;
   readonly teeth: readonly number[];
+  /** Of work on no tooth; null: on teeth, or on the whole mouth without saying so. */
+  readonly area: Area | null;
   readonly treatments: readonly Schemas['ToothChargeOption'][];
   /** An answer was given, and what it named is not to be had any more. */
   readonly again: boolean;

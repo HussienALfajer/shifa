@@ -9,7 +9,7 @@ import type { Invoice } from '../../billing/invoice-data.ts';
 import { useBillingPrint } from '../../billing/print/use-print.tsx';
 import { Line } from '../plans/ask.tsx';
 import type { PlanWords } from '../plans/place.ts';
-import { Box } from './box.tsx';
+import { Box, useArrival } from './box.tsx';
 import { useInvoices } from './invoices.ts';
 import { both, type ChargingText } from './words.ts';
 
@@ -29,6 +29,7 @@ export function AgreementDone({
   money: PlanWords['money'];
   onBack: () => void;
 }) {
+  const top = useArrival<HTMLDivElement>();
   const session = useSignedIn();
   const prints = useBillingPrint();
   const [paying, setPaying] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export function AgreementDone({
   const [next] = waits;
   return (
     <div data-testid="agreement-done" className="flex min-w-0 flex-col gap-4">
-      <div role="status">
+      <div ref={top} tabIndex={-1} role="status" className="scroll-mt-24 outline-none">
         <Callout tone="success" title={text('agreedTitle', { count: invoices.length })}>
           {text('agreedText', { invoices: both(worth) })}
         </Callout>

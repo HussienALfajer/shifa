@@ -20,6 +20,7 @@ import {
   lastChosen,
   listed,
   type Option,
+  type Place,
   stepsOf,
   type Treatment,
 } from './question.ts';
@@ -183,7 +184,7 @@ function Others({
 
 function Pick({
   options,
-  teeth,
+  place,
   branchId,
   words,
   text,
@@ -193,10 +194,11 @@ function Pick({
   onClose,
 }: StepProps & {
   options: readonly Option[];
-  teeth: readonly number[];
+  place: Place;
   branchId: string;
 }) {
   const { money } = words;
+  const { teeth } = place;
   const [shown] = useState(() => inOrder(options, lastChosen()));
   const [first] = shown;
   // The only one that fits is proposed; of several none is.
@@ -207,7 +209,7 @@ function Pick({
   const isPlanned = shown.some((o) => o.planItemId !== null);
   const other = list?.find((t) => t.serviceId === which);
   const chosen = shown.find((o) => keyOf(o) === which);
-  const extra = chosen === undefined && other !== undefined ? listed(other, teeth) : null;
+  const extra = chosen === undefined && other !== undefined ? listed(other, place) : null;
   const added = chosen ? addedBy(chosen, chosen.count) : null;
   const amount = added?.amount ?? extra?.amount;
   const okOf = (): string => {
@@ -326,5 +328,13 @@ export function ChargeQuestion({
   }
   const own = step.options.flatMap((o) => o.teeth);
   const teeth = [...new Set(own.length > 0 ? own : asked.teeth.filter((t) => t !== 0))];
-  return <Pick key="pick" options={step.options} teeth={teeth} branchId={branchId} {...props} />;
+  return (
+    <Pick
+      key="pick"
+      options={step.options}
+      place={{ teeth, area: asked.area }}
+      branchId={branchId}
+      {...props}
+    />
+  );
 }

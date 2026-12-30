@@ -12,15 +12,31 @@ import { both, type ChargingText, useChargingText } from './words.ts';
 type Charge = Charged['charges'][number];
 export type Said = { readonly waits: true } | Charged | null;
 
+/** What it did to the teeth beside it (a decay that came back with an undo) is not what was charged. */
+function isOf(
+  { id, values: { groupId } }: Pick<ToothHeld, 'id' | 'values'>,
+  { recordId }: Charged,
+  { mouth }: TeethView,
+): boolean {
+  if (id === recordId) return true;
+  // Each unit of a bridge says it.
+  const said = mouth?.records.find((r) => r.id === recordId);
+  return groupId !== null && said?.values.groupId === groupId;
+}
+
 /** What was last said of the money of a record on this page: of work that was taken back, nothing. */
-export function saidOf(record: Pick<ToothHeld, 'events'>, view: TeethView, isAway: boolean): Said {
+export function saidOf(
+  record: Pick<ToothHeld, 'id' | 'events' | 'values'>,
+  view: TeethView,
+  isAway: boolean,
+): Said {
   const undone = new Set<string>();
   for (const event of record.events.toReversed()) {
     if (event.kind === 'undone') undone.add(event.undoes);
     else if (undone.has(event.id)) continue;
     if (view.works.has(event.commandId)) return isAway ? { waits: true } : null;
     const charged = view.charged.get(event.commandId);
-    if (charged) return charged;
+    if (charged) return isOf(record, charged, view) ? charged : null;
   }
   return null;
 }

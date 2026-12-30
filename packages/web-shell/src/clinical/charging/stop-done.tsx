@@ -11,7 +11,7 @@ import { type ReceiptPrintWidth, useBillingPrint } from '../../billing/print/use
 import { INVOICE_STATE, useBillingText } from '../../billing/text.ts';
 import { Line, Pairs, ROW, ROWS } from '../plans/ask.tsx';
 import type { PlanWords } from '../plans/place.ts';
-import { Box } from './box.tsx';
+import { Box, useArrival } from './box.tsx';
 import { useInvoices } from './invoices.ts';
 import type { MoneyPage } from './plan-money.tsx';
 import { type Reduction, reducedOf } from './reduced.ts';
@@ -197,6 +197,7 @@ export function StopDone({
   whole: boolean;
   onBack: () => void;
 }) {
+  const top = useArrival<HTMLDivElement>();
   const { money } = words;
   const context = useBillingContext(tenantId, plan.branchId).data;
   const read = useInvoices(
@@ -207,7 +208,7 @@ export function StopDone({
   const of = (r: Reduction) => read.invoices.find((i) => i.id === r.invoiceId);
   return (
     <div data-testid="stop-done" className="flex min-w-0 flex-col gap-4">
-      <div role="status">
+      <div ref={top} tabIndex={-1} role="status" className="scroll-mt-24 outline-none">
         <Callout
           tone="success"
           title={whole ? text('stoppedTitle') : text('removedTitle', { count })}

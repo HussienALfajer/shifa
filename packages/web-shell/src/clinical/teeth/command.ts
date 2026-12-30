@@ -34,6 +34,10 @@ export interface Queued {
   readonly ofChoice?: true;
   /** What the dentist said the work is charged as (B-02-08). */
   readonly charges?: readonly ToothCharge[];
+  /** With an undo: the command it takes back. Kept here, never sent. */
+  readonly undoes?: string;
+  /** What it says again is work done here. Kept here, never sent. */
+  readonly ofWork?: true;
   /** Made where no question could be shown: nothing is asked about it, now or later. Never sent. */
   readonly quiet?: true;
 }
@@ -71,11 +75,15 @@ export const isWork = (draft: Draft): boolean =>
   draft.kind === 'mark_done' ||
   ((draft.kind === 'add' || draft.kind === 'change') && draft.said.status === 'done_here');
 
+/** The same of what waits: a correction is work when what it corrects is. */
+export const charges = ({ draft, ofWork }: Pick<Queued, 'draft' | 'ofWork'>): boolean =>
+  isWork(draft) || ofWork === true;
+
 /** As the contract has it. `asks`: a question about its charge can be shown now. */
 export function wireOf(own: Queued, asks = false): ToothCommand {
   return {
     ...bareWire(own),
-    ...(asks && own.quiet === undefined && isWork(own.draft) ? { ask: true } : {}),
+    ...(asks && own.quiet === undefined && charges(own) ? { ask: true } : {}),
     ...(own.charges === undefined ? {} : { charges: own.charges.map((c) => ({ ...c })) }),
   };
 }

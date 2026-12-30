@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { ChartInvoiceButton } from '../../billing/invoice/entry.tsx';
+import { useLateAtDesk } from '../../clinical/charging/overdue.ts';
 import { recordKey } from '../../clinical/chart/data.ts';
 import { attachmentsKey } from '../../clinical/files/data.ts';
 import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
@@ -65,6 +66,7 @@ function Chart({ id }: { id: string }) {
   const [form, setForm] = useState<FormTarget | null>(null);
   const [asking, setAsking] = useState<'archive' | 'restore' | null>(null);
   const [stale, setStale] = useState<Stale | null>(null);
+  const late = useLateAtDesk(tenantId, id, session);
   const support = isSupport(session);
   const canManage = holds(session, 'patients.manage') && !support;
 
@@ -212,6 +214,7 @@ function Chart({ id }: { id: string }) {
             ...(archived ? [{ label: text('badgeArchived'), icon: 'archive' as const }] : []),
             ...(merged ? [{ label: text('badgeMerged'), tone: 'info' as const }] : []),
             ...onlineBadges(onlineText, data),
+            ...late.map((label) => ({ label, tone: 'danger' as const })),
           ]}
           facts={[
             { label: text('phone'), value: nationalPhone(data.contactPhone), kind: 'latin' },

@@ -160,6 +160,7 @@ export function ReduceDialog({
         <Pairs
           rows={[
             [text('totalNow'), money(minorOf(currency, due)), false],
+            [text('reduction'), text('minus', { amount }), false],
             [text('totalAfter'), money(minorOf(currency, after)), true],
             [text('patientPaid'), money(minorOf(currency, paid)), false],
             excess > 0n
@@ -181,7 +182,7 @@ export function ReduceDialog({
             disabled={!mayRefund}
             description={text(mayRefund ? 'refundHow' : 'refundNot')}
           >
-            {text('rvCashNow')}
+            {text('rvCashNow', { amount: money(minorOf(currency, excess)) })}
           </Radio>
           <Radio value="credit" description={text('keepHow')}>
             {text('keepCredit')}

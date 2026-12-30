@@ -7,6 +7,8 @@ export interface LineOut {
   /** Of the last reduction that touched it. */
   readonly number: number;
   readonly units: number;
+  /** What they took off it, in minor units. */
+  readonly less: bigint;
   /** Nothing of it is left. */
   readonly isWhole: boolean;
   readonly [value: string]: unknown;
@@ -19,9 +21,11 @@ export function reducedOf({
   const quantity = new Map(lines.map((l) => [l.id, l.quantity]));
   const out = new Map<string, LineOut>();
   for (const { number, lines: parts } of reductions.toSorted((a, b) => a.number - b.number))
-    for (const { lineId, units } of parts) {
-      const all = (out.get(lineId)?.units ?? 0) + units;
-      out.set(lineId, { number, units: all, isWhole: all >= (quantity.get(lineId) ?? 0) });
+    for (const { lineId, units, amount } of parts) {
+      const before = out.get(lineId);
+      const all = (before?.units ?? 0) + units;
+      const less = (before?.less ?? 0n) + BigInt(amount.minor);
+      out.set(lineId, { number, units: all, less, isWhole: all >= (quantity.get(lineId) ?? 0) });
     }
   return out;
 }

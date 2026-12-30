@@ -71,9 +71,23 @@ export function Ask({
 }
 
 /** A quiet line with its icon, under what it explains. */
-export function Line({ icon, children }: { icon: IconName; children: ReactNode }) {
+export function Line({
+  icon,
+  good = false,
+  children,
+}: {
+  icon: IconName;
+  /** It is as it should be. */
+  good?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <p className="m-0 flex gap-2 text-caption leading-body text-text-muted">
+    <p
+      className={cn(
+        'm-0 flex gap-2 text-caption leading-body',
+        good ? 'text-status-success-fg' : 'text-text-muted',
+      )}
+    >
       <Icon name={icon} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{children}</span>
     </p>
