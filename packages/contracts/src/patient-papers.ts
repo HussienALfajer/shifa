@@ -51,7 +51,7 @@ export const Paper = z
     state: MyPaperState,
     /** The paper that took a cancelled one's place; null when it is not shown to the patient. */
     replacedBy: z.uuid().nullable(),
-    /** A summary the doctor changed after it was sent, a mouth sent again. */
+    /** A summary the doctor changed after it was sent, a mouth or a plan sent again. */
     editedAt: Stamp.nullable(),
     /** Of the kind `plan` alone, for whoever may answer it; null: nothing to say. */
     mark: PaperMark.nullable(),

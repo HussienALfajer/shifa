@@ -43,8 +43,7 @@ class PaperRepository {
     final json = answer.data!;
     return (
       items: [
-        for (final row in (json['items']! as List).cast<Json>())
-          if (Paper.isKnown(row)) plainJson(api.Paper.fromJson(row)) else row,
+        for (final row in (json['items']! as List).cast<Json>()) _readable(row),
       ],
       next: json['nextCursor'] as String?,
       closed: (json['closed']! as List).cast<String>(),
@@ -52,9 +51,28 @@ class PaperRepository {
     );
   }
 
-  /// One paper. Refused with `withdrawn` when its clinic took it back.
-  Future<api.PaperDetail> paper(String id) =>
-      answerOf(_api.patientPaper(id: id));
+  /// What cannot be read fails the page here, not a screen later.
+  static Json _readable(Json row) {
+    Paper.ofJson(row);
+    return row;
+  }
+
+  /// One paper, as the server sent it: by hand too, for the kinds the
+  /// generated client does not name. Refused with `withdrawn` when its clinic
+  /// took it back.
+  Future<Json> paper(String id) => answerOf(_paper(id));
+
+  Future<Json> _paper(String id) async {
+    final answer = await _dio.get<Json>(
+      '/patient/papers/${Uri.encodeComponent(id)}',
+    );
+    return answer.data!;
+  }
+
+  /// Answers treatments of the plan [id]. The same `commandId` again is the
+  /// same answer: it is counted once.
+  Future<api.PaperAnswered> answer(String id, api.AnswerPaperRequest answer) =>
+      answerOf(_api.patientPaperAnswer(id: id, body: answer));
 
   /// The bytes of a paper's file, unchecked. Refused with `copy_pending`
   /// while the clinic's server still makes them.

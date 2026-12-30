@@ -6,6 +6,7 @@ import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/opened_paper.dart';
 import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
@@ -15,11 +16,11 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 /// While a paper is on its way.
 class PaperFetching extends StatelessWidget {
-  /// A mouth when [isMouth].
-  const new({required this.isMouth, super.key});
+  /// Of [kind].
+  const new({required this.kind, super.key});
 
-  /// Not a paper but «مخطط أسناني».
-  final bool isMouth;
+  /// What it is, when the list knows.
+  final PaperKind? kind;
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +35,11 @@ class PaperFetching extends StatelessWidget {
             spacing: spacing.space3,
             children: [
               ShifaSpinner(size: spacing.space6),
-              Say(
-                isMouth
-                    ? words.patientFileMouthFetching
-                    : words.patientFileFetching,
-                centred: true,
-              ),
+              Say(switch (kind) {
+                PaperKind.teeth => words.patientFileMouthFetching,
+                PaperKind.plan => words.patientPlanFetching,
+                _ => words.patientFileFetching,
+              }, centred: true),
             ],
           ),
         ),
@@ -53,7 +53,7 @@ class PaperTroubleNotice extends ConsumerWidget {
   /// For [trouble].
   const new(
     this.trouble, {
-    required this.isMouth,
+    required this.kind,
     required this.error,
     required this.phone,
     required this.onRetry,
@@ -63,8 +63,8 @@ class PaperTroubleNotice extends ConsumerWidget {
   /// What happened.
   final PaperTrouble trouble;
 
-  /// Not a paper but «مخطط أسناني».
-  final bool isMouth;
+  /// What it is, when the list knows: a mouth and a plan are no files.
+  final PaperKind? kind;
 
   /// Behind [PaperTrouble.failed].
   final AppError? error;
@@ -88,14 +88,17 @@ class PaperTroubleNotice extends ConsumerWidget {
         final isWithdrawn = trouble == PaperTrouble.withdrawn;
         return ShifaEmptyState(
           glyph: ShifaGlyphs.eyeOff,
-          title: isMouth
-              ? words.patientFileMouthGoneTitle
-              : words.patientFileGoneTitle,
-          text: !isWithdrawn
-              ? words.patientFileGoneText
-              : isMouth
-              ? words.patientFileMouthWithdrawnText
-              : words.patientFileWithdrawnText,
+          title: switch (kind) {
+            PaperKind.teeth => words.patientFileMouthGoneTitle,
+            PaperKind.plan => words.patientPlanGoneTitle,
+            _ => words.patientFileGoneTitle,
+          },
+          text: switch (kind) {
+            _ when !isWithdrawn => words.patientFileGoneText,
+            PaperKind.teeth => words.patientFileMouthWithdrawnText,
+            PaperKind.plan => words.patientPlanWithdrawnText,
+            _ => words.patientFileWithdrawnText,
+          },
           action: phone == null
               ? null
               : MainButton.second(
@@ -107,13 +110,17 @@ class PaperTroubleNotice extends ConsumerWidget {
       case PaperTrouble.offline:
         return ShifaEmptyState(
           glyph: ShifaGlyphs.offline,
-          title: isMouth
-              ? words.patientFileMouthOfflineTitle
-              : words.patientFileOfflinePaperTitle,
-          text: isMouth
-              ? words.patientFileMouthOfflineText
-              : words.patientFileOfflinePaperText,
-          action: isMouth
+          title: switch (kind) {
+            PaperKind.teeth => words.patientFileMouthOfflineTitle,
+            PaperKind.plan => words.patientPlanOfflineTitle,
+            _ => words.patientFileOfflinePaperTitle,
+          },
+          text: switch (kind) {
+            PaperKind.teeth => words.patientFileMouthOfflineText,
+            PaperKind.plan => words.patientPlanOfflineText,
+            _ => words.patientFileOfflinePaperText,
+          },
+          action: kind == PaperKind.teeth || kind == PaperKind.plan
               ? MainButton.second(
                   words.patientAppRetry,
                   () => unawaited(onRetry()),
@@ -140,12 +147,23 @@ class PaperTroubleNotice extends ConsumerWidget {
           ),
         );
       case PaperTrouble.failed:
-        if (isMouth) {
+        final failed = switch (kind) {
+          PaperKind.teeth => (
+            words.patientFileMouthFailedTitle,
+            words.patientFileMouthFailedText,
+          ),
+          PaperKind.plan => (
+            words.patientPlanFailedTitle,
+            words.patientPlanFailedText,
+          ),
+          _ => null,
+        };
+        if (failed case (final title, final text)) {
           return ShifaEmptyState(
             glyph: ShifaGlyphs.warning,
-            title: words.patientFileMouthFailedTitle,
+            title: title,
             text:
-                '${words.patientFileMouthFailedText} '
+                '$text '
                 '${errorWords(words, error ?? const ServerError())}',
             action: MainButton(
               words.patientAppRetry,

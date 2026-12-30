@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shifa_ui/shifa_ui.dart';
 
 import 'app.dart';
 import 'pictures.dart';
@@ -58,6 +59,21 @@ void takeShots(List<Shot> shots) {
 Future<void> press(WidgetTester tester, String text) async {
   final found = find.text(text).hitTestable();
   final target = found.evaluate().isEmpty ? find.text(text).last : found.last;
+  await tester.ensureVisible(target);
+  await tester.pump();
+  await tester.tap(target);
+  await TestApp.settleScreen(tester);
+}
+
+/// Presses [text] on the treatment called [treatment].
+Future<void> pressOf(WidgetTester tester, String treatment, String text) async {
+  final target = find.descendant(
+    of: find.ancestor(
+      of: find.text(treatment),
+      matching: find.byType(ShifaTreatment),
+    ),
+    matching: find.text(text),
+  );
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);
