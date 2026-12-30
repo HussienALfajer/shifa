@@ -11,6 +11,7 @@ import {
   dentalDone,
   dentalDoneRecord,
   dentalReview,
+  installmentPlan,
   invoice,
   invoiceLine,
   invoiceLineDoctor,
@@ -241,6 +242,43 @@ describe('an issued invoice falls by its reductions alone (criterion 17)', () =>
     await inClinic((tx) => tx.insert(invoiceLine).values(plain));
     await issue();
     expect(await reduce({ lineId: plain.id })).toBe(CHECK);
+  });
+  it('takes no more off a line than it was charged', async () => {
+    const beside = { ...chargedLineRow(TENANT), id: id('beside'), position: 1 };
+    await inClinic(async (tx) => {
+      await tx.insert(invoiceLine).values(beside);
+      await setInvoice(tx, { subtotalMinor: 300000n, totalMinor: 300000n });
+    });
+    await issue();
+    expect(await reduce({ amount: 150001n, state: 'issued' })).toBe(CHECK);
+    expect(await reduce({ amount: 150000n, state: 'issued' })).toBeUndefined();
+  });
+  it('lowers what was paid before its plan, and nothing else does', async () => {
+    await issue();
+    const planId = id('plan');
+    const plan = { id: planId, invoiceId: CHARGED_INVOICE, paidBeforeMinor: 90000n };
+    await inClinic((tx) =>
+      tx.insert(installmentPlan).values({
+        ...{ tenantId: TENANT, ...plan, downPaymentMinor: 0n },
+        ...{ createdBy: ACTOR, updatedBy: ACTOR },
+      }),
+    );
+    const set = (tx: Tx, paidBeforeMinor: bigint) =>
+      tx.update(installmentPlan).set({ paidBeforeMinor }).where(eq(installmentPlan.id, planId));
+    expect(await refusal((tx) => set(tx, 40000n))).toBe(DENIED);
+    const withReduction = (to: bigint) =>
+      refusal(async (tx) => {
+        await tx.insert(invoiceReduction).values({ ...reductionRow(TENANT), amountMinor: 50000n });
+        await tx
+          .insert(invoiceReductionLine)
+          .values({ ...reductionLineRow(TENANT), amountMinor: 50000n });
+        await setInvoice(tx, { reducedMinor: 50000n });
+        await set(tx, to);
+      });
+    expect(await withReduction(90001n)).toBe(DENIED);
+    expect(await withReduction(40000n)).toBeUndefined();
+    // Another transaction's reduction opens nothing.
+    expect(await refusal((tx) => set(tx, 30000n))).toBe(DENIED);
   });
   it('is never changed or deleted, as whose a line is', async () => {
     await issue();

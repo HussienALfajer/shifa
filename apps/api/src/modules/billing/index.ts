@@ -89,6 +89,7 @@ export {
   giveLineTo,
   type HeldInvoice,
   holdInvoices,
+  issuedAsType,
   type LineWriter,
   lineCosts,
   removeTreatmentLine,

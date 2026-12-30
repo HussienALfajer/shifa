@@ -78,6 +78,7 @@ describe('what a refund gives back', () => {
   const row = (id: string, day: string, own: bigint, refunds: string | null = null): Allocated => ({
     allocationId: id,
     receiptId: `of-${id}`,
+    doctor: 'd',
     refunds,
     day,
     own,

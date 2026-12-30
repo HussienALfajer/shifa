@@ -1,11 +1,14 @@
 // Spec B-02b criteria 5, 8, 11, 13, 15 (slice B-02-07): «حسابات تحتاج مراجعة», who reads it, and the
 // three ends of a row.
 import { randomUUID } from 'node:crypto';
+import { dentalPlan } from '@shifa/db';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditOf } from '../billing/credit-support.ts';
 import { issueOf, parsed, voided, voidOf } from '../billing/invoices-support.ts';
 import { add, dentalPack } from '../clinical/teeth-support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
+import { rewritten } from '../reports/reports-support.ts';
 import { activeMember } from '../team/support.ts';
 import {
   agreedOne,
@@ -113,6 +116,20 @@ describe('the list', () => {
     expect(rows.map((r) => r.id).filter((id) => of.includes(id))).toEqual(of);
   });
 
+  it('waits where the work was done, whatever branch its plan is of', async () => {
+    const of = (branchId: string) =>
+      activeMember(w.world, w.clinic, [{ role: 'accountant', branchId }]);
+    const here = await of(w.clinic.branchId);
+    const beside = await of(w.money.second);
+    const { patientId, plan, row } = await voidedRoot();
+    await rewritten((tx) =>
+      tx.update(dentalPlan).set({ branchId: w.money.second }).where(eq(dentalPlan.id, plan.id)),
+    );
+    expect((await reviewsFor(w, patientId, here.cookie)).map((r) => r.id)).toEqual([row.id]);
+    expect(await reviewsFor(w, patientId, beside.cookie)).toEqual([]);
+    expect(refusal(await endRaw(w, row.id, leave, beside.cookie))).toEqual([404, 'not_found']);
+  });
+
   it('is of who charges invoices, a dentist of their own patients', async () => {
     const { patientId, row } = await takenBack();
     const [desk] = await reviewsFor(w, patientId, w.desk.cookie);
@@ -161,7 +178,9 @@ describe('the list', () => {
 });
 
 const leave = { how: 'leave', reason: 'هدية للمريض' };
-const charge = (serviceId: string, price: string) => ({ how: 'charge', serviceId, price });
+const charge = (serviceId: string, price: string, currency = 'SYP') => ({
+  ...{ how: 'charge', serviceId, price, currency },
+});
 
 describe('charged', () => {
   it('at the price agreed, on the visit’s draft, for the dentist who did it', async () => {
@@ -220,7 +239,10 @@ describe('charged', () => {
     const { row, work } = await veneer();
     const gone = await endRaw(w, row.id, charge(randomUUID(), '1000'));
     expect(refusal(gone)).toEqual([400, 'validation_failed', 'no_price']);
-    const done = await ended(w, row.id, charge(w.service.crown_zirconia, '15000'));
+    // The price was typed in the currency the row was read with; the service has another by now.
+    const old = await endRaw(w, row.id, charge(w.service.crown_zirconia, '15000'));
+    expect(refusal(old)).toEqual([409, 'stale']);
+    const done = await ended(w, row.id, charge(w.service.crown_zirconia, '15000', 'USD'));
     expect(linesOf(done.invoice ?? undefined)).toEqual([
       [w.service.crown_zirconia, 1, '15000', 'chair'],
     ]);

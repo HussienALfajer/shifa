@@ -7,18 +7,14 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
 import type { KeptToothCharge, Tx } from '@shifa/db';
-import type { Mouth, ToothHeld } from '@shifa/dental-chart';
+import type { Mouth } from '@shifa/dental-chart';
 import {
   type Carried,
-  countFor,
   type Desk,
   type DeskAct,
   type DeskRow,
   decideWork,
-  fitting,
   type Listed,
-  lineOfTerms,
-  type OpenItem,
   type Sorted,
   type Work,
   workBetween,
@@ -37,6 +33,7 @@ import {
   type WorkedVisit,
 } from '../clinical/index.ts';
 import { appointmentBranch, todayIn } from '../scheduling/index.ts';
+import { chargeOptions, teethOf } from './charge-options.ts';
 import { seesPrices } from './plan-access.ts';
 import { recordEnded } from './plan-chart.ts';
 import { type KeptItem, type KeptPlan, plansOfChart } from './plans-store.ts';
@@ -66,8 +63,6 @@ interface Found {
   readonly ledger: Omit<ConstructorParameters<typeof WorkLedger>[0], 'tx' | 'writer' | 'visit'>;
 }
 
-const teethOf = (units: readonly ToothHeld[]): number[] =>
-  units.flatMap((u) => (u.tooth === null ? [] : [u.tooth])).toSorted((a, b) => a - b);
 const recordsOf = (works: readonly Work[]) => works.map((w) => w.record);
 
 @Injectable()
@@ -100,9 +95,11 @@ export class TreatmentWorks implements TreatmentWorkPort {
     );
     const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
     const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
+    const dentistOf = (itemId: string) =>
+      plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
     return new RequestWork(tx, this.clock, visit, {
       ...{ plans, today, listed, works },
-      ledger: { charges, reviews, left, invoices, itemOf },
+      ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
     });
   }
 
@@ -113,9 +110,12 @@ export class TreatmentWorks implements TreatmentWorkPort {
 
 class RequestWork implements TreatmentWork {
   #desk: Desk;
-  readonly #acts: { readonly commandId: string; readonly acts: readonly DeskAct[] }[] = [];
+  readonly #acts: {
+    readonly commandId: string;
+    readonly doneAt: Date;
+    readonly acts: readonly DeskAct[];
+  }[] = [];
   readonly #priced: readonly Listed[];
-  readonly #sees: boolean;
   #mouth: Mouth | null = null;
   constructor(
     private readonly tx: Tx,
@@ -126,7 +126,6 @@ class RequestWork implements TreatmentWork {
     this.#priced = [...found.listed.values()]
       .filter((t) => t.offered)
       .map((t) => ({ id: t.serviceId, treatment: t.dental }));
-    this.#sees = seesPrices(visit.who, visit.row.branchId);
     this.#desk = { rows: this.#rows(), items: this.#items() };
   }
 
@@ -155,7 +154,10 @@ class RequestWork implements TreatmentWork {
       const ids = (planned: boolean) =>
         records.filter((r) => r.planned === planned).map((r) => r.id);
       return [
-        { ...{ id, itemId, per, units, undone, stands }, records: ids(false), planned: ids(true) },
+        {
+          ...{ id, itemId, serviceId, per, units, undone, stands },
+          ...{ records: ids(false), planned: ids(true) },
+        },
       ];
     });
   }
@@ -177,75 +179,44 @@ class RequestWork implements TreatmentWork {
   decide(
     {
       commandId,
+      deviceTime,
       ask = false,
       charges: answers,
-    }: Pick<ToothCommand, 'commandId' | 'ask' | 'charges'>,
+    }: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges'>,
     before: Mouth,
     after: Mouth,
   ): readonly ToothChargeOption[] | null {
     const change = workBetween(before, after);
-    if (change.done.length === 0 && change.undone.length === 0) {
+    if ([change.done, change.undone, change.altered].every((of) => of.length === 0)) {
       this.#mouth = after;
       return null;
     }
     const listed = this.#priced;
     const said = { answers, ask, listed, newId: randomUUID };
-    const outcome = decideWork(this.#desk, change, after, said);
-    if ('question' in outcome) return this.#options(outcome.question.sorted);
+    let outcome = decideWork(this.#desk, change, after, said);
+    if ('question' in outcome) {
+      const options = this.#options(outcome.question.sorted);
+      if (options.length > 0) return options;
+      // Nothing to choose: the answer named what is not there any more.
+      outcome = decideWork(this.#desk, change, after, { ...said, answers: undefined });
+      if ('question' in outcome) throw new Error('a question without a choice');
+    }
     this.#mouth = after;
     this.#desk = outcome.desk;
-    this.#acts.push({ commandId, acts: outcome.acts });
+    this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts: outcome.acts });
     return null;
   }
 
-  /** The treatments whose count differs, those that were not told apart, then what fits the rest. */
-  #options({ parts, rest, among }: Sorted): ToothChargeOption[] {
-    const isOf = (item: OpenItem) => (w: Work) =>
-      item.records.length === 0 ||
-      item.records.some((id) => id === w.record.id || w.planned.includes(id));
-    const ofItem = (item: OpenItem, works: readonly Work[]): ToothChargeOption[] => {
-      const of = this.#item(item.id);
-      if (!of) return [];
-      const price = this.#price(item.id, null);
-      const { serviceId, name, count: planned } = of.item.terms;
-      const count = countFor(item, works);
-      return [
-        {
-          ...{ planItemId: item.id, planName: of.plan.row.name, serviceId, name, count, planned },
-          ...{ teeth: teethOf(recordsOf(works)), accepted: item.accepted },
-          inAgreement: this.found.ledger.charges.some(
-            (c) => c.by === 'agreement' && c.planItemId === item.id,
-          ),
-          ...this.#money(price, count),
-        },
-      ];
-    };
-    return [
-      ...parts
-        .filter(({ item, works }) => countFor(item, works) !== item.count)
-        .flatMap(({ item, works }) => ofItem(item, works)),
-      ...among.flatMap((item) => ofItem(item, rest.filter(isOf(item)))),
-      ...fitting(this.#priced, rest).flatMap(
-        ({ id: serviceId, treatment }): ToothChargeOption[] => {
-          const price = this.#price(null, serviceId);
-          const count = countFor({ per: treatment.per, count: 1 }, rest);
-          if (!price) return [];
-          return [
-            {
-              ...{ planItemId: null, planName: null, serviceId, name: price.name, count },
-              ...{ teeth: teethOf(recordsOf(rest)), planned: null, accepted: null },
-              ...{ inAgreement: false, ...this.#money(price, count) },
-            },
-          ];
-        },
-      ),
-    ];
-  }
-  #money(price: WorkPrice | null, count: number): Pick<ToothChargeOption, 'unitPrice' | 'amount'> {
-    if (!this.#sees || !price) return {};
-    const { currency, terms } = price;
-    const inIt = (minor: bigint) => ({ currency, minor: minor.toString() });
-    return { unitPrice: inIt(terms.unitPrice), amount: inIt(lineOfTerms(terms, count).net) };
+  /** What the dentist picks from. */
+  #options(sorted: Sorted): ToothChargeOption[] {
+    const { charges } = this.found.ledger;
+    return chargeOptions(sorted, {
+      listed: this.#priced,
+      itemOf: (id) => this.#item(id),
+      priceOf: (itemId, serviceId) => this.#price(itemId, serviceId),
+      isAgreed: (id) => charges.some((c) => c.by === 'agreement' && c.planItemId === id),
+      seesPrices: seesPrices(this.visit.who, this.visit.row.branchId),
+    });
   }
 
   async write(at: Date): Promise<ReadonlyMap<string, readonly KeptToothCharge[]>> {
@@ -257,7 +228,9 @@ class RequestWork implements TreatmentWork {
     const ledger = new WorkLedger({ ...this.found.ledger, tx, writer, visit: visit.row });
     const works = new Map<string, DoneRow>(this.found.works.map(({ row }) => [row.id, row]));
     const items = new Map<string, string | null>();
-    for (const { commandId, acts } of this.#acts) {
+    for (const { commandId, doneAt, acts } of this.#acts) {
+      // On a device that was offline it was done before it is written.
+      ledger.since = doneAt < at ? doneAt : at;
       const own: KeptToothCharge[] = [];
       let part = 0;
       for (const act of acts) {
@@ -356,7 +329,8 @@ class RequestWork implements TreatmentWork {
       const none = { planItemId: row.itemId, invoiceId: null, lineId: null };
       return [{ how: now.how, ...none }];
     }
-    const told = await ledger.settle(now, row.units, this.#price(row.itemId, now.serviceId));
+    const price = this.#price(row.itemId, now.serviceId);
+    const told = await ledger.settle(now, row.units, price, { isAnew: was.undone });
     await this.#stand(works, now, told);
     return told;
   }

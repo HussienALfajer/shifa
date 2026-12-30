@@ -12442,6 +12442,7 @@ export interface components {
         EndReviewRequest: {
             /** Format: uuid */
             commandId: string;
+            currency?: components["schemas"]["BillingCurrency"];
             excessAs?: components["schemas"]["ExcessAs"] | null;
             how: components["schemas"]["ReviewAction"];
             price?: components["schemas"]["AmountMinor"];

@@ -7,7 +7,8 @@
 --   of a charge only fall; its line is a treatment's line of its invoice.
 -- * invoice_line_doctor, invoice_reduction, invoice_reduction_line (tenant, append-only): read and
 --   add only, whoever runs it.
--- * installment_plan: what was paid before the plan falls with the rest when its invoice is reduced.
+-- * installment_plan: what was paid before the plan falls with the rest when its invoice is reduced,
+--   and only in the transaction that reduces it.
 -- * invoice_guard (replaces 20261213235235's): what an issued invoice asks for is its total less
 --   what was reduced; `reduced_minor` is always the sum of its reductions and never falls.
 -- * payment_allocation_sign (replaces 20261224120556's): the rows that a reduction moves between the
@@ -369,8 +370,9 @@ BEGIN
       LEFT JOIN public.invoice_line c
         ON c.tenant_id = l.tenant_id AND c.id = l.invoice_line_id AND c.invoice_id = l.invoice_id
      WHERE l.tenant_id = r.tenant_id AND l.invoice_id = r.invoice_id
-     GROUP BY l.invoice_line_id, c.quantity, c.treatment
-    HAVING c.treatment IS NULL OR sum(l.units) > c.quantity) THEN
+     GROUP BY l.invoice_line_id, c.quantity, c.total_minor, c.treatment
+    HAVING c.treatment IS NULL OR sum(l.units) > c.quantity
+        OR sum(l.amount_minor) > c.total_minor) THEN
     RAISE EXCEPTION 'a reduction takes treatments off, no more than were charged'
       USING ERRCODE = '23514', CONSTRAINT = 'invoice_reduction_adds_up';
   END IF;
@@ -386,6 +388,28 @@ END;
 $$;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.invoice_reduction_adds_up() FROM PUBLIC;
+--> statement-breakpoint
+CREATE FUNCTION public.installment_plan_paid_before() RETURNS trigger
+  LANGUAGE plpgsql SET search_path = pg_catalog, public
+  AS $$
+BEGIN
+  IF NEW.paid_before_minor > OLD.paid_before_minor OR NEW.paid_before_minor < 0
+     OR NOT EXISTS (
+       SELECT 1 FROM public.invoice_reduction r
+        WHERE r.tenant_id = NEW.tenant_id AND r.invoice_id = NEW.invoice_id
+          AND r.xmin = pg_current_xact_id()::xid) THEN
+    RAISE EXCEPTION 'what was paid before a plan falls only with a reduction of its invoice'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+--> statement-breakpoint
+REVOKE ALL ON FUNCTION public.installment_plan_paid_before() FROM PUBLIC;
+--> statement-breakpoint
+CREATE TRIGGER installment_plan_paid_before BEFORE UPDATE ON "installment_plan"
+  FOR EACH ROW WHEN (NEW.paid_before_minor IS DISTINCT FROM OLD.paid_before_minor)
+  EXECUTE FUNCTION public.installment_plan_paid_before();
 --> statement-breakpoint
 CREATE CONSTRAINT TRIGGER invoice_reduction_adds_up AFTER INSERT ON "invoice_reduction"
   DEFERRABLE INITIALLY DEFERRED

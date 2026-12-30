@@ -80,7 +80,7 @@ export class AgreementsService {
       const { chart } = await planAccountOf(tx, who, id);
       const now = (await ChartPlans.read(tx, clock, chart)).of(id);
       return {
-        answer: await planAccount(tx, now, clock),
+        answer: await planAccount(tx, who, now, clock),
         row: plansViewRow(who, chart.id, requestId, id, 'plan_account'),
       };
     });

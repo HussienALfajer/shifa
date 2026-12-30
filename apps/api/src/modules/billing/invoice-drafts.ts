@@ -57,13 +57,15 @@ export const openDraftOf = async (
   subject: InvoiceSubject,
 ): Promise<InvoiceRow | undefined> => (await openDraftsOf(tx, subject))[0];
 
-/** The draft a line of `currency` goes on: its own, or one that is empty and of none yet. */
+/**
+ * The draft a line of `currency` goes on: the one that has it, empty or not (a visit has one in each
+ * currency), else one that is empty and of none yet.
+ */
 export const draftFor = (
   drafts: readonly InvoiceRow[],
   currency: Currency,
 ): InvoiceRow | undefined =>
-  drafts.find((d) => d.currencyChosen && d.currency === currency) ??
-  drafts.find((d) => !d.currencyChosen);
+  drafts.find((d) => d.currency === currency) ?? drafts.find((d) => !d.currencyChosen);
 
 /** The appointment's newest invoice that stands (issued, partly paid or paid; never a voided one). */
 export async function standingInvoiceOf(
@@ -135,6 +137,8 @@ export async function insertDraft(
       ...draft,
       currency,
       currencyChosen: lines.length > 0,
+      // What the issue measures by the clinic's limit.
+      discountPct: p.share.toString(),
       ...totalsSet(p, m),
       createdBy: scope.userId,
       updatedBy: scope.userId,

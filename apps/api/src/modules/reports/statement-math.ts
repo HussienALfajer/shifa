@@ -73,6 +73,8 @@ export function shareOf(
 export interface Allocated {
   allocationId: string;
   receiptId: string;
+  /** The doctor it was collected for, or is given back by. */
+  doctor: string;
   /** The receipt a refund names, if it does. */
   refunds: string | null;
   day: string;
@@ -88,14 +90,17 @@ export interface GivenBack {
   own: bigint;
 }
 
-/** What each refund of one line took back, by its allocation. */
+/** What each refund of one line took back, by its allocation: of what its doctor collected on it. */
 export function givenBack(history: readonly Allocated[]): Map<string, GivenBack[]> {
-  const held: { receiptId: string; allocationId: string; day: string; left: bigint }[] = [];
+  const held: (Pick<Allocated, 'receiptId' | 'doctor' | 'allocationId' | 'day'> & {
+    left: bigint;
+  })[] = [];
   const out = new Map<string, GivenBack[]>();
   for (const a of history) {
     if (a.own > 0n) {
       held.push({
         receiptId: a.receiptId,
+        doctor: a.doctor,
         allocationId: a.allocationId,
         day: a.day,
         left: a.own,
@@ -104,8 +109,9 @@ export function givenBack(history: readonly Allocated[]): Map<string, GivenBack[
     }
     let left = -a.own;
     const parts: GivenBack[] = [];
-    const named = held.filter((h) => h.receiptId === a.refunds);
-    const others = held.filter((h) => h.receiptId !== a.refunds);
+    const own = held.filter((h) => h.doctor === a.doctor);
+    const named = own.filter((h) => h.receiptId === a.refunds);
+    const others = own.filter((h) => h.receiptId !== a.refunds);
     for (const h of [...named.reverse(), ...others.reverse()]) {
       if (left === 0n) break;
       if (h.left === 0n) continue;

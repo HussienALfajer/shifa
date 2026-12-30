@@ -9,6 +9,7 @@ import {
   type ChargedLine,
   giveLineTo,
   type HeldInvoice,
+  issuedAsType,
   type LineWriter,
   removeTreatmentLine,
   resizeTreatmentLine,
@@ -23,6 +24,7 @@ import {
   endCharge,
   endReview,
   insertCharge,
+  isDoneBeside,
   openReview,
   type ReviewOf,
   type ReviewRow,
@@ -40,6 +42,8 @@ export interface LedgerFacts {
   /** The charges whose tooth is gone and that a member left as they are. */
   readonly left: ReadonlySet<string>;
   readonly itemOf: (id: string) => KeptItem | undefined;
+  /** The dentist of its plan. */
+  readonly dentistOf: (itemId: string) => string | undefined;
 }
 export type LedgerWork = Pick<DoneRow, 'id' | 'planItemId' | 'commandId' | 'doneOn'>;
 
@@ -47,8 +51,11 @@ export class WorkLedger {
   readonly #facts: LedgerFacts;
   #charges: ChargeRow[];
   #reviews: ReviewRow[];
+  /** When the work now settled was done or taken back, as far as it is known. */
+  since: Date;
   constructor(facts: LedgerFacts) {
     this.#facts = facts;
+    this.since = facts.writer.at;
     this.#charges = [...facts.charges];
     this.#reviews = [...facts.reviews];
   }
@@ -70,9 +77,14 @@ export class WorkLedger {
 
   /**
    * The charges of `work`, now that `n` of its unit are done; 0: it was taken back. `price`: of units
-   * no charge covers; null: they have none.
+   * no charge covers; null: they have none. `isAnew`: this visit did it, not only corrected it.
    */
-  async settle(work: LedgerWork, n: number, price: WorkPrice | null): Promise<KeptToothCharge[]> {
+  async settle(
+    work: LedgerWork,
+    n: number,
+    price: WorkPrice | null,
+    { isAnew }: { readonly isAnew: boolean } = { isAnew: true },
+  ): Promise<KeptToothCharge[]> {
     const charges = this.chargesOf(work);
     let left = n;
     const targets = charges.map((c) => {
@@ -87,7 +99,8 @@ export class WorkLedger {
     }
     const told: KeptToothCharge[] = [];
     for (const [i, charge] of charges.entries()) {
-      told.push(await this.#hold(work, charge, targets[i] ?? 0, n));
+      const theirs = n > 0 && isAnew ? this.#facts.visit.doctorMemberId : null;
+      told.push(await this.#hold(work, charge, { units: targets[i] ?? 0, n, theirs }));
     }
     if (left > 0) told.push(await this.#charge(work, left, price, charges.length > 0));
     return told;
@@ -96,10 +109,13 @@ export class WorkLedger {
   async #hold(
     work: LedgerWork,
     charge: ChargeRow,
-    units: number,
-    n: number,
+    {
+      units,
+      n,
+      theirs,
+    }: { readonly units: number; readonly n: number; readonly theirs: string | null },
   ): Promise<KeptToothCharge> {
-    const { tx, writer, visit } = this.#facts;
+    const { tx, writer, visit, dentistOf } = this.#facts;
     const { invoiceId, lineId, planItemId } = charge;
     if (lineId === null) throw new Error('a charge in force without its line');
     const line = { invoiceId, lineId };
@@ -113,9 +129,13 @@ export class WorkLedger {
       await this.#resize(charge, units);
       return { how: 'added', planItemId, ...line };
     }
-    // Whose it is from now on: what was collected before stays the other's (criterion 14).
-    const doctorMemberId = n > 0 ? visit.doctorMemberId : null;
-    if (agreed || n > 0) await giveLineTo(tx, writer, { lineId, doctorMemberId, since: writer.at });
+    // Whose it is from then on: what was collected before stays the other's (criterion 14). An
+    // agreement whose work was taken back is the plan's dentist's again.
+    const back = agreed && n === 0 && planItemId !== null ? dentistOf(planItemId) : undefined;
+    const doctorMemberId = theirs ?? back;
+    if (doctorMemberId !== undefined) {
+      await giveLineTo(tx, writer, { lineId, doctorMemberId, since: this.since });
+    }
     // An agreement charges before the work: only units a finished treatment lacks are too many.
     const missing = agreed && n === 0 ? 0 : charge.units - units;
     await this.#review(
@@ -156,8 +176,11 @@ export class WorkLedger {
     const { tx, writer, visit } = this.#facts;
     const { id: doneId, planItemId, commandId, doneOn: day } = work;
     const treatment = planItemId === null ? 'chair' : 'plan';
+    const isAsked = !isExtra && price !== null && (await this.#isPaidAsType(doneId, price));
     const line: ChargedLine | null =
-      price && (await addTreatmentLine(tx, visit, lineFor(price, units, treatment), writer));
+      price && !isAsked
+        ? await addTreatmentLine(tx, visit, lineFor(price, units, treatment), writer)
+        : null;
     if (!line) {
       const cause = price ? 'not_charged' : 'no_price';
       await this.#review({ doneId }, { cause, units, day }, visit.branchId);
@@ -168,6 +191,16 @@ export class WorkLedger {
     const row = { planItemId, doneId, by, units, commandId, ...line } as const;
     this.#charges.push(await insertCharge(tx, writer, row));
     return { how: 'added', planItemId, ...line };
+  }
+
+  /**
+   * The visit's type is this very service and reception issued it before the work: whether it is one
+   * charge or two is theirs to say, once. What more of it is done in the visit is charged.
+   */
+  async #isPaidAsType(doneId: string, { serviceId }: WorkPrice): Promise<boolean> {
+    const { tx, visit } = this.#facts;
+    if (!(await issuedAsType(tx, visit, serviceId))) return false;
+    return !(await isDoneBeside(tx, { visitId: visit.id, serviceId, doneId }));
   }
 
   async #end(charge: ChargeRow): Promise<void> {

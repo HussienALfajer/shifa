@@ -14,6 +14,7 @@ import {
   type ListedTreatment,
   listedTreatments,
   type TreatmentLine,
+  writeReach,
 } from '../billing/index.ts';
 import { type ClinicalWho, mouthOfChart } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
@@ -34,10 +35,12 @@ export async function chargeReviewed(
   tx: Tx,
   { who, clock, at, chart }: Charging,
   { review, visit }: HeldReview,
-  { commandId, serviceId, price: asked }: Extract<EndReviewRequest, { how: 'charge' }>,
+  { commandId, serviceId, price: asked, currency }: Extract<EndReviewRequest, { how: 'charge' }>,
 ): Promise<void> {
   const { row, work } = review;
   if (!work || !visit) throw new Error('work to charge without its visit');
+  // The line goes on the visit's draft, wherever the row waits.
+  await writeReach(tx, who, visit);
   const listed = new Map(
     (await listedTreatments(tx, visit.branchId)).map((t) => [t.serviceId, t] as const),
   );
@@ -48,6 +51,8 @@ export async function chargeReviewed(
     ? await itsPrice(tx, clock, own.item, own.plan.row.branchId, listed)
     : listPrice(listed.get(serviceId));
   if (!price) throw invalid('body.serviceId', 'no_price');
+  // Its price was moved to another currency since the list was read.
+  if (price.currency !== currency) throw new ApiError(409, 'stale');
   const units =
     serviceId === work.serviceId || row.units !== work.units
       ? row.units

@@ -75,8 +75,10 @@ export class PlanStopsService {
     return auditedRead(tenants, who, async (tx) => {
       const { row, chart } = await planAccountOf(tx, who, id);
       assertReduces(who, row.branchId);
+      if (chart.state !== 'active') throw new ApiError(409, 'patient_archived');
       const now = (await ChartPlans.read(tx, clock, chart)).of(id);
       const stop = await stopOf(tx, now, itemIds, { lock: false });
+      for (const { invoice } of stop.invoices) assertReduces(who, invoice.branchId);
       return {
         answer: previewOf(who, now, stop),
         row: plansViewRow(who, chart.id, requestId, id, 'plan_account'),

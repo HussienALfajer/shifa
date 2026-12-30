@@ -10,7 +10,7 @@ import {
   type ReviewEndName,
   type Tx,
 } from '@shifa/db';
-import { and, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 
 export type DoneRow = typeof dentalDone.$inferSelect;
 export type ChargeRow = typeof dentalCharge.$inferSelect;
@@ -76,6 +76,27 @@ export async function worksOf(
       .filter((r) => r.doneId === row.id)
       .map(({ recordId: id, planned, done }) => ({ id, planned, done })),
   }));
+}
+
+/** Whether the visit did another work of this service that stands. */
+export async function isDoneBeside(
+  tx: Tx,
+  of: { readonly visitId: string; readonly serviceId: string; readonly doneId: string },
+): Promise<boolean> {
+  const { id, visitId, serviceId, undoneAt } = dentalDone;
+  const [other] = await tx
+    .select({ id })
+    .from(dentalDone)
+    .where(
+      and(
+        eq(visitId, of.visitId),
+        eq(serviceId, of.serviceId),
+        isNull(undoneAt),
+        ne(id, of.doneId),
+      ),
+    )
+    .limit(1);
+  return other !== undefined;
 }
 
 /** The charges in force of these works and treatments, the first first. */

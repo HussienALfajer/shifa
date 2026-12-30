@@ -186,9 +186,7 @@ describe('installment plans', () => {
   it('never deletes a plan nor moves its invoice', async () => {
     expect(await refusal(rawAppDb().delete(installmentPlan))).toBe('42501');
     expect(
-      await refusal(
-        inClinic((tx) => tx.update(installmentPlan).set({ invoiceId: installmentPlan.id })),
-      ),
+      await refusal(inClinic((tx) => tx.update(installmentPlan).set({ paidBeforeMinor: 1n }))),
     ).toBe('42501');
     expect(await refusal(inClinic((tx) => tx.update(installmentPlan).set({ version: 2 })))).toBe(
       undefined,

@@ -261,12 +261,13 @@ export const ReviewsQuery = z
   .meta({ id: 'ReviewsQuery' });
 export type ReviewsQuery = z.infer<typeof ReviewsQuery>;
 export const ReviewParams = z.object({ id: z.uuid() }).meta({ id: 'ReviewParams' });
-/** `price`: of all the row's units, in minor units of the treatment's currency. */
+/** `price`: of all the row's units, in minor units of `currency`, which is the treatment's. */
 const EndByCharge = z.strictObject({
   commandId: z.uuid(),
   how: z.literal('charge'),
   serviceId: z.uuid(),
   price: AmountMinor.refine((s) => s.length <= 12),
+  currency: BillingCurrency,
 });
 const EndByReduction = z.strictObject({
   commandId: z.uuid(),
@@ -296,6 +297,8 @@ export const EndReviewRequest = z
     /** With `charge`. */
     serviceId: z.uuid().optional(),
     price: AmountMinor.optional(),
+    /** With `price`; 409 `stale` when the treatment is priced in another one now. */
+    currency: BillingCurrency.optional(),
     /** With `reduce` and `leave`. */
     reason: Reason.optional(),
     /** With `reduce`. */

@@ -2,8 +2,8 @@
 // transaction once the plan is checked: a receipt of `kind: refund` numbered from the clinic's
 // yearly counter with its out lines at give rates (the unit's remainder kept as its rounding, what
 // the rates' move since the payment kept or cost as its exchange difference), the invoice it gives
-// back from with what its paid amount falls by, negative allocations taken from the last lines
-// first, one `refund` drawer movement per currency, the credit it gains or spends, the invoice
+// back from with what its paid amount falls by, negative allocations (of the payment it names first,
+// then from the last lines), one `refund` drawer movement per currency, the credit it gains or spends, the invoice
 // moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids and codes only)
 // and the kept command id.
 import {
@@ -20,7 +20,7 @@ import { dec, fromBase, toMinor } from '@shifa/money';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
-import { type Allocated, heldOnLines, takeFrom, writeAllocations } from './allocations.ts';
+import { type Allocated, heldByReceipt, takeFrom, writeAllocations } from './allocations.ts';
 import { writeCredit } from './credit-store.ts';
 import { dueOf, type InvoiceRow, linesOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
@@ -39,25 +39,41 @@ export interface RefundInput {
   offline?: { provisionalNumber: number; deviceId: string; late: boolean } | undefined;
 }
 
-/** Negative allocations of `amount`, from the invoice's last lines first. */
+/**
+ * Negative allocations of `amount`: of what the payment it names brought, then of the rest, from the
+ * invoice's last lines first. Each leaves the doctor it was collected for.
+ */
 async function takeBack(
   tx: Tx,
   scope: RequestScope,
   row: InvoiceRow,
   receiptId: string,
-  { paidDrop: amount, from }: Pick<RefundPlan, 'paidDrop' | 'from'>,
+  {
+    paidDrop: amount,
+    from,
+    fromReceiptId,
+  }: Pick<RefundPlan, 'paidDrop' | 'from' | 'fromReceiptId'>,
 ): Promise<void> {
-  const held = await heldOnLines(tx, row.id);
-  const back: Allocated[] = [];
+  const held = await heldByReceipt(tx, row.id);
   const of = from ?? (await linesOf(tx, [row.id])).reverse().map(({ id }) => ({ id, amount }));
+  /** By line and doctor. */
+  const back = new Map<string, Allocated>();
   let left = amount;
-  for (const { id: lineId, amount: most } of of) {
-    for (const part of takeFrom(held.get(lineId) ?? [], most < left ? most : left)) {
-      back.push({ invoiceId: row.id, lineId, doctor: part.doctor, amount: -part.amount });
-      left -= part.amount;
+  for (const isNamed of fromReceiptId === null ? [false] : [true, false]) {
+    for (const { id: lineId, amount: most } of of) {
+      const parts = (held.get(lineId) ?? []).filter(
+        (p) => (p.receiptId === fromReceiptId) === isNamed,
+      );
+      for (const { part, amount: take } of takeFrom(parts, most < left ? most : left)) {
+        const key = `${lineId} ${part.doctor ?? ''}`;
+        const before = back.get(key)?.amount ?? 0n;
+        const own = { invoiceId: row.id, lineId, doctor: part.doctor };
+        back.set(key, { ...own, amount: before - take });
+        left -= take;
+      }
     }
   }
-  await writeAllocations(tx, { tenantId: scope.tenantId, receiptId }, back);
+  await writeAllocations(tx, { tenantId: scope.tenantId, receiptId }, [...back.values()]);
 }
 
 export async function writeRefund(

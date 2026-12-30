@@ -68,6 +68,8 @@ const writerOf = (who: Reducing['who'], clock: Clock, at: Date) => ({
 async function letGo(tx: Tx, cuts: readonly ChargeCut[]): Promise<void> {
   const doneIds = cuts.flatMap((c) => c.charge.doneId ?? []);
   const itemIds = cuts.flatMap((c) => c.charge.planItemId ?? []);
+  // Without either the query below would be of the whole clinic's.
+  if (doneIds.length + itemIds.length === 0) return;
   const works = await tx
     .select({ id: dentalDone.id, itemId: dentalDone.planItemId })
     .from(dentalDone)

@@ -44,6 +44,7 @@ import {
   insertDraft,
   lineOf,
   openDraftOf,
+  openDraftsOf,
   standingInvoiceOf,
   typeService,
 } from './invoice-drafts.ts';
@@ -181,7 +182,9 @@ export class BillingInvoicesService {
       const at = this.clock.now();
       const asked = await pricedLines(tx, row, body.lines, existing);
       assertTreatmentsKept(existing, asked);
-      const lines = await ownCurrencyOnly(tx, who, { row, existing }, asked, { m, at });
+      const reasonCode = body.discountReasonCode ?? null;
+      const saving = { who, reach, reasonCode, requestId, m, at };
+      const lines = await ownCurrencyOnly(tx, saving, { row, existing }, asked);
       // An empty draft takes its first line's currency until a currency is chosen.
       const currency = !row.currencyChosen && lines[0] ? lines[0].unitCurrency : row.currency;
       if (currency !== row.currency) await assertCurrencyFree(tx, row, currency);
@@ -191,7 +194,7 @@ export class BillingInvoicesService {
       const approval = await discountApproval(tx, who, {
         row,
         share: p.share,
-        reasonCode: body.discountReasonCode ?? null,
+        reasonCode,
         currency,
         requestId,
       });
@@ -312,6 +315,9 @@ export class BillingInvoicesService {
   }
 
   async #locked(tx: Tx, id: string): Promise<InvoiceRow> {
+    const found = await findInvoice(tx, id);
+    // With the other drafts of its visit, in the one order that everyone takes them.
+    if (found?.state === 'draft') await openDraftsOf(tx, found);
     const row = await lockInvoice(tx, id);
     if (!row) throw new NotFoundException();
     return row;

@@ -53,10 +53,11 @@ async function about(tx: Tx, rows: readonly ReviewRow[]): Promise<ReviewOn[]> {
     tx,
     works.map((w) => w.visitId),
   );
+  const chargeBy = new Map(charges.map((c) => [c.id, c]));
+  const workBy = new Map(works.map((w) => [w.id, w]));
   return rows.map((row) => {
-    const charge = charges.find((c) => c.id === row.chargeId) ?? null;
-    const doneId = row.doneId ?? charge?.doneId;
-    const work = works.find((w) => w.id === doneId) ?? null;
+    const charge = chargeBy.get(row.chargeId ?? '') ?? null;
+    const work = workBy.get(row.doneId ?? charge?.doneId ?? '') ?? null;
     const invoice = (charge && heads.get(charge.invoiceId)) ?? null;
     const patientId = invoice?.patientId ?? charts.get(work?.visitId ?? '');
     if (patientId === undefined) throw new Error('a row to review and nobody it is of');

@@ -163,7 +163,7 @@ export async function historyOf(
   if (lineIds.length === 0) return out;
   const { rows } = await tx.execute<Raw>(sql`
     select a.id::text as allocation, a.invoice_line_id::text as line, a.receipt_id::text as receipt,
-      a.refunds_receipt_id::text as refunds, a.day::text as day, a.amount_minor::text as own
+      a.doctor_member_id::text as doctor, a.refunds_receipt_id::text as refunds, a.day::text as day, a.amount_minor::text as own
     from (${allocations(sql`pa.invoice_line_id = any(${idsSql(lineIds)})`)}) a
     order by a.at, a.receipt_id, a.id`);
   for (const r of rows) {
@@ -172,6 +172,7 @@ export async function historyOf(
     mine.push({
       allocationId: text(r['allocation']),
       receiptId: text(r['receipt']),
+      doctor: text(r['doctor']),
       refunds: (r['refunds'] as string | null) ?? null,
       day: text(r['day']),
       own: big(r['own']),

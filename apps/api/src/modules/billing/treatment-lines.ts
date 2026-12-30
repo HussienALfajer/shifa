@@ -10,7 +10,7 @@ import { INVOICE_RULES, type InvoiceState, type Money } from '@shifa/contracts';
 import { invoice, invoiceLine, invoiceLineDoctor, type Tx } from '@shifa/db';
 import { type AgreedTerms, lineOfTerms } from '@shifa/dental-plans';
 import { type Currency, Decimal, dec } from '@shifa/money';
-import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, ne, notInArray, or } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { storedDiscount } from './invoice-checks.ts';
@@ -18,6 +18,7 @@ import {
   approvalLeft,
   draftFor,
   fitting,
+  type InvoiceSubject,
   insertDraft,
   lineOf,
   type NewDraft,
@@ -41,6 +42,7 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import { isAgreed, keptLine, type PricedLine, saveInvoice, totalsSet } from './invoices-writes.ts';
+import { lineMoneyOf } from './plan-accounts.ts';
 import { attended, type BilledVisit } from './visit-services.ts';
 
 export interface TreatmentLine {
@@ -148,18 +150,22 @@ export async function addTreatmentLine(
   writer: LineWriter,
 ): Promise<{ invoiceId: string; lineId: string } | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
-  const priced = pricedTreatment(line, doctorMemberId);
   const subject = { appointmentId, visitId: visit.id };
+  const labCostMinor = await takeTypeLine(tx, subject, line, writer);
+  const priced = { ...pricedTreatment(line, doctorMemberId), labCostMinor };
   const draft: NewDraft = { ...subject, patientId, branchId, doctorMemberId };
   const opening = async (first: PricedLine) => {
     const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
     return insertDraft(tx, writer.scope, draft, [first], { m, at: writer.at });
   };
   if (await isFirst(tx, visit)) {
-    // A consultation is charged once, whoever opens the visit's first invoice.
+    // A consultation is charged once, whoever opens the visit's first invoice; a treatment that is
+    // the type's own service is that charge.
     const type = await typeService(tx, branchId, visit.typeId);
     const own = { source: 'appointment_type', quantity: 1, addedByMemberId: null } as const;
-    if (type) await opening(lineOf(type, { ...own, doctorMemberId }));
+    if (type && type.id !== line.serviceId) {
+      await opening(lineOf(type, { ...own, doctorMemberId }));
+    }
   }
   const find = async () => draftFor(await openDraftsOf(tx, subject), line.currency);
   let row = await find();
@@ -187,13 +193,62 @@ export async function addTreatmentLine(
       ...{ unitPriceMinor: line.unitPrice, quantity: line.units },
       discountKind: priced.discount?.kind ?? null,
       discountValue: priced.discount?.value ?? null,
-      ...{ grossMinor: gross, totalMinor: gross - line.off },
+      ...{ grossMinor: gross, totalMinor: gross - line.off, labCostMinor },
       ...{ doctorMemberId, addedByMemberId: doctorMemberId, treatment: line.treatment },
     })
     .returning({ id: invoiceLine.id });
   if (!written) throw new Error('a treatment’s line not written');
   await restate(tx, row, writer, line.currency);
   return { invoiceId: row.id, lineId: written.id };
+}
+
+const isTypesOwn = (serviceId: string) =>
+  and(
+    eq(invoiceLine.serviceId, serviceId),
+    eq(invoiceLine.source, 'appointment_type'),
+    isNull(invoiceLine.treatment),
+  );
+
+/**
+ * The line a visit's type put on its draft for the very service that was done goes: it is charged once,
+ * as it was done. What reception wrote as its lab cost, for the line that takes its place.
+ */
+async function takeTypeLine(
+  tx: Tx,
+  subject: InvoiceSubject,
+  { serviceId, currency }: TreatmentLine,
+  writer: LineWriter,
+): Promise<bigint | null> {
+  const drafts = await openDraftsOf(tx, subject);
+  if (drafts.length === 0) return null;
+  const ids = drafts.map((d) => d.id);
+  const [own] = await tx
+    .select()
+    .from(invoiceLine)
+    .where(and(inArray(invoiceLine.invoiceId, ids), isTypesOwn(serviceId)))
+    .orderBy(invoiceLine.id)
+    .limit(1);
+  const draft = drafts.find((d) => d.id === own?.invoiceId);
+  if (!own || !draft) return null;
+  await tx.delete(invoiceLine).where(eq(invoiceLine.id, own.id));
+  await restate(tx, draft, writer);
+  return draft.currency === currency ? own.labCostMinor : null;
+}
+
+/** Whether an issued invoice of the visit charges this service as the one of the visit's type. */
+export async function issuedAsType(
+  tx: Tx,
+  visit: Pick<BilledVisit, 'id' | 'appointmentId'>,
+  serviceId: string,
+): Promise<boolean> {
+  const own = ofSubject({ appointmentId: visit.appointmentId, visitId: visit.id });
+  const [line] = await tx
+    .select({ id: invoiceLine.id })
+    .from(invoiceLine)
+    .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
+    .where(and(own, notInArray(invoice.state, ['draft', 'voided']), isTypesOwn(serviceId)))
+    .limit(1);
+  return line !== undefined;
 }
 
 /** The visit has no invoice yet, and it is one that is charged: nobody cancelled or missed it. */
@@ -219,34 +274,42 @@ export async function removeTreatmentLine(
   await restate(tx, row, writer);
 }
 
-/** From `since` on what is collected on the line counts for this dentist (criterion 14). */
+/**
+ * From `since` on what is collected on the line counts for this dentist (criterion 14). A draft has
+ * collected nothing for anyone: there the line itself is theirs.
+ */
 export async function giveLineTo(
   tx: Tx,
   { scope }: Pick<LineWriter, 'scope'>,
   {
     lineId,
-    doctorMemberId,
+    doctorMemberId: next,
     since,
-  }: { readonly lineId: string; readonly doctorMemberId: string | null; readonly since: Date },
+  }: { readonly lineId: string; readonly doctorMemberId: string; readonly since: Date },
 ): Promise<void> {
   const [line] = await tx
-    .select({ doctorMemberId: invoiceLine.doctorMemberId })
+    .select({ doctorMemberId: invoiceLine.doctorMemberId, state: invoice.state })
     .from(invoiceLine)
+    .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
     .where(eq(invoiceLine.id, lineId));
   if (!line) throw new Error('a line charged and not found');
+  if (line.state === 'draft') {
+    await tx.update(invoiceLine).set({ doctorMemberId: next }).where(eq(invoiceLine.id, lineId));
+    return;
+  }
   const [last] = await tx
-    .select({ doctorMemberId: invoiceLineDoctor.doctorMemberId })
+    .select({ doctorMemberId: invoiceLineDoctor.doctorMemberId, since: invoiceLineDoctor.since })
     .from(invoiceLineDoctor)
     .where(eq(invoiceLineDoctor.invoiceLineId, lineId))
     .orderBy(desc(invoiceLineDoctor.since), desc(invoiceLineDoctor.id))
     .limit(1);
-  // Null: back to the one it was issued for.
-  const next = doctorMemberId ?? line.doctorMemberId;
   if ((last ?? line).doctorMemberId === next) return;
   const { tenantId, userId: createdBy } = scope;
-  await tx
-    .insert(invoiceLineDoctor)
-    .values({ tenantId, invoiceLineId: lineId, doctorMemberId: next, since, createdBy });
+  await tx.insert(invoiceLineDoctor).values({
+    ...{ tenantId, invoiceLineId: lineId, doctorMemberId: next, createdBy },
+    // They follow one another, whatever a device's clock said.
+    since: last && last.since > since ? last.since : since,
+  });
 }
 
 /**
@@ -285,9 +348,17 @@ export async function resizeTreatmentLine(
 export async function lineCosts(tx: Tx, lineIds: readonly string[]): Promise<Map<string, Money>> {
   if (lineIds.length === 0) return new Map();
   const rows = await tx
-    .select({ id: invoiceLine.id, minor: invoiceLine.totalMinor, currency: invoice.currency })
+    .select({ id: invoiceLine.id, invoiceId: invoiceLine.invoiceId })
     .from(invoiceLine)
-    .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
     .where(inArray(invoiceLine.id, [...new Set(lineIds)]));
-  return new Map(rows.map((r) => [r.id, money(r.currency, r.minor)]));
+  const costs = await lineMoneyOf(
+    tx,
+    rows.map((r) => r.invoiceId),
+  );
+  return new Map(
+    rows.flatMap(({ id }) => {
+      const now = costs.get(id);
+      return now ? [[id, money(now.currency, now.cost)] as const] : [];
+    }),
+  );
 }

@@ -54,6 +54,7 @@ describe('stops of any treatments after any payments', () => {
     if (!inv) throw new Error('no invoice');
     let paid = 0n;
     let given = 0n;
+    let received = 0n;
     let left = ids.map((id, i) => ({ id, cost: own[i]?.[3] ?? 0n }));
     let due = price;
     while (left.length > 0) {
@@ -63,6 +64,7 @@ describe('stops of any treatments after any payments', () => {
         // Into the drawer that gives back.
         await payIn(w, inv.id, 'SYP', pay.toString(), w.accountant.cookie);
         paid += pay;
+        received += pay;
       }
       const off = random.pick(left);
       left = left.filter((l) => l !== off);
@@ -106,7 +108,7 @@ describe('stops of any treatments after any payments', () => {
       expect(scheduled).toBe(due);
     }
     expect([paid, due]).toEqual([0n, 0n]);
-    expect(given).toBeGreaterThanOrEqual(0n);
+    expect(given).toBe(received);
   });
 
   it.each(['USD', 'SYP', 'TRY'])('and every report in %s (criterion 22)', async (currency) => {

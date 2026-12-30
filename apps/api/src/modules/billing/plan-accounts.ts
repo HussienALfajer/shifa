@@ -104,6 +104,7 @@ export async function invoiceHeads(
 }
 
 export interface InvoiceBrief extends Omit<PlanInvoice, 'kind'> {
+  readonly branchId: string;
   readonly currency: Currency;
   readonly overdue: OverdueAmount | null;
 }
@@ -131,7 +132,7 @@ export async function invoiceBriefs(
     const { id, state, currency } = row;
     const plan = await planFacts(tx, row, days.get(row.branchId) ?? '');
     briefs.push({
-      ...{ id, number: numberText(row), state, currency },
+      ...{ id, branchId: row.branchId, number: numberText(row), state, currency },
       issuedAt: row.issuedAt?.toISOString() ?? null,
       total: money(currency, row.totalMinor),
       due: money(currency, dueOf(row)),

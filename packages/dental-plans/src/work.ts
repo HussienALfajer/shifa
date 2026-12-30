@@ -1,7 +1,8 @@
 // What of a mouth was carried out here (spec B-02b criteria 1, 8): the records «تم اليوم» charges, each
 // with the planned ones it was the doing of. Compared before and after a command, what joined them was
 // done by it and what left them was taken back, whatever the command was: an undo, a mistake found
-// later, another status. One whose plans changed is both.
+// later, another status. One whose plans changed is both; one that stays and is corrected (another
+// material, other surfaces) may no longer be what it was charged as.
 import { type Mouth, type ToothHeld, unitsWith } from '@shifa/dental-chart';
 
 type Records = Pick<Mouth, 'records'>;
@@ -36,14 +37,21 @@ export interface WorkChange {
   readonly done: readonly Work[];
   /** Record ids. */
   readonly undone: readonly string[];
+  /** Those that are the same work, and say something else of it. */
+  readonly altered: readonly string[];
 }
 export function workBetween(before: Records, after: Records): WorkChange {
   const was = worksIn(before);
   const is = worksIn(after);
   const stays = (id: string) => was.get(id)?.planned.join() === is.get(id)?.planned.join();
+  const saidOf = (id: string, works: typeof was) => {
+    const values = works.get(id)?.record.values;
+    return [values?.item, values?.detail, ...(values?.surfaces ?? []).toSorted()].join('|');
+  };
   return {
     done: [...is.values()].filter(({ record: { id } }) => !stays(id)),
     undone: [...was.keys()].filter((id) => !stays(id)),
+    altered: [...is.keys()].filter((id) => stays(id) && saidOf(id, was) !== saidOf(id, is)),
   };
 }
 

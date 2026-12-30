@@ -2,7 +2,8 @@
 // criteria 1, 2, 7, 8; slice B-02-07). A row is one treatment carried out by one command, with the
 // records it is made of; a record belongs to one row, so the same work is never charged twice. What
 // was taken back is taken off first. Work done again goes back to its row while an invoice still
-// charges that; anything else is new, and is charged as `carriedAs` says. Pure: commands are decided
+// charges that; anything else is new, and is charged as `carriedAs` says. Work corrected on the chart is
+// new too when it is no longer what it was charged as, or the dentist says so. Pure: commands are decided
 // one after the other before any of them is written.
 import { type Mouth, unitsWith } from '@shifa/dental-chart';
 import {
@@ -10,6 +11,7 @@ import {
   type ChargeAnswer,
   carriedAs,
   countFor,
+  fitting,
   type Listed,
   type OpenItem,
   type Sorted,
@@ -21,6 +23,8 @@ import { keysOf, placesOf, type Work, type WorkChange, worksIn } from './work.ts
 export interface DeskRow {
   readonly id: string;
   readonly itemId: string | null;
+  /** What it is charged as, or would be. */
+  readonly serviceId: string | null;
   /** What it is counted by; null: nobody knows yet. */
   readonly per: Per | null;
   readonly units: number;
@@ -69,14 +73,17 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
 /** What a command does to the work; `question`: nothing yet, the dentist is asked first. */
 export function decideWork(
   desk: Desk,
-  { done, undone }: WorkChange,
+  { done, undone, altered }: WorkChange,
   after: Pick<Mouth, 'records'>,
   { answers, ask, listed, newId }: DeskAsked,
 ):
   | { readonly desk: Desk; readonly acts: readonly DeskAct[] }
   | { readonly question: DeskQuestion } {
   const now = worksIn(after);
+  const own = (row: DeskRow) => row.records.flatMap((id) => now.get(id) ?? []);
   const gone = new Set(undone);
+  /** How many units a row has now, where the dentist said so. */
+  const said = new Map<string, number>();
   /** The rows this command changes, with the work that is theirs after it. */
   const changed = new Map<string, Work[]>();
   for (const row of desk.rows) {
@@ -86,23 +93,38 @@ export function decideWork(
       row.records.filter((id) => !gone.has(id)).flatMap((id) => now.get(id) ?? []),
     );
   }
+  /** Corrected, and what it was charged as is not what was done. */
+  const other = new Set<DeskRow>();
+  for (const row of desk.rows) {
+    if (row.undone || changed.has(row.id) || !row.records.some((id) => altered.includes(id))) {
+      continue;
+    }
+    const now = correctedAs(row, own(row), { answers, ask, listed });
+    if (now.as === 'other') {
+      other.add(row);
+      changed.set(row.id, []);
+    } else if (now.count !== undefined) {
+      changed.set(row.id, own(row));
+      said.set(row.id, now.count);
+    }
+  }
   const waits = (row: DeskRow) => row.undone && row.stands;
   const join = (row: DeskRow, works: readonly Work[]) =>
     changed.set(row.id, [...(changed.get(row.id) ?? (row.undone ? [] : own(row))), ...works]);
-  const own = (row: DeskRow) => row.records.flatMap((id) => now.get(id) ?? []);
+  const rows = desk.rows.filter((r) => !other.has(r));
   /** Its own row again, or that of the bridge it is a unit of. */
   const rowOf = (work: Work): DeskRow | undefined => {
     const keys = keysOf(work);
     const beside = unitsWith(after.records, work.record).map((r) => r.id);
     return (
-      desk.rows.find(
+      rows.find(
         (r) =>
           (changed.has(r.id) || waits(r)) &&
           [...r.records, ...r.planned].some((id) => keys.includes(id)),
-      ) ?? desk.rows.find((r) => !r.undone && r.records.some((id) => beside.includes(id)))
+      ) ?? rows.find((r) => !r.undone && r.records.some((id) => beside.includes(id)))
     );
   };
-  const fresh: Work[] = [];
+  const fresh: Work[] = [...other].flatMap(own);
   for (const work of done) {
     const row = rowOf(work);
     if (row) join(row, [work]);
@@ -118,8 +140,6 @@ export function decideWork(
   const sorted = sortWork(placesOf(after, fresh), open);
   const carried = fresh.length === 0 ? [] : carriedAs(sorted, { answers, ask, listed });
   if (carried === null) return { question: { sorted } };
-  /** How many units a row has now, where the dentist said so. */
-  const said = new Map<string, number>();
   const acts: DeskAct[] = [];
   const news: DeskAct[] = [];
   for (const one of carried) {
@@ -138,6 +158,7 @@ export function decideWork(
           : null;
     const row: DeskRow = {
       ...{ id: newId(), itemId: one.as === 'item' ? one.item.id : null, per, units: one.count },
+      serviceId: 'serviceId' in one ? one.serviceId : null,
       ...{ ...recordsOf(one.works), undone: false, stands: false },
     };
     news.push({ kind: 'done', row, carried: one });
@@ -146,7 +167,9 @@ export function decideWork(
     const works = changed.get(was.id);
     if (!works) continue;
     if (works.length === 0) {
-      acts.push({ kind: 'undone', row: { ...was, undone: true } });
+      // Its records are those of the row that takes its place, whatever charges it still.
+      const stands = was.stands && !other.has(was);
+      acts.push({ kind: 'undone', row: { ...was, undone: true, stands } });
       continue;
     }
     const counted =
@@ -159,6 +182,29 @@ export function decideWork(
   }
   acts.push(...news);
   return { desk: applied(desk, acts), acts };
+}
+
+/**
+ * What a corrected work is now: a plan's treatment is that treatment still, the dentist may say how
+ * many of it; any other is what it was charged as while that fits it and nothing else is said, or
+ * asked: with several that fit, only the dentist knows which one it became.
+ */
+function correctedAs(
+  { itemId, serviceId }: DeskRow,
+  works: readonly Work[],
+  { answers, ask, listed }: Omit<DeskAsked, 'newId'>,
+): { readonly as: 'same'; readonly count?: number | undefined } | { readonly as: 'other' } {
+  if (itemId !== null) {
+    return { as: 'same', count: answers?.find((a) => a.planItemId === itemId)?.count };
+  }
+  const said = answers?.find((a) => a.planItemId === undefined);
+  if (said && said.serviceId === serviceId) return { as: 'same', count: said.count };
+  // Another treatment, no charge, or one of a plan's.
+  if (answers && answers.length > 0) return { as: 'other' };
+  const fits = fitting(listed, works).map((s) => s.id);
+  const isKnown = serviceId !== null && listed.some((s) => s.id === serviceId);
+  if (!isKnown) return { as: ask ? 'other' : 'same' };
+  return { as: fits.includes(serviceId) && !(ask && fits.length > 1) ? 'same' : 'other' };
 }
 
 /** The desk after these acts: what the next command finds. */

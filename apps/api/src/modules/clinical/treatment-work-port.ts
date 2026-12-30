@@ -24,7 +24,7 @@ export interface TreatmentWork {
    * the work can be charged as; the command is refused with it, and came to nothing.
    */
   decide(
-    command: Pick<ToothCommand, 'commandId' | 'ask' | 'charges'>,
+    command: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges'>,
     before: Mouth,
     after: Mouth,
   ): readonly ToothChargeOption[] | null;

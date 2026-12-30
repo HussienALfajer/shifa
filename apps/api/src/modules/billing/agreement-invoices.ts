@@ -3,7 +3,7 @@
 // before they are done, one issued invoice for each currency at the terms agreed, each with a down
 // payment and dated installments that make its sum. No interest, and no rate is needed. What was
 // approved off the offer is not asked again: a plan's line is outside the clinic's limit.
-import type { AgreementPart } from '@shifa/contracts';
+import { type AgreementPart, INVOICE_RULES } from '@shifa/contracts';
 import { auditEvent, type Tx } from '@shifa/db';
 import { scheduleGap } from '@shifa/dental-plans';
 import type { Currency } from '@shifa/money';
@@ -64,6 +64,9 @@ export async function issueAgreement(
   const byCurrency = Map.groupBy(lines, (l) => l.currency);
   if ([...byCurrency.keys()].some((c) => !m.enabled.includes(c))) {
     throw new ApiError(409, 'currency_off');
+  }
+  if ([...byCurrency.values()].some((own) => own.length > INVOICE_RULES.linesMax)) {
+    throw new ApiError(409, 'invoice_full');
   }
   assertAddsUp(byCurrency, parts);
   for (const [i, part] of parts.entries()) {

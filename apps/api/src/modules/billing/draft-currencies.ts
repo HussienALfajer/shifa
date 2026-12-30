@@ -2,13 +2,16 @@
 // slice B-02-07): the lines of treatments stay as they are (409 `line_of_plan`) and hold their
 // draft's currency; a service of another one added beside them goes on the visit's draft of its own;
 // and a draft never takes the currency another of them has (409 `draft_exists` with its id).
-import type { Tx } from '@shifa/db';
-import type { Currency } from '@shifa/money';
+import type { DiscountReasonCode } from '@shifa/contracts';
+import { invoice, type Tx } from '@shifa/db';
+import { type Currency, dec } from '@shifa/money';
+import { eq } from 'drizzle-orm';
 import { ApiError } from '../../platform/errors.ts';
-import type { Who } from './invoice-access.ts';
+import type { Reach, Who } from './invoice-access.ts';
+import { checkLabCosts, discountApproval } from './invoice-checks.ts';
 import { insertDraft, openDraftsOf } from './invoice-drafts.ts';
 import { type BranchMoney, type InvoiceRow, type LineRow, linesOf } from './invoices-store.ts';
-import { keptLine, type PricedLine } from './invoices-writes.ts';
+import { keptLine, movedAmount, type PricedLine } from './invoices-writes.ts';
 import { draftOfService, saveLines } from './visit-services.ts';
 
 const lineOfPlan = (): ApiError => new ApiError(409, 'line_of_plan');
@@ -47,27 +50,57 @@ export async function assertCurrencyFree(
   throw error;
 }
 
+/** The drawer that saves: who, and what it says of the discounts and lab costs it brings. */
+export interface Saving {
+  readonly who: Who;
+  readonly reach: Reach;
+  readonly reasonCode: DiscountReasonCode | null;
+  readonly requestId: string;
+  readonly m: BranchMoney;
+  readonly at: Date;
+}
+
 /** The lines that stay on `row`, once the new ones of another currency are on drafts of theirs. */
 export async function ownCurrencyOnly(
   tx: Tx,
-  who: Who,
+  saving: Saving,
   { row, existing }: { readonly row: InvoiceRow; readonly existing: readonly LineRow[] },
   lines: readonly PricedLine[],
-  { m, at }: { readonly m: BranchMoney; readonly at: Date },
 ): Promise<PricedLine[]> {
   if (existing.every((l) => l.treatment === null)) return [...lines];
   const stays = (l: PricedLine) => l.id !== undefined || l.unitCurrency === row.currency;
-  const { appointmentId, visitId, patientId, branchId, doctorMemberId } = row;
-  for (const line of lines.filter((l) => !stays(l))) {
-    const draft = await draftOfService(tx, { appointmentId, id: visitId }, line.unitCurrency);
-    if (draft) {
-      const held = (await linesOf(tx, [draft.id])).map(keptLine);
-      await saveLines(tx, who.scope, draft, [...held, line], { m, at });
-      continue;
-    }
-    const beside = { appointmentId, visitId, patientId, branchId, doctorMemberId };
-    const opened = await insertDraft(tx, who.scope, beside, [line], { m, at });
-    if (!opened) throw new ApiError(409, 'stale');
-  }
+  for (const line of lines.filter((l) => !stays(l))) await onItsOwn(tx, saving, row, line);
   return lines.filter(stays);
+}
+
+/** One of them on its draft: a discount and a lab cost need there what they need on any draft. */
+async function onItsOwn(
+  tx: Tx,
+  { who, reach, reasonCode, requestId, m, at }: Saving,
+  from: InvoiceRow,
+  asked: PricedLine,
+): Promise<void> {
+  const { appointmentId, visitId, patientId, branchId, doctorMemberId } = from;
+  const { labCostMinor: lab, unitCurrency: currency } = asked;
+  const found = await draftOfService(tx, { appointmentId, id: visitId }, currency);
+  // Typed in the currency of the draft it was added to.
+  const labCostMinor =
+    lab === null ? null : movedAmount(lab, from.currency, found?.currency ?? currency, m);
+  const line = { ...asked, labCostMinor };
+  const bare = { ...line, discount: null, labCostMinor: null };
+  const beside = { appointmentId, visitId, patientId, branchId, doctorMemberId };
+  const draft = found ?? (await insertDraft(tx, who.scope, beside, [bare], { m, at }));
+  if (!draft) throw new ApiError(409, 'stale');
+  const existing = found ? await linesOf(tx, [found.id]) : [];
+  const lines = [...existing.map(keptLine), line];
+  await checkLabCosts(tx, who, reach, {
+    ...{ row: draft, lines, existing, currency: draft.currency, requestId },
+  });
+  const saved = await saveLines(tx, who.scope, draft, lines, { m, at });
+  if (line.discount === null) return;
+  const share = dec(saved.discountPct);
+  const approval = await discountApproval(tx, who, {
+    ...{ row: saved, share, reasonCode, currency: saved.currency, requestId },
+  });
+  await tx.update(invoice).set(approval).where(eq(invoice.id, saved.id));
 }
