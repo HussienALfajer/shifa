@@ -250,6 +250,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات خطط العلاج',
       'عيادة رحلات إرسال الخطط',
       'عيادة رحلات التحصيل',
+      'عيادة رحلات الموافقات',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -384,7 +385,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const chargesToken = new URL(charges.setupUrl).hash.slice(1);
+    // The B-02-10 journeys' super admin: the same, and records the two reviews of Shifa's consent texts.
+    const consentsPhone = generatePhone(random, 'SY');
+    const consents = await seedSuperAdmin({
+      ...{ authDb, platformDb, phone: consentsPhone, name: person() },
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const consentsToken = new URL(consents.setupUrl).hash.slice(1);
     return {
+      consentsAdmin: { phone: consentsPhone, token: consentsToken },
       chargesAdmin: { phone: chargesPhone, token: chargesToken },
       deskAdmin: { phone: deskPhone, token: deskToken },
       plansAdmin: { phone: plansPhone, token: plansToken },

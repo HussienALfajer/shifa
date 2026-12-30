@@ -340,7 +340,9 @@ export class FakeConsents {
     if (this.held !== null && !isOpen) return errorAnswer(423, 'with_patient');
     if (this.held === null && path.startsWith('/consent-page'))
       return errorAnswer(409, 'not_with_patient');
-    const typed = request.method === 'GET' ? '' : await request.clone().text();
+    // The pieces of a file are no words of a consent.
+    const isSaid = request.method !== 'GET' && !path.startsWith('/files/');
+    const typed = isSaid ? await request.clone().text() : '';
     const body: unknown = typed === '' ? undefined : JSON.parse(typed);
     const route = this.#route(request.method, path, body);
     if (route === null) return null;

@@ -134,18 +134,21 @@ export function ConsentsCard({ place }: { place: ConsentsPlace }) {
   };
   const otherRow = (c: Consent) => {
     const name = treatmentsWords(plans, c.items);
+    const standing = consentStanding(text, c);
+    // Two of one treatment, a refusal and what was signed after it, are told apart in words too.
+    const what = `${name}، ${standing.words}`;
     return (
       <Row
         key={c.id}
         name={name}
-        standing={consentStanding(text, c)}
+        standing={standing}
         act={
           isDraft(c)
             ? c.allowed.length > 0 &&
-              button('goOnDraft', name, () => {
+              button('goOnDraft', what, () => {
                 open({ kind: 'draft', consent: c });
               })
-            : button('open', name, () => {
+            : button('open', what, () => {
                 open({ kind: 'view', id: c.id });
               })
         }

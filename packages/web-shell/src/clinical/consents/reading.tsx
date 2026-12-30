@@ -4,30 +4,44 @@ import type { Schemas } from '@shifa/api-client-ts';
 import type { ReactNode } from 'react';
 import { type ConsentsText, PARTS } from './text.ts';
 
-/** Every risk is a line of its own in what the clinic writes. */
+/** Each line stands alone in what the clinic writes. */
 export const linesOf = (words: string): string[] =>
   words
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l !== '');
 
-function Part({ title, words }: { title: string; words: string }) {
+/** Paragraphs, or the risks under each other: as the paper prints them. */
+function Part({
+  title,
+  words,
+  isList = false,
+}: {
+  title: string;
+  words: string;
+  isList?: boolean;
+}) {
   const lines = linesOf(words);
+  // biome-ignore-start lint/suspicious/noArrayIndexKey: the lines of a text that never changes here
   return (
     <section className="flex flex-col gap-1">
       <h2 className="m-0 text-heading-md leading-heading font-bold">{title}</h2>
-      {lines.length > 1 ? (
+      {isList ? (
         <ul className="m-0 list-disc ps-6">
           {lines.map((line, at) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a text that never changes here
             <li key={at}>{line}</li>
           ))}
         </ul>
       ) : (
-        <p className="m-0">{lines[0]}</p>
+        lines.map((line, at) => (
+          <p key={at} className="m-0">
+            {line}
+          </p>
+        ))
       )}
     </section>
   );
+  // biome-ignore-end lint/suspicious/noArrayIndexKey: as above
 }
 
 export function ConsentReading({
@@ -48,7 +62,7 @@ export function ConsentReading({
       <h1 className="m-0 text-heading-lg leading-heading font-bold">{title}</h1>
       {who}
       {PARTS.map(([part, name]) => (
-        <Part key={part} title={text(name)} words={parts[part]} />
+        <Part key={part} title={text(name)} words={parts[part]} isList={part === 'risks'} />
       ))}
       {line && <Part title={text('partLine', { dentist: line.dentist })} words={line.words} />}
     </article>

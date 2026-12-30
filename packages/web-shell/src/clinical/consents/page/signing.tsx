@@ -106,6 +106,8 @@ export function Signing({
   return (
     <section className="flex flex-col gap-4 border-t border-border-default pt-5">
       <p className="m-0 text-heading-sm leading-reading font-bold">{content.text.statement}</p>
+      {/* The end of what is read: whoever reaches the box below it has passed it. */}
+      <div ref={end} />
       {!isMinor && (
         <Checkbox
           checked={cannot}
@@ -137,7 +139,6 @@ export function Signing({
           setInk(next);
         }}
       />
-      <div ref={end} />
       {isLost ? (
         <Callout
           tone="warning"

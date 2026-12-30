@@ -4,6 +4,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { vi } from 'vitest';
 import { must } from './a03-support.ts';
 import { dialog, one, openPage } from './a05d-support.ts';
+import type { FileServer } from './a07-files-support.ts';
 import { VISIT_PAGE, type Visit, visit as visitOf } from './a07-visit-support.ts';
 import { pressIn } from './b01-teeth-support.ts';
 import { type FakeConsents, withConsents } from './b02-consents-server.ts';
@@ -15,10 +16,18 @@ import type { FakeApi } from './support.ts';
 /** The visit of the dentist at «الخطط». */
 export async function openConsents(
   server: FakeConsents,
-  { plans = plansOn(), visit = {} }: { plans?: FakePlans; visit?: Partial<Visit> } = {},
+  {
+    plans = plansOn(),
+    visit = {},
+    files = null,
+  }: { plans?: FakePlans; visit?: Partial<Visit>; files?: FileServer | null } = {},
 ): Promise<FakeApi> {
   const patient = { ...visitOf().patient, sex: 'male' as const, ...visit.patient };
-  const api = withConsents(plansApi(plans, { ...visit, patient }), server);
+  const under = plansApi(plans, { ...visit, patient });
+  const { fetch } = under;
+  if (files !== null)
+    under.fetch = async (request) => (await files.answer(request)) ?? fetch(request);
+  const api = withConsents(under, server);
   await openPage(api, VISIT_PAGE);
   await goTo('الخطط');
   return api;

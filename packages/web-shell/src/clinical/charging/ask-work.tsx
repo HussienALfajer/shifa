@@ -23,14 +23,22 @@ import { useSameMember } from '../same-member.ts';
 import type { Draft } from '../teeth/command.ts';
 import type { AskedConsent } from '../teeth/teeth-view.ts';
 import type { Recording } from '../teeth/use-recording.ts';
-import type { TeethPage } from '../teeth/use-teeth.ts';
+import type { VisitTeeth } from '../teeth/use-teeth.ts';
 import { ChargeQuestion } from './question.tsx';
 import { useChargingText } from './words.ts';
 
 /** How the dentist answered that the consent is not in order, while the charge is asked. */
 type Went = 'on' | 'thenSigns';
 
-export function AskWork({ visit, teeth, rec }: { visit: Visit; teeth: TeethPage; rec: Recording }) {
+export function AskWork({
+  visit,
+  teeth,
+  rec,
+}: {
+  visit: Visit;
+  teeth: VisitTeeth;
+  rec: Recording;
+}) {
   const { patient } = visit;
   const charging = useChargingText();
   const text = useConsentsText(patient.sex);
@@ -115,9 +123,14 @@ export function AskWork({ visit, teeth, rec }: { visit: Visit; teeth: TeethPage;
   if (asked === undefined) return null;
   const { commandId, draft, consent, treatments } = asked;
   const isPlan = draft.kind === 'mark_done';
+  /** Off the device at once too: a page left in the next moment would have it sent from there. */
+  const drop = () => {
+    saver.answer(commandId, null);
+    void teeth.kept.persist();
+  };
   const leave = () => {
     setWent(null);
-    saver.answer(commandId, null);
+    drop();
     say(charging('nothingRecorded'));
   };
   const finish = (charges: Parameters<typeof saver.answer>[1], how: Went | null) => {
@@ -136,7 +149,7 @@ export function AskWork({ visit, teeth, rec }: { visit: Visit; teeth: TeethPage;
     else setWent({ commandId, how });
   };
   const signFirst = () => {
-    saver.answer(commandId, null);
+    drop();
     say(text('askNotStarted'));
     void place?.signFor(recordsOf(draft)).then((is) => {
       if (!is) say(charging('nothingRecorded'));

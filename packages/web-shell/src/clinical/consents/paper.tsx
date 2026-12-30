@@ -104,7 +104,7 @@ export function PhotoOfPaperDialog({
   onStale,
   onClose,
 }: EndProps & { consent: Consent }) {
-  const photo = usePhoto();
+  const photo = usePhoto(patient.id);
   const { busy, said, write } = useConsentWrite(text, onStale);
   const [day, setDay] = useState<string | null>(() => todayIn(zone));
   const [sure, setSure] = useState(false);

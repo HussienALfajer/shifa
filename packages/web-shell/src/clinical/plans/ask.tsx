@@ -50,11 +50,12 @@ export function Ask({
         title={title}
         description={about}
         closeLabel={text('close')}
-        // A long question scrolls; nothing in it is pressed flat to fit.
-        className={cn('*:shrink-0', wide && 'w-(--shifa-size-command)')}
+        // A long question scrolls; nothing in it is pressed flat to fit, and what gets the focus stops
+        // above the answers.
+        className={cn('*:shrink-0 scroll-pb-24', wide && 'w-(--shifa-size-command)')}
       >
         {children}
-        <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
+        <DialogActions className="sticky -mx-2 px-2 -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
           <Button variant="ghost" disabled={busy} loading={noBusy} onClick={onNo ?? onClose}>
             {no ?? text('cancel')}
           </Button>
