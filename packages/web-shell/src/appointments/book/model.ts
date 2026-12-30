@@ -26,7 +26,13 @@ export type Notice =
   | { kind: 'noAnswer' }
   | { kind: 'stale'; name: string | null }
   | { kind: 'cancelled' }
-  | { kind: 'appointmentPast' };
+  | { kind: 'appointmentPast' }
+  /** A treatment of the plan it was opened from is booked, or no longer accepted. */
+  | { kind: 'planBooked' }
+  | { kind: 'planNotAccepted' };
+/** Nothing of it can be saved any more: the plan is looked at again. */
+export const isOfPlan = (notice: Notice | null): boolean =>
+  notice?.kind === 'planBooked' || notice?.kind === 'planNotAccepted';
 
 export type FieldErrors = Partial<
   Record<
@@ -180,6 +186,22 @@ export function presetDoctor(
   return ask?.memberId ?? doctors.find((d) => d.hasSchedule)?.memberId ?? null;
 }
 
+/**
+ * The length an appointment is moved with, where it is its own (B-02-04): its card tells that before the
+ * length of its type, as `listed` has it now. Undefined: whatever its type takes.
+ */
+export function ownLengthOf(
+  { type }: AppointmentCard,
+  listed: readonly AppointmentType[] | undefined,
+  /** The one chosen in the form. */
+  typeId: string | null,
+): number | undefined {
+  const now = listed?.find((t) => t.id === type.id)?.durationMinutes;
+  // Of a type that is not offered any more its own length cannot be told apart.
+  if (now === undefined && typeId !== type.id) return undefined;
+  return now === type.durationMinutes ? undefined : type.durationMinutes;
+}
+
 const issueAt = (details: readonly ValidationIssue[], path: string) =>
   details.find((d) => d.path === path || d.path.startsWith(`${path}.`));
 
@@ -243,9 +265,16 @@ export function outcomeOf(
       return notice({ kind: 'cancelled' }, { reload: false, clearPick: false, close: true });
     case 'appointment_past':
       return notice({ kind: 'appointmentPast' }, { reload: false, clearPick: false, close: true });
+    case 'item_booked':
+      return notice({ kind: 'planBooked' }, { reload: false, clearPick: false });
+    case 'item_not_accepted':
+      return notice({ kind: 'planNotAccepted' }, { reload: false, clearPick: false });
     default:
       break;
   }
+  // Of a plan that is gone, or that a merged chart took with it.
+  if (issueAt(refusal.details, 'body.planItemIds'))
+    return notice({ kind: 'planNotAccepted' }, { reload: false, clearPick: false });
   const past = issueAt(refusal.details, 'body.start') ?? issueAt(refusal.details, 'body.queue');
   if (past?.reason === 'past') return notice({ kind: 'past' });
   const errors: FieldErrors = {};

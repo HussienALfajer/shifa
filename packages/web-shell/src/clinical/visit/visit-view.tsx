@@ -18,6 +18,7 @@ import { ProblemsCard } from '../diagnosis/problems-card.tsx';
 import { PatientTeeth, teethAtAge } from '../files/patient-teeth.ts';
 import { VisitFilesCard } from '../files/visit-files-card.tsx';
 import { InPlans } from '../plans/in-plans.tsx';
+import { ReleasePlans } from '../plans/release-plans.tsx';
 import { VisitPlans } from '../plans/visit-plans.tsx';
 import { usePlansText } from '../plans/words.ts';
 import { PrescriptionsCard } from '../prescription/visit-card.tsx';
@@ -315,6 +316,9 @@ export function VisitView({
               read={sending.read}
               onSendTeeth={sending.open}
             />
+          )}
+          {visit.state === 'signed' && visit.teeth !== null && (
+            <ReleasePlans tenantId={tenantId} visit={visit} online={online} />
           )}
           {visit.state === 'draft' && visit.teeth === 'record' && <TeethNotSigned />}
           <DiagnosesCard

@@ -219,18 +219,41 @@ async function handledBy(
   return { at: handledAt.toISOString(), byName: (await userNames(tx, [by])).get(by) ?? null };
 }
 
-/** What was said, by the names the plan gives the treatments, and how the whole plan stands. */
+interface Said {
+  item: KeptPlan['items'][number];
+  word: 'yes' | 'no' | 'open';
+}
+/**
+ * What was said, by the names the plan gives the treatments, and how the whole plan stands. The ways for
+ * one place are one treatment: once one is taken the others were not refused, and a place whose every way
+ * was refused is named once, by the way that is taken back or the first of them.
+ */
 function saidOf(
-  { said }: WaitingAnswer,
+  { said, takenBackId }: WaitingAnswer,
   { items }: KeptPlan,
 ): Pick<AppAnswerRow, 'yes' | 'no' | 'open' | 'asked' | 'whole'> {
-  const of = (word: 'yes' | 'no' | 'open') =>
-    items
-      .filter((i) => said.get(i.id) === word)
-      .map(({ id, terms }) => ({ id, name: terms.name, teeth: [...terms.teeth] }));
-  const there = items.filter((i) => i.droppedAt === null && i.cancelledAt === null);
-  // Several choices for one place are one treatment, accepted when one of them is.
-  const places = [...Map.groupBy(there, (i) => i.terms.choiceId ?? i.id).values()];
+  const placesOf = (of: KeptPlan['items']) => [
+    ...Map.groupBy(of, (i) => i.terms.choiceId ?? i.id).values(),
+  ];
+  const words = placesOf(items).flatMap((ways): Said[] => {
+    const left = ways.filter((i) => said.has(i.id) && said.get(i.id) !== 'yes');
+    const one = left.find((i) => i.id === takenBackId) ?? left[0];
+    const taken = ways.filter((i) => said.get(i.id) === 'yes');
+    // Every way refused, and one said yes to at the clinic since: what the patient said stays.
+    const isTaken = left.length < ways.length && ways.some((i) => i.answer === 'yes');
+    const isOpen = left.some((i) => said.get(i.id) === 'open');
+    const kept: Said[] = one === undefined ? [] : [{ item: one, word: isOpen ? 'open' : 'no' }];
+    if (taken.length === 0 && !isTaken) return kept;
+    // Changed for another way, and its appointment stands: it is what was taken back.
+    const isBooked = one?.id === takenBackId;
+    return [...taken.map((item): Said => ({ item, word: 'yes' })), ...(isBooked ? kept : [])];
+  });
+  const of = (asked: 'yes' | 'no' | 'open') =>
+    words.flatMap(({ item: { id, terms }, word }) =>
+      word === asked ? [{ id, name: terms.name, teeth: [...terms.teeth] }] : [],
+    );
+  // Accepted when one of its ways is.
+  const places = placesOf(items.filter((i) => i.droppedAt === null && i.cancelledAt === null));
   return {
     ...{ yes: of('yes'), no: of('no'), open: of('open'), asked: places.length },
     whole: places.length > 0 && places.every((p) => p.some((i) => i.answer === 'yes')),

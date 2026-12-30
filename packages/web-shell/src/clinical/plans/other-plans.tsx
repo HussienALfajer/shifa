@@ -2,7 +2,7 @@
 // orders them, each with whose it is and how it stands.
 import { Badge, type BadgeTone, Button } from '@shifa/ui';
 import { Ask, ROW, ROWS } from './ask.tsx';
-import type { Plan } from './draft.ts';
+import type { DeskPlan, Plan } from './draft.ts';
 import type { PlanWords } from './place.ts';
 
 export const PLAN_TONE = {
@@ -16,6 +16,10 @@ export const PLAN_TONE = {
   stopped: 'neutral',
 } as const satisfies Record<Plan['state'], BadgeTone>;
 
+/** Every treatment that was offered may have left it since: then those of its change. */
+const countOf = (p: Plan | DeskPlan): number =>
+  p.items.length > 0 || !('draftOf' in p) ? p.items.length : (p.draftOf?.items.length ?? 0);
+
 export function OtherPlans({
   plans,
   openId,
@@ -23,7 +27,7 @@ export function OtherPlans({
   onOpen,
   onClose,
 }: {
-  plans: readonly Plan[];
+  plans: readonly (Plan | DeskPlan)[];
   openId: string;
   words: PlanWords;
   onOpen: (id: string) => void;
@@ -44,10 +48,8 @@ export function OtherPlans({
               <b className="font-semibold">{p.name}</b>
               <span className="text-caption leading-body text-text-muted">
                 {[
-                  p.dentist.name,
-                  text('treatments', {
-                    count: (p.items.length > 0 ? p : (p.draftOf ?? p)).items.length,
-                  }),
+                  'dentist' in p ? p.dentist.name : p.dentistName,
+                  text('treatments', { count: countOf(p) }),
                   ...(p.id === openId ? [text('openNow')] : []),
                 ].join(' · ')}
               </span>

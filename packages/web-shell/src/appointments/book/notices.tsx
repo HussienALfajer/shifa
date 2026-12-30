@@ -4,7 +4,7 @@
 import type { AppointmentsKey } from '@shifa/i18n';
 import { Button, Callout, type CalloutTone } from '@shifa/ui';
 import { useAppointmentText } from '../text.ts';
-import type { Notice } from './model.ts';
+import { isOfPlan, type Notice } from './model.ts';
 
 const LOOK: Record<
   Exclude<Notice['kind'], 'stale'>,
@@ -21,6 +21,8 @@ const LOOK: Record<
   noAnswer: { tone: 'warning', title: 'noAnswerTitle', text: 'noAnswerText' },
   cancelled: { tone: 'warning', title: 'cancelledTitle', text: 'pastAppointmentText' },
   appointmentPast: { tone: 'warning', title: 'pastAppointmentTitle', text: 'pastAppointmentText' },
+  planBooked: { tone: 'warning', title: 'planBookedTitle', text: 'planBookedText' },
+  planNotAccepted: { tone: 'warning', title: 'planNotAcceptedTitle', text: 'planNotAcceptedText' },
 };
 
 export function NoticeCallout({
@@ -65,6 +67,10 @@ export function NoticeCallout({
         notice.kind === 'noAnswer' ? (
           <Button variant="secondary" size="sm" onClick={onRetry}>
             {text('retry')}
+          </Button>
+        ) : isOfPlan(notice) ? (
+          <Button variant="secondary" size="sm" onClick={onLatest}>
+            {text('backToPlan')}
           </Button>
         ) : undefined
       }

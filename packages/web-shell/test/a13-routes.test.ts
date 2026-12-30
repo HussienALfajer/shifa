@@ -99,6 +99,7 @@ const KEYS: [ClinicPath, string][] = [
   ['/messages', 'messages.send'],
   ['/messages/follow-ups', 'messages.send'],
   ['/papers', 'clinical.documents.print'],
+  ['/plan-answers', 'dental.plans.accept'],
   ['/billing', 'billing.view'],
   ['/reports', 'reports.finance'],
   ['/reports/$key', 'reports.activity'],
@@ -209,6 +210,12 @@ describe('after a change of branch', () => {
       search: { tab: 'files' },
     });
     expect(afterBranchChange('/patients/$id/reports/new', {}, doctor).to).toBe('stay');
+    // The plan that an answer named is not opened again.
+    const named = { tab: 'plans', plan: BRANCH };
+    expect(afterBranchChange('/patients/$id', named, doctor)).toEqual({
+      to: 'stay',
+      search: { tab: 'plans' },
+    });
   });
 
   it('keeps no other part of the address: it may name the old branch', () => {

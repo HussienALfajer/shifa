@@ -21,7 +21,13 @@ import { holds } from '../../patients/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../../patients/text.ts';
 import type { BookPatient } from '../book/book-appointment.tsx';
-import { type AppointmentDetail, appointmentsKey, detailKey, type Result } from '../data.ts';
+import {
+  type AppointmentDetail,
+  appointmentsKey,
+  detailKey,
+  lengthOf,
+  type Result,
+} from '../data.ts';
 import { telUrl } from '../links.ts';
 import { statusLook } from '../status.ts';
 import { joined, longDay, REASON_WORD, SOURCE_WORD, useAppointmentText } from '../text.ts';
@@ -257,7 +263,7 @@ export function DetailBody({
               {
                 id: 't',
                 label: text('labelType'),
-                value: text('typeOption', { name: d.type.name, minutes: d.type.durationMinutes }),
+                value: text('typeOption', { name: d.type.name, minutes: lengthOf(d) }),
               },
               ...(d.room ? [{ id: 'r', label: text('labelRoom'), value: d.room.name }] : []),
               ...(d.note ? [{ id: 'n', label: text('labelNote'), value: d.note }] : []),

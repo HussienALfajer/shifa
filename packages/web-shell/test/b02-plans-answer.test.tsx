@@ -364,7 +364,7 @@ describe('after the offer', () => {
     );
     await openPlans(server);
     expect(badge()).toBe('انتهى العرض');
-    expect(words()).toContain('ولم يردّ المريض');
+    expect(words()).toContain('ولم تردّ المريضة');
     expect(has('سجّل رد المريض')).toBe(false);
     await press('قدّم عرضًا جديدًا');
     expect(dialog().textContent).toContain('تغيّر سعر واحد منذ العرض السابق');

@@ -1,9 +1,13 @@
 // Slice B-02-03's contract check: what the fakes answer parses with the contracts, and all that the
 // server can name has its words. What the screens send is parsed by the fakes themselves.
 import {
+  AppAnswers,
   DentalPlan,
+  DeskPlans,
   OfferPreview,
   PatientPlans,
+  PlanCopy,
+  PlanRelease,
   ReadyTreatments,
   Service,
   ServiceRows,
@@ -11,7 +15,8 @@ import {
 import { ITEM_STATES, PLAN_LIMITS, PLAN_STATES } from '@shifa/dental-plans';
 import texts from '@shifa/i18n/locales/ar/dentalPlans.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
-import { plansOn, withChoice, withPlan } from './b02-plans-support.ts';
+import { ANSWERS_API, answerRow, answersApi } from './b02-desk-support.ts';
+import { CANAL, plansOn, withChoice, withPlan } from './b02-plans-support.ts';
 import { dentalApi, LIST, READY_LIST } from './b02-services-support.ts';
 
 const words: Readonly<Record<string, string>> = texts;
@@ -39,6 +44,34 @@ describe('the fixtures', () => {
     server.prices = false;
     parses(PatientPlans, server.read());
     parses(PatientPlans, withPlan(plansOn()).offered(undefined, { days: 90 }).read());
+  });
+});
+
+describe('the fixtures of reception and of the app (B-02-05)', () => {
+  it('what reception sees, with an answer, a booking and one that was missed', () => {
+    const server = withChoice(plansOn())
+      .offered()
+      .answered({ [CANAL.name]: 'yes' });
+    parses(DeskPlans, server.desk());
+    server.bookedFor(CANAL.name, '2027-01-12T07:30:00.000Z');
+    parses(DeskPlans, server.desk());
+    server.missed.set(server.itemOf(CANAL.name), '2027-01-12T07:30:00.000Z');
+    server.prices = false;
+    parses(DeskPlans, server.desk());
+    parses(DeskPlans, plansOn().desk());
+  });
+
+  it('what is sent, the patient’s copy of it, and what they answered', async () => {
+    const server = withChoice(plansOn()).offered();
+    const { id } = server.first;
+    parses(PlanCopy, server.preview(id));
+    parses(PlanRelease, server.app(server.first));
+    server.sentToApp({ openedAt: '2026-12-03T09:00:00.000Z' });
+    parses(PlanRelease, server.app(server.first));
+    parses(DentalPlan, server.answeredInApp({ [CANAL.name]: 'no' }).view(server.first));
+    const api = answersApi([answerRow(1)]);
+    const answer = await api.fetch(new Request(`http://shell.test${ANSWERS_API}`));
+    parses(AppAnswers, await answer.json());
   });
 });
 

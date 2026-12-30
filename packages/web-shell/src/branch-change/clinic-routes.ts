@@ -100,6 +100,10 @@ export const CLINIC_ROUTES = {
     name: 'onlineRequests:title',
     opens: (s) => holds(s, 'booking.requests.decide') || isSupport(s),
   },
+  '/plan-answers': {
+    name: 'planAnswers:title',
+    opens: (s) => holds(s, 'dental.plans.accept') || isSupport(s),
+  },
   '/queue': { name: 'common:navQueue', opens: key('queue.view') },
   '/queue/mine': {
     name: 'common:navMyQueue',

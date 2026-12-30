@@ -11,9 +11,9 @@ import {
   WaitingNote,
 } from '@shifa/ui';
 import type { SessionView } from '../session.ts';
-import type { Home, HomeItem } from './data.ts';
+import type { Home, WaitingKey, WaitingRow } from './data.ts';
 import { type Going, hrefOf, pageOf } from './go.ts';
-import { ageOf, type HomeText, ITEM, useHomeText } from './words.ts';
+import { ageOf, type HomeText, ITEM, takenBackOn, useHomeText } from './words.ts';
 
 export interface WaitingProps {
   home: Home;
@@ -26,12 +26,13 @@ export interface WaitingProps {
   nameOf: (branchId: string) => string;
 }
 
-const WHOLE: ReadonlySet<HomeItem['key']> = new Set(['statements', 'late_visits']);
+const WHOLE: ReadonlySet<WaitingKey> = new Set(['statements', 'late_visits']);
 
 function rowOf(
   text: HomeText,
-  item: HomeItem,
+  item: WaitingRow,
   { home, session, going, solo, spread, nameOf }: WaitingProps,
+  since = ageOf(text, item, home),
 ): WaitingListItem {
   const rest = item.count - item.branches.reduce((sum, b) => sum + b.count, 0);
   const target = pageOf(item.key, session, rest > 0);
@@ -53,7 +54,7 @@ function rowOf(
     : WHOLE.has(item.key) && !solo
       ? text('wholeClinic')
       : undefined;
-  const detail = [place, ageOf(text, item, home)].filter((part) => part !== undefined).join(' · ');
+  const detail = [place, since].filter((part) => part !== undefined).join(' · ');
   const places: WaitingListPlace[] = many
     ? [
         ...item.branches.map(({ branchId, count }) => ({
@@ -86,15 +87,27 @@ function rowOf(
 
 export function Waiting(props: WaitingProps) {
   const text = useHomeText();
-  const { waiting } = props.home;
-  if (waiting.length === 0)
-    return <WaitingNote icon="check-circle">{text('nothingWaits')}</WaitingNote>;
-  return (
-    <WaitingList
-      aria-label={text('waiting')}
-      items={waiting.map((item) => rowOf(text, item, props))}
-    />
-  );
+  const { home } = props;
+  const { waiting, planAnswers } = home;
+  if (waiting.length === 0 && planAnswers === null) {
+    // How many answers wait is not known: that is said beside, and nothing is not.
+    return home.failed.includes('plan_answers') ? null : (
+      <WaitingNote icon="check-circle">{text('nothingWaits')}</WaitingNote>
+    );
+  }
+  const items = waiting.map((item) => rowOf(text, item, props));
+  if (planAnswers !== null) {
+    const { count, oldestAt, branches, nextBooked } = planAnswers;
+    items.unshift(
+      rowOf(
+        text,
+        { key: 'plan_answers', count, oldestAt, branches, parts: null },
+        props,
+        nextBooked === null ? undefined : takenBackOn(text, nextBooked, home),
+      ),
+    );
+  }
+  return <WaitingList aria-label={text('waiting')} items={items} />;
 }
 
 export function WaitingSkeleton() {
