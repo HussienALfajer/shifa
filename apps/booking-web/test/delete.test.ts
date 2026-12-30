@@ -107,8 +107,9 @@ describe('proving the number', () => {
     expect(decodeURIComponent((await link.getAttribute('href')) ?? '')).toBe(
       'https://wa.me/963930000199?text=أطلب حذف حسابي في شفاء: K7M4PX',
     );
-    // The number is in no address of ours.
-    expect(page.url()).not.toMatch(/930/);
+    // The number is in no address of ours; the port of this run is a chance number and may hold it.
+    const here = new URL(page.url());
+    expect(here.href.slice(here.origin.length)).toBe('/delete-account');
   });
 
   it('waits for the message, also through a closed page, and goes on by itself', async () => {
