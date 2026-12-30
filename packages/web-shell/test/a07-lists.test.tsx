@@ -47,12 +47,14 @@ const version = (extra: Partial<Version> = {}): Version => ({
   codeSystem: 'ICD-10 2019',
   state: 'pending_review',
   review: null,
+  reviews: [],
   enabled: null,
   ...extra,
 });
 const REVIEW = {
   reviewerName: DIMA.name,
   reviewerRole: null,
+  profession: null,
   reviewedOn: '2026-12-01',
   note: 'راجعتُ الأسماء.',
 };

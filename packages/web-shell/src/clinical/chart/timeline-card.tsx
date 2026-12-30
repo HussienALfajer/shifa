@@ -120,7 +120,10 @@ export function TimelineCard({
   const text = useClinicalText();
   const documentText = useDocumentText();
   const pages = read.data?.pages ?? [];
-  const items = read.isPlaceholderData ? [] : pages.flatMap((p) => p.items);
+  // A refusal that nobody signed (`consent`) has its row with the screens of the consents (B-02-10).
+  const items = read.isPlaceholderData
+    ? []
+    : pages.flatMap((p) => p.items).filter((i) => i.kind !== 'consent');
   const doctors = pages[0]?.doctors ?? [];
   const waiting = read.isPending || read.isPlaceholderData;
   const failed = read.data === undefined && read.isError;

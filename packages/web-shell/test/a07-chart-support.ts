@@ -55,6 +55,7 @@ export const visitItem = (visit: ChartVisit): Timeline['items'][number] => ({
   visit,
   attachment: null,
   document: null,
+  consent: null,
   drugs: [],
 });
 
@@ -94,6 +95,7 @@ export const paperItem = (extra: Partial<typeof PAPER> = {}): Timeline['items'][
   visit: null,
   attachment: { ...PAPER, ...extra },
   document: null,
+  consent: null,
   drugs: [],
 });
 

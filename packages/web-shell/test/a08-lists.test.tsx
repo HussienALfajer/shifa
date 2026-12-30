@@ -34,6 +34,7 @@ const REASON = 'خطأ في اسم دواء';
 const REVIEW = {
   reviewerName: DIMA.name,
   reviewerRole: 'pharmacist' as const,
+  profession: null,
   reviewedOn: '2026-12-01',
   note: null,
 };
@@ -44,6 +45,7 @@ const version = (extra: Partial<Version> = {}): Version => ({
   codeSystem: null,
   state: 'reviewed',
   review: REVIEW,
+  reviews: [],
   enabled: null,
   ...extra,
 });

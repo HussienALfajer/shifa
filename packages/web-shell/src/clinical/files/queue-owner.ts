@@ -12,6 +12,8 @@ export async function notTheirs(
 ): Promise<{ kind: 'signedOut' } | { kind: 'lost' } | null> {
   try {
     const { data, response } = await api.GET('/auth/session');
+    // In a patient's hands (B-02-09) it is theirs still, and names no clinic until it comes back.
+    if (data?.withPatient === true) return { kind: 'lost' };
     if (data)
       return data.tenantId === owner.tenantId && data.userId === owner.userId
         ? null

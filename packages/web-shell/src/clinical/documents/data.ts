@@ -72,6 +72,7 @@ export function useDocumentChanges(tenantId: string, id: string) {
             kind: 'cancelled',
             printedAt: null,
             cancelledAt: document.cancelled?.at ?? null,
+            withdrawnOn: null,
           },
         },
       }));
