@@ -1,6 +1,6 @@
 // A fake API for the shell tests: answers GET /auth/session from a mutable state and records
 // every request, typed from the contracts so a contract change breaks the fixture.
-import type { Home, SessionView, VisitRelease } from '@shifa/contracts';
+import type { Home, PatientPlans, SessionView, VisitRelease } from '@shifa/contracts';
 
 export interface FakeApi {
   fetch: (input: Request) => Promise<Response>;
@@ -122,6 +122,11 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
       // Every chart asks who follows it from the app (A-11b-06): nobody, for a member without the key.
       if (path.endsWith('/app-links')) {
         return Promise.resolve(json(200, { linked: false, count: null, card: null }));
+      }
+      // The teeth of a patient ask which plan each is in (B-02-03): none.
+      if (/^\/api\/clinical\/patients\/[^/]+\/plans$/.test(path)) {
+        const none = { plans: [], treatments: [], free: [], held: [], mayWrite: false };
+        return Promise.resolve(json(200, none satisfies PatientPlans));
       }
       // A signed visit asks what its patient sees of it (A-11b-06): nothing yet.
       if (/^\/api\/clinical\/visits\/[^/]+\/release$/.test(path)) {

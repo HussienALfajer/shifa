@@ -3,6 +3,7 @@
 // treatments of Shifa's ready list, two of them without a price. Typed from the generated client and
 // parsed with the contracts by b02-contract.test.ts.
 import type { Schemas } from '@shifa/api-client-ts';
+import { PickTreatmentsRequest, SetPricesRequest } from '@shifa/contracts';
 import { READY, type ReadyTreatment } from '@shifa/dental-plans';
 import { type Service, service, servicePage, setupApi } from './a06-setup-support.ts';
 import { must } from './a06-support.ts';
@@ -73,8 +74,14 @@ export function dentalApi(
         taken: taken.has(r.key),
       })),
     } satisfies Schemas['ReadyTreatments']);
-  api.answers[`/api${PICK}`] = () => json(201, { items: [CLEANING] });
-  api.answers[`/api${PRICES}`] = () => json(200, { items: [CLEANING] });
+  api.answers[`/api${PICK}`] = (body) => {
+    PickTreatmentsRequest.parse(body);
+    return json(201, { items: [CLEANING] });
+  };
+  api.answers[`/api${PRICES}`] = (body) => {
+    SetPricesRequest.parse(body);
+    return json(200, { items: [CLEANING] });
+  };
   for (const s of list)
     api.answers[`/api/billing/services/${s.id}`] = () =>
       json(200, { ...s, version: s.version + 1, moved: [] });

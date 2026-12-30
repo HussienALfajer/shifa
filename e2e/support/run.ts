@@ -41,6 +41,8 @@ export interface Seeded {
   dentalAdmin: SeededPerson;
   /** The B-01-07 journeys': the same of another clinic, and links the platform's number. */
   explainAdmin: SeededPerson;
+  /** The B-02-03 journeys': gives a clinic the dental chart. */
+  plansAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 
