@@ -27,6 +27,10 @@ overrides:
   adm-zip: 0.6.1
   # GHSA-ghv9-86vm-4v8m (critical): command injection on Windows; patched in 7.1.0.
   cross-spawn: 7.1.2
+  # GHSA-2xrw-5p2q-h55j (high): resource exhaustion; patched in 4.3.3.
+  js-yaml@4: 4.3.3
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr (high): denial of service; patched in 8.23.2.
+  ws@8: 8.23.2
 
 # Supply-chain guard: never install a version published less than 24 hours ago.
 minimumReleaseAge: 1440
