@@ -6,8 +6,8 @@
 // this member's) drops it so the dialog asks again. A member with `queue.manage` or
 // `queue.offline` on «الدور اليوم» without one is asked at once; anywhere, a write refused 403
 // `device_required` asks too (A-04's views bind the kept one and try again: `bindKept`).
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
 import type { ShellClient } from '../client.ts';
 import { useShell } from '../providers.tsx';
 
@@ -84,6 +84,15 @@ export type Registered =
 export const deviceBindKey = (owner: DeviceOwner, sessionId: string) =>
   ['clinic', owner.tenantId, 'device', owner.userId, sessionId] as const;
 
+/** «لاحقًا» of the board's question: not asked again while the session goes on. */
+const laterKey = (owner: DeviceOwner, sessionId: string) =>
+  [...deviceBindKey(owner, sessionId), 'later'] as const;
+
+/** A write was refused for want of a device and says to open the board: the board asks again. */
+export function askAtBoard(queryClient: QueryClient, owner: DeviceOwner, sessionId: string): void {
+  queryClient.removeQueries({ queryKey: laterKey(owner, sessionId) });
+}
+
 export interface DeviceState {
   /** The device bound to this session, once the server said so. */
   device: KeptDevice | null;
@@ -122,10 +131,7 @@ export function useDevice(
       const answer = await bindKept(shell.api, { tenantId, userId });
       setKept(keptDevice({ tenantId, userId }));
       if (answer.kind === 'bound') return answer.device;
-      if (answer.kind === 'none') {
-        if (askAtOnce) setAsking((a) => a ?? 'first');
-        return null;
-      }
+      if (answer.kind === 'none') return null;
       if (answer.kind === 'mismatch') {
         setAsking('mismatch');
         return null;
@@ -140,6 +146,14 @@ export function useDevice(
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  // Another page (the billing home) may have found that none is kept: the board still asks.
+  const isNone = bound.data === null;
+  useEffect(() => {
+    if (!askAtOnce || !isNone) return;
+    if (queryClient.getQueryData(laterKey({ tenantId, userId }, sessionId)) === true) return;
+    setAsking((a) => a ?? 'first');
+  }, [askAtOnce, isNone, queryClient, tenantId, userId, sessionId]);
 
   const register = useCallback(
     async (label: string): Promise<Registered> => {
@@ -181,6 +195,7 @@ export function useDevice(
       setAsking(why);
     },
     close: () => {
+      if (askAtOnce) queryClient.setQueryData(laterKey({ tenantId, userId }, sessionId), true);
       setAsking(null);
     },
     register,

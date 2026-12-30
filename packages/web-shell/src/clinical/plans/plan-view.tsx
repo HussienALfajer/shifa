@@ -255,7 +255,7 @@ export function PlanView({
       {open === 'paper' && offer !== null && (
         <PaperDialog {...{ offer, tenantId, text, online }} onClose={close} />
       )}
-      {open === 'stop' && <StopDialog {...{ page, plan, words, online }} onClose={close} />}
+      {open === 'stop' && <StopDialog {...{ page, plan, words, zone, online }} onClose={close} />}
       {open !== null && typeof open === 'object' && 'discount' in open && (
         <DiscountDialog
           {...{ page, plan, words, tenantId, online }}

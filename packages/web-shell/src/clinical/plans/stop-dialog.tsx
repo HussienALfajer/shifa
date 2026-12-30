@@ -8,18 +8,21 @@ import { type Plan, waitsCharged } from './draft.ts';
 import type { PlanWords } from './place.ts';
 import { ReasonFields, useReason } from './reason.tsx';
 import { type Said, SaidCallout } from './said.tsx';
+import { bookedFor, StopBooked } from './stop-booked.tsx';
 import type { PlansPage } from './use-plans.ts';
 
 export function StopDialog({
   page,
   plan,
   words: { text, at },
+  zone,
   online,
   onClose,
 }: {
   page: PlansPage;
   plan: Plan;
   words: PlanWords;
+  zone: string;
   online: boolean;
   onClose: () => void;
 }) {
@@ -117,6 +120,7 @@ export function StopDialog({
           : text('stopItemLine', { count })}
       </Line>
       {plan.items.some((i) => i.state === 'done') && <Line icon="check">{text('stopDone')}</Line>}
+      <StopBooked bookings={bookedFor(chosen)} zone={zone} text={text} />
       {said !== null && <SaidCallout said={said} />}
     </Ask>
   );

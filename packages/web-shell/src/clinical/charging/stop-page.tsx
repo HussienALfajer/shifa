@@ -8,6 +8,7 @@ import { Ask, Line } from '../plans/ask.tsx';
 import type { AnyItem } from '../plans/draft.ts';
 import { ReasonFields, useReason } from '../plans/reason.tsx';
 import { SaidCallout } from '../plans/said.tsx';
+import { type Booking, bookedFor, StopBooked } from '../plans/stop-booked.tsx';
 import { listed } from '../teeth/text.ts';
 import { Box, Halves, PageOf } from './box.tsx';
 import { usePlanAccount } from './plan-account.ts';
@@ -108,6 +109,7 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
     count: number;
     whole: boolean;
     cancelled: string;
+    bookings: readonly Booking[];
   } | null>(null);
   const account = usePlanAccount(tenantId, plan, done === null).data;
   const left = plan.items.filter(mayLeave);
@@ -128,11 +130,12 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
   const cancelled = listed(
     chosen.filter((i) => !i.charged && i.state !== 'draft').map((i) => `${i.name}، ${words.at(i)}`),
   );
+  const bookings = bookedFor(chosen);
   const confirm = async () => {
     const stopped = await page.stop(reason.why, excess === '' ? null : excessAs);
     setSure(false);
     if (stopped === null) return;
-    setDone({ stopped, count, whole, cancelled });
+    setDone({ stopped, count, whole, cancelled, bookings });
     await of.onChanged();
   };
   const parts = preview?.parts ?? [];
@@ -235,6 +238,7 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
             {preview !== undefined && count > 0 && (
               <Line icon="info">{text(isReduced ? 'invoiceStays' : 'noReduction')}</Line>
             )}
+            <StopBooked bookings={bookings} zone={of.zone} text={words.text} />
             {said !== null && <SaidCallout said={said} />}
             {isCurrent && clash === null && waitsFor !== null && (
               <Line icon="info">{text(waitsFor)}</Line>
