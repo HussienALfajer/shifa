@@ -1,6 +1,6 @@
 # B-03-01 Design slice: safety questions, examination, root canals, surgery and handouts, drawn and with their contract
 
-Status: In progress (specs approved 2026-12-30) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `docs/B-03-01-design`
+Status: Done (#433, 2026-12-31) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `docs/b-03-01-design-dp6hst`
 Specs: [B-03a](../specs/dental/B-03a-safety-and-examination.md), [B-03b](../specs/dental/B-03b-root-canal.md), [B-03c](../specs/dental/B-03c-surgery-and-handouts.md) · Requirements: DEN-23, DEN-26, DEN-44, DEN-45, DEN-50, DEN-53, DEN-56, CLN-17
 
 ## Goal
@@ -14,7 +14,7 @@ The owner tries every screen of B-03 as a working prototype and approves it, wit
 
 The drawings go on in the prototype of S8 (`spikes/s8-charts/prototype`, a new mode), as B-01-01 and B-02-01 did. `critic` before each checkpoint, `reviewer` on the contract.
 
-## Slices that follow (counted again with everything drawn)
+## Slices that follow (counted again with everything drawn; approved by the owner on 2026-12-31)
 
 | Step | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Checkpoint 2, approved by the owner on 2026-12-31:
 
 For the written contract, not drawn: the mark on an old day, in print and in the tooth's history; what an assistant may press; a surgery note or a test refused after it was made offline, which is shown as a session «لم تُربط بعد» is.
 
-Checkpoint 3, drawn and waiting for approval:
+Checkpoint 3, approved by the owner on 2026-12-31:
 - The texts speak in names of actions, never in orders to a man, and every line of «ما يجب تجنبه» carries its own "no", so that it cannot be read as advice when the heading has scrolled away.
 - Three things never wait for the clinic to open: breathing or swallowing, bleeding while nobody answers, swelling that reaches the eye or the neck. They stand in Shifa's texts after a work, on paper and in the app alike. A clinic's own text gets only the clinic's phone, and the editor says so.
 - Taking a paper back is A-08's cancelling: for the wrong patient it leaves the app by itself (A-11b 70), for any other reason it stays there marked, and reception asks for the printed one (A-08 56). A cancelled text is not ticked again and loses its personal line; after "wrong patient" it is not offered again in that visit.
@@ -77,5 +77,8 @@ Checkpoint 3, drawn and waiting for approval:
 ## Locked test changes
 None.
 
+## Checks
+193 tests of the prototype; every state drawn and 46 paths through them pressed by a script; CI's browser at two sizes, light and dark: nothing wider than its box, no control over another, contrast. What it still named is the plan's panel of B-02-01 and the back button of the app's header, both drawn before. `critic` twice for each checkpoint, on the code, since there were no pictures; `reviewer` on the contract, 15 findings, all applied. Nobody has seen the screens in a picture, and no dentist or pharmacist has read the texts, the sentences beside a risk or the templates.
+
 ## Stopped at
-Checkpoints 1 and 2 are approved. Checkpoint 3 is built in `spikes/s8-charts/prototype/src/give/`, beside `src/care/` and `src/canal/` (`vite build --mode care`, one file). The owner asked on 2026-12-31 that this slice be finished and nothing be started after it: the build of B-03 waits for the owner's word. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.
+Done. The owner asked on 2026-12-31 to finish the drawings and start nothing after them: B-03-02 begins on the owner's word.

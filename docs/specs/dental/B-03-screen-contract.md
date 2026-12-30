@@ -1,6 +1,6 @@
 # B-03 screen-to-API contract
 
-Status: Draft (drawings approved in part, 2026-12-30; the last group waits for the owner) · Date: 2026-12-31 · Owner: product owner
+Status: Final (drawings approved by the owner on 2026-12-31) · Date: 2026-12-31 · Owner: product owner
 Companion of [B-03a](B-03a-safety-and-examination.md), [B-03b](B-03b-root-canal.md) and [B-03c](B-03c-surgery-and-handouts.md). Drawn in [B-03-01](../../slices/B-03-01-design-and-screen-contract.md). A row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it

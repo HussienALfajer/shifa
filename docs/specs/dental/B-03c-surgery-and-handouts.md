@@ -40,6 +40,12 @@ Prescription templates (CLN-17)
 18. For adults only. Children's doses go by weight, which A-08 leaves out; a child's visit says so in place of the list.
 19. They stay hidden until a pharmacist or doctor has reviewed the version, and never live without the drug list (A-08 58). A dentist saves their own templates and bundles as today.
 
+Added by the drawings (owner, 2026-12-31)
+20. «تراجع عن «تم اليوم»» is a button of its own; a note opened by mistake is closed with a reason.
+21. Shifa's texts after a work have a part «لا ينتظر العيادة»: breathing or swallowing, bleeding while nobody answers, swelling that reaches the eye or the neck. A clinic's own text has only its phone, and the editor says so.
+22. «تعليمات للمريض» stands on the message after «تم اليوم», in the session of a canal, after «اكتمل» and at signing.
+23. A template that holds a drug of a recorded allergy says so before it is taken.
+
 ## Edge cases
 - Four teeth in one operation, one of them could not be taken out: its extraction stays planned, and the note says so.
 - An extraction for a child: the handout for children is offered, to the parent in the app.
