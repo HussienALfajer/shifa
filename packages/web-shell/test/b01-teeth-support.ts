@@ -34,7 +34,13 @@ type Refused = { code: Schemas['ToothRefusalCode'] } & Partial<{
   tooth: number;
   teeth: readonly number[];
   recordIds: readonly string[];
+  treatments: readonly Schemas['ToothChargeOption'][];
 }>;
+/** What a command was charged as, or what it is asked about (B-02-08). */
+export interface FakeCharging {
+  readonly asks?: (c: Sent) => readonly Schemas['ToothChargeOption'][] | null;
+  readonly charges: (c: Sent) => readonly Schemas['AppliedToothCharge'][];
+}
 
 export const DENTIST = 'د. سمر العلي';
 export const HELPER = 'هبة تجربة';
@@ -54,7 +60,7 @@ export const nextId = () => {
   return `6d2e8a10-7d1b-4e7a-9a40-${String(made).padStart(12, '0')}`;
 };
 
-const PASSING = ['earlier_missing', 'visit_signed', 'command_id_taken'];
+const PASSING = ['earlier_missing', 'visit_signed', 'command_id_taken', 'needs_charge'];
 const values = (v: ToothValues) => ({ ...v, surfaces: [...v.surfaces] });
 
 export class FakeMouth {
@@ -68,6 +74,7 @@ export class FakeMouth {
   version = 3;
   writing: Writer | null = 'dentist';
   list: Schemas['DentalDiagnosisList'] | null = null;
+  charging: FakeCharging | null = null;
   readonly answers = new Map<string, { teeth: number[]; refused: Refused | null }>();
   readonly #cancelled: string[] = [];
   #clock = Date.parse('2026-12-03T07:40:00.000Z');
@@ -180,7 +187,9 @@ export class FakeMouth {
     if (wrote) this.version += 1;
     return {
       applied: result.flatMap(({ commandId, teeth, refused }) =>
-        refused ? [] : [{ commandId, teeth, charges: [], consent: null }],
+        refused
+          ? []
+          : [{ commandId, teeth, charges: this.#chargesOf(commands, commandId), consent: null }],
       ),
       refused: result.flatMap(({ commandId, refused }) =>
         refused
@@ -192,6 +201,7 @@ export class FakeMouth {
                 tooth: refused.tooth ?? null,
                 teeth: [...(refused.teeth ?? [])],
                 recordIds: [...(refused.recordIds ?? [])],
+                ...(refused.treatments ? { treatments: [...refused.treatments] } : {}),
               },
             ]
           : [],
@@ -209,6 +219,16 @@ export class FakeMouth {
     };
   }
 
+  readonly #charged = new Map<string, Schemas['AppliedToothCharge'][]>();
+  #chargesOf(commands: readonly Sent[], id: string): Schemas['AppliedToothCharge'][] {
+    const own = commands.find((c) => c.commandId === id);
+    const known = this.#charged.get(id);
+    if (known || !own) return known ?? [];
+    const charges = [...(this.charging?.charges(own) ?? [])];
+    this.#charged.set(id, charges);
+    return charges;
+  }
+
   #one(c: Sent, by: string, as: Writer): { teeth: number[]; refused: Refused | null } {
     const no = (refused: Refused) => {
       const answer = { teeth: [], refused };
@@ -221,6 +241,8 @@ export class FakeMouth {
     if (before.some((a) => a?.refused)) return no({ code: 'earlier_refused' });
     const decided = this.#decide(commandOf(c), VISIT_ID, TODAY, as);
     if ('refused' in decided) return no(decided.refused);
+    const treatments = c.ask === true ? (this.charging?.asks?.(c) ?? null) : null;
+    if (treatments !== null) return no({ code: 'needs_charge', treatments });
     this.#write(decided.events, by);
     const answer = { teeth: [...decided.teeth], refused: null };
     this.answers.set(c.commandId, answer);

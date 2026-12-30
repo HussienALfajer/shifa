@@ -257,7 +257,6 @@ test('(3) «تم اليوم», and the extraction of a patient on an anticoagula
   await look(page, 'b01-teeth-records');
   await row(page, 'معالجة لبّية').getByRole('button', { name: 'تم اليوم' }).click();
   await expect(line(page)).toContainText('تم اليوم: ');
-  await expect(line(page)).toContainText('أضف الخدمة إلى الفاتورة');
 
   await tooth(page, 27).click();
   await layer(page, 'علاج مخطط له');

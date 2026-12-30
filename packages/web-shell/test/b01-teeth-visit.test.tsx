@@ -251,7 +251,7 @@ describe('the plan', () => {
     const { server } = await open();
     await pressTooth(46);
     await pressIn(recordRow('معالجة لبّية'), 'تم اليوم');
-    expect(line()).toBe('تم اليوم: السن 46، معالجة لبّية. أضف الخدمة إلى الفاتورة من «الملاحظة».');
+    expect(line()).toBe('تم اليوم: السن 46، معالجة لبّية.');
     await flush(50);
     const done = must(
       server.mouth.records.find((r) => r.values.item === 'root_canal'),

@@ -16,11 +16,15 @@ afterEach(() => {
 
 /** A page of the visit: `net.on` false is a cut connection; `lost`: written, the answer lost. */
 export function page(server: FakeMouth, by = DENTIST, as: 'dentist' | 'assistant' = 'dentist') {
-  const net = { on: true, lost: false };
+  const net = { on: true, lost: false, asks: true, charged: 0 };
   const sent: Schemas['WriteTeethRequest'][] = [];
   const saver = new TeethSaver({
     visitId: VISIT_ID,
     me: by,
+    asks: () => net.asks,
+    onCharged: () => {
+      net.charged += 1;
+    },
     send: (body): Promise<TeethAnswer> => {
       if (!net.on) return Promise.resolve({ kind: 'none' });
       sent.push(body);
