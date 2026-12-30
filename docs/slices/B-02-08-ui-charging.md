@@ -1,6 +1,6 @@
 # B-02-08 Screens: «تم اليوم», installments, account, stopping, review
 
-Status: Planned · Tier: T0 (money on screen) · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T0 (money on screen) · PR: auto-merge · Branch: the thread's
 Specs: [B-02b](../specs/dental/B-02b-charging-and-installments.md), all criteria on screen · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-08 · Requirements: DEN-31, DEN-32
 Needs: B-02-03, B-02-07.
 
@@ -42,10 +42,47 @@ Reviewers: `reviewer`, `critic`.
 - «في تطبيق المريض» is `app-card.tsx`; the journey's plan on the real server is `offerPlan()` in `e2e/scripts/seed-plan.ts`.
 
 ## Decisions
-None yet.
+«تم اليوم» and the visit's account:
+- **The question is asked of one work at a time,** over the open visit, and only what an online screen marks: work of a queue, or what was undone before its question came, is never asked about and goes to the review list.
+- **The service chosen last comes first,** kept on the device for each branch, as ids of the clinic's list alone.
+- **More or fewer units** say the new sum before it is charged; with a discount no sum is guessed, the server's stands.
+- **When a visit has an issued invoice beside a draft, each line says which it is on.** Green is only for what was added just now.
+- **`needs_consent_answer`** is sent again without `ask` until its question is built (B-02-10): recorded, with the consent as it stands.
+
+The agreement, the account and stopping:
+- **They are views inside the plan,** without addresses of their own, in the dentist's plan and in reception's. At reception the stop is in the account alone.
+- An agreement has at most 24 installments, as drawn (the contract takes 60). The down payment proposed is an installment with the remainder.
+- **The account keeps an invoice that a stop reduced to nothing,** says the patient's credit in the clinic (`PlanAccount.patientCredit`), what is accepted and on no invoice yet, and when invoices of another branch are left out of the list.
+- **After a clash the old amounts stay** until «اعرض المبالغ الجديدة», and what to do with an excess is asked again when the excess changed.
+- The reasons offered follow the patient's sex.
+- **What is late** stands with the alerts of the chart, and at reception in the patient's header without an amount.
+
+The invoice:
+- **The page of a reduced invoice, on screen and on A5, says each reduction,** and its remaining sum is of what is due. A reduction is named by its short number. The currency of a draft with a treatment cannot be changed.
+- **A line names its teeth** (`InvoiceLine.teeth`), as drawn. That is the patient's record: the first opening of such an invoice each day writes `dental.chart_viewed` (`part: invoice`), and a reception device keeps its invoices for the offline day without them ([OD-346](../open-decisions.md)).
+
+«حسابات تحتاج مراجعة»:
+- It is a tab of «الحسابات», only where the clinic has the dental pack. A row with no known price is «بلا سعر» whatever brought it there.
+- **What it may be charged as comes from the server,** `GET /billing/reviews/:id/prices`, counted by the unit of each treatment as the charge is, in the branch where the work was done: the screen's own count was wrong for a bridge.
+- **An end is of what was shown:** `units` and `excess` go with it, and 409 `stale` when either is another by now.
+
+Server, added here without a table: the route above, `InvoiceLine.teeth`, `EndReviewRequest.units` and `.excess`, `PlanAccount.patientCredit`.
 
 ## Locked test changes
-None.
+Own tests before they passed: wording alone, after the two rounds of the `critic`. Older ones:
+- `packages/web-shell/test/b01-teeth-visit.test.tsx`: the line of the visit names the treatment («تم اليوم: السن 46، معالجة لبّية.»).
+- `e2e/tests/clinic-web-b01-teeth.spec.ts`: one line on a sentence that is no longer shown. `clinic-web-b02-plans.spec.ts`: the reason of a stop in the patient's sex.
+- `apps/api/test/dental-plans/account.test.ts`: the account has `patientCredit`. `reviews.test.ts`: the place of a filling is named. `stop.test.ts`: an addition.
+- Fixtures and lists that follow the contract: `a06-invoice-support.ts`, `b02-plans-book.ts`, `a13-routes.test.ts`, `b02-contract.test.ts`, the lists of routes, paths and table reads.
+
+## Evidence
+- Screens on a fake server that keeps the contract's rules: `packages/web-shell/test/b02-charging-*`, `b02-reviews`. The server: `apps/api/test/dental-plans/review-prices.test.ts` and the folder beside it.
+- The journey on the real server and database, `e2e/tests/clinic-web-b02-charging.spec.ts`, ten steps with axe, light, dark and at a phone's width: done to paid, agreement to second installment, a payment during a stop, money back, credit, every end of the review list, no prices for an assistant.
+- `reviewer` on `f18547ee` and again on the fixes (`d1f55a62`): the second look found nothing above low; two of three are fixed, the third is in the backlog.
+- `critic`, two rounds on the journey's screens. Dropped: the title over an empty review list, which is the approved drawing's.
+- `security-reviewer` on `d1f55a62`: three medium, all fixed with a test (a price typed for one unit charged for two; teeth readable without a trace; teeth in reception's unencrypted offline day), three low (two fixed, one in the backlog).
+- Compared with `design/screens/dental-plans/*.webp`; differences are under Decisions.
+- Not seen here: a real tablet, a real phone, a real printer, a clinic with hundreds of rows to review.
 
 ## Stopped at
-Not started.
+Merged with this line. Next: B-02-10; hints stand in its file, what was left in `docs/backlog/from-B-02-08.md`.

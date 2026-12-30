@@ -38,6 +38,13 @@ Reviewers: `reviewer`, `security-reviewer`, `critic`.
 - **Shown nowhere yet, on purpose:** `timeline-card.tsx` leaves rows of the kind `consent` out (a refusal nobody signed); a tooth's history has `consents`; `ListKey` in `admin/clinical-lists/data.ts` leaves `consent_texts` out. Its two reviews are `reviews[]` of a version, each with its `profession`; 409 `reviewed_by_this_profession`.
 - **Shifa's six texts are drafts** in `packages/clinical-templates`; clinics see none of them until both reviews are recorded (OD-343).
 
+## From B-02-08
+- **Where the question goes:** `clinical/teeth/teeth-saver.ts` answers `needs_consent_answer` today by sending the command again without `ask` (`quiet: true`). Put the question there as `needs_charge` has it: `askedOf` and `isTakenBack` in `teeth-queue.ts`, `answer(commandId, charges)`, `view.asks`, and `clinical/charging/ask-charge.tsx` over the open visit. Both answers go with the same `commandId`; `teeth-saver.ts` is at its 400 lines, so new logic goes to `teeth-queue.ts`.
+- **«تم اليوم» is pressed in a record's row** (`clinical/teeth/records.tsx`), by an assistant too, who sees no price.
+- **A plan has views of its own now** (`clinical/charging/plan-money.tsx`: treatments, account, agreement, stop), in the dentist's plan and in reception's. The consents of a plan belong with the treatments.
+- **Texts:** `charging.json` through `useChargingText(sex)`. The journey's helpers are in `e2e/support/charging.ts`.
+- **A journey on the real server early:** it found what the fake server hid (the count of a bridge's units, the branch's price).
+
 ## Decisions
 None yet.
 
