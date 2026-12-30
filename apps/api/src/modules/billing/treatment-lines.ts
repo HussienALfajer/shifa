@@ -29,7 +29,7 @@ import { labCostsGone, labCostsIn } from './lab-costs.ts';
 import { lineMoneyOf } from './plan-accounts.ts';
 import type { ChargedLine } from './treatment-lines-port.ts';
 import { putLine } from './typed-back.ts';
-import { discountLeft, type LineLeft, leftBy, takeTypedLines } from './typed-lines.ts';
+import { discountLeft, type LineLeft, leftBy, type Typed, takeTypedLines } from './typed-lines.ts';
 import { attended, type BilledVisit } from './visit-services.ts';
 
 export interface TreatmentLine {
@@ -82,7 +82,7 @@ export async function holdInvoices(
 
 /**
  * The line on its draft; null: that draft is full. `before`: left by the work it takes the place of.
- * `typed`: how many lines without work may give way to it; as many as did are answered.
+ * `typed`: how many lines without work may give way to it; those that did are answered.
  */
 export async function addTreatmentLine(
   tx: Tx,
@@ -90,7 +90,7 @@ export async function addTreatmentLine(
   line: TreatmentLine,
   writer: LineWriter,
   { before = [], typed = line.units }: { before?: readonly LineLeft[]; typed?: number } = {},
-): Promise<(ChargedLine & { readonly typed: number }) | null> {
+): Promise<(ChargedLine & { readonly typed: Typed }) | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
   const subject = { appointmentId, visitId: visit.id };
   const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
@@ -127,7 +127,7 @@ export async function addTreatmentLine(
     if (opened) {
       const [written] = await linesOf(tx, [opened.id]);
       if (!written) throw new Error('a treatment’s draft without its line');
-      return { invoiceId: opened.id, lineId: written.id, typed: taken.units };
+      return { invoiceId: opened.id, lineId: written.id, typed: taken.typed };
     }
     // Reception opened it at this moment.
     row = await find();
@@ -139,7 +139,7 @@ export async function addTreatmentLine(
     await labCostsGone(tx, writer, lost);
     return null;
   }
-  return { invoiceId: row.id, lineId, typed: taken.units };
+  return { invoiceId: row.id, lineId, typed: taken.typed };
 }
 
 /** The visit has no invoice yet, and it is one that is charged: nobody cancelled or missed it. */

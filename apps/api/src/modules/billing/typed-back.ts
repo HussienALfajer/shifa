@@ -1,7 +1,7 @@
 // What gives way to work on the teeth (typed-lines.ts), put back once that work is undone (spec B-02b
 // criterion 1; audit of B-02): reception finds on the draft what it had written there.
 import { INVOICE_RULES } from '@shifa/contracts';
-import { invoiceLine, type Tx } from '@shifa/db';
+import { invoice, invoiceLine, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { type LineWriter, restate } from './draft-restate.ts';
 import { draftFor, insertDraft, lineOf, openDraftsOf } from './invoice-drafts.ts';
@@ -10,26 +10,30 @@ import { type InvoiceRow, linesOf, moneyOf } from './invoices-store.ts';
 import type { PricedLine } from './invoices-writes.ts';
 import { labCostsIn } from './lab-costs.ts';
 import { branchServices } from './services-store.ts';
-import { counted, discountLeft, type LineLeft, typedOn } from './typed-lines.ts';
-import type { BilledVisit } from './visit-services.ts';
+import { counted, discountLeft, type LineLeft, type Typed, typedOn } from './typed-lines.ts';
 
 /**
- * The work they gave way to was taken back: so many are on the visit's draft again, with what reception
- * had written on them. The lab costs no line holds are returned.
+ * The work they gave way to was taken back: so many are on the drafts of `invoiceId`'s visit again, that
+ * draft being the one its line left, with what reception had written on them. The lab costs no line
+ * holds are returned.
  */
 export async function giveTypedLines(
   tx: Tx,
-  visit: BilledVisit,
-  { serviceId, units }: { readonly serviceId: string; readonly units: number },
+  invoiceId: string,
+  { serviceId, units, by: addedByMemberId }: Typed,
   writer: LineWriter,
   left: readonly LineLeft[],
 ): Promise<readonly LineLeft[]> {
-  const { id: visitId, appointmentId, patientId, branchId, doctorMemberId } = visit;
+  const [from] = await tx.select().from(invoice).where(eq(invoice.id, invoiceId));
+  if (from?.state !== 'draft') throw new Error('typed lines go back to a draft');
+  const { visitId, appointmentId, patientId, branchId, doctorMemberId } = from;
   const subject = { appointmentId, visitId };
   const drafts = await openDraftsOf(tx, subject);
-  const [line] = drafts.length === 0 ? [] : await typedOn(tx, drafts, serviceId);
+  const line = (await typedOn(tx, drafts, serviceId)).find(
+    (l) => l.addedByMemberId === addedByMemberId && l.quantity + units <= INVOICE_RULES.quantityMax,
+  );
   const on = drafts.find((d) => d.id === line?.invoiceId);
-  if (line && on && line.quantity + units <= INVOICE_RULES.quantityMax) {
+  if (line && on) {
     const now = counted(line, line.quantity + units);
     await tx.update(invoiceLine).set(now).where(eq(invoiceLine.id, line.id));
     await restate(tx, on, writer);
@@ -45,7 +49,8 @@ export async function giveTypedLines(
     m,
   );
   const plain = lineOf(service, {
-    ...{ source: 'price_list', quantity: units, doctorMemberId, addedByMemberId: null },
+    ...{ source: addedByMemberId === null ? 'price_list' : 'visit', quantity: units },
+    ...{ doctorMemberId: addedByMemberId ?? doctorMemberId, addedByMemberId },
   });
   const gross = plain.unitPriceMinor * BigInt(units);
   const discount = discountLeft(left, { serviceId, currency: service.currency }, gross);

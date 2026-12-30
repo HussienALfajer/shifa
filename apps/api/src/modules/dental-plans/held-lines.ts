@@ -28,6 +28,7 @@ import {
   endReview,
   openReview,
   openReviewsOf,
+  typedIn,
   type Writer,
 } from './work-store.ts';
 
@@ -219,8 +220,7 @@ async function waits(
   const [open] = await openReviewsOf(tx, { doneIds: [work.id], chargeIds: [] });
   if (open) await endReview(tx, writer, open.id, 'gone');
   // Nor did anything give way to it on the drafts there are now.
-  const none = { typedServiceId: null, typedUnits: 0 };
-  await changeWork(tx, work.id, { ...none, how: 'waits_for_review' });
+  await changeWork(tx, work.id, { ...typedIn(null), how: 'waits_for_review' });
   await openReview(tx, writer, {
     ...{ branchId, cause: 'not_charged', doneId: work.id, day: work.doneOn },
     units: units + (open?.units ?? 0),

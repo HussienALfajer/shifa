@@ -10,7 +10,7 @@ import {
   voided,
   voidOf,
 } from '../billing/invoices-support.ts';
-import { addServiceOf } from '../clinical/extras-support.ts';
+import { addServiceOf, removeServiceOf } from '../clinical/extras-support.ts';
 import { ask } from '../clinical/teeth-support.ts';
 import {
   agreed,
@@ -51,8 +51,8 @@ const SUM = scheduleOf('SYP', '80000');
 const linesIn = async (work: Working) => (await invoicesOf(w, work.visitId)).map(linesOf);
 const issueNow = async (id: string) =>
   parsed(await issueOf(w.money, await invoiceNow(w, id), w.accountant.cookie));
-const card = async (work: Working, quantity = 1) => {
-  const input = { serviceId: w.service.extraction, quantity };
+const card = async (work: Working, quantity = 1, serviceId = w.service.extraction) => {
+  const input = { serviceId, quantity };
   const res = await addServiceOf(w, w.dentist.cookie, work.visitId, input);
   expect(res.statusCode).toBeLessThan(300);
 };
@@ -139,6 +139,86 @@ describe('typed lines and the work', () => {
       await work.undo(records[0] ?? '', 38);
       expect(await linesIn(work)).toEqual([[typedAs(2, '160000')]]);
     }
+  });
+});
+
+describe('typed lines and work above what was agreed', () => {
+  it('are back when it is undone, but for those the agreement has', async () => {
+    const { patientId, records, plan } = await planOfWork(w, [OUT, ROOT]);
+    const itemId = itemOf(plan);
+    await agreed(w, plan, [itemId], [SUM]);
+    const work = await atWork(w, patientId, w.dentist);
+    await card(work, 2);
+    const two = { charges: [{ planItemId: itemId, count: 2 }] };
+    for (let round = 0; round < 2; round += 1) {
+      await work.done(records[0] ?? '', 38, two);
+      expect(await linesIn(work)).toEqual([[doneAs('80000')]]);
+      await work.undo(records[0] ?? '', 38);
+      expect(await linesIn(work)).toEqual([[typedAs(1, '80000')]]);
+    }
+  });
+});
+
+describe('typed lines and work that is corrected', () => {
+  it('to a service typed too: that line gives way, and the first comes back', async () => {
+    const { patientId } = await planOfWork(w, [ROOT]);
+    const work = await atWork(w, patientId, w.dentist);
+    const { filling_two: two } = w.service;
+    const said = { surfaces: ['O', 'D'] };
+    await card(work, 1, two);
+    const filled = await work.chair('filling', 24, { ...said, ...as(two) });
+    expect(await linesIn(work)).toEqual([[[two, 1, '100000', 'chair']]]);
+    // One more is typed after it: the same filling corrected takes neither it nor its own line again.
+    await card(work, 1, two);
+    const change = { surfaces: ['O', 'M'], ...as(two) };
+    await work.charged(ask('change', filled.recordId, 24, await work.versionOf(24), change));
+    const both = (await linesIn(work)).flat();
+    expect(both).toHaveLength(2);
+    expect(both).toEqual(
+      expect.arrayContaining([
+        [two, 1, '100000', null],
+        [two, 1, '100000', 'chair'],
+      ]),
+    );
+
+    const crown = await atWork(w, patientId, w.dentist);
+    const { crown_metal: metal, crown_zirconia: zirconia } = w.service;
+    await card(crown, 1, metal);
+    const made = await crown.chair('crown', 25, { detail: 'metal', ...as(metal) });
+    await card(crown, 1, zirconia);
+    const to = { detail: 'zirconia', ...as(zirconia) };
+    await crown.charged(ask('change', made.recordId, 25, await crown.versionOf(25), to));
+    expect((await linesIn(crown)).flat()).toEqual(
+      expect.arrayContaining([
+        [metal, 1, '600000', null],
+        [zirconia, 1, '15000', 'chair'],
+      ]),
+    );
+    expect((await linesIn(crown)).flat()).toHaveLength(2);
+  });
+
+  it('in another visit: they come back where they were, and that one gets no invoice', async () => {
+    const { patientId } = await planOfWork(w, [ROOT]);
+    const work = await atWork(w, patientId, w.dentist);
+    await card(work);
+    const said = { reasonText: 'كسر', ...as(w.service.extraction) };
+    const out = await work.chair('extracted', 38, said);
+    const next = await atWork(w, patientId, w.other);
+    const wrong = { wrongReason: 'سُجّل على سن أخرى' };
+    await next.charged(ask('mark_wrong', out.recordId, 38, await next.versionOf(38), wrong));
+    expect(await linesIn(work)).toEqual([[typedAs(1, '80000')]]);
+    expect(await linesIn(next)).toEqual([]);
+  });
+
+  it('a card comes back as the doctor’s own, who may take it off', async () => {
+    const { work, first } = await twoOut();
+    await card(work);
+    await work.done(first, 38);
+    await work.undo(first, 38);
+    const [line] = (await onlyInvoice(w, work.visitId)).lines;
+    const res = await removeServiceOf(w, w.dentist.cookie, work.visitId, line?.id ?? '');
+    expect(res.statusCode).toBe(204);
+    expect(await linesIn(work)).toEqual([[]]);
   });
 });
 

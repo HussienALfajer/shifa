@@ -14,6 +14,7 @@ import {
   labCostsGone,
   removeTreatmentLine,
   resizeTreatmentLine,
+  type Typed,
   takeTypedLines,
   typedUnitsIssued,
 } from '../billing/index.ts';
@@ -32,6 +33,7 @@ import {
   type ReviewOf,
   type ReviewRow,
   typedBefore,
+  typedIn,
   unitsAsked,
   type Writer,
 } from './work-store.ts';
@@ -52,14 +54,12 @@ export interface LedgerFacts {
   /** The dentist of its plan. */
   readonly dentistOf: (itemId: string) => string | undefined;
 }
-export type LedgerWork = Pick<
-  DoneRow,
-  'id' | 'planItemId' | 'serviceId' | 'commandId' | 'doneOn' | 'typedServiceId' | 'typedUnits'
->;
-/** Lines without work that gave way to it on a draft (`typed-lines.ts`). */
-interface Typed {
-  readonly serviceId: string;
-  readonly units: number;
+export type LedgerWork = Omit<DoneRow, 'how' | 'units' | 'teeth'>;
+/** What gave way to work that was taken back. */
+interface GivenBack extends Typed {
+  readonly visitId: string;
+  /** The draft its line left. */
+  readonly invoiceId: string;
 }
 
 const subjectOf = ({ id: visitId, appointmentId }: BilledVisit) => ({ appointmentId, visitId });
@@ -73,7 +73,7 @@ export class WorkLedger {
   /** What gave way to work, as this request leaves it. */
   readonly #typed = new Map<string, Typed | null>();
   /** Of work the command now written took back: the work in its place has it, or the draft again. */
-  #back: Typed[] = [];
+  #back: GivenBack[] = [];
   /** When the work now settled was done or taken back, as far as it is known. */
   since: Date;
   constructor(facts: LedgerFacts) {
@@ -120,6 +120,7 @@ export class WorkLedger {
       targets[last] = (targets[last] ?? 0) + left;
       left = 0;
     }
+    const draft = last < 0 ? undefined : charges[last]?.invoiceId;
     const told: KeptToothCharge[] = [];
     for (const [i, charge] of charges.entries()) {
       const theirs = n > 0 && isAnew ? this.#facts.visit.doctorMemberId : null;
@@ -128,7 +129,7 @@ export class WorkLedger {
       if (charge.by === 'agreement' && isAnew) await this.#takeAhead(work, units);
     }
     if (left > 0) told.push(await this.#charge(work, left, price, charges.length > 0));
-    await this.#letGo(work);
+    if (draft !== undefined) await this.#letGo(work, draft);
     return told;
   }
 
@@ -208,12 +209,11 @@ export class WorkLedger {
     const { id: doneId, planItemId, commandId, doneOn: day } = work;
     const treatment = planItemId === null ? 'chair' : 'plan';
     const isAsked = !isExtra && price !== null && (await this.#isPaidAsType(doneId, price));
-    const back = Math.min(this.#back[0]?.units ?? 0, units);
     const made =
       price && !isAsked
         ? await addTreatmentLine(tx, visit, lineFor(price, units, treatment), writer, {
             before: this.#left.splice(0),
-            typed: units - back,
+            typed: units - this.#backOf(price.serviceId, units),
           })
         : null;
     if (!price || !made) {
@@ -223,7 +223,7 @@ export class WorkLedger {
       return { how, planItemId, invoiceId: null, lineId: null };
     }
     const { typed, ...line } = made;
-    await this.#gaveWay(work, back, { serviceId: price.serviceId, units: typed });
+    await this.#gaveWay(work, units, typed);
     const by = isExtra ? 'extra' : 'visit';
     const row = { planItemId, doneId, by, units, commandId, ...line } as const;
     this.#charges.push(await insertCharge(tx, writer, row));
@@ -256,49 +256,66 @@ export class WorkLedger {
   }
   async #takeTyped(work: LedgerWork, serviceId: string, units: number): Promise<void> {
     const { tx, writer, visit } = this.#facts;
-    const back = Math.min(this.#back[0]?.units ?? 0, units);
-    const its = { serviceId, units: units - back };
+    if (work.visitId !== visit.id) return;
+    const its = { serviceId, units: units - this.#backOf(serviceId, units) };
     const taken = await takeTypedLines(tx, subjectOf(visit), its, writer);
     this.#left.push(...taken.left);
-    await this.#gaveWay(work, back, { serviceId, units: taken.units });
+    await this.#gaveWay(work, units, taken.typed);
   }
 
-  #typedOf({ id, typedServiceId: serviceId, typedUnits: units }: LedgerWork): Typed | null {
+  #typedOf({ id, typedServiceId, typedUnits: units, typedByMemberId: by }: LedgerWork) {
     const now = this.#typed.get(id);
     if (now !== undefined) return now;
-    return serviceId === null ? null : { serviceId, units };
+    return typedServiceId === null ? null : { serviceId: typedServiceId, units, by };
   }
   async #keepTyped({ id }: LedgerWork, typed: Typed | null): Promise<void> {
     this.#typed.set(id, typed);
-    const { serviceId: typedServiceId = null, units: typedUnits = 0 } = typed ?? {};
-    await changeWork(this.#facts.tx, id, { typedServiceId, typedUnits });
+    await changeWork(this.#facts.tx, id, typedIn(typed));
   }
-  /** To `work`: `back` of what the work it replaces had, and `own` lines that left the drafts now. */
-  async #gaveWay(work: LedgerWork, back: number, own: Typed): Promise<void> {
-    const [first, ...others] = this.#back;
-    const theirs = first && back > 0 ? { ...first, units: back } : null;
-    if (first && theirs) {
-      const rest = first.units - back;
-      this.#back = rest > 0 ? [{ ...first, units: rest }, ...others] : others;
-    }
-    const all = [this.#typedOf(work), theirs, own.units > 0 ? own : null].flatMap((t) => t ?? []);
-    const [kept] = all;
-    if (!kept || (theirs === null && own.units === 0)) return;
-    // One service each: that of the lines it took first.
-    const same = all.filter((t) => t.serviceId === kept.serviceId);
-    await this.#keepTyped(work, { ...kept, units: same.reduce((n, t) => n + t.units, 0) });
-  }
-  /** What gave way to more than its lines charge now goes back. What an agreement took stays taken. */
-  async #letGo(work: LedgerWork): Promise<void> {
-    const typed = this.#typedOf(work);
-    const charges = this.chargesOf(work);
-    if (!typed || charges.some((c) => c.by === 'agreement')) return;
-    const kept = Math.min(
-      typed.units,
-      charges.reduce((n, c) => n + c.units, 0),
+  /** Of this service, what work of the visit that is replaced had: so many need not leave the drafts. */
+  #backOf(serviceId: string, units: number): number {
+    const its = this.#back.find(
+      (b) => b.visitId === this.#facts.visit.id && b.serviceId === serviceId,
     );
+    return Math.min(its?.units ?? 0, units);
+  }
+  /**
+   * `own` left the drafts for `units` of `work`, and what the work it replaces had is its own too: of
+   * the same service, or of another one that reception named the work by before it was corrected.
+   */
+  async #gaveWay(work: LedgerWork, units: number, own: Typed): Promise<void> {
+    const here = this.#back.filter((b) => b.visitId === this.#facts.visit.id);
+    const theirs =
+      here.find((b) => b.serviceId === own.serviceId) ?? (own.units === 0 ? here[0] : undefined);
+    const count = Math.min(theirs?.units ?? 0, units - own.units);
+    if (theirs && count > 0) {
+      const rest = { ...theirs, units: theirs.units - count };
+      this.#back = this.#back.flatMap((b) => (b !== theirs ? [b] : rest.units > 0 ? [rest] : []));
+    }
+    if (count + own.units === 0) return;
+    const { serviceId, by } = theirs && count > 0 ? theirs : own;
+    const had = this.#typedOf(work);
+    // One service each: that of the lines it took first.
+    if (had !== null && had.serviceId !== serviceId) return;
+    const all = { serviceId, units: (had?.units ?? 0) + count + own.units };
+    await this.#keepTyped(work, { ...all, by: had === null || had.by === by ? by : null });
+  }
+  /** What gave way to more than is charged for it now goes back to the draft its line left. */
+  async #letGo(work: LedgerWork, invoiceId: string): Promise<void> {
+    const typed = this.#typedOf(work);
+    if (!typed) return;
+    const { visitId, planItemId } = work;
+    const charges = this.chargesOf(work);
+    const units = (agreed: boolean) =>
+      charges.filter((c) => (c.by === 'agreement') === agreed).reduce((n, c) => n + c.units, 0);
+    // An agreement keeps what it took, once: work of it that was undone before has that already.
+    const before =
+      planItemId === null || units(true) === 0
+        ? 0
+        : (await typedBefore(this.#facts.tx, { visitId, planItemId })) - typed.units;
+    const kept = Math.min(typed.units, units(false) + Math.max(0, units(true) - before));
     if (kept === typed.units) return;
-    this.#back.push({ ...typed, units: typed.units - kept });
+    this.#back.push({ ...typed, units: typed.units - kept, visitId, invoiceId });
     await this.#keepTyped(work, kept === 0 ? null : { ...typed, units: kept });
   }
 
@@ -307,9 +324,9 @@ export class WorkLedger {
    * no line took is gone with its line.
    */
   async close(): Promise<void> {
-    const { tx, writer, visit } = this.#facts;
-    for (const typed of this.#back.splice(0)) {
-      this.#left = [...(await giveTypedLines(tx, visit, typed, writer, this.#left))];
+    const { tx, writer } = this.#facts;
+    for (const { invoiceId, ...typed } of this.#back.splice(0)) {
+      this.#left = [...(await giveTypedLines(tx, invoiceId, typed, writer, this.#left))];
     }
     writer.found?.clear();
     await labCostsGone(

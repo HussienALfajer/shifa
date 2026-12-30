@@ -11,6 +11,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import type { Typed } from '../billing/index.ts';
 
 export type DoneRow = typeof dentalDone.$inferSelect;
 export type ChargeRow = typeof dentalCharge.$inferSelect;
@@ -214,6 +215,12 @@ export async function changeWork(
 ): Promise<void> {
   await tx.update(dentalDone).set(change).where(eq(dentalDone.id, id));
 }
+/** What gave way to it, as its row keeps it. */
+export const typedIn = (typed: Typed | null) => ({
+  typedServiceId: typed?.serviceId ?? null,
+  typedUnits: typed?.units ?? 0,
+  typedByMemberId: typed?.by ?? null,
+});
 /** Its records are these; of the others it had, `held` says whether they stay accounted for. */
 export async function writeRecords(
   tx: Tx,

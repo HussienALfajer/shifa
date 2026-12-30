@@ -86,7 +86,7 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 
 **Migrations.** Both expand, nothing is deleted or rewritten: `20261230044542_b02_charging` (four tables of the plans and two of a reduction, `invoice_line_doctor`, the columns above, the draft's indexes with `currency`) and `20261230044544_b02_charging_policies` (FORCE RLS, grants, guards). Two drafts of one visit are new to the code of before, which shows one of them: going back needs the second drafts issued or emptied first.
 
-**Migrations of the audit of B-02 (2026-12-30).** Both expand: `20261230162856_b02_typed_lines` (`dental_done.typed_service_id`, `typed_units`, empty) and `20261230163326_b02_typed_lines_grants` (the app may write them, the guard lets them move). Only the code goes back; older code leaves them as they are.
+**Migrations of the audit of B-02 (2026-12-30).** Both expand: `20261230165818_b02_typed_lines` (`dental_done.typed_service_id`, `typed_units`, `typed_by_member_id`, empty) and `20261230165820_b02_typed_lines_grants` (the app may write them, the guard lets them move). Only the code goes back; older code leaves them as they are.
 
 **Left out by the audit.** Work under an agreement whose service reception issued by hand in the visit before the agreement was made: both invoices charge it and no row is opened, since the review list has no row about a line without work. It is in the [backlog](../backlog/from-B-02-07.md).
 

@@ -105,7 +105,7 @@ export {
   type TreatmentLinesPort,
 } from './treatment-lines-port.ts';
 export { giveTypedLines } from './typed-back.ts';
-export { type LineLeft, takeTypedLines, typedUnitsIssued } from './typed-lines.ts';
+export { type LineLeft, type Typed, takeTypedLines, typedUnitsIssued } from './typed-lines.ts';
 export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 export {
   addVisitService,

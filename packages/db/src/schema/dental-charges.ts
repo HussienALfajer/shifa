@@ -90,9 +90,11 @@ export const dentalDone = pgTable(
     /**
      * The lines without work that gave way to it on the visit's draft (`takeTypedLines`): so many of
      * this service, to be put back when it is undone, and never taken again when it is done again.
+     * `typedByMemberId`: the doctor who added them by a card; null: they are reception's.
      */
     typedServiceId: uuid('typed_service_id'),
     typedUnits: integer('typed_units').notNull().default(0),
+    typedByMemberId: uuid('typed_by_member_id'),
     undoneAt: at('undone_at'),
     createdBy: uuid('created_by').notNull(),
     createdAt: at('created_at').notNull(),
@@ -127,9 +129,14 @@ export const dentalDone = pgTable(
       columns: [t.tenantId, t.typedServiceId],
       foreignColumns: [service.tenantId, service.id],
     }),
+    foreignKey({
+      name: 'dental_done_typed_by_fk',
+      columns: [t.tenantId, t.typedByMemberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
     check(
       'dental_done_typed_check',
-      sql`${t.typedUnits} between 0 and 100 and (${t.typedUnits} = 0) = (${t.typedServiceId} is null)`,
+      sql`${t.typedUnits} between 0 and 100 and (${t.typedUnits} = 0) = (${t.typedServiceId} is null) and (${t.typedByMemberId} is null or ${t.typedServiceId} is not null)`,
     ),
     check(
       'dental_done_check',

@@ -61,21 +61,31 @@ export const typedOn = (tx: Tx, drafts: readonly InvoiceRow[], serviceId: string
     .orderBy(sql`${source} <> 'appointment_type'`, position, id);
 };
 
-/** Takes `units` of them off the visit's drafts, as far as there are. `units`: how many it took. */
+/** What gave way to work, to be put back with it: so many of a service, and who had added them. */
+export interface Typed {
+  readonly serviceId: string;
+  readonly units: number;
+  /** A doctor, by a card of the visit; null: reception, or the visit's type. */
+  readonly by: string | null;
+}
+
+/** Takes `units` of them off the visit's drafts, as far as there are. */
 export async function takeTypedLines(
   tx: Tx,
   subject: InvoiceSubject,
   { serviceId, units }: { readonly serviceId: string; readonly units: number },
   writer: LineWriter,
-): Promise<{ readonly left: LineLeft[]; readonly units: number }> {
+): Promise<{ readonly left: LineLeft[]; readonly typed: Typed }> {
   const drafts = units > 0 ? await openDraftsOf(tx, subject) : [];
-  if (drafts.length === 0) return { left: [], units: 0 };
+  if (drafts.length === 0) return { left: [], typed: { serviceId, units: 0, by: null } };
   const rows = await typedOn(tx, drafts, serviceId);
   const taken: LineLeft[] = [];
   let left = units;
+  const by = new Set<string | null>();
   for (const line of rows) {
     const draft = drafts.find((d) => d.id === line.invoiceId);
     if (left === 0 || !draft) break;
+    by.add(line.addedByMemberId);
     if (line.quantity <= left) {
       left -= line.quantity;
       await tx.delete(invoiceLine).where(eq(invoiceLine.id, line.id));
@@ -96,7 +106,9 @@ export async function takeTypedLines(
     const [now] = await tx.select().from(invoice).where(eq(invoice.id, draft.id));
     if (now) await restate(tx, now, writer);
   }
-  return { left: taken, units: units - left };
+  // Of two people, they are reception's: a doctor takes off only what they added.
+  const [one = null] = by.size === 1 ? by : [];
+  return { left: taken, typed: { serviceId, units: units - left, by: one } };
 }
 
 /** The line for another count of its service, at the rate it was converted at. */

@@ -28,6 +28,7 @@ export const CHARGING_OF_TABLE: Words = {
   'dental_done.how': 'كيف حُسب',
   'dental_done.teeth': 'أرقام الأسنان (FDI)',
   'dental_done.typed_service_id': 'خدمة كانت في الفاتورة وحلّ هذا العلاج محلها (فارغ: لا شيء)',
+  'dental_done.typed_by_member_id': 'الطبيب الذي أضاف تلك الخدمة في الزيارة (فارغ: من الاستقبال)',
   'dental_done.typed_units': 'العدد الذي حلّ محله منها',
   'dental_done_record.done': 'ما زال منجزاً',
   'dental_review.cause': 'سبب المراجعة',

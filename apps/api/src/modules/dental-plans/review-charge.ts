@@ -25,7 +25,7 @@ import { moneyOf } from './plan-views.ts';
 import { type KeptItem, plansOfItems } from './plans-store.ts';
 import type { HeldReview, ReviewOn } from './reviews-store.ts';
 import { itemPrice, lineFor, listPrice, type WorkPrice } from './work-prices.ts';
-import { changeWork, chargesOf, type DoneRow, insertCharge } from './work-store.ts';
+import { changeWork, chargesOf, type DoneRow, insertCharge, typedIn } from './work-store.ts';
 
 interface Charging {
   readonly who: ClinicalWho;
@@ -82,7 +82,7 @@ export async function chargeReviewed(
     },
   );
   const now = { serviceId, units: row.units === work.units ? units : work.units };
-  const gaveWay = typed > 0 ? { typedServiceId: serviceId, typedUnits: typed } : {};
+  const gaveWay = typed.units > 0 ? typedIn(typed) : {};
   await changeWork(tx, work.id, { ...now, ...gaveWay, how: 'added' });
 }
 
