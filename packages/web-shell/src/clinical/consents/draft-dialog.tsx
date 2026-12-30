@@ -30,7 +30,7 @@ export type DraftAct = 'print' | 'attach_paper' | 'refuse' | 'cancel';
 export function DraftDialog({
   consent,
   first = null,
-  of: { zone },
+  of: { zone, isMinor },
   words: { text, plans },
   online,
   onAct,
@@ -63,7 +63,7 @@ export function DraftDialog({
   const acts = [
     ['print', 'printToSign', 'printer'],
     ['attach_paper', 'attachSigned', 'upload'],
-    ['refuse', 'refuses', null],
+    ['refuse', isMinor ? 'refusesMinor' : 'refuses', null],
   ] as const;
   // On the clinic's own paper there is nothing to read here: its photo is what is waited for.
   const main = hands ? null : may('attach_paper') ? 'attach_paper' : null;
@@ -84,7 +84,13 @@ export function DraftDialog({
       title={text('draftTitle')}
       about={treatmentsWords(plans, consent.items)}
       wide
-      ok={hands ? text('handOver') : main === null ? undefined : text('attachSigned')}
+      ok={
+        hands
+          ? text(isMinor ? 'handOverMinor' : 'handOver')
+          : main === null
+            ? undefined
+            : text('attachSigned')
+      }
       off={!online}
       busy={busy}
       onOk={() => {

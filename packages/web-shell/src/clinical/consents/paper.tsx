@@ -20,12 +20,15 @@ import { treatmentsWords } from './words.ts';
 
 export function ConsentPaperDialog({
   consent,
+  isMinor,
   words: { text },
   online,
   onPrinted,
   onClose,
 }: {
   consent: Pick<Consent, 'id'>;
+  /** Under eighteen: a parent or guardian signs it. */
+  isMinor: boolean;
   words: ConsentWords;
   online: boolean;
   /** It is with the printer: its photo is waited for. */
@@ -70,7 +73,7 @@ export function ConsentPaperDialog({
   return (
     <Ask
       title={text('paperTitle')}
-      about={text('paperText')}
+      about={text(isMinor ? 'paperTextMinor' : 'paperText')}
       wide
       ok={text(isFailed ? 'retry' : 'paperPrint')}
       off={isFailed ? !online : paper === undefined}

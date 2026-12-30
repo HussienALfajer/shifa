@@ -8,7 +8,14 @@ import { useOnline } from '../../../appointments/book/use-booking.ts';
 import { useWrite } from '../../../patient-app/use-write.ts';
 import { useShell } from '../../../providers.tsx';
 import { isInked, strokesOf } from '../../plans/ink.ts';
-import { isNamed, NOBODY, type Signer, SignerFields, type SignsAs, signerOf } from '../signer.tsx';
+import {
+  missingOf,
+  NOBODY,
+  type Signer,
+  SignerFields,
+  type SignsAs,
+  signerOf,
+} from '../signer.tsx';
 import type { ConsentsText } from '../text.ts';
 import type { PageContent } from './data.ts';
 
@@ -82,7 +89,8 @@ export function Signing({
   }, [online, isUnsure]);
 
   const as: SignsAs = isMinor ? 'guardian' : cannot ? 'other' : 'patient';
-  const isReady = isRead && online && isNamed(signer, as) && isInked(ink) && !isUnsure;
+  const missing = missingOf(signer, as, isInked(ink));
+  const isReady = isRead && online && missing === null && !isUnsure;
   const sign = async () => {
     setTrouble(null);
     const body = { ...signerOf(signer, as), signature: strokesOf(ink) };
@@ -172,7 +180,15 @@ export function Signing({
         !isReady && (
           <p className="m-0 flex gap-2 text-body leading-body">
             <Icon name="info" className="mt-1 shrink-0" />
-            <span className="min-w-0">{text(isRead ? 'pageSignHint' : 'pageReadFirst')}</span>
+            <span className="min-w-0">
+              {text(
+                !isRead || missing === null
+                  ? 'pageReadFirst'
+                  : missing === 'missInk'
+                    ? 'pageSignHint'
+                    : missing,
+              )}
+            </span>
           </p>
         )
       )}

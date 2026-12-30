@@ -5,12 +5,12 @@ import { CONSENT_RULES } from '@shifa/contracts';
 import { Checkbox, DatePicker, SignPad, type SignPadStroke, Textarea } from '@shifa/ui';
 import { useState } from 'react';
 import { todayIn } from '../../appointments/time.ts';
-import { Ask } from '../plans/ask.tsx';
+import { Ask, Line } from '../plans/ask.tsx';
 import { isInked, strokesOf } from '../plans/ink.ts';
 import { type Said, SaidCallout } from '../plans/said.tsx';
 import type { Consent, StartConsent } from './data.ts';
 import type { ConsentsOf, ConsentWords } from './place.ts';
-import { isNamed, NOBODY, type Signer, SignerFields, type SignsAs, signerOf } from './signer.tsx';
+import { missingOf, NOBODY, type Signer, SignerFields, type SignsAs, signerOf } from './signer.tsx';
 import { useConsentWrite } from './use-consent-write.ts';
 import { treatmentsWords } from './words.ts';
 
@@ -53,7 +53,7 @@ export function RefuseDialog({
   const [ink, setInk] = useState<readonly SignPadStroke[]>([]);
   const as: SignsAs = asksGuardian ? 'guardian' : cannot ? 'other' : 'patient';
   const names = 'names' in refused ? refused.names : treatmentsWords(plans, refused.consent.items);
-  const isReady = !signs || (isNamed(signer, as) && isInked(ink));
+  const missing = signs ? missingOf(signer, as, isInked(ink)) : null;
 
   const save = async () => {
     let consent: Consent;
@@ -96,25 +96,25 @@ export function RefuseDialog({
   };
   return (
     <Ask
-      title={text('refuseTitle')}
+      title={text(isMinor ? 'refuseTitleMinor' : 'refuseTitle')}
       about={`${names}.`}
       startsOn="close"
       ok={text('refuseSave')}
-      off={!online || !isReady}
+      off={!online || missing !== null}
       busy={busy !== null}
       onOk={() => void save()}
       onClose={onClose}
       text={text}
     >
       <Textarea
-        label={text('refuseSaid')}
+        label={text(isMinor ? 'refuseSaidMinor' : 'refuseSaid')}
         hint={text('optional')}
         maxLength={CONSENT_RULES.reasonMax}
         value={reason}
         onValueChange={setReason}
       />
       <Checkbox checked={signs} onCheckedChange={setSigns}>
-        {text('refuseSigns')}
+        {text(isMinor ? 'refuseSignsMinor' : 'refuseSigns')}
       </Checkbox>
       {signs && (
         <>
@@ -149,10 +149,12 @@ export function RefuseDialog({
               setInk(next);
             }}
           />
-          {ink.length > 0 && !isInked(ink) && (
+          {ink.length > 0 && !isInked(ink) ? (
             <p role="status" className="m-0 text-caption leading-body text-status-danger-fg">
               {text('signShort')}
             </p>
+          ) : (
+            missing !== null && <Line icon="info">{text(missing)}</Line>
           )}
         </>
       )}

@@ -3,6 +3,7 @@
 // without a connection what they say in the stead of the server.
 import type { Item } from '@shifa/dental-chart';
 import {
+  type ConsentDone,
   type ConsentGiven,
   consentFor,
   consentKindOf,
@@ -39,8 +40,8 @@ export const kindOf = (mouth: Mouth, draft: Draft) => {
   return item === null ? null : consentKindOf(item);
 };
 
-const dayAfter = (day: string) =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const momentOf = (day: string) => Date.parse(`${day}T00:00:00Z`);
+const dayAfter = (day: string) => new Date(momentOf(day) + 86_400_000).toISOString().slice(0, 10);
 /** What the patient said last with each consent this page read, for the rule the server has. */
 const givenIn = (consents: readonly Consent[]): ConsentGiven[] =>
   consents.flatMap(({ id, kind, state, on, photoId, validUntil, items }, at): ConsentGiven[] => {
@@ -55,9 +56,17 @@ const givenIn = (consents: readonly Consent[]): ConsentGiven[] =>
     const named = items.map(({ teeth, area }) => ({
       ...{ planItemId: null, recordIds: [], teeth, area, kind },
     }));
-    // It ends on the day the server gave it. The newest stands first in the list.
+    // It ends on the day the server gave it. The newest stands first in the list, of one day too.
     const adultOn = said === 'signed' && validUntil !== null ? dayAfter(validUntil) : null;
-    return [{ id, kind, state: said, on, at: -at, adultOn, items: named }];
+    return [{ id, kind, state: said, on, at: momentOf(on) - at, adultOn, items: named }];
+  });
+/** The work done here since, but what `draft` is of: a consent is used up by what it was given for. */
+const doneIn = (mouth: Mouth, draft: Draft): ConsentDone[] =>
+  (mouth?.records ?? []).flatMap(({ id, tooth, area, values, since }): ConsentDone[] => {
+    const kind = consentKindOf(values.item);
+    if (kind === null || values.status !== 'done_here' || recordsOf(draft).includes(id)) return [];
+    const teeth = tooth === null ? [] : [tooth];
+    return [{ planItemId: null, recordIds: [id], teeth, area, kind, at: momentOf(since) }];
   });
 
 /** Without a connection: what this device knows on its day; null: in order, or none is needed. */
@@ -78,7 +87,7 @@ export function standsHere(
   const { teeth, area } = placeOf(mouth, draft);
   const place = { planItemId: null, recordIds: [], teeth, area };
   const { word, consent } = consentFor({ ...place, kind }, givenIn(data?.consents ?? []), {
-    ...{ done: [], today },
+    ...{ done: doneIn(mouth, draft), today },
   });
   return word === 'signed' ? null : { word, on: consent?.on ?? null };
 }

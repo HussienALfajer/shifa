@@ -6,7 +6,8 @@ import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
 import { forgetRememberedPhone } from './auth/remembered-phone.ts';
 import { forgetReturn, setLeaving } from './branch-change/return-kept.ts';
 import { errorFacts, type ShellClient } from './client.ts';
-import { isSupport, type SignInReason } from './guard.ts';
+import { clearHeldMark, heldMark, noteHeld } from './clinical/consents/held-mark.ts';
+import { isSupport, isWithPatient, type SignInReason } from './guard.ts';
 import { anyOwed, forgetOwed, isOwed, rememberOwed } from './owed-sign-out.ts';
 import { rememberSupportEnd } from './support/state.ts';
 import { announceSignOut } from './tabs.ts';
@@ -39,7 +40,21 @@ export async function owedSettled(): Promise<void> {
   await finishing?.catch(() => undefined);
 }
 
+/**
+ * The server's own word of who holds the device (B-02-10), for every tab: what it says of a moment before
+ * a hand-over, or before the device came back, moves no mark.
+ */
+function holding(): (session: SessionView) => void {
+  const [mark, reading] = [heldMark(), readingSession()];
+  return (session) => {
+    if (isSupport(session)) return;
+    if (!isWithPatient(session)) clearHeldMark(mark);
+    else if (reading() === 'current') noteHeld(session.sessionId);
+  };
+}
+
 async function readSession(shell: ShellClient): Promise<SessionState> {
+  const noteHolding = holding();
   const { data, error, response } = await shell.api.GET('/auth/session');
   if (data && isOwed(data.sessionId)) {
     // Left without a connection: ended now, and never shown to whoever opened the browser.
@@ -53,6 +68,7 @@ async function readSession(shell: ShellClient): Promise<SessionState> {
   // A support session answers before the clinic's own, which may still be there after it.
   if (data) {
     if (data.support === null) forgetOwed();
+    noteHolding(data);
     return { kind: 'signed-in', session: data };
   }
   if (response.status === 401) {

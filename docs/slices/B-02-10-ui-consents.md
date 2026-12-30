@@ -26,8 +26,8 @@ Places:
 - **The patient's page** is `/consent`, access `with-patient`, outside the clinic's list of pages. Its column is `max-w-2xl` (672 px; drawn 720 px, for which no token exists).
 
 Handing over:
-- **After the 204 the session in the cache is locked at once** and a mark is kept in `localStorage` (`held-mark.ts`: ids only). Every tab, also one that slept, closes at the mark before it asks; only the server's word opens it again. A lost answer is settled by asking again or by the 423.
-- **At signing in after a hand-over** (the session ended, or the patient signed out) no remembered phone is shown and the password field is `new-password`, until somebody signs in.
+- **After the 204 the session in the cache is locked at once** and a mark is kept in `localStorage` (`held-mark.ts`: ids only). Every tab, also one that slept or that holds an older session, closes at the mark before it asks; only the server's answer opens it again and takes the mark away. A tab that learns of the lock from the server, because the answer of the hand-over was lost, writes the mark too. A lost answer is settled by asking again or by the 423.
+- **At signing in after a hand-over** (the session ended, or the patient signed out) no remembered phone is shown and the password field is `new-password`, until somebody signs in; a sign-in page that was open already empties both fields.
 - **The tab that handed over shows the reading page**; every other tab says that the device is with a patient. Their password dialog does not read the consent.
 - **Nothing unsent goes with the device**: checked before the consent is begun, in every tab (the others have 400 ms to answer).
 - **The idle time runs on** over the patient's page. After the return the visit opens at «الخطط» and the card says whether the patient signed.
@@ -38,7 +38,7 @@ The question at «تم اليوم»:
 - **Offline it is asked from the consents read on this page**; where they were not read, a treatment whose kind needs one is asked too. The blank paper is built from the clinic's text.
 - **The server names the kind it asks for** (`consentKind` beside `consent` in `needs_consent_answer`, optional, no table): the screen guessed it before.
 - **A treatment with a begun draft goes on with that draft**, never a second one beside it.
-- **«احفظه ثم وقّع»** opens the consent once that very record is saved and no other question waits; when it cannot, it says so.
+- **«احفظه ثم وقّع» and «وقّع الآن»** open one dialog for all the works that were asked about, once the last question is answered and what was done is saved; when it cannot, it says so.
 - **Whoever may not begin a consent** (an assistant) sees the question without «وقّع الآن».
 - **A page closed with the question unanswered**: the kept work is sent later without asking and stays «دون موافقة».
 - **A guardian's consent ends on the 18th birthday**: the question says so in words of its own, told from the day it is valid until.
@@ -46,6 +46,11 @@ The question at «تم اليوم»:
 - **A withdrawal names who signed**: for a child's consent its parent, not the child.
 
 Words and focus:
+- **For a patient under eighteen** the words name the guardian («سلّم الجهاز لولي الأمر»), not the child.
+- **A button that waits says for what**: the name, the relation, the reason or the signature, on the patient's page and in the refusal.
+- **«النسخ» in «نصوص الموافقات»**, drawn «النسخ السابقة»: it is also where the text in use is read.
+- **A signed consent can be read as text** beside its paper; on a phone what can be done with it stands above its facts.
+- **The dentist's line has the dentist's name on the paper too**, as on the page the patient read.
 - «سجّل سحب الموافقة», «ألغ الموافقة لخطأ فيها» and «أرسلها إلى تطبيق المريض/ة» say who acts; the drawn words read as if the patient pressed them.
 - A dialog that asks a grave question starts on its closing button, a new one of `Dialog` (`startsOn`).
 
@@ -61,7 +66,7 @@ Paper and texts:
 
 ## Evidence
 - The journey `clinic-web-b02-consents.spec.ts` on a tablet, with the real server and database: nine steps.
-- Reviewed on 198499b7: `reviewer` (5 to fix, 3 small), `security-reviewer` (1 blocker: a tab open since before kept the chart when the server did not answer; 2 smaller), `critic` (10). All fixed with tests; second look: SECOND_LOOK.
+- Reviewed on 198499b7: `reviewer` (5 to fix, 3 small), `security-reviewer` (1 blocker: a tab open since before kept the chart when the server did not answer; 2 smaller), `critic` (10). All fixed with tests; second look on 1610a735: `reviewer` (5 to fix, 3 small), `security-reviewer` (no blocker; 4 to fix, 2 small), `critic` (8, no blocker), fixed with tests but for what the backlog keeps.
 - Not tried: a real tablet, a printer, a screen reader. Leftovers: [backlog](../backlog/from-B-02-10.md).
 
 ## Stopped at

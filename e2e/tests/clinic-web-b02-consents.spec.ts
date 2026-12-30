@@ -250,7 +250,7 @@ test('(3) a guardian signs for a child; a patient who leaves signs nothing', asy
   const page = dentist;
   await openVisit(page, world.child, 'plans');
   await act(page, 'وقّع الآن', '75');
-  await press(dialog(page), 'سلّم الجهاز للمريضة');
+  await press(dialog(page), 'سلّم الجهاز لولي الأمر');
   await expectPatientPage(page, 'موافقة على قلع سن');
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await press(page, 'لا أريد التوقيع الآن');
@@ -262,11 +262,11 @@ test('(3) a guardian signs for a child; a patient who leaves signs nothing', asy
   await expect(consents(page)).toContainText('عاد الجهاز دون توقيع');
   await act(page, 'أكملها', '75');
   await look(page, 'b02-consent-draft');
-  await press(dialog(page), 'سلّم الجهاز للمريضة');
+  await press(dialog(page), 'سلّم الجهاز لولي الأمر');
   await expectPatientPage(page, 'موافقة على قلع سن');
   await page.getByLabel(/^اسم من يوقّع/).fill('أم الطفلة');
   await draw(page);
-  await expect(signs(page)).toBeDisabled();
+  await expect(page.locator('main')).toContainText('اختر صلته بالمريض');
   await choose(page, 'صلته بالمريض', 'الأم');
   await look(page, 'b02-page-guardian');
   await signs(page).click();

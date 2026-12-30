@@ -42,6 +42,8 @@ async function open({
   may = true,
   sex = 'male',
   beside = false,
+  fails = 0,
+  usedOn = null,
 }: {
   inMouth?: boolean;
   /** Among what needs a consent. */
@@ -53,12 +55,20 @@ async function open({
   sex?: 'male' | 'female';
   /** The same on tooth 36. */
   beside?: boolean;
+  /** Readings of the consents that fail first. */
+  fails?: number;
+  /** The day the same was done at the same place before. */
+  usedOn?: string | null;
 } = {}) {
   const mouth = inMouth
     ? new FakeMouth().add('root_canal', 46, {}, { visitId: VISIT_ID, day: TODAY })
-    : new FakeMouth().add('root_canal', 46, { status: 'planned' });
+    : (usedOn === null
+        ? new FakeMouth()
+        : new FakeMouth().add('root_canal', 46, { status: 'done_here' }, { day: usedOn })
+      ).add('root_canal', 46, { status: 'planned' });
   if (beside) mouth.add('root_canal', 36, {}, { visitId: VISIT_ID, day: TODAY });
-  const recordId = mouth.idOf('root_canal', 46);
+  const planned = mouth.mouth.records.find((r) => r.values.status === 'planned');
+  const recordId = planned?.id ?? mouth.idOf('root_canal', 46);
   const [first] = consents;
   const on = first?.on ?? null;
   const own = need({ recordIds: [recordId], name: CANAL, teeth: [46], kind: 'root_canal' });
@@ -70,6 +80,7 @@ async function open({
     kinds: ['root_canal', 'general', 'extraction'],
   });
   server.mayStart = may;
+  server.fails = fails;
   mouth.charging = {
     charges: () => [],
     stands: (c) =>
@@ -99,6 +110,32 @@ describe('«وقّع الآن»', () => {
     await flush(200);
     expect(asks()).toContain('موافقة لم تُوقّع');
     expect(server.consents.map((c) => c.id)).toEqual([begun.id]);
+  });
+
+  it('goes on with it too where the list does not have the treatment, and names it otherwise', async () => {
+    // As the server names a canal that no treatment of the price list says.
+    const items = [{ name: 'سحب العصب', teeth: [46], area: null }];
+    const other = [{ name: 'سحب العصب', teeth: [36], area: null }];
+    const begun = consent({ kind: 'root_canal', items });
+    const { server } = await open({
+      listed: false,
+      consents: [consent({ kind: 'root_canal', items: other }), begun],
+    });
+    await press('تم اليوم');
+    await inAsk('وقّع الآن');
+    await flush(200);
+    expect(asks()).toContain('موافقة لم تُوقّع');
+    expect(asks()).toContain('سحب العصب، 46');
+    expect(server.consents).toHaveLength(2);
+  });
+
+  it('is offered after a reading that failed, and reads again', async () => {
+    const { server } = await open({ fails: 1 });
+    await press('تم اليوم');
+    expect(server.fails).toBe(0);
+    await inAsk('وقّع الآن');
+    await flush(200);
+    expect(asks()).toContain('موافقة جديدة');
   });
 
   it('opens for a treatment the list does not have, of the kind the server names', async () => {
@@ -150,6 +187,37 @@ describe('of work that is in the mouth already', () => {
   });
 });
 
+describe('two works that are asked about together', () => {
+  const both = async () => {
+    await open({ inMouth: true, listed: false, beside: true });
+    await pressIn(recordRow(CANAL), 'اليوم');
+    await pressTooth(36);
+    await press('اليوم');
+    await inAsk('احفظه، ثم وقّع الموافقة');
+    await flush(500);
+    expect(asks()).toContain('السن 36');
+  };
+  const chosen = () =>
+    [...dialog().querySelectorAll('[role="checkbox"]')].map((b) => b.getAttribute('aria-checked'));
+
+  it('are signed for together, when both are to be signed', async () => {
+    await both();
+    await inAsk('احفظه، ثم وقّع الموافقة');
+    await flush(500);
+    expect(asks()).toContain('موافقة جديدة');
+    expect(chosen()).toEqual(['true', 'true']);
+  });
+
+  it('the second one left undone takes nothing from the first', async () => {
+    await both();
+    await pressIn(dialog(), 'إغلاق');
+    await flush(500);
+    expect(asks()).toContain('موافقة جديدة');
+    expect(chosen()).toEqual(['true']);
+    expect(asks()).toContain('46');
+  });
+});
+
 it('a consent that a mother signed is told as hers', async () => {
   const hers = signed({
     ...{ state: 'withdrawn', kind: 'root_canal', items: ITEMS, allowed: [] },
@@ -164,8 +232,8 @@ it('a consent that a mother signed is told as hers', async () => {
 });
 
 describe('without a connection, of a record that was not among those read', () => {
-  const offline = async (consents: FakeConsents['consents']) => {
-    const { net } = await open({ listed: false, consents });
+  const offline = async (consents: FakeConsents['consents'], usedOn: string | null = null) => {
+    const { net } = await open({ listed: false, consents, usedOn });
     // Read once: the question of a moment ago wanted it.
     await press('تم اليوم');
     await pressIn(dialog(), 'إغلاق');
@@ -180,6 +248,11 @@ describe('without a connection, of a record that was not among those read', () =
   it('one signed for the same at the same place is enough', async () => {
     await offline([signed(given)]);
     expect(noDialog()).toBe(true);
+  });
+  it('one that was used up by the same work before is not', async () => {
+    const day = { signedOn: '2026-11-01', on: '2026-11-01' };
+    await offline([signed({ ...given, ...day })], '2026-11-20');
+    expect(asks()).toContain('لا موافقة على معالجة لبّية');
   });
   it('a refusal there is told with its day', async () => {
     await offline([consent({ ...given, state: 'refused', on: '2026-11-27', allowed: [] })]);

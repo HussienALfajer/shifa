@@ -4,57 +4,49 @@
 // from the server.
 import type { QueryClient } from '@tanstack/react-query';
 import type { ShellClient } from '../../client.ts';
+import { isSupport } from '../../guard.ts';
 import { type SessionState, sessionQueryKey } from '../../session.ts';
 import { onOtherTabHanded } from '../../tabs.ts';
-import { isMarkedHeld, isMarkOfHeld } from './held-mark.ts';
+import { heldMark, noteHeld, onMayBeHeld } from './held-mark.ts';
 import { askWhoHolds, closeHere, openHere } from './lock.ts';
 
 export function followHanding(shell: ShellClient, queryClient: QueryClient): () => void {
-  let isAsking = false;
+  let isClosing = false;
   const closeAndAsk = async () => {
     // Every request of the page is answered so, and every sign comes several times: once is enough.
-    if (isAsking) return;
-    isAsking = true;
+    if (isClosing) return;
+    isClosing = true;
     try {
       await closeHere(queryClient);
-      await askWhoHolds(shell, queryClient);
     } finally {
-      isAsking = false;
+      isClosing = false;
     }
+    await askWhoHolds(shell, queryClient);
   };
-  /** True: this tab still showed what is with a patient. */
+  /** True: this tab still showed the clinic of a device that is with a patient. */
   const closeIfMarked = (): boolean => {
     const open = openHere(queryClient);
-    if (open === null || !isMarkedHeld(open.sessionId)) return false;
+    // A support session is not the one a dentist hands over.
+    if (open === null || isSupport(open) || heldMark() === null) return false;
     void closeAndAsk();
     return true;
   };
-  // A request answered 423 came from a tab that did not know yet.
+  // A request answered 423 came from a tab that did not know yet: nor may the others.
   const offHeld = shell.onWithPatient(() => {
-    if (openHere(queryClient) !== null) void closeAndAsk();
+    const open = openHere(queryClient);
+    if (open === null) return;
+    noteHeld(open.sessionId);
+    void closeAndAsk();
   });
   const offHanded = onOtherTabHanded(() => {
     if (closeIfMarked()) return;
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind === 'signed-in') void askWhoHolds(shell, queryClient);
   });
-  const onStorage = (event: StorageEvent) => {
-    if (isMarkOfHeld(event)) closeIfMarked();
-  };
-  // A tab the browser had put to sleep hears nothing until it is brought to the front.
-  const onShown = () => {
-    closeIfMarked();
-  };
-  globalThis.addEventListener('storage', onStorage);
-  globalThis.addEventListener('pageshow', onShown);
-  globalThis.addEventListener('focus', onShown);
-  document.addEventListener('visibilitychange', onShown);
+  const offMark = onMayBeHeld(closeIfMarked);
   return () => {
     offHeld();
     offHanded();
-    globalThis.removeEventListener('storage', onStorage);
-    globalThis.removeEventListener('pageshow', onShown);
-    globalThis.removeEventListener('focus', onShown);
-    document.removeEventListener('visibilitychange', onShown);
+    offMark();
   };
 }

@@ -79,5 +79,6 @@ export const treatmentsWords = (words: Pick<PlanWords, 'at'>, items: readonly Na
   listed(items.map((i) => treatmentWords(words, i)));
 
 /** The same treatment at the same place, as a consent names it. */
-export const isSame = (a: Named, b: Named): boolean =>
-  a.name === b.name && a.area === b.area && a.teeth.join() === b.teeth.join();
+export const isSame = (a: Named, b: Named): boolean => a.name === b.name && isSamePlace(a, b);
+export const isSamePlace = (a: Place, b: Place): boolean =>
+  a.area === b.area && a.teeth.join() === b.teeth.join();

@@ -6,8 +6,7 @@ import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { todayIn } from '../../appointments/time.ts';
 import { printDocument } from '../../print/document-page.ts';
 import { blankPage } from '../consents/blank.ts';
-import { useConsentsHere } from '../consents/consents.tsx';
-import type { ConsentNeed } from '../consents/data.ts';
+import { type ToSign, useConsentsHere } from '../consents/consents.tsx';
 import { ConsentQuestion } from '../consents/question.tsx';
 import {
   doneWork,
@@ -28,10 +27,9 @@ import type { VisitTeeth } from '../teeth/use-teeth.ts';
 import { ChargeQuestion } from './question.tsx';
 import { useChargingText } from './words.ts';
 
-/** To be signed for once it is recorded. */
-interface Late {
+/** To be signed for once nothing else is asked, and once it is recorded where it is done already. */
+interface Waiting extends ToSign {
   readonly commandId: string;
-  readonly work: ConsentNeed;
 }
 /** How the dentist answered that the consent is not in order, while the charge is asked. */
 type Went = 'on' | 'thenSigns';
@@ -74,26 +72,28 @@ export function AskWork({
     };
   }, [consentOf]);
 
-  // «احفظه، ثم وقّع الموافقة»: once the server has this very work, whatever else waits beside it.
-  const [late, setLate] = useState<Late | null>(null);
+  // What is to be signed is opened together, when the last question is answered: a dialog of one would
+  // take the place of another's.
+  const [toSign, setToSign] = useState<readonly Waiting[]>([]);
   const { asks, works, refusals, clashes, state } = view;
   useEffect(() => {
-    if (late === null) return;
-    const { commandId, work } = late;
+    if (toSign.length === 0) return;
     const isOpen = state.kind !== 'closed';
-    // Not over another question: it is answered first.
-    if (isOpen && (works.has(commandId) || asks.length > 0)) return;
-    setLate(null);
-    const isKept =
-      isOpen &&
-      refusals.every((r) => r.commandId !== commandId) &&
-      clashes.every((c) => c.mine.every((q) => q.commandId !== commandId));
-    if (!isKept) say(text('askNotOpened'));
-    else
-      void place?.signFor(work, true).then((is) => {
+    if (isOpen && (asks.length > 0 || toSign.some((w) => works.has(w.commandId)))) return;
+    setToSign([]);
+    const kept = toSign.filter(
+      ({ commandId, isDone }) =>
+        isOpen &&
+        (!isDone ||
+          (refusals.every((r) => r.commandId !== commandId) &&
+            clashes.every((c) => c.mine.every((q) => q.commandId !== commandId)))),
+    );
+    if (kept.length < toSign.length) say(text('askNotOpened'));
+    if (kept.length > 0)
+      void place?.signFor(kept).then((is) => {
         if (!is) say(text('askNotRead'));
       });
-  }, [late, asks, works, refusals, clashes, state, place, say, text]);
+  }, [toSign, asks, works, refusals, clashes, state, place, say, text]);
 
   const [asked] = asks;
   const asksConsent = asked !== undefined && asked.consent !== null;
@@ -164,13 +164,18 @@ export function AskWork({
   };
   const leave = () => {
     setWent(null);
-    setLate(null);
     drop();
     say(charging('nothingRecorded'));
   };
+  const willSign = (isDone: boolean) => {
+    const work = doneWork(words, draft, mouth, consentKind);
+    setToSign((all) => [
+      ...all.filter((w) => w.commandId !== commandId),
+      { commandId, work, isDone },
+    ]);
+  };
   const finish = (charges: Parameters<typeof saver.answer>[1], how: Went | null) => {
-    if (how === 'thenSigns')
-      setLate({ commandId, work: doneWork(words, draft, mouth, consentKind) });
+    if (how === 'thenSigns') willSign(true);
     setWent(null);
     saver.answer(commandId, charges, how !== null);
   };
@@ -180,17 +185,15 @@ export function AskWork({
     else setWent({ commandId, how });
   };
   const signFirst = () => {
-    const work = doneWork(words, draft, mouth, consentKind);
+    willSign(false);
     drop();
     say(text('askNotStarted'));
-    void place?.signFor(work, false).then((is) => {
-      if (!is) say(text('askNotRead'));
-    });
   };
   const signs = (): boolean | 'asking' => {
     if (place === null || place.isDenied) return false;
     if (data !== undefined) return data.mayStart;
-    return place.read.isError && !place.read.isFetching ? false : 'asking';
+    // A reading that failed says nothing against it: the press reads again.
+    return place.read.isError && !place.read.isFetching ? true : 'asking';
   };
   if (consent !== null && answers === null)
     return (

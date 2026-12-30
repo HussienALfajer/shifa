@@ -5,13 +5,14 @@ import { createRandom, generatePhone } from '@shifa/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markHeld } from '../src/clinical/consents/held-mark.ts';
 import { isAnswered } from '../src/clinical/data.ts';
+import { sessionQueryKey } from '../src/session.ts';
 import { TAB_CHANNEL } from '../src/tabs.ts';
 import { must } from './a03-support.ts';
-import { closePage, openPage, routerOf } from './a05d-support.ts';
+import { closePage, openPage, queriesOf, routerOf } from './a05d-support.ts';
 import { VISIT_PAGE } from './a07-visit-support.ts';
 import { FakeConsents, PATIENT_NAME } from './b02-consents-server.ts';
 import { online, openConsents, patientPage, scrolling } from './b02-consents-support.ts';
-import { field, flush } from './render.tsx';
+import { field, flush, type } from './render.tsx';
 import { fakeApi, SESSION } from './support.ts';
 
 const PHONE = generatePhone(createRandom(2026_12_30), 'SY');
@@ -33,39 +34,74 @@ const tell = () => {
   out.postMessage({ type: 'handed', from: 'another tab' });
   out.close();
 };
-/** The visit is open here, and nothing reaches the server when `cut` says so. */
+const KEY = 'shifa:with-patient';
+const front = () => document.dispatchEvent(new Event('visibilitychange'));
+/** The visit is open here; `server.isCut`: nothing reaches the server any more. */
 async function openVisit() {
   const server = new FakeConsents();
   const api = await openConsents(server);
-  const net = { on: true };
-  const { fetch } = api;
-  api.fetch = (request) => (net.on ? fetch(request) : Promise.reject(new TypeError('offline')));
-  return { server, net, sessionId: must(api.session, 'a session').sessionId };
+  return { server, sessionId: must(api.session, 'a session').sessionId };
 }
+/** Closed over an answer that never came: only the mark can have done it. */
+const isClosedUnasked = () => {
+  expect(path()).toBe('/consent');
+  expect(patientPage()).toContain('الجهاز عند مريض يقرأ موافقته');
+  expect(page()).not.toContain(PATIENT_NAME);
+};
 
 describe('a tab that was open before', () => {
   it('hides the clinic when it is told, though the server cannot be asked', async () => {
-    const { server, net, sessionId } = await openVisit();
+    const { server, sessionId } = await openVisit();
     expect(page()).toContain(PATIENT_NAME);
     server.lock('elsewhere');
-    net.on = false;
+    server.isCut = true;
     markHeld(sessionId);
     tell();
     await flush(80);
-    expect(path()).toBe('/consent');
-    expect(patientPage()).toContain('الجهاز عند مريض يقرأ موافقته');
-    expect(page()).not.toContain(PATIENT_NAME);
+    isClosedUnasked();
   });
 
   it('one that slept hides it as it is brought to the front', async () => {
-    const { server, net, sessionId } = await openVisit();
+    const { server, sessionId } = await openVisit();
     server.lock('elsewhere');
-    net.on = false;
+    server.isCut = true;
     markHeld(sessionId);
-    document.dispatchEvent(new Event('visibilitychange'));
+    front();
     await flush(80);
-    expect(path()).toBe('/consent');
-    expect(page()).not.toContain(PATIENT_NAME);
+    isClosedUnasked();
+  });
+
+  it('one of a session that is over does so too, and takes no mark away', async () => {
+    const { server } = await openVisit();
+    server.lock('elsewhere');
+    server.isCut = true;
+    markHeld('a-later-session');
+    const mark = localStorage.getItem(KEY);
+    front();
+    window.dispatchEvent(new Event('focus'));
+    await flush(80);
+    isClosedUnasked();
+    expect(localStorage.getItem(KEY)).toBe(mark);
+  });
+
+  it('hides it again at once when the device goes a second time', async () => {
+    const { server, sessionId } = await openVisit();
+    server.isCut = true;
+    markHeld(sessionId);
+    front();
+    await flush(80);
+    isClosedUnasked();
+    // It came back, and this tab hears so.
+    server.isCut = false;
+    tell();
+    await flush(200);
+    expect(path()).toBe(VISIT_PAGE);
+    server.lock('elsewhere');
+    server.isCut = true;
+    markHeld(sessionId);
+    front();
+    await flush(80);
+    isClosedUnasked();
   });
 
   it('comes back to its page once the server says that the device is back', async () => {
@@ -76,10 +112,10 @@ describe('a tab that was open before', () => {
     await flush(150);
     expect(path()).toBe('/consent');
     server.unlock();
-    localStorage.clear();
     tell();
     await flush(200);
     expect(path()).toBe(VISIT_PAGE);
+    expect(localStorage.getItem(KEY)).toBeNull();
   });
 
   it('a mark that is out of date hides nothing for long, and is gone after it', async () => {
@@ -88,18 +124,26 @@ describe('a tab that was open before', () => {
     window.dispatchEvent(new Event('focus'));
     await flush(200);
     expect(path()).toBe(VISIT_PAGE);
-    expect(localStorage.getItem('shifa:with-patient')).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
   });
 
-  it('neither a message alone nor the mark of another session hides anything', async () => {
-    const { net } = await openVisit();
-    net.on = false;
-    markHeld('another-session');
+  it('a message alone hides nothing', async () => {
+    const { server } = await openVisit();
+    server.isCut = true;
     tell();
     window.dispatchEvent(new Event('focus'));
     await flush(80);
     expect(path()).toBe(VISIT_PAGE);
     expect(page()).toContain(PATIENT_NAME);
+  });
+
+  it('that finds it out from the server leaves the mark for the others', async () => {
+    const { server, sessionId } = await openVisit();
+    server.lock('elsewhere');
+    await queriesOf().invalidateQueries({ queryKey: sessionQueryKey });
+    await flush(150);
+    expect(path()).toBe('/consent');
+    expect(localStorage.getItem(KEY)?.split(' ')[0]).toBe(sessionId);
   });
 });
 
@@ -118,6 +162,25 @@ describe('signing in on a device that went to a patient', () => {
     expect(password().autocomplete).toBe('new-password');
   });
 
+  it('takes both away while it is open, and gives neither back', async () => {
+    remember();
+    await openPage(fakeApi(null), '/sign-in?reason=idle');
+    await type(password(), 'typed before');
+    const before = password();
+    markHeld('a-later-session');
+    front();
+    await flush(20);
+    expect(field(document.body, 'رقم الهاتف').value).toBe('');
+    expect(password().autocomplete).toBe('new-password');
+    expect(password().value).toBe('');
+    // Another field, so nothing the browser filled in stays behind.
+    expect(password()).not.toBe(before);
+    localStorage.clear();
+    front();
+    await flush(20);
+    expect(password().autocomplete).toBe('new-password');
+  });
+
   it('elsewhere both are as they were, and signing in ends it', async () => {
     remember();
     await openPage(fakeApi(null), '/sign-in?reason=idle');
@@ -127,7 +190,7 @@ describe('signing in on a device that went to a patient', () => {
     markHeld('the-session');
     await openPage(fakeApi(SESSION), '/');
     await flush(60);
-    expect(localStorage.getItem('shifa:with-patient')).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
   });
 });
 

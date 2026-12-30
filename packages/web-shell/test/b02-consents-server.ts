@@ -96,6 +96,8 @@ export class FakeConsents {
   shutUntil: string | null = null;
   /** Written, and its answer is lost: how many times. */
   loses = 0;
+  /** How many readings of the list the server cannot answer. */
+  fails = 0;
   /** Nothing reaches the server. */
   isCut = false;
   /** The consent in the hands of the patient, and what became of it. */
@@ -340,6 +342,10 @@ export class FakeConsents {
     if (this.held !== null && !isOpen) return errorAnswer(423, 'with_patient');
     if (this.held === null && path.startsWith('/consent-page'))
       return errorAnswer(409, 'not_with_patient');
+    if (this.fails > 0 && request.method === 'GET' && path.endsWith('/consents')) {
+      this.fails -= 1;
+      return errorAnswer(503, 'unavailable');
+    }
     // The pieces of a file are no words of a consent.
     const isSaid = request.method !== 'GET' && !path.startsWith('/files/');
     const typed = isSaid ? await request.clone().text() : '';

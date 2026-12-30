@@ -112,18 +112,21 @@ export function TextReading({
   title,
   about,
   words,
+  line = null,
   text,
   onClose,
 }: {
   title: string;
   about?: string | undefined;
   words: Pick<Schemas['ConsentWords'], 'title' | 'parts' | 'statement'>;
+  /** The dentist's own, for this patient. */
+  line?: { dentist: string; words: string } | null;
   text: ConsentsText;
   onClose: () => void;
 }) {
   return (
     <Ask title={title} about={about} wide no={text('close')} onClose={onClose} text={text}>
-      <ConsentReading words={words} text={text} />
+      <ConsentReading words={words} line={line} text={text} />
       <p className="m-0 text-heading-sm leading-reading font-semibold">{words.statement}</p>
     </Ask>
   );

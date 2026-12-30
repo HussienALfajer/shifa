@@ -415,8 +415,9 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     const { userId, sessionId, tenantId, branchId } = state.session;
     const next = `${userId}|${sessionId}|${tenantId ?? ''}|${branchId ?? ''}`;
     const changed = identity !== undefined && identity !== next;
-    // Open: should another tab hand the device over next, the patient reads there and not here.
-    if (!isWithPatient(state.session)) noteOpen(state.session);
+    // Open: should another tab hand the device over next, the patient reads there and not here. Only an
+    // answer says so, not a reading that begins: this tab may just have handed it over, unheard.
+    if (event.action.type === 'success' && !isWithPatient(state.session)) noteOpen();
     const rotated = changed && (isMfaRotation(before, state) || isOwnRotation(before, state));
     const previous = before;
     identity = next;

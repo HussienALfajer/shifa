@@ -32,14 +32,14 @@ import { ConsentPaperDialog, PhotoOfPaperDialog } from './paper.tsx';
 import type { ConsentsOf, ConsentWords } from './place.ts';
 import { useConsentsText } from './text.ts';
 import { ConsentViewer } from './viewer.tsx';
-import { isDraft, isSame } from './words.ts';
+import { isDraft, isSame, isSamePlace } from './words.ts';
 
 type Open =
   | {
       readonly kind: 'new';
       readonly picked: readonly string[];
-      /** Work the list does not have: it has what is to be done, and this is done or was declined. */
-      readonly late?: ConsentNeed;
+      /** Works the list does not have: it has what is to be done, and these are done or were declined. */
+      readonly beside?: readonly ConsentNeed[];
     }
   | { readonly kind: 'draft'; readonly consent: Consent; readonly why?: Said }
   | { readonly kind: 'paper' | 'photo' | 'cancel'; readonly consent: Consent }
@@ -50,6 +50,11 @@ type Told =
   | { readonly kind: 'did'; readonly words: string }
   | { readonly kind: 'not'; readonly said: Said };
 
+/** What a consent is wanted for: work that is done, or still to be done. */
+export interface ToSign {
+  readonly work: ConsentNeed;
+  readonly isDone: boolean;
+}
 export interface ConsentsPlace {
   readonly read: ReturnType<typeof useConsentsRead>;
   readonly isDenied: boolean;
@@ -58,8 +63,9 @@ export interface ConsentsPlace {
   /** What the last question ended with. */
   readonly told: Told | null;
   readonly open: (what: Open) => void;
-  /** «وقّع الآن» of a work, `late` once it is recorded as done; false: the consents could not be read. */
-  readonly signFor: (work: ConsentNeed, late: boolean) => Promise<boolean>;
+  /** «وقّع الآن», of all that was asked about together; false: there was no reading of the consents, or
+   * this member may not begin one. */
+  readonly signFor: (works: readonly ToSign[]) => Promise<boolean>;
   /** Something asks how the consents stand, or who may start one. */
   readonly want: () => void;
   /** The clinic's texts, read beside the consents of an open visit: a paper is printed without a
@@ -132,26 +138,36 @@ export function ConsentsHere({
   };
   const place: ConsentsPlace = {
     ...{ read, isDenied: read.error instanceof RecordDenied, words, online, told, open, refetch },
-    signFor: async (work, late) => {
+    signFor: async (works) => {
       setAsked(true);
       const { data: now, isError } = await refetch();
-      if (now === undefined || isError) return false;
-      const isOf = (n: ConsentNeed) => n.recordIds.some((id) => work.recordIds.includes(id));
-      const listed = late ? [] : now.needs.filter(isOf);
-      const needs = listed.length > 0 ? listed : [work];
-      // One begun for it and not signed yet is gone on with: a second beside it would only be left over.
-      const begun = now.consents.find(
-        (c) =>
-          isDraft(c) &&
-          c.allowed.some((a) => a === 'hand_over' || a === 'attach_paper') &&
-          c.items.some((i) => needs.some((n) => isSame(i, n))),
-      );
-      if (begun !== undefined) open({ kind: 'draft', consent: begun });
+      if (now === undefined || isError || !now.mayStart) return false;
       // Not in the list: done already, or its line of a plan was declined and is carried out after all.
+      const wanted = works.flatMap(({ work, isDone }) => {
+        const isOf = (n: ConsentNeed) => n.recordIds.some((id) => work.recordIds.includes(id));
+        const listed = isDone ? [] : now.needs.filter(isOf);
+        return listed.length > 0
+          ? listed.map((need) => ({ need, isBeside: false }))
+          : [{ need: work, isBeside: true }];
+      });
+      // One begun for it and not signed yet is gone on with: a second beside it would only be left over.
+      // What the list does not have is named here in the chart's words, so its place and kind tell it.
+      const begunFor = ({ need, isBeside }: (typeof wanted)[number]) =>
+        now.consents.find(
+          (c) =>
+            isDraft(c) &&
+            c.allowed.some((a) => a === 'hand_over' || a === 'attach_paper') &&
+            c.items.some((i) =>
+              isBeside ? c.kind === need.kind && isSamePlace(i, need) : isSame(i, need),
+            ),
+        );
+      const [begun] = wanted.flatMap((w) => begunFor(w) ?? []);
+      const rest = wanted.filter((w) => begunFor(w) === undefined);
+      if (begun !== undefined && rest.length === 0) open({ kind: 'draft', consent: begun });
       else
         open({
-          ...{ kind: 'new', picked: needs.map(needKey) },
-          ...(listed.length === 0 && { late: work }),
+          ...{ kind: 'new', picked: rest.map((w) => needKey(w.need)) },
+          beside: rest.flatMap((w) => (w.isBeside ? [w.need] : [])),
         });
       return true;
     },
@@ -169,7 +185,9 @@ export function ConsentsHere({
             <NewDialog
               {...shared}
               all={
-                opened.late === undefined ? data : { ...data, needs: [opened.late, ...data.needs] }
+                opened.beside === undefined
+                  ? data
+                  : { ...data, needs: [...opened.beside, ...data.needs] }
               }
               picked={opened.picked}
               onStarted={(consent, why) => {
@@ -210,6 +228,7 @@ export function ConsentsHere({
         const { consent } = opened;
         return (
           <ConsentPaperDialog
+            isMinor={of.isMinor}
             {...shared}
             consent={consent}
             onPrinted={() => {

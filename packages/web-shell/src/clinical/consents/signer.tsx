@@ -18,10 +18,17 @@ export const NOBODY: Signer = { name: '', relation: null, whyNot: null };
 /** `patient`: signs for themselves; `guardian`: for one under eighteen; `other`: for one who cannot. */
 export type SignsAs = 'patient' | 'guardian' | 'other';
 
-export const isNamed = (signer: Signer, as: SignsAs): boolean =>
-  signer.name.trim().length >= NAME.min &&
-  (as === 'patient' || signer.relation !== null) &&
-  (as !== 'other' || signer.whyNot !== null);
+/** The first thing a signature still waits for, in the word that says it; null: nothing. */
+export function missingOf(
+  signer: Signer,
+  as: SignsAs,
+  isSigned: boolean,
+): 'missName' | 'missKin' | 'missWhy' | 'missInk' | null {
+  if (signer.name.trim().length < NAME.min) return 'missName';
+  if (as !== 'patient' && signer.relation === null) return 'missKin';
+  if (as === 'other' && signer.whyNot === null) return 'missWhy';
+  return isSigned ? null : 'missInk';
+}
 
 /** As the routes take it. */
 export const signerOf = ({ name, relation, whyNot }: Signer, as: SignsAs) =>

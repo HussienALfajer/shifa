@@ -2,6 +2,7 @@
 // «The network drops while signing»; design/screens/dental-plans/page*): the device goes to the patient,
 // nothing of the clinic is reached from it, and it comes back by the member's password alone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sessionQueryKey } from '../src/session.ts';
 import { TAB_CHANNEL } from '../src/tabs.ts';
 import { must } from './a03-support.ts';
 import {
@@ -66,6 +67,14 @@ const press = async (name: string) => {
 };
 const path = () => routerOf().state.location.pathname;
 const agree = () => buttonNamed(document, 'أوافق وأوقّع');
+/** `first`: before the server hears of a request. */
+const onRequest = (server: FakeConsents, first: (request: Request) => unknown) => {
+  const answer = server.answer.bind(server);
+  server.answer = async (request) => {
+    await first(request);
+    return answer(request);
+  };
+};
 /** The other tabs are asked first, and are given a moment to answer. */
 const untilHanded = () => flush(650);
 /** «موافقة جديدة» of the first treatment, handed over. */
@@ -149,36 +158,62 @@ describe('the device goes to the patient', () => {
     expect(asks()).not.toContain(DENTIST);
   });
 
-  it('a tab that did not know is told by the answer of whatever it asks', async () => {
+  it('a tab that did not know is told by the answer of what it writes', async () => {
     const server = new FakeConsents();
     await openConsents(server);
-    server.lock('elsewhere');
-    // A read the page makes by itself may be answered so before the press is.
-    const still = () => path() === VISIT_PAGE;
-    if (still()) await inCard('وقّع الآن: قلع، 18');
-    if (still()) await inAsk('رفض المريض');
-    if (still()) await inAsk('سجّل الرفض');
+    await inCard('وقّع الآن: قلع، 18');
+    await inAsk('رفض المريض');
+    // It goes in the moment of the press, so that no reading of the page finds it first.
+    onRequest(server, (request) => {
+      if (request.method === 'POST' && server.held === null) server.lock('elsewhere');
+    });
+    await inAsk('سجّل الرفض');
     await flush(200);
+    expect(server.consents).toEqual([]);
     expect(path()).toBe('/consent');
     expect(patientPage()).toContain('الجهاز عند مريض يقرأ موافقته');
     expect(noDialog()).toBe(true);
+    expect(localStorage.getItem('shifa:with-patient')).not.toBeNull();
   });
 
-  it('a lost answer: the same press finds it handed over already', async () => {
-    const server = new FakeConsents({ consents: [consent()] });
+  /** Handed over, and the answer of that is lost. */
+  const loseIt = async (server: FakeConsents) => {
     await openConsents(server);
     await inCard('أكملها: قلع، 18');
     server.loses = 1;
     await inAsk('سلّم الجهاز للمريض');
     await untilHanded();
-    // The refresh of the session that the press itself causes may have found it first.
-    if (path() === VISIT_PAGE) {
-      expect(asks()).toContain('لم يصل الجواب');
-      await inAsk('سلّم الجهاز للمريض');
-      await untilHanded();
-    }
+  };
+
+  it('a lost answer: the same press finds it handed over already', async () => {
+    const server = new FakeConsents({ consents: [consent()] });
+    // Nothing the page reads by itself is answered meanwhile.
+    const late: (() => void)[] = [];
+    onRequest(server, async (request) => {
+      if (server.held !== null && !request.url.endsWith('/hand-over') && !isLet)
+        await new Promise<void>((resolve) => late.push(resolve));
+    });
+    let isLet = false;
+    await loseIt(server);
+    expect(path()).toBe(VISIT_PAGE);
+    expect(asks()).toContain('لم يصل الجواب');
+    await inAsk('سلّم الجهاز للمريض');
+    await untilHanded();
+    isLet = true;
+    for (const go of late) go();
+    await flush(100);
     expect(path()).toBe('/consent');
     expect(patientPage()).toContain('ما الذي سنفعله');
+  });
+
+  it('a lost answer that the session tells of: the patient reads, and the other tabs know', async () => {
+    const server = new FakeConsents({ consents: [consent()] });
+    await loseIt(server);
+    await queriesOf().invalidateQueries({ queryKey: sessionQueryKey });
+    await flush(200);
+    expect(path()).toBe('/consent');
+    expect(patientPage()).toContain('ما الذي سنفعله');
+    expect(localStorage.getItem('shifa:with-patient')).not.toBeNull();
   });
 
   it('stays with the member while something of theirs is not on the server', async () => {

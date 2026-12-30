@@ -16,6 +16,7 @@ import {
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { fullDate } from '../../appointments/time.ts';
+import { useIsPhone } from '../../auth/media.ts';
 import type { ShellClient } from '../../client.ts';
 import { ViewerRelease } from '../../patient-app/release/issue-part.tsx';
 import { useShell } from '../../providers.tsx';
@@ -33,8 +34,12 @@ import { type Consent, useConsentRead } from './data.ts';
 import { CancelConsentDialog, WithdrawDialog } from './ends.tsx';
 import type { ConsentsOf } from './place.ts';
 import { type ConsentsText, useConsentsText } from './text.ts';
+import { TextReading } from './texts/versions.tsx';
 import { consentStanding, type Standing } from './words.ts';
 
+/** Its patient said no, also where that was cancelled since. */
+const isRefusal = ({ state, signedOn }: Consent) =>
+  state === 'refused' || (state === 'cancelled' && signedOn === null);
 const isLive = ({ state }: Consent) => state === 'signed' || state === 'on_paper';
 
 /** Of its own title: what was signed is told apart from what became of it. */
@@ -92,8 +97,7 @@ function PaperOf({ view, text }: { view: DocumentView; text: ConsentsText }) {
 function Facts({ consent, of }: { consent: Consent; of: ConsentsOf }) {
   const text = useConsentsText(of.patient.sex);
   const { at } = usePlanWords(of.patient);
-  const { items, signedBy, state } = consent;
-  const isRefusal = state === 'refused' || (state === 'cancelled' && consent.signedOn === null);
+  const { items, signedBy } = consent;
   const signer = (): string | null => {
     if (consent.number === null) return null;
     if (signedBy === null) return text('viewOnPhoto');
@@ -115,7 +119,7 @@ function Facts({ consent, of }: { consent: Consent; of: ConsentsOf }) {
           rows: [
             ...row('what', text('viewTreatment'), listed([...new Set(items.map((i) => i.name))])),
             ...row('where', text('viewTooth'), listed(places), 'rtl'),
-            ...row('who', text(isRefusal ? 'viewRefuser' : 'viewSigner'), who),
+            ...row('who', text(isRefusal(consent) ? 'viewRefuser' : 'viewSigner'), who),
             ...row('day', text('viewDay'), day === null ? null : fullDate(day)),
             ...row('with', text('viewWith'), consent.presentName),
             ...(consent.presentName === null
@@ -261,7 +265,9 @@ function Sides({
   const text = useConsentsText(of.patient.sex);
   const plans = usePlanWords(of.patient);
   const online = useOnline();
+  const isPhone = useIsPhone();
   const [asking, setAsking] = useState<Asking>(null);
+  const [reads, setReads] = useState(false);
   const close = () => {
     setAsking(null);
   };
@@ -276,6 +282,8 @@ function Sides({
       onStale(said);
     },
   };
+  const facts = <Facts consent={consent} of={of} />;
+  const words = isRefusal(consent) ? null : consent.text;
   return (
     <>
       {main}
@@ -284,7 +292,18 @@ function Sides({
         className="flex shrink-0 flex-col gap-4 border-t border-border-default bg-bg-surface p-5 md:w-(--shifa-width-80) md:overflow-y-auto md:border-s md:border-t-0"
       >
         <Since consent={consent} text={text} />
-        <Facts consent={consent} of={of} />
+        {/* On a phone what can be done stands first: below the facts nobody would look for it. */}
+        {!isPhone && facts}
+        {words !== null && (
+          <Button
+            startIcon="file-text"
+            onClick={() => {
+              setReads(true);
+            }}
+          >
+            {text('draftRead')}
+          </Button>
+        )}
         {acts}
         {(['withdraw', 'cancel'] as const)
           .filter((a) => consent.allowed.includes(a))
@@ -300,7 +319,21 @@ function Sides({
               {text(a === 'withdraw' ? 'viewWithdraw' : 'viewCancel')}
             </Button>
           ))}
+        {isPhone && facts}
       </aside>
+      {reads && words !== null && (
+        <TextReading
+          title={text('viewPaper')}
+          words={words}
+          line={
+            consent.line === null ? null : { dentist: consent.dentistName, words: consent.line }
+          }
+          text={text}
+          onClose={() => {
+            setReads(false);
+          }}
+        />
+      )}
       {asking === 'withdraw' && <WithdrawDialog {...ask} />}
       {asking === 'cancel' && <CancelConsentDialog {...ask} />}
     </>

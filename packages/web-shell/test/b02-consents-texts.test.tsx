@@ -84,7 +84,7 @@ describe('the list', () => {
     await open(server);
     expect(page()).toContain('يكتب هذه النصوص صاحب العيادة أو طبيب الأسنان');
     expect(hasButton(row('extraction'), 'عدّله: قلع')).toBe(false);
-    expect(hasButton(row('extraction'), 'النسخ السابقة: قلع')).toBe(true);
+    expect(hasButton(row('extraction'), 'النسخ: قلع')).toBe(true);
   });
 
   it('is not opened for who reads no record, and nothing is asked of the server', async () => {
@@ -136,7 +136,7 @@ describe('writing', () => {
     expect(field(dialog(), 'لماذا').value).toBe('فائدة أخرى');
     await inAsk('احفظ النسخة 2');
     expect(words('extraction')).toContain('نص العيادة، نسخة 2');
-    await inRow('extraction', 'النسخ السابقة: قلع');
+    await inRow('extraction', 'النسخ: قلع');
     expect(asks()).toContain('لا تُحذف نسخة');
     expect(asks()).toContain(`${DENTIST}، 03/12/2026 · لم يوقّع عليها أحد`);
     await inAsk('اقرأ النص: نسخة 1');
@@ -192,13 +192,13 @@ describe('putting it away', () => {
   it('leaves the kind without a text, and every version to be read', async () => {
     const server = new FakeConsents();
     await open(server);
-    await inRow('extraction', 'النسخ السابقة: قلع');
+    await inRow('extraction', 'النسخ: قلع');
     await inAsk('أرشف هذا النص');
     expect(server.bodies('/archive')).toMatchObject([{ expectVersion: 1 }]);
     expect(page()).toContain('أُرشف نص «قلع»');
     expect(words('extraction')).toContain('لا نص');
     expect(words('extraction')).toContain('نص العيادة مؤرشف');
-    expect(hasButton(row('extraction'), 'النسخ السابقة: قلع')).toBe(true);
+    expect(hasButton(row('extraction'), 'النسخ: قلع')).toBe(true);
     // What was written before is where the next one begins.
     await inRow('extraction', 'اكتب نص العيادة: قلع');
     expect(field(dialog(), 'لماذا').value).toBe('الفائدة extraction');

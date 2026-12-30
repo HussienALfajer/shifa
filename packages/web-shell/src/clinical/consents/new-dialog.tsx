@@ -29,7 +29,7 @@ type Instead = 'general' | 'paper' | 'write';
 export function NewDialog({
   all,
   picked: first,
-  of: { tenantId, patient },
+  of: { tenantId, patient, isMinor },
   words: { text, plans },
   online,
   onStarted,
@@ -124,12 +124,13 @@ export function NewDialog({
     return of?.shifa ? text('newGeneralShifa') : undefined;
   };
   const which = textLine();
+  const handsWord = text(isMinor ? 'handOverMinor' : 'handOver');
   const okWord = (): string => {
     if (chosen.length === 0) return text('pickFirst');
-    if (!isMissing) return text('handOver');
+    if (!isMissing) return handsWord;
     if (instead === null) return text('pickInstead');
     if (instead === 'paper') return text('attachSigned');
-    return text(instead === 'write' ? 'openTexts' : 'handOver');
+    return instead === 'write' ? text('openTexts') : handsWord;
   };
   const isNothing = all.needs.length === 0;
   const act = () => {
@@ -254,7 +255,7 @@ export function NewDialog({
               onRefuse(startOf(true), names);
             }}
           >
-            {text('refuses')}
+            {text(isMinor ? 'refusesMinor' : 'refuses')}
           </Button>
         </div>
       )}
