@@ -3682,7 +3682,8 @@
             "labCost": null,
             "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
             "addedByMemberId": null,
-            "treatment": null
+            "treatment": null,
+            "teeth": []
           },
           {
             "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d10",
@@ -3706,7 +3707,8 @@
             "labCost": { "currency": "SYP", "minor": "50000" },
             "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
             "addedByMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
-            "treatment": null
+            "treatment": null,
+            "teeth": []
           }
         ],
         "discount": null,
@@ -3782,7 +3784,8 @@
               "labCost": null,
               "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
               "addedByMemberId": null,
-              "treatment": null
+              "treatment": null,
+              "teeth": []
             }
           ],
           "discount": null,
@@ -3856,7 +3859,8 @@
               "labCost": null,
               "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
               "addedByMemberId": null,
-              "treatment": null
+              "treatment": null,
+              "teeth": []
             }
           ],
           "discount": {
@@ -12391,7 +12395,8 @@
                 "labCost": null,
                 "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
                 "addedByMemberId": null,
-                "treatment": "plan"
+                "treatment": "plan",
+                "teeth": [46]
               },
               {
                 "id": "01960000-0000-7000-8000-0000000c0007",
@@ -12413,7 +12418,8 @@
                 "labCost": null,
                 "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
                 "addedByMemberId": null,
-                "treatment": "plan"
+                "treatment": "plan",
+                "teeth": [28]
               }
             ],
             "discount": null,
@@ -12540,6 +12546,7 @@
       "schema": "PlanAccount",
       "body": {
         "planId": "01960000-0000-7000-8000-0000000c000c",
+        "patientCredit": { "currency": "USD", "minor": "0" },
         "parts": [
           {
             "currency": "SYP",
@@ -12970,7 +12977,8 @@
               "labCost": null,
               "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
               "addedByMemberId": "01960000-0000-7000-8000-0000000c0004",
-              "treatment": "plan"
+              "treatment": "plan",
+              "teeth": [46]
             }
           ],
           "discount": null,
