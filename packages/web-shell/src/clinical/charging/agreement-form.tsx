@@ -102,7 +102,7 @@ export function Schedule({
             return (
               <li key={n} className={ROW} data-testid="agreement-row">
                 <DatePicker
-                  className="min-w-0 flex-1 basis-(--shifa-width-37-5)"
+                  className="min-w-0 flex-1 basis-(--shifa-width-37-5) md:max-w-(--shifa-width-60)"
                   label={text('installment', { n })}
                   min={today}
                   value={row.dueDate}
@@ -111,7 +111,7 @@ export function Schedule({
                   }}
                 />
                 <DecimalField
-                  className="w-(--shifa-width-37-5) self-end"
+                  className="w-(--shifa-width-37-5) max-md:self-end"
                   aria-label={text('installmentAmount', { n, currency: symbol })}
                   unit={symbol}
                   scale={2}

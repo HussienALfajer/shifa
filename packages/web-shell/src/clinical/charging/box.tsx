@@ -5,18 +5,21 @@ import type { ReactNode } from 'react';
 export function Box({
   title,
   end,
+  level = 4,
   children,
   'data-testid': testId,
 }: {
   title: string;
   end?: ReactNode;
+  /** Under the title of its page; `3` under the plan's own. */
+  level?: 3 | 4;
   children: ReactNode;
   'data-testid'?: string;
 }) {
   return (
     <Card>
       <section data-testid={testId} className="contents">
-        <CardHeader title={title} headingLevel={4} actions={end} />
+        <CardHeader title={title} headingLevel={level} actions={end} />
         <CardBody className="gap-3">{children}</CardBody>
       </section>
     </Card>

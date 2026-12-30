@@ -16,6 +16,7 @@ import { converted, NoRateError } from './invoice-rules.ts';
 import {
   type BranchMoney,
   balanceOf,
+  dueOf,
   equivalentsWire,
   type InvoiceRow,
   memberNames,
@@ -152,7 +153,8 @@ async function openItems(tx: Tx, open: readonly InvoiceRow[]) {
     number: numberText(r),
     issuedAt: r.issuedAt?.toISOString() ?? null,
     doctor: { name: names.get(r.doctorMemberId) ?? null },
-    total: money(r.currency, r.totalMinor),
+    // What it comes to now: a reduced invoice asks for less than it was issued for.
+    total: money(r.currency, dueOf(r)),
     balance: money(r.currency, balanceOf(r)),
     state: r.state,
     planName: plans.get(r.id) ?? null,

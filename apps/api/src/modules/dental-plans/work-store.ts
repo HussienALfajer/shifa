@@ -78,6 +78,19 @@ export async function worksOf(
   }));
 }
 
+/** The records of these works that stand, each work's own: not those it was planned as. */
+export async function recordsOfWorks(
+  tx: Tx,
+  doneIds: readonly string[],
+): Promise<{ doneId: string; recordId: string }[]> {
+  const { doneId, recordId, held, planned } = dentalDoneRecord;
+  if (doneIds.length === 0) return [];
+  return tx
+    .select({ doneId, recordId })
+    .from(dentalDoneRecord)
+    .where(and(inArray(doneId, [...doneIds]), held, eq(planned, false)));
+}
+
 /** Whether the visit did another work of this service that stands. */
 export async function isDoneBeside(
   tx: Tx,

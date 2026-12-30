@@ -91,6 +91,7 @@ export function ReducedInvoice({
   };
   return (
     <Box
+      level={3}
       data-testid="reduced-invoice"
       title={text('invoiceOne', { number: number ?? '' })}
       end={

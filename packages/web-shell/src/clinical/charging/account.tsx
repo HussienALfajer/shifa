@@ -31,6 +31,7 @@ function PartCard({ part, words: { text, money } }: { part: AccountPart; words: 
   ] as const;
   return (
     <Box
+      level={3}
       data-testid="plan-account-part"
       title={text(`in_${currency}`)}
       end={
@@ -165,7 +166,7 @@ export function Account({
         <PartCard key={part.currency} part={part} words={words} />
       ))}
       {has ? (
-        <Box title={text('planInvoices')}>
+        <Box level={3} title={text('planInvoices')}>
           <ul className={ROWS}>
             {invoices.map((invoice) => (
               <InvoiceRow key={invoice.id} {...{ invoice, words, zone, onOpen }} />

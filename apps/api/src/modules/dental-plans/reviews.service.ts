@@ -13,6 +13,7 @@ import {
   type ReviewRow as ReviewWire,
 } from '@shifa/contracts';
 import { branch, type Tx } from '@shifa/db';
+import { readyNameOf } from '@shifa/dental-plans';
 import { ApiError } from '../../platform/errors.ts';
 import {
   assertBillingDevice,
@@ -33,6 +34,7 @@ import {
   heldCommand,
   plansViewRow,
   rolesIn,
+  saidByRecords,
 } from '../clinical/index.ts';
 import { featureOn } from '../entitlements/index.ts';
 import { type AppChart, appCharts, clinicalChart } from '../patients/index.ts';
@@ -47,7 +49,7 @@ import { unwritten, visibleTo } from './read-lists.ts';
 import { chargeReviewed } from './review-charge.ts';
 import { holdReview, type ReviewOn, reviewNow, waitingReviews } from './reviews-store.ts';
 import { itemPrice, lineFor, listPrice } from './work-prices.ts';
-import { changeWork, chargesOf, endReview } from './work-store.ts';
+import { changeWork, chargesOf, endReview, recordsOfWorks } from './work-store.ts';
 
 type Action = ReviewWire['allowed'][number];
 const isWork = ({ row: { cause } }: ReviewOn) => cause === 'not_charged' || cause === 'no_price';
@@ -171,6 +173,24 @@ export class ReviewsService {
         const { unitPrice, off: less } = lineFor(price, row.units, 'plan');
         amounts.set(row.id, moneyOf(price.currency, unitPrice * BigInt(row.units) - less));
       }
+    }
+    // Nothing of the clinic's list fits them: called as Shifa's ready list does.
+    const bare = shown.filter((r) => r.work && !names.has(r.row.id) && !itemIdOf(r));
+    const records = Map.groupBy(
+      await recordsOfWorks(
+        tx,
+        bare.flatMap(({ work }) => work?.id ?? []),
+      ),
+      (r) => r.doneId,
+    );
+    const said = await saidByRecords(
+      tx,
+      [...records.values()].flat().map((r) => r.recordId),
+    );
+    for (const { row, work } of bare) {
+      const units = (records.get(work?.id ?? '') ?? []).flatMap((r) => said.get(r.recordId) ?? []);
+      const name = readyNameOf(units);
+      if (name !== null) names.set(row.id, name);
     }
     return { amounts, names };
   }

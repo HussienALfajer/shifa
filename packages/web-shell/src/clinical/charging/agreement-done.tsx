@@ -62,7 +62,7 @@ export function AgreementDone({
           {text('agreedText', { invoices: both(worth) })}
         </Callout>
       </div>
-      <Box title={text('leftNow')}>
+      <Box level={3} title={text('leftNow')}>
         <Line icon="wallet-money">
           {next === undefined
             ? text(invoices.some((i) => down(i) > 0n) ? 'downTaken' : 'noDown', {

@@ -167,8 +167,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // owner goes from the home page of every branch to a list of one, and its reception opens home
     // without a connection (A-13-03, clinic-web-a13-home.spec.ts). In the next one a dentist and
     // their assistant record on the teeth (B-01-05, clinic-web-b01-teeth.spec.ts); the next one's dentist
-    // reads the mouth, explains it and sends it (B-01-07, clinic-web-b01-reading.spec.ts). The last
-    // one's writes, offers and prints treatment plans (B-02-03, clinic-web-b02-plans.spec.ts).
+    // reads the mouth, explains it and sends it (B-01-07, clinic-web-b01-reading.spec.ts). The next
+    // one's writes, offers and prints treatment plans (B-02-03, clinic-web-b02-plans.spec.ts), the next
+    // one's sends them to the app (B-02-05, clinic-web-b02-desk.spec.ts), and the last one charges what is
+    // done and agreed (B-02-08, clinic-web-b02-charging.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -247,6 +249,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات شرح الأسنان',
       'عيادة رحلات خطط العلاج',
       'عيادة رحلات إرسال الخطط',
+      'عيادة رحلات التحصيل',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -374,7 +377,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const deskToken = new URL(desk.setupUrl).hash.slice(1);
+    // The B-02-08 journeys' super admin: gives a clinic the dental chart.
+    const chargesPhone = generatePhone(random, 'SY');
+    const charges = await seedSuperAdmin({
+      ...{ authDb, platformDb, phone: chargesPhone, name: person() },
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const chargesToken = new URL(charges.setupUrl).hash.slice(1);
     return {
+      chargesAdmin: { phone: chargesPhone, token: chargesToken },
       deskAdmin: { phone: deskPhone, token: deskToken },
       plansAdmin: { phone: plansPhone, token: plansToken },
       explainAdmin: { phone: explainPhone, token: explainToken },
