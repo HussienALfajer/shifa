@@ -239,13 +239,14 @@ extension PlanWords on AppWords {
     ];
     // Work may be done without a yes of theirs: it is never told as accepted.
     final hasDone = taken.any((item) => item.state == TreatmentState.done);
+    final allDone = taken.every((item) => item.state == TreatmentState.done);
     final isWhole = taken.isEmpty && (over.isEmpty || open.isEmpty);
     return [
       if (taken.isNotEmpty)
         (
           label: switch ((says, hasDone)) {
             (false, false) => patientPlanSumAccepted,
-            (false, true) => patientPlanSumTaken,
+            (false, true) => allDone ? patientPlanSumDone : patientPlanSumTaken,
             (true, true) => patientPlanSumTakenWithNow,
             (true, false) =>
               hasEarlier(plan, draft)

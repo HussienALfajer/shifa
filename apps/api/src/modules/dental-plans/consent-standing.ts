@@ -29,6 +29,9 @@ type Records = Pick<Mouth, 'records'>;
 const kindIn = (said: string | null) => ConsentKind.safeParse(said).data ?? null;
 
 type Birth = Pick<ClinicalChart, 'birthDate'>;
+/** Who signs for a patient under 18 (OD-345). */
+export const GUARDIANS: readonly (string | null)[] = ['father', 'mother', 'guardian'];
+
 /** What a consent did not say yet at a moment that is over. */
 export interface Later {
   /** The refusal or the withdrawal. */
@@ -36,17 +39,21 @@ export interface Later {
   readonly signed: (row: ConsentRow) => boolean;
 }
 /**
- * Whether whoever signed may sign, by the birth date as it is now: it may have been corrected since. Under
- * 18 a guardian does; from 18 on the patient, or another with the reason. A paper whose signer was not
- * typed stands as its photo shows.
+ * How a signature covers by the birth date as it is now, which may have been corrected since; null: it
+ * does not, for under 18 a parent or guardian signs. `adultOn`: the day the patient turns 18, where it
+ * ends: also of a guardian who signed, without a reason, for who turns out to have been 18 by then. A
+ * paper whose signer was not typed stands as its photo shows.
  */
-function maySign(
+function signedFor(
   { signerName, signerRelation, signerReason }: ConsentRow,
   { birth, on }: { readonly birth: Birth; readonly on: string },
-): boolean {
-  if (signerName === null) return true;
-  if (on < signsFrom(birth)) return signerRelation !== null;
-  return signerRelation === null || signerReason !== null;
+): Pick<ConsentGiven, 'adultOn'> | null {
+  const adult = signsFrom(birth);
+  if (on < adult) {
+    return signerName === null || GUARDIANS.includes(signerRelation) ? { adultOn: adult } : null;
+  }
+  const isTheirs = signerName === null || signerRelation === null || signerReason !== null;
+  return { adultOn: isTheirs ? null : adult };
 }
 /** On the day a work was done; a signature that came later counts. */
 const afterDay = (day: string): Later => ({
@@ -97,9 +104,8 @@ export function givenOf(
     if (!['signed', 'on_paper', 'withdrawn'].includes(state) || unseen) return null;
     if (row.signedOn === null || row.signedAt === null || later?.signed(row)) return null;
     const { signedOn: on, signedAt } = row;
-    if (!maySign(row, { birth, on })) return null;
-    const grown = on < signsFrom(birth) ? signsFrom(birth) : null;
-    return { state: 'signed', on, at: signedAt.getTime(), adultOn: grown };
+    const covers = signedFor(row, { birth, on });
+    return covers && { state: 'signed', on, at: signedAt.getTime(), ...covers };
   };
   const last = said();
   return last && { id, kind, ...last, items };

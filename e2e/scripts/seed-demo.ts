@@ -14,7 +14,7 @@ import { consumeSetupLink, expectCall, registerDevice, sessionOf } from '../supp
 import { nextCode } from '../support/totp.ts';
 import type { SeedUrls } from './seed.ts';
 import { type A04Member, seedA04World } from './seed-a04.ts';
-import { command, seedA05World } from './seed-a05.ts';
+import { addMember, command, seedA05World } from './seed-a05.ts';
 import { addSlotDoctor, linkPlatform, openOnline, publish, showDoctor } from './seed-a11.ts';
 import { addQueueDoctor, seedDay } from './seed-demo-day.ts';
 import { seedWaiting } from './seed-demo-waiting.ts';
@@ -42,6 +42,8 @@ export const DEMO_ROLES = [
   'owner-2',
   'dentist',
   'assistant',
+  'dental-owner',
+  'dental-reception',
 ] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
 
@@ -192,7 +194,7 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
     await expectCall(second.page, 200, 'POST', `/appointments/${booking.id}/arrive`, command());
   }
 
-  say('dental clinic: a dentist, an assistant and four mouths');
+  say('dental clinic: a dentist, an assistant, a reception and four mouths');
   const third = await createClinic(DENTAL_CLINIC, 'multi_doctor');
   const keys = new Map<string, string>();
   const dental = await seedTeeth({
@@ -205,6 +207,9 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
       return page;
     },
   });
+  const desk = await addMember(third.page, 'receptionist', dental.branchId);
+  const dentalDesk = await member(desk);
+  await registerDevice(dentalDesk.page, 'جهاز الاستقبال');
 
   const clinic = CLINIC;
   await keep(admin, {
@@ -237,5 +242,12 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
     const key = keys.get(who.id) ?? '';
     await keep(page, { role, clinic: DENTAL_CLINIC, name: who.name, phone: who.phone, key });
   }
+  await keep(third.page, { role: 'dental-owner', clinic: DENTAL_CLINIC, ...third });
+  await keep(dentalDesk.page, {
+    role: 'dental-reception',
+    clinic: DENTAL_CLINIC,
+    ...desk,
+    key: dentalDesk.key,
+  });
   return accounts;
 }

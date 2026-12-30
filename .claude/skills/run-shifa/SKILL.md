@@ -6,7 +6,7 @@ description: Start the whole Shifa product on this computer with demo data (clin
 Needs Docker and Playwright's Chromium. Owner's page: `docs/process/run-the-app.md`.
 
 1. `pnpm app:up` in the background with a long timeout (2 to 4 minutes; safe to repeat). It prints addresses, accounts and the password. Busy ports: `--shift 100`; never stop another program.
-2. `pnpm app:shot <clinic|admin|booking> [<path>] --as <role> [--dark] [--phone] [--out <folder>]`, then Read the picture it names. Roles: admin, owner, doctor, reception, accountant, owner-2, dentist, assistant. No path is the home page; in Git Bash leave out its first slash (`queue/mine`). A line `in the page:` is an error to look into.
+2. `pnpm app:shot <clinic|admin|booking> [<path>] --as <role> [--dark] [--phone] [--out <folder>]`, then Read the picture it names. Roles: admin, owner, doctor, reception, accountant, owner-2, dentist, assistant, dental-owner, dental-reception. No path is the home page; in Git Bash leave out its first slash (`queue/mine`). A line `in the page:` is an error to look into.
 3. Web changes reload by themselves. After a change to the API or a migration: `app:down`, then `app:up` (new data).
 4. To click through: the preview `shifa-clinic-web` (port 5173), or any browser. Second step: `pnpm app:code <role>`.
 5. `pnpm app:down` when done, unless the owner is using it. One stack per computer: "running from" another checkout means all of these refuse; `app:down --other` only when nobody uses it.

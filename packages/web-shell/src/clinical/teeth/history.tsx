@@ -225,7 +225,11 @@ export function History({
                       text={text}
                     >
                       {e.tone === 'done' && e.until === null && (
-                        <KeptWithout recordId={e.record.id} view={view} />
+                        <KeptWithout
+                          record={e.record}
+                          view={view}
+                          beside={view.facts.get(e.event.id)?.byName ?? null}
+                        />
                       )}
                     </Event>
                   ))}

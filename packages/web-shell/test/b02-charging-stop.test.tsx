@@ -205,6 +205,7 @@ describe('a stop of what is charged', () => {
     await ask();
     await chooseOption(page(), 'لماذا؟', 'سبب آخر');
     expect(seen(page().textContent)).toContain('يظهر على الفاتورة لمن يفتحها');
+    expect(seen(page().textContent)).toContain('اكتب السبب أولًا.');
     expect(callsTo(api, `POST ${moneyApi(server.first.id, 'stop')}`)).toBe(0);
   });
 

@@ -27,6 +27,7 @@ import { answerUnsaved } from './branch-change/unsaved-tabs.ts';
 import type { ShellClient } from './client.ts';
 import { followHanding } from './clinical/consents/follow.ts';
 import { forgetReturned, noteOpen } from './clinical/consents/lock.ts';
+import { closeOutside } from './clinical/files/outside.ts';
 import { decideRoute, isWithPatient, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
 import { type AdminPages, adminRoutes } from './router-admin.ts';
@@ -329,6 +330,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     // The session ended mid-way (A-05-13): its empty offline stores go; pending changes stay.
     void closeOfflineStores(queryClient);
     queryClient.clear();
+    closeOutside();
   };
   /** Only the idle limit keeps the page for the same person's return (A-13 criteria 16, 17). */
   const leavePage = (reason: string) => {

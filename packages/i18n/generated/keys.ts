@@ -1875,7 +1875,8 @@ export type ChargingKey =
   | 'waitsPrice'
   | 'waitsReview'
   | 'why'
-  | 'whyHint';
+  | 'whyHint'
+  | 'writeWhy';
 export type ClinicAppKey =
   | 'accountFailed'
   | 'accountFollowers'
@@ -9111,6 +9112,7 @@ export type PatientFileKey =
 export type PatientPlanKey =
   | 'accepted'
   | 'answerFor'
+  | 'arrivedOver'
   | 'arrivedText'
   | 'arrivedTitle'
   | 'askNote'
@@ -9218,6 +9220,7 @@ export type PatientPlanKey =
   | 'sentRestOpen'
   | 'sentSome'
   | 'sentTitle'
+  | 'showChange'
   | 'showNewest'
   | 'showPlan'
   | 'sumAccepted'

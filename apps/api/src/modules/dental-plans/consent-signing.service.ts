@@ -25,11 +25,10 @@ import {
 import { type ClinicalChart, MemberLimit, signsFrom } from '../patients/index.ts';
 import { holdConsent } from './consent-access.ts';
 import { type HowSigned, issueConsent } from './consent-paper.ts';
+import { GUARDIANS } from './consent-standing.ts';
 import { changeConsent, consentOfHandOver, isPhotoTaken, keptConsent } from './consent-store.ts';
 import { ConsentWrites, type ConsentWriting } from './consent-writes.ts';
 import { invalid } from './plan-checks.ts';
-
-const GUARDIANS: readonly (string | null)[] = ['father', 'mother', 'guardian'];
 
 /** Who signs, or 400: a parent or guardian under 18; another person for an adult says why. */
 export function signerOn(

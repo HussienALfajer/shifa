@@ -67,26 +67,35 @@ function keptOf(
   return undefined;
 }
 
-/** What the clinic keeps with work that was done without a consent in order, who did it and when. */
+/**
+ * Of work that is done, that its consent was not in order: as this page was told since it was read, else
+ * as the clinic keeps it, with who did it and when.
+ */
 export function KeptWithout({
-  recordId,
+  record,
   view,
+  beside = null,
 }: {
-  recordId: string;
-  view: Pick<TeethView, 'read'>;
+  record: Pick<ToothHeld, 'id' | 'events'>;
+  /** The member who is named beside it already. */
+  beside?: string | null;
+  view: Pick<TeethView, 'read' | 'wentOn' | 'charged'>;
 }) {
   const place = useConsentsHere();
   const own = useConsentsText();
   const text = place?.words.text ?? own;
   const { read } = view;
-  const kept = read?.withoutConsent.find((w) => w.recordIds.includes(recordId));
+  const told = keptOf(record, view);
+  if (told === 'here') return <Badge tone="warning">{text('keptOffline')}</Badge>;
+  if (told !== undefined) return told && <Mark {...{ word: told, isDone: true, text }} />;
+  const kept = read?.withoutConsent.find((w) => w.recordIds.includes(record.id));
   if (!read || !kept) return null;
   const when = dayClock(kept.at, read.timeZone, read.today);
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       <Mark word={kept.word} isDone text={text} />
       <span className="text-200 leading-body text-text-muted">
-        {kept.byName === null
+        {kept.byName === null || kept.byName === beside
           ? text('keptAt', { when })
           : text('keptBy', { name: kept.byName, when })}
       </span>
@@ -108,10 +117,5 @@ export function RecordConsent({ record, view }: { record: ToothHeld; view: Teeth
     return word === null ? null : <Mark {...{ word, isDone: false, text }} />;
   }
   if (status !== 'done_here') return null;
-  const kept = keptOf(record, view);
-  if (kept === 'here') return <Badge tone="warning">{text('keptOffline')}</Badge>;
-  if (kept !== undefined) {
-    return kept === null ? null : <Mark {...{ word: kept, isDone: true, text }} />;
-  }
-  return <KeptWithout recordId={record.id} view={view} />;
+  return <KeptWithout record={record} view={view} />;
 }

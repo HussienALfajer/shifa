@@ -2,6 +2,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { TotpEnrolStart } from '@shifa/contracts';
 import { damascusDate } from '../scripts/seed-a04.ts';
+import type { DentalPatient } from '../scripts/seed-teeth.ts';
 import { dialog, press } from './charging.ts';
 import { expectCall } from './page.ts';
 import { urls } from './run.ts';
@@ -102,4 +103,21 @@ export async function closedAtOnce(tab: Page, name: string) {
   await expectPatientPage(tab, 'الجهاز عند مريض يقرأ موافقته');
   await expect(tab.locator('body')).not.toContainText(name);
   await tab.close();
+}
+
+/** It is kept with the work: when it was recorded, whenever the tooth is read again. */
+export async function expectKept(page: Page, n: number, word: string) {
+  await page.reload();
+  await page.locator(`[data-tooth="${String(n)}"]`).click();
+  await page.getByRole('button', { name: 'تاريخ السن', exact: true }).click();
+  await expect(page.getByTestId('tooth-history')).toContainText(new RegExp(`${word}\\s*سُجّل \\d`));
+}
+
+/** A visit's teeth, or the plans beside them with what was signed. */
+export async function openVisit(page: Page, { visitId }: DentalPatient, tab: 'teeth' | 'plans') {
+  await page.goto(`${urls().clinic}/visits/${visitId}`);
+  await expect(page.getByTestId('teeth')).toBeVisible();
+  if (tab === 'teeth') return;
+  await page.getByRole('tab', { name: 'الخطط' }).click();
+  await expect(consents(page)).toBeVisible();
 }

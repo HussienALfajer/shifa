@@ -6388,11 +6388,15 @@
       }
     }
   },
-  "patientPlanArrivedText": "وصل إلى العيادة ردك الذي لم نتأكد منه. ما غيّرته بعده لم يُرسل، فراجعه ثم أرسله.",
+  "patientPlanArrivedOver": "ما غيّرته بعده لم يصل إلى العيادة، ولم يعد تغييره ممكنًا من هنا. اتصل بها.",
+  "@patientPlanArrivedOver": {
+    "description": "patientPlan.arrivedOver"
+  },
+  "patientPlanArrivedText": "ما غيّرته بعده لم يصل إلى العيادة. راجعه ثم أرسله.",
   "@patientPlanArrivedText": {
     "description": "patientPlan.arrivedText"
   },
-  "patientPlanArrivedTitle": "وصل ردك الأول",
+  "patientPlanArrivedTitle": "وصل ردك الأول دون تعديلك",
   "@patientPlanArrivedTitle": {
     "description": "patientPlan.arrivedTitle"
   },
@@ -6971,6 +6975,10 @@
   "patientPlanSentTitle": "وصل ردك إلى العيادة",
   "@patientPlanSentTitle": {
     "description": "patientPlan.sentTitle"
+  },
+  "patientPlanShowChange": "راجع ما غيّرته",
+  "@patientPlanShowChange": {
+    "description": "patientPlan.showChange"
   },
   "patientPlanShowNewest": "اعرض الأحدث",
   "@patientPlanShowNewest": {

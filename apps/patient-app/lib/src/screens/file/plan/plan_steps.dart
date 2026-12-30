@@ -98,14 +98,16 @@ class PlanRefusedPage extends ConsumerWidget {
       PlanRefusal.charged => plan.mayAnswer,
       _ => false,
     };
-    final show = isNewer
-        ? words.patientPlanShowNewest
-        : words.patientPlanShowPlan;
+    final show = switch (why) {
+      PlanRefusal.arrived when isNewer => words.patientPlanShowChange,
+      _ => isNewer ? words.patientPlanShowNewest : words.patientPlanShowPlan,
+    };
     final callsFirst = why == PlanRefusal.clinic && phone != null;
     final calls = switch (why) {
       PlanRefusal.clinic ||
       PlanRefusal.expired ||
       PlanRefusal.newerNotSent => true,
+      PlanRefusal.arrived => !isNewer,
       _ => false,
     };
     return AppPage(
@@ -137,7 +139,10 @@ class PlanRefusedPage extends ConsumerWidget {
             text: switch (why) {
               PlanRefusal.changed => words.patientPlanRefusedChanged,
               PlanRefusal.stale => words.patientPlanRefusedStale,
-              PlanRefusal.arrived => words.patientPlanArrivedText,
+              PlanRefusal.arrived =>
+                isNewer
+                    ? words.patientPlanArrivedText
+                    : words.patientPlanArrivedOver,
               PlanRefusal.expired => words.patientPlanRefusedExpired(
                 date: words.planDay(plan.validUntil),
               ),

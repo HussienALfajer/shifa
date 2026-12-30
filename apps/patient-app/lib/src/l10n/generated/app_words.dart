@@ -7008,16 +7008,22 @@ abstract class AppWords {
   /// **'ردك على {treatment}'**
   String patientPlanAnswerFor({required String treatment});
 
+  /// patientPlan.arrivedOver
+  ///
+  /// In ar, this message translates to:
+  /// **'ما غيّرته بعده لم يصل إلى العيادة، ولم يعد تغييره ممكنًا من هنا. اتصل بها.'**
+  String get patientPlanArrivedOver;
+
   /// patientPlan.arrivedText
   ///
   /// In ar, this message translates to:
-  /// **'وصل إلى العيادة ردك الذي لم نتأكد منه. ما غيّرته بعده لم يُرسل، فراجعه ثم أرسله.'**
+  /// **'ما غيّرته بعده لم يصل إلى العيادة. راجعه ثم أرسله.'**
   String get patientPlanArrivedText;
 
   /// patientPlan.arrivedTitle
   ///
   /// In ar, this message translates to:
-  /// **'وصل ردك الأول'**
+  /// **'وصل ردك الأول دون تعديلك'**
   String get patientPlanArrivedTitle;
 
   /// patientPlan.askNote
@@ -7656,6 +7662,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'وصل ردك إلى العيادة'**
   String get patientPlanSentTitle;
+
+  /// patientPlan.showChange
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع ما غيّرته'**
+  String get patientPlanShowChange;
 
   /// patientPlan.showNewest
   ///

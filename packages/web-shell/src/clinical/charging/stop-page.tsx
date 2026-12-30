@@ -139,7 +139,9 @@ export function StopPage({ of, onBack }: { of: MoneyPage; onBack: () => void }) 
   /** What is still to be chosen, said where the button is: the choice may be below the fold. */
   const waitsFor =
     reason.why === ''
-      ? ('chooseWhy' as const)
+      ? reason.reason === 'other'
+        ? ('writeWhy' as const)
+        : ('chooseWhy' as const)
       : excess !== '' && excessAs === null
         ? ('chooseExcess' as const)
         : null;

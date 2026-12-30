@@ -249,6 +249,10 @@ describe('without a connection, of a record that was not among those read', () =
     await offline([signed(given)]);
     expect(noDialog()).toBe(true);
   });
+  it('one signed by who may not sign, which the server gives no last day, is not', async () => {
+    await offline([signed({ ...given, validUntil: null })]);
+    expect(asks()).toContain('لا موافقة على معالجة لبّية');
+  });
   it('one that was used up by the same work before is not', async () => {
     const day = { signedOn: '2026-11-01', on: '2026-11-01' };
     await offline([signed({ ...given, ...day })], '2026-11-20');

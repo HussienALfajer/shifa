@@ -55,9 +55,11 @@ export function fitsOf(branch: Pick<BranchFacts, 'listed'> | null): Fits {
  * «none» too; where none fits, by what it is on the chart.
  */
 const kindIn = (fitting: readonly Fitting[], units: readonly ToothHeld[]): ConsentKind | null =>
-  fitting.length === 0
-    ? kindOfRecords(units)
-    : (fitting.find((f) => f.kind !== null)?.kind ?? null);
+  fitting.length === 0 ? kindOfRecords(units) : (kindsOf(fitting)[0] ?? null);
+/** Those that treatments which fit the same records need, each once. */
+const kindsOf = (fitting: readonly Fitting[]): readonly ConsentKind[] => [
+  ...new Set(fitting.flatMap((f) => f.kind ?? [])),
+];
 export const kindOfUnits = (units: readonly ToothHeld[], fits: Fits): ConsentKind | null =>
   kindIn(fits(units), units);
 
@@ -126,6 +128,14 @@ export function needsOf(
   fits: Fits,
   today: string,
 ): ConsentNeed[] {
+  /** Of no plan: which treatment it will be is not said yet, so one that is signed for is enough. */
+  const loose = (units: readonly ToothHeld[]): Treatment => {
+    const first = ofRecords(units, fits);
+    const isSigned = (t: Treatment) =>
+      t.kind !== null && now.stands({ ...t, kind: t.kind }, today).word === 'signed';
+    const others = kindsOf(fits(units)).map((asked) => ofRecords(units, fits, { asked }));
+    return [first, ...others].find(isSigned) ?? first;
+  };
   const need = (t: Treatment, planName: string | null, day: string): ConsentNeed[] => {
     const { kind } = t;
     if (kind === null) return [];
@@ -147,7 +157,7 @@ export function needsOf(
     ...lines.flatMap(({ plan, line }) => need(ofLine(line, now), plan.kept.row.name, plan.today)),
     ...all.places
       .filter((p) => !p.recordIds.some((id) => taken.has(id)))
-      .flatMap((p) => need(ofRecords(p.units, fits), null, today)),
+      .flatMap((p) => need(loose(p.units), null, today)),
   ];
 }
 
@@ -181,7 +191,10 @@ export function chosenOf(
     const stands = place !== undefined || units.every((u) => u.values.status === 'done_here');
     if (units.length === 0 || !stands) return null;
     for (const u of units) seen.add(u.id);
-    return [ofRecords(units, fits, { work, asked: kind })];
+    const named = ofRecords(units, fits, { work, asked: kind });
+    // «General» for what may be one of several needs is for whichever it turns out to be.
+    const isOpen = !work && kind === 'general' && kindsOf(fits(units)).length > 1;
+    return [isOpen ? { ...named, kind: null } : named];
   });
   return {
     chosen: [

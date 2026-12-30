@@ -80,8 +80,8 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 
 **After the audit of B-02 (2026-12-30)**
 - **What needs a consent is named once.** A treatment whose offer expired was listed by its plan and again by its record, and the paper named the tooth twice: the plan that holds the record says it, else the newest that waits for it.
-- **Work that is done keeps the kind and the name of what was charged**; planned work takes any kind that one of its fitting treatments needs. A consent could be asked for under one kind and begun only under another.
-- **A signature by who may not sign covers nothing**: a minor's own, once the birth date is corrected, and a relation's for an adult without a reason. A paper that does not say who signed stands.
+- **Work that is done keeps the kind and the name of what was charged**; planned work takes any kind that one of its fitting treatments needs, is listed as signed when one of them is, and a general consent for it covers whichever it turns out to be. A consent could be asked for under one kind and begun only under another.
+- **A signature by who may not sign covers nothing**: a minor's own or a sibling's, once the birth date is corrected. A parent's, for who turns out to have been 18, reads as over (`old`). A paper that does not say who signed stands.
 - **Who went on without a consent, and when, is read back**: `Mouth.withoutConsent`, by record, shown in the tooth's history under the work.
 - **A page whose consent was handed over on another tablet** answers `left` with no content, as the contract says, in place of 409: the page then says that there is nothing to sign. Signing it is still 409.
 - **A refusal the patient signed is never sent to the app**, where its row would read as a consent (criterion 16). It stays a document of the chart.

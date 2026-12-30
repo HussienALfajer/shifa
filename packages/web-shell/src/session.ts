@@ -7,6 +7,7 @@ import { forgetRememberedPhone } from './auth/remembered-phone.ts';
 import { forgetReturn, setLeaving } from './branch-change/return-kept.ts';
 import { errorFacts, type ShellClient } from './client.ts';
 import { clearHeldMark, heldMark, noteHeld } from './clinical/consents/held-mark.ts';
+import { closeOutside } from './clinical/files/outside.ts';
 import { isSupport, isWithPatient, type SignInReason } from './guard.ts';
 import { anyOwed, forgetOwed, isOwed, rememberOwed } from './owed-sign-out.ts';
 import { rememberSupportEnd } from './support/state.ts';
@@ -48,8 +49,13 @@ function holding(): (session: SessionView) => void {
   const [mark, reading] = [heldMark(), readingSession()];
   return (session) => {
     if (isSupport(session)) return;
-    if (!isWithPatient(session)) clearHeldMark(mark);
-    else if (reading() === 'current') noteHeld(session.sessionId);
+    if (!isWithPatient(session)) {
+      clearHeldMark(mark);
+      return;
+    }
+    // This may be the first this tab hears of it.
+    closeOutside();
+    if (reading() === 'current') noteHeld(session.sessionId);
   };
 }
 
@@ -293,6 +299,8 @@ export async function signOut(
     setLeaving(undefined);
     if (announce !== 'idle') forgetReturn();
     queryClient.clear();
+    // Whoever comes next to this computer is not to find a patient's file in another tab.
+    closeOutside();
     if (announce !== undefined) announceSignOut(announce);
   }
 }

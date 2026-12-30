@@ -70,7 +70,7 @@ function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): str
   const moved = items
     .filter(({ state, recordIds }) =>
       state === 'done' || state === 'impossible'
-        ? recordIds.some(isPlanned)
+        ? recordIds.every(isPlanned)
         : WAITS.includes(state) && recordIds.length > 0 && !recordIds.some(isPlanned),
     )
     .flatMap((i) => i.recordIds);

@@ -257,6 +257,39 @@ void main() => takeShots([
     () => planApp()..api.answers[planPath] = (500, const {}),
   ),
   Shot(
+    'plan-answered-over',
+    Routes.paper(planId),
+    () => planApp(
+      copy: readOnly('expired', items: all('accepted'), state: 'answered'),
+    ),
+  ),
+  Shot('plan-arrived', Routes.paper(planId), planApp, (tester, app) async {
+    app.api.lost.add('POST $answerPath');
+    await toLast(tester);
+    await press(tester, 'أؤكد ردي');
+    app.api.lost.clear();
+    app.network.joined(true);
+    await press(tester, 'ارجع وعدّل');
+    await pressOf(tester, 'تاج أبيض يغطي السن', 'أقبل');
+    await press(tester, 'راجع ردك وأرسله');
+    app.api.answers['POST $answerPath'] = (
+      409,
+      refusal('stale', {
+        'planCopy': {
+          ...acceptedCopy,
+          'items': changed({
+            root: {'state': 'accepted'},
+            fill: {'state': 'accepted'},
+            clean: {'state': 'declined'},
+            implant: {'state': 'accepted'},
+            bridge: {'state': 'declined'},
+          }),
+        },
+      }),
+    );
+    await press(tester, 'أؤكد ردي');
+  }),
+  Shot(
     'consent-row',
     Routes.file,
     () => fileApp(papers: paperList([paperRow(planId, kind: 'consent')])),

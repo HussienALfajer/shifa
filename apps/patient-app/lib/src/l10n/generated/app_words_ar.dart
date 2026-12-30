@@ -5300,11 +5300,15 @@ class AppWordsAr extends AppWords {
   }
 
   @override
-  String get patientPlanArrivedText =>
-      'وصل إلى العيادة ردك الذي لم نتأكد منه. ما غيّرته بعده لم يُرسل، فراجعه ثم أرسله.';
+  String get patientPlanArrivedOver =>
+      'ما غيّرته بعده لم يصل إلى العيادة، ولم يعد تغييره ممكنًا من هنا. اتصل بها.';
 
   @override
-  String get patientPlanArrivedTitle => 'وصل ردك الأول';
+  String get patientPlanArrivedText =>
+      'ما غيّرته بعده لم يصل إلى العيادة. راجعه ثم أرسله.';
+
+  @override
+  String get patientPlanArrivedTitle => 'وصل ردك الأول دون تعديلك';
 
   @override
   String get patientPlanAskNote =>
@@ -5735,6 +5739,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientPlanSentTitle => 'وصل ردك إلى العيادة';
+
+  @override
+  String get patientPlanShowChange => 'راجع ما غيّرته';
 
   @override
   String get patientPlanShowNewest => 'اعرض الأحدث';

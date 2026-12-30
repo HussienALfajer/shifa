@@ -123,6 +123,11 @@ describe('«تم اليوم» without a consent in order', () => {
     expect(sentTeeth(api).at(-1)).toMatchObject({ consentAnswer: 'went_on' });
     expect(noDialog()).toBe(true);
     expect(seen(recordRow(CANAL).textContent)).toContain('أُنجز دون موافقة');
+    // Its history says it too, before the mouth is read again.
+    await pressIn(document, 'تاريخ السن');
+    await flush(80);
+    const history = document.querySelector('[data-testid="tooth-history"]');
+    expect(seen(history?.textContent ?? '')).toContain('أُنجز دون موافقة');
   });
 
   it('closed, nothing is recorded, and the line says so', async () => {

@@ -53,6 +53,8 @@ const givenIn = (consents: readonly Consent[]): ConsentGiven[] =>
           ? 'signed'
           : null;
     if (said === null || on === null) return [];
+    // The server gave no day for a kind that has one: whoever signed may not sign, and it covers nothing.
+    if (said === 'signed' && validUntil === null && consentMonths(kind) !== null) return [];
     const named = items.map(({ teeth, area }) => ({
       ...{ planItemId: null, recordIds: [], teeth, area, kind },
     }));
