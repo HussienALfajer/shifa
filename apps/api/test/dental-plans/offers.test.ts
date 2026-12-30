@@ -71,7 +71,7 @@ describe('an offer', () => {
     expect(first).toMatchObject({
       ...{ version: 2, state: 'offered', draftOf: null, renewal: null, answersVersion: 0 },
       offer: { validUntil: WEEK },
-      allowed: ['write', 'answer', 'stop'],
+      allowed: ['write', 'answer', 'send', 'stop'],
     });
     expect(first.offer?.number).toMatch(/\d/);
     expect(states(first)).toEqual(['offered', 'offered']);

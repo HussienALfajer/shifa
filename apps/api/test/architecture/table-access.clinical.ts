@@ -72,11 +72,15 @@ const OWNED_BY_PLANS: readonly string[] = [
   'dentalOfferItem',
   'dentalAnswer',
   'dentalAnswerItem',
+  // B-02-04: what came from the app, and which appointment was booked for which treatment
+  'dentalAppAnswer',
+  'dentalItemBooking',
   'auditEvent',
 ];
 
 export const DENTAL_PLANS_EXCEPTIONS: Readonly<Record<string, string>> = {
-  membership: 'read: a plan and an answer name who wrote them (B-02a criteria 4, 12)',
+  membership: 'read: a plan, an answer and who followed it up are named (B-02a criteria 4, 12, 20)',
+  tenant: 'read: the plan in the patient’s app names its clinic (B-02a criterion 17)',
   branch: 'read: an offer ends with its last day in the zone of its branch (B-02a criterion 9)',
 };
 /** The two modules of the clinical side, by what they own. */

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'desk_answer.dart';
 import 'desk_item.dart';
 import 'document_number.dart';
 import 'plan_phase.dart';
@@ -15,8 +16,10 @@ part 'desk_plan.g.dart';
 @JsonSerializable()
 class DeskPlan {
   const DeskPlan({
+    required this.answered,
     required this.answersVersion,
     required this.branchId,
+    required this.dentistMemberId,
     required this.dentistName,
     required this.documentId,
     required this.id,
@@ -32,8 +35,12 @@ class DeskPlan {
   factory DeskPlan.fromJson(Map<String, Object?> json) =>
       _$DeskPlanFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final DeskAnswer? answered;
   final int answersVersion;
   final String branchId;
+  @JsonKey(includeIfNull: true)
+  final String? dentistMemberId;
   final String dentistName;
   final String documentId;
   final String id;

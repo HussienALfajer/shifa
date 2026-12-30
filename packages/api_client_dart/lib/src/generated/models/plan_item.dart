@@ -9,6 +9,7 @@ import 'money.dart';
 import 'mouth_area.dart';
 import 'plan_choice.dart';
 import 'plan_item_action.dart';
+import 'plan_item_booking.dart';
 import 'plan_item_state.dart';
 import 'service_price_source.dart';
 import 'tooth_number.dart';
@@ -20,6 +21,7 @@ part 'plan_item.g.dart';
 class PlanItem {
   const PlanItem({
     required this.allowed,
+    required this.appointment,
     required this.area,
     required this.choice,
     required this.count,
@@ -45,6 +47,8 @@ class PlanItem {
       _$PlanItemFromJson(json);
 
   final List<PlanItemAction> allowed;
+  @JsonKey(includeIfNull: true)
+  final PlanItemBooking? appointment;
   @JsonKey(includeIfNull: true)
   final MouthArea? area;
   @JsonKey(includeIfNull: true)

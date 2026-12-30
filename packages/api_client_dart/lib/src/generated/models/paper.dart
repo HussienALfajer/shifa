@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'my_paper_kind.dart';
 import 'my_paper_state.dart';
+import 'paper_mark.dart';
 
 part 'paper.g.dart';
 
@@ -20,6 +21,7 @@ class Paper {
     required this.isNew,
     required this.kind,
     required this.linkId,
+    required this.mark,
     required this.personId,
     required this.replacedBy,
     required this.state,
@@ -38,6 +40,8 @@ class Paper {
   final bool isNew;
   final MyPaperKind kind;
   final String linkId;
+  @JsonKey(includeIfNull: true)
+  final PaperMark? mark;
   final String personId;
   @JsonKey(includeIfNull: true)
   final String? replacedBy;

@@ -177,7 +177,7 @@ describe('answers from the app', () => {
     const accountant = w.accountant.cookie;
     expect(refusal(await listRaw(w, accountant))).toEqual([403, 'forbidden']);
     expect(refusal(await handleRaw(w, accountant, row?.id ?? ''))).toEqual([403, 'forbidden']);
-    await openBranchLimit(w.world, w.clinic.id);
+    await openBranchLimit(w.world, w.clinic.clinicId);
     const { id: second } = await addBranchViaApi(w.world.app, w.owner, 'فرع تجريبي');
     const there = await activeMember(w.world, w.clinic, [
       { role: 'receptionist', branchId: second },

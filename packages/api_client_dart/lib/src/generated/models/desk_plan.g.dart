@@ -7,8 +7,12 @@ part of 'desk_plan.dart';
 // **************************************************************************
 
 DeskPlan _$DeskPlanFromJson(Map<String, dynamic> json) => DeskPlan(
+  answered: json['answered'] == null
+      ? null
+      : DeskAnswer.fromJson(json['answered'] as Map<String, dynamic>),
   answersVersion: (json['answersVersion'] as num).toInt(),
   branchId: json['branchId'] as String,
+  dentistMemberId: json['dentistMemberId'] as String?,
   dentistName: json['dentistName'] as String,
   documentId: json['documentId'] as String,
   id: json['id'] as String,
@@ -28,8 +32,10 @@ DeskPlan _$DeskPlanFromJson(Map<String, dynamic> json) => DeskPlan(
 );
 
 Map<String, dynamic> _$DeskPlanToJson(DeskPlan instance) => <String, dynamic>{
+  'answered': instance.answered,
   'answersVersion': instance.answersVersion,
   'branchId': instance.branchId,
+  'dentistMemberId': instance.dentistMemberId,
   'dentistName': instance.dentistName,
   'documentId': instance.documentId,
   'id': instance.id,

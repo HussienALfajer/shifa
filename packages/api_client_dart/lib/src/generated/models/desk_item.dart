@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'money.dart';
 import 'mouth_area.dart';
 import 'plan_choice.dart';
+import 'plan_item_booking.dart';
 import 'plan_item_state.dart';
 import 'tooth_number.dart';
 
@@ -15,14 +16,18 @@ part 'desk_item.g.dart';
 @JsonSerializable()
 class DeskItem {
   const DeskItem({
+    required this.appointment,
     required this.area,
     required this.choice,
+    required this.doneOn,
     required this.id,
     required this.minutes,
+    required this.missedAt,
     required this.name,
     required this.phase,
     required this.state,
     required this.teeth,
+    this.before,
     this.net,
   });
 
@@ -30,11 +35,19 @@ class DeskItem {
       _$DeskItemFromJson(json);
 
   @JsonKey(includeIfNull: true)
+  final PlanItemBooking? appointment;
+  @JsonKey(includeIfNull: true)
   final MouthArea? area;
+  @JsonKey(includeIfNull: false)
+  final Money? before;
   @JsonKey(includeIfNull: true)
   final PlanChoice? choice;
+  @JsonKey(includeIfNull: true)
+  final String? doneOn;
   final String id;
   final int minutes;
+  @JsonKey(includeIfNull: true)
+  final DateTime? missedAt;
   final String name;
   @JsonKey(includeIfNull: false)
   final Money? net;

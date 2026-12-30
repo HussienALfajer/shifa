@@ -14,6 +14,7 @@ DentalPlan _$DentalPlanFromJson(Map<String, dynamic> json) => DentalPlan(
       .map((e) => PlanAnswerRow.fromJson(e as Map<String, dynamic>))
       .toList(),
   answersVersion: (json['answersVersion'] as num).toInt(),
+  app: PlanRelease.fromJson(json['app'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   dentist: PlanDentist.fromJson(json['dentist'] as Map<String, dynamic>),
   discountReasonCode: $enumDecodeNullable(
@@ -55,6 +56,7 @@ Map<String, dynamic> _$DentalPlanToJson(DentalPlan instance) =>
       'allowed': instance.allowed,
       'answers': instance.answers,
       'answersVersion': instance.answersVersion,
+      'app': instance.app,
       'branchId': instance.branchId,
       'dentist': instance.dentist,
       'discountReasonCode': instance.discountReasonCode,
@@ -76,6 +78,7 @@ const _$PlanActionEnumMap = {
   PlanAction.write: 'write',
   PlanAction.offer: 'offer',
   PlanAction.answer: 'answer',
+  PlanAction.send: 'send',
   PlanAction.stop: 'stop',
   PlanAction.takeOver: 'take_over',
 };

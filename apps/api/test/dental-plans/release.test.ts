@@ -234,7 +234,11 @@ describe('a new offer', () => {
         ...body.items.filter((i) => i.id !== root),
         {
           ...{ id: randomUUID(), serviceId: w.service.crown_zirconia, phase: 0 },
-          ...{ recordIds: [crown.recordId], choice: null, discount: { kind: 'percent', value: '10' } },
+          ...{
+            recordIds: [crown.recordId],
+            choice: null,
+            discount: { kind: 'percent', value: '10' },
+          },
         },
       ],
     }));
