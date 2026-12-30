@@ -2,10 +2,11 @@
 // again with back-off (1 s, 2 s, …) until it answers; only a 503 (null) means no realtime.
 import { RealtimeToken } from '@shifa/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type RealtimeClientLike, RealtimeProvider } from '../src/realtime/index.ts';
+import { useRealtimeContext } from '../src/realtime/provider.tsx';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -93,6 +94,73 @@ describe('the first token fetch', () => {
     });
     expect(fetchToken).not.toHaveBeenCalled();
     expect(createClient).not.toHaveBeenCalled();
+    await act(async () => {
+      root.unmount();
+      await Promise.resolve();
+    });
+  });
+});
+
+describe('a device of the member that went to a patient (code 3502, B-02-09)', () => {
+  it('this page asks for a new token until it gets one, connects again and reads everything again', async () => {
+    vi.useFakeTimers();
+    let locked = false;
+    const fetchToken = vi.fn(() =>
+      locked ? Promise.reject(new Error('423')) : Promise.resolve(TOKEN),
+    );
+    const clients: Map<string, (ctx: never) => void>[] = [];
+    const heard: string[] = [];
+    function Hears() {
+      const { listen } = useRealtimeContext();
+      useEffect(() => listen((event) => heard.push(event.type)), [listen]);
+      return null;
+    }
+    const root = createRoot(document.createElement('div'));
+    const say = (event: string, ctx?: object) =>
+      act(async () => {
+        clients.at(-1)?.get(event)?.(ctx as never);
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <RealtimeProvider
+            fetchToken={fetchToken}
+            origin="https://clinic.test"
+            createClient={() => {
+              const on = new Map<string, (ctx: never) => void>();
+              clients.push(on);
+              const client = {
+                on: (event: string, fn: (ctx: never) => void) => on.set(event, fn),
+                connect: () => undefined,
+                disconnect: () => undefined,
+              };
+              return client;
+            }}
+          >
+            <Hears />
+          </RealtimeProvider>
+        </QueryClientProvider>,
+      );
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await say('connected');
+    expect([clients.length, heard]).toEqual([1, []]);
+    // Any other end of the connection stays an end.
+    await say('disconnected', { code: 3501 });
+    expect(clients).toHaveLength(1);
+
+    locked = true;
+    await say('disconnected', { code: 3502 });
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(clients).toHaveLength(1);
+    expect(fetchToken.mock.calls.length).toBeGreaterThan(2);
+    locked = false;
+    await act(() => vi.advanceTimersByTimeAsync(35_000));
+    expect(clients).toHaveLength(2);
+    await say('connected');
+    await say('connected');
+    expect(heard).toEqual(['resync']);
     await act(async () => {
       root.unmount();
       await Promise.resolve();

@@ -120,6 +120,16 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .signs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6mm;margin-top:7mm;font-size:.86em}
 .signs span{height:13mm;border-bottom:.25mm solid #1d2a26}
 .made{margin:2mm 0 0;font-size:.78em;color:#5b6a63}
+.signs b{display:block;font-weight:400;font-style:italic}
+.signs img{display:block;height:11mm;max-width:100%;margin-top:-3mm;margin-inline-start:18mm;object-fit:contain;mix-blend-mode:multiply}
+.signs:has(b,img) span{height:auto;min-height:13mm}
+.consent p{line-height:1.6}
+.consent p+p{margin-top:1.5mm}
+.lines.consent{font-size:.86em}
+.lines.consent .risk p{padding-inline-start:4mm}
+.lines.consent .risk p::before{content:"•";float:inline-start;margin-inline-start:-4mm}
+.taken-back{margin-top:2mm;padding:1mm 3mm;border:.4mm solid #96281f;border-radius:1mm;color:#96281f;font-weight:700;font-size:.9em;text-align:center}
+.states{margin:3mm 0 0;font-size:.9em}
 .space{flex:1!important}
 .sign{display:flex;justify-content:flex-end}
 .sign .box{width:58mm;text-align:center;font-size:.9em}

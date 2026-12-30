@@ -17,6 +17,7 @@ export {
   openWhy,
   proveLink,
   setFile,
+  signsFrom,
 } from './account-links.ts';
 export { type AppChart, appCharts, chartForLinks, chartsOfPhone } from './app-charts.ts';
 export { type Birth, birthOf, damascusToday } from './birth.ts';

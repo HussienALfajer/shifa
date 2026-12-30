@@ -165,6 +165,7 @@ export class SessionsService {
             },
           }
         : {}),
+      ...(row.withPatientId === null ? {} : { withPatient: row.withPatientId }),
     });
   }
 
@@ -188,15 +189,17 @@ export class SessionsService {
       principal.branchId,
     );
     const lastActive = row.lastActiveAt ?? row.createdAt;
+    const withPatient = principal.withPatient !== undefined;
     return {
       userId: principal.userId,
       sessionId: row.id,
       platformAdmin: principal.platformAdmin,
       mfa: principal.mfa,
       mfaRequired: mustEnrolMfa(principal),
-      tenantId: principal.tenantId,
-      branchId: principal.branchId,
-      roles: principal.roles
+      // Nothing of the clinic to the patient who holds the device (B-02-09).
+      tenantId: withPatient ? null : principal.tenantId,
+      branchId: withPatient ? null : principal.branchId,
+      roles: (withPatient ? [] : principal.roles)
         .filter((r) => r.role !== 'platform_admin')
         .map((r) => ({
           role: r.role as Exclude<typeof r.role, 'platform_admin'>,
@@ -204,7 +207,7 @@ export class SessionsService {
           branchId: r.branchId,
         })),
       // A-03-07 (criterion 23): the keys the guard would grant now, overrides applied.
-      permissions: this.permissions.keysOf(principal),
+      permissions: withPatient ? [] : this.permissions.keysOf(principal),
       idleMinutes,
       idleExpiresAt: new Date(lastActive.getTime() + idleMinutes * MINUTE_MS).toISOString(),
       // A support session ends with its grant, before 12 hours (A-02-05).
@@ -213,9 +216,10 @@ export class SessionsService {
         : absoluteEnd(row)
       ).toISOString(),
       support: await this.support.view(principal),
-      ...(principal.clinicSuspended === true
+      ...(principal.clinicSuspended === true && !withPatient
         ? { suspended: true, exportAllowed: principal.suspendedOwner !== undefined }
         : {}),
+      ...(withPatient ? { withPatient: true as const } : {}),
     };
   }
 

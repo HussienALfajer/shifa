@@ -22,6 +22,7 @@ import {
   READ_IN_BODY_METADATA,
   SIGNED_IN_METADATA,
   SUPPORT_WRITE_METADATA,
+  WHILE_WITH_PATIENT_METADATA,
 } from './decorators.ts';
 import { findGates, type GatePort } from './gates.ts';
 import {
@@ -34,6 +35,16 @@ import type { RoleGrants } from './roles.ts';
 
 /** The only handler that may carry @SupportSessionWrite: `POST /auth/support/end` (A-02-05). */
 export const SUPPORT_END_HANDLER = 'SupportEndController.end';
+
+/** The only handlers that may carry @WhileWithPatient (B-02-09, spec B-02c criterion 7). */
+export const WITH_PATIENT_HANDLERS: readonly string[] = [
+  'IdentityController.session',
+  'IdentityController.signOut',
+  'ConsentPageController.page',
+  'ConsentPageController.sign',
+  'ConsentPageController.leave',
+  'ConsentPageController.takeBack',
+];
 
 /** Injection token of the role grants (production: PRODUCTION_GRANTS). */
 export const ROLE_GRANTS = Symbol('ROLE_GRANTS');
@@ -67,6 +78,8 @@ export interface AccessAnnotations {
   openWhenSuspended: boolean;
   /** @OpenWhileDeleting (A-11b-04): a patient whose account is being deleted may call it. */
   openWhileDeleting: boolean;
+  /** @WhileWithPatient (B-02-09): answered while a patient holds the device. */
+  whileWithPatient: boolean;
   /** Its contract's `background` (A-13-02): a marked request leaves the session's last activity. */
   background: boolean;
 }
@@ -97,6 +110,7 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     readInBody: flag(READ_IN_BODY_METADATA),
     openWhenSuspended: flag(OPEN_WHEN_SUSPENDED_METADATA),
     openWhileDeleting: flag(OPEN_WHILE_DELETING_METADATA),
+    whileWithPatient: flag(WHILE_WITH_PATIENT_METADATA),
     background:
       reflector.get<Contract | undefined>(CONTRACT_METADATA, handler as never)?.background === true,
   };
@@ -235,6 +249,10 @@ export class AccessCheck implements OnApplicationBootstrap {
         // The one write a support session may make is ending its own grant (A-02-05 review 9).
         if (access.supportWrite && label !== SUPPORT_END_HANDLER) {
           problems.push(`  ${label}: @SupportSessionWrite on a route other than the support end`);
+        }
+        // What a patient reaches with a member's session is these alone.
+        if (access.whileWithPatient && !WITH_PATIENT_HANDLERS.includes(label)) {
+          problems.push(`  ${label}: @WhileWithPatient on a route a patient may not reach`);
         }
         if (
           access.openWhenSuspended &&

@@ -12,7 +12,7 @@ import type {
   WriteTeethRequest,
   WriteTeethResult,
 } from '@shifa/contracts';
-import { clinicalCommand, type KeptToothCharge, type Tx } from '@shifa/db';
+import { clinicalCommand, type Tx } from '@shifa/db';
 import { type Context, type Held, type Mouth, mouthOf, type Subject } from '@shifa/dental-chart';
 import { inArray, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
@@ -32,6 +32,7 @@ import {
 import { AttachmentViews } from './attachment-views.ts';
 import { chartAttachments } from './attachments-store.ts';
 import { auditedRead, keptRecord, mouthViewRow, visibleRecord } from './chart-access.ts';
+import { CONSENTS_PORT, type ConsentsPort } from './consents-port.ts';
 import {
   DENTAL_DIAGNOSIS_LISTS,
   type DentalDiagnosisLists,
@@ -44,6 +45,7 @@ import {
   decideAll,
   isKept,
   keptResult,
+  NOTHING_KEPT,
   newRecords,
   type Refused,
   refusedTeeth,
@@ -58,8 +60,12 @@ import {
   visitMarks,
 } from './teeth-store.ts';
 import { allRecords, authorsOf, type MouthFacts, mouthPart, orderOf } from './teeth-view.ts';
-import { TREATMENT_WORK_PORT, type TreatmentWorkPort } from './treatment-work-port.ts';
-import { type ClinicalWho, readable } from './visit-access.ts';
+import {
+  TREATMENT_WORK_PORT,
+  type TreatmentWorkPort,
+  type WorkKept,
+} from './treatment-work-port.ts';
+import { type ClinicalWho, mayRead, readable } from './visit-access.ts';
 import {
   auditVisit,
   type ClinicalActor,
@@ -110,6 +116,7 @@ export class TeethService {
     @Inject(DENTAL_DIAGNOSIS_LISTS) private readonly lists: DentalDiagnosisLists,
     @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
     @Inject(TREATMENT_WORK_PORT) private readonly work: TreatmentWorkPort,
+    @Inject(CONSENTS_PORT) private readonly consents: ConsentsPort,
   ) {}
 
   /** The mouth of the chart, with what the member may do in `visitId`, where that is of it. */
@@ -140,6 +147,7 @@ export class TeethService {
           timeZone,
           writing,
           diagnosisList: open?.by === 'dentist' ? await liveDentalDiagnoses(tx, this.lists) : null,
+          consents: await this.consents.ofChart(tx, chart.id, (b) => mayRead(who, b)),
           photos: await this.attachments.of(tx, who, chart, photos),
           mayPrint: await this.#mayPrint(tx, who, chart, open?.branchId ?? null),
         },
@@ -213,7 +221,7 @@ export class TeethService {
     const hashOf = (command: ToothCommand) =>
       this.hashes.of([id, { ...command, deviceTime: undefined, ask: undefined }]);
     const start = mouthOf(before, age, merges);
-    const work = await this.work.begin(tx, { who, requestId, row, day }, start);
+    const work = await this.work.begin(tx, { who, requestId, row, chart, day }, start);
     const { decided, events } = decideAll(start, {
       commands,
       hashOf,
@@ -232,13 +240,13 @@ export class TeethService {
     const written = events.map((e): StoredEvent => ({ ...e, writtenBy: userId, writtenAt: at }));
     const actor = { tenantId, userId, requestId, at };
     await insertEvents(tx, tenantId, written);
-    const charged = await work.write(at);
+    const accounted = await work.write(at);
     const sent = new Map(commands.map((c) => [c.commandId, c]));
     const kept = decided.filter(isKept).flatMap((d) => {
       const command = sent.get(d.commandId);
       if (!command) return [];
       const deviceTime = new Date(command.deviceTime);
-      const result = keptResult(hashOf(command), d, charged.get(d.commandId));
+      const result = keptResult(hashOf(command), d, accounted.get(d.commandId));
       const kind = 'teeth_write' as const;
       return [{ tenantId, id: d.commandId, kind, targetId: id, result, userId, deviceTime }];
     });
@@ -256,7 +264,7 @@ export class TeethService {
     // Records the request did not write are read with it (criterion 28 of A-07).
     if (others) await writeView(tx, who, mouthViewRow(who, row.patientId, id, requestId));
     const applied = decided.flatMap((d) =>
-      d.refused ? [] : [{ ...d, charges: charged.get(d.commandId) ?? d.charges ?? [] }],
+      d.refused ? [] : [{ ...d, ...(accounted.get(d.commandId) ?? d.kept ?? NOTHING_KEPT) }],
     );
     return {
       applied: await this.#charged(tx, who, row.branchId, applied),
@@ -275,13 +283,13 @@ export class TeethService {
     tx: Tx,
     who: ClinicalWho,
     branchId: string,
-    applied: readonly (Decided & { readonly charges: readonly KeptToothCharge[] })[],
+    applied: readonly (Decided & WorkKept)[],
   ): Promise<WriteTeethResult['applied']> {
     const sees = who.permissions.holdsIn(who.principal, 'billing.view', branchId);
     const lines = applied.flatMap((d) => d.charges.flatMap((c) => c.lineId ?? []));
     const amounts = sees ? await this.work.amounts(tx, lines) : null;
     return applied.map((d) => ({
-      ...{ commandId: d.commandId, teeth: [...d.teeth], consent: null },
+      ...{ commandId: d.commandId, teeth: [...d.teeth], consent: d.consent },
       charges: d.charges.map((c) => ({
         ...c,
         ...(amounts && { amount: amounts.get(c.lineId ?? '') ?? null }),
@@ -320,6 +328,7 @@ const refusedView = (commandId: string, refused: Refused) => ({
   teeth: [...(refused.teeth ?? [])],
   recordIds: [...(refused.recordIds ?? [])],
   ...(refused.treatments && { treatments: [...refused.treatments] }),
+  ...(refused.consent && { consent: refused.consent.word, consentOn: refused.consent.on }),
 });
 
 /**

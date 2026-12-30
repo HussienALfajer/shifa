@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { papersHtml, printHtml } from '../../print/document-page.ts';
 import { useShell } from '../../providers.tsx';
-import { clinicalResult } from '../data.ts';
+import { clinicalResult, isAnswered } from '../data.ts';
 import { useSameMember } from '../same-member.ts';
 import { papersKey } from './data.ts';
 import { type SentPapers, stateOf, type TodayDocument } from './papers-model.ts';
@@ -57,7 +57,7 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
         body: { commandId: commandOf(`print:${id}`) },
       }),
     );
-    if (result.kind !== 'noAnswer') commands.current.delete(`print:${id}`);
+    if (isAnswered(result)) commands.current.delete(`print:${id}`);
     return result;
   };
 
@@ -106,7 +106,7 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
         body: { commandId: commandOf(what) },
       }),
     );
-    if (result.kind !== 'noAnswer') commands.current.delete(what);
+    if (isAnswered(result)) commands.current.delete(what);
     setBackFailed(result.kind !== 'ok');
     await reread();
     setBusy(false);

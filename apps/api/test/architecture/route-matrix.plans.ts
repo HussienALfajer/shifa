@@ -18,6 +18,9 @@ const billingViewers: MatrixRow = {
 /** `dental.plans.view`, the plans without the chart: the owner, reception and the accountant. */
 const planReaders: MatrixRow = { ...answerTakers, doctor: 403, accountant: 404 };
 
+/** The page a patient signs, with a session that no patient holds. */
+const atPage: MatrixRow = { ...noteReaders, doctor: 409, assistant: 409 };
+
 export const PLAN_ROWS: Matrix = {
   // The owner's treatments and prices; prices belong to every clinic, whatever its packs.
   'GET /billing/services/dental-ready': refused,
@@ -54,12 +57,81 @@ export const PLAN_ROWS: Matrix = {
   // B-02-08: what a row's work may be charged as.
   'GET /billing/reviews/:id/prices': refused,
   'POST /billing/reviews/:id/end': refused,
+  // B-02-09: consents stay readable after the pack ends, with the chart. Nobody of the matrix holds a
+  // device that is with a patient: the page answers 409 to who reads the notes, and the way back to
+  // every member (test/dental-plans/consent-page.test.ts has the locked session).
+  'GET /clinical/patients/:id/consents': noteReaders,
+  'POST /clinical/patients/:id/consents': refused,
+  'GET /clinical/consents/:id': noteReaders,
+  'POST /clinical/consents/:id/hand-over': refused,
+  'POST /clinical/consents/:id/print': refused,
+  'POST /clinical/consents/:id/paper': refused,
+  'POST /clinical/consents/:id/refuse': refused,
+  'POST /clinical/consents/:id/withdraw': refused,
+  'POST /clinical/consents/:id/cancel': refused,
+  'GET /clinical/consent-texts': { ...noteReaders, owner: 200, doctor: 200, assistant: 200 },
+  'PUT /clinical/consent-texts/:kind': refused,
+  'POST /clinical/consent-texts/:kind/archive': refused,
+  'GET /consent-page': atPage,
+  'POST /consent-page/sign': atPage,
+  'POST /consent-page/leave': atPage,
+  'POST /consent-page/return': {
+    ...{ ...atPage, owner: 409, receptionist: 409, accountant: 409, platform_admin: 409 },
+  },
 };
 
 const plan = (part = '') => `/clinical/plans/${randomUUID()}${part}`;
 const write = () => ({ commandId: randomUUID(), expectVersion: 1 });
+const consent = (part = '') => `/clinical/consents/${randomUUID()}${part}`;
+const signer = { name: 'سامر التجريبي', relation: null, whyNotPatient: null };
+const parts = { what: 'أ', benefits: 'ب', risks: 'ج', alternatives: 'د', without: 'ه' };
 
 export const PLAN_SAMPLES: Readonly<Record<string, Sample>> = {
+  'GET /clinical/patients/:id/consents': () => ({ url: chart('consents') }),
+  'POST /clinical/patients/:id/consents': () => ({
+    url: chart('consents'),
+    body: {
+      ...{ commandId: randomUUID(), planItemIds: [], recordIds: [randomUUID()] },
+      ...{ kind: 'extraction', line: null },
+    },
+  }),
+  'GET /clinical/consents/:id': () => ({ url: consent() }),
+  'POST /clinical/consents/:id/hand-over': () => ({ url: consent('/hand-over'), body: write() }),
+  'POST /clinical/consents/:id/print': () => ({ url: consent('/print') }),
+  'POST /clinical/consents/:id/paper': () => ({
+    url: consent('/paper'),
+    body: { ...write(), attachmentId: randomUUID(), signedOn: '2026-12-01', signer: null },
+  }),
+  'POST /clinical/consents/:id/refuse': () => ({
+    url: consent('/refuse'),
+    body: { ...write(), on: '2026-12-01', reason: null, signature: null, signer: null },
+  }),
+  'POST /clinical/consents/:id/withdraw': () => ({
+    url: consent('/withdraw'),
+    body: { ...write(), on: '2026-12-01', reason: null },
+  }),
+  'POST /clinical/consents/:id/cancel': () => ({
+    url: consent('/cancel'),
+    body: { ...write(), reason: 'مصفوفة' },
+  }),
+  'PUT /clinical/consent-texts/:kind': () => ({
+    url: '/clinical/consent-texts/extraction',
+    body: {
+      ...{ commandId: randomUUID(), expectVersion: 0 },
+      ...{ title: 'مصفوفة', parts, statement: 'أوافق' },
+    },
+  }),
+  'POST /clinical/consent-texts/:kind/archive': () => ({
+    url: '/clinical/consent-texts/extraction/archive',
+    body: write(),
+  }),
+  'POST /consent-page/sign': () => ({
+    body: {
+      ...{ commandId: randomUUID(), ...signer },
+      signature: { strokes: [{ points: [40, 90, 160, 40, 280, 120, 420, 60] }] },
+    },
+  }),
+  'POST /consent-page/return': () => ({ body: { password: 'matrix-wrong-password' } }),
   'POST /billing/services/dental': () => ({
     body: {
       commandId: randomUUID(),

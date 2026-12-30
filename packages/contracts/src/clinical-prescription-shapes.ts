@@ -179,7 +179,8 @@ export type Prescription = z.infer<typeof Prescription>;
 
 export const DocumentKind = z
   // `dental_chart`: the mouth on paper (B-01-06); `dental_offer`: a priced offer (B-02-02). Neither is
-  // ever shown in the patient's app.
+  // ever shown in the patient's app. `dental_consent`: a consent to treatment (B-02-09), never in
+  // reception's lists.
   .enum([
     'prescription',
     'sick_leave',
@@ -187,6 +188,7 @@ export const DocumentKind = z
     'referral',
     'dental_chart',
     'dental_offer',
+    'dental_consent',
   ])
   .meta({ id: 'DocumentKind' });
 export type DocumentKind = z.infer<typeof DocumentKind>;

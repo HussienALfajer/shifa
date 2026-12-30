@@ -103,6 +103,12 @@ export const CLINICAL_TABLES = {
   dental_done_record: { kind: 'tenant' },
   dental_charge: { kind: 'tenant' },
   dental_review: { kind: 'tenant' },
+  // B-02-09: the clinic's own texts of consents, a consent (a trigger keeps what it says and every act
+  // on it) with the treatments it names, and how the consent of a work stood when it was done
+  consent_text: { kind: 'tenant', access: 'append-only' },
+  dental_consent: { kind: 'tenant' },
+  dental_consent_item: { kind: 'tenant', access: 'append-only' },
+  dental_done_consent: { kind: 'tenant', access: 'append-only' },
   doctor_phrase: {
     kind: 'global',
     reason:

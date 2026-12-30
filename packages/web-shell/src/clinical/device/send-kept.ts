@@ -4,7 +4,7 @@
 // and before a refusal is believed: another tab may have switched it, and a set of vitals sent then
 // would carry another member's name.
 import type { ShellClient } from '../../client.ts';
-import { type ClinicalResult, clinicalResult } from '../data.ts';
+import { type ClinicalResult, clinicalResult, saysNothing } from '../data.ts';
 import { notTheirs } from '../files/queue-owner.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
 import { draftSender } from '../prescription/data.ts';
@@ -151,8 +151,7 @@ export async function sendWrite(
   if (await notTheirs(api, owner)) return { kind: 'later' };
   const result = await post(api, row);
   if (result.kind === 'ok') return { kind: 'sent' };
-  if (result.kind === 'noAnswer' || result.status === 429 || result.status === 401)
-    return { kind: 'later' };
+  if (result.kind === 'noAnswer' || saysNothing(result.status)) return { kind: 'later' };
   if (await notTheirs(api, owner)) return { kind: 'later' };
   return { kind: 'stopped', problem: TOLD.find((r) => result.reasons.includes(r)) ?? result.code };
 }

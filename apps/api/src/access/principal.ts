@@ -55,6 +55,11 @@ export interface Principal {
    * Every write route answers 403 `support_read_only` and its transactions are READ ONLY.
    */
   support?: SupportGrantRef | undefined;
+  /**
+   * The session's device is with a patient (B-02-09): the hand-over it was locked by. Every route but
+   * those marked `@WhileWithPatient()` answers 423 `with_patient`. Absent = it is not.
+   */
+  withPatient?: string | undefined;
 }
 
 export interface SuspendedOwner {
@@ -115,6 +120,7 @@ export const PrincipalSchema = z
       })
       .optional(),
     support: z.strictObject({ grantId: z.uuid(), expiresAt: z.iso.datetime() }).optional(),
+    withPatient: z.uuid().optional(),
   })
   // A support session: a super admin in a tenant, holding only the synthesised tenant-wide owner
   // role there, no member toggles, the clinic readable even when suspended (criterion 14).
@@ -130,6 +136,8 @@ export const PrincipalSchema = z
         p.roles.every((r) => r.role === 'owner' && r.branchId === null)),
     { path: ['support'] },
   )
+  // A support session never hands a device over: it writes nothing.
+  .refine((p) => p.withPatient === undefined || p.support === undefined, { path: ['withPatient'] })
   .refine((p) => p.clinicSuspended !== true || p.tenantId === null, {
     path: ['clinicSuspended'],
   })

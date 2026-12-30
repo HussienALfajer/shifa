@@ -18,7 +18,14 @@ import { useRef, useState } from 'react';
 import { formatPrice, type WireMoney } from '../../billing/format.ts';
 import { CURRENCY_SYMBOL, useBillingText } from '../../billing/text.ts';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalResult, clinicalKey, clinicalResult, type Visit } from '../data.ts';
+import {
+  type ClinicalResult,
+  clinicalKey,
+  clinicalResult,
+  isAnswered,
+  saysNothing,
+  type Visit,
+} from '../data.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
 
@@ -44,7 +51,7 @@ function refusalWord(result: ClinicalResult<unknown>): ClinicalKey {
     discount_exceeds: 'serviceDiscount',
     own_line: 'serviceOwnLine',
   };
-  return word[result.code] ?? (result.status === 429 ? 'serviceLost' : 'serviceStale');
+  return word[result.code] ?? (saysNothing(result.status) ? 'serviceLost' : 'serviceStale');
 }
 
 function useChoices(tenantId: string, visitId: string, enabled: boolean) {
@@ -199,7 +206,7 @@ export function ServicesCard({
       if (result.kind === 'ok') done();
       else setFailure(refusalWord(result));
       // Refused: the lines on the screen may be older than the server's.
-      return result.kind === 'ok' || (result.kind === 'refused' && result.status !== 429);
+      return isAnswered(result);
     });
     setBusy(false);
   };
@@ -218,7 +225,7 @@ export function ServicesCard({
             body: { commandId, serviceId, quantity: 1 },
           }),
         );
-        if (result.kind !== 'noAnswer') unanswered.current.delete(serviceId);
+        if (isAnswered(result)) unanswered.current.delete(serviceId);
         return result;
       },
       () => {

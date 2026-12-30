@@ -14,6 +14,7 @@ class DocumentMark {
     required this.cancelledAt,
     required this.kind,
     required this.printedAt,
+    required this.withdrawnOn,
   });
 
   factory DocumentMark.fromJson(Map<String, Object?> json) =>
@@ -24,6 +25,8 @@ class DocumentMark {
   final DocumentMarkKind kind;
   @JsonKey(includeIfNull: true)
   final DateTime? printedAt;
+  @JsonKey(includeIfNull: true)
+  final String? withdrawnOn;
 
   Map<String, Object?> toJson() => _$DocumentMarkToJson(this);
 }

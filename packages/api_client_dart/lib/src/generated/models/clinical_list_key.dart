@@ -21,7 +21,9 @@ enum ClinicalListKey {
   @JsonValue('report_wording')
   reportWording('report_wording'),
   @JsonValue('dental_diagnoses')
-  dentalDiagnoses('dental_diagnoses');
+  dentalDiagnoses('dental_diagnoses'),
+  @JsonValue('consent_texts')
+  consentTexts('consent_texts');
 
   const ClinicalListKey(this.json);
 

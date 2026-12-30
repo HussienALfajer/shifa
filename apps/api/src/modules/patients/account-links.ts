@@ -53,6 +53,13 @@ export function adultOn(birth: { birthDate: string; birthDateEstimated: boolean 
   return Number.isNaN(Date.parse(day)) || !isDay(day) ? `${year}-03-01` : day;
 }
 
+/**
+ * The day from which somebody signs for themselves at the clinic; of an estimated date the latest it may
+ * be, for a signature of one under 18 is worth nothing (B-02-09). `adultOn` looks the other way.
+ */
+export const signsFrom = ({ birthDate }: { birthDate: string }): string =>
+  adultOn({ birthDate, birthDateEstimated: false });
+
 /** Under 18 on `today` (Damascus). */
 export const isMinor = (
   birth: { birthDate: string; birthDateEstimated: boolean },

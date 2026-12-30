@@ -113,4 +113,5 @@ export const KIND_TEXT = {
   referral: 'رسالة إحالة',
   dental_chart: 'مخطط الأسنان',
   dental_offer: 'عرض خطة علاج',
+  dental_consent: 'موافقة على علاج',
 } as const;

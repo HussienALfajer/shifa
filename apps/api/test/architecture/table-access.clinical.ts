@@ -80,6 +80,11 @@ const OWNED_BY_PLANS: readonly string[] = [
   'dentalDoneRecord',
   'dentalCharge',
   'dentalReview',
+  // B-02-09: the clinic's texts, consents and what they name, and works done without one
+  'consentText',
+  'dentalConsent',
+  'dentalConsentItem',
+  'dentalDoneConsent',
   'auditEvent',
 ];
 
@@ -89,6 +94,11 @@ export const DENTAL_PLANS_EXCEPTIONS: Readonly<Record<string, string>> = {
   branch: 'read: an offer ends with its last day in the zone of its branch (B-02a criterion 9)',
   invoice:
     'read: which plans wait for an invoice to be paid, so that its currency stays on (B-02b criterion 13)',
+  clinicalDocument: 'read: a consent says the number of its paper (B-02c criterion 8)',
+  attachment:
+    'read: a consent signed on paper holds while its photo is not hidden (B-02c criterion 9)',
+  visit:
+    'read: which work of a chart is done, for what a consent still covers (B-02c criterion 11)',
 };
 /** The two modules of the clinical side, by what they own. */
 export const CLINICAL_SIDE_OWNED = { clinical: CLINICAL_OWNED, 'dental-plans': OWNED_BY_PLANS };
@@ -109,6 +119,7 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
   toothEvent: 'read: whether both charts have something on the teeth (B-01-03)',
   toothMerge: 'a merge keeps which visit’s teeth were whose (B-01-03)',
   dentalPlan: 'a merge moves the other chart’s dental plans to the kept chart (B-02-02)',
+  dentalConsent: 'a merge moves the other chart’s consents, as signed (B-02-09)',
   reportDraft: 'a merge moves the other chart’s open reports to the kept chart (A-08-05)',
 };
 

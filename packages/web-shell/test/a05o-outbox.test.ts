@@ -152,6 +152,14 @@ describe('the upload', () => {
     expect(await outboxCount(db)).toBe(1);
   });
 
+  it('waits while the device is with a patient (423, B-02-09)', async () => {
+    await fill(2);
+    bench.answers[COMMANDS] = () => refusal(423, 'with_patient');
+    expect(await upload(api(), db, options)).toEqual({ kind: 'retry' });
+    expect(await outboxCount(db)).toBe(2);
+    expect(await resultsOf(db)).toHaveLength(0);
+  });
+
   it('backs off from 2 s to 60 s', () => {
     expect([0, 1, 2, 3, 4, 5, 9].map(retryDelay)).toEqual([
       2_000, 4_000, 8_000, 16_000, 32_000, 60_000, 60_000,

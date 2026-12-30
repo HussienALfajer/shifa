@@ -21,6 +21,7 @@ import { BILLING_PATHS } from './openapi.paths.billing.ts';
 import {
   CLINICAL_LIST_PATHS,
   CLINICAL_PATHS,
+  CONSENT_PAGE_PATHS,
   FAVOURITE_PATHS,
   FILE_PATHS,
   PATIENT_APP_PATHS,
@@ -314,6 +315,7 @@ describe('OpenAPI document', () => {
         '/clinic/support-grants/{id}/end',
         ...CLINICAL_PATHS,
         ...COMMISSION_PATHS,
+        ...CONSENT_PAGE_PATHS,
         '/devices',
         ...FILE_PATHS,
         '/health/live',

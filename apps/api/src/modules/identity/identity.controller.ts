@@ -21,6 +21,7 @@ import {
   type Principal,
   Public,
   SignedIn,
+  WhileWithPatient,
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
@@ -58,6 +59,7 @@ export class IdentityController {
 
   @SignedIn()
   @BeforeMfa()
+  @WhileWithPatient()
   @Contract(authSignOut)
   @HttpCode(204)
   @Post('sign-out')
@@ -72,6 +74,7 @@ export class IdentityController {
   /** Before MFA too: the client learns from it what the session still needs. */
   @SignedIn()
   @BeforeMfa()
+  @WhileWithPatient()
   @Contract(authSession)
   @Get('session')
   session(@CurrentPrincipal() principal: Principal): Promise<SessionView> {

@@ -182,7 +182,7 @@ export class AppModule {
           content: clinicalContent,
           patientAppSince: patientApp?.since,
         }),
-        DentalPlansModule.register({ identity }),
+        DentalPlansModule.register({ identity, consentTexts: clinicalContent?.consentTexts }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
         publicPage,

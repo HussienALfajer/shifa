@@ -41,6 +41,7 @@ import {
 } from './release-store.ts';
 import {
   actionsOn,
+  isBarred,
   isReleased,
   mayRelease,
   mayReleaseFiles,
@@ -268,7 +269,7 @@ export class ReleasesService {
       if (!isReleased(document)) throw new ApiError(403, 'forbidden');
       const of = { documentId: id };
       const row = await changeRelease(tx, who, change, command, of, (before) => {
-        if (shown && document.cancelReason === 'wrong_patient') {
+        if (shown && isBarred(document)) {
           throw new ApiError(409, 'already_cancelled');
         }
         return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);

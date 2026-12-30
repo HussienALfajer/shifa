@@ -165,6 +165,7 @@ export class FakeMouth {
       today: TODAY,
       timeZone: ZONE,
       photos: this.photos,
+      consents: [],
       mayPrint: this.mayPrint,
       writing,
       diagnosisList: writing?.by === 'dentist' ? this.list : null,

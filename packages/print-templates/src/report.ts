@@ -123,7 +123,7 @@ export function pieces(paragraph: string): string[] {
   return [...out, rest];
 }
 
-const paragraphs = (text: string): string[] =>
+export const paragraphs = (text: string): string[] =>
   text
     .split(/\n+/u)
     .map((p) => p.trim())

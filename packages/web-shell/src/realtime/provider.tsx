@@ -23,6 +23,12 @@ export interface RealtimeClientLike {
   disconnect(): void;
 }
 
+/**
+ * The member handed one of their devices to a patient (B-02-09). The server cuts all of their connections,
+ * which it cannot tell apart: this page asks for a token again, and gets one unless it is that device.
+ */
+const WITH_PATIENT = 3502;
+
 export type RealtimeClientFactory = (
   url: string,
   token: string,
@@ -136,8 +142,9 @@ export function RealtimeProvider({
             }, jittered(delay));
           }),
       );
-    first(1000)
-      .then((first) => {
+    const open = (again: boolean) => {
+      let missed = again;
+      return first(1000).then((first) => {
         if (cancelled || !first) return;
         client = createClient(
           socketUrl(origin ?? location.origin, first.url),
@@ -146,12 +153,16 @@ export function RealtimeProvider({
         );
         client.on('connected', () => {
           nowLive(true);
+          // What was said in between was not heard.
+          if (missed) emit({ type: 'resync' });
+          missed = false;
         });
         client.on('connecting', () => {
           nowLive(false);
         });
-        client.on('disconnected', () => {
+        client.on('disconnected', (ctx: { code?: number } | undefined) => {
           nowLive(false);
+          if (ctx?.code === WITH_PATIENT && !cancelled) begin(true);
         });
         client.on('publication', (ctx: { data: unknown }) => {
           const parsed = StaffSignal.safeParse(ctx.data);
@@ -161,10 +172,14 @@ export function RealtimeProvider({
           if (ctx.wasRecovering === true && ctx.recovered !== true) emit({ type: 'resync' });
         });
         client.connect();
-      })
-      .catch(() => {
+      });
+    };
+    const begin = (again: boolean) => {
+      open(again).catch(() => {
         // No token (refused, offline): no connection; the hooks poll.
       });
+    };
+    begin(false);
     return () => {
       cancelled = true;
       if (retry) clearTimeout(retry);

@@ -15,7 +15,8 @@ const Cursor = z.string().min(1).max(500);
 
 export const MyPaperKind = z
   // `teeth`: the mouth (B-01-06), answered only to an app that says in `x-shifa-app` that it is new
-  // enough to know it. So is `plan` (B-02-04), a dental plan that was offered.
+  // enough to know it. So is `plan` (B-02-04), a dental plan that was offered, and
+  // `consent` (B-02-09), a consent signed at the clinic, whose withdrawn one is marked in its file.
   .enum([
     'prescription',
     'sick_leave',
@@ -25,6 +26,7 @@ export const MyPaperKind = z
     'attachment',
     'teeth',
     'plan',
+    'consent',
   ])
   .meta({ id: 'MyPaperKind' });
 export type MyPaperKind = z.infer<typeof MyPaperKind>;

@@ -12,13 +12,19 @@ const FOLDERS: Readonly<Partial<Record<StoredPurposeName, string>>> = {
   attachment: 'attachments',
   document: 'documents',
   plan_signature: 'plan-signatures',
+  consent_signature: 'consent-signatures',
   expense_photo: 'expense-photos',
   logo: 'branding',
   signature: 'branding',
   stamp: 'branding',
 };
 const PLAIN: readonly StoredPurposeName[] = ['expense_photo', 'logo', 'signature', 'stamp'];
-const CLINICAL: readonly StoredPurposeName[] = ['attachment', 'document', 'plan_signature'];
+const CLINICAL: readonly StoredPurposeName[] = [
+  'attachment',
+  'document',
+  'plan_signature',
+  'consent_signature',
+];
 /** What an owner may take: patients' files need the right to read the clinical record. */
 export const purposesOf = (clinical: boolean): readonly StoredPurposeName[] =>
   clinical ? [...CLINICAL, ...PLAIN] : PLAIN;
@@ -68,7 +74,17 @@ const CLINICAL_ABOUT = sql`
     join dental_offer o on o.tenant_id = a.tenant_id and o.id = a.offer_id
     join dental_plan d on d.tenant_id = a.tenant_id and d.id = a.plan_id
     join patient p on p.tenant_id = d.tenant_id and p.id = d.patient_id
-   where a.tenant_id = current_tenant_id() and a.signature_file_id is not null`;
+   where a.tenant_id = current_tenant_id() and a.signature_file_id is not null
+  union all
+  select c.signature_file_id::text, p.file_number::text,
+         concat_ws(' ', p.given_name, p.father_name, p.family_name),
+         'stored_file.purpose/consent_signature',
+         d.year::text || '-' || lpad(d.sequence::text, 6, '0'),
+         to_char(d.issued_at at time zone 'UTC', 'YYYY-MM-DD')
+    from dental_consent c
+    join clinical_document d on d.tenant_id = c.tenant_id and d.id = c.document_id
+    join patient p on p.tenant_id = c.tenant_id and p.id = c.patient_id
+   where c.tenant_id = current_tenant_id() and c.signature_file_id is not null`;
 
 const PLAIN_ABOUT = sql`
   select h.file_id::text as file_id, null::text as file_number, null::text as patient,

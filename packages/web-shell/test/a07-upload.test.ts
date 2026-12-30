@@ -240,6 +240,8 @@ describe('one file on its way', () => {
       [errorAnswer(500, 'internal'), { kind: 'later', afterMs: null }],
       [new Response('<html>', { status: 403 }), { kind: 'later', afterMs: null }],
       [errorAnswer(401, 'unauthorized'), { kind: 'signedOut' }],
+      // In a patient's hands (B-02-09): not a try of the file.
+      [errorAnswer(423, 'with_patient'), { kind: 'lost' }],
     ];
     for (const [answer, outcome] of answers) {
       server.before = () => answer;

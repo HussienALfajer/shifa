@@ -133,6 +133,19 @@ export const plansViewRow = (
     ...(planId === undefined ? {} : { planId }),
   });
 
+/** The same of its consents, all of them or one (B-02-09); `page`: by the patient, on the page they sign. */
+export const consentsViewRow = (
+  who: ClinicalWho,
+  chartId: string,
+  requestId: string,
+  consentId?: string,
+  part: 'consents' | 'consent_page' = 'consents',
+): ReadAudit =>
+  readRow(who, chartId, requestId, 'dental.chart_viewed', {
+    part,
+    ...(consentId === undefined ? {} : { consentId }),
+  });
+
 function readRow(
   who: ClinicalWho,
   chartId: string,

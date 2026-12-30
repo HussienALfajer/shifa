@@ -16,7 +16,7 @@ afterAll(async () => {
   await service.stop();
 });
 
-const OVER = { kind: 'over', printedAt: null, cancelledAt: null } as const;
+const OVER = { kind: 'over', printedAt: null, cancelledAt: null, withdrawnOn: null } as const;
 const PAPERS: readonly [string, () => ReturnType<typeof offerPage>, number][] = [
   ['a4-offer', () => offerPage(drawn()), 1],
   ['a4-offer-over', () => offerPage(drawn(), { mark: OVER }), 1],

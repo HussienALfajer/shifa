@@ -77,6 +77,13 @@ export const session = pgTable(
      * owner sees it. No foreign key (the grant is a tenant row); null for every other session.
      */
     supportGrantId: uuid('support_grant_id'),
+    /**
+     * The device is with a patient (B-02-09, spec B-02c criterion 6): the hand-over of the consent they
+     * read. Every route but a few answers 423 until the member's password. No foreign key (the consent
+     * is a tenant row); null for every other session.
+     */
+    withPatientId: uuid('with_patient_id'),
+    withPatientAt: at('with_patient_at'),
   },
   (t) => [
     index('session_user_id_idx').on(t.userId),

@@ -31,6 +31,9 @@ describe('the start-up check of chart foreign keys', () => {
       // A-08-03: issued documents move; the chart one was issued on stays named
       'clinical_document_from_patient_fk',
       'clinical_document_patient_fk',
+      // B-02-09: consents move; the chart one was signed on stays named
+      'dental_consent_from_patient_fk',
+      'dental_consent_patient_fk',
       // B-02-02: dental plans move; the chart one was made on stays named
       'dental_plan_from_patient_fk',
       'dental_plan_patient_fk',

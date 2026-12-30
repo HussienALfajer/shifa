@@ -60,6 +60,7 @@ import '../models/approval_request.dart';
 import '../models/approve_statement_request.dart';
 import '../models/approve_verification_request.dart';
 import '../models/archive_branch_preview.dart';
+import '../models/archive_consent_text_request.dart';
 import '../models/area.dart';
 import '../models/attach_context.dart';
 import '../models/attach_request.dart';
@@ -85,6 +86,7 @@ import '../models/calendar_month.dart';
 import '../models/calendar_week.dart';
 import '../models/call_log.dart';
 import '../models/cancel_appointment_request.dart';
+import '../models/cancel_consent_request.dart';
 import '../models/cancel_document_request.dart';
 import '../models/cancel_my_appointment_request.dart';
 import '../models/cancelled_appointment.dart';
@@ -152,8 +154,17 @@ import '../models/confirm_booking_request.dart';
 import '../models/confirm_history_item_request.dart';
 import '../models/confirm_identity.dart';
 import '../models/confirm_my_appointment.dart';
+import '../models/consent.dart';
 import '../models/consent_code.dart';
 import '../models/consent_code_request.dart';
+import '../models/consent_kind.dart';
+import '../models/consent_kind_texts.dart';
+import '../models/consent_on_paper_request.dart';
+import '../models/consent_page.dart';
+import '../models/consent_print.dart';
+import '../models/consent_signed.dart';
+import '../models/consent_texts.dart';
+import '../models/consent_write_request.dart';
 import '../models/copy_bundle_request.dart';
 import '../models/correct_vitals_request.dart';
 import '../models/count_request.dart';
@@ -184,6 +195,7 @@ import '../models/dental_plan.dart';
 import '../models/desk_plans.dart';
 import '../models/device_key.dart';
 import '../models/device_ref.dart';
+import '../models/device_returned.dart';
 import '../models/diagnosis.dart';
 import '../models/diagnosis_search_request.dart';
 import '../models/diagnosis_search_result.dart';
@@ -345,6 +357,7 @@ import '../models/patient_balance.dart';
 import '../models/patient_chart.dart';
 import '../models/patient_command.dart';
 import '../models/patient_consent.dart';
+import '../models/patient_consents.dart';
 import '../models/patient_count.dart';
 import '../models/patient_doctors.dart';
 import '../models/patient_family.dart';
@@ -478,6 +491,7 @@ import '../models/refund_preview.dart';
 import '../models/refund_preview_request.dart';
 import '../models/refund_request.dart';
 import '../models/refund_result.dart';
+import '../models/refuse_consent_request.dart';
 import '../models/register_device_request.dart';
 import '../models/release.dart';
 import '../models/remind_follow_ups.dart';
@@ -505,6 +519,7 @@ import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
 import '../models/restore_message_wordings.dart';
 import '../models/resume_whats_app.dart';
+import '../models/return_device_request.dart';
 import '../models/return_verification_request.dart';
 import '../models/reverse_payout_request.dart';
 import '../models/review_booking_request.dart';
@@ -517,6 +532,7 @@ import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
 import '../models/room_order_request.dart';
 import '../models/safe_deposit_request.dart';
+import '../models/save_consent_text_request.dart';
 import '../models/save_device.dart';
 import '../models/save_health.dart';
 import '../models/save_health_sharing.dart';
@@ -576,11 +592,13 @@ import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
+import '../models/sign_consent_request.dart';
 import '../models/sign_in_birth_year.dart';
 import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
 import '../models/signing_image_kind.dart';
 import '../models/similar_charts.dart';
+import '../models/start_consent_request.dart';
 import '../models/start_paper_request.dart';
 import '../models/start_upload_request.dart';
 import '../models/start_voice_pack_request.dart';
@@ -689,6 +707,7 @@ import '../models/whats_app_test.dart';
 import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
 import '../models/window_voice_report.dart';
+import '../models/withdraw_consent_request.dart';
 import '../models/withdraw_plan_request.dart';
 import '../models/withdraw_summary_request.dart';
 import '../models/write_teeth_request.dart';
@@ -1555,6 +1574,67 @@ abstract class CoreClient {
     @Body() required ChangeClinicDrugRequest body,
   });
 
+  /// The texts of the six kinds of consent: the clinic’s own and Shifa’s
+  @GET('/clinical/consent-texts')
+  Future<ConsentTexts> consentTexts();
+
+  /// Write the clinic’s own text of a kind: its next version
+  @PUT('/clinical/consent-texts/{kind}')
+  Future<ConsentKindTexts> consentTextSave({
+    @Path('kind') required ConsentKind kind,
+    @Body() required SaveConsentTextRequest body,
+  });
+
+  /// Stop offering the clinic’s own text of a kind; its versions stay
+  @POST('/clinical/consent-texts/{kind}/archive')
+  Future<ConsentKindTexts> consentTextArchive({
+    @Path('kind') required ConsentKind kind,
+    @Body() required ArchiveConsentTextRequest body,
+  });
+
+  /// One consent (audited)
+  @GET('/clinical/consents/{id}')
+  Future<Consent> consentGet({@Path('id') required String id});
+
+  /// A consent made by mistake, by its own dentist: it covers nothing
+  @POST('/clinical/consents/{id}/cancel')
+  Future<Consent> consentCancel({
+    @Path('id') required String id,
+    @Body() required CancelConsentRequest body,
+  });
+
+  /// Hand the device to the patient: the whole session answers `with_patient` from now on
+  @POST('/clinical/consents/{id}/hand-over')
+  Future<void> consentHandOver({
+    @Path('id') required String id,
+    @Body() required ConsentWriteRequest body,
+  });
+
+  /// «موقّعة على الورق»: the photo of the signed paper and the day; it gets its number
+  @POST('/clinical/consents/{id}/paper')
+  Future<Consent> consentOnPaper({
+    @Path('id') required String id,
+    @Body() required ConsentOnPaperRequest body,
+  });
+
+  /// The page with empty lines, to be signed by hand (audited)
+  @POST('/clinical/consents/{id}/print')
+  Future<ConsentPrint> consentPrint({@Path('id') required String id});
+
+  /// «رفض المريض», signed or not
+  @POST('/clinical/consents/{id}/refuse')
+  Future<Consent> consentRefuse({
+    @Path('id') required String id,
+    @Body() required RefuseConsentRequest body,
+  });
+
+  /// The patient takes a signed consent back; the document stays, marked
+  @POST('/clinical/consents/{id}/withdraw')
+  Future<Consent> consentWithdraw({
+    @Path('id') required String id,
+    @Body() required WithdrawConsentRequest body,
+  });
+
   /// The dental treatments a plan can hold in a branch, with its prices
   @GET('/clinical/dental-services')
   Future<PlanTreatments> clinicalDentalServices({
@@ -1678,6 +1758,17 @@ abstract class CoreClient {
   Future<AttachmentSummary> clinicalAttach({
     @Path('id') required String id,
     @Body() required AttachRequest body,
+  });
+
+  /// The treatments of a chart that need a consent, and its consents
+  @GET('/clinical/patients/{id}/consents')
+  Future<PatientConsents> patientConsents({@Path('id') required String id});
+
+  /// Start a consent: its text, treatments and teeth are frozen now
+  @POST('/clinical/patients/{id}/consents')
+  Future<Consent> consentStart({
+    @Path('id') required String id,
+    @Body() required StartConsentRequest body,
   });
 
   /// A chart’s history (writes one `clinical.chart_viewed` audit row)
@@ -2203,6 +2294,26 @@ abstract class CoreClient {
     @Path('memberId') required String memberId,
     @Path('month') required StatementMonth month,
     @Body() required PayoutPreviewRequest body,
+  });
+
+  /// What the patient reads, in a session locked for them (audited)
+  @GET('/consent-page')
+  Future<ConsentPage> consentPage();
+
+  /// «لا أريد التوقيع الآن»; the session stays locked
+  @POST('/consent-page/leave')
+  Future<void> consentPageLeave();
+
+  /// The member takes the device back with their password
+  @POST('/consent-page/return')
+  Future<DeviceReturned> consentPageReturn({
+    @Body() required ReturnDeviceRequest body,
+  });
+
+  /// The signature: issues the numbered document
+  @POST('/consent-page/sign')
+  Future<ConsentSigned> consentPageSign({
+    @Body() required SignConsentRequest body,
   });
 
   /// Register this reception device (or bind one registered before) to the session
@@ -3382,7 +3493,7 @@ abstract class CoreClient {
     @Body() required SearchClinicalListRequest body,
   });
 
-  /// Record a version’s clinical review, once
+  /// Record a version’s clinical review, once; of a consent’s texts, once for each profession
   @POST('/platform/clinical-lists/{key}/versions/{version}/review')
   Future<ClinicalListVersion> platformClinicalListReview({
     @Path('key') required ClinicalListKey key,

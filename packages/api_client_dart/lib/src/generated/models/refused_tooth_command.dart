@@ -22,6 +22,7 @@ class RefusedToothCommand {
     required this.teeth,
     required this.tooth,
     this.consent,
+    this.consentOn,
     this.treatments,
   });
 
@@ -32,6 +33,8 @@ class RefusedToothCommand {
   final String commandId;
   @JsonKey(includeIfNull: false)
   final ConsentStanding? consent;
+  @JsonKey(includeIfNull: false)
+  final String? consentOn;
   @JsonKey(includeIfNull: true)
   final ToothImpossible? reason;
   final List<String> recordIds;

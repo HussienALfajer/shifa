@@ -16,8 +16,10 @@ const KIND_SWITCH = {
   referral: 'referral',
   // Its way to the patient is the mouth itself (teeth-release.service.ts).
   dental_chart: null,
-  // The app shows a plan's offer in B-02-09, with a switch of its own.
+  // Its way is the plan (plan-release.service.ts).
   dental_offer: null,
+  // By a press alone (spec B-02c criterion 16).
+  dental_consent: null,
 } as const satisfies Record<DocumentKind, keyof PatientAppKinds | null>;
 
 export type AppSetupRow = typeof patientAppSetup.$inferSelect;

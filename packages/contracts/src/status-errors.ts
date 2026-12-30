@@ -15,6 +15,7 @@ export const STATUS_ERRORS: Readonly<Record<number, { code: ErrorCode; message: 
   413: { code: 'payload_too_large', message: 'Payload too large' },
   414: { code: 'uri_too_long', message: 'URI too long' },
   415: { code: 'unsupported_media_type', message: 'Unsupported media type' },
+  423: { code: 'with_patient', message: 'The device is with the patient' },
   422: { code: 'unprocessable_entity', message: 'Unprocessable entity' },
   429: { code: 'too_many_requests', message: 'Too many requests' },
   500: { code: 'internal_error', message: 'Internal server error' },

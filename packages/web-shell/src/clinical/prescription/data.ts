@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { ShellClient } from '../../client.ts';
 import { useShell } from '../../providers.tsx';
-import { clinicalKey, clinicalResult } from '../data.ts';
+import { clinicalKey, clinicalResult, saysNothing } from '../data.ts';
 import type { AckAnswer, DraftAnswer } from './draft-saver.ts';
 import type { Seen } from './draft-types.ts';
 import type { Dose, Drug, SaveRequest } from './model.ts';
@@ -156,9 +156,6 @@ export function useUsualDose(tenantId: string) {
 export const sameDrug = (a: Pick<Drug, 'source' | 'id'>, b: Pick<Drug, 'source' | 'id'>) =>
   a.source === b.source && a.id === b.id;
 
-/** 429 and a session the shell renews or ends say nothing about the draft: it goes again. */
-const passing = (status: number) => status === 429 || status === 401;
-
 export const draftSender =
   (api: Api, id: string) =>
   async (body: SaveRequest): Promise<DraftAnswer> => {
@@ -166,7 +163,7 @@ export const draftSender =
       api.PUT('/clinical/prescriptions/{id}', { params: { path: { id } }, body }),
     );
     if (result.kind === 'ok') return { kind: 'saved', prescription: result.value };
-    if (result.kind === 'noAnswer' || passing(result.status)) return { kind: 'none' };
+    if (result.kind === 'noAnswer' || saysNothing(result.status)) return { kind: 'none' };
     const { prescription } = result.error;
     if (result.code === 'stale' && prescription) return { kind: 'stale', prescription };
     return { kind: 'refused', closed: result.status !== 400 };

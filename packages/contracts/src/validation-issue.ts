@@ -261,6 +261,15 @@ export const ValidationIssueReason = z
     'empty_plan',
     'guardian_needed',
     'signature_short',
+    // consents (B-02-09): treatments that need texts of several kinds, or of another; no signature, or
+    // too small a one; a photo that is not of this chart, or was hidden, or is the paper of another consent; a part of a text left empty;
+    // a cancelling without its reason
+    'one_kind',
+    'empty_signature',
+    'photo_missing',
+    'photo_used',
+    'missing_part',
+    'reason_needed',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

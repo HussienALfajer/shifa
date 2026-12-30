@@ -159,6 +159,9 @@ export const ShiftOverlap = z
   .meta({ id: 'ShiftOverlap' });
 export type ShiftOverlap = z.infer<typeof ShiftOverlap>;
 
+/** What there is where a kind of consent has no text: with 409 `no_text` (B-02-09). */
+export const ConsentOffer = z.enum(['general', 'paper', 'write']).meta({ id: 'ConsentOffer' });
+
 /** A planned record of the chart and the plan that holds it: with 409 `record_held` (B-02-02). */
 export const HeldRecord = z
   .object({ recordId: z.uuid(), planId: z.uuid(), planName: z.string() })

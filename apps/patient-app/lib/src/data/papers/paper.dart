@@ -85,9 +85,9 @@ class Paper {
   /// From a row of the list as the server sent it. A kind that came after
   /// this version is a paper too: it never costs the patient the others.
   factory ofJson(Map<String, Object?> json) {
-    if (_isListed(json)) return Paper.of(api.Paper.fromJson(json));
-    final kind = isKnown(json) ? PaperKind.consent : PaperKind.unknown;
-    return Paper.of(api.Paper.fromJson(asAttachment(json)))._as(kind);
+    if (isKnown(json)) return Paper.of(api.Paper.fromJson(json));
+    return Paper.of(api.Paper.fromJson(asAttachment(json)))
+        ._as(PaperKind.unknown);
   }
 
   /// [json] read as an attachment, whose fields every kind has; its mark and
@@ -99,13 +99,9 @@ class Paper {
     'mark': null,
   };
 
-  static bool _isListed(Map<String, Object?> json) =>
-      api.MyPaperKind.values.any((kind) => kind.json == json['kind']);
-
-  /// Whether this version knows the kind of a paper the server sent. The
-  /// server names consents from B-02-09 on: the generated client does not.
+  /// Whether this version knows the kind of a paper the server sent.
   static bool isKnown(Map<String, Object?> json) =>
-      _isListed(json) || json['kind'] == PaperKind.consent.name;
+      api.MyPaperKind.values.any((kind) => kind.json == json['kind']);
 
   /// The same paper of [kind].
   Paper _as(PaperKind kind) => Paper(
@@ -276,12 +272,12 @@ class OpenedPaper {
 
   /// From what the server sent, or the phone kept of it.
   factory ofJson(Map<String, Object?> json) {
-    if (Paper._isListed(json)) {
+    if (Paper.isKnown(json)) {
       return OpenedPaper._of(api.PaperDetail.fromJson(json), null);
     }
     return OpenedPaper._of(
       api.PaperDetail.fromJson(Paper.asAttachment(json)),
-      Paper.isKnown(json) ? PaperKind.consent : PaperKind.unknown,
+      PaperKind.unknown,
     );
   }
 
@@ -409,6 +405,7 @@ PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
   api.MyPaperKind.attachment => PaperKind.attachment,
   api.MyPaperKind.teeth => PaperKind.teeth,
   api.MyPaperKind.plan => PaperKind.plan,
+  api.MyPaperKind.consent => PaperKind.consent,
 };
 
 PlanMark? _markOf(api.PaperMark? mark) => switch (mark) {

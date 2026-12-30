@@ -17,12 +17,13 @@ import { z } from 'zod';
 import { userNames } from '../billing/index.ts';
 import { isDentist } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
+import { ConsentsNow, consentsOfLines } from './consent-standing.ts';
 import { type PlanMember, seesPrices } from './plan-access.ts';
 import { allowedOn, deskAllowedOn } from './plan-allowed.ts';
 import { type PlanInApp, plansInApp } from './plan-app.ts';
 import { bookingsOf, type ItemBooking, NOT_BOOKED } from './plan-bookings.ts';
 import type { PlanLine, PricedDraft } from './plan-lines.ts';
-import type { PlanNow } from './plan-state.ts';
+import type { ChartPlans, PlanNow } from './plan-state.ts';
 import { type AnswerView, answersOf } from './plans-store.ts';
 
 export const moneyOf = (currency: Currency, minor: bigint): Money => ({
@@ -58,18 +59,24 @@ const itemOf = (
   line: PlanLine,
   prices: boolean,
   allowed: PlanItem['allowed'],
+  consent: PlanItem['consent'],
   { appointment }: ItemBooking = NOT_BOOKED,
 ): PlanItem => ({
   ...shownOf(line),
   ...{ serviceId: line.serviceId, plain: line.plain, recordIds: [...line.recordIds] },
-  ...{ count: line.count, per: line.per, doneOn: line.doneOn, allowed, appointment },
+  ...{ count: line.count, per: line.per, doneOn: line.doneOn, allowed, appointment, consent },
   charged: line.charged && { ...line.charged },
   ...(prices ? amountsOf(line) : {}),
 });
 
-const draftView = ({ stored, lines, all }: PricedDraft, prices: boolean): PlanDraft => ({
+type Consents = ReadonlyMap<string, PlanItem['consent']>;
+const draftView = (
+  { stored, lines, all }: PricedDraft,
+  prices: boolean,
+  consents: Consents,
+): PlanDraft => ({
   phases: stored.phases,
-  items: lines.map((l) => itemOf(l, prices, [])),
+  items: lines.map((l) => itemOf(l, prices, [], consents.get(l.id) ?? null)),
   ...(prices ? { totals: totalsIn(all), totalDiscounts: stored.totalDiscounts } : {}),
   discountReasonCode: prices ? (stored.approval?.reason ?? null) : null,
 });
@@ -98,22 +105,26 @@ function planView(
     answers,
     inApp,
     bookings,
+    consents,
   }: {
     dentist: Dentist;
     names: Map<string, string>;
     answers: AnswerView[];
     inApp: PlanInApp;
     bookings: ReadonlyMap<string, ItemBooking>;
+    consents: Record<'lines' | 'draft' | 'renewal', Consents>;
   },
 ): DentalPlan {
   const { row, offer } = now.kept;
   const prices = seesPrices(member.who, row.branchId);
   const allowed = allowedOn(member, now, chart, inApp);
   const nameOf = (userId: string) => names.get(userId) ?? null;
-  const first = offer === null ? now.draft && draftView(now.draft, prices) : null;
+  const first = offer === null ? now.draft && draftView(now.draft, prices, consents.draft) : null;
   const offered = offer && {
     phases: offer.phases.map((name) => ({ name })),
-    items: now.lines.map((l) => itemOf(l, prices, allowed.item(l), bookings.get(l.id))),
+    items: now.lines.map((l) =>
+      itemOf(l, prices, allowed.item(l), consents.lines.get(l.id) ?? null, bookings.get(l.id)),
+    ),
     ...(prices
       ? { totals: totalsIn(now.lines), totalDiscounts: Discounts.parse(offer.discounts) }
       : {}),
@@ -132,8 +143,8 @@ function planView(
       documentId: offer.documentId,
     },
     answersVersion: row.answersVersion,
-    draftOf: offer && now.draft && draftView(now.draft, prices),
-    renewal: now.renewal && draftView(now.renewal, prices),
+    draftOf: offer && now.draft && draftView(now.draft, prices, consents.draft),
+    renewal: now.renewal && draftView(now.renewal, prices, consents.renewal),
     answers: answers.map(({ at, offerNumber, how, recordedBy, guardian, items }) => ({
       ...{ at: at.toISOString(), offerNumber, how, byName: nameOf(recordedBy), guardian, items },
     })),
@@ -150,11 +161,13 @@ function planView(
   };
 }
 
+/** The chart and what is recorded in its mouth, as `ChartPlans` read them. */
+export type OnChart = Pick<ChartPlans, 'chart' | 'records'>;
 /** The plans with the names in them, for a caller that has written the row of the read. */
 export async function planViews(
   tx: Tx,
   member: PlanMember,
-  chart: ClinicalChart,
+  { chart, records }: OnChart,
   plans: readonly PlanNow[],
 ): Promise<DentalPlan[]> {
   const ids = plans.map((p) => p.kept.row.id);
@@ -165,28 +178,40 @@ export async function planViews(
     ...answers.map((a) => a.recordedBy),
     ...plans.map((p) => p.kept.row.stoppedBy),
   ]);
+  const consentsNow = await ConsentsNow.read(tx, chart, records);
   const dentists = new Map<string, Dentist>();
   for (const { kept } of plans) {
     const { dentistMemberId: id } = kept.row;
     if (!dentists.has(id)) dentists.set(id, await dentistNamed(tx, id));
   }
+  const consents = new Map<string, Record<'lines' | 'draft' | 'renewal', Consents>>();
+  for (const { kept, lines, draft, renewal, today } of plans) {
+    const wordsOf = (of: readonly PlanLine[] = []) => consentsOfLines(tx, consentsNow, of, today);
+    consents.set(kept.row.id, {
+      ...{ lines: await wordsOf(lines), draft: await wordsOf(draft?.lines) },
+      renewal: await wordsOf(renewal?.lines),
+    });
+  }
   return plans.map((now) => {
     const { id, dentistMemberId } = now.kept.row;
     const dentist = dentists.get(dentistMemberId);
     const inApp = apps.get(id);
-    if (!dentist || !inApp) throw new Error('a plan without its dentist or its release');
+    const said = consents.get(id);
+    if (!dentist || !inApp || !said) throw new Error('a plan without its dentist or its release');
     const of = answers.filter((a) => a.planId === id);
-    return planView(member, chart, now, { dentist, names, answers: of, inApp, bookings });
+    return planView(member, chart, now, {
+      ...{ dentist, names, answers: of, inApp, bookings, consents: said },
+    });
   });
 }
 
 export async function planOne(
   tx: Tx,
   member: PlanMember,
-  chart: ClinicalChart,
+  on: OnChart,
   plan: PlanNow,
 ): Promise<DentalPlan> {
-  const [view] = await planViews(tx, member, chart, [plan]);
+  const [view] = await planViews(tx, member, on, [plan]);
   if (!view) throw new Error('a plan and no view of it');
   return view;
 }

@@ -5,14 +5,18 @@
 // for a while, so that the bytes sent are those whose hash the head said.
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Frozen, type Paper, type PaperDetail, type RxLineContent } from '@shifa/contracts';
+import {
+  Frozen,
+  type PageData,
+  type Paper,
+  type PaperDetail,
+  type RxLineContent,
+} from '@shifa/contracts';
 import {
   attachment,
   clinicalDocument,
-  membership,
   patientRelease,
   releaseOpening,
-  roleAssignment,
   type Tx,
   visit,
 } from '@shifa/db';
@@ -23,11 +27,15 @@ import { describeError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { PdfRenderer } from '../print/index.ts';
 import { DEFAULT_TIME_ZONE, wallClockOf } from '../scheduling/index.ts';
+import { doctorsOf } from './app-paper-names.ts';
 import { changesOf, mouthsOf, sentBefore } from './app-paper-versions.ts';
+import { CONSENTS_PORT, type ConsentsPort } from './consents-port.ts';
 import { owePdf, pdfsOf } from './document-copies-store.ts';
-import { cancelledMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
+import { DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { type DocumentRow, findDocument, numberOf } from './documents-store.ts';
+import { endedMark } from './offer-papers.ts';
+import { OFFERS_PORT, type OffersPort } from './offers-port.ts';
 import { PLAN_PAPERS_PORT, type PlanPapersPort, type ReaderWhyNot } from './plan-papers-port.ts';
 import type { ReleaseRow } from './release-store.ts';
 
@@ -50,6 +58,14 @@ export type PaperBody = Pick<
 const KEPT_MS = 15 * 60_000;
 const KEPT_MAX = 30;
 
+const APP_KINDS = {
+  prescription: 'prescription',
+  sick_leave: 'sick_leave',
+  medical_report: 'report',
+  referral: 'referral',
+  dental_consent: 'consent',
+} as const;
+
 const dayOf = (at: Date): string => wallClockOf(at, DEFAULT_TIME_ZONE).date;
 
 interface MarkedCopy {
@@ -68,6 +84,8 @@ export class AppPapers {
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
     @Inject(PLAN_PAPERS_PORT) private readonly plans: PlanPapersPort,
+    @Inject(OFFERS_PORT) readonly offers: OffersPort,
+    @Inject(CONSENTS_PORT) readonly consents: ConsentsPort,
   ) {}
 
   /** The papers of these releases that are shown, in no order. */
@@ -115,6 +133,7 @@ export class AppPapers {
       tx,
       rows.map((r) => r.doctorMemberId),
     );
+    const back = await this.consents.withdrawn(tx, [...of.keys()]);
     return rows.flatMap((row) => {
       // Never released (the database refuses them): the mouth and a plan have ways of their own.
       if (row.kind === 'dental_chart' || row.kind === 'dental_offer') return [];
@@ -123,9 +142,11 @@ export class AppPapers {
       const next = rows.find((r) => r.replacesDocumentId === row.id);
       const head: Head = {
         ...base(release),
-        kind: row.kind === 'medical_report' ? 'report' : row.kind,
+        kind: APP_KINDS[row.kind],
         doctorName: names.get(row.doctorMemberId) ?? null,
         date: dayOf(row.issuedAt),
+        // The app keeps what it opened until this says that its file has another: the marked one.
+        editedAt: back.get(row.id)?.at.toISOString() ?? null,
         state: row.state === 'cancelled' ? 'cancelled' : 'valid',
         replacedBy: next && row.state === 'cancelled' ? releaseIn(of, next.id).id : null,
       };
@@ -264,20 +285,21 @@ export class AppPapers {
       if (!about) throw new Error('an attachment without its file');
       return { ...none, file: { ...about, canShare: true } };
     }
-    const { row, about } = await run(async (tx) => {
+    const { row, mark, about } = await run(async (tx) => {
       const row = await documentOf(tx, release);
-      if (row.state === 'cancelled') return { row, about: undefined };
+      const mark = await endedMark(tx, this, row);
+      if (mark) return { row, mark, about: undefined };
       const fileId = (await pdfsOf(tx, [row.id])).get(row.id);
       const about =
         fileId === undefined ? undefined : (await this.files.heads(tx, [fileId])).get(fileId);
       if (!about) await owePdf(tx, { tenantId: scope.tenantId, documentId: row.id, at });
-      return { row, about };
+      return { row, mark, about };
     });
     const { lines } = Frozen.parse(row.content).content;
     const body = { ...none, number: numberOf(row), lines: lines.map(lineOf) };
     const pending = { mime: 'application/pdf', sha256: null, bytes: null } as const;
-    if (row.state === 'cancelled') {
-      const bytes = await this.#tryMarked(scope, run, row);
+    if (mark) {
+      const bytes = await this.#tryMarked(scope, run, row, mark);
       const made = bytes && { sha256: hashOf(bytes), bytes: bytes.length };
       return { ...body, file: { ...pending, ...made, canShare: false } };
     }
@@ -296,12 +318,13 @@ export class AppPapers {
       return this.files.attached(scope, await run((tx) => fileOfAttachment(tx, attachmentId)));
     }
     if (release.documentId === null) return null;
-    const { row, fileId } = await run(async (tx) => {
+    const { row, mark, fileId } = await run(async (tx) => {
       const row = await documentOf(tx, release);
-      return { row, fileId: (await pdfsOf(tx, [row.id])).get(row.id) };
+      const mark = await endedMark(tx, this, row);
+      return { row, mark, fileId: (await pdfsOf(tx, [row.id])).get(row.id) };
     });
-    if (row.state === 'cancelled') {
-      return { bytes: await this.#markedCopy(scope, run, row), mime: 'application/pdf' };
+    if (mark) {
+      return { bytes: await this.#markedCopy(scope, run, row, mark), mime: 'application/pdf' };
     }
     if (fileId === undefined) {
       this.pdfs.nudge(scope);
@@ -310,9 +333,14 @@ export class AppPapers {
     return this.files.kept(scope, fileId);
   }
 
-  async #tryMarked(scope: RequestScope, run: Run, row: DocumentRow): Promise<Buffer | null> {
+  async #tryMarked(
+    scope: RequestScope,
+    run: Run,
+    row: DocumentRow,
+    mark: Mark,
+  ): Promise<Buffer | null> {
     try {
-      return await this.#markedCopy(scope, run, row);
+      return await this.#markedCopy(scope, run, row, mark);
     } catch (err) {
       const { tenantId } = scope;
       this.#log.warn(
@@ -323,28 +351,29 @@ export class AppPapers {
     }
   }
 
-  #markedCopy(scope: RequestScope, run: Run, row: DocumentRow): Promise<Buffer> {
+  #markedCopy(scope: RequestScope, run: Run, row: DocumentRow, mark: Mark): Promise<Buffer> {
     const now = Date.now();
     for (const [key, { until }] of this.#marked) if (until <= now) this.#marked.delete(key);
-    const key = `${scope.tenantId}/${row.id}`;
+    const key = `${scope.tenantId}/${row.id}/${mark.kind}`;
     const kept = this.#marked.get(key);
     if (kept) return kept.bytes;
     const [oldest] = this.#marked.keys();
     if (this.#marked.size >= KEPT_MAX && oldest !== undefined) this.#marked.delete(oldest);
-    const bytes = this.#mark(scope, run, row);
+    const bytes = this.#mark(scope, run, row, mark);
     this.#marked.set(key, { bytes, until: now + KEPT_MS });
     // One that failed is made again at the next read.
     bytes.catch(() => this.#marked.delete(key));
     return bytes;
   }
 
-  async #mark(scope: RequestScope, run: Run, row: DocumentRow): Promise<Buffer> {
-    const page = await run((tx) => pageOf(tx, row, cancelledMark(row)));
+  async #mark(scope: RequestScope, run: Run, row: DocumentRow, mark: Mark): Promise<Buffer> {
+    const page = await run((tx) => pageOf(tx, row, mark));
     const images = await this.pictures.forPaper(scope, picturesOf(row, page));
     return this.renderer.render(page, images);
   }
 }
 
+type Mark = NonNullable<PageData['mark']>;
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 type Base = (release: ReleaseRow) => Omit<Head, 'kind' | 'doctorName' | 'date'>;
 const hashOf = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
@@ -384,28 +413,6 @@ async function openedBy(
     releases
       .filter((r) => rows.some((o) => o.id === r.id && o.version === r.version))
       .map((r) => r.id),
-  );
-}
-
-/** The members' own names; with `doctors`, only of those who are doctors in the clinic. */
-async function doctorsOf(
-  tx: Tx,
-  memberIds: readonly string[],
-  only?: 'doctors',
-): Promise<Map<string, string>> {
-  if (memberIds.length === 0) return new Map();
-  const ids = [...new Set(memberIds)];
-  const members = await tx
-    .select({ id: membership.id, name: membership.displayName })
-    .from(membership)
-    .where(inArray(membership.id, ids));
-  if (only === undefined) return new Map(members.map((m) => [m.id, m.name]));
-  const doctors = await tx
-    .selectDistinct({ id: roleAssignment.membershipId })
-    .from(roleAssignment)
-    .where(and(inArray(roleAssignment.membershipId, ids), eq(roleAssignment.role, 'doctor')));
-  return new Map(
-    members.filter((m) => doctors.some((d) => d.id === m.id)).map((m) => [m.id, m.name]),
   );
 }
 

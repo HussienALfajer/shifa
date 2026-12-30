@@ -10,6 +10,7 @@ import { ServicePriceSource } from './billing-services.ts';
 import { DocumentNumber } from './clinical-prescription-shapes.ts';
 import { PatientAppAccount, Release } from './clinical-release-shapes.ts';
 import { MouthArea, ToothDetail, ToothItem, ToothNumber } from './clinical-teeth-shapes.ts';
+import { PlanItemConsent } from './dental-consent-shapes.ts';
 import { PlanChoice, PlanItemBooking, PlanPhase } from './dental-plan-copy.ts';
 import { PlanTreatment, TreatmentPer } from './dental-services.ts';
 import { HeldRecord } from './error-shapes.ts';
@@ -64,6 +65,8 @@ export const PlanItem = z
     ...shown,
     /** The invoice its line is on; null: not charged (B-02-07). */
     charged: PlanItemCharged.nullable(),
+    /** Null: it needs none (B-02-09). */
+    consent: PlanItemConsent.nullable(),
     serviceId: z.uuid(),
     /** What the patient reads. */
     plain: z.string(),

@@ -74,6 +74,9 @@ export const CLINICAL_COMMAND_KINDS = [
   'dental_plan',
   // What of a plan the patient's app shows (B-02-04)
   'release_plan',
+  // Every write on a consent, its target the consent; and on a text of the clinic's own (B-02-09)
+  'dental_consent',
+  'consent_text',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -302,6 +305,8 @@ export interface ClinicalCommandResult {
   };
   /** What its work was charged as (B-02-07); the first ones, where they would not fit. */
   readonly charges?: readonly KeptToothCharge[];
+  /** Of work whose consent was not in order, how it was not (B-02-09). */
+  readonly consent?: 'none' | 'refused' | 'withdrawn' | 'old';
 }
 /** As the contract's `AppliedToothCharge`, without its amount: that is read again. */
 export interface KeptToothCharge {

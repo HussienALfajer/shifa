@@ -37,6 +37,8 @@ import { heldCommand, keepCommand } from './visit-store.ts';
 /** How old a paper asked back may be: it bounds the read, nobody holds an older one to use it. */
 const OLDEST_MS = 365 * 24 * 3_600_000;
 
+const LISTED_KINDS = DocumentKind.options.filter((k) => k !== 'dental_consent');
+
 /** What the list reads of a document: nothing of what it says. */
 const LISTED = {
   id: clinicalDocument.id,
@@ -81,10 +83,13 @@ function itemOf(row: Listed, doctorName: string, printed: Printed | undefined): 
   };
 }
 
-/** The kinds the member's list has: every paper for who prints them, an offer for who sees prices. */
+/**
+ * The kinds the member's list has: every paper for who prints them, an offer for who sees prices, and
+ * never a consent: not even that there is one (spec B-02c criterion 15).
+ */
 const kindsFor = (who: ClinicalWho, branchId: string): DocumentKind[] => {
   const every = who.principal.support === undefined && mayPrintIn(who, branchId);
-  return DocumentKind.options.filter((kind) =>
+  return LISTED_KINDS.filter((kind) =>
     kind === 'dental_offer'
       ? opensOffers(who, branchId) || (every && seesPaper(who, { kind, branchId }))
       : every,
@@ -195,6 +200,7 @@ export class TodaysPapersService {
         lt(clinicalDocument.issuedAt, before),
         gte(clinicalDocument.cancelledAt, takeBackFrom(this.clock)),
         isNull(clinicalDocument.recoveredAt),
+        inArray(clinicalDocument.kind, LISTED_KINDS),
       ),
     );
     const printed = await printedOf(
@@ -215,6 +221,7 @@ export class TodaysPapersService {
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await lockDocument(tx, id);
+      if (held?.kind === 'dental_consent') throw new NotFoundException();
       const printed = (await printedOf(tx, [id])).get(id);
       const row = await recoverable(tx, who, this.clock, held, printed?.unmarked === true);
       if (command) {

@@ -33,7 +33,7 @@ import {
   moveVisits,
 } from './merge-clinical.ts';
 import { moveMouthRelease } from './merge-mouth-release.ts';
-import { movePlans } from './merge-plans.ts';
+import { moveConsents, movePlans } from './merge-plans.ts';
 
 /** The two charts of a merge, in the clinic of `tx`. */
 export interface MergeContext {
@@ -239,7 +239,7 @@ async function moveCredit(
 /**
  * The chart a visit, a history item, an attachment or a document was first written on (`from_patient_id`,
  * A-07-05, A-07-09), set by an earlier merge: it still names where the row came from. `moveVisits`,
- * `moveHistory`, `moveAttachments`, `moveDocuments` and `movePlans` set it.
+ * `moveHistory`, `moveAttachments`, `moveDocuments`, `movePlans` and `moveConsents` set it.
  */
 const keepOrigin = (): Promise<void> => Promise.resolve();
 
@@ -335,6 +335,9 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   // After the papers of its offers: the database asks where they are.
   { constraint: 'dental_plan_patient_fk', run: movePlans },
   { constraint: 'dental_plan_from_patient_fk', run: keepOrigin },
+  // After its paper and the photo of a signed one, for the same reason.
+  { constraint: 'dental_consent_patient_fk', run: moveConsents },
+  { constraint: 'dental_consent_from_patient_fk', run: keepOrigin },
   { constraint: 'report_draft_patient_fk', run: moveReports },
   { constraint: 'message_patient_fk', run: moveMessages },
   { constraint: 'chart_link_patient_fk', run: moveAccountLinks },

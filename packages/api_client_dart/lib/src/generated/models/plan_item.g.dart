@@ -20,6 +20,9 @@ PlanItem _$PlanItemFromJson(Map<String, dynamic> json) => PlanItem(
   choice: json['choice'] == null
       ? null
       : PlanChoice.fromJson(json['choice'] as Map<String, dynamic>),
+  consent: json['consent'] == null
+      ? null
+      : PlanItemConsent.fromJson(json['consent'] as Map<String, dynamic>),
   count: (json['count'] as num).toInt(),
   doneOn: json['doneOn'] as String?,
   id: json['id'] as String,
@@ -61,6 +64,7 @@ Map<String, dynamic> _$PlanItemToJson(PlanItem instance) => <String, dynamic>{
   'area': instance.area,
   'charged': instance.charged,
   'choice': instance.choice,
+  'consent': instance.consent,
   'count': instance.count,
   'discount': ?instance.discount,
   'doneOn': instance.doneOn,

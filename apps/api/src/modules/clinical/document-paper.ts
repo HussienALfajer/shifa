@@ -17,16 +17,19 @@ export async function branchZone(tx: Tx, branchId: string): Promise<string> {
   return branch.timeZone;
 }
 
+/** What a mark leaves out. */
+export const NO_MARK = { printedAt: null, cancelledAt: null, withdrawnOn: null } as const;
+
 /** «ملغاة» with its time, on every page of a cancelled document; null while it stands. */
 export const cancelledMark = ({ cancelledAt }: DocumentRow): PageData['mark'] =>
   cancelledAt === null
     ? null
-    : { kind: 'cancelled', printedAt: null, cancelledAt: cancelledAt.toISOString() };
+    : { ...NO_MARK, kind: 'cancelled', cancelledAt: cancelledAt.toISOString() };
 
 export const copyMark = (printedAt: Date): PageData['mark'] => ({
+  ...NO_MARK,
   kind: 'copy',
   printedAt: printedAt.toISOString(),
-  cancelledAt: null,
 });
 
 export async function pageOf(tx: Tx, row: DocumentRow, mark: PageData['mark']): Promise<PageData> {

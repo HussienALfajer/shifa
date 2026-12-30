@@ -49,6 +49,7 @@ const _$MyPaperKindEnumMap = {
   MyPaperKind.attachment: 'attachment',
   MyPaperKind.teeth: 'teeth',
   MyPaperKind.plan: 'plan',
+  MyPaperKind.consent: 'consent',
 };
 
 const _$PaperMarkEnumMap = {

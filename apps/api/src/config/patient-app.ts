@@ -60,16 +60,19 @@ export function isOlder(a: string, b: string): boolean {
 export const TEETH_SINCE = '0.2.0';
 /** The first version that knows the paper kind `plan` (B-02-06). */
 export const PLANS_SINCE = '0.3.0';
+/** The first version that knows the paper kind `consent` (B-02-06); sent since B-02-09. */
+export const CONSENTS_SINCE = '0.3.0';
 type SaidVersion = string | null | undefined;
 /** Whether an app of `version` is of `since` or later; one that does not say its version is not. */
 const isFrom = (version: SaidVersion, since: string): boolean =>
   typeof version === 'string' && Version.safeParse(version).success && !isOlder(version, since);
-/** Whether an app of `version` can show a mouth, or a plan of treatment. */
+/** Whether an app of `version` can show a mouth, a plan of treatment, or a consent. */
 export const knowsTeeth = (version: SaidVersion): boolean => isFrom(version, TEETH_SINCE);
 export const knowsPlans = (version: SaidVersion): boolean => isFrom(version, PLANS_SINCE);
+export const knowsConsents = (version: SaidVersion): boolean => isFrom(version, CONSENTS_SINCE);
 /** Of the paper kinds that not every app knows, which do; absent: every app knows it. */
 export const KNOWS_KIND: Readonly<Record<string, ((version: SaidVersion) => boolean) | undefined>> =
-  { teeth: knowsTeeth, plan: knowsPlans };
+  { teeth: knowsTeeth, plan: knowsPlans, consent: knowsConsents };
 
 export function loadPatientAppConfig(
   env: Readonly<Record<string, string | undefined>>,

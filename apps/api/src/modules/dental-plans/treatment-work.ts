@@ -2,7 +2,8 @@
 // commands of one request did on the teeth, matched to the treatments of the chart's plans and to
 // the price list, and charged. Decided in memory beside the chart, command by command
 // (@shifa/dental-plans, desk.ts), so a question is asked before anything is written; then written in
-// the same order (work-ledger.ts). Audit rows name ids and counts alone.
+// the same order (work-ledger.ts). Whether the patient's consent covers it is asked beside it, and never
+// stops it (work-consents.ts; spec B-02c criterion 12). Audit rows name ids and counts alone.
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
@@ -20,49 +21,28 @@ import {
   workBetween,
 } from '@shifa/dental-plans';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import {
-  holdInvoices,
-  type ListedTreatment,
-  lineCosts,
-  listedTreatments,
-} from '../billing/index.ts';
+import { lineCosts } from '../billing/index.ts';
 import {
   auditVisit,
   type TreatmentWork,
   type TreatmentWorkPort,
   type WorkedVisit,
+  type WorkKept,
+  type WorkQuestion,
 } from '../clinical/index.ts';
-import { appointmentBranch, todayIn } from '../scheduling/index.ts';
 import { chargeOptions, teethOf } from './charge-options.ts';
 import { seesPrices } from './plan-access.ts';
 import { recordEnded } from './plan-chart.ts';
-import { type KeptItem, type KeptPlan, plansOfChart } from './plans-store.ts';
+import type { KeptItem, KeptPlan } from './plans-store.ts';
+import type { DoneWhen, NeededWork } from './work-consents.ts';
+import { type Found, workFound } from './work-found.ts';
 import { writeDone } from './work-items.ts';
 import { WorkLedger } from './work-ledger.ts';
 import { itemPrice, listPrice, type WorkPrice } from './work-prices.ts';
-import {
-  changeWork,
-  chargesOf,
-  type DoneRow,
-  insertWork,
-  type KeptWork,
-  leftCharges,
-  openReviewsOf,
-  WAITS,
-  worksOf,
-  writeRecords,
-} from './work-store.ts';
+import { changeWork, type DoneRow, insertWork, WAITS, writeRecords } from './work-store.ts';
 
-/** What a request found, before its first command. */
-interface Found {
-  readonly plans: readonly KeptPlan[];
-  /** By plan: today in its branch. */
-  readonly today: ReadonlyMap<string, string>;
-  readonly listed: ReadonlyMap<string, ListedTreatment>;
-  readonly works: readonly KeptWork[];
-  readonly ledger: Omit<ConstructorParameters<typeof WorkLedger>[0], 'tx' | 'writer' | 'visit'>;
-}
-
+/** A command older than this was done before it could be sent; less may be a clock that is wrong. */
+const LATE_MS = 10 * 60_000;
 const recordsOf = (works: readonly Work[]) => works.map((w) => w.record);
 
 @Injectable()
@@ -70,37 +50,7 @@ export class TreatmentWorks implements TreatmentWorkPort {
   constructor(@Inject(CLOCK) private readonly clock: Clock) {}
 
   async begin(tx: Tx, visit: WorkedVisit, mouth: Mouth): Promise<TreatmentWork> {
-    const { patientId, branchId, id, appointmentId } = visit.row;
-    const plans = await plansOfChart(tx, patientId);
-    const today = new Map<string, string>();
-    for (const { row } of plans) {
-      const branch = await appointmentBranch(tx, row.branchId);
-      if (!branch) throw new Error('a plan without its branch');
-      today.set(row.id, todayIn(branch.timeZone, this.clock));
-    }
-    const items = plans.flatMap((p) => p.items);
-    const itemIds = items.map((i) => i.id);
-    const works = await worksOf(tx, { recordIds: mouth.records.map((r) => r.id), itemIds });
-    const charges = await chargesOf(tx, { doneIds: works.map((w) => w.row.id), itemIds });
-    const reviews = await openReviewsOf(tx, {
-      doneIds: works.map((w) => w.row.id),
-      chargeIds: charges.map((c) => c.id),
-    });
-    const agreed = charges.filter((c) => c.by === 'agreement').map((c) => c.id);
-    const left = await leftCharges(tx, agreed);
-    const invoices = await holdInvoices(
-      tx,
-      { id, appointmentId },
-      charges.map((c) => c.invoiceId),
-    );
-    const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
-    const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
-    const dentistOf = (itemId: string) =>
-      plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
-    return new RequestWork(tx, this.clock, visit, {
-      ...{ plans, today, listed, works },
-      ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
-    });
+    return new RequestWork(tx, this.clock, visit, await workFound(tx, this.clock, visit, mouth));
   }
 
   amounts(tx: Tx, lineIds: readonly string[]) {
@@ -114,6 +64,8 @@ class RequestWork implements TreatmentWork {
     readonly commandId: string;
     readonly doneAt: Date;
     readonly acts: readonly DeskAct[];
+    readonly needed: readonly NeededWork[];
+    readonly wentOn: boolean;
   }[] = [];
   readonly #priced: readonly Listed[];
   #mouth: Mouth | null = null;
@@ -182,10 +134,11 @@ class RequestWork implements TreatmentWork {
       deviceTime,
       ask = false,
       charges: answers,
-    }: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges'>,
+      consentAnswer,
+    }: Pick<ToothCommand, 'commandId' | 'deviceTime' | 'ask' | 'charges' | 'consentAnswer'>,
     before: Mouth,
     after: Mouth,
-  ): readonly ToothChargeOption[] | null {
+  ): WorkQuestion | null {
     const change = workBetween(before, after);
     if ([change.done, change.undone, change.altered].every((of) => of.length === 0)) {
       this.#mouth = after;
@@ -194,17 +147,68 @@ class RequestWork implements TreatmentWork {
     const listed = this.#priced;
     const said = { answers, ask, listed, newId: randomUUID };
     let outcome = decideWork(this.#desk, change, after, said);
+    const { consents } = this.found;
+    const done = change.done.map((w) => w.record.id);
+    const when = this.#when(deviceTime, ask, consentAnswer === 'went_on');
+    /** What the work needs a consent for, and whether that is still to be asked. */
+    const neededBy = (acts: readonly DeskAct[]) => {
+      const named = (row: DeskRow, carried: Carried | null) => this.#named(row, carried);
+      const needed = consents.neededBy(acts, after, named, when);
+      const asks = ask && consentAnswer === undefined;
+      return { needed, question: asks ? consents.questionOf(needed, done) : null };
+    };
     if ('question' in outcome) {
-      const options = this.#options(outcome.question.sorted);
-      if (options.length > 0) return options;
+      const treatments = this.#options(outcome.question.sorted);
+      if (treatments.length > 0) {
+        // Of work not told apart yet, by what it is on the chart.
+        const { acts } = this.#unasked(change, after);
+        return { treatments, consent: neededBy(acts).question };
+      }
       // Nothing to choose: the answer named what is not there any more.
       outcome = decideWork(this.#desk, change, after, { ...said, answers: undefined });
       if ('question' in outcome) throw new Error('a question without a choice');
     }
+    const { needed, question } = neededBy(outcome.acts);
+    if (question) return { treatments: [], consent: question };
+    consents.record(outcome.acts, needed);
     this.#mouth = after;
     this.#desk = outcome.desk;
-    this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts: outcome.acts });
+    const { acts } = outcome;
+    const wentOn = consentAnswer === 'went_on';
+    this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts, needed, wentOn });
     return null;
+  }
+
+  /**
+   * A screen that can ask is online: what it sends is done now. Never before the visit was opened,
+   * whatever the device's clock says: a slow one would lose a signature that was there.
+   */
+  #when(deviceTime: string, ask: boolean, wentOn: boolean): DoneWhen {
+    const now = this.clock.now();
+    const said = new Date(deviceTime);
+    const late = !ask && now.getTime() - said.getTime() > LATE_MS;
+    const { createdAt: opened } = this.visit.row;
+    const at = late ? new Date(Math.max(said.getTime(), opened.getTime())) : now;
+    return { at, day: this.found.dayOf(at), late, wentOn };
+  }
+
+  /** What the command would do if nobody were asked. */
+  #unasked(change: ReturnType<typeof workBetween>, after: Mouth) {
+    const quiet = { answers: undefined, ask: false, listed: this.#priced, newId: randomUUID };
+    const outcome = decideWork(this.#desk, change, after, quiet);
+    if ('question' in outcome) throw new Error('a question of one that was not asked');
+    return outcome;
+  }
+
+  /** The treatment a work is, as far as anybody named one. */
+  #named(
+    row: DeskRow,
+    carried: Carried | null,
+  ): { serviceId: string; offered: string | null } | null {
+    const item = this.#item(row.itemId)?.item;
+    if (item) return { serviceId: item.terms.serviceId, offered: item.terms.consentKind };
+    const serviceId = carried ? serviceOf(carried, undefined) : row.serviceId;
+    return serviceId === null ? null : { serviceId, offered: null };
   }
 
   /** What the dentist picks from. */
@@ -219,8 +223,8 @@ class RequestWork implements TreatmentWork {
     });
   }
 
-  async write(at: Date): Promise<ReadonlyMap<string, readonly KeptToothCharge[]>> {
-    const told = new Map<string, readonly KeptToothCharge[]>();
+  async write(at: Date): Promise<ReadonlyMap<string, WorkKept>> {
+    const told = new Map<string, WorkKept>();
     const { scope } = this.visit.who;
     const { tenantId, userId } = scope;
     const { tx, clock, visit } = this;
@@ -229,7 +233,7 @@ class RequestWork implements TreatmentWork {
     const ledger = new WorkLedger({ ...this.found.ledger, tx, writer, visit: visit.row });
     const works = new Map<string, DoneRow>(this.found.works.map(({ row }) => [row.id, row]));
     const items = new Map<string, string | null>();
-    for (const { commandId, doneAt, acts } of this.#acts) {
+    for (const { commandId, doneAt, acts, needed, wentOn } of this.#acts) {
       // On a device that was offline it was done before it is written, and in this visit.
       const { createdAt: opened } = visit.row;
       ledger.since = doneAt > at ? at : doneAt < opened ? opened : doneAt;
@@ -252,7 +256,8 @@ class RequestWork implements TreatmentWork {
         }
       }
       await ledger.close();
-      told.set(commandId, own);
+      const consent = await this.found.consents.keep(tx, { commandId, needed, wentOn, at });
+      told.set(commandId, { charges: own, consent });
     }
     await this.#agreedLeft(ledger, items);
     if (items.size > 0) await writeDone(tx, this.found.plans, items, at);

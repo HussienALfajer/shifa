@@ -3446,6 +3446,26 @@
         ],
         "type": "object"
       },
+      "ArchiveConsentTextRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion"
+        ],
+        "type": "object"
+      },
       "ArchivePassword": {
         "maxLength": 99,
         "type": "string"
@@ -6922,6 +6942,31 @@
         ],
         "type": "object"
       },
+      "CancelConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "reason"
+        ],
+        "type": "object"
+      },
       "CancelDocumentRequest": {
         "additionalProperties": false,
         "properties": {
@@ -8319,6 +8364,54 @@
         ],
         "type": "object"
       },
+      "ClinicConsentText": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/ConsentParts"
+          },
+          "signedCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "title",
+          "parts",
+          "statement",
+          "at",
+          "byName",
+          "signedCount",
+          "current"
+        ],
+        "type": "object"
+      },
       "ClinicCreated": {
         "properties": {
           "clinic": {
@@ -9390,6 +9483,21 @@
         ],
         "type": "object"
       },
+      "ClinicalListConsent": {
+        "properties": {
+          "parts": {
+            "$ref": "#/components/schemas/ConsentParts"
+          },
+          "statement": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "parts",
+          "statement"
+        ],
+        "type": "object"
+      },
       "ClinicalListDiff": {
         "properties": {
           "added": {
@@ -9596,6 +9704,9 @@
           "code": {
             "type": "string"
           },
+          "consent": {
+            "$ref": "#/components/schemas/ClinicalListConsent"
+          },
           "diagnosisKind": {
             "$ref": "#/components/schemas/ToothDiagnosisKind"
           },
@@ -9685,7 +9796,8 @@
           "drugs",
           "rx_templates",
           "report_wording",
-          "dental_diagnoses"
+          "dental_diagnoses",
+          "consent_texts"
         ],
         "type": "string"
       },
@@ -9730,6 +9842,16 @@
               "null"
             ]
           },
+          "profession": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewerProfession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reviewedOn": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
@@ -9751,6 +9873,7 @@
         "required": [
           "reviewerName",
           "reviewerRole",
+          "profession",
           "reviewedOn",
           "note"
         ],
@@ -9826,6 +9949,12 @@
               }
             ]
           },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalListReview"
+            },
+            "type": "array"
+          },
           "source": {
             "$ref": "#/components/schemas/ClinicalListSource"
           },
@@ -9843,6 +9972,7 @@
           "codeSystem",
           "state",
           "review",
+          "reviews",
           "enabled"
         ],
         "type": "object"
@@ -10586,11 +10716,241 @@
         ],
         "type": "string"
       },
+      "Consent": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentAction"
+            },
+            "type": "array"
+          },
+          "dentistName": {
+            "type": "string"
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentTreatment"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "on": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patientId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "photoId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "presentName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentSigner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentWords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "patientId",
+          "kind",
+          "state",
+          "number",
+          "items",
+          "text",
+          "line",
+          "startedAt",
+          "signedBy",
+          "signedAt",
+          "signedOn",
+          "on",
+          "validUntil",
+          "dentistName",
+          "presentName",
+          "documentId",
+          "photoId",
+          "reason",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "ConsentAction": {
+        "enum": [
+          "hand_over",
+          "print",
+          "attach_paper",
+          "refuse",
+          "withdraw",
+          "cancel"
+        ],
+        "type": "string"
+      },
       "ConsentAnswer": {
         "enum": [
           "went_on"
         ],
         "type": "string"
+      },
+      "ConsentBrief": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "on"
+        ],
+        "type": "object"
       },
       "ConsentCode": {
         "properties": {
@@ -10635,6 +10995,559 @@
         ],
         "type": "string"
       },
+      "ConsentKindTexts": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "shifa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentWords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicConsentText"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "revision",
+          "versions",
+          "shifa"
+        ],
+        "type": "object"
+      },
+      "ConsentNeed": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planItemId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
+          "word": {
+            "$ref": "#/components/schemas/ConsentWord"
+          }
+        },
+        "required": [
+          "planItemId",
+          "recordIds",
+          "planName",
+          "name",
+          "teeth",
+          "area",
+          "kind",
+          "word",
+          "on",
+          "consentId"
+        ],
+        "type": "object"
+      },
+      "ConsentOffer": {
+        "enum": [
+          "general",
+          "paper",
+          "write"
+        ],
+        "type": "string"
+      },
+      "ConsentOnPaperRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attachmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "signedOn": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "signer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentSignerInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "attachmentId",
+          "signedOn",
+          "signer"
+        ],
+        "type": "object"
+      },
+      "ConsentPage": {
+        "properties": {
+          "clinicName": {
+            "type": "string"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentPageContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentPageState"
+          }
+        },
+        "required": [
+          "state",
+          "clinicName",
+          "logo",
+          "memberName",
+          "content",
+          "number",
+          "signedAt"
+        ],
+        "type": "object"
+      },
+      "ConsentPageContent": {
+        "properties": {
+          "dentistName": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentTreatment"
+            },
+            "type": "array"
+          },
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minor": {
+            "type": "boolean"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "text": {
+            "$ref": "#/components/schemas/ConsentWords"
+          }
+        },
+        "required": [
+          "patientName",
+          "minor",
+          "dentistName",
+          "text",
+          "items",
+          "line"
+        ],
+        "type": "object"
+      },
+      "ConsentPageState": {
+        "enum": [
+          "with_patient",
+          "signed",
+          "left"
+        ],
+        "type": "string"
+      },
+      "ConsentPaper": {
+        "properties": {
+          "how": {
+            "$ref": "#/components/schemas/ConsentPaperHow"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentTreatment"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "presentName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentSigner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentWords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "items",
+          "line",
+          "how",
+          "signedBy",
+          "signedAt",
+          "signedOn",
+          "presentName",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "ConsentPaperHow": {
+        "enum": [
+          "blank",
+          "screen",
+          "paper",
+          "refused"
+        ],
+        "type": "string"
+      },
+      "ConsentParts": {
+        "properties": {
+          "alternatives": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "string"
+          },
+          "risks": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "without": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "benefits",
+          "risks",
+          "alternatives",
+          "without"
+        ],
+        "type": "object"
+      },
+      "ConsentPartsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "benefits": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "risks": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "what": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "without": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "benefits",
+          "risks",
+          "alternatives",
+          "without"
+        ],
+        "type": "object"
+      },
+      "ConsentPrint": {
+        "properties": {
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageImages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageData"
+          }
+        },
+        "required": [
+          "page",
+          "images"
+        ],
+        "type": "object"
+      },
+      "ConsentSigned": {
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "signedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "signedAt"
+        ],
+        "type": "object"
+      },
+      "ConsentSigner": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignerRelation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "whyNotPatient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhyNotPatient"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "relation",
+          "whyNotPatient"
+        ],
+        "type": "object"
+      },
+      "ConsentSignerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignerRelation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "whyNotPatient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhyNotPatient"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "relation",
+          "whyNotPatient"
+        ],
+        "type": "object"
+      },
       "ConsentStanding": {
         "enum": [
           "none",
@@ -10644,12 +11557,135 @@
         ],
         "type": "string"
       },
+      "ConsentState": {
+        "enum": [
+          "draft",
+          "with_patient",
+          "signed",
+          "on_paper",
+          "refused",
+          "withdrawn",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "ConsentTextSource": {
+        "enum": [
+          "clinic",
+          "shifa"
+        ],
+        "type": "string"
+      },
+      "ConsentTexts": {
+        "properties": {
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentKindTexts"
+            },
+            "type": "array"
+          },
+          "mayWrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kinds",
+          "mayWrite"
+        ],
+        "type": "object"
+      },
+      "ConsentTreatment": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "teeth",
+          "area"
+        ],
+        "type": "object"
+      },
       "ConsentWay": {
         "enum": [
           "in_person",
           "own_phone"
         ],
         "type": "string"
+      },
+      "ConsentWord": {
+        "enum": [
+          "signed",
+          "none",
+          "refused",
+          "withdrawn",
+          "old"
+        ],
+        "type": "string"
+      },
+      "ConsentWords": {
+        "properties": {
+          "parts": {
+            "$ref": "#/components/schemas/ConsentParts"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ConsentTextSource"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "version",
+          "title",
+          "parts",
+          "statement"
+        ],
+        "type": "object"
+      },
+      "ConsentWriteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion"
+        ],
+        "type": "object"
       },
       "CopyBundleRequest": {
         "additionalProperties": false,
@@ -12724,6 +13760,39 @@
         ],
         "type": "object"
       },
+      "DeviceReturned": {
+        "properties": {
+          "consentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patientId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "consentId",
+          "patientId"
+        ],
+        "type": "object"
+      },
       "Diagnosis": {
         "properties": {
           "certainty": {
@@ -13373,7 +14442,8 @@
           "medical_report",
           "referral",
           "dental_chart",
-          "dental_offer"
+          "dental_offer",
+          "dental_consent"
         ],
         "type": "string"
       },
@@ -13405,12 +14475,24 @@
                 "type": "null"
               }
             ]
+          },
+          "withdrawnOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "kind",
           "printedAt",
-          "cancelledAt"
+          "cancelledAt",
+          "withdrawnOn"
         ],
         "type": "object"
       },
@@ -13418,7 +14500,8 @@
         "enum": [
           "copy",
           "cancelled",
-          "over"
+          "over",
+          "withdrawn"
         ],
         "type": "string"
       },
@@ -14494,6 +15577,15 @@
             },
             "type": "array"
           },
+          "consentNumber": {
+            "$ref": "#/components/schemas/DocumentNumber"
+          },
+          "consentOffers": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentOffer"
+            },
+            "type": "array"
+          },
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
           },
@@ -15090,6 +16182,12 @@
           "does_not_add_up",
           "ended",
           "currency_in_use",
+          "with_patient",
+          "not_with_patient",
+          "already_signed",
+          "wrong_password",
+          "no_text",
+          "reviewed_by_this_profession",
           "session_ended",
           "app_too_old",
           "being_deleted",
@@ -21709,6 +22807,12 @@
             "minimum": 0,
             "type": "integer"
           },
+          "consents": {
+            "items": {
+              "$ref": "#/components/schemas/ToothConsent"
+            },
+            "type": "array"
+          },
           "dentition": {
             "$ref": "#/components/schemas/Dentition"
           },
@@ -21830,6 +22934,7 @@
           "writing",
           "diagnosisList",
           "photos",
+          "consents",
           "mayPrint"
         ],
         "type": "object"
@@ -23292,7 +24397,8 @@
           "summary",
           "attachment",
           "teeth",
-          "plan"
+          "plan",
+          "consent"
         ],
         "type": "string"
       },
@@ -27134,6 +28240,17 @@
           "clinic": {
             "$ref": "#/components/schemas/FrozenClinic"
           },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentPaper"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "content": {
             "$ref": "#/components/schemas/PrescriptionContent"
           },
@@ -27255,6 +28372,7 @@
           "report",
           "mouth",
           "offer",
+          "consent",
           "diagnosis",
           "customFields",
           "signing",
@@ -28693,6 +29811,42 @@
         },
         "required": [
           "privacyVersion"
+        ],
+        "type": "object"
+      },
+      "PatientConsents": {
+        "properties": {
+          "consents": {
+            "items": {
+              "$ref": "#/components/schemas/Consent"
+            },
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentKind"
+            },
+            "type": "array"
+          },
+          "mayStart": {
+            "type": "boolean"
+          },
+          "mayWriteTexts": {
+            "type": "boolean"
+          },
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentNeed"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "needs",
+          "consents",
+          "kinds",
+          "mayStart",
+          "mayWriteTexts"
         ],
         "type": "object"
       },
@@ -32841,6 +33995,16 @@
               }
             ]
           },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanItemConsent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "count": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -32942,6 +34106,7 @@
           "doneOn",
           "unaccepted",
           "charged",
+          "consent",
           "serviceId",
           "plain",
           "recordIds",
@@ -33017,6 +34182,29 @@
           "agreement"
         ],
         "type": "string"
+      },
+      "PlanItemConsent": {
+        "properties": {
+          "on": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "word": {
+            "$ref": "#/components/schemas/ConsentWord"
+          }
+        },
+        "required": [
+          "word",
+          "on"
+        ],
+        "type": "object"
       },
       "PlanItemInput": {
         "additionalProperties": false,
@@ -39692,6 +40880,66 @@
         ],
         "type": "string"
       },
+      "RefuseConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "on": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentSignerInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "on",
+          "reason",
+          "signature",
+          "signer"
+        ],
+        "type": "object"
+      },
       "RefusedToothCommand": {
         "properties": {
           "code": {
@@ -39704,6 +40952,17 @@
           },
           "consent": {
             "$ref": "#/components/schemas/ConsentStanding"
+          },
+          "consentOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reason": {
             "anyOf": [
@@ -42021,6 +43280,20 @@
         ],
         "type": "object"
       },
+      "ReturnDeviceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
       "ReturnVerificationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -42151,6 +43424,9 @@
             "maxLength": 500,
             "minLength": 1,
             "type": "string"
+          },
+          "profession": {
+            "$ref": "#/components/schemas/ReviewerProfession"
           },
           "reviewedOn": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
@@ -42509,6 +43785,13 @@
           "doctorName"
         ],
         "type": "object"
+      },
+      "ReviewerProfession": {
+        "enum": [
+          "dentist",
+          "lawyer"
+        ],
+        "type": "string"
       },
       "ReviewerRole": {
         "enum": [
@@ -43284,6 +44567,40 @@
           "showAddress",
           "showPhones",
           "logo"
+        ],
+        "type": "object"
+      },
+      "SaveConsentTextRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/ConsentPartsInput"
+          },
+          "statement": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "title",
+          "parts",
+          "statement"
         ],
         "type": "object"
       },
@@ -46638,6 +47955,10 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "withPatient": {
+            "const": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -47176,6 +48497,52 @@
         ],
         "type": "object"
       },
+      "SignConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignerRelation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature": {
+            "$ref": "#/components/schemas/PlanSignature"
+          },
+          "whyNotPatient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhyNotPatient"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "name",
+          "relation",
+          "whyNotPatient",
+          "signature"
+        ],
+        "type": "object"
+      },
       "SignInBirthYear": {
         "additionalProperties": false,
         "properties": {
@@ -47291,6 +48658,18 @@
       },
       "SignedAmountMinor": {
         "pattern": "^-?[1-9]\\d{0,14}$",
+        "type": "string"
+      },
+      "SignerRelation": {
+        "enum": [
+          "father",
+          "mother",
+          "guardian",
+          "spouse",
+          "child",
+          "sibling",
+          "relative"
+        ],
         "type": "string"
       },
       "SigningChoice": {
@@ -47540,6 +48919,61 @@
         "required": [
           "updatedAt",
           "updatedByName"
+        ],
+        "type": "object"
+      },
+      "StartConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ownPaper": {
+            "default": false,
+            "type": "boolean"
+          },
+          "planItemIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "type": "array"
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "planItemIds",
+          "recordIds",
+          "kind",
+          "line"
         ],
         "type": "object"
       },
@@ -49767,6 +51201,16 @@
               }
             ]
           },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "document": {
             "anyOf": [
               {
@@ -49803,6 +51247,7 @@
           "visit",
           "attachment",
           "document",
+          "consent",
           "drugs"
         ],
         "type": "object"
@@ -49811,7 +51256,8 @@
         "enum": [
           "visit",
           "attachment",
-          "document"
+          "document",
+          "consent"
         ],
         "type": "string"
       },
@@ -50377,6 +51823,66 @@
           "settle"
         ],
         "type": "string"
+      },
+      "ToothConsent": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "on": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConsentState"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "on",
+          "number",
+          "teeth",
+          "recordIds"
+        ],
+        "type": "object"
       },
       "ToothDetail": {
         "enum": [
@@ -53732,7 +55238,13 @@
           "one_of_choice",
           "empty_plan",
           "guardian_needed",
-          "signature_short"
+          "signature_short",
+          "one_kind",
+          "empty_signature",
+          "photo_missing",
+          "photo_used",
+          "missing_part",
+          "reason_needed"
         ],
         "type": "string"
       },
@@ -56909,6 +58421,15 @@
         ],
         "type": "object"
       },
+      "WhyNotPatient": {
+        "enum": [
+          "cannot_write",
+          "cannot_see",
+          "too_ill",
+          "cannot_decide"
+        ],
+        "type": "string"
+      },
       "WindowVoiceReport": {
         "additionalProperties": false,
         "properties": {
@@ -56932,6 +58453,44 @@
           "branchId",
           "results",
           "sound"
+        ],
+        "type": "object"
+      },
+      "WithdrawConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "on": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "on",
+          "reason"
         ],
         "type": "object"
       },
@@ -67996,6 +69555,863 @@
         "x-permission": "clinic.capabilities.view"
       }
     },
+    "/clinical/consent-texts": {
+      "get": {
+        "operationId": "consentTexts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentTexts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The texts of the six kinds of consent: the clinic’s own and Shifa’s",
+        "x-permission": "clinical.setup.manage | clinical.notes.view"
+      }
+    },
+    "/clinical/consent-texts/{kind}": {
+      "put": {
+        "operationId": "consentTextSave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ConsentKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveConsentTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentKindTexts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Write the clinic’s own text of a kind: its next version",
+        "x-permission": "clinical.setup.manage | clinical.notes.write"
+      }
+    },
+    "/clinical/consent-texts/{kind}/archive": {
+      "post": {
+        "operationId": "consentTextArchive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ConsentKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveConsentTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentKindTexts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Stop offering the clinic’s own text of a kind; its versions stay",
+        "x-permission": "clinical.setup.manage | clinical.notes.write"
+      }
+    },
+    "/clinical/consents/{id}": {
+      "get": {
+        "operationId": "consentGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "One consent (audited)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/consents/{id}/cancel": {
+      "post": {
+        "operationId": "consentCancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "A consent made by mistake, by its own dentist: it covers nothing",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/consents/{id}/hand-over": {
+      "post": {
+        "operationId": "consentHandOver",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Hand the device to the patient: the whole session answers `with_patient` from now on",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/consents/{id}/paper": {
+      "post": {
+        "operationId": "consentOnPaper",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentOnPaperRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "«موقّعة على الورق»: the photo of the signed paper and the day; it gets its number",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/consents/{id}/print": {
+      "post": {
+        "operationId": "consentPrint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentPrint"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "The page with empty lines, to be signed by hand (audited)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/clinical/consents/{id}/refuse": {
+      "post": {
+        "operationId": "consentRefuse",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefuseConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "«رفض المريض», signed or not",
+        "x-permission": "clinical.notes.write"
+      }
+    },
+    "/clinical/consents/{id}/withdraw": {
+      "post": {
+        "operationId": "consentWithdraw",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "The patient takes a signed consent back; the document stays, marked",
+        "x-permission": "clinical.notes.write"
+      }
+    },
     "/clinical/dental-services": {
       "get": {
         "operationId": "clinicalDentalServices",
@@ -69670,6 +72086,166 @@
         },
         "summary": "Attach a sent file to the chart, with its type, date and perhaps its visit",
         "x-permission": "clinical.attachments.upload"
+      }
+    },
+    "/clinical/patients/{id}/consents": {
+      "get": {
+        "operationId": "patientConsents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientConsents"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The treatments of a chart that need a consent, and its consents",
+        "x-permission": "clinical.notes.view"
+      },
+      "post": {
+        "operationId": "consentStart",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Start a consent: its text, treatments and teeth are frozen now",
+        "x-permission": "clinical.notes.write"
       }
     },
     "/clinical/patients/{id}/history": {
@@ -76595,6 +79171,265 @@
         },
         "summary": "What a payment would be now, at today’s give rate",
         "x-permission": "commissions.pay"
+      }
+    },
+    "/consent-page": {
+      "get": {
+        "operationId": "consentPage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "What the patient reads, in a session locked for them (audited)",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/consent-page/leave": {
+      "post": {
+        "operationId": "consentPageLeave",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "«لا أريد التوقيع الآن»; the session stays locked",
+        "x-permission": "clinical.notes.view"
+      }
+    },
+    "/consent-page/return": {
+      "post": {
+        "operationId": "consentPageReturn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceReturned"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          }
+        },
+        "summary": "The member takes the device back with their password",
+        "x-signed-in": true
+      }
+    },
+    "/consent-page/sign": {
+      "post": {
+        "operationId": "consentPageSign",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentSigned"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The signature: issues the numbered document",
+        "x-permission": "clinical.notes.view"
       }
     },
     "/devices": {
@@ -91877,7 +94712,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Record a version’s clinical review, once",
+        "summary": "Record a version’s clinical review, once; of a consent’s texts, once for each profession",
         "x-platform-admin": true
       }
     },
@@ -99094,7 +101929,7 @@
                 }
               }
             },
-            "description": "Response"
+            "description": "The device is with the patient"
           }
         },
         "summary": "Pair a screen with the code its TV shows",

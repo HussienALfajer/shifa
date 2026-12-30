@@ -37,7 +37,7 @@ const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).joi
 
 /**
  * `dental_chart`: the mouth of a day (B-01-06); `dental_offer`: a plan's priced offer (B-02-02). The
- * patient's app shows neither.
+ * patient's app shows neither. `dental_consent`: a consent to treatment (B-02-09).
  */
 export const DOCUMENT_KINDS = [
   'prescription',
@@ -46,6 +46,7 @@ export const DOCUMENT_KINDS = [
   'referral',
   'dental_chart',
   'dental_offer',
+  'dental_consent',
 ] as const;
 export type DocumentKindName = (typeof DOCUMENT_KINDS)[number];
 export const DOCUMENT_STATES = ['issued', 'cancelled'] as const;
@@ -175,16 +176,17 @@ export const clinicalDocument = pgTable(
     // An offer ends with its plan's next one, or a stop: its paper is neither cancelled nor replaced.
     check(
       'clinical_document_check',
-      sql`${t.kind} in (${words(DOCUMENT_KINDS)}) and ${t.state} in (${words(DOCUMENT_STATES)}) and ${t.year} between 2000 and 2999 and ${t.sequence} between 1 and 999999 and ${t.version} >= 1 and ${t.replacesDocumentId} is distinct from ${t.id} and (${t.kind} <> 'prescription' or ${t.visitId} is not null) and (${t.kind} <> 'dental_offer' or (${t.state} = 'issued' and ${t.replacesDocumentId} is null))`,
+      sql`${t.kind} in (${words(DOCUMENT_KINDS)}) and ${t.state} in (${words(DOCUMENT_STATES)}) and ${t.year} between 2000 and 2999 and ${t.sequence} between 1 and 999999 and ${t.version} >= 1 and ${t.replacesDocumentId} is distinct from ${t.id} and (${t.kind} <> 'prescription' or ${t.visitId} is not null) and (${t.kind} <> 'dental_offer' or (${t.state} = 'issued' and ${t.replacesDocumentId} is null)) and (${t.kind} <> 'dental_consent' or ${t.replacesDocumentId} is null)`,
     ),
     check(
       'clinical_document_content_check',
       sql`jsonb_typeof(${t.content}) = 'object' and octet_length(${t.content}::text) <= 524288`,
     ),
-    // A picture of the signature with or without the stamp, or neither (criterion 30).
+    // A picture of the signature with or without the stamp, or neither (criterion 30). A consent is
+    // signed by its patient: `hand` of its dentist, with the patient's picture where there is one.
     check(
       'clinical_document_signing_check',
-      sql`${t.signing} in (${words(SIGNING_CHOICES)}) and (${t.signing} = 'image') = (${t.signatureFileId} is not null) and (${t.signing} = 'image' or ${t.stampFileId} is null) and (${t.signatureFileId} is null) = (${t.signatureClean} is null) and (${t.stampFileId} is null) = (${t.stampClean} is null)`,
+      sql`${t.signing} in (${words(SIGNING_CHOICES)}) and case ${t.kind} when 'dental_consent' then ${t.signing} = 'hand' else (${t.signing} = 'image') = (${t.signatureFileId} is not null) end and (${t.signing} = 'image' or ${t.stampFileId} is null) and (${t.signatureFileId} is null) = (${t.signatureClean} is null) and (${t.stampFileId} is null) = (${t.stampClean} is null)`,
     ),
     check(
       'clinical_document_recovered_check',

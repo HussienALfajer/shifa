@@ -60,8 +60,8 @@ async function exclusive<T>(name: string, run: () => Promise<T>, busy: T): Promi
   }
 }
 
-/** Statuses that say «not now», never «never»: tried again later. */
-const TRANSIENT: ReadonlySet<number> = new Set([408, 425, 429]);
+/** Statuses that say «not now», never «never»: tried again later; 423: with a patient (B-02-09). */
+const TRANSIENT: ReadonlySet<number> = new Set([408, 423, 425, 429]);
 
 async function send(api: Api, db: OfflineDb, options: UploadOptions): Promise<UploadOutcome> {
   const total = await outboxCount(db);

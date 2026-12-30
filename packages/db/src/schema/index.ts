@@ -175,6 +175,7 @@ export {
 export * from './clinical-teeth.ts';
 export * from './clinical-vitals.ts';
 export * from './dental-charges.ts';
+export * from './dental-consents.ts';
 export * from './dental-plan-desk.ts';
 export * from './dental-plans.ts';
 export {

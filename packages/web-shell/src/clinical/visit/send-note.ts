@@ -1,7 +1,7 @@
 // One save of a visit's draft note, and what its answer means (slice A-07-11): for the open page and
 // for what the device kept (A-07-16).
 import type { ShellClient } from '../../client.ts';
-import { clinicalResult } from '../data.ts';
+import { clinicalResult, saysNothing } from '../data.ts';
 import type { SaveAnswer, SaveBody } from './note-saver.ts';
 
 export const noteSender =
@@ -22,7 +22,7 @@ export const noteSender =
         conflicts: result.error.conflicts ?? [],
       };
     if (result.reasons.includes('not_copied')) return { kind: 'not_copied' };
-    // Not a word about the note: too many requests, or a session the shell renews or ends.
-    if (result.status === 429 || result.status === 401) return { kind: 'none' };
+    // Not a word about the note.
+    if (saysNothing(result.status)) return { kind: 'none' };
     return { kind: 'refused', code: result.code };
   };

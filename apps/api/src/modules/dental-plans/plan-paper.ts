@@ -66,7 +66,7 @@ export async function offerFrozen(
       kind: 'dental_offer',
       ...frame,
       content: { lines: [], advice: null },
-      ...{ report: null, mouth: null, offer, diagnosis: null, customFields: [] },
+      ...{ report: null, mouth: null, offer, consent: null, diagnosis: null, customFields: [] },
       template: { ...OFFER_PAGE },
     },
   };

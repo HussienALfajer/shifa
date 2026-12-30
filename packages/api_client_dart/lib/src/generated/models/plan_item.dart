@@ -11,6 +11,7 @@ import 'plan_choice.dart';
 import 'plan_item_action.dart';
 import 'plan_item_booking.dart';
 import 'plan_item_charged.dart';
+import 'plan_item_consent.dart';
 import 'plan_item_state.dart';
 import 'service_price_source.dart';
 import 'tooth_number.dart';
@@ -26,6 +27,7 @@ class PlanItem {
     required this.area,
     required this.charged,
     required this.choice,
+    required this.consent,
     required this.count,
     required this.doneOn,
     required this.id,
@@ -58,6 +60,8 @@ class PlanItem {
   final PlanItemCharged? charged;
   @JsonKey(includeIfNull: true)
   final PlanChoice? choice;
+  @JsonKey(includeIfNull: true)
+  final PlanItemConsent? consent;
   final int count;
   @JsonKey(includeIfNull: false)
   final InvoiceDiscount? discount;

@@ -28,6 +28,7 @@ class SessionView {
     required this.userId,
     this.exportAllowed,
     this.suspended,
+    this.withPatient,
   });
 
   factory SessionView.fromJson(Map<String, Object?> json) =>
@@ -53,6 +54,8 @@ class SessionView {
   @JsonKey(includeIfNull: true)
   final String? tenantId;
   final String userId;
+  @JsonKey(includeIfNull: false)
+  final bool? withPatient;
 
   Map<String, Object?> toJson() => _$SessionViewToJson(this);
 }

@@ -106,6 +106,10 @@ function allowedOnDocument(
     const desk = who.principal.support === undefined && opensOffers(who, branchId);
     return desk || (prints && seesPaper(who, { kind, branchId })) ? ['print_document'] : [];
   }
+  // Cancelled where it is read as a consent (`Consent.allowed`).
+  if (kind === 'dental_consent') {
+    return prints && seesPaper(who, { kind, branchId }) ? ['print_document'] : [];
+  }
   return [
     ...(own && writes && state === 'issued' ? (['cancel_document'] as const) : []),
     // The mouth is issued again from the chart, not from a cancelled paper.

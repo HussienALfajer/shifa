@@ -7,6 +7,8 @@
 // @RequireEntitlement / @RequireFlag gates for that clinic (403 `feature_unavailable`, A-02-03).
 // A support session (A-02-05, ADR-0050) is audited first, refused every write but its own end
 // (403 `support_read_only`) and every platform route, and gets a READ ONLY scope.
+// A session whose device is with a patient (B-02-09) answers 423 `with_patient` on every route but those
+// marked @WhileWithPatient.
 // A page's own refresh (`x-shifa-background: 1` on a route whose contract says `background`, A-13-02)
 // is authenticated without moving the session's last activity.
 // The principal is kept for @CurrentPrincipal(); the checked `{ tenant, branch, person }` for
@@ -108,6 +110,12 @@ export class AccessGuard implements CanActivate {
     rememberPrincipal(request, principal);
     if (principal.support) {
       await this.#supportSession(request, principal, access, { handler, route });
+    }
+
+    // Before anything else of a member's (B-02-09): a patient holds the device.
+    if (principal.withPatient !== undefined && !access.whileWithPatient) {
+      request.log.info({ status: 423, handler, route, userId: principal.userId }, 'access denied');
+      throw new ApiError(423, 'with_patient');
     }
 
     const block = access.beforeMfa ? null : mfaBlock(principal);

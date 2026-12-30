@@ -601,6 +601,18 @@ enum ErrorCode {
   ended('ended'),
   @JsonValue('currency_in_use')
   currencyInUse('currency_in_use'),
+  @JsonValue('with_patient')
+  withPatient('with_patient'),
+  @JsonValue('not_with_patient')
+  notWithPatient('not_with_patient'),
+  @JsonValue('already_signed')
+  alreadySigned('already_signed'),
+  @JsonValue('wrong_password')
+  wrongPassword('wrong_password'),
+  @JsonValue('no_text')
+  noText('no_text'),
+  @JsonValue('reviewed_by_this_profession')
+  reviewedByThisProfession('reviewed_by_this_profession'),
   @JsonValue('session_ended')
   sessionEnded('session_ended'),
   @JsonValue('app_too_old')
