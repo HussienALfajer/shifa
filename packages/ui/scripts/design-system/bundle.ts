@@ -133,6 +133,7 @@ export const BUNDLE_COMPONENTS = [
   'ToothCard',
   'ItemPicker',
   'ChartLegend',
+  'SignPad',
 ] as const;
 
 /** The "Shifa Components" canvas: one sheet per component, every state, working in Play (ADR-0048). */
@@ -230,6 +231,7 @@ export async function buildBundle(out: string): Promise<void> {
       'a12',
       'a13',
       'b01',
+      'b02',
     ];
     writeFileSync(
       join(dir, 'index.d.ts'),

@@ -1,0 +1,50 @@
+// Slice B-02-03's contract check: what the fakes answer parses with the contracts, and all that the
+// server can name has its words. What the screens send is parsed by the fakes themselves.
+import {
+  DentalPlan,
+  OfferPreview,
+  PatientPlans,
+  ReadyTreatments,
+  Service,
+  ServiceRows,
+} from '@shifa/contracts';
+import { ITEM_STATES, PLAN_LIMITS, PLAN_STATES } from '@shifa/dental-plans';
+import texts from '@shifa/i18n/locales/ar/dentalPlans.json' with { type: 'json' };
+import { describe, expect, it } from 'vitest';
+import { plansOn, withChoice, withPlan } from './b02-plans-support.ts';
+import { dentalApi, LIST, READY_LIST } from './b02-services-support.ts';
+
+const words: Readonly<Record<string, string>> = texts;
+const parses = (schema: { safeParse: (value: unknown) => { error?: unknown } }, value: unknown) => {
+  expect(schema.safeParse(value).error).toBeUndefined();
+};
+
+describe('the fixtures', () => {
+  it('the treatments of the price list', async () => {
+    for (const service of LIST) parses(Service, service);
+    parses(ServiceRows, { items: LIST });
+    const answer = await dentalApi().fetch(new Request(`http://shell.test/api${READY_LIST}`));
+    parses(ReadyTreatments, await answer.json());
+  });
+
+  it('the plans in every state', () => {
+    const server = withChoice(plansOn());
+    const { id } = server.first;
+    parses(PatientPlans, server.read());
+    parses(OfferPreview, server.paper(id, null));
+    server.offered();
+    parses(DentalPlan, server.view(server.first));
+    server.answered({ [server.first.items[0]?.line.name ?? '']: 'yes' });
+    parses(DentalPlan, server.view(server.first));
+    server.prices = false;
+    parses(PatientPlans, server.read());
+    parses(PatientPlans, withPlan(plansOn()).offered(undefined, { days: 90 }).read());
+  });
+});
+
+it('every state has its word, and every phase its name', () => {
+  for (const state of ITEM_STATES)
+    if (state !== 'draft') expect(words[`item_${state}`]).toBeDefined();
+  for (const state of PLAN_STATES) expect(words[`plan_${state}`]).toBeDefined();
+  for (let i = 0; i < PLAN_LIMITS.phases; i += 1) expect(words[`phase${String(i)}`]).toBeDefined();
+});

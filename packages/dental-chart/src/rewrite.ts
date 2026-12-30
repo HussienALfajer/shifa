@@ -119,7 +119,9 @@ const endOf = ({ by, how, surfaces }: End) =>
 
 /** What can end a record: what stands where it is. */
 const near = (r: ToothHeld) => (x: ToothHeld) => {
-  if (r.values.item === 'bridge' || r.tooth === null) return x.values.item === r.values.item;
+  if (r.tooth === null) return x.values.item === r.values.item;
+  // An implant in the gap of a planned bridge ends all of it, on its other teeth too.
+  if (r.values.item === 'bridge') return ['bridge', 'implant'].includes(x.values.item);
   return x.tooth === r.tooth && x.beside === r.beside;
 };
 

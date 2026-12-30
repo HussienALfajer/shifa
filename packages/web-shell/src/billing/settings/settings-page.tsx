@@ -5,6 +5,8 @@
 // `stale` with who saved, offline as a notice; `name_taken`, `max_categories` on the categories);
 // leaving with changes asks first; a base change keeps the unsaved changes. For `billing.setup.manage`; support reads; offline reads what
 // was read and saves nothing; the accountant gets the denied page and reads nothing.
+
+import type { Schemas } from '@shifa/api-client-ts';
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import type { Currency } from '@shifa/money';
 import {
@@ -24,6 +26,7 @@ import { useBlocker } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useUnsaved } from '../../branch-change/unsaved.ts';
+import { useCapabilities } from '../../capabilities.ts';
 import { useShell } from '../../providers.tsx';
 import { billingKey } from '../data.ts';
 import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
@@ -127,6 +130,7 @@ const PART_WORD: Record<SettingsPart, Parameters<BillingText>[0]> = {
   override: 'fieldOverride',
   discount: 'fieldDiscount',
   close: 'fieldClose',
+  offerDays: 'fieldOfferDays',
   categories: 'fieldCategories',
 };
 
@@ -145,6 +149,7 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
   const online = useOnline();
   const { shell } = useShell();
   const queryClient = useQueryClient();
+  const features = useCapabilities(place.tenantId);
   const [draft, setDraft] = useState<SettingsDraft>(() => carried ?? draftOf(read));
   const [errors, setErrors] = useState<Map<SettingsPart, string>>(new Map());
   const [unitErrors, setUnitErrors] = useState<Partial<Record<Currency, string>>>({});
@@ -216,6 +221,21 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
       setNotice(
         <Callout tone="danger" title={text('openSessionTitle')}>
           {text('openSessionText', { names: list })}
+        </Callout>,
+      );
+      return;
+    }
+    if (f.code === 'currency_in_use') {
+      const held = (f.figures['plans'] ?? []) as Schemas['CurrencyPlan'][];
+      setNotice(
+        <Callout tone="danger" title={text('currencyPlansTitle')}>
+          {text('currencyPlansText', {
+            plans: new Intl.ListFormat('ar', { type: 'conjunction' }).format(
+              held.map((p) =>
+                text('currencyPlan', { plan: p.planName, number: String(p.fileNumber) }),
+              ),
+            ),
+          })}
         </Callout>,
       );
       return;
@@ -368,7 +388,11 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
         <div className="flex flex-col gap-5 lg:w-(--shifa-width-100)">
           <BaseCard read={read} readOnly={readOnly} onChange={changeBase} />
           <DisplayCard draft={draft} readOnly={readOnly} change={change} />
-          <LimitsCard {...cardProps} errors={errors} />
+          <LimitsCard
+            {...cardProps}
+            errors={errors}
+            offers={features.data?.entitlements['pack.dental'] === true}
+          />
         </div>
       </div>
       <AlertDialog

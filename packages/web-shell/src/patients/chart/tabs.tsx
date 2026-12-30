@@ -23,13 +23,25 @@ import { FilesPanel } from '../../clinical/files/files-panel.tsx';
 import { PatientTeeth, teethAtAge } from '../../clinical/files/patient-teeth.ts';
 import { HistoryTab, type HistoryTarget } from '../../clinical/history/history-tab.tsx';
 import { Panel } from '../../clinical/panel.tsx';
+import { ChartPlans } from '../../clinical/plans/chart-plans.tsx';
+import { ADULT } from '../../clinical/plans/plans-tab.tsx';
+import { usePlansText } from '../../clinical/plans/words.ts';
 import { ChartTeeth } from '../../clinical/teeth/chart-teeth.tsx';
 import { useClinicalText } from '../../clinical/text.ts';
 import type { SessionView } from '../../session.ts';
 import { holds, type PatientChart } from '../data.ts';
 import { ageOf } from '../format.ts';
 
-const TABS = ['data', 'clinical', 'teeth', 'history', 'files', 'appointments', 'billing'] as const;
+const TABS = [
+  'data',
+  'clinical',
+  'teeth',
+  'plans',
+  'history',
+  'files',
+  'appointments',
+  'billing',
+] as const;
 type ChartTab = (typeof TABS)[number];
 
 const TAB_WORD = {
@@ -49,7 +61,7 @@ function useTab(session: SessionView | undefined, hasTeeth: boolean) {
   const navigate = useNavigate();
   const shown = TABS.filter(
     (tab) =>
-      (tab !== 'teeth' || hasTeeth || search['tab'] === tab) &&
+      ((tab !== 'teeth' && tab !== 'plans') || hasTeeth || search['tab'] === tab) &&
       (tab !== 'appointments' || holds(session, 'appointments.view')) &&
       (tab !== 'billing' || accountAccess(session).view),
   );
@@ -148,6 +160,9 @@ export function ChartTabs({
   data: ReactNode;
 }) {
   const text = useClinicalText();
+  const plansText = usePlansText();
+  const titleOf = (name: ChartTab) =>
+    name === 'plans' ? plansText('tabPlans') : text(TAB_WORD[name]);
   const navigate = useNavigate();
   const tenantId = session?.tenantId ?? '';
   const patientId = chart.id;
@@ -159,6 +174,8 @@ export function ChartTabs({
   const { tab, shown, go } = useTab(session, pack === true || recorded);
   const [opened, setOpened] = useState(false);
   if (tab === 'teeth' && !opened) setOpened(true);
+  const [seesPlans, setSeesPlans] = useState(false);
+  if (tab === 'plans' && !seesPlans) setSeesPlans(true);
   const tabs = useTabInView(shown.indexOf(tab));
   const [target, setTarget] = useState<HistoryTarget | null>(null);
   const into = chart.mergedInto;
@@ -182,8 +199,11 @@ export function ChartTabs({
     toHistory(itemId === null ? { card: 'allergy' } : { itemId });
   };
   /** A clinical tab, or why there is none. */
-  const clinical = (name: 'clinical' | 'teeth' | 'history' | 'files', body: ReactNode) => {
-    const title = text(TAB_WORD[name]);
+  const clinical = (
+    name: 'clinical' | 'teeth' | 'plans' | 'history' | 'files',
+    body: ReactNode,
+  ) => {
+    const title = titleOf(name);
     if (closed && !(name === 'files' && attaches && why === 'role'))
       return (
         <RecordClosed title={title} why={why} patientId={patientId} name={chart.displayName} />
@@ -220,7 +240,7 @@ export function ChartTabs({
             {shown.map((t) => (
               // Narrower than usual, so a tablet shows all of them.
               <Tab key={t} value={t} className="px-3">
-                {text(TAB_WORD[t])}
+                {titleOf(t)}
               </Tab>
             ))}
           </TabList>
@@ -256,6 +276,20 @@ export function ChartTabs({
                 active={tab === 'teeth'}
                 isOff={pack === false}
                 filesTurn={filesTurn}
+              />,
+            )}
+          </div>
+        )}
+        {seesPlans && shown.includes('plans') && (
+          <div role="tabpanel" aria-label={titleOf('plans')} hidden={tab !== 'plans'}>
+            {clinical(
+              'plans',
+              <ChartPlans
+                tenantId={tenantId}
+                patientId={patientId}
+                isMinor={yearsOf(chart.birthDate) < ADULT}
+                isOff={pack === false}
+                active={tab === 'plans'}
               />,
             )}
           </div>

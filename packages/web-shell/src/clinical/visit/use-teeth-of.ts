@@ -9,7 +9,7 @@ import { useReading } from '../teeth/use-reading.ts';
 import { useRecording } from '../teeth/use-recording.ts';
 import { useVisitTeeth, type VisitTeeth } from '../teeth/use-teeth.ts';
 
-export type VisitTab = 'note' | 'teeth';
+export type VisitTab = 'note' | 'teeth' | 'plans';
 
 /** Everything recorded on the teeth of this visit, whichever tab is open. */
 export function useTeethOf({
