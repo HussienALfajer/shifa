@@ -6,7 +6,7 @@
 // * whichever write opens the visit's first invoice puts the visit type's service on the draft of its
 //   own currency, as a doctor's added service does;
 // * a line leaves only a draft. Whose an issued one is may change from a moment on, by a dated row.
-import { INVOICE_RULES, type InvoiceState, type Money } from '@shifa/contracts';
+import type { InvoiceState, Money } from '@shifa/contracts';
 import { invoice, invoiceLine, invoiceLineDoctor, type Tx } from '@shifa/db';
 import { type AgreedTerms, lineOfTerms } from '@shifa/dental-plans';
 import type { Currency } from '@shifa/money';
@@ -27,6 +27,8 @@ import { type LineRow, linesOf, money, moneyOf } from './invoices-store.ts';
 import { isAgreed, keptLine, type PricedLine } from './invoices-writes.ts';
 import { labCostsGone, labCostsIn } from './lab-costs.ts';
 import { lineMoneyOf } from './plan-accounts.ts';
+import type { ChargedLine } from './treatment-lines-port.ts';
+import { putLine } from './typed-back.ts';
 import { discountLeft, type LineLeft, leftBy, takeTypedLines } from './typed-lines.ts';
 import { attended, type BilledVisit } from './visit-services.ts';
 
@@ -40,6 +42,8 @@ export interface TreatmentLine {
   /** All that is off it, of a plan's line. */
   readonly off: bigint;
   readonly treatment: 'plan' | 'chair';
+  /** Somebody entered what it costs: no discount of a line it replaces is taken off that. */
+  readonly isEntered?: boolean;
 }
 export interface HeldInvoice {
   readonly id: string;
@@ -76,27 +80,33 @@ export async function holdInvoices(
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-/** The line on its draft; null: that draft is full. `left`: by the lines it takes the place of. */
+/**
+ * The line on its draft; null: that draft is full. `before`: left by the work it takes the place of.
+ * `typed`: how many lines without work may give way to it; as many as did are answered.
+ */
 export async function addTreatmentLine(
   tx: Tx,
   visit: BilledVisit,
   line: TreatmentLine,
   writer: LineWriter,
-  before: readonly LineLeft[] = [],
-): Promise<{ invoiceId: string; lineId: string } | null> {
+  { before = [], typed = line.units }: { before?: readonly LineLeft[]; typed?: number } = {},
+): Promise<(ChargedLine & { readonly typed: number }) | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
   const subject = { appointmentId, visitId: visit.id };
   const m = await moneyOf(tx, writer.scope.tenantId, branchId, writer.clock);
-  const left = [...(await takeTypedLines(tx, subject, line, writer)), ...before];
+  const its = { serviceId: line.serviceId, units: typed };
+  const taken = await takeTypedLines(tx, subject, its, writer);
+  const left = [...taken.left, ...before];
   const labs = left.map((l) => l.lab);
   const { minor: labCostMinor, gone } = labCostsIn(labs, line.currency, m);
   await labCostsGone(tx, writer, gone);
   const gross = line.unitPrice * BigInt(line.units);
   const own = pricedTreatment(line, doctorMemberId);
   // What reception took off the line stays off: a treatment of a plan has its agreed price.
-  const discount = isAgreed(line)
-    ? own.discount
-    : (own.discount ?? discountLeft(left, line, gross));
+  const discount =
+    isAgreed(line) || line.isEntered
+      ? own.discount
+      : (own.discount ?? discountLeft(left, line, gross));
   const priced = { ...own, labCostMinor, discount };
   const draft: NewDraft = { ...subject, patientId, branchId, doctorMemberId };
   const opening = (first: PricedLine) =>
@@ -117,34 +127,19 @@ export async function addTreatmentLine(
     if (opened) {
       const [written] = await linesOf(tx, [opened.id]);
       if (!written) throw new Error('a treatment’s draft without its line');
-      return { invoiceId: opened.id, lineId: written.id };
+      return { invoiceId: opened.id, lineId: written.id, typed: taken.units };
     }
     // Reception opened it at this moment.
     row = await find();
     if (!row) throw new Error('a visit’s draft neither opened nor found');
   }
-  const held = await linesOf(tx, [row.id]);
-  if (held.length >= INVOICE_RULES.linesMax) {
+  const lineId = await putLine(tx, row, priced, writer);
+  if (lineId === null) {
     const lost = labs.filter((l) => l !== null && !gone.includes(l));
     await labCostsGone(tx, writer, lost);
     return null;
   }
-  const [written] = await tx
-    .insert(invoiceLine)
-    .values({
-      ...{ tenantId: row.tenantId, invoiceId: row.id },
-      position: Math.max(-1, ...held.map((l) => l.position)) + 1,
-      ...{ serviceId: line.serviceId, name: line.name, source: 'visit' },
-      ...{ priceSource: line.priceSource, unitCurrency: line.currency },
-      ...{ unitPriceMinor: line.unitPrice, quantity: line.units },
-      ...{ discountKind: discount?.kind ?? null, discountValue: discount?.value ?? null },
-      ...{ grossMinor: gross, totalMinor: gross - discountOf(discount, gross), labCostMinor },
-      ...{ doctorMemberId, addedByMemberId: doctorMemberId, treatment: line.treatment },
-    })
-    .returning({ id: invoiceLine.id });
-  if (!written) throw new Error('a treatment’s line not written');
-  await restate(tx, row, writer, line.currency);
-  return { invoiceId: row.id, lineId: written.id };
+  return { invoiceId: row.id, lineId, typed: taken.units };
 }
 
 /** The visit has no invoice yet, and it is one that is charged: nobody cancelled or missed it. */

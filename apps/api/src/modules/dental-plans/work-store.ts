@@ -91,25 +91,41 @@ export async function recordsOfWorks(
     .where(and(inArray(doneId, [...doneIds]), held, eq(planned, false)));
 }
 
-/** How many of this service the visit's other works that stand did, but for those of an agreement. */
-export async function unitsBeside(
+/**
+ * How many of this service the visit's other works that stand had to be reviewed, as one that reception
+ * may have charged already: each of those lines is asked about once.
+ */
+export async function unitsAsked(
   tx: Tx,
   of: { readonly visitId: string; readonly serviceId: string; readonly doneId: string },
 ): Promise<number> {
-  const { id, visitId, serviceId, undoneAt, units, how } = dentalDone;
+  const { id, visitId, serviceId, undoneAt } = dentalDone;
+  const { doneId, cause, units, endedHow } = dentalReview;
   const rows = await tx
     .select({ units })
-    .from(dentalDone)
+    .from(dentalReview)
+    .innerJoin(dentalDone, eq(id, doneId))
     .where(
       and(
-        eq(visitId, of.visitId),
-        eq(serviceId, of.serviceId),
-        isNull(undoneAt),
-        ne(id, of.doneId),
-        ne(how, 'in_agreement'),
+        ...[eq(visitId, of.visitId), eq(serviceId, of.serviceId), isNull(undoneAt)],
+        ...[ne(id, of.doneId), eq(cause, 'not_charged')],
+        or(isNull(endedHow), ne(endedHow, 'gone')),
       ),
     );
   return rows.reduce((sum, r) => sum + r.units, 0);
+}
+
+/** How many lines without work gave way to this treatment in the visit, those of work undone too. */
+export async function typedBefore(
+  tx: Tx,
+  of: { readonly visitId: string; readonly planItemId: string },
+): Promise<number> {
+  const { visitId, planItemId, typedUnits } = dentalDone;
+  const rows = await tx
+    .select({ typedUnits })
+    .from(dentalDone)
+    .where(and(eq(visitId, of.visitId), eq(planItemId, of.planItemId)));
+  return rows.reduce((sum, r) => sum + r.typedUnits, 0);
 }
 
 /** The charges in force of these works and treatments, the first first. */
@@ -194,7 +210,7 @@ export async function insertWork(
 export async function changeWork(
   tx: Tx,
   id: string,
-  change: Partial<Pick<DoneRow, 'units' | 'teeth' | 'how' | 'undoneAt' | 'serviceId'>>,
+  change: Partial<Omit<DoneRow, 'tenantId' | 'id' | 'visitId' | 'createdBy' | 'createdAt'>>,
 ): Promise<void> {
   await tx.update(dentalDone).set(change).where(eq(dentalDone.id, id));
 }

@@ -189,6 +189,8 @@ describe('work and the rows to review', () => {
     expect(await asOwner(sql`delete from dental_done_record`)).toBe(DENIED);
     const undone = { undoneAt: LATER };
     expect(await refusal((tx) => tx.update(dentalDone).set(undone))).toBeUndefined();
+    // Which lines gave way to it: so many of one service, or none.
+    expect(await refusal((tx) => tx.update(dentalDone).set({ typedUnits: 1 }))).toBe(CHECK);
   });
   it('has one open row for each work, ended once', async () => {
     expect(await open()).toBeUndefined();

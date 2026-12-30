@@ -122,6 +122,8 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app dental_done.plan_item_id UPDATE',
   'shifa_app dental_done.service_id UPDATE',
   'shifa_app dental_done.teeth UPDATE',
+  'shifa_app dental_done.typed_service_id UPDATE',
+  'shifa_app dental_done.typed_units UPDATE',
   'shifa_app dental_done.undone_at UPDATE',
   'shifa_app dental_done.units UPDATE',
   'shifa_app dental_done_record.done UPDATE',

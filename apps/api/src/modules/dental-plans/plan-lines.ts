@@ -8,6 +8,7 @@ import {
   type Choice,
   countOf,
   grossOf,
+  isAsked,
   isOver,
   ownNetOf,
   type Per,
@@ -220,7 +221,8 @@ export interface PricedDraft {
   readonly lines: readonly PlanLine[];
   /** The same beside what is settled, taken off or done: what the sums are made of. */
   readonly all: readonly PlanLine[];
-  /** `all` before the discounts on its totals: what those are measured on. */
+  /** Those but what an invoice has without a yes, before the discounts on its totals: what those are
+   * measured on. */
   readonly unshared: readonly PlanLine[];
 }
 /** A draft at what it would be offered for now, with the discounts on its totals shared. */
@@ -236,7 +238,8 @@ export function pricedDraft(stored: Draft, plan: Offered, facts: PlanFacts): Pri
     const prior = priorOf(l.id);
     return prior && sameTerms(l, offeredLine(prior, plan, facts));
   });
-  const unshared = [...rest, ...own];
+  // One an invoice has already without a yes is not asked: nothing new is off it.
+  const unshared = [...rest.filter((l) => !isAsked(l)), ...own];
   const parts = spread(unshared, stored.totalDiscounts);
   const lines = own.map((l) => ({ ...l, part: l.part + (parts.get(l.id) ?? 0n) }));
   const all = [...rest, ...lines];

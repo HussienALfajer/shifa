@@ -79,8 +79,10 @@ export async function restate(
     discountKind: discount?.kind ?? null,
     discountValue: discount?.value ?? null,
     discountPct: p.share.toString(),
-    discountApprovedBy: was.discountApprovedBy,
-    ...approvalLeft(was, p),
+    // Who approved it saw money of that currency.
+    ...(first.currency === currency
+      ? { discountApprovedBy: was.discountApprovedBy, ...approvalLeft(was, p) }
+      : { discountApprovedBy: null }),
     ...totalsSet(p, m),
   });
 }

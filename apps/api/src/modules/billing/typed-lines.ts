@@ -9,7 +9,7 @@ import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { type LineWriter, restate } from './draft-restate.ts';
 import { fitting, type InvoiceSubject, ofSubject, openDraftsOf } from './invoice-drafts.ts';
 import { type Discount, discountOf } from './invoice-rules.ts';
-import type { LineRow } from './invoices-store.ts';
+import type { InvoiceRow, LineRow } from './invoices-store.ts';
 import { keptLine } from './invoices-writes.ts';
 import { type LabCost, labCostOn } from './lab-costs.ts';
 
@@ -50,25 +50,27 @@ export function discountLeft(
 const typed = (serviceId: string) =>
   and(eq(invoiceLine.serviceId, serviceId), isNull(invoiceLine.treatment));
 
-/** Takes `units` of them off the visit's drafts, the type's own first. */
+/** Those of a service on these drafts, the type's own first. */
+export const typedOn = (tx: Tx, drafts: readonly InvoiceRow[], serviceId: string) => {
+  const ids = drafts.map((d) => d.id);
+  const { source, position, id } = invoiceLine;
+  return tx
+    .select()
+    .from(invoiceLine)
+    .where(and(inArray(invoiceLine.invoiceId, ids), typed(serviceId)))
+    .orderBy(sql`${source} <> 'appointment_type'`, position, id);
+};
+
+/** Takes `units` of them off the visit's drafts, as far as there are. `units`: how many it took. */
 export async function takeTypedLines(
   tx: Tx,
   subject: InvoiceSubject,
   { serviceId, units }: { readonly serviceId: string; readonly units: number },
   writer: LineWriter,
-): Promise<LineLeft[]> {
-  const drafts = await openDraftsOf(tx, subject);
-  if (drafts.length === 0) return [];
-  const ids = drafts.map((d) => d.id);
-  const rows = await tx
-    .select()
-    .from(invoiceLine)
-    .where(and(inArray(invoiceLine.invoiceId, ids), typed(serviceId)))
-    .orderBy(
-      sql`${invoiceLine.source} <> 'appointment_type'`,
-      invoiceLine.position,
-      invoiceLine.id,
-    );
+): Promise<{ readonly left: LineLeft[]; readonly units: number }> {
+  const drafts = units > 0 ? await openDraftsOf(tx, subject) : [];
+  if (drafts.length === 0) return { left: [], units: 0 };
+  const rows = await typedOn(tx, drafts, serviceId);
   const taken: LineLeft[] = [];
   let left = units;
   for (const line of rows) {
@@ -81,9 +83,12 @@ export async function takeTypedLines(
     } else {
       await tx
         .update(invoiceLine)
-        .set(fewer(line, line.quantity - left))
+        .set(counted(line, line.quantity - left))
         .where(eq(invoiceLine.id, line.id));
       left = 0;
+      // A share off each of them is off this one too; an amount stays with what is left of the line.
+      const its = leftBy(draft, line);
+      if (its.discount?.of.kind === 'percent') taken.push({ ...its, lab: null });
     }
   }
   for (const draft of drafts) {
@@ -91,11 +96,11 @@ export async function takeTypedLines(
     const [now] = await tx.select().from(invoice).where(eq(invoice.id, draft.id));
     if (now) await restate(tx, now, writer);
   }
-  return taken;
+  return { left: taken, units: units - left };
 }
 
-/** The line for fewer of its service, at the rate it was converted at. */
-function fewer(line: LineRow, quantity: number) {
+/** The line for another count of its service, at the rate it was converted at. */
+export function counted(line: LineRow, quantity: number) {
   const own = line.unitPriceMinor * BigInt(quantity);
   const discount = fitting(keptLine(line).discount, [{ total: own }]);
   const gross = toMinor(dec(line.grossMinor).times(quantity).dividedBy(line.quantity));

@@ -60,23 +60,30 @@ export async function chargeReviewed(
   const { tenantId, userId } = who.scope;
   // The dentist who did it, whoever has the visit now.
   const done = { ...visit, doctorMemberId: work.doctorMemberId };
-  const made = await addTreatmentLine(tx, done, line, {
-    ...{ scope: who.scope, clock, at, requestId, found: new Map() },
-    isAhead: (id) => chargedAhead(tx, { ...visit, visitId: visit.id }, id),
-  });
+  const made = await addTreatmentLine(
+    tx,
+    done,
+    { ...line, isEntered: true },
+    {
+      ...{ scope: who.scope, clock, at, requestId, found: new Map() },
+      isAhead: (id) => chargedAhead(tx, { ...visit, visitId: visit.id }, id),
+    },
+  );
   if (!made) throw new ApiError(409, 'invoice_full');
+  const { typed, ...on } = made;
   const itemIds = work.planItemId === null ? [] : [work.planItemId];
   const others = await chargesOf(tx, { doneIds: [work.id], itemIds });
   await insertCharge(
     tx,
     { tenantId, userId, at },
     {
-      ...{ planItemId: work.planItemId, doneId: work.id, units, commandId, ...made },
+      ...{ planItemId: work.planItemId, doneId: work.id, units, commandId, ...on },
       by: others.length > 0 ? 'extra' : 'visit',
     },
   );
   const now = { serviceId, units: row.units === work.units ? units : work.units };
-  await changeWork(tx, work.id, { ...now, how: 'added' });
+  const gaveWay = typed > 0 ? { typedServiceId: serviceId, typedUnits: typed } : {};
+  await changeWork(tx, work.id, { ...now, ...gaveWay, how: 'added' });
 }
 
 /** What the row may be charged as, as `chargeReviewed` would. */

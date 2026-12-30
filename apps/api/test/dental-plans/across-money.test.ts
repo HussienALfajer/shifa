@@ -4,7 +4,7 @@
 // stopped waits to be reviewed once its work is taken back.
 import { ServiceDetail } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { issueOf, openOf, parsed, putOf } from '../billing/invoices-support.ts';
+import { invoiceError, issueOf, openOf, parsed, putOf } from '../billing/invoices-support.ts';
 import { okBody } from '../clinical/drugs-support.ts';
 import { addServiceOf } from '../clinical/extras-support.ts';
 import { ask, draftOf } from '../clinical/teeth-support.ts';
@@ -32,7 +32,7 @@ import {
   type Working,
   workIn,
 } from './charge-support.ts';
-import { planNow } from './support.ts';
+import { planNow, setBilling } from './support.ts';
 
 let w: ChargeWorld;
 /** «قلع سن», whose own service is the extraction. */
@@ -169,9 +169,8 @@ describe('what reception took off the invoice', () => {
     return parsed(await putOf(w.money, draft, { lines, ...off }, w.owner));
   };
   const PART = { discount: { kind: 'amount', value: '3000' }, discountReasonCode: 'other' };
-  const { stringify } = JSON;
 
-  it('stays off when the only work is corrected, with who approved it', async () => {
+  it('stays off when the only work is corrected, and is approved again when it is a larger share', async () => {
     const { patientId } = await planOfWork(w, [ROOT]);
     const work = await atWork(w, patientId, w.dentist);
     const { crown_zirconia: zirconia, crown_metal: metal } = w.service;
@@ -187,7 +186,10 @@ describe('what reception took off the invoice', () => {
     expect([after.totals.discount.minor, after.totals.total.minor]).toEqual(['3000', '3000']);
     expect(after.discountReasonCode).toBe('other');
     // It is half of what is left, more than was approved: who may, saves it again.
-    expect(stringify(after)).not.toContain('"discountApprovedByName":"');
+    await setBilling(w, { discountLimitPct: '30' });
+    const res = await issueOf(w.money, after);
+    expect([res.statusCode, invoiceError(res).code]).toEqual([403, 'discount_above_limit']);
+    await setBilling(w, { discountLimitPct: '100' });
     // Work taken back for good takes its discount with it.
     await work.charged(ask('remove', crown.recordId, 25, await work.versionOf(25)));
     expect((await onlyInvoice(w, work.visitId)).totals.discount.minor).toBe('0');

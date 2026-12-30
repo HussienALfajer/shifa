@@ -87,6 +87,12 @@ export const dentalDone = pgTable(
     units: integer('units').notNull(),
     teeth: integer('teeth').array().notNull(),
     how: text('how').$type<DoneHowName>().notNull(),
+    /**
+     * The lines without work that gave way to it on the visit's draft (`takeTypedLines`): so many of
+     * this service, to be put back when it is undone, and never taken again when it is done again.
+     */
+    typedServiceId: uuid('typed_service_id'),
+    typedUnits: integer('typed_units').notNull().default(0),
     undoneAt: at('undone_at'),
     createdBy: uuid('created_by').notNull(),
     createdAt: at('created_at').notNull(),
@@ -116,6 +122,15 @@ export const dentalDone = pgTable(
       columns: [t.tenantId, t.serviceId],
       foreignColumns: [service.tenantId, service.id],
     }),
+    foreignKey({
+      name: 'dental_done_typed_service_fk',
+      columns: [t.tenantId, t.typedServiceId],
+      foreignColumns: [service.tenantId, service.id],
+    }),
+    check(
+      'dental_done_typed_check',
+      sql`${t.typedUnits} between 0 and 100 and (${t.typedUnits} = 0) = (${t.typedServiceId} is null)`,
+    ),
     check(
       'dental_done_check',
       sql`${t.part} between 0 and 99 and ${units(t.units)} and cardinality(${t.teeth}) <= 52 and ${t.how} in (${words(DONE_HOWS)})`,

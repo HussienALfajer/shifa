@@ -6,8 +6,8 @@
 import type { KeptToothCharge, Tx } from '@shifa/db';
 import {
   addTreatmentLine,
-  type ChargedLine,
   giveLineTo,
+  giveTypedLines,
   type HeldInvoice,
   type LineLeft,
   type LineWriter,
@@ -23,6 +23,7 @@ import {
   type ChargeRow,
   changeCharge,
   changeReview,
+  changeWork,
   type DoneRow,
   endCharge,
   endReview,
@@ -30,7 +31,8 @@ import {
   openReview,
   type ReviewOf,
   type ReviewRow,
-  unitsBeside,
+  typedBefore,
+  unitsAsked,
   type Writer,
 } from './work-store.ts';
 
@@ -50,7 +52,15 @@ export interface LedgerFacts {
   /** The dentist of its plan. */
   readonly dentistOf: (itemId: string) => string | undefined;
 }
-export type LedgerWork = Pick<DoneRow, 'id' | 'planItemId' | 'commandId' | 'doneOn'>;
+export type LedgerWork = Pick<
+  DoneRow,
+  'id' | 'planItemId' | 'serviceId' | 'commandId' | 'doneOn' | 'typedServiceId' | 'typedUnits'
+>;
+/** Lines without work that gave way to it on a draft (`typed-lines.ts`). */
+interface Typed {
+  readonly serviceId: string;
+  readonly units: number;
+}
 
 const subjectOf = ({ id: visitId, appointmentId }: BilledVisit) => ({ appointmentId, visitId });
 
@@ -60,6 +70,10 @@ export class WorkLedger {
   #reviews: ReviewRow[];
   /** Of the lines the command now written took off their drafts, for the one that takes their place. */
   #left: LineLeft[] = [];
+  /** What gave way to work, as this request leaves it. */
+  readonly #typed = new Map<string, Typed | null>();
+  /** Of work the command now written took back: the work in its place has it, or the draft again. */
+  #back: Typed[] = [];
   /** When the work now settled was done or taken back, as far as it is known. */
   since: Date;
   constructor(facts: LedgerFacts) {
@@ -111,9 +125,10 @@ export class WorkLedger {
       const theirs = n > 0 && isAnew ? this.#facts.visit.doctorMemberId : null;
       const units = targets[i] ?? 0;
       told.push(await this.#hold(work, charge, { units, n, theirs }));
-      if (charge.by === 'agreement' && isAnew) await this.#takeTyped(work, units);
+      if (charge.by === 'agreement' && isAnew) await this.#takeAhead(work, units);
     }
     if (left > 0) told.push(await this.#charge(work, left, price, charges.length > 0));
+    await this.#letGo(work);
     return told;
   }
 
@@ -138,7 +153,7 @@ export class WorkLedger {
         if (left) this.#left.push(left);
         return { how: 'line_removed', planItemId, invoiceId, lineId: null };
       }
-      await this.#resize(charge, units);
+      await this.#resize(work, charge, units);
       return { how: 'added', planItemId, ...line };
     }
     // Whose it is from then on: what was collected before stays the other's (criterion 14). An
@@ -161,7 +176,7 @@ export class WorkLedger {
     return { how: missing === 0 ? 'added' : 'waits_for_review', planItemId, ...line };
   }
 
-  async #resize(charge: ChargeRow, units: number): Promise<void> {
+  async #resize(work: LedgerWork, charge: ChargeRow, units: number): Promise<void> {
     const { tx, writer, itemOf } = this.#facts;
     const { invoiceId, lineId } = charge;
     if (units === charge.units || lineId === null) return;
@@ -170,6 +185,8 @@ export class WorkLedger {
       await changeCharge(tx, charge.id, { units });
       this.#put({ ...charge, units });
     } else {
+      const serviceId = item?.terms.serviceId ?? work.serviceId;
+      if (serviceId !== null) await this.#takeTyped(work, serviceId, units - charge.units);
       // The units of one never rise: it ends, and another has its line.
       await this.#end(charge);
       const { planItemId, doneId, by, commandId } = charge;
@@ -191,19 +208,22 @@ export class WorkLedger {
     const { id: doneId, planItemId, commandId, doneOn: day } = work;
     const treatment = planItemId === null ? 'chair' : 'plan';
     const isAsked = !isExtra && price !== null && (await this.#isPaidAsType(doneId, price));
-    const line: ChargedLine | null =
+    const back = Math.min(this.#back[0]?.units ?? 0, units);
+    const made =
       price && !isAsked
-        ? await addTreatmentLine(
-            ...([tx, visit, lineFor(price, units, treatment), writer] as const),
-            this.#left.splice(0),
-          )
+        ? await addTreatmentLine(tx, visit, lineFor(price, units, treatment), writer, {
+            before: this.#left.splice(0),
+            typed: units - back,
+          })
         : null;
-    if (!line) {
+    if (!price || !made) {
       const cause = price ? 'not_charged' : 'no_price';
       await this.#review({ doneId }, { cause, units, day }, visit.branchId);
       const how = price ? 'waits_for_review' : 'waits_for_price';
       return { how, planItemId, invoiceId: null, lineId: null };
     }
+    const { typed, ...line } = made;
+    await this.#gaveWay(work, back, { serviceId: price.serviceId, units: typed });
     const by = isExtra ? 'extra' : 'visit';
     const row = { planItemId, doneId, by, units, commandId, ...line } as const;
     this.#charges.push(await insertCharge(tx, writer, row));
@@ -219,21 +239,78 @@ export class WorkLedger {
     const { tx, visit } = this.#facts;
     const issued = await typedUnitsIssued(tx, subjectOf(visit), serviceId);
     if (issued === 0) return false;
-    return (await unitsBeside(tx, { visitId: visit.id, serviceId, doneId })) < issued;
+    return (await unitsAsked(tx, { visitId: visit.id, serviceId, doneId })) < issued;
   }
 
-  /** An agreement charged it already: a line the visit's draft has for it is no second charge. */
-  async #takeTyped({ planItemId }: LedgerWork, units: number): Promise<void> {
-    const { tx, writer, visit, itemOf } = this.#facts;
+  /**
+   * An agreement charged it already: a line the visit's draft has for it is no second charge. Done,
+   * taken back and done again, it takes no more than it did.
+   */
+  async #takeAhead(work: LedgerWork, units: number): Promise<void> {
+    const { tx, visit, itemOf } = this.#facts;
+    const { planItemId } = work;
     const serviceId = planItemId === null ? undefined : itemOf(planItemId)?.terms.serviceId;
-    if (serviceId === undefined || units === 0) return;
-    const its = { serviceId, units };
-    this.#left.push(...(await takeTypedLines(tx, subjectOf(visit), its, writer)));
+    if (planItemId === null || serviceId === undefined) return;
+    const before = await typedBefore(tx, { visitId: visit.id, planItemId });
+    if (units > before) await this.#takeTyped(work, serviceId, units - before);
+  }
+  async #takeTyped(work: LedgerWork, serviceId: string, units: number): Promise<void> {
+    const { tx, writer, visit } = this.#facts;
+    const back = Math.min(this.#back[0]?.units ?? 0, units);
+    const its = { serviceId, units: units - back };
+    const taken = await takeTypedLines(tx, subjectOf(visit), its, writer);
+    this.#left.push(...taken.left);
+    await this.#gaveWay(work, back, { serviceId, units: taken.units });
   }
 
-  /** The command is written: a lab cost no line took is gone with its line. */
+  #typedOf({ id, typedServiceId: serviceId, typedUnits: units }: LedgerWork): Typed | null {
+    const now = this.#typed.get(id);
+    if (now !== undefined) return now;
+    return serviceId === null ? null : { serviceId, units };
+  }
+  async #keepTyped({ id }: LedgerWork, typed: Typed | null): Promise<void> {
+    this.#typed.set(id, typed);
+    const { serviceId: typedServiceId = null, units: typedUnits = 0 } = typed ?? {};
+    await changeWork(this.#facts.tx, id, { typedServiceId, typedUnits });
+  }
+  /** To `work`: `back` of what the work it replaces had, and `own` lines that left the drafts now. */
+  async #gaveWay(work: LedgerWork, back: number, own: Typed): Promise<void> {
+    const [first, ...others] = this.#back;
+    const theirs = first && back > 0 ? { ...first, units: back } : null;
+    if (first && theirs) {
+      const rest = first.units - back;
+      this.#back = rest > 0 ? [{ ...first, units: rest }, ...others] : others;
+    }
+    const all = [this.#typedOf(work), theirs, own.units > 0 ? own : null].flatMap((t) => t ?? []);
+    const [kept] = all;
+    if (!kept || (theirs === null && own.units === 0)) return;
+    // One service each: that of the lines it took first.
+    const same = all.filter((t) => t.serviceId === kept.serviceId);
+    await this.#keepTyped(work, { ...kept, units: same.reduce((n, t) => n + t.units, 0) });
+  }
+  /** What gave way to more than its lines charge now goes back. What an agreement took stays taken. */
+  async #letGo(work: LedgerWork): Promise<void> {
+    const typed = this.#typedOf(work);
+    const charges = this.chargesOf(work);
+    if (!typed || charges.some((c) => c.by === 'agreement')) return;
+    const kept = Math.min(
+      typed.units,
+      charges.reduce((n, c) => n + c.units, 0),
+    );
+    if (kept === typed.units) return;
+    this.#back.push({ ...typed, units: typed.units - kept });
+    await this.#keepTyped(work, kept === 0 ? null : { ...typed, units: kept });
+  }
+
+  /**
+   * The command is written: what gave way to work that is undone is on the draft again, and a lab cost
+   * no line took is gone with its line.
+   */
   async close(): Promise<void> {
-    const { tx, writer } = this.#facts;
+    const { tx, writer, visit } = this.#facts;
+    for (const typed of this.#back.splice(0)) {
+      this.#left = [...(await giveTypedLines(tx, visit, typed, writer, this.#left))];
+    }
     writer.found?.clear();
     await labCostsGone(
       tx,
