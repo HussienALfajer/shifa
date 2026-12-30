@@ -98,6 +98,10 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app dental_favourite.adult UPDATE',
   'shifa_app dental_favourite.child UPDATE',
   'shifa_app dental_favourite.updated_at UPDATE',
+  // B-02-04: an answer of the app is followed up, and nothing else of it changes
+  'shifa_app dental_app_answer.handled_at UPDATE',
+  'shifa_app dental_app_answer.handled_by UPDATE',
+  'shifa_app dental_app_answer.handled_command_id UPDATE',
   // B-02-02: a dental plan (its draft, its dentist, where it stands) and its treatments' answers
   'shifa_app dental_plan.answers_version UPDATE',
   'shifa_app dental_plan.dentist_member_id UPDATE',

@@ -239,6 +239,17 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   dental_offer_item: clinical(),
   dental_answer: clinical(),
   dental_answer_item: clinical(),
+  dental_app_answer: clinical({
+    omit: {
+      account_id: ACCOUNT_ID,
+      person_id: ACCOUNT_ID,
+      session_id: ACCOUNT_ID,
+      command_id: COMMAND,
+      body: 'a keyed hash of what was sent, of use to this system alone',
+      handled_command_id: COMMAND,
+    },
+  }),
+  dental_item_booking: clinical(),
   clinical_command: COMMANDS,
   // What the clinic let the patient see, a summary's words with it (A-11b-03)
   patient_release: clinical(),

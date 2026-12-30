@@ -147,7 +147,7 @@ export async function prepareTerms(ctx: PrepareContext): Promise<void> {
     await tx.insert(dentalOfferItem).values(termsRow(tenantId));
   });
 }
-async function prepareAnswer(ctx: PrepareContext): Promise<void> {
+export async function prepareAnswer(ctx: PrepareContext): Promise<void> {
   await prepareTerms(ctx);
   await each(ctx, async (tx, tenantId) => {
     await tx.insert(dentalAnswer).values(answerRow(tenantId));

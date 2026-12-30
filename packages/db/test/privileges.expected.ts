@@ -97,6 +97,9 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   dental_offer_item: ['SELECT', 'INSERT'],
   dental_answer: ['SELECT', 'INSERT'],
   dental_answer_item: ['SELECT', 'INSERT'],
+  // B-02-04: following up an answer of the app is written by column; what was booked is added only.
+  dental_app_answer: ['SELECT', 'INSERT'],
+  dental_item_booking: ['SELECT', 'INSERT'],
   // A-08-02: what documents are printed with; a layout's version is written once
   clinic_branding: ['SELECT', 'INSERT'],
   branch_branding: ['SELECT', 'INSERT'],

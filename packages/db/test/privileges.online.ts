@@ -152,13 +152,14 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
   ['shifa_patient', 'patient_inbox', 'UPDATE', 'read_at whatsapp'],
   // Which papers an open file has, by id; never their kind, words or doctor
   ['shifa_patient', 'visit', 'SELECT', 'tenant_id id patient_id'],
+  ['shifa_patient', 'dental_plan', 'SELECT', 'tenant_id id patient_id'],
   ['shifa_patient', 'clinical_document', 'SELECT', 'tenant_id id patient_id'],
   ['shifa_patient', 'attachment', 'SELECT', 'tenant_id id patient_id hidden_at'],
   [
     'shifa_patient',
     'patient_release',
     'SELECT',
-    'tenant_id id subject document_id attachment_id visit_id patient_id state version at',
+    'tenant_id id subject document_id attachment_id visit_id patient_id plan_id state version at',
   ],
 ];
 
