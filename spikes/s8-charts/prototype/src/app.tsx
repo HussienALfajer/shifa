@@ -9,6 +9,7 @@ import {
   ThemeProvider,
 } from '@shifa/ui';
 import { useEffect, useState } from 'react';
+import { CarePage } from './care/care-page.tsx';
 import { type Chart, emptyChart } from './dental/model.ts';
 import { ChartDefs } from './dental/tooth-view.tsx';
 import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from './examples.ts';
@@ -64,6 +65,9 @@ const inVisit = () => import.meta.env.MODE === 'visit' || location.hash === '#vi
 /** The drawings of B-02: built with `vite build --mode plans`, or opened at `#case=…` there. */
 const inPlans = import.meta.env.MODE === 'plans';
 
+/** The drawings of B-03: built with `vite build --mode care`, a state at `#asks-old`. */
+const inCare = import.meta.env.MODE === 'care';
+
 export function App() {
   const [session, setSession] = useState(inSession);
   const [start, setStart] = useState<Start>('example');
@@ -77,6 +81,15 @@ export function App() {
     document.documentElement.dataset['theme'] = theme;
   }, [theme]);
 
+  if (inCare) {
+    return (
+      <DirectionProvider dir="rtl" lang="ar">
+        <ThemeProvider theme={theme}>
+          <CarePage theme={theme} onTheme={setTheme} />
+        </ThemeProvider>
+      </DirectionProvider>
+    );
+  }
   if (inPlans) {
     return (
       <DirectionProvider dir="rtl" lang="ar">

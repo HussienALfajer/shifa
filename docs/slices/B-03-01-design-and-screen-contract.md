@@ -1,6 +1,6 @@
 # B-03-01 Design slice: safety questions, examination, root canals, surgery and handouts, drawn and with their contract
 
-Status: Planned (specs approved 2026-12-30) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `docs/B-03-01-design`
+Status: In progress (specs approved 2026-12-30) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `docs/B-03-01-design`
 Specs: [B-03a](../specs/dental/B-03a-safety-and-examination.md), [B-03b](../specs/dental/B-03b-root-canal.md), [B-03c](../specs/dental/B-03c-surgery-and-handouts.md) · Requirements: DEN-23, DEN-26, DEN-44, DEN-45, DEN-50, DEN-53, DEN-56, CLN-17
 
 ## Goal
@@ -37,4 +37,4 @@ The order: the questions first, because canals and surgery ask for them.
 None.
 
 ## Stopped at
-Not started. It starts from `main` in its own thread.
+Checkpoint 1 is built in `spikes/s8-charts/prototype/src/care/` (`vite build --mode care`, one file) and waits for the owner. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.

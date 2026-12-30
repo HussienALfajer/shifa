@@ -1,0 +1,250 @@
+// «فحص كامل»: five sections on one page, the last examination beside them, and what goes to the note.
+import { Badge, Button, Callout, Checkbox, EmptyState, Icon } from '@shifa/ui';
+import { useState } from 'react';
+import { Ask, Box } from '../plans/ask.tsx';
+import { Line } from '../plans/frame.tsx';
+import {
+  type Exam,
+  FACE,
+  foundWords,
+  LAST,
+  LAST_DAY,
+  noteLines,
+  OPEN,
+  PARTS,
+  type PartId,
+  PLACES,
+  progress,
+  SOFT,
+} from './exam-model.ts';
+import { Bite, Joint, Wear } from './exam-parts.tsx';
+import { PlaceRows } from './exam-places.tsx';
+import { Waiting } from './exam-waiting.tsx';
+
+export type ExamState = 'open' | 'signed' | 'offline' | 'read';
+
+function NoteDialog({
+  lines,
+  onAdd,
+  onClose,
+}: {
+  lines: readonly string[];
+  onAdd: (n: number) => void;
+  onClose: () => void;
+}) {
+  const [off, setOff] = useState<readonly string[]>([]);
+  const n = lines.length - off.length;
+  return (
+    <Ask
+      title="أضف إلى الملاحظة"
+      text="تُضاف أسطرًا إلى قسم «الفحص» بعد ما كتبته، ويمكنك تعديلها هناك."
+      wide
+      ok={n === 0 ? 'أضف الأسطر' : `أضف الأسطر (${String(n)})`}
+      off={n === 0}
+      onOk={() => {
+        onAdd(n);
+      }}
+      onClose={onClose}
+    >
+      <div role="group" aria-label="الأسطر">
+        {lines.map((l) => (
+          <Checkbox
+            key={l}
+            checked={!off.includes(l)}
+            onCheckedChange={(on) => {
+              setOff(on ? off.filter((x) => x !== l) : [...off, l]);
+            }}
+          >
+            {l}
+          </Checkbox>
+        ))}
+      </div>
+    </Ask>
+  );
+}
+
+function LastExam({ beside, onBeside }: { beside: boolean; onBeside: () => void }) {
+  return (
+    <Box title="الفحص السابق">
+      <Line icon="clock">{`${LAST_DAY}، د. سمر العلي`}</Line>
+      <ul className="b2-rows">
+        {PLACES.flatMap((p) => {
+          const l = LAST.looks[p.id];
+          return l?.s === 'found'
+            ? [
+                <li key={p.id} className="b2-row">
+                  {foundWords(p.id, l.f)}
+                </li>,
+              ]
+            : [];
+        })}
+      </ul>
+      <p className="text-caption text-text-muted">بقية الأماكن كانت سليمة.</p>
+      <Button size="sm" onClick={onBeside}>
+        {beside ? 'أخفِه من جانب كل سطر' : 'أظهره بجانب كل سطر'}
+      </Button>
+      <Line icon="info">للمقارنة فقط. لا يُنسخ منه شيء إلى فحص اليوم.</Line>
+    </Box>
+  );
+}
+
+export function ExamPage({
+  exam,
+  onExam,
+  state,
+  milk = false,
+  hasLast,
+  waiting,
+  besideFirst = false,
+  noteFirst = false,
+  only,
+  onBack,
+}: {
+  exam: Exam;
+  onExam: (e: Exam) => void;
+  state: ExamState;
+  /** Milk teeth: no tooth wear, and no adult's limit for the opening. */
+  milk?: boolean;
+  hasLast: boolean;
+  /** A finding of the last examination waits to be looked at again. */
+  waiting: boolean;
+  besideFirst?: boolean;
+  noteFirst?: boolean;
+  /** For a drawing of one section. */
+  only?: readonly PartId[];
+  onBack: () => void;
+}) {
+  const [past, setPast] = useState<readonly Exam[]>([]);
+  const [beside, setBeside] = useState(besideFirst);
+  const [note, setNote] = useState(noteFirst);
+  const [added, setAdded] = useState(0);
+  const readOnly = state === 'signed' || state === 'read';
+  const put = (next: Exam) => {
+    setPast([...past, exam]);
+    onExam(next);
+    setAdded(0);
+  };
+  const props = { exam, beside, readOnly, onExam: put };
+  const lines = noteLines(exam, milk);
+  const left = PLACES.filter((p) => !exam.looks[p.id]).length;
+  const parts = PARTS.filter((p) => !only || only.includes(p.id));
+  const show = (id: PartId) => parts.some((p) => p.id === id);
+  if (state === 'read' && lines.length === 0)
+    return (
+      <EmptyState
+        icon="stethoscope"
+        title="لا فحص كامل في هذه الزيارة"
+        description="يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين."
+      />
+    );
+  return (
+    <>
+      <div className="c-jump border-border-default bg-bg-app" role="group" aria-label="أقسام الفحص">
+        {parts.map((p) => {
+          const { done, of } = progress(exam, p.id);
+          return (
+            <Button
+              key={p.id}
+              size="sm"
+              {...(done === of ? { startIcon: 'check' as const } : {})}
+              onClick={() => {
+                document.getElementById(`p-${p.id}`)?.scrollIntoView({ block: 'start' });
+              }}
+            >
+              {p.id === 'wear' && milk ? p.short : `${p.short} ${String(done)}/${String(of)}`}
+            </Button>
+          );
+        })}
+      </div>
+      {state === 'offline' ? (
+        <Callout tone="warning" icon="wifi-slash" title="لا شبكة الآن، والفحص مستمر">
+          ما تسجّله محفوظ مشفّرًا على هذا الجهاز، ويُرسل وحده حين تعود الشبكة.
+        </Callout>
+      ) : null}
+      {state === 'signed' ? (
+        <Callout title="وُقّعت الزيارة، فلا يتغير هذا الفحص">
+          إن وجدت خطأ فاكتب ملحقًا، أو افحص من جديد في الزيارة القادمة. يبقى هذا للقراءة.
+        </Callout>
+      ) : null}
+      {state === 'read' ? (
+        <Callout title="تقرأ الفحص ولا تعدّله">
+          يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين.
+        </Callout>
+      ) : null}
+      {waiting ? <Waiting of={OPEN} exam={exam} readOnly={readOnly} onExam={put} /> : null}
+      <div className={hasLast ? 'b2-plan' : 'c-one'} data-last>
+        <div className="b2-stack">
+          {show('face') ? (
+            <PlaceRows part="face" name="الوجه والعنق" places={FACE} {...props} />
+          ) : null}
+          {show('soft') ? (
+            <PlaceRows part="soft" name="الأنسجة الرخوة" places={SOFT} {...props} />
+          ) : null}
+          {show('bite') ? <Bite {...props} /> : null}
+          {show('joint') ? <Joint {...props} adult={!milk} /> : null}
+          {show('wear') ? <Wear {...props} milk={milk} /> : null}
+        </div>
+        {hasLast ? (
+          <LastExam
+            beside={beside}
+            onBeside={() => {
+              setBeside(!beside);
+            }}
+          />
+        ) : null}
+      </div>
+      {readOnly ? null : (
+        <section aria-label="إنهاء الفحص" className="v-bar border-border-default bg-bg-surface">
+          <Button
+            variant="primary"
+            size="lg"
+            disabled={lines.length === 0 || added > 0}
+            onClick={() => {
+              setNote(true);
+            }}
+          >
+            {added > 0 ? 'أُضيف إلى الملاحظة' : 'أضف إلى الملاحظة'}
+          </Button>
+          <Button size="lg" onClick={onBack}>
+            رجوع إلى الزيارة
+          </Button>
+          <Button
+            variant="ghost"
+            size="lg"
+            startIcon="restart"
+            disabled={past.length === 0}
+            onClick={() => {
+              const last = past.at(-1);
+              if (last) onExam(last);
+              setPast(past.slice(0, -1));
+            }}
+          >
+            تراجع
+          </Button>
+          <span className="text-caption text-text-muted">
+            {left === 0
+              ? 'نُظر في كل الأماكن.'
+              : `بقي ${String(left)} من ${String(PLACES.length)} أماكن لم تُفحص، وتُكتب كذلك.`}
+          </span>
+          {state === 'offline' ? (
+            <Badge tone="warning">ينتظر الإرسال</Badge>
+          ) : (
+            <Icon name="cloud-check" label="محفوظ" />
+          )}
+        </section>
+      )}
+      {note ? (
+        <NoteDialog
+          lines={lines}
+          onAdd={(n) => {
+            setAdded(n);
+            setNote(false);
+          }}
+          onClose={() => {
+            setNote(false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
