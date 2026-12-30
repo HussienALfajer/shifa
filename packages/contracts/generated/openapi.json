@@ -31958,6 +31958,7 @@
           "other_adult",
           "guardian_needed",
           "phone_unproven",
+          "call_clinic",
           "expired",
           "newer_not_sent",
           "stopped"

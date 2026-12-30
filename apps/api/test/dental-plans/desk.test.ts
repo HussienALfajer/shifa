@@ -6,7 +6,7 @@ import { AnswerHandled } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { homeOf } from '../home/support.ts';
 import { auditOf } from '../patient-app/support.ts';
-import { supportTabOn } from '../patients/reads-support.ts';
+import { setMyPatientsOnly, supportTabOn } from '../patients/reads-support.ts';
 import { get } from '../queue/support.ts';
 import { addBranchViaApi, openBranchLimit } from '../scheduling/support.ts';
 import { activeMember } from '../team/support.ts';
@@ -19,6 +19,7 @@ import {
   offeredPlan,
   type PlanApps,
   PULL,
+  planAgain,
   planApps,
   ROOT,
   readPlan,
@@ -170,6 +171,45 @@ describe('answers from the app', () => {
     expect((await homeOf(w.world.app, w.accountant.cookie)).planAnswers).toBeNull();
   });
 
+  it('are written down as read, once a day for a member and a patient', async () => {
+    const one = await sentPlan(w);
+    await answeredBy(one, [[one.ids[0] ?? '', 'yes']]);
+    const read = async () =>
+      (await auditOf(one.patientId, 'dental.chart_viewed'))
+        .filter((v) => (v.data as { part?: string }).part === 'plan_answers')
+        .map((v) => v.actorId);
+    expect(await read()).toEqual([]);
+    for (let i = 0; i < 2; i += 1) await listOf(w, desk);
+    expect(await read()).toEqual([w.desk.userId]);
+    await listOf(w, w.owner);
+    expect(await read()).toHaveLength(2);
+  });
+
+  it('that the clinic heard otherwise since take nothing back', async () => {
+    const one = await sentPlan(w);
+    const [a = ''] = one.ids;
+    await answeredBy(one, [[a, 'no']]);
+    const now = await planAgain(w, one);
+    await said(w, me, now, [[a, 'yes']]);
+    await bookingOf(w, { patientId: one.patientId, itemIds: [a], time: '09:20' });
+    expect(await rowOf(w, desk, one.plan.id)).toMatchObject({ no: [{ id: a }], takesBack: null });
+  });
+
+  it('of patients the member does not see are neither listed nor followed up by them', async () => {
+    const one = await sentPlan(w);
+    await answeredBy(one, [[one.ids[0] ?? '', 'yes']]);
+    const row = await rowOf(w, w.other.cookie, one.plan.id);
+    expect(row).toBeDefined();
+    await setMyPatientsOnly(w.world, w.clinic, true);
+    try {
+      expect(await rowOf(w, w.other.cookie, one.plan.id)).toBeUndefined();
+      expect((await handleRaw(w, w.other.cookie, row?.id ?? '')).statusCode).toBe(404);
+      expect(await rowOf(w, me, one.plan.id)).toBeDefined();
+    } finally {
+      await setMyPatientsOnly(w.world, w.clinic, false);
+    }
+  });
+
   it('are for who takes answers, in the branches they work in', async () => {
     const one = await sentPlan(w);
     await answeredBy(one, [[one.ids[0] ?? '', 'yes']]);
@@ -202,6 +242,12 @@ describe('answers from the app', () => {
     expect(res.body).toContain(one.plan.id);
     expect(res.body).not.toContain(one.app.phone.slice(-9));
     expect(res.body).not.toContain('ليلى');
+    // The patient reads that support saw it, once for this visit of theirs.
+    await get(w.world.app, '/billing/plan-answers', tab);
+    const views = (await auditOf(one.patientId, 'dental.chart_viewed')).map((v) => v.data);
+    expect(views.filter((v) => (v as { grantId?: string }).grantId !== undefined)).toMatchObject([
+      { part: 'plan_answers' },
+    ]);
     const row = await rowOf(w, desk, one.plan.id);
     expect((await handleRaw(w, tab, row?.id ?? '')).statusCode).toBe(403);
   });

@@ -150,7 +150,7 @@ export async function copiedPlan(
   );
   const has = (state: PlanCopyItem['state']) => items.some((i) => i.state === state);
   const state: PlanCopy['state'] =
-    whole === 'stopped'
+    stopped || (whole === 'stopped' && !newer)
       ? 'stopped'
       : newer
         ? 'newer_not_sent'

@@ -277,6 +277,7 @@ export async function answersOf(tx: Tx, planIds: readonly string[]): Promise<Ans
       ),
     )
     .orderBy(dentalAnswerItem.id);
+  const byAnswer = Map.groupBy(said, (s) => s.answerId);
   return rows.map(({ answer: a, number }) => ({
     planId: a.planId,
     at: a.recordedAt,
@@ -287,8 +288,6 @@ export async function answersOf(tx: Tx, planIds: readonly string[]): Promise<Ans
       a.guardianName === null || a.guardianRelation === null
         ? null
         : { name: a.guardianName, relation: a.guardianRelation },
-    items: said
-      .filter((s) => s.answerId === a.id)
-      .map(({ id, answer: value }) => ({ id, answer: value })),
+    items: (byAnswer.get(a.id) ?? []).map(({ id, answer: value }) => ({ id, answer: value })),
   }));
 }

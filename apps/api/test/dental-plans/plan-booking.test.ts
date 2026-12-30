@@ -4,7 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { dentalItemBooking } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addDays } from '../../src/modules/scheduling/index.ts';
 import { cancel, ok as changed, detail, reschedule } from '../appointments/lifecycle-support.ts';
+import { needsMoving } from '../appointments/moving-support.ts';
 import { book, bookingBody, freeTime } from '../appointments/support.ts';
 import { okBody } from '../clinical/drugs-support.ts';
 import { db } from '../patient-app/support.ts';
@@ -23,15 +25,20 @@ import {
   post,
   today,
 } from '../queue/support.ts';
+import { addException, leave } from '../scheduling/exception-support.ts';
 import { deskOf, offeredPlan, PULL, planAgain, ROOT } from './app-support.ts';
 import { bookingOf, bookRaw } from './booking-support.ts';
 import { figures, item, type PlanWorld, planWorld, refusal, said, stopRaw } from './support.ts';
 
 let w: PlanWorld;
 let me: string;
+/** Added before the clock moves: a doctor with a pace, and one on leave. */
+let paced: string;
+let away: string;
 beforeAll(async () => {
   w = await planWorld(2030_02_05);
   me = w.dentist.cookie;
+  [paced, away] = [(await w.doctor()).membershipId, (await w.doctor()).membershipId];
 }, 180_000);
 afterAll(async () => {
   await w.world.app.app.close();
@@ -85,6 +92,18 @@ describe('booking accepted treatments', () => {
     const asked = { patientId, itemIds: [a], time: '10:30' };
     const card = await bookingOf(w, asked, { id });
     expect(await bookingOf(w, asked, { id })).toEqual(card);
+    expect(await bookings(plan.id)).toHaveLength(1);
+  });
+
+  it('sent twice at one moment, it is one appointment for both', async () => {
+    const { plan, patientId, a } = await accepted();
+    const id = randomUUID();
+    const asked = { patientId, itemIds: [a], time: '10:40' };
+    const [one, two] = await Promise.all([
+      bookingOf(w, asked, { id }),
+      bookingOf(w, asked, { id }),
+    ]);
+    expect(two).toEqual(one);
     expect(await bookings(plan.id)).toHaveLength(1);
   });
 
@@ -231,6 +250,51 @@ describe('what frees a treatment', () => {
       ...{ appointment: null, missedAt: null, state: 'accepted' },
     });
   }, 60_000);
+});
+
+describe('a length of its own', () => {
+  it('counts for who waits behind it, whatever the doctor’s pace is', async () => {
+    const [one, long, last] = [await accepted(), await accepted(), await accepted()];
+    const extra = { doctorId: paced };
+    const booked = async (of: typeof one, time: string, minutes?: number) =>
+      bookingOf(
+        w,
+        { patientId: of.patientId, itemIds: [of.a], time, ...(minutes ? { minutes } : {}) },
+        extra,
+      );
+    const cards = [
+      await booked(one, '09:30'),
+      await booked(long, '09:40', 60),
+      await booked(last, '10:40'),
+    ];
+    await moveTo(w, '09:30');
+    for (const { id } of cards) await arrived(w, id);
+    const { queueId } = cardOf(await today(w), extra.doctorId);
+    called(await nextOf(w, w.desk.cookie, queueId));
+    await moveTo(w, '09:35');
+    // The first ends after five minutes: that is the doctor's pace now.
+    called(await nextOf(w, w.desk.cookie, queueId));
+    const { waiting } = cardOf(await today(w), extra.doctorId);
+    expect(waiting.map((e) => e.expectedAt)).toEqual([at(DAY, '10:35')]);
+  });
+
+  it('is what «يحتاج إلى نقل» looks for', async () => {
+    const doctorId = away;
+    const { branchId } = w.clinic;
+    const { patientId, a } = await accepted();
+    for (const time of ['10:00', '11:00', '12:00']) {
+      const other = { patientId, itemIds: [], time };
+      await bookingOf(w, other, { doctorId, planItemIds: undefined });
+    }
+    const asked = { patientId, itemIds: [a], time: '09:00', date: NEXT_DAY, minutes: 90 };
+    const card = await bookingOf(w, asked, { doctorId });
+    await addException(w.world.app, w.owner, leave(branchId, doctorId, NEXT_DAY));
+    const { items } = await needsMoving(w.world.app, w.owner, { branchId, doctorId });
+    expect(items.map((i) => [i.id, i.nearest?.start])).toEqual([
+      // Ten minutes would fit today.
+      [card.id, at(addDays(NEXT_DAY, 1), '09:00')],
+    ]);
+  });
 });
 
 describe('a booking that is not of a plan', () => {

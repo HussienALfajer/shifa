@@ -216,7 +216,7 @@ export const patientPaperAnswer = defineContract({
   // answers the plan as it is now. 409 with `planCopy`: `offer_changed` (a newer one was sent),
   // `newer_not_sent`, `offer_expired`, `plan_stopped`, `item_done` with `itemIds`, `stale` (the
   // clinic or another phone answered first); without it `record_held`, `currency_off` (the clinic
-  // has to look at the plan), `command_id_taken`; 410 `withdrawn`; 400 `one_of_choice`; 403
+  // has to look at the plan), `command_id_taken`, `call_clinic` with `clinicPhone` (suspended); 410 `withdrawn`; 400 `one_of_choice`; 403
   // `other_adult`, `guardian_needed`, `phone_unproven`, `lock_needed`; 429 `rate_limited`.
   responses: {
     200: PaperAnswered,

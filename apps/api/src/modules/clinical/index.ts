@@ -3,6 +3,7 @@ export { shownPapersOf } from './app-paper-counts.ts';
 export { type AppPaper, AppPapers } from './app-papers.ts';
 export {
   auditedRead,
+  auditedReads,
   documentOpenedRow,
   keptRecord,
   plansViewRow,

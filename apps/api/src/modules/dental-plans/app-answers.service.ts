@@ -10,8 +10,14 @@ import type {
   PaperAnswered,
   PlanCopy,
 } from '@shifa/contracts';
-import { dentalAnswerItem, dentalAppAnswer, type Tx } from '@shifa/db';
-import { and, eq, sql } from 'drizzle-orm';
+import {
+  type DentalAnswerName,
+  dentalAnswer,
+  dentalAnswerItem,
+  dentalAppAnswer,
+  type Tx,
+} from '@shifa/db';
+import { and, count, eq, gt, sql } from 'drizzle-orm';
 import { NO_PERSON } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { auditVisit, findRelease, shownOffers } from '../clinical/index.ts';
@@ -51,6 +57,25 @@ export interface AppAnswering {
   readonly assertOpen: (tx: Tx, patientId: string) => Promise<void>;
 }
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
+
+/** Of one plan in a day: far more than a family changes its mind, far less than a script could send. */
+const ANSWERS_PER_DAY = 50;
+const DAY_MS = 86_400_000;
+
+/** The plan is held: two at once are counted one after the other. */
+async function assertNotTooMany(tx: Tx, planId: string, now: Date): Promise<void> {
+  const [row] = await tx
+    .select({ n: count() })
+    .from(dentalAnswer)
+    .where(
+      and(
+        eq(dentalAnswer.planId, planId),
+        eq(dentalAnswer.how, 'app'),
+        gt(dentalAnswer.recordedAt, new Date(now.getTime() - DAY_MS)),
+      ),
+    );
+  if ((row?.n ?? 0) >= ANSWERS_PER_DAY) throw new ApiError(429, 'rate_limited');
+}
 
 @Injectable()
 export class AppAnswers {
@@ -99,7 +124,12 @@ export class AppAnswers {
       );
     if (before) {
       if (before.body !== hash) throw new ApiError(409, 'command_id_taken');
-      return this.#answered(tx, asked, chart.id, sent, before.answerId);
+      const { itemId, answer } = dentalAnswerItem;
+      const said = await tx
+        .select({ itemId, answer })
+        .from(dentalAnswerItem)
+        .where(eq(dentalAnswerItem.answerId, before.answerId));
+      return this.#answered(tx, asked, chart.id, sent, said);
     }
     const now = all.of(planId);
     const { row, offer } = now.kept;
@@ -110,7 +140,13 @@ export class AppAnswers {
     if (row.answersVersion !== seen) throw new ApiError(409, 'stale');
     if (guardian === null && isMinor(chart, now.today)) throw new ApiError(403, 'guardian_needed');
     const answers = answersNow(now, items);
+    const said = [...answers].map(([{ id: itemId }, answer]) => ({ itemId, answer }));
+    // Said already: nothing to keep, nor for the clinic to follow up.
+    if ([...answers].every(([item, answer]) => item.answer === answer)) {
+      return this.#answered(tx, asked, chart.id, sent, said);
+    }
     const at = this.writes.clock.now();
+    await assertNotTooMany(tx, planId, at);
     const { answerId, answersVersion, held } = await writeAnswer(tx, all, now, answers, {
       ...{ at, how: 'app', guardian, recordedBy: NO_PERSON, signatureFileId: null },
     });
@@ -125,23 +161,18 @@ export class AppAnswers {
       ...{ version: row.version + 1, answersVersion, offer: offer.version, how: 'app' },
       ...{ ...countsOf(answers), guardian: guardian !== null },
     });
-    return this.#answered(tx, asked, chart.id, sent, answerId);
+    return this.#answered(tx, asked, chart.id, sent, said);
   }
 
-  /** The plan as it is after `answerId`, and the appointments that stand for what it took back. */
+  /** The plan as it is now, and the appointments that stand for what `said` took back. */
   async #answered(
     tx: Tx,
     { planId }: AppAnswering,
     patientId: string,
     sent: readonly string[],
-    answerId: string,
+    said: readonly { itemId: string; answer: DentalAnswerName }[],
   ): Promise<PaperAnswered> {
     const plan = await this.#copied(tx, await this.#plans(tx, patientId), planId, sent);
-    const { itemId, answer } = dentalAnswerItem;
-    const said = await tx
-      .select({ itemId, answer })
-      .from(dentalAnswerItem)
-      .where(eq(dentalAnswerItem.answerId, answerId));
     const bookings = await bookingsOf(tx, [planId]);
     const kept = new Map<string, { appointment: Standing; itemIds: string[] }>();
     for (const { itemId: id, answer: of } of said) {

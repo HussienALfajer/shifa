@@ -92,13 +92,15 @@ export const PlanCopyState = z
   .meta({ id: 'PlanCopyState' });
 /**
  * `other_adult`: a file read by its patient's consent. `guardian_needed`: a holder under 18.
- * `phone_unproven`: a phone that only a clinic confirmed.
+ * `phone_unproven`: a phone that only a clinic confirmed. `call_clinic`: the clinic's account is
+ * suspended, so nobody there would read the answer.
  */
 export const PlanCopyWhyNot = z
   .enum([
     'other_adult',
     'guardian_needed',
     'phone_unproven',
+    'call_clinic',
     'expired',
     'newer_not_sent',
     'stopped',

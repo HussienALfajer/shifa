@@ -15875,7 +15875,7 @@ export interface components {
             waiting: components["schemas"]["Money"];
         };
         /** @enum {string} */
-        PlanCopyWhyNot: "other_adult" | "guardian_needed" | "phone_unproven" | "expired" | "newer_not_sent" | "stopped";
+        PlanCopyWhyNot: "other_adult" | "guardian_needed" | "phone_unproven" | "call_clinic" | "expired" | "newer_not_sent" | "stopped";
         PlanDentist: {
             active: boolean;
             /** Format: uuid */

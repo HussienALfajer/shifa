@@ -11,7 +11,7 @@ export const PLAN_PAPERS_PORT = Symbol('PLAN_PAPERS_PORT');
 /** Why this reader may not answer, whatever the plan is; null: they may. */
 export type ReaderWhyNot = Extract<
   z.infer<typeof PlanCopyWhyNot>,
-  'other_adult' | 'guardian_needed' | 'phone_unproven'
+  'other_adult' | 'guardian_needed' | 'phone_unproven' | 'call_clinic'
 > | null;
 
 export interface PlanPaper {

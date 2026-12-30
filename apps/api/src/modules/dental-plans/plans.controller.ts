@@ -294,8 +294,9 @@ export class PlanDeskController {
     @Query() query: RequestQuery<typeof billingPlanAnswers>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<AppAnswers> {
-    return this.desk.answers(this.#who(scope, principal), query.branchId);
+    return this.desk.answers(this.#who(scope, principal), query.branchId, request.requestId);
   }
 
   @RequirePermission('dental.plans.accept')

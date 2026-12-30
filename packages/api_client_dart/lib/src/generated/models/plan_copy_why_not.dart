@@ -12,6 +12,8 @@ enum PlanCopyWhyNot {
   guardianNeeded('guardian_needed'),
   @JsonValue('phone_unproven')
   phoneUnproven('phone_unproven'),
+  @JsonValue('call_clinic')
+  callClinic('call_clinic'),
   @JsonValue('expired')
   expired('expired'),
   @JsonValue('newer_not_sent')

@@ -193,7 +193,8 @@ export async function expectedByAppointment(
     const length = (id: string) => {
       const row = of.get(id);
       const usual = types.get(row?.typeId ?? '')?.durationMinutes ?? 0;
-      return visitMinutes(pace, row?.durationMinutes ?? usual);
+      // Booked for longer or shorter than usual: the pace says nothing of it.
+      return row?.durationMinutes ?? visitMinutes(pace, usual);
     };
     const inRoom = list.find((l) => l.status === 'in_room')?.item;
     const since = inRoom ? entries.get(inRoom.id)?.inRoomSince : null;

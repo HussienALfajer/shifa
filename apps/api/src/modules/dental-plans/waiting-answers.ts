@@ -8,6 +8,7 @@ import {
   dentalAnswerItem,
   dentalAppAnswer,
   dentalPlan,
+  dentalPlanItem,
   type Tx,
 } from '@shifa/db';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
@@ -58,16 +59,27 @@ export async function waitingAnswers(
     await tx
       .select({ answerId, itemId, answer })
       .from(dentalAnswerItem)
+      .innerJoin(dentalAppAnswer, eq(dentalAppAnswer.answerId, answerId))
       .where(
-        inArray(
-          answerId,
-          theirs.map((r) => r.answer.id),
+        and(
+          isNull(dentalAppAnswer.handledAt),
+          inArray(dentalAppAnswer.planId, [...new Set(theirs.map((r) => r.answer.planId))]),
         ),
       ),
     (s) => s.answerId,
   );
   const plans = Map.groupBy(theirs, (r) => r.answer.planId);
-  const bookings = await bookingsOf(tx, [...plans.keys()]);
+  const planIds = [...plans.keys()];
+  const bookings = await bookingsOf(tx, planIds);
+  // Said yes to at the clinic since: its appointment is wanted.
+  const accepted = new Set(
+    (
+      await tx
+        .select({ id: dentalPlanItem.id })
+        .from(dentalPlanItem)
+        .where(and(inArray(dentalPlanItem.planId, planIds), eq(dentalPlanItem.answer, 'yes')))
+    ).map((i) => i.id),
+  );
   return [...plans.values()]
     .flatMap((of) => {
       const last = of.at(-1);
@@ -76,7 +88,7 @@ export async function waitingAnswers(
         of.flatMap((r) => said.get(r.answer.id) ?? []).map((s) => [s.itemId, s.answer]),
       );
       const back = [...words].flatMap(([id, word]) =>
-        word === 'yes' ? [] : (bookings.get(id)?.appointment ?? []),
+        word === 'yes' || accepted.has(id) ? [] : (bookings.get(id)?.appointment ?? []),
       );
       const { id, recordedAt: at, planId, guardianName: name, guardianRelation } = last.answer;
       return [

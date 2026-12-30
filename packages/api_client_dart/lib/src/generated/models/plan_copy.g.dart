@@ -55,6 +55,7 @@ const _$PlanCopyWhyNotEnumMap = {
   PlanCopyWhyNot.otherAdult: 'other_adult',
   PlanCopyWhyNot.guardianNeeded: 'guardian_needed',
   PlanCopyWhyNot.phoneUnproven: 'phone_unproven',
+  PlanCopyWhyNot.callClinic: 'call_clinic',
   PlanCopyWhyNot.expired: 'expired',
   PlanCopyWhyNot.newerNotSent: 'newer_not_sent',
   PlanCopyWhyNot.stopped: 'stopped',

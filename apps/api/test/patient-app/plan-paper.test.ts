@@ -64,7 +64,7 @@ describe('a plan in the app', () => {
     expect(await papersOf(app)).toMatchObject([{ isNew: false, mark: 'waits_for_answer' }]);
     expect((await planAgain(w, { plan, patientId })).app.openedAt).not.toBeNull();
     const rows = await auditOf(patientId, 'patient.paper');
-    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(/300000|عصب|36/);
+    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(/300000|عصب|:36[,}]|"36"/);
   });
 
   it('follows the clinic by itself in what was answered there and nothing else', async () => {
@@ -115,6 +115,20 @@ describe('a plan in the app', () => {
     expect(now).toMatchObject({ offerNumber: next.offer?.number, again: true, state: 'open' });
     expect(now.items.find((i) => i.id === pull)?.mark).toEqual({
       ...{ kind: 'price_changed', was: { currency: 'SYP', minor: '80000' } },
+    });
+  });
+
+  it('a new offer in place of all that was sent sends the patient to the clinic, not away', async () => {
+    const { app, paperId, plan, patientId, ids } = await sentPlan(w, [CROWN]);
+    await stopRaw(w, me, plan, { items: ids, reason: 'تجربة' });
+    expect(await readPlan(app, paperId)).toMatchObject({ state: 'stopped', whyNot: 'stopped' });
+    const metal = {
+      ...{ id: randomUUID(), serviceId: w.service.scaling, recordIds: [], phase: 0 },
+      ...{ discount: null, choice: null },
+    };
+    await offeredAgain(w, plan, patientId, () => ({ items: [metal] }));
+    expect(await readPlan(app, paperId)).toMatchObject({
+      ...{ state: 'newer_not_sent', whyNot: 'newer_not_sent', mayAnswer: false },
     });
   });
 

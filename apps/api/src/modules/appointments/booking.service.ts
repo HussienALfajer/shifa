@@ -64,7 +64,7 @@ function requestHash(input: CreateAppointmentRequest): string {
 }
 
 /** A refusal a concurrent save of the same id may explain (then its replay answers). */
-const CONFLICTS = new Set(['slot_taken', 'shift_full', 'overbook_limit']);
+const CONFLICTS = new Set(['slot_taken', 'shift_full', 'overbook_limit', 'item_booked']);
 const isConflict = (err: unknown): boolean =>
   isDoubleBooking(err) ||
   isIdTaken(err) ||

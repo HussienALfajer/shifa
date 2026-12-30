@@ -3,7 +3,7 @@
 // phones at once, and that nothing is charged, booked or cancelled by it.
 import { randomUUID } from 'node:crypto';
 import { ConsentCode, PlanCopy } from '@shifa/contracts';
-import { chartLink, dentalAppAnswer, dentalPlanItem, invoice } from '@shifa/db';
+import { chartLink, dentalAppAnswer, dentalPlanItem, invoice, tenant } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ import {
   sentTo,
   withdrawRaw,
 } from '../dental-plans/app-support.ts';
-import { bookingOf } from '../dental-plans/booking-support.ts';
+import { bookingOf, bookRaw } from '../dental-plans/booking-support.ts';
 import {
   answerRows,
   bornOn,
@@ -40,6 +40,7 @@ import {
   refusal,
   said as saidAtClinic,
   saved,
+  setBilling,
   stopRaw,
 } from '../dental-plans/support.ts';
 import { Browser } from '../online-booking/support.ts';
@@ -64,6 +65,54 @@ const refusedWith = (res: LightMyRequestResponse) => {
   return [...refusal(res), planCopy === undefined ? null : PlanCopy.parse(planCopy).state];
 };
 const states = (copy: PlanCopy) => copy.items.map((i) => i.state);
+
+describe('what the clinic has to look at first', () => {
+  it('a tooth another plan took since, and a currency that is off, write nothing', async () => {
+    const one = await sentPlan(w);
+    const [root = '', pull = ''] = one.ids;
+    const none = [
+      [root, 'no'],
+      [pull, 'no'],
+    ] as const;
+    const { plan } = await say(one.app, one.paperId, await readPlan(one.app, one.paperId), none);
+    const [recordId = ''] = one.plan.items[0]?.recordIds ?? [];
+    await made(w, me, one.patientId, [[recordId, 'root_molar']]);
+    const held = await sayRaw(one.app, one.paperId, plan, [[root, 'yes']]);
+    expect(refusal(held)).toEqual([409, 'record_held']);
+    // Nothing of the other plan is told.
+    expect(Object.keys(figures(held)).sort()).toEqual(['code', 'message']);
+    expect(await answerRows(one.plan.id)).toHaveLength(1);
+
+    const two = await sentPlan(w, [CROWN]);
+    const { branchId } = w.clinic;
+    const copy = await readPlan(two.app, two.paperId);
+    ok(await setBilling(w, { branches: [{ branchId, enabled: ['SYP', 'TRY'] }] }));
+    try {
+      const res = await sayRaw(two.app, two.paperId, copy, [[two.ids[0] ?? '', 'yes']]);
+      expect(refusal(res)).toEqual([409, 'currency_off']);
+      expect(await answerRows(two.plan.id)).toEqual([]);
+    } finally {
+      await setBilling(w, { branches: [{ branchId, enabled: ['SYP', 'TRY', 'USD'] }] });
+    }
+  });
+
+  it('taken back while it is being booked: booked and named, or not booked', async () => {
+    const { app, paperId, plan, patientId, ids } = await sentPlan(w);
+    const [root = ''] = ids;
+    const { plan: copy } = await say(app, paperId, await readPlan(app, paperId), [[root, 'yes']]);
+    const [said, card] = await Promise.all([
+      say(app, paperId, copy, [[root, 'no']]),
+      bookRaw(w, { patientId, itemIds: [root], time: '11:20' }),
+    ]);
+    const { appointment } = (await planAgain(w, { plan, patientId })).items[0] ?? {};
+    if (card.statusCode === 201) {
+      expect(said.stillBooked.map((s) => s.appointment.id)).toEqual([appointment?.id]);
+    } else {
+      expect(refusal(card)).toEqual([409, 'item_not_accepted']);
+      expect([said.stillBooked, appointment]).toEqual([[], null]);
+    }
+  });
+});
 
 describe('an answer', () => {
   it('is taken for what it says, leaves the rest open, and can be changed', async () => {
@@ -99,7 +148,9 @@ describe('an answer', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ actorId: null });
     expect(rows[0]?.data).toMatchObject({ how: 'app', accountId: app.accountId, lock: 'off' });
-    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(/ليلى|300000|عصب|\+963|36/);
+    expect(JSON.stringify(rows.map((r) => r.data))).not.toMatch(
+      /ليلى|300000|عصب|\+963|:36[,}]|"36"/,
+    );
   });
 
   it('says that the phone’s lock was passed; one that was not is refused', async () => {
@@ -215,6 +266,8 @@ describe('refused with the plan as it is now', () => {
     expect(refusedWith(await sayRaw(app, paperId, seen, yes))).toEqual([
       ...[409, 'offer_changed', 'open'],
     ]);
+    // The refusal showed it: the dentist reads that it was opened.
+    expect((await planAgain(w, { plan, patientId })).app.openedAt).not.toBeNull();
     const now = await readPlan(app, paperId);
     await stopRaw(w, me, await planAgain(w, { plan, patientId }), { reason: 'تجربة' });
     expect(refusedWith(await sayRaw(app, paperId, now, yes))).toEqual([
@@ -251,6 +304,27 @@ describe('refused with the plan as it is now', () => {
     expect(figures(res)).toMatchObject({ itemIds: [done] });
     expect(await answerRows(again.plan.id)).toHaveLength(1);
   });
+});
+
+describe('what is not kept', () => {
+  it('the same said again, and more than fifty answers to a plan in a day', async () => {
+    const { app, paperId, plan, ids } = await sentPlan(w);
+    const [root = ''] = ids;
+    const first = await readPlan(app, paperId);
+    expect((await say(app, paperId, first, [[root, 'open']])).plan.answersVersion).toBe(0);
+    let { plan: copy } = await say(app, paperId, first, [[root, 'yes']]);
+    expect((await say(app, paperId, copy, [[root, 'yes']])).plan).toEqual(copy);
+    expect(await answerRows(plan.id)).toHaveLength(1);
+    for (let i = 1; i < 50; i += 1) {
+      if (i % 25 === 0) w.clock.advanceBy(61_000);
+      copy = (await say(app, paperId, copy, [[root, i % 2 === 0 ? 'yes' : 'no']])).plan;
+    }
+    w.clock.advanceBy(61_000);
+    expect(refusal(await sayRaw(app, paperId, copy, [[root, 'yes']]))).toEqual([
+      ...[429, 'rate_limited'],
+    ]);
+    expect(await answerRows(plan.id)).toHaveLength(50);
+  }, 60_000);
 });
 
 describe('who may', () => {
@@ -307,6 +381,23 @@ describe('who may', () => {
     expect((await readPlan(giver, paperId)).mayAnswer).toBe(true);
   });
 
+  it('not a brother or sister who has the child’s file', async () => {
+    const birthDate = `${String(Number(DAMASCUS_DAY.slice(0, 4)) - 7)}-01-01`;
+    const app = await w.phoneApp();
+    app.browser.version = KNOWS;
+    await app.self({ ...LAILA, given: 'خالد' }, RELATIVE);
+    const who = { ...LAILA, given: 'سامي' };
+    const chart = await w.chart({ phone: app.phone, who, birthDate, sex: 'male' });
+    const person = await app.add('sibling', birthDate);
+    await app.linkNamed('سامي', person.id, Number(birthDate.slice(0, 4)));
+    const { paperId, plan, ids } = await sentTo(w, app, chart.id, FIRST_MOLARS);
+    const copy = await readPlan(app, paperId);
+    expect(copy).toMatchObject({ state: 'open', mayAnswer: false, whyNot: 'guardian_needed' });
+    const res = await sayRaw(app, paperId, copy, [[ids[0] ?? '', 'yes']]);
+    expect(refusal(res)).toEqual([403, 'guardian_needed']);
+    expect(await answerRows(plan.id)).toEqual([]);
+  });
+
   it('not a holder under 18', async () => {
     const birthDate = `${String(Number(DAMASCUS_DAY.slice(0, 4)) - 16)}-01-01`;
     const { app, paperId, ids } = await sentPlan(w, [ROOT, CROWN], { birthDate });
@@ -325,6 +416,25 @@ describe('who may', () => {
     expect(refusal(res)).toEqual([403, 'phone_unproven']);
     await confirmedBy(app, null);
     expect((await readPlan(app, paperId)).mayAnswer).toBe(true);
+  });
+
+  it('nobody while the clinic is suspended: it could not read the answer', async () => {
+    const { app, paperId, plan, ids } = await sentPlan(w);
+    const copy = await readPlan(app, paperId);
+    const is = (status: 'active' | 'suspended') =>
+      db().update(tenant).set({ status }).where(eq(tenant.id, w.clinic.clinicId));
+    await is('suspended');
+    try {
+      expect(await readPlan(app, paperId)).toMatchObject({
+        ...{ state: 'open', mayAnswer: false, whyNot: 'call_clinic' },
+      });
+      expect((await papersOf(app)).map((p) => p.mark)).toEqual([null]);
+      const res = await sayRaw(app, paperId, copy, [[ids[0] ?? '', 'yes']]);
+      expect(refusal(res)).toEqual([409, 'call_clinic']);
+      expect(await answerRows(plan.id)).toEqual([]);
+    } finally {
+      await is('active');
+    }
   });
 
   it('nobody of another account, nor a link that ended, nor without a session', async () => {

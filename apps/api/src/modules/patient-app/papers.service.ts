@@ -24,6 +24,7 @@ import { AppAnswers } from '../dental-plans/index.ts';
 import { cursorOf, MyPlaces, pageEndOf } from '../online-booking/index.ts';
 import { PATIENT_DB, type PersonRow, personsIn } from '../patient-account/index.ts';
 import { damascusToday, isMinor, type LinkActor, MemberLimit, openWhy } from '../patients/index.ts';
+import { isUnavailable } from '../public-page/index.ts';
 import { type BookLink, type LinkBook, LinkBooks, openLinkOf, patientActor } from './link-books.ts';
 
 const PAGE = 50;
@@ -52,6 +53,7 @@ const holderOf = (persons: readonly PersonRow[]) => persons.find((p) => p.relati
 function whyNotOf(
   { row, why, chart }: BookLink,
   { provenIn }: Reader,
+  { suspended }: LinkBook,
   persons: readonly PersonRow[],
   today: string,
 ): ReaderWhyNot {
@@ -61,13 +63,17 @@ function whyNotOf(
     why === 'holder' || persons.find((p) => p.id === row.personId)?.relation === 'child';
   const holder = why === 'holder' ? chart : holderOf(persons);
   if (!parent || !holder || isMinor(holder, today)) return 'guardian_needed';
-  return provenIn === null ? null : 'phone_unproven';
+  if (provenIn !== null) return 'phone_unproven';
+  // Nobody there could read it.
+  return suspended ? 'call_clinic' : null;
 }
+
+const callClinic = ({ phone }: LinkBook) => ApiError.online('call_clinic', { clinicPhone: phone });
 
 const paperView = ({ head, book, linkId, personId, whyNot }: MyPaper): Paper => ({
   ...head,
-  mark:
-    whyNot !== null && head.mark === 'waits_for_answer' ? (head.isNew ? 'new' : null) : head.mark,
+  // To answer it, or that it is too late to, is said to whoever may.
+  mark: whyNot === null || head.mark === null ? head.mark : head.isNew ? 'new' : null,
   linkId,
   personId,
   clinicName: book.name,
@@ -167,7 +173,10 @@ export class Papers {
       if (KNOWS_KIND[paper.head.kind]?.(appVersion) === false) return [];
       // Of two people of one account on the chart, whoever may answer.
       const links = open.filter((l) => l.row.patientId === paper.patientId);
-      const said = links.map((link) => ({ link, whyNot: whyNotOf(link, reader, persons, today) }));
+      const said = links.map((link) => ({
+        link,
+        whyNot: whyNotOf(link, reader, book, persons, today),
+      }));
       const best = said.find((s) => s.whyNot === null) ?? said[0];
       if (!best) return [];
       const { id: linkId, personId } = best.link.row;
@@ -205,11 +214,12 @@ export class Papers {
     );
     const { planId } = release;
     if (planId === null) throw new NotFoundException();
+    if (whyNot === 'call_clinic') throw callClinic(book);
     if (whyNot !== null) throw new ApiError(403, whyNot);
     if (body.lockProven === false) throw new ApiError(403, 'lock_needed');
     const { clinicId } = book;
     const { why } = link;
-    return this.plans.answer((fn) => this.links.run(clinicId, requestId, fn), {
+    const answering = this.plans.answer((fn) => this.links.run(clinicId, requestId, fn), {
       ...{ tenantId: clinicId, requestId, planId, body },
       by: { accountId, personId, sessionId },
       guardian: why === 'child' ? await this.#guardian(accountId) : null,
@@ -220,7 +230,18 @@ export class Papers {
           now?.patientId === patientId &&
           openWhy(now, link.chart, damascusToday(this.clock)) === why;
         if (!stands) throw new NotFoundException();
+        if (await isUnavailable(tx)) throw callClinic(book);
       },
+    });
+    return answering.catch(async (err: unknown) => {
+      // The refusal shows the plan as it is now: that is a reading of it too.
+      if (err instanceof ApiError && err.figures?.planCopy !== undefined) {
+        const now = await this.#find(patient, id, requestId);
+        await this.links.run(clinicId, requestId, (tx, actor) =>
+          this.#seen(tx, actor, accountId, now, 'patient.paper_read'),
+        );
+      }
+      throw err;
     });
   }
 

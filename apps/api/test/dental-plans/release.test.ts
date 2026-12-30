@@ -2,10 +2,12 @@
 // would read it, sends the latest offer and takes it back; who may, what refuses it, and that a new
 // offer is not sent by itself.
 import { randomUUID } from 'node:crypto';
+import { membership } from '@shifa/db';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { dentalPack } from '../clinical/teeth-support.ts';
-import { auditOf, withOwnChart } from '../patient-app/support.ts';
+import { auditOf, db, withOwnChart } from '../patient-app/support.ts';
 import { DAY, jumpTo, post } from '../queue/support.ts';
 import {
   CROWN,
@@ -111,7 +113,7 @@ describe('sending', () => {
     expect(await papersOf(app)).toHaveLength(1);
     const [row] = await auditOf((await releaseVersions(plan.id))[0]?.releaseId ?? '', 'clinical.');
     expect(row?.data).toMatchObject({ subject: 'plan', subjectId: plan.id, state: 'shown' });
-    expect(JSON.stringify(row?.data)).not.toMatch(/300000|عصب|36/);
+    expect(JSON.stringify(row?.data)).not.toMatch(/300000|عصب|:36[,}]|"36"/);
   });
 
   it('waits for the account of a chart that has none', async () => {
@@ -253,6 +255,22 @@ describe('a new offer', () => {
     expect(added).toMatchObject({
       ...{ mark: { kind: 'new', was: null }, net: { minor: '13500' }, before: { minor: '15000' } },
     });
+  });
+});
+
+describe('a dentist who cannot any more', () => {
+  it('has the owner take it back in their stead, and nobody else', async () => {
+    const { plan, patientId } = await offeredPlan(w, [ROOT]);
+    await takeOverRaw(w, w.other.cookie, plan);
+    releaseOf(await sendRaw(w, w.other.cookie, await planAgain(w, { plan, patientId })));
+    expect(refusal(await withdrawRaw(w, w.owner, plan.id))).toEqual([403, 'forbidden']);
+    await db()
+      .update(membership)
+      .set({ status: 'deactivated' })
+      .where(eq(membership.id, w.other.membershipId));
+    for (const cookie of [me, w.desk.cookie])
+      expect(refusal(await withdrawRaw(w, cookie, plan.id))).toEqual([403, 'forbidden']);
+    expect(releaseOf(await withdrawRaw(w, w.owner, plan.id)).state).toBe('withdrawn');
   });
 });
 

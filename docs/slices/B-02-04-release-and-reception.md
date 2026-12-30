@@ -32,18 +32,20 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 - **`lockProven`**: null while «قفل ملفي الطبي» is off, true once it was passed again, false is refused. The server cannot check the phone's lock; what the phone said is kept with the answer.
 - **An answer from the app works without the pack:** what was sent stays answerable until it is taken back or its last day, as reception's list stays readable. New offers and sending need the pack.
 - **Something taken off by the clinic** answers 409 `stale`, as at the clinic; only a treatment that was done answers `item_done`.
+- **While the clinic is suspended** nobody could read an answer: `whyNot` says `call_clinic`, and the route answers 409 `call_clinic` with the phone, as A-11a does for appointments.
+- **The same words again are not kept,** and a plan takes 50 answers from the app in 24 hours (then 429), counted in the database: only patients can write here without a member seeing it.
 - **`recorded_by`** of such an answer is the id that stands for nobody; the audit row has no actor and holds ids only.
 
 **Reception**
-- **One row per plan**, merged from every answer nobody followed up, the last word on each treatment. «تمت متابعته» closes the answers up to the one that was read; a later one stays. Who and when stand in the row itself, which is written once, so there is no second audit row.
-- **Order:** what takes back a booked treatment first, the nearest appointment first; then the oldest answer. «مرضاي فقط» applies. A support session reads no name, phone or guardian. No live signal: the page asks again.
+- **One row per plan**, merged from every answer nobody followed up, the last word on each treatment. «تمت متابعته» closes the answers up to the one that was read; a later one stays. Who and when stand in the row itself, which is written once, so there is no second audit row. A later answer at the clinic does not change what the row says; `takesBack` looks at the treatment as it is now.
+- **Order:** what takes back a booked treatment first, the nearest appointment first; then the oldest answer. «مرضاي فقط» applies. A support session reads no name, phone or guardian. The list names treatments, so it writes a read row for each patient in it (`dental.chart_viewed`, `part: plan_answers`), once a day for a member (or a support grant), because the page asks again by itself. No live signal: the page asks again.
 - **The home page's line** is a field of its own (`planAnswers`), for the owner and reception, so an older page stays as it was.
 
 **Booking**
 - **Whether a treatment is booked is read from the appointment,** never stored: cancelled, missed, or ended without it done frees it; `missedAt` says so until it is booked again.
 - **Who books from a plan:** who may book at all, and holds `dental.plans.view` or `dental.plans.accept` in the plan's branch (a dentist holds the second alone). No permission key is new.
 - **An own length** belongs to the appointment (`duration_minutes`), only when it is booked from a plan; free time, moving it, «يحتاج إلى نقل» and the queue's expected times follow it. A number in a queue keeps it without a slot.
-- **Three refusals added to the contract:** `guardian_needed` for a reader, `plan_stopped` on preview and sending.
+- **Added to the contract:** `guardian_needed` and `call_clinic` for a reader, `plan_stopped` on preview and sending.
 
 **Migrations.** Both expand, nothing is deleted or rewritten: `20261230005659_b02_plan_release_and_desk` (two tables, the subject `plan` and `offer_id` of a release, `appointment.duration_minutes`, the way `app` of an answer) and `20261230005704_b02_plan_release_and_desk_policies` (FORCE RLS, grants, guards). Going back: the code of before runs on the changed schema; its rollback note stands in the second file's header.
 
