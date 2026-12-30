@@ -308,6 +308,8 @@ enum ValidationIssueReason {
   emptySignature('empty_signature'),
   @JsonValue('photo_missing')
   photoMissing('photo_missing'),
+  @JsonValue('photo_used')
+  photoUsed('photo_used'),
   @JsonValue('missing_part')
   missingPart('missing_part'),
   @JsonValue('reason_needed')

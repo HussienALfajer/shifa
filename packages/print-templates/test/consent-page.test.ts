@@ -71,6 +71,12 @@ describe('the paper of a consent', () => {
     expect(text).not.toContain('وأوافق على قلع السن المذكور');
   });
 
+  it('a signed refusal of the clinic’s own form speaks of no text', () => {
+    const own = textOf(bodyOf(consentPage(drawn({ how: 'refused', text: null }))));
+    expect(own).toContain('ولا أوافق عليه');
+    expect(own).not.toContain('هذا النص');
+  });
+
   it('one taken back or cancelled says so at its head', () => {
     const withdrawn = { ...mark, kind: 'withdrawn', withdrawnOn: '2027-01-10' } as const;
     expect(textOf(bodyOf(consentPage(drawn(), { mark: withdrawn })))).toContain(

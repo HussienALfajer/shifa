@@ -3,10 +3,11 @@
 // makes a numbered document; the password of the member opens the session again.
 import { randomUUID } from 'node:crypto';
 import { SessionView } from '@shifa/contracts';
-import { dentalConsentItem, storedFile } from '@shifa/db';
+import { dentalConsentItem, patient, storedFile } from '@shifa/db';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addDays } from '../../src/modules/scheduling/index.ts';
 import { okBody } from '../clinical/drugs-support.ts';
 import { documentOf } from '../clinical/prescriptions-support.ts';
 import { pdfRow, printOf } from '../clinical/prints-support.ts';
@@ -18,6 +19,7 @@ import {
   consentIn,
   consentNow,
   consentRow,
+  consentsOf,
   consentsRaw,
   db,
   handedOver,
@@ -241,6 +243,8 @@ describe('the signature', () => {
     await merged(w.world, w.owner, other, patientId);
     const moved = await consentNow(w, me, consent.id);
     expect([moved.patientId, moved.version]).toEqual([other, signed.version + 1]);
+    // What it names it still covers, on the chart it is on now.
+    expect((await consentsOf(w, me, other)).needs.map((n) => n.word)).toEqual(['signed']);
     const back = consentIn(await withdrawRaw(w, me, moved));
     const after = await documentOf(w, me, id);
     expect(after.page).toEqual({ ...page, mark: after.page.mark });
@@ -312,6 +316,26 @@ describe('the signature', () => {
     const adult = await withPatient();
     signedAs(await signRaw(w, adult.tablet, why));
     expect((await consentNow(w, me, adult.consent.id)).signedBy).toEqual(why);
+  });
+
+  it('is of a parent while an age that was typed may still be under 18, until it is not', async () => {
+    const { patientId, consent, tablet } = await withPatient();
+    // «17» typed today: they turn 18 within a year, on a day nobody knows.
+    const born = (birthDate: string, birthDateEstimated: boolean) =>
+      db().update(patient).set({ birthDate, birthDateEstimated }).where(eq(patient.id, patientId));
+    const year = Number(DAY.slice(0, 4));
+    await born(`${String(year - 17)}${DAY.slice(4)}`, true);
+    expect((await pageOf(w, tablet)).content?.minor).toBe(true);
+    expect(refusal(await signRaw(w, tablet))).toEqual([
+      ...[400, 'validation_failed', 'guardian_needed'],
+    ]);
+    signedAs(await signRaw(w, tablet, { name: 'هالة التجريبية', relation: 'mother' }));
+    const signed = await consentNow(w, me, consent.id);
+    expect(signed.signedBy?.relation).toBe('mother');
+    // Their real birth date, known since: they sign themselves from their 18th birthday.
+    const birthday = addDays(DAY, 30);
+    await born(`${String(Number(birthday.slice(0, 4)) - 18)}${birthday.slice(4)}`, false);
+    expect((await consentNow(w, me, consent.id)).validUntil).toBe(addDays(DAY, 29));
   });
 });
 

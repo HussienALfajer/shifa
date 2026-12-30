@@ -14,7 +14,8 @@ import {
   gravest,
 } from '@shifa/dental-plans';
 import { auditVisit, type WorkedVisit, type WorkQuestion } from '../clinical/index.ts';
-import { type ConsentsNow, kindOfRecords } from './consent-standing.ts';
+import { type Fits, kindOfUnits } from './consent-needs.ts';
+import { afterWork, type ConsentsNow } from './consent-standing.ts';
 import { insertDoneConsent } from './consent-store.ts';
 import { teethOf, unitsOf } from './plan-chart.ts';
 
@@ -25,6 +26,18 @@ export interface NeededWork {
   readonly records: readonly string[];
   readonly need: ConsentDone;
   readonly stands: ConsentStands;
+  /** Done again on its own row, whose word of the first time may be kept: this one takes its place. */
+  readonly again: boolean;
+}
+/** When the work of a command was done. */
+export interface DoneWhen {
+  readonly at: Date;
+  /** The branch's day of it. */
+  readonly day: string;
+  /** It reached the server later. */
+  readonly late: boolean;
+  /** «متابعة دون موافقة». */
+  readonly wentOn: boolean;
 }
 type Named = (
   row: DeskRow,
@@ -32,9 +45,13 @@ type Named = (
 ) => { readonly serviceId: string; readonly offered: string | null } | null;
 
 /** The work an act leaves done now that was not before; null: it corrects or takes back. */
-const newlyDone = (act: DeskAct): { row: DeskRow; carried: Carried | null } | null => {
-  if (act.kind === 'done') return { row: act.row, carried: act.carried };
-  return act.kind === 'changed' && act.was.undone ? { row: act.row, carried: null } : null;
+const newlyDone = (
+  act: DeskAct,
+): { row: DeskRow; carried: Carried | null; again: boolean } | null => {
+  if (act.kind === 'done') return { row: act.row, carried: act.carried, again: false };
+  return act.kind === 'changed' && act.was.undone
+    ? { row: act.row, carried: null, again: true }
+    : null;
 };
 const standingOf = ({ word }: ConsentStands): ConsentStanding | null =>
   word === 'signed' ? null : word;
@@ -45,15 +62,17 @@ export class WorkConsents {
   /** What is done as the request goes on, by its row. */
   readonly #done: Map<string, ConsentDone>;
   readonly #at: number;
-  constructor(now: ConsentsNow, visit: WorkedVisit, at: Date) {
+  readonly #fits: Fits;
+  constructor(now: ConsentsNow, visit: WorkedVisit, at: Date, fits: Fits) {
     this.#now = now;
     this.#visit = visit;
     this.#at = at.getTime();
+    this.#fits = fits;
     this.#done = new Map(now.done.map((d) => [d.id, d]));
   }
 
   /** The works among `acts` that are new and need a consent. */
-  neededBy(acts: readonly DeskAct[], after: Mouth, named: Named): NeededWork[] {
+  neededBy(acts: readonly DeskAct[], after: Mouth, named: Named, when: DoneWhen): NeededWork[] {
     const back = new Set(acts.map((a) => a.row.id));
     const done = [...this.#done].flatMap(([id, d]) => (back.has(id) ? [] : [d]));
     return acts.flatMap((act): NeededWork[] => {
@@ -64,14 +83,15 @@ export class WorkConsents {
       const treatment = named(work.row, work.carried);
       const kind = treatment
         ? this.#now.kindOf(treatment.serviceId, treatment.offered)
-        : kindOfRecords(units);
+        : kindOfUnits(units, this.#fits);
       if (!kind) return [];
       const need = {
         ...{ planItemId, recordIds: [...records, ...planned], teeth: teethOf(units), kind },
         ...{ area: units[0]?.area ?? null, at: this.#at },
       };
-      const stands = this.#now.stands(need, this.#visit.day, done);
-      return [{ doneId, records, need, stands }];
+      const later = when.late ? afterWork(when) : undefined;
+      const stands = this.#now.stands(need, when.day, { done, later });
+      return [{ doneId, records, need, stands, again: work.again }];
     });
   }
 
@@ -106,15 +126,16 @@ export class WorkConsents {
   ): Promise<ConsentStanding | null> {
     const { who, row, requestId } = this.#visit;
     const { tenantId, userId } = who.scope;
-    for (const { doneId, need, stands } of needed) {
-      const word = standingOf(stands);
-      if (!word) continue;
-      const { consent } = stands;
+    for (const { doneId, need, stands, again } of needed) {
+      const { consent, word } = stands;
+      if (word === 'signed' && !again) continue;
       await insertDoneConsent(tx, {
-        ...{ tenantId, doneId, commandId, kind: need.kind, word, wentOn },
+        ...{ tenantId, doneId, commandId, kind: need.kind, word },
+        wentOn: wentOn && word !== 'signed',
         ...{ consentId: consent?.id ?? null, consentOn: consent?.on ?? null },
         ...{ createdBy: userId, createdAt: at },
       });
+      if (word === 'signed') continue;
       const actor = { tenantId, userId, requestId, at };
       await auditVisit(tx, actor, 'dental.consent_missing', row.id, {
         ...{ patientId: row.patientId, doneId, word, wentOn },

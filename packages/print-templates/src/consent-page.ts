@@ -40,6 +40,9 @@ const REASONS: Readonly<Record<NonNullable<ConsentSigner['whyNotPatient']>, stri
 /** Of a refusal the patient signed, in the stead of the text's own statement. */
 const REFUSES =
   'قرأت هذا النص أو قُرئ لي وفهمته، وسألت وأجابني الطبيب، ولا أوافق على هذا العلاج. أعرف أن لي أن أغيّر رأيي.';
+/** The same where there is no text on the page: it was the clinic's own paper form. */
+const REFUSES_UNREAD =
+  'شرح لي الطبيب هذا العلاج، وسألت وأجابني، ولا أوافق عليه. أعرف أن لي أن أغيّر رأيي.';
 
 /** «قلع بسيط. السن 18: الرحى الثالثة العلوية اليمنى». */
 function treatmentText({ name, teeth, area }: ConsentTreatment): string {
@@ -146,7 +149,8 @@ export function consentSheet(
     ageText(patient.age),
     `رقم الموافقة ${number === null ? '—' : ltr(number)}`,
   ].join(' · ');
-  const statement = how === 'refused' ? REFUSES : (text?.statement ?? null);
+  const refuses = text === null ? REFUSES_UNREAD : REFUSES;
+  const statement = how === 'refused' ? refuses : (text?.statement ?? null);
   return {
     paper: layout.paper,
     html: `<div class="${paperClass(layout)}">${headOf(page, layout, images?.logo ?? null)}<div class="offered consent"><h1>${

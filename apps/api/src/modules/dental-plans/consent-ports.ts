@@ -76,20 +76,23 @@ export class ConsentsOver implements ConsentsPort {
     return rows.flatMap((r) => (r.saidAt ? [{ id: r.id, at: r.saidAt, consent: briefOf(r) }] : []));
   }
 
-  async refusalBranches(tx: Tx, patientId: string): Promise<string[]> {
-    const rows = await tx
-      .selectDistinct({ branchId })
+  refusalPlaces(tx: Tx, patientId: string) {
+    return tx
+      .selectDistinct({ branchId, doctorMemberId: dentistMemberId })
       .from(dentalConsent)
       .where(unsigned(patientId));
-    return rows.map((r) => r.branchId);
   }
 
-  async ofChart(tx: Tx, patientId: string): Promise<ToothConsent[]> {
+  async ofChart(
+    tx: Tx,
+    patientId: string,
+    reads: (branchId: string) => boolean,
+  ): Promise<ToothConsent[]> {
     const all = await consentsOfChart(tx, patientId);
     return (
       all
         // One that waits, or was cancelled before anybody answered, says nothing of a tooth.
-        .filter(({ row }) => row.signedAt !== null || row.saidAt !== null)
+        .filter(({ row }) => reads(row.branchId) && (row.signedAt !== null || row.saidAt !== null))
         .map(toothConsentOf)
     );
   }

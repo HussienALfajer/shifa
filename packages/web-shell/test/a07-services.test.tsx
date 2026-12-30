@@ -200,6 +200,19 @@ describe('the services of the visit', () => {
     expect(other).not.toBe(first);
   });
 
+  it('a device with the patient in between does not use up the id of a lost add', async () => {
+    const api = await openVisit(draft());
+    api.answers[ADD_API] = () => errorAnswer(503, 'unavailable');
+    await press('أضف «ضماد»');
+    api.answers[ADD_API] = () => errorAnswer(423, 'with_patient');
+    await press('أضف «ضماد»');
+    expect(card().textContent).toContain('لم يصل رد من الخادم');
+    api.answers[ADD_API] = () => json(200, service());
+    await press('أضف «ضماد»');
+    expect(new Set(sent(api).map((b) => b.commandId)).size).toBe(1);
+    expect(sent(api)).toHaveLength(3);
+  });
+
   it('once the visit shows the lost line, another press adds another', async () => {
     const api = await openVisit(draft());
     api.answers[ADD_API] = () => errorAnswer(503, 'unavailable');

@@ -1,12 +1,18 @@
 // Who does what with a consent (spec B-02c, Permissions; slice B-02-09). Reading is of who reads the
 // chart. A dentist of its branch starts one, signs it with the patient, and records a refusal or a
 // withdrawal; its own dentist alone cancels it. A dentist's assistant hands the device over, prints it
-// and attaches the signed paper, of a consent a dentist started. Reception has nothing here, and a
+// and attaches the signed paper, of a consent a dentist started. Printing asks A-08's key too. Reception has nothing here, and a
 // support session writes nothing.
 import { NotFoundException } from '@nestjs/common';
 import type { ConsentAction } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import { type ClinicalWho, mayRead, mayWrite, writableRecord } from '../clinical/index.ts';
+import {
+  type ClinicalWho,
+  mayPrintIn,
+  mayRead,
+  mayWrite,
+  writableRecord,
+} from '../clinical/index.ts';
 import { type ClinicalChart, holdChart, holdMouth } from '../patients/index.ts';
 import { type ConsentRow, findConsent, lockConsent } from './consent-store.ts';
 import type { PlanMember } from './plan-access.ts';
@@ -50,7 +56,9 @@ export function mayOn(member: PlanMember, row: ConsentRow, action: ConsentAction
   const { branchId } = row;
   if (action === 'cancel') return isDentistIn(member, branchId) && row.dentistMemberId === me;
   if (action === 'refuse' || action === 'withdraw') return isDentistIn(member, branchId);
-  return isDentistIn(member, branchId) || assistsIn(member, branchId);
+  if (!isDentistIn(member, branchId) && !assistsIn(member, branchId)) return false;
+  // As every paper of A-08: its own dentist, or who holds the sensitive key.
+  return action !== 'print' || row.dentistMemberId === me || mayPrintIn(member.who, branchId);
 }
 export const allowedOnConsent = (
   member: PlanMember,

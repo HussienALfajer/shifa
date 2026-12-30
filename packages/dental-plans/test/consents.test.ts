@@ -129,6 +129,30 @@ describe('what a consent covers', () => {
       [named([], 'whitening', { area: 'lower' })],
       'none',
     ],
+    [
+      'the plan’s treatment that had no place until it was done',
+      needs([], 'whitening', { ...plan, area: 'mouth' }),
+      [named([], 'whitening', plan)],
+      'signed',
+    ],
+    [
+      'another general treatment of the same tooth',
+      needs([11], 'general'),
+      [named([11], 'general')],
+      'none',
+    ],
+    [
+      'another general treatment without a place',
+      needs([], 'general'),
+      [named([], 'general')],
+      'none',
+    ],
+    [
+      'the general treatment it names',
+      needs([11], 'general', plan),
+      [named([11], 'general', plan)],
+      'signed',
+    ],
     ['a treatment without a place, for one with', needs([], 'extraction'), [named([18])], 'none'],
   ])('%s', (_, need, items, expected) => {
     expect(word(need, items.length > 0 ? [given('2027-01-02', items)] : [])).toBe(expected);

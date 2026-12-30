@@ -232,6 +232,21 @@ describe('a consent', () => {
       tx.update(attachment).set({ patientId: OWN, fromPatientId: OWN, version: 3 }),
     );
     expect(await consent(photo)).toBeUndefined();
+    // The same sheet is not the signature of another, until this one is cancelled.
+    const second = fixtureId('second consent');
+    await inClinic((tx) => tx.insert(dentalConsent).values({ ...consentRow(TENANT), id: second }));
+    const documentId = fixtureId('second consent paper');
+    await issue({ id: documentId, ...NO_SIGNATURE, sequence: 99 });
+    const onSecond = () =>
+      refusal((tx) =>
+        tx
+          .update(dentalConsent)
+          .set({ ...photo, documentId, version: 2 })
+          .where(eq(dentalConsent.id, second)),
+      );
+    expect(await onSecond()).toBe(TAKEN);
+    expect(await consent(CANCELLED)).toBeUndefined();
+    expect(await onSecond()).toBeUndefined();
   });
 
   it('is refused with a signature or without, and says why once', async () => {

@@ -94,5 +94,6 @@ export const CONSENT_CODE_WORDS: Readonly<Record<string, Words>> = {
     refused: 'رفضها المريض',
     withdrawn: 'سحبها المريض',
     old: 'انتهت مدتها',
+    signed: 'موقّعة عند إعادة العلاج',
   },
 };

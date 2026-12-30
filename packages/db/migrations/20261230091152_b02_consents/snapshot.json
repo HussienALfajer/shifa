@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "ae0b8902-3135-468e-92c3-873236f7b2b2",
+  "id": "e3ba468e-3e90-4ef7-b556-2db29bb94e5c",
   "prevIds": [
     "23957751-e2da-49df-b3aa-10a929c373ef"
   ],
@@ -232,6 +232,27 @@
         "n|sch|public",
         "n|col|public.dental_consent.tenant_id",
         "n|col|public.dental_consent.text_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_consent",
+        "dental_consent_tenant_id_photo_id_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_consent_tenant_id_photo_id_key",
+        "n|idx|public.dental_consent_tenant_id_photo_id_key",
+        "e|idx|public.dental_consent_tenant_id_photo_id_key",
+        "n|rel|public.dental_consent_tenant_id_photo_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_consent",
+        "n|sch|public",
+        "n|col|public.dental_consent.tenant_id",
+        "n|col|public.dental_consent.photo_id"
       ]
     },
     {
@@ -2053,6 +2074,37 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "dental_consent",
+        "name": "dental_consent_tenant_id_photo_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "photo_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" <> 'cancelled'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "dental_done_consent",
         "name": "dental_done_consent_tenant_id_consent_id_idx",
         "nameExplicit": true,
@@ -2650,7 +2702,7 @@
         "schema": "public",
         "table": "dental_done_consent",
         "name": "dental_done_consent_check",
-        "value": "\"kind\" in ('general', 'extraction', 'root_canal', 'implant', 'orthodontics', 'whitening') and \"word\" in ('none', 'refused', 'withdrawn', 'old') and (\"word\" = 'none') = (\"consent_id\" is null) and (\"consent_id\" is null) = (\"consent_on\" is null)",
+        "value": "\"kind\" in ('general', 'extraction', 'root_canal', 'implant', 'orthodontics', 'whitening') and \"word\" in ('none', 'refused', 'withdrawn', 'old', 'signed') and (\"word\" = 'none') = (\"consent_id\" is null) and (\"consent_id\" is null) = (\"consent_on\" is null)",
         "entityType": "checks"
       }
     },

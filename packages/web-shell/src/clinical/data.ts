@@ -99,6 +99,10 @@ interface Answer<T> {
 export const saysNothing = (status: number): boolean =>
   status === 429 || status === 401 || status === 423;
 
+/** Whether the server spoke of the command itself: only then is its id used up. */
+export const isAnswered = (result: ClinicalResult<unknown>): boolean =>
+  result.kind === 'ok' || (result.kind === 'refused' && !saysNothing(result.status));
+
 export async function clinicalResult<T>(
   send: () => Promise<Answer<T>>,
 ): Promise<ClinicalResult<T>> {

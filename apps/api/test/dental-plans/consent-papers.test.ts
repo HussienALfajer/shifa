@@ -6,6 +6,7 @@ import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DocumentPdfs } from '../../src/modules/clinical/document-pdfs.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { memberWith } from '../appointments/support.ts';
 import { attachNow, hideOf } from '../clinical/attachments-support.ts';
 import { timeline, timelineOf } from '../clinical/history-support.ts';
 import { type FakePdfService, startFakePdfService } from '../clinical/pdf-service.ts';
@@ -14,10 +15,17 @@ import {
   documentOf,
   documentRaw,
 } from '../clinical/prescriptions-support.ts';
-import { printOf, printRaw as printPaperRaw, todaysPapers } from '../clinical/prints-support.ts';
+import {
+  paperSignals,
+  printOf,
+  printRaw as printPaperRaw,
+  todaysPapers,
+} from '../clinical/prints-support.ts';
 import { released, setRaw } from '../clinical/releases-support.ts';
+import { mouth, mouthOf } from '../clinical/teeth-support.ts';
 import { auditOf, withOwnChart } from '../patient-app/support.ts';
-import { DAY } from '../queue/support.ts';
+import { DAY, type Member } from '../queue/support.ts';
+import { activeMember, addBranch } from '../team/support.ts';
 import {
   paperRaw as appPaperRaw,
   KNOWS,
@@ -32,6 +40,7 @@ import {
   consentIn,
   consentNow,
   consentsOf,
+  oneRaw,
   onPaper,
   paperRaw,
   printRaw,
@@ -49,10 +58,13 @@ let w: PlanApps;
 let me: string;
 let garage: TestGarage;
 let service: FakePdfService;
+let elsewhere: Member;
 beforeAll(async () => {
   [garage, service] = await Promise.all([startGarage(), startFakePdfService()]);
   w = await planApps(2030_09_04, { storage: garage.config, pdf: service.config });
   me = w.dentist.cookie;
+  const branchId = await addBranch(w.clinic.clinicId, 'فرع آخر');
+  elsewhere = await activeMember(w.world, w.clinic, [{ role: 'doctor', branchId }]);
   await saveTextRaw(w, me, 'extraction', 0);
 }, 240_000);
 afterAll(async () => {
@@ -107,9 +119,49 @@ describe('the paper of a consent', () => {
   });
 });
 
+describe('who hears of it', () => {
+  const papersHeard = () => paperSignals(w.clinic.clinicId);
+
+  it('the desk’s live channel says nothing when one is signed, printed, withdrawn or cancelled', async () => {
+    const { consent } = await pulling(w);
+    const heard = await papersHeard();
+    const { consent: signed } = await onPaper(w, me, consent);
+    await printOf(w, me, signed.documentId ?? '');
+    const back = consentIn(await withdrawRaw(w, me, signed));
+    expect((await cancelRaw(w, me, back)).statusCode).toBe(200);
+    expect(await papersHeard()).toBe(heard);
+  });
+
+  it('a member of another branch reads neither the consent nor that it is there', async () => {
+    const { patientId, consent } = await pulling(w);
+    const { consent: signed } = await onPaper(w, me, consent);
+    const { cookie } = elsewhere;
+    expect((await consentsOf(w, cookie, patientId)).consents).toEqual([]);
+    for (const id of [signed.id, randomUUID()]) {
+      expect(refusal(await oneRaw(w, cookie, id))).toEqual([404, 'not_found']);
+      expect(refusal(await printRaw(w, cookie, id))).toEqual([404, 'not_found']);
+    }
+    expect(mouth(await mouthOf(w, cookie, patientId)).consents).toEqual([]);
+    expect((await consentsOf(w, me, patientId)).consents).toHaveLength(1);
+  });
+
+  it('without the key of printing, its own dentist alone prints it', async () => {
+    const off = [
+      { key: 'dental.chart.assist', granted: true },
+      { key: 'clinical.documents.print', granted: false },
+    ];
+    const assistant = await memberWith(w.world, w.clinic, 'assistant', off);
+    const { consent } = await pulling(w);
+    expect((await consentNow(w, assistant.cookie, consent.id)).allowed).toEqual([
+      ...['hand_over', 'attach_paper'],
+    ]);
+    expect(refusal(await printRaw(w, assistant.cookie, consent.id))).toEqual([403, 'forbidden']);
+  });
+});
+
 describe('the photo of the signed paper', () => {
   it('is of this chart and in it; hidden later, the consent covers nothing until another', async () => {
-    const { patientId, consent } = await pulling(w);
+    const { patientId, recordId, consent } = await pulling(w);
     const elsewhere = await attachNow(w, me, await newChart(w));
     const of = (attachmentId: string) => paperRaw(w, me, consent, { attachmentId });
     const missing = [400, 'validation_failed', 'photo_missing'];
@@ -122,6 +174,10 @@ describe('the photo of the signed paper', () => {
       signer: { name: 'سامر التجريبي', relation: null, whyNotPatient: null },
     });
     expect(signed).toMatchObject({ photoId: photo.id, signedOn: addDays(DAY, -2), signedAt: null });
+    // One sheet is the signature of one consent, until that one is cancelled.
+    const second = await started(w, me, patientId, { recordIds: [recordId] });
+    const again = () => paperRaw(w, me, second, { attachmentId: photo.id });
+    expect(refusal(await again())).toEqual([400, 'validation_failed', 'photo_used']);
     expect(refusal(await paperRaw(w, me, signed, { attachmentId: photo.id }))).toEqual([
       ...[409, 'stale'],
     ]);
@@ -130,6 +186,15 @@ describe('the photo of the signed paper', () => {
     expect((await hideOf(w, me, photo.id)).statusCode).toBe(200);
     expect(await words()).toEqual(['none']);
     expect((await consentNow(w, me, consent.id)).photoId).toBeNull();
+  });
+
+  it('of one cancelled as a mistake is there for another', async () => {
+    const { patientId, recordId, consent } = await pulling(w);
+    const { photo, consent: wrong } = await onPaper(w, me, consent);
+    expect((await cancelRaw(w, me, wrong)).statusCode).toBe(200);
+    const right = await started(w, me, patientId, { recordIds: [recordId] });
+    const attached = await paperRaw(w, me, right, { attachmentId: photo.id });
+    expect(consentIn(attached).state).toBe('on_paper');
   });
 
   it('is asked for a day that was, and never one after today', async () => {
@@ -147,6 +212,9 @@ describe('the timeline', () => {
     const { patientId, consent } = await pulling(w);
     await refuseRaw(w, me, consent, { reason: 'يفكّر' });
     expect(await rowsOf(patientId)).toContainEqual(['consent', null, ['refused', DAY]]);
+    // Its dentist is one of those the timeline can be narrowed to.
+    const { doctors } = timeline(await timelineOf(w, me, patientId));
+    expect(doctors.map((d) => d.memberId)).toContain(w.dentist.membershipId);
     const kinds = async (type: string) =>
       timeline(await timelineOf(w, me, patientId, `?type=${type}`)).items.map((i) => i.kind);
     for (const type of ['visits', 'files', 'prescriptions', 'reports']) {
@@ -215,6 +283,9 @@ describe('the patient’s app', () => {
     expect((await cancelRaw(w, me, back)).statusCode).toBe(200);
     expect(await papersOf(app)).toEqual([]);
     expect(refusal(await appPaperRaw(app, paper.id))).toEqual([410, 'withdrawn']);
+    // It is not sent again: it was a mistake.
+    const again = await setRaw(w, me, 'documents', documentId, true, 2);
+    expect(refusal(again)).toEqual([409, 'already_cancelled']);
   });
 
   it('is told nothing of the texts, and an archived chart sends nothing', async () => {

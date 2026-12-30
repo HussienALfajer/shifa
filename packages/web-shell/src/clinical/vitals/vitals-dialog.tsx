@@ -22,7 +22,7 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
 import { useMyName } from '../../auth/me.ts';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalResult, clinicalResult } from '../data.ts';
+import { type ClinicalResult, clinicalResult, isAnswered } from '../data.ts';
 import { useDevice } from '../device/provider.tsx';
 import { type ClinicalText, useClinicalText } from '../text.ts';
 import { useVitalsContext } from './data.ts';
@@ -241,7 +241,7 @@ export function VitalsDialog({
             body: { commandId, expectVersion: onto.version, takenAt, values: sent },
           }),
     );
-    if (result.kind !== 'noAnswer') unanswered.current = null;
+    if (isAnswered(result)) unanswered.current = null;
     if (result.kind === 'ok') base.current = result.value.set;
     return result;
   };

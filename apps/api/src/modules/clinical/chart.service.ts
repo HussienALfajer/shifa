@@ -155,11 +155,12 @@ export class ChartService {
       const written = await documentBranches(tx, who, chart.id);
       const kinds = KINDS_SHOWN[type] ?? [];
       const documents = await chartDocuments(tx, chart.id, written, { kinds, doctorId, ...paging });
+      const refused = (await this.consents.refusalPlaces(tx, chart.id)).filter((p) =>
+        mayRead(who, p.branchId),
+      );
       const refusals = kinds.includes('dental_consent')
         ? await this.consents.refusals(tx, chart.id, {
-            branches: (await this.consents.refusalBranches(tx, chart.id)).filter((b) =>
-              mayRead(who, b),
-            ),
+            branches: [...new Set(refused.map((p) => p.branchId))],
             ...{ doctorId, ...paging },
           })
         : [];
@@ -176,7 +177,10 @@ export class ChartService {
       return {
         answer: {
           items: await this.#items(tx, who, chart, page),
-          doctors: await withDocumentDoctors(tx, chart.id, written, doctors),
+          doctors: await withDocumentDoctors(tx, chart.id, written, {
+            visits: doctors,
+            others: refused.map((p) => p.doctorMemberId),
+          }),
           next,
         },
         row: recordViewRow(who, chart.id, 'timeline', requestId),

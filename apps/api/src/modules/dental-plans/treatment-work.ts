@@ -37,11 +37,12 @@ import {
 } from '../clinical/index.ts';
 import { appointmentBranch, todayIn } from '../scheduling/index.ts';
 import { chargeOptions, teethOf } from './charge-options.ts';
+import { fitsOf } from './consent-needs.ts';
 import { ConsentsNow } from './consent-standing.ts';
 import { seesPrices } from './plan-access.ts';
 import { recordEnded } from './plan-chart.ts';
 import { type KeptItem, type KeptPlan, plansOfChart } from './plans-store.ts';
-import { type NeededWork, WorkConsents } from './work-consents.ts';
+import { type DoneWhen, type NeededWork, WorkConsents } from './work-consents.ts';
 import { writeDone } from './work-items.ts';
 import { WorkLedger } from './work-ledger.ts';
 import { itemPrice, listPrice, type WorkPrice } from './work-prices.ts';
@@ -66,9 +67,13 @@ interface Found {
   readonly listed: ReadonlyMap<string, ListedTreatment>;
   readonly works: readonly KeptWork[];
   readonly consents: WorkConsents;
+  /** The branch's day of a moment. */
+  readonly dayOf: (at: Date) => string;
   readonly ledger: Omit<ConstructorParameters<typeof WorkLedger>[0], 'tx' | 'writer' | 'visit'>;
 }
 
+/** A command older than this was done before it could be sent; less may be a clock that is wrong. */
+const LATE_MS = 10 * 60_000;
 const recordsOf = (works: readonly Work[]) => works.map((w) => w.record);
 
 @Injectable()
@@ -100,6 +105,8 @@ export class TreatmentWorks implements TreatmentWorkPort {
       charges.map((c) => c.invoiceId),
     );
     const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
+    const own = await appointmentBranch(tx, branchId);
+    if (!own) throw new Error('a visit without its branch');
     const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
     const dentistOf = (itemId: string) =>
       plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
@@ -109,7 +116,9 @@ export class TreatmentWorks implements TreatmentWorkPort {
         await ConsentsNow.read(tx, visit.chart, mouth),
         visit,
         this.clock.now(),
+        fitsOf({ listed }),
       ),
+      dayOf: (at) => todayIn(own.timeZone, { now: () => at }),
       ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
     });
   }
@@ -210,9 +219,11 @@ class RequestWork implements TreatmentWork {
     let outcome = decideWork(this.#desk, change, after, said);
     const { consents } = this.found;
     const done = change.done.map((w) => w.record.id);
+    const when = this.#when(deviceTime, ask, consentAnswer === 'went_on');
     /** What the work needs a consent for, and whether that is still to be asked. */
     const neededBy = (acts: readonly DeskAct[]) => {
-      const needed = consents.neededBy(acts, after, (row, carried) => this.#named(row, carried));
+      const named = (row: DeskRow, carried: Carried | null) => this.#named(row, carried);
+      const needed = consents.neededBy(acts, after, named, when);
       const asks = ask && consentAnswer === undefined;
       return { needed, question: asks ? consents.questionOf(needed, done) : null };
     };
@@ -236,6 +247,15 @@ class RequestWork implements TreatmentWork {
     const wentOn = consentAnswer === 'went_on';
     this.#acts.push({ commandId, doneAt: new Date(deviceTime), acts, needed, wentOn });
     return null;
+  }
+
+  /** A screen that can ask is online: what it sends is done now. */
+  #when(deviceTime: string, ask: boolean, wentOn: boolean): DoneWhen {
+    const now = this.clock.now();
+    const said = new Date(deviceTime);
+    const late = !ask && now.getTime() - said.getTime() > LATE_MS;
+    const at = late ? said : now;
+    return { at, day: this.found.dayOf(at), late, wentOn };
   }
 
   /** What the command would do if nobody were asked. */

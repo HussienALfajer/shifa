@@ -14,6 +14,7 @@ import {
   consentsViewRow,
   DocumentPictures,
   keptRecord,
+  mayRead,
   picturesNow,
   visibleRecord,
 } from '../clinical/index.ts';
@@ -56,7 +57,13 @@ export class ConsentReads {
       return {
         answer: {
           needs: needsOf(all, now, fitsOf(branch), today),
-          consents: await consentViews(tx, member, chart, now.all),
+          // Of the branches they read, as the papers and the timeline.
+          consents: await consentViews(
+            tx,
+            member,
+            chart,
+            now.all.filter((c) => mayRead(who, c.row.branchId)),
+          ),
           kinds: [...(await this.texts.offered(tx)).keys()],
           mayStart:
             chart.state === 'active' && branchId !== null && startsConsentsIn(member, branchId),
@@ -71,7 +78,7 @@ export class ConsentReads {
     const { tenants, clock } = this.writes;
     return auditedRead(tenants, who, async (tx) => {
       const row = await findConsent(tx, id);
-      if (!row) throw new NotFoundException();
+      if (!row || !mayRead(who, row.branchId)) throw new NotFoundException();
       const chart = await visibleRecord(tx, who, row.patientId);
       const member = await planMember(tx, who, clock.now());
       return {
@@ -88,7 +95,7 @@ export class ConsentReads {
     const { page, wanted } = await tenants.run(who.scope, async (tx) => {
       const at = clock.now();
       const row = await findConsent(tx, id);
-      if (!row) throw new NotFoundException();
+      if (!row || !mayRead(who, row.branchId)) throw new NotFoundException();
       const chart = await visibleRecord(tx, who, row.patientId);
       const member = await planMember(tx, who, at);
       if (!mayOn(member, row, 'print')) throw new ApiError(403, 'forbidden');

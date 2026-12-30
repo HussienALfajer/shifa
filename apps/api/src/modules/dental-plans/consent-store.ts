@@ -3,7 +3,7 @@
 import type { ConsentWords } from '@shifa/contracts';
 import {
   attachment,
-  type ConsentGapName,
+  type ConsentKeptWordName,
   clinicalDocument,
   dentalConsent,
   dentalConsentItem,
@@ -15,7 +15,7 @@ import {
   type Tx,
   visit,
 } from '@shifa/db';
-import { and, count, desc, eq, inArray, isNotNull, isNull, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, isNull, ne, type SQL } from 'drizzle-orm';
 import { numberOf } from '../clinical/index.ts';
 
 export type ConsentRow = typeof dentalConsent.$inferSelect;
@@ -160,10 +160,10 @@ export async function doneWorksOf(tx: Tx, patientId: string): Promise<DoneWork[]
   }));
 }
 
-/** What was kept of a work whose consent did not cover it. */
+/** What was kept of a work whose consent did not cover it, or did when it was done again. */
 export interface KeptWord {
   readonly planItemId: string | null;
-  readonly word: ConsentGapName;
+  readonly word: ConsentKeptWordName;
   readonly on: string | null;
 }
 /** Of the treatments of plans that are done, by treatment: the last word kept while its work stands. */
@@ -198,4 +198,14 @@ export async function signedCounts(tx: Tx): Promise<ReadonlyMap<string, number>>
     .where(and(isNotNull(textId), inArray(state, ['signed', 'on_paper', 'withdrawn'])))
     .groupBy(textId);
   return new Map(rows.flatMap((r) => (r.textId === null ? [] : [[r.textId, r.signed] as const])));
+}
+
+/** Whether another consent that stands has this photo for its signed paper (one sheet, one consent). */
+export async function isPhotoTaken(tx: Tx, photoId: string): Promise<boolean> {
+  const rows = await tx
+    .select({ id: dentalConsent.id })
+    .from(dentalConsent)
+    .where(and(eq(dentalConsent.photoId, photoId), ne(dentalConsent.state, 'cancelled')))
+    .limit(1);
+  return rows.length > 0;
 }

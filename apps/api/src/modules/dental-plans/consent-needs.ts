@@ -38,7 +38,7 @@ const OTHER = 'علاج الأسنان';
 type Fitting = { readonly name: string; readonly kind: ConsentKind | null };
 export type Fits = (units: readonly ToothHeld[]) => readonly Fitting[];
 
-export function fitsOf(branch: BranchFacts | null): Fits {
+export function fitsOf(branch: Pick<BranchFacts, 'listed'> | null): Fits {
   const listed = [...(branch?.listed.values() ?? [])].filter((t) => t.offered);
   return (units) =>
     listed
@@ -46,10 +46,21 @@ export function fitsOf(branch: BranchFacts | null): Fits {
       .map((t) => ({ name: t.name, kind: t.dental.consentKind }));
 }
 
+/**
+ * Which consent they need where nobody named the treatment: as those of the price list that fit say,
+ * «none» too; where none fits, by what it is on the chart.
+ */
+const kindIn = (fitting: readonly Fitting[], units: readonly ToothHeld[]): ConsentKind | null =>
+  fitting.length === 0
+    ? kindOfRecords(units)
+    : (fitting.find((f) => f.kind !== null)?.kind ?? null);
+export const kindOfUnits = (units: readonly ToothHeld[], fits: Fits): ConsentKind | null =>
+  kindIn(fits(units), units);
+
 /** Records that are in no plan; what of the list fits them says which consent they need. */
 function ofRecords(units: readonly ToothHeld[], fits: Fits): Treatment {
   const fitting = fits(units);
-  const kind = fitting.find((f) => f.kind !== null)?.kind ?? kindOfRecords(units);
+  const kind = kindIn(fitting, units);
   const [first] = units;
   const [only, ...others] = fitting.filter((f) => f.kind === kind);
   return {

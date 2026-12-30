@@ -1,9 +1,12 @@
 // Spec B-02c criteria 11 to 14 (slice B-02-09): «تم اليوم» without a consent that covers the work. The
 // screen that can ask is told once and goes on; a screen that cannot is never refused; what was kept
 // with the work stays when a signature comes later.
+import { service } from '@shifa/db';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { issueOf, parsed } from '../billing/invoices-support.ts';
 import { add, dentalAudit, mouth, mouthOf } from '../clinical/teeth-support.ts';
 import { DAY } from '../queue/support.ts';
 import {
@@ -11,13 +14,16 @@ import {
   bridgeOf,
   type ChargeWorld,
   chargeWorld,
+  doneRows,
   itemOf,
+  onlyInvoice,
   planOfWork,
 } from './charge-support.ts';
 import {
   cancelRaw,
   consentIn,
   consentsOf,
+  db,
   goneOnRows,
   onPaper,
   refuseRaw,
@@ -218,7 +224,78 @@ describe('«تم» is never refused for a consent', () => {
   });
 });
 
+describe('work that reached the server later than it was done', () => {
+  /** Done eleven minutes ago, without a connection. */
+  const earlier = () => ({
+    ask: false,
+    deviceTime: new Date(w.clock.now().getTime() - 11 * 60_000).toISOString(),
+  });
+
+  it('is judged by what the patient had said then, not since', async () => {
+    const no = await pulling();
+    await refuseRaw(w, me, await consentFor(no));
+    expect((await doneWith(no, earlier())).applied?.consent).toBe('none');
+    // «متابعة دون موافقة» on the device, and a paper of that day attached since.
+    const went = await pulling();
+    await onPaper(w, me, await consentFor(went));
+    const { sent, applied } = await doneWith(went, { ...earlier(), consentAnswer: 'went_on' });
+    expect(applied?.consent).toBe('none');
+    expect(await goneOnRows(sent.commandId)).toMatchObject([{ word: 'none', wentOn: true }]);
+    expect(await went.now()).toEqual({ word: 'none', on: null });
+    // Nobody said so: a paper has no hour, and one of the day was there.
+    const paper = await pulling();
+    await onPaper(w, me, await consentFor(paper));
+    expect((await doneWith(paper, earlier())).applied?.consent).toBeNull();
+    const back = await pulling();
+    const { consent } = await onPaper(w, me, await consentFor(back), {
+      signedOn: addDays(DAY, -3),
+    });
+    await withdrawRaw(w, me, consent);
+    expect((await doneWith(back, earlier())).applied?.consent).toBeNull();
+  });
+});
+
+describe('what the owner says a treatment needs', () => {
+  it('is what counts: one that needs none is neither listed nor asked about', async () => {
+    const { serviceId } = item((await pulling()).plan);
+    const set = (kind: string | null) =>
+      db()
+        .update(service)
+        .set({
+          dental: sql`jsonb_set(${service.dental}, '{consentKind}', ${JSON.stringify(kind)}::jsonb)`,
+        })
+        .where(eq(service.id, serviceId));
+    await set(null);
+    try {
+      const pull = planned('extracted', 48);
+      const patientId = await mouthWith(w, [pull]);
+      expect((await consentsOf(w, me, patientId)).needs).toEqual([]);
+      const work = await atWork(w, patientId, w.dentist);
+      const { refused, sent } = await doneWith({ work, recordId: pull.recordId });
+      expect(refused?.consent).toBeUndefined();
+      const quiet = await work.send({ ...sent, ask: false });
+      expect(quiet.applied[0]?.consent).toBeNull();
+    } finally {
+      await set('extraction');
+    }
+  });
+});
+
 describe('a signature that comes late', () => {
+  it('counts for a work taken back and done again, on an invoice that is out too', async () => {
+    const of = await pulling();
+    await doneWith(of, { consentAnswer: 'went_on' });
+    parsed(await issueOf(w.money, await onlyInvoice(w, of.work.visitId)));
+    await of.work.undo(of.recordId, 48);
+    await onPaper(w, me, await consentFor(of));
+    const again = await doneWith(of);
+    expect(again.applied?.consent).toBeNull();
+    expect(await doneRows(of.work.visitId)).toHaveLength(1);
+    expect(await of.now()).toEqual({ word: 'signed', on: DAY });
+    const audit = await dentalAudit(w.clinic.clinicId, 'dental.consent_missing');
+    expect(audit.filter((r) => r.targetId === of.work.visitId)).toHaveLength(1);
+  });
+
   it('stands on its own, and what was kept with the work stays', async () => {
     const of = await pulling();
     await doneWith(of, { consentAnswer: 'went_on' });

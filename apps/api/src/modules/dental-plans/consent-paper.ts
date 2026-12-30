@@ -15,7 +15,6 @@ import {
 import type { StoredFiles } from '../files/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import type { Signer } from '../print/index.ts';
-import { signal } from '../realtime/index.ts';
 import type { ConsentRow, KeptConsent } from './consent-store.ts';
 import { treatmentsIn, wordsIn } from './consent-views.ts';
 import type { ConsentWriting } from './consent-writes.ts';
@@ -82,6 +81,6 @@ export async function issueConsent(
     ...{ patientId: chart.id, visitId: null, kind: frozen.kind },
     ...{ signing: frozen.signing, layoutVersion: frozen.layoutVersion },
   });
-  await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
+  // No live signal: the desk hears those of papers, and a consent is none of theirs.
   return { documentId, number: numberOf(document) };
 }

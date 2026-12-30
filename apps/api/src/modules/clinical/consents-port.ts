@@ -32,8 +32,11 @@ export interface ConsentsPort {
       readonly limit: number;
     },
   ): Promise<RefusalRow[]>;
-  /** The branches of those refusals. */
-  refusalBranches(tx: Tx, patientId: string): Promise<string[]>;
-  /** The chart's consents but those nobody answered yet, newest first. */
-  ofChart(tx: Tx, patientId: string): Promise<ToothConsent[]>;
+  /** The branches and the dentists of those refusals, each pair once. */
+  refusalPlaces(
+    tx: Tx,
+    patientId: string,
+  ): Promise<{ readonly branchId: string; readonly doctorMemberId: string }[]>;
+  /** The chart's consents of the branches `reads` says, but those nobody answered yet, newest first. */
+  ofChart(tx: Tx, patientId: string, reads: (branchId: string) => boolean): Promise<ToothConsent[]>;
 }

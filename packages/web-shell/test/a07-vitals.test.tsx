@@ -261,6 +261,20 @@ describe('in the visit', () => {
     expect(noDialog()).toBe(true);
   });
 
+  it('a device with the patient in between does not use up the id of a lost save', async () => {
+    const api = await open();
+    api.answers[VITALS_API] = () => errorAnswer(503, 'unavailable');
+    await type(fieldOf('pulse'), '72');
+    await save();
+    api.answers[VITALS_API] = () => errorAnswer(423, 'with_patient');
+    await save();
+    api.answers[VITALS_API] = () => json(200, saved());
+    await save();
+    const ids = sent(api).map((b) => b['commandId']);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(1);
+  });
+
   it('values changed after a lost answer correct its set, never a second one', async () => {
     const api = await open();
     api.answers[VITALS_API] = () => errorAnswer(503, 'unavailable');

@@ -81,6 +81,13 @@ const holds = (teeth: readonly number[], of: ConsentPlace, need: ConsentPlace): 
     ? need.teeth.every((t) => teeth.includes(t))
     : of.teeth.length === 0 && of.area === need.area;
 
+/** The very treatment of a plan that a consent names without a place: it has none before it is done. */
+const isWhole = (of: ConsentPlace, need: ConsentPlace): boolean =>
+  of.planItemId !== null &&
+  of.planItemId === need.planItemId &&
+  of.teeth.length === 0 &&
+  of.area === null;
+
 /** Whether what a consent names was done since: another treatment there needs its own. */
 function isSpent(item: ConsentNamed, { at }: ConsentGiven, done: readonly ConsentDone[]): boolean {
   if (item.kind !== null && LASTING.includes(item.kind)) return false;
@@ -89,16 +96,23 @@ function isSpent(item: ConsentNamed, { at }: ConsentGiven, done: readonly Consen
   );
 }
 
-/** Whether a consent names this treatment: itself, or the same need at the same place. */
+/**
+ * Whether a consent names this treatment: itself, or the same need at the same place. «General» is no
+ * need of one treatment: it covers those it names, and nothing else at their place.
+ */
 export function isNamed(
   need: ConsentNeeded,
   consent: ConsentGiven,
   done: readonly ConsentDone[],
 ): boolean {
   const itself = consent.items.some(
-    (i) => meet(i, need) && (i.kind === null || i.kind === need.kind) && holds(i.teeth, i, need),
+    (i) =>
+      meet(i, need) &&
+      (i.kind === null || i.kind === need.kind) &&
+      (holds(i.teeth, i, need) || isWhole(i, need)),
   );
   if (itself) return true;
+  if (need.kind === 'general') return false;
   const open = consent.items.filter((i) => i.kind === need.kind && !isSpent(i, consent, done));
   const teeth = open.flatMap((i) => i.teeth);
   return open.some((i) => holds(teeth, i, need));

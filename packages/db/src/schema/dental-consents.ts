@@ -9,7 +9,8 @@
 //   as it was recorded. It moves with a merge of charts, after its paper.
 // * dental_consent_item: a treatment it names, as it was named. Append-only.
 // * dental_done_consent: how the consent of a work stood when it was recorded without a valid one, and
-//   whether the dentist was told. Append-only: a later signature does not take it away.
+//   whether the dentist was told; `signed` when it was done again under one. Append-only: a later
+//   signature does not take it away.
 // Whether a consent still covers a treatment depends on the day and is computed (@shifa/dental-plans).
 // Words, names, teeth and reasons are the patient's record: never in audit data, logs, errors, URLs or
 // signals.
@@ -28,6 +29,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { attachment } from './clinical-attachments.ts';
@@ -76,6 +78,9 @@ export type SignerReasonName = (typeof SIGNER_REASONS)[number];
 /** Why a work's consent did not cover it. */
 export const CONSENT_GAPS = ['none', 'refused', 'withdrawn', 'old'] as const;
 export type ConsentGapName = (typeof CONSENT_GAPS)[number];
+/** `signed`: done again under one, after a first time without. */
+export const CONSENT_KEPT_WORDS = [...CONSENT_GAPS, 'signed'] as const;
+export type ConsentKeptWordName = (typeof CONSENT_KEPT_WORDS)[number];
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -176,6 +181,10 @@ export const dentalConsent = pgTable(
     unique('dental_consent_tenant_id_hand_over_id_key').on(t.tenantId, t.handOverId),
     index('dental_consent_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
     index('dental_consent_tenant_id_text_id_idx').on(t.tenantId, t.textId),
+    /** One sheet of paper is the signature of one consent. */
+    uniqueIndex('dental_consent_tenant_id_photo_id_key')
+      .on(t.tenantId, t.photoId)
+      .where(sql`${t.state} <> 'cancelled'`),
     foreignKey({
       name: 'dental_consent_patient_fk',
       columns: [t.tenantId, t.patientId],
@@ -282,8 +291,8 @@ export const dentalDoneConsent = pgTable(
     /** The command of the chart that recorded it. */
     commandId: uuid('command_id').notNull(),
     kind: text('kind').$type<DentalConsentKind>().notNull(),
-    word: text('word').$type<ConsentGapName>().notNull(),
-    /** The refused, withdrawn or old one, and its day; null with `none`. */
+    word: text('word').$type<ConsentKeptWordName>().notNull(),
+    /** The one the word speaks of, and its day; null with `none`. */
     consentId: uuid('consent_id'),
     consentOn: date('consent_on'),
     /** «متابعة دون موافقة»: told and went on. False: recorded where nobody could be asked. */
@@ -311,7 +320,7 @@ export const dentalDoneConsent = pgTable(
     }),
     check(
       'dental_done_consent_check',
-      sql`${t.kind} in (${words(DENTAL_CONSENT_KINDS)}) and ${t.word} in (${words(CONSENT_GAPS)}) and (${t.word} = 'none') = (${t.consentId} is null) and (${t.consentId} is null) = (${t.consentOn} is null)`,
+      sql`${t.kind} in (${words(DENTAL_CONSENT_KINDS)}) and ${t.word} in (${words(CONSENT_KEPT_WORDS)}) and (${t.word} = 'none') = (${t.consentId} is null) and (${t.consentId} is null) = (${t.consentOn} is null)`,
     ),
   ],
 );

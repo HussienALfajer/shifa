@@ -13,8 +13,9 @@ import {
   consentKindOf,
 } from '@shifa/dental-plans';
 import { treatmentsOfClinic } from '../billing/index.ts';
-import { adultOn, type ClinicalChart, isMinor } from '../patients/index.ts';
+import { type ClinicalChart, signsFrom } from '../patients/index.ts';
 import {
+  type ConsentRow,
   consentsOfChart,
   type DoneWork,
   doneWorksOf,
@@ -27,32 +28,63 @@ import type { PlanLine } from './plan-lines.ts';
 type Records = Pick<Mouth, 'records'>;
 const kindIn = (said: string | null) => ConsentKind.safeParse(said).data ?? null;
 
-type Birth = Pick<ClinicalChart, 'birthDate' | 'birthDateEstimated'>;
+type Birth = Pick<ClinicalChart, 'birthDate'>;
+/** What a consent did not say yet at a moment that is over. */
+export interface Later {
+  /** The refusal or the withdrawal. */
+  readonly said: (row: ConsentRow) => boolean;
+  readonly signed: (row: ConsentRow) => boolean;
+}
+/** On the day a work was done; a signature that came later counts. */
+const afterDay = (day: string): Later => ({
+  said: ({ saidOn }) => saidOn !== null && saidOn > day,
+  signed: () => false,
+});
+/**
+ * For work that reached the server later than it was done (criteria 13, 14). A paper has a day and no
+ * hour: one of the same day was there, unless the dentist said that they went on without.
+ */
+export const afterWork = ({
+  at,
+  day,
+  wentOn,
+}: {
+  readonly at: Date;
+  readonly day: string;
+  readonly wentOn: boolean;
+}): Later => ({
+  said: ({ saidOn, saidAt }) => saidOn !== null && saidAt !== null && saidAt > at && saidOn >= day,
+  signed: ({ signedOn, signedAt, photoId }) =>
+    signedOn !== null &&
+    signedAt !== null &&
+    signedAt > at &&
+    (photoId === null || wentOn ? signedOn >= day : signedOn > day),
+});
 /** Work that is done, by the row it is accounted for by. */
 type Done = ConsentDone & { readonly id: string };
 
 /**
- * What the patient said last with one consent; null: nothing yet, or it was a mistake. `then`: as it was
- * on that day, for work done on it: one taken back later was signed, a later refusal was not there.
+ * What the patient said last with one consent; null: nothing yet, or it was a mistake. `later`: as it was
+ * at a moment that is over: one taken back later was signed, a later refusal was not there.
  */
 export function givenOf(
   { row, items, unseen }: KeptConsent,
   birth: Birth,
-  then?: string,
+  later?: Later,
 ): ConsentGiven | null {
   const { id, kind } = row;
   const said = (): Pick<ConsentGiven, 'state' | 'on' | 'at' | 'adultOn'> | null => {
     const { state, saidOn, saidAt } = row;
-    const isLater = then !== undefined && saidOn !== null && saidOn > then;
+    const isLater = later?.said(row) ?? false;
     if (state === 'refused' && isLater) return null;
     if (state === 'refused' || (state === 'withdrawn' && !isLater)) {
       if (saidOn === null || saidAt === null) return null;
       return { state, on: saidOn, at: saidAt.getTime(), adultOn: null };
     }
     if (!['signed', 'on_paper', 'withdrawn'].includes(state) || unseen) return null;
-    if (row.signedOn === null || row.signedAt === null) return null;
+    if (row.signedOn === null || row.signedAt === null || later?.signed(row)) return null;
     const { signedOn: on, signedAt } = row;
-    const grown = isMinor(birth, on) ? adultOn(birth) : null;
+    const grown = on < signsFrom(birth) ? signsFrom(birth) : null;
     return { state: 'signed', on, at: signedAt.getTime(), adultOn: grown };
   };
   const last = said();
@@ -88,17 +120,23 @@ export class ConsentsNow {
     return serviceKind(this.services, serviceId, offered);
   }
 
-  /** `done`: beside the work that is done already, more that a request did before this. */
+  /**
+   * `done`: beside the work that is done already, more that a request did before this. `later`: of work
+   * that was done before now.
+   */
   stands(
     need: ConsentNeeded,
     today: string,
-    done: readonly ConsentDone[] = this.done,
+    { done = this.done, later }: { done?: readonly ConsentDone[]; later?: Later | undefined } = {},
   ): ConsentStands {
-    return consentFor(need, this.#given, { done, today });
+    const given = later ? this.#givenBefore(later) : this.#given;
+    return consentFor(need, given, { done, today });
   }
+  readonly #givenBefore = (later: Later): ConsentGiven[] =>
+    this.all.flatMap((c) => givenOf(c, this.birth, later) ?? []);
   /** How it stood for work that is done, on its day; a signature that came later counts. */
   stood(need: ConsentNeeded, doneOn: string, isOwn: (done: Done) => boolean): ConsentStands {
-    const given = this.all.flatMap((c) => givenOf(c, this.birth, doneOn) ?? []);
+    const given = this.#givenBefore(afterDay(doneOn));
     const done = this.done.filter((d) => !isOwn(d));
     return consentFor(need, given, { done, today: doneOn });
   }

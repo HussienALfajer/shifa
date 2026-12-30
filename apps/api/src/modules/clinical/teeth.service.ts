@@ -65,7 +65,7 @@ import {
   type TreatmentWorkPort,
   type WorkKept,
 } from './treatment-work-port.ts';
-import { type ClinicalWho, readable } from './visit-access.ts';
+import { type ClinicalWho, mayRead, readable } from './visit-access.ts';
 import {
   auditVisit,
   type ClinicalActor,
@@ -147,7 +147,7 @@ export class TeethService {
           timeZone,
           writing,
           diagnosisList: open?.by === 'dentist' ? await liveDentalDiagnoses(tx, this.lists) : null,
-          consents: await this.consents.ofChart(tx, chart.id),
+          consents: await this.consents.ofChart(tx, chart.id, (b) => mayRead(who, b)),
           photos: await this.attachments.of(tx, who, chart, photos),
           mayPrint: await this.#mayPrint(tx, who, chart, open?.branchId ?? null),
         },

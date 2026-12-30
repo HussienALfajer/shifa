@@ -22,7 +22,7 @@ import {
   visibleRecord,
 } from '../clinical/index.ts';
 import { PatientLock } from '../identity/index.ts';
-import { isMinor } from '../patients/index.ts';
+import { signsFrom } from '../patients/index.ts';
 import { letterheadOf } from '../print/index.ts';
 import { holdConsent } from './consent-access.ts';
 import { ConsentSigning } from './consent-signing.service.ts';
@@ -62,7 +62,12 @@ export class ConsentPageService {
       const memberName = (await userNames(tx, [userId])).get(userId) ?? '';
       const text = state === 'with_patient' ? wordsIn(row) : null;
       const content = text && {
-        ...{ patientName: chart.displayName, minor: isMinor(chart, today), text, line: row.line },
+        ...{
+          patientName: chart.displayName,
+          minor: today < signsFrom(chart),
+          text,
+          line: row.line,
+        },
         dentistName: (await memberNames(tx, [dentistMemberId])).get(dentistMemberId) ?? '',
         items: treatmentsIn(kept),
       };

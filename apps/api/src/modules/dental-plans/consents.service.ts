@@ -27,14 +27,14 @@ import {
 } from '../clinical/index.ts';
 import { PatientLock } from '../identity/index.ts';
 import { holdMouth } from '../patients/index.ts';
-import { MemberConnections, signal } from '../realtime/index.ts';
+import { MemberConnections } from '../realtime/index.ts';
 import { startsConsentsIn } from './consent-access.ts';
 import { chosenOf, fitsOf } from './consent-needs.ts';
 import { ConsentsNow } from './consent-standing.ts';
 import { changeConsent, findConsent, insertConsent, keptConsent } from './consent-store.ts';
 import { ConsentTexts, type OfferedText } from './consent-texts.ts';
 import { consentOne } from './consent-views.ts';
-import { ConsentWrites, type ConsentWriting } from './consent-writes.ts';
+import { ConsentWrites } from './consent-writes.ts';
 import { planMember } from './plan-access.ts';
 import { conflict, invalid } from './plan-checks.ts';
 import { ChartPlans } from './plan-state.ts';
@@ -174,7 +174,6 @@ export class ConsentsService {
         });
         const { documentId } = row;
         await this.writes.audit(w, row, 'dental.consent_withdrawn', { documentId });
-        await this.#papersChanged(w);
       },
     });
   }
@@ -209,13 +208,7 @@ export class ConsentsService {
           ...{ replace: false, endedMedications: 0 },
         });
         await takeBack(tx, { ...actor, patientId: chart.id }, { documentId }, 'consent_cancelled');
-        await this.#papersChanged(w);
       },
     });
-  }
-
-  async #papersChanged({ tx, who, kept }: ConsentWriting): Promise<void> {
-    const { branchId } = kept.row;
-    await signal(tx, who.scope.tenantId, branchId, { kind: 'clinical.documents', branchId });
   }
 }

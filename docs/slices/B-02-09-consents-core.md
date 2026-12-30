@@ -26,7 +26,7 @@ Reviewers: `reviewer`, `security-reviewer`.
 ## Design
 **Tables** (tenant, FORCE RLS): `consent_text` (append-only; a row is a version of a kind, or its archiving), `dental_consent` (one row per consent; a trigger freezes its words, line and treatments and lets it go one way), `dental_consent_item` (append-only: a treatment as it was named), `dental_done_consent` (append-only: how the consent stood when a work was done without a valid one). `session` gains `with_patient_id` and its time. `clinical_list_review` gains `profession`, with one review for each in the list `consent_texts`.
 
-**What covers what** is computed, never stored: `packages/dental-plans/src/consents.ts`, table-driven. Named by the treatment of the plan, by its records, or by the work done; 6 months, 12 for an implant, none for orthodontics and the general one; a guardian's signature ends when the patient turns 18. A refusal or a withdrawal later than a signature is the word; a photo that was hidden covers nothing.
+**What covers what** is computed, never stored: `packages/dental-plans/src/consents.ts`, table-driven. Named by the treatment of the plan or its records, or by the same need at the same place (but «general» is no such need: it covers what it names alone); 6 months, 12 for an implant, none for orthodontics and the general one; a guardian's signature ends when the patient turns 18. A refusal or a withdrawal later than a signature is the word; a photo that was hidden covers nothing.
 
 **A consent** starts as a draft with frozen words. From there: the device (`with_patient`, then `signed`), a paper with its photo (`on_paper`) or `refused`; what was signed can be `withdrawn`; any is `cancelled` once, by its own dentist. What was signed is a numbered document of A-08 of the kind `dental_consent`, made in the transaction of the signature: its file, hash, print, cancelling, release and export are A-08's and A-11b's.
 
@@ -65,7 +65,18 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 - **A consent's paper asked by who may not read the notes** answers as one that does not exist; it is in no list or count of reception.
 - **423 in the clinic web means "later"**, as 429: a note, a tooth, a prescription, a report, a file and the outbox keep their work and send it after the return. Live connections cut by the lock begin again with a new token, then read everything once more.
 
-**Migrations.** Both expand: `20261230075705_b02_consents` and `20261230075741_b02_consents_policies` (FORCE RLS, grants, guards). The unique of a list's review becomes two partial ones, no weaker for the other lists. Going back needs the sessions that are with a patient ended.
+**Migrations.** Both expand: `20261230091152_b02_consents` and `20261230091154_b02_consents_policies` (FORCE RLS, grants, guards). The unique of a list's review becomes two partial ones, no weaker for the other lists. Going back needs the sessions that are with a patient ended.
+
+**After the first review**
+- **Who signs for themselves** is counted from the latest day an estimated birth date allows, so somebody registered as «17» needs a parent for a year. The app's own rule (when a parent's access ends) looks the other way and stays.
+- **Work that arrives late** (without a connection) is judged by what the patient had said when it was done. A command that says no `ask` and is more than ten minutes old counts as late. A paper has no hour: one of the same day was there, unless the dentist said «متابعة دون موافقة».
+- **Done again on the row of an invoice that is out**, the newest word counts: `dental_done_consent` keeps `signed` for that case alone.
+- **«None» of the price list counts**: the chart's own idea of what a work needs is used only where no treatment of the list fits it.
+- **Printing** asks `clinical.documents.print` too, but of its own dentist, as every paper of A-08.
+- **Consents of a branch the member does not read** are left out of the list, the tooth's history and the single read, as its papers are. How a treatment stands is said all the same: it is the patient's safety.
+- **The desk's live channel hears nothing of consents**, so B-02-10 reads again when the visit comes back into view.
+- **One sheet of paper is the signature of one consent** (400 `photo_used`), until that one is cancelled.
+- **A cancelled consent is never sent to the app again.**
 
 ## Locked test changes
 New tests: `apps/api/test/dental-plans/consent*.test.ts`, `packages/db/test/dental-consent-guards.test.ts`, `packages/dental-plans/test/consents.test.ts`, `packages/print-templates/test/consent-*.test.ts`, `packages/web-shell/test/b02-with-patient.test.ts`.
@@ -75,4 +86,4 @@ Older tests that follow the contract, none loosened:
 - The lists of routes, tables, grants and paths (`route-matrix.plans.ts`, `table-access.*.ts`, `tenant-access.test.ts`, `privileges*`), and the shared response fixtures: the new fields, and an answer of each new shape and error.
 
 ## Stopped at
-Reviews.
+The second look at the fixes of the first review, then the pull request.

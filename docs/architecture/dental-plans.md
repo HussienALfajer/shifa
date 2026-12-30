@@ -79,7 +79,7 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 
 ## Consents (B-02-09)
 
-**What stands in which table.** `consent_text`: the clinic's own texts, append-only; the newest row of a kind is a version, or says that it was archived. Shifa's are the list `consent_texts` of A-08, live once a dentist and a lawyer reviewed the same version. `dental_consent`: what a patient was asked and said; its words, line and `dental_consent_item` (the treatments as they were named) are frozen at the start, and a trigger lets it go one way. `dental_done_consent`: beside a work done without a valid consent, the word that stood then (`none`, `refused`, `withdrawn`, `old`) and whether the dentist was told; nothing takes it away.
+**What stands in which table.** `consent_text`: the clinic's own texts, append-only; the newest row of a kind is a version, or says that it was archived. Shifa's are the list `consent_texts` of A-08, live once a dentist and a lawyer reviewed the same version. `dental_consent`: what a patient was asked and said; its words, line and `dental_consent_item` (the treatments as they were named) are frozen at the start, and a trigger lets it go one way. `dental_done_consent`: beside a work done without a valid consent, the word that stood then (`none`, `refused`, `withdrawn`, `old`) and whether the dentist was told; a later signature does not take it away, and only the same work done again adds `signed`.
 
 **What covers a treatment** depends on the day, so it is computed (`packages/dental-plans/src/consents.ts`) and never stored: the plan, the visit, the question at «تم اليوم» and what is kept all ask that one function.
 

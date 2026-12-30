@@ -118,7 +118,10 @@ export class PrintingService {
       mark,
     });
     const { branchId } = row;
-    await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
+    // The desk hears of its own papers alone.
+    if (row.kind !== 'dental_consent') {
+      await signal(tx, tenantId, branchId, { kind: 'clinical.documents', branchId });
+    }
     return print;
   }
 

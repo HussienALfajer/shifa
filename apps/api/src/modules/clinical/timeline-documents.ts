@@ -60,19 +60,22 @@ export async function chartDocuments(
     .limit(limit);
 }
 
-/** The doctors of `visits` and of the chart's documents in `branches`, by name. */
+/** The doctors of `visits` and of the chart's documents in `branches`, and `others`, by name. */
 export async function withDocumentDoctors(
   tx: Tx,
   chartId: string,
   branches: readonly string[],
-  visits: readonly TimelineDoctor[],
+  { visits, others }: { visits: readonly TimelineDoctor[]; others: readonly string[] },
 ): Promise<TimelineDoctor[]> {
-  if (branches.length === 0) return [...visits];
-  const doctors = await tx
-    .selectDistinct({ memberId: membership.id, name: membership.displayName })
+  if (branches.length === 0 && others.length === 0) return [...visits];
+  const written = tx
+    .select({ id: doctorMemberId })
     .from(clinicalDocument)
-    .innerJoin(membership, eq(membership.id, doctorMemberId))
     .where(and(eq(patientId, chartId), inArray(branchId, [...branches])));
+  const doctors = await tx
+    .select({ memberId: membership.id, name: membership.displayName })
+    .from(membership)
+    .where(or(inArray(membership.id, written), inArray(membership.id, [...others])));
   const more = doctors.filter((d) => !visits.some((v) => v.memberId === d.memberId));
   if (more.length === 0) return [...visits];
   const collator = new Intl.Collator('ar');

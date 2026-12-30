@@ -55182,6 +55182,7 @@
           "one_kind",
           "empty_signature",
           "photo_missing",
+          "photo_used",
           "missing_part",
           "reason_needed"
         ],

@@ -22,10 +22,10 @@ import {
   heldCommand,
   writableRecord,
 } from '../clinical/index.ts';
-import { type ClinicalChart, isMinor, MemberLimit } from '../patients/index.ts';
+import { type ClinicalChart, MemberLimit, signsFrom } from '../patients/index.ts';
 import { holdConsent } from './consent-access.ts';
 import { type HowSigned, issueConsent } from './consent-paper.ts';
-import { changeConsent, consentOfHandOver, keptConsent } from './consent-store.ts';
+import { changeConsent, consentOfHandOver, isPhotoTaken, keptConsent } from './consent-store.ts';
 import { ConsentWrites, type ConsentWriting } from './consent-writes.ts';
 import { invalid } from './plan-checks.ts';
 
@@ -33,12 +33,12 @@ const GUARDIANS: readonly (string | null)[] = ['father', 'mother', 'guardian'];
 
 /** Who signs, or 400: a parent or guardian under 18; another person for an adult says why. */
 export function signerOn(
-  chart: Pick<ClinicalChart, 'birthDate' | 'birthDateEstimated'>,
+  chart: Pick<ClinicalChart, 'birthDate'>,
   day: string,
   { name, relation, whyNotPatient }: ConsentSignerInput,
   at: string,
 ): ConsentSigner {
-  if (isMinor(chart, day)) {
+  if (day < signsFrom(chart)) {
     if (!GUARDIANS.includes(relation)) throw invalid(`${at}.relation`, 'guardian_needed');
     return { name, relation, whyNotPatient: null };
   }
@@ -83,6 +83,9 @@ export class ConsentSigning {
         const photo = await findAttachment(tx, attachmentId);
         if (!photo || photo.patientId !== chart.id || photo.hiddenAt !== null) {
           throw invalid('body.attachmentId', 'photo_missing');
+        }
+        if (await isPhotoTaken(tx, attachmentId)) {
+          throw invalid('body.attachmentId', 'photo_used');
         }
         const how: HowSigned = {
           ...{ how: 'paper', signedBy: signer, signedAt: null, signedOn },
