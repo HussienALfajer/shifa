@@ -58,8 +58,11 @@ export interface ChargeWorld extends PlanWorld {
   /** A visit type with no service of its own: nothing but the work is on its invoice. */
   plainType: string;
 }
-export async function chargeWorld(seed: number): Promise<ChargeWorld> {
-  const money = await paymentWorld(seed);
+export async function chargeWorld(
+  seed: number,
+  options: Parameters<typeof paymentWorld>[1] = {},
+): Promise<ChargeWorld> {
+  const money = await paymentWorld(seed, options);
   const w = await withPlans(money.day);
   const picks = [{ readyKey: 'bridge_zirconia', price: '10000', currency: 'USD' }];
   const [bridge] = rowsOf(await pickRaw(w, picks)).filter(
@@ -113,9 +116,13 @@ export function workIn(
     );
   const versionOf = async (tooth: number) => (await versions()).get(tooth) ?? 0;
   const send = async (...commands: Body[]) => written(await writeOf(w, cookie, visitId, commands));
-  /** The charges of one command that is applied. */
+  /**
+   * The charges of one command that is applied. Asked about a consent (B-02-09), the dentist goes on:
+   * consent-work.test.ts has that question.
+   */
   const charged = async (command: Body): Promise<AppliedToothCharge[]> => {
-    const { applied, refused } = await send(command);
+    const wentOn = command['ask'] === true ? { consentAnswer: 'went_on' } : {};
+    const { applied, refused } = await send({ ...wentOn, ...command });
     const [one] = applied;
     if (!one || refused.length > 0) throw new Error(JSON.stringify(refused));
     return one.charges;

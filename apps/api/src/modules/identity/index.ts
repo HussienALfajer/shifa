@@ -16,6 +16,7 @@ export {
   isCommonPassword,
   type PasswordProblem,
 } from './password-rules.ts';
+export { PatientLock } from './patient-lock.ts';
 export { type FoundClaim, PhoneClaims } from './phone-claims.ts';
 export {
   PhoneProofs,

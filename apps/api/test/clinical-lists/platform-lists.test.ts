@@ -83,7 +83,7 @@ const audit = () =>
 const codes = (items: readonly ClinicalListItem[]) => items.map((i) => i.code);
 
 describe('browsing', () => {
-  it('lists the eight, none enabled, and a list’s versions newest first', async () => {
+  it('lists the nine, none enabled, and a list’s versions newest first', async () => {
     const { lists } = ClinicalLists.parse(ok(await read('')));
     expect(lists).toEqual(
       [
@@ -95,6 +95,7 @@ describe('browsing', () => {
         'rx_templates',
         'report_wording',
         'dental_diagnoses',
+        'consent_texts',
       ].map((key) => ({
         key,
         // The first ranges are in force before any review (OD-247).
@@ -111,6 +112,7 @@ describe('browsing', () => {
         codeSystem: 'ICD-10 2019',
         state: 'pending_review',
         review: null,
+        reviews: [],
         enabled: null,
       })),
     );

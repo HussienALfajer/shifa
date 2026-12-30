@@ -187,4 +187,10 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.emptyPlan: 'empty_plan',
   ValidationIssueReason.guardianNeeded: 'guardian_needed',
   ValidationIssueReason.signatureShort: 'signature_short',
+  ValidationIssueReason.oneKind: 'one_kind',
+  ValidationIssueReason.emptySignature: 'empty_signature',
+  ValidationIssueReason.photoMissing: 'photo_missing',
+  ValidationIssueReason.photoUsed: 'photo_used',
+  ValidationIssueReason.missingPart: 'missing_part',
+  ValidationIssueReason.reasonNeeded: 'reason_needed',
 };

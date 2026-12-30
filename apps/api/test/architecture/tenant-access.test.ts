@@ -104,6 +104,10 @@ const ALLOWED: Allowed = {
     'identity/my-invitations.service.ts':
       'the invited person is not yet a member there; the invitation found on the auth path by id and phone',
   },
+  handOverScope: {
+    'dental-plans/consent-page.service.ts':
+      'the session is with a patient: the return to the clinic’s member finds the consent that locked it, by the ids the session itself holds, in a suspended clinic too (B-02c criterion 7)',
+  },
   deviceScope: {
     'queue/screen-device.service.ts':
       'a waiting-room TV has no session: its clinic comes from a device token whose signature was checked first (A-05-06)',

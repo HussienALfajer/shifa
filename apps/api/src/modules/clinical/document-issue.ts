@@ -63,7 +63,16 @@ export async function paperFrame(
 export async function writeDocument(
   tx: Tx,
   { tenantId, userId, at }: { tenantId: string; userId: string; at: Date },
-  { frozen, signer }: { frozen: Frozen; signer: Signer },
+  {
+    frozen,
+    signer,
+    signedWith = null,
+  }: {
+    frozen: Frozen;
+    signer: Signer;
+    /** The patient's own signature, drawn for this document alone (B-02-09); never the doctor's. */
+    signedWith?: string | null;
+  },
   of: {
     patientId: string;
     visitId: string | null;
@@ -74,7 +83,8 @@ export async function writeDocument(
 ): Promise<string> {
   const id = randomUUID();
   const image = frozen.signing === 'image';
-  const signature = image ? signer.signature : null;
+  const own = signedWith === null ? null : { fileId: signedWith, clean: false };
+  const signature = own ?? (image ? signer.signature : null);
   const stamp = image ? signer.stamp : null;
   const year = Number(frozen.issuedOn.slice(0, 4));
   // Last of the locks: the clinic's other doctors wait for the number alone.

@@ -132,6 +132,7 @@ export const page = (
   report: null,
   mouth: null,
   offer: null,
+  consent: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

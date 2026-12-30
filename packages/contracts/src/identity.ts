@@ -89,6 +89,11 @@ export const SessionView = z
      * the one page open there. In a clinic that is not, `permissions` holds `clinic.export`.
      */
     exportAllowed: z.boolean().exactOptional(),
+    /**
+     * The device is with a patient (B-02-09): only `/consent-page` answers, every other route 423
+     * `with_patient`. The clinic, the roles and the permissions are left out meanwhile; absent otherwise.
+     */
+    withPatient: z.literal(true).exactOptional(),
   })
   .meta({ id: 'SessionView' });
 export type SessionView = z.infer<typeof SessionView>;

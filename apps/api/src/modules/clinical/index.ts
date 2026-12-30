@@ -1,9 +1,11 @@
 // Public surface of the clinical module: other code imports from here, never from its files.
 export { shownPapersOf } from './app-paper-counts.ts';
 export { type AppPaper, AppPapers } from './app-papers.ts';
+export { findAttachment } from './attachments-store.ts';
 export {
   auditedRead,
   auditedReads,
+  consentsViewRow,
   documentOpenedRow,
   keptRecord,
   plansViewRow,
@@ -11,10 +13,16 @@ export {
   writableRecord,
 } from './chart-access.ts';
 export { ClinicalModule } from './clinical.module.ts';
+export {
+  CONSENTS_PORT,
+  type ConsentsPort,
+  type RefusalRow,
+  type TakenBack,
+} from './consents-port.ts';
 export { paperFrame, writeDocument } from './document-issue.ts';
 export { DocumentPictures, picturesNow } from './document-paper.ts';
 export { DocumentPdfs } from './document-pdfs.ts';
-export { findDocument, numberOf } from './documents-store.ts';
+export { cancelDocument, findDocument, numberOf } from './documents-store.ts';
 export { seenAmong, visitWritten } from './left-visits.ts';
 export { OFFERS_PORT, type OffersPort } from './offers-port.ts';
 export { appDay } from './patient-app.ts';
@@ -32,6 +40,7 @@ export {
   type ReleaseRow,
   releasesOf,
   shownOffers,
+  takeBack,
   writeRelease,
 } from './release-store.ts';
 export { mayRelease, releaseView } from './release-views.ts';
@@ -50,10 +59,12 @@ export {
   type TreatmentWork,
   type TreatmentWorkPort,
   type WorkedVisit,
+  type WorkKept,
+  type WorkQuestion,
 } from './treatment-work-port.ts';
 export { unbookedFollowUps } from './unbooked-follow-ups.ts';
 export { lateVisits, ownWaiting, unsignedCounts } from './unsigned.ts';
-export { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';
+export { type ClinicalWho, mayPrintIn, mayRead, mayWrite, rolesIn } from './visit-access.ts';
 export { signalInvoiceVisit } from './visit-invoices.ts';
 export { openVisitForAppointment } from './visit-open.ts';
 export {

@@ -5,7 +5,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery } from '@tanstack/react-query';
 import type { ShellClient } from '../../client.ts';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalResult, clinicalKey, clinicalResult } from '../data.ts';
+import { type ClinicalResult, clinicalKey, clinicalResult, saysNothing } from '../data.ts';
 import type { ReportKind, ReportPageData } from './model.ts';
 import type { RefusedWhy, ReportSaverOptions, SaveAnswer } from './report-saver.ts';
 
@@ -68,7 +68,7 @@ export const reportSender =
       api.PUT('/clinical/reports/{id}', { params: { path: { id } }, body }),
     );
     if (result.kind === 'ok') return { kind: 'done', draft: result.value };
-    if (result.kind === 'noAnswer' || result.status === 429) return { kind: 'none' };
+    if (result.kind === 'noAnswer' || saysNothing(result.status)) return { kind: 'none' };
     const { status, code, error } = result;
     if (code === 'stale' && error.reportDraft) return { kind: 'stale', draft: error.reportDraft };
     return {

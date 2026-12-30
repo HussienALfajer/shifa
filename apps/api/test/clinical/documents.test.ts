@@ -89,7 +89,8 @@ describe('cancelling', () => {
     expect(refused(await cancel(id)).code).toBe('already_cancelled');
     const { page } = await documentOf(w, doctor.cookie, id);
     const cancelledAt = document.cancelled?.at;
-    expect(page.mark).toEqual({ kind: 'cancelled', printedAt: null, cancelledAt });
+    const mark = { kind: 'cancelled', printedAt: null, cancelledAt, withdrawnOn: null };
+    expect(page.mark).toEqual(mark);
     const after = visited(await visitOf(w, doctor.cookie, visitId));
     expect([after.state, after.version]).toEqual(['signed', signed.version]);
     const [row] = await clinicalAudit(tenantId(), 'clinical.document_cancelled');

@@ -108,6 +108,16 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app dental_charge.invoice_id UPDATE',
   'shifa_app dental_charge.line_id UPDATE',
   'shifa_app dental_charge.units UPDATE',
+  // B-02-09: how a consent goes on; never what it names or says
+  ...[
+    'cancel_reason cancelled_at cancelled_by cancelled_on',
+    'document_id from_patient_id hand_over_id left_at patient_id',
+    'photo_id present_member_id said_at said_by said_on',
+    'said_reason signature_file_id signed_at signed_on signer_name',
+    'signer_reason signer_relation state updated_at version',
+  ]
+    .flatMap((columns) => columns.split(' '))
+    .map((column) => `shifa_app dental_consent.${column} UPDATE`),
   'shifa_app dental_done.how UPDATE',
   'shifa_app dental_done.plan_item_id UPDATE',
   'shifa_app dental_done.service_id UPDATE',

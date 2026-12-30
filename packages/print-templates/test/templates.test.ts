@@ -122,13 +122,15 @@ describe('what is printed', () => {
 
   it('the marks: a copy with its time, a cancelled one across the page, an original with none', () => {
     const at = '2026-12-16T09:05:00.000Z';
-    const copy = bodyOf(html({ mark: { kind: 'copy', printedAt: at, cancelledAt: null } }));
+    const copy = bodyOf(
+      html({ mark: { kind: 'copy', printedAt: at, cancelledAt: null, withdrawnOn: null } }),
+    );
     expect(copy).toMatch(
       /نسخة · طُبعت <bdi class="ltr" dir="ltr">16\/12\/2026<\/bdi> الساعة <bdi class="ltr" dir="ltr">12:05</,
     );
     expect(copy).not.toContain('class="across"');
     const cancelled = bodyOf(
-      html({ mark: { kind: 'cancelled', printedAt: null, cancelledAt: at } }),
+      html({ mark: { kind: 'cancelled', printedAt: null, cancelledAt: at, withdrawnOn: null } }),
     );
     expect(cancelled).toContain('ملغاة · لا تُصرف');
     expect(cancelled).toContain('class="across"');
@@ -237,7 +239,12 @@ describe('a report (slice A-08-05)', () => {
 
   it('a cancelled one says it is not to be acted on', () => {
     const at = '2026-12-16T09:05:00.000Z';
-    const mark = { kind: 'cancelled', printedAt: null, cancelledAt: at } as const;
+    const mark = {
+      kind: 'cancelled',
+      printedAt: null,
+      cancelledAt: at,
+      withdrawnOn: null,
+    } as const;
     expect(said('sick_leave', {}, leave, { mark })).toContain('ملغاة · لا يُعمل بها · 16/12/2026');
     expect(said('medical_report', {}, {}, { mark })).toContain('ملغى · لا يُعمل به');
     expect(said('referral', {}, {}, { mark })).toContain('ملغاة · لا يُعمل بها');

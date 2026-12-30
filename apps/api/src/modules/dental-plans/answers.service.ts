@@ -14,7 +14,7 @@ import {
   writeView,
 } from '../clinical/index.ts';
 import { StoredFiles } from '../files/index.ts';
-import { type ClinicalChart, isMinor, MemberLimit } from '../patients/index.ts';
+import { isMinor, MemberLimit } from '../patients/index.ts';
 import { planMember, planToAnswer } from './plan-access.ts';
 import { answersNow, countsOf, writeAnswer } from './plan-answering.ts';
 import { conflict, invalid } from './plan-checks.ts';
@@ -108,7 +108,7 @@ export class AnswersService {
     this.writes.assertSame(who, command, hash, id);
     await writeView(tx, who, plansViewRow(who, chart.id, requestId, id));
     const all = await ChartPlans.read(tx, this.writes.clock, chart);
-    return this.#view(tx, who, chart, all.of(id));
+    return this.#view(tx, who, all, all.of(id));
   }
 
   /** The plan held, if it is still what the member saw. */
@@ -155,14 +155,14 @@ export class AnswersService {
         ...{ ...countsOf(answers), guardian: guardian !== null },
       },
     });
-    return this.#view(tx, who, chart, then);
+    return this.#view(tx, who, all, then);
   }
 
   /** The whole plan for who reads the notes in its branch, else what reception reads. */
-  async #view(tx: Tx, who: ClinicalWho, chart: ClinicalChart, now: PlanNow): Promise<PlanAnswered> {
+  async #view(tx: Tx, who: ClinicalWho, all: ChartPlans, now: PlanNow): Promise<PlanAnswered> {
     const member = await planMember(tx, who, this.writes.clock.now());
     return mayRead(who, now.kept.row.branchId)
-      ? { plan: await planOne(tx, member, chart, now), desk: null }
-      : { plan: null, desk: await deskPlan(tx, member, chart, now) };
+      ? { plan: await planOne(tx, member, all, now), desk: null }
+      : { plan: null, desk: await deskPlan(tx, member, all.chart, now) };
   }
 }

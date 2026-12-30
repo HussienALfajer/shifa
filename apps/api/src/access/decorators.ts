@@ -105,6 +105,16 @@ export const OPEN_WHEN_SUSPENDED_METADATA = 'shifa:access:open-when-suspended';
 export const OpenWhenSuspended = (): MethodDecorator =>
   SetMetadata(OPEN_WHEN_SUSPENDED_METADATA, true);
 
+export const WHILE_WITH_PATIENT_METADATA = 'shifa:access:while-with-patient';
+
+/**
+ * Answered while the session's device is with a patient (B-02-09, spec B-02c criterion 7); every other
+ * route of a member then answers 423 `with_patient`, in every tab. Only on the handlers the start-up
+ * check names: the session itself, signing out and the page the patient reads.
+ */
+export const WhileWithPatient = (): MethodDecorator =>
+  SetMetadata(WHILE_WITH_PATIENT_METADATA, true);
+
 export const ENTITLEMENT_GATE_METADATA = 'shifa:access:entitlement-gate';
 export const FLAG_GATE_METADATA = 'shifa:access:flag-gate';
 

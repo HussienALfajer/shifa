@@ -7627,7 +7627,8 @@
                 "kind": "plan"
               }
             ]
-          }
+          },
+          "consent": null
         },
         "images": null,
         "signing": {
@@ -8373,7 +8374,8 @@
             },
             "attachment": null,
             "document": null,
-            "drugs": []
+            "drugs": [],
+            "consent": null
           },
           {
             "kind": "document",
@@ -8398,7 +8400,8 @@
               "storedCopy": "ready",
               "printed": { "firstAt": "2026-11-20T07:02:00.000Z", "count": 2 },
               "allowed": ["print_document"]
-            }
+            },
+            "consent": null
           },
           {
             "kind": "attachment",
@@ -8428,7 +8431,8 @@
               "hidden": null,
               "allowed": ["edit_attachment", "hide_attachment"],
               "version": 2
-            }
+            },
+            "consent": null
           }
         ],
         "doctors": [{ "memberId": "01960000-0000-7000-8000-000000000d02", "name": "د. لينا" }],
@@ -8737,7 +8741,8 @@
             "codeSystem": "ICD-10 2019",
             "state": "pending_review",
             "review": null,
-            "enabled": null
+            "enabled": null,
+            "reviews": []
           },
           {
             "version": "2026.1",
@@ -8749,13 +8754,15 @@
               "reviewerName": "د. مراجع تجريبي",
               "reviewerRole": null,
               "reviewedOn": "2026-12-01",
-              "note": null
+              "note": null,
+              "profession": null
             },
             "enabled": {
               "at": "2026-12-23T07:09:00.000Z",
               "byName": "مشرف تجريبي",
               "reason": "اعتماد المراجع"
-            }
+            },
+            "reviews": []
           }
         ]
       }
@@ -8773,9 +8780,11 @@
           "reviewerName": "د. مراجع تجريبي",
           "reviewerRole": "pharmacist",
           "reviewedOn": "2026-12-01",
-          "note": "مراجعة كاملة"
+          "note": "مراجعة كاملة",
+          "profession": null
         },
-        "enabled": null
+        "enabled": null,
+        "reviews": []
       }
     },
     {
@@ -9231,7 +9240,8 @@
           "mark": null,
           "report": null,
           "mouth": null,
-          "timeZone": "Asia/Damascus"
+          "timeZone": "Asia/Damascus",
+          "consent": null
         },
         "images": null,
         "signing": {
@@ -9403,9 +9413,11 @@
           "mark": {
             "kind": "cancelled",
             "printedAt": null,
-            "cancelledAt": "2026-12-22T09:00:00.000Z"
+            "cancelledAt": "2026-12-22T09:00:00.000Z",
+            "withdrawnOn": null
           },
-          "timeZone": "Asia/Damascus"
+          "timeZone": "Asia/Damascus",
+          "consent": null
         },
         "images": {
           "logo": null,
@@ -10260,7 +10272,8 @@
           "number": null,
           "replacesNumber": "2026-000002",
           "mark": null,
-          "timeZone": "Asia/Damascus"
+          "timeZone": "Asia/Damascus",
+          "consent": null
         },
         "images": null,
         "signing": { "default": "hand", "imageAvailable": false },
@@ -11496,7 +11509,8 @@
                 "net": { "currency": "SYP", "minor": "300000" },
                 "doneOn": null,
                 "allowed": ["answer", "stop"],
-                "appointment": null
+                "appointment": null,
+                "consent": null
               },
               {
                 "id": "01960000-0000-7000-8000-00000000b206",
@@ -11525,7 +11539,8 @@
                 "net": { "currency": "SYP", "minor": "76000" },
                 "doneOn": null,
                 "allowed": ["answer", "stop"],
-                "appointment": null
+                "appointment": null,
+                "consent": null
               }
             ],
             "totals": [
@@ -11575,7 +11590,8 @@
                   "net": { "currency": "SYP", "minor": "76000" },
                   "doneOn": null,
                   "allowed": [],
-                  "appointment": null
+                  "appointment": null,
+                  "consent": null
                 },
                 {
                   "id": "01960000-0000-7000-8000-00000000b20a",
@@ -11600,7 +11616,8 @@
                   "net": { "currency": "SYP", "minor": "50000" },
                   "doneOn": null,
                   "allowed": [],
-                  "appointment": null
+                  "appointment": null,
+                  "consent": null
                 }
               ],
               "totals": [
@@ -13146,6 +13163,296 @@
             "byName": "موظف تجريبي"
           }
         }
+      }
+    },
+    {
+      "name": "a device that is with the patient",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "with_patient",
+          "message": "The device is with the patient"
+        }
+      }
+    },
+    {
+      "name": "a page read in a session that is with no patient",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_with_patient",
+          "message": "The device is not with a patient"
+        }
+      }
+    },
+    {
+      "name": "a consent signed already, with its number",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "already_signed",
+          "message": "This consent was signed already",
+          "consentNumber": "2026-000007"
+        }
+      }
+    },
+    {
+      "name": "a wrong password on the handed device",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "wrong_password",
+          "message": "The password is not right"
+        }
+      }
+    },
+    {
+      "name": "a kind of consent without a text, with what there is instead",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_text",
+          "message": "There is no text for this kind of consent",
+          "consentOffers": ["general", "paper", "write"]
+        }
+      }
+    },
+    {
+      "name": "a version this profession has reviewed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "reviewed_by_this_profession",
+          "message": "This profession has reviewed this version already"
+        }
+      }
+    },
+    {
+      "name": "a session whose device is with the patient",
+      "schema": "SessionView",
+      "body": {
+        "userId": "01960000-0000-7000-8000-0000000d0001",
+        "sessionId": "01960000-0000-7000-8000-0000000d0002",
+        "platformAdmin": false,
+        "mfa": "none",
+        "mfaRequired": false,
+        "tenantId": null,
+        "branchId": null,
+        "roles": [],
+        "permissions": [],
+        "idleMinutes": 30,
+        "idleExpiresAt": "2026-12-30T08:30:00.000Z",
+        "absoluteExpiresAt": "2026-12-30T20:00:00.000Z",
+        "support": null,
+        "withPatient": true
+      }
+    },
+    {
+      "name": "a patient's consents: one signed by a mother, one on paper, one still needed",
+      "schema": "PatientConsents",
+      "body": {
+        "needs": [
+          {
+            "planItemId": "01960000-0000-7000-8000-0000000d0003",
+            "recordIds": ["01960000-0000-7000-8000-0000000d0004"],
+            "planName": "خطة العلاج",
+            "name": "قلع بسيط",
+            "teeth": [38],
+            "area": null,
+            "kind": "extraction",
+            "word": "none",
+            "on": null,
+            "consentId": null
+          }
+        ],
+        "consents": [
+          {
+            "id": "01960000-0000-7000-8000-0000000d0005",
+            "version": 4,
+            "patientId": "01960000-0000-7000-8000-0000000d0006",
+            "kind": "extraction",
+            "state": "signed",
+            "number": "2026-000007",
+            "items": [
+              {
+                "name": "قلع بسيط",
+                "teeth": [38],
+                "area": null
+              }
+            ],
+            "text": {
+              "source": "shifa",
+              "version": "2026.1",
+              "title": "موافقة على قلع سن",
+              "parts": {
+                "what": "نص تجريبي: ما هو العلاج",
+                "benefits": "نص تجريبي: الفوائد",
+                "risks": "خطر أول\nخطر ثان",
+                "alternatives": "نص تجريبي: البدائل",
+                "without": "نص تجريبي: بدون العلاج"
+              },
+              "statement": "قرأت وفهمت، وأوافق."
+            },
+            "line": "السن قريب من العصب",
+            "startedAt": "2026-12-30T07:00:00.000Z",
+            "signedBy": {
+              "name": "أم تجريبية",
+              "relation": "mother",
+              "whyNotPatient": null
+            },
+            "signedAt": "2026-12-30T07:05:00.000Z",
+            "signedOn": "2026-12-30",
+            "on": "2026-12-30",
+            "validUntil": "2027-06-29",
+            "dentistName": "طبيب تجريبي",
+            "presentName": "مساعدة تجريبية",
+            "documentId": "01960000-0000-7000-8000-0000000d0007",
+            "photoId": null,
+            "reason": null,
+            "allowed": ["withdraw", "cancel"]
+          },
+          {
+            "id": "01960000-0000-7000-8000-0000000d0008",
+            "version": 2,
+            "patientId": "01960000-0000-7000-8000-0000000d0006",
+            "kind": "general",
+            "state": "on_paper",
+            "number": "2026-000006",
+            "items": [
+              {
+                "name": "قلع بسيط",
+                "teeth": [38],
+                "area": null
+              }
+            ],
+            "text": null,
+            "line": null,
+            "startedAt": "2026-12-29T07:00:00.000Z",
+            "signedBy": null,
+            "signedAt": null,
+            "signedOn": "2026-12-29",
+            "on": "2026-12-29",
+            "validUntil": "2027-06-28",
+            "dentistName": "طبيب تجريبي",
+            "presentName": null,
+            "documentId": "01960000-0000-7000-8000-0000000d0009",
+            "photoId": "01960000-0000-7000-8000-0000000d0010",
+            "reason": null,
+            "allowed": []
+          }
+        ],
+        "kinds": ["general", "extraction"],
+        "mayStart": true,
+        "mayWriteTexts": true
+      }
+    },
+    {
+      "name": "the page a patient reads and signs",
+      "schema": "ConsentPage",
+      "body": {
+        "state": "with_patient",
+        "clinicName": "عيادة تجريبية",
+        "logo": null,
+        "memberName": "طبيب تجريبي",
+        "content": {
+          "patientName": "مريض تجريبي",
+          "minor": false,
+          "dentistName": "طبيب تجريبي",
+          "text": {
+            "source": "clinic",
+            "version": "3",
+            "title": "موافقة على قلع سن",
+            "parts": {
+              "what": "نص تجريبي: ما هو العلاج",
+              "benefits": "نص تجريبي: الفوائد",
+              "risks": "خطر أول\nخطر ثان",
+              "alternatives": "نص تجريبي: البدائل",
+              "without": "نص تجريبي: بدون العلاج"
+            },
+            "statement": "قرأت وفهمت، وأوافق."
+          },
+          "items": [
+            {
+              "name": "قلع بسيط",
+              "teeth": [38],
+              "area": null
+            }
+          ],
+          "line": null
+        },
+        "number": null,
+        "signedAt": null
+      }
+    },
+    {
+      "name": "the texts of the consents: one of the clinic’s own, none of Shifa’s",
+      "schema": "ConsentTexts",
+      "body": {
+        "kinds": [
+          {
+            "kind": "extraction",
+            "revision": 1,
+            "versions": [
+              {
+                "version": 1,
+                "title": "موافقة على قلع سن",
+                "parts": {
+                  "what": "نص تجريبي: ما هو العلاج",
+                  "benefits": "نص تجريبي: الفوائد",
+                  "risks": "خطر أول\nخطر ثان",
+                  "alternatives": "نص تجريبي: البدائل",
+                  "without": "نص تجريبي: بدون العلاج"
+                },
+                "statement": "قرأت وفهمت، وأوافق.",
+                "at": "2026-12-29T07:00:00.000Z",
+                "byName": null,
+                "signedCount": 2,
+                "current": true
+              }
+            ],
+            "shifa": null
+          }
+        ],
+        "mayWrite": false
+      }
+    },
+    {
+      "name": "a device taken back whose consent went elsewhere",
+      "schema": "DeviceReturned",
+      "body": {
+        "consentId": null,
+        "patientId": null
+      }
+    },
+    {
+      "name": "a consent a patient signed at the clinic",
+      "schema": "PaperDetail",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000d0011",
+        "kind": "consent",
+        "title": null,
+        "personId": "01960000-0000-7000-8000-0000000d0012",
+        "linkId": "01960000-0000-7000-8000-0000000d0013",
+        "clinicName": "عيادة تجريبية",
+        "doctorName": "طبيب تجريبي",
+        "date": "2026-12-30",
+        "isNew": true,
+        "state": "valid",
+        "replacedBy": null,
+        "editedAt": null,
+        "number": "2026-000007",
+        "clinicPhone": null,
+        "file": {
+          "mime": "application/pdf",
+          "sha256": null,
+          "bytes": null,
+          "canShare": true
+        },
+        "lines": [],
+        "summary": null,
+        "mouth": null,
+        "mark": null,
+        "plan": null
       }
     }
   ],

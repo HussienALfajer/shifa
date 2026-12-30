@@ -101,7 +101,7 @@ export class PlanWrites {
     id: string,
     at: Date,
   ): Promise<DentalPlan> {
-    return planOne(tx, await planMember(tx, who, at), all.chart, await all.again(id));
+    return planOne(tx, await planMember(tx, who, at), all, await all.again(id));
   }
 
   hashOf(sent: readonly unknown[]): string {

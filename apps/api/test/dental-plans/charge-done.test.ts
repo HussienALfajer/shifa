@@ -81,7 +81,8 @@ describe('a treatment of a plan (criteria 1, 2)', () => {
     const first = await work.charged(sent);
     const { ask, ...old } = sent;
     expect(ask).toBe(true);
-    expect(await work.charged(old)).toEqual(first);
+    // What the dentist said of the consent (B-02-09) is a part of the command.
+    expect(await work.charged({ ...old, consentAnswer: 'went_on' })).toEqual(first);
     expect(await chargeRows(tenantId(), itemOf(plan))).toHaveLength(1);
     expect((await onlyInvoice(w, work.visitId)).lines).toHaveLength(1);
   });

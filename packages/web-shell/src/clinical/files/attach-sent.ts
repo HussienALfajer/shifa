@@ -46,6 +46,8 @@ export async function attachSent(
   // Only this file ever carried this id: an earlier try landed, its answer did not.
   if (result.code === 'command_id_taken') return { kind: 'attached' };
   if (result.status === 401) return { kind: 'signedOut' };
+  // The device is in a patient's hands (B-02-09): not a try of this file.
+  if (result.status === 423) return { kind: 'lost' };
   if (result.status === 429) return { kind: 'later', afterMs: null };
   if (result.code === 'file_not_found') return { kind: 'again' };
   const code = result.reasons.includes('paper_date_future') ? 'paper_date_future' : result.code;

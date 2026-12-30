@@ -30,6 +30,7 @@ import { OwnerAccounts } from './owner-accounts.service.ts';
 import { PasswordCheck } from './password-check.ts';
 import { PasswordResetController } from './password-reset.controller.ts';
 import { PasswordResets } from './password-reset.service.ts';
+import { PatientLock } from './patient-lock.ts';
 import { PhoneClaims } from './phone-claims.ts';
 import { PhoneProofs } from './phone-proofs.ts';
 import { PlatformNumber } from './platform-number.ts';
@@ -115,6 +116,8 @@ export class IdentityModule implements OnApplicationShutdown {
         MfaService,
         // A-12-04: the password and a code asked for again before a clinic's data leaves
         IdentityProof,
+        // B-02-09: a device handed to a patient, and taken back
+        PatientLock,
         OwnerAccounts,
         MemberAccounts,
         InvitationsService,
@@ -147,6 +150,7 @@ export class IdentityModule implements OnApplicationShutdown {
         AUTH_DB,
         IdentityAudit,
         IdentityProof,
+        PatientLock,
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,

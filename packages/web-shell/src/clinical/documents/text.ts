@@ -12,8 +12,14 @@ export type DocumentText = (key: DocumentsKey, values?: Record<string, unknown>)
 /** `kind`: of the document spoken of, for «صدرت الوصفة» and «صدر التقرير». */
 export function useDocumentText(kind: DocumentKind = 'prescription'): DocumentText {
   const { t } = useTranslation('documents');
-  // «المخطط» and «العرض» are masculine, as «التقرير»: the words have two forms, not one for each kind.
-  const form = kind === 'dental_chart' || kind === 'dental_offer' ? 'medical_report' : kind;
+  // «المخطط» and «العرض» are masculine, as «التقرير», and «الموافقة» feminine, as «الوصفة»: the words have
+  // two forms, not one for each kind.
+  const form =
+    kind === 'dental_chart' || kind === 'dental_offer'
+      ? 'medical_report'
+      : kind === 'dental_consent'
+        ? 'prescription'
+        : kind;
   return (key, values) => t(key, { kind: form, ...values });
 }
 
@@ -25,6 +31,7 @@ export const NOUN = {
   referral: 'nounReferral',
   dental_chart: 'nounTeeth',
   dental_offer: 'nounOffer',
+  dental_consent: 'nounConsent',
 } as const satisfies Record<DocumentKind, DocumentsKey>;
 /** «الوصفة» as a title. */
 const THE_NOUN = {
@@ -34,6 +41,7 @@ const THE_NOUN = {
   referral: 'theReferral',
   dental_chart: 'theTeeth',
   dental_offer: 'theOffer',
+  dental_consent: 'theConsent',
 } as const satisfies Record<DocumentKind, DocumentsKey>;
 
 /** A number stays left to right among Arabic letters. */

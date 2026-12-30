@@ -131,6 +131,8 @@ async function shot(page: Page, name: string) {
 export async function look(page: Page, name: string): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
+    // A dialog that is there a moment has not begun to appear yet: it starts with the next frames.
+    for (let i = 0; i < 3; i += 1) await new Promise((next) => requestAnimationFrame(next));
     const ending = document.getAnimations().filter((a) => {
       const end = a.effect?.getComputedTiming().endTime;
       return a.playState === 'running' && typeof end === 'number' && Number.isFinite(end);

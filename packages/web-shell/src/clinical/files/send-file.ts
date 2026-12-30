@@ -96,6 +96,8 @@ export async function ask<T>(
   if (response.ok) return { ok: true, data: answer.data as T };
   if (response.status === 401) return no({ kind: 'signedOut' });
   const facts = factsOf(answer.error);
+  // The device is in a patient's hands (B-02-09): not a try of this file, which goes on after.
+  if (response.status === 423) return no({ kind: 'lost' }, facts);
   const limited = response.status === 429 && facts?.code !== 'attachments_daily_limit';
   const afterMs = retryAfter(response);
   // The server, its database or its storage away for a while: no answer (OD-242), never the file's fault.

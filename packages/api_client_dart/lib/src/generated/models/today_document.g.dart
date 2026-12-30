@@ -45,4 +45,5 @@ const _$DocumentKindEnumMap = {
   DocumentKind.referral: 'referral',
   DocumentKind.dentalChart: 'dental_chart',
   DocumentKind.dentalOffer: 'dental_offer',
+  DocumentKind.dentalConsent: 'dental_consent',
 };

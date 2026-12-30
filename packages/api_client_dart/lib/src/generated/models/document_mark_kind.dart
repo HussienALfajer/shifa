@@ -11,7 +11,9 @@ enum DocumentMarkKind {
   @JsonValue('cancelled')
   cancelled('cancelled'),
   @JsonValue('over')
-  over('over');
+  over('over'),
+  @JsonValue('withdrawn')
+  withdrawn('withdrawn');
 
   const DocumentMarkKind(this.json);
 

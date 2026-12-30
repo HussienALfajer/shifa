@@ -5,11 +5,20 @@
 // Since A-08-02 (spec A-08 criteria 2, 57, 58) also the drugs, Shifa's prescription templates and
 // the reports' wording: their review names a pharmacist or a doctor, and the templates are never
 // live without the drugs. Since B-01-03 the diagnoses of the tooth card (spec B-01a criterion 17).
+// Since B-02-09 the texts of consents (spec B-02c criterion 2): a version needs two reviews, a
+// dentist's and a Syrian lawyer's, and the second opens it for the clinics by itself.
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
-import { Dose, DrugForm, DrugRoute, ReviewerRole } from './clinical-drug-shapes.ts';
+import {
+  Dose,
+  DrugForm,
+  DrugRoute,
+  ReviewerProfession,
+  ReviewerRole,
+} from './clinical-drug-shapes.ts';
 import { ToothDiagnosisKind } from './clinical-teeth-shapes.ts';
 import { defineContract } from './define.ts';
+import { ConsentParts } from './dental-consent-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -34,6 +43,7 @@ export const ClinicalListKey = z
     'rx_templates',
     'report_wording',
     'dental_diagnoses',
+    'consent_texts',
   ])
   .meta({ id: 'ClinicalListKey' });
 export type ClinicalListKey = z.infer<typeof ClinicalListKey>;
@@ -44,6 +54,9 @@ export const REVIEWER_ROLE_LISTS: readonly ClinicalListKey[] = [
   'rx_templates',
   'report_wording',
 ];
+
+/** The list whose versions need one review of each `ReviewerProfession`. */
+export const TWO_REVIEWS_LIST: ClinicalListKey = 'consent_texts';
 
 /** `live`: the version enabled last, kept while `hidden`; null: never enabled. */
 export const ClinicalList = z
@@ -67,6 +80,8 @@ export const ClinicalListReview = z
     reviewerName: z.string(),
     /** Null when the list does not ask for it. */
     reviewerRole: ReviewerRole.nullable(),
+    /** Of `consent_texts` alone; null for every other list. */
+    profession: ReviewerProfession.nullable(),
     reviewedOn: CalendarDate,
     note: z.string().nullable(),
   })
@@ -89,7 +104,10 @@ export const ClinicalListVersion = z
     /** Such as `ICD-10 2019`; null without one. */
     codeSystem: z.string().nullable(),
     state: ClinicalListVersionState,
+    /** The one that completed them; null while one is missing. */
     review: ClinicalListReview.nullable(),
+    /** All of them, the first first: two for `consent_texts`, one for every other list. */
+    reviews: z.array(ClinicalListReview),
     /** Its last enabling. */
     enabled: ClinicalListEnabling.nullable(),
   })
@@ -127,9 +145,15 @@ export const ClinicalListRxLine = z
   })
   .meta({ id: 'ClinicalListRxLine' });
 
+/** A text of a consent, whole, since it is what both reviewers answer for; its title is `nameAr`. */
+export const ClinicalListConsent = z
+  .object({ parts: ConsentParts, statement: z.string() })
+  .meta({ id: 'ClinicalListConsent' });
+
 /**
- * One item of any list; the fields a list does not have are null, and `drug`, `lines` and
- * `diagnosisKind` are there only for the drugs, the prescription templates and the teeth. `code` is its stable key: an ICD-10 code,
+ * One item of any list; the fields a list does not have are null, and `drug`, `lines`,
+ * `diagnosisKind` and `consent` are there only for the drugs, the prescription templates, the teeth
+ * and the consents. `code` is its stable key: an ICD-10 code,
  * `<vital>:<band>` with the range's `low` and `high`, a drug's id, `<kind>:<field>:<slug>` of a
  * report's sentence, or `<kind>:<slug>` of a tooth's diagnosis.
  */
@@ -144,6 +168,7 @@ export const ClinicalListItem = z
     drug: ClinicalListDrug.optional(),
     lines: z.array(ClinicalListRxLine).optional(),
     diagnosisKind: ToothDiagnosisKind.optional(),
+    consent: ClinicalListConsent.optional(),
   })
   .meta({ id: 'ClinicalListItem' });
 export type ClinicalListItem = z.infer<typeof ClinicalListItem>;
@@ -254,6 +279,8 @@ export const ReviewClinicalListRequest = z
     reviewerName: typed(CLINICAL_LIST_RULES.reviewerMax),
     /** Needed for `REVIEWER_ROLE_LISTS` (400 `reviewer_role_required`). */
     reviewerRole: ReviewerRole.optional(),
+    /** Needed for `consent_texts` (400 `reviewer_role_required`). */
+    profession: ReviewerProfession.optional(),
     reviewedOn: RealDate,
     note: typed(CLINICAL_LIST_RULES.noteMax).optional(),
   })
@@ -319,8 +346,11 @@ export const platformClinicalListReview = defineContract({
   operationId: 'platformClinicalListReview',
   method: 'POST',
   path: '/platform/clinical-lists/:key/versions/:version/review',
-  summary: 'Record a version’s clinical review, once',
-  // 400 `validation_failed` (`future_date`, `reviewer_role_required`); 409 `already_reviewed`.
+  summary:
+    'Record a version’s clinical review, once; of a consent’s texts, once for each profession',
+  // 400 `validation_failed` (`future_date`, `reviewer_role_required`); 409 `already_reviewed`,
+  // `reviewed_by_this_profession`. The second review of `consent_texts` makes a version newer than the
+  // live one live at once, unless the list was hidden: then it is enabled with a reason.
   request: { params: ClinicalListVersionParams, body: ReviewClinicalListRequest },
   responses: { 200: ClinicalListVersion, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

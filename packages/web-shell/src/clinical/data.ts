@@ -92,6 +92,17 @@ interface Answer<T> {
   response: Response;
 }
 
+/**
+ * A refusal that says nothing about what was sent: too many requests, a session the shell renews or
+ * ends, or a device that is in a patient's hands (B-02-09). It is kept, and sent again.
+ */
+export const saysNothing = (status: number): boolean =>
+  status === 429 || status === 401 || status === 423;
+
+/** Whether the server spoke of the command itself: only then is its id used up. */
+export const isAnswered = (result: ClinicalResult<unknown>): boolean =>
+  result.kind === 'ok' || (result.kind === 'refused' && !saysNothing(result.status));
+
 export async function clinicalResult<T>(
   send: () => Promise<Answer<T>>,
 ): Promise<ClinicalResult<T>> {

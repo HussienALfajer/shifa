@@ -8,9 +8,10 @@ import { rangeName, type SetupText, unitOf } from '../../clinical/setup/text.ts'
 import { plain } from '../../clinical/vitals/model.ts';
 import { useShell } from '../../providers.tsx';
 
-export type ClinicalList = Schemas['ClinicalList'];
-export type ListKey = ClinicalList['key'];
-export type ListVersions = Schemas['ClinicalListVersions'];
+/** The texts of the consents have a page of their own, with two reviews (B-02-10). */
+export type ListKey = Exclude<Schemas['ClinicalList']['key'], 'consent_texts'>;
+export type ClinicalList = Schemas['ClinicalList'] & { key: ListKey };
+export type ListVersions = Schemas['ClinicalListVersions'] & { list: ClinicalList };
 export type ListVersion = Schemas['ClinicalListVersion'];
 export type ListItem = Schemas['ClinicalListItem'];
 export type ListDiff = Schemas['ClinicalListDiff'];
@@ -27,6 +28,9 @@ export const inUse = (list: ClinicalList) => list.live !== null && !list.hidden;
 
 export const listsKey = ['platform', 'clinical-lists'] as const;
 
+export const isShown = (list: Schemas['ClinicalList']): list is ClinicalList =>
+  list.key !== 'consent_texts';
+
 export function useClinicalLists() {
   const { shell } = useShell();
   return useQuery({
@@ -34,7 +38,7 @@ export function useClinicalLists() {
     queryFn: async (): Promise<ClinicalList[]> => {
       const { data } = await shell.api.GET('/platform/clinical-lists');
       if (!data) throw new Error('GET /platform/clinical-lists failed');
-      return data.lists;
+      return data.lists.filter(isShown);
     },
     ...QUIET,
   });
@@ -49,7 +53,9 @@ export function useListVersions(key: ListKey) {
         params: { path: { key } },
       });
       if (!data) throw new Error('GET /platform/clinical-lists/:key/versions failed');
-      return data;
+      const { list } = data;
+      if (!isShown(list)) throw new Error('another list than was asked for');
+      return { ...data, list };
     },
     ...QUIET,
   });

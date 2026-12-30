@@ -33,4 +33,5 @@ const _$ClinicalListKeyEnumMap = {
   ClinicalListKey.rxTemplates: 'rx_templates',
   ClinicalListKey.reportWording: 'report_wording',
   ClinicalListKey.dentalDiagnoses: 'dental_diagnoses',
+  ClinicalListKey.consentTexts: 'consent_texts',
 };

@@ -46,11 +46,17 @@ const pdfOf = (html: string) =>
   convertToPdf(service.config, html, fontAssets(), { timeoutMs: 30_000 });
 const pagesOf = async (html: string) => readPdf(await pdfOf(html));
 
-const COPY = { kind: 'copy', printedAt: '2026-12-16T08:32:00.000Z', cancelledAt: null } as const;
+const COPY = {
+  kind: 'copy',
+  printedAt: '2026-12-16T08:32:00.000Z',
+  cancelledAt: null,
+  withdrawnOn: null,
+} as const;
 const CANCELLED = {
   kind: 'cancelled',
   printedAt: null,
   cancelledAt: '2026-12-16T09:05:00.000Z',
+  withdrawnOn: null,
 } as const;
 const two = { lines: FIFTEEN, advice: page().content.advice };
 

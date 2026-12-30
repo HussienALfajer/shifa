@@ -254,7 +254,7 @@ export function itemView(
     teeth: [...line.teeth],
     recordIds: [...line.recordIds],
     allowed,
-    ...{ appointment: null, charged: null, unaccepted: false },
+    ...{ appointment: null, charged: null, unaccepted: false, consent: null },
     ...(prices
       ? {
           unitPrice: money(currency, line.unitPrice),

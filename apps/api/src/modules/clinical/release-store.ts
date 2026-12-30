@@ -147,6 +147,9 @@ export async function shownOffers(
   );
 }
 
+/** `consent_cancelled`: a consent made by mistake leaves the app with its cancelling (B-02-09). */
+type TakenBackBecause = 'wrong_patient' | 'file_hidden' | 'consent_cancelled';
+
 /** The next version of `before`, or the first; `because`: what else in the clinic caused it. */
 export async function writeRelease(
   tx: Tx,
@@ -160,7 +163,7 @@ export async function writeRelease(
     mouth?: SentMouth;
     /** Of a plan that is shown: the offer that is sent. */
     offerId?: string;
-    because?: 'issue' | 'wrong_patient' | 'file_hidden';
+    because?: 'issue' | TakenBackBecause;
   },
 ): Promise<ReleaseRow> {
   const { state, how, words, mouth: sentNow, offerId, because } = next;
@@ -243,7 +246,7 @@ export async function takeBack(
   tx: Tx,
   actor: ReleaseActor,
   of: { readonly documentId: string } | { readonly attachmentId: string },
-  because: 'wrong_patient' | 'file_hidden',
+  because: TakenBackBecause,
 ): Promise<void> {
   const row = await findRelease(tx, of);
   if (row?.state !== 'shown') return;

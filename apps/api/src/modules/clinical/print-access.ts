@@ -67,7 +67,7 @@ async function amongToday(
   row: DocumentRow,
 ): Promise<boolean> {
   const { branchId, issuedAt } = row;
-  if (who.scope.branchId !== branchId) return false;
+  if (row.kind === 'dental_consent' || who.scope.branchId !== branchId) return false;
   const zone = await branchZone(tx, branchId);
   const { start, end } = dayBounds(todayIn(zone, clock), zone);
   if (issuedAt < start || issuedAt >= end) return false;
@@ -124,14 +124,16 @@ export async function printable(
     }
     if (!seesPaper(who, row)) throw new ApiError(403, 'forbidden');
   }
-  if (row && ownPaper(who, row, await memberOfUser(tx, who.scope.userId))) return row;
+  // One of the clinical record, without the notes: as a paper that is not there.
+  const shown = row !== undefined && seesPaper(who, row);
+  if (shown && ownPaper(who, row, await memberOfUser(tx, who.scope.userId))) return row;
   if (
     who.principal.support !== undefined ||
     !who.permissions.holds(who.principal, 'clinical.documents.print')
   ) {
     throw new ApiError(403, 'forbidden');
   }
-  if (!row || !mayPrintIn(who, row.branchId)) throw new NotFoundException();
+  if (!shown || !mayPrintIn(who, row.branchId)) throw new NotFoundException();
   if (!(await amongToday(tx, who, clock, row)) && !(await readsInChart(tx, who, row))) {
     throw new NotFoundException();
   }

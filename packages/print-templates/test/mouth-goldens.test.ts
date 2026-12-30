@@ -50,7 +50,12 @@ describe('the mouth on paper', () => {
   });
 
   it('a cancelled one says so across it', async () => {
-    const mark = { kind: 'cancelled', printedAt: null, cancelledAt: '2026-12-29T09:05:00.000Z' };
+    const mark = {
+      kind: 'cancelled',
+      printedAt: null,
+      cancelledAt: '2026-12-29T09:05:00.000Z',
+      withdrawnOn: null,
+    };
     const [sheet] = await made(mouthPage(fullMouth(), { mark: mark as never }));
     expect(squash(sheet?.text ?? '')).toMatch(/ملغى|ىغلم/u);
   });

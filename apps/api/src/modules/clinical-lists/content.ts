@@ -2,12 +2,14 @@
 // spec A-08 criteria 2, 57, 58; slice A-08-02): every version defined in @shifa/clinical-templates, shown to the super admin as one item shape.
 import {
   type AllergenVersion,
+  type ConsentTextList,
   type DentalDiagnosisList,
   type DiagnosisList,
   type DrugItem,
   type DrugList,
   type PhraseVersion,
   PUBLISHED_ALLERGENS,
+  PUBLISHED_CONSENT_TEXTS,
   PUBLISHED_DENTAL_DIAGNOSES,
   PUBLISHED_DIAGNOSES,
   PUBLISHED_DRUGS,
@@ -33,6 +35,7 @@ export interface ClinicalContent {
   readonly rxTemplates: readonly RxTemplateList[];
   readonly reportWording: readonly ReportWordingList[];
   readonly dentalDiagnoses: readonly DentalDiagnosisList[];
+  readonly consentTexts: readonly ConsentTextList[];
 }
 
 /** What production publishes (tests add versions). */
@@ -45,6 +48,7 @@ export const PUBLISHED_CONTENT: ClinicalContent = {
   rxTemplates: PUBLISHED_RX_TEMPLATES,
   reportWording: PUBLISHED_REPORT_WORDING,
   dentalDiagnoses: PUBLISHED_DENTAL_DIAGNOSES,
+  consentTexts: PUBLISHED_CONSENT_TEXTS,
 };
 
 /** Injection token of the lists' content. */
@@ -173,6 +177,18 @@ const dentalDiagnoses = ({ version, items }: DentalDiagnosisList): ListVersion =
   })),
 });
 
+const consentTexts = ({ version, items }: ConsentTextList): ListVersion => ({
+  version,
+  source: 'shifa_names',
+  codeSystem: null,
+  items: items.map(({ kind, title, parts, statement }) => ({
+    ...EMPTY,
+    code: kind,
+    nameAr: title,
+    consent: { parts: { ...parts }, statement },
+  })),
+});
+
 /** The versions of `key`, oldest first. */
 export function versionsOf(content: ClinicalContent, key: ClinicalListKey): ListVersion[] {
   switch (key) {
@@ -192,5 +208,7 @@ export function versionsOf(content: ClinicalContent, key: ClinicalListKey): List
       return content.reportWording.map(reportWording);
     case 'dental_diagnoses':
       return content.dentalDiagnoses.map(dentalDiagnoses);
+    case 'consent_texts':
+      return content.consentTexts.map(consentTexts);
   }
 }

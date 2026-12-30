@@ -8,6 +8,9 @@ part of 'page_data.dart';
 
 PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
   clinic: FrozenClinic.fromJson(json['clinic'] as Map<String, dynamic>),
+  consent: json['consent'] == null
+      ? null
+      : ConsentPaper.fromJson(json['consent'] as Map<String, dynamic>),
   content: PrescriptionContent.fromJson(
     json['content'] as Map<String, dynamic>,
   ),
@@ -43,6 +46,7 @@ PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
 
 Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
   'clinic': instance.clinic,
+  'consent': instance.consent,
   'content': instance.content,
   'customFields': instance.customFields,
   'diagnosis': instance.diagnosis,
@@ -71,6 +75,7 @@ const _$DocumentKindEnumMap = {
   DocumentKind.referral: 'referral',
   DocumentKind.dentalChart: 'dental_chart',
   DocumentKind.dentalOffer: 'dental_offer',
+  DocumentKind.dentalConsent: 'dental_consent',
 };
 
 const _$SigningChoiceEnumMap = {

@@ -23,6 +23,7 @@ import { IssuedDocument, Release, releaseOffer } from './clinical-release-shapes
 import { FrozenField, ReportContent } from './clinical-report-shapes.ts';
 import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
+import { ConsentPaper } from './dental-consent-shapes.ts';
 import { PlanPaper } from './dental-plan-paper.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { MouthCopy } from './mouth-copy.ts';
@@ -88,6 +89,8 @@ const frozen = {
   mouth: MouthCopy.nullable().default(null),
   /** Of a `dental_offer` (B-02-02); null for every other kind. */
   offer: PlanPaper.nullable().default(null),
+  /** Of a `dental_consent` (B-02-09); null for every other kind. */
+  consent: ConsentPaper.nullable().default(null),
   /** Of a prescription, printed only when the doctor ticked it; a report's is in its answers. */
   diagnosis: z.string().nullable(),
   /** Reports only. */
@@ -106,16 +109,18 @@ const frozen = {
 export const Frozen = z.object(frozen).meta({ id: 'FrozenDocument' });
 export type Frozen = z.infer<typeof Frozen>;
 
-/** `over`: an offer nobody can accept any more (B-02-02). */
+/** `over`: an offer nobody can accept any more (B-02-02). `withdrawn`: «سُحبت الموافقة» (B-02-09). */
 export const DocumentMarkKind = z
-  .enum(['copy', 'cancelled', 'over'])
+  .enum(['copy', 'cancelled', 'over', 'withdrawn'])
   .meta({ id: 'DocumentMarkKind' });
-/** `printedAt` of a copy or an offer that is over, `cancelledAt` of a cancelled one; else null. */
+/** `printedAt` of a copy, an offer that is over or a consent taken back, `cancelledAt` of a cancelled one; else null. */
 export const DocumentMark = z
   .object({
     kind: DocumentMarkKind,
     printedAt: Stamp.nullable(),
     cancelledAt: Stamp.nullable(),
+    /** The day the patient took the consent back; null of every other mark. */
+    withdrawnOn: CalendarDate.nullable(),
   })
   .meta({ id: 'DocumentMark' });
 

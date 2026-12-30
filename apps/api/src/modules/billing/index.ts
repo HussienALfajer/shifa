@@ -19,6 +19,7 @@ export {
   listedTreatments,
   PLAN_CURRENCIES_PORT,
   type PlanCurrenciesPort,
+  treatmentsOfClinic,
 } from './dental-price-list.ts';
 export { assertMayRefund } from './excess-back.ts';
 export {

@@ -132,7 +132,9 @@ describe('review and enabling', () => {
     const version = ClinicalListVersion.parse(
       ok(await review('drugs', { reviewerRole: 'pharmacist' })),
     );
-    expect(version.review).toEqual({ ...REVIEW, reviewerRole: 'pharmacist', note: null });
+    const kept = { ...REVIEW, reviewerRole: 'pharmacist', profession: null, note: null };
+    expect(version.review).toEqual(kept);
+    expect(version.reviews).toEqual([kept]);
     ok(await review('rx_templates', { reviewerRole: 'doctor' }));
   });
 

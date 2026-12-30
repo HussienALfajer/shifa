@@ -28,6 +28,7 @@ SessionView _$SessionViewFromJson(Map<String, dynamic> json) => SessionView(
   userId: json['userId'] as String,
   exportAllowed: json['exportAllowed'] as bool?,
   suspended: json['suspended'] as bool?,
+  withPatient: json['withPatient'] as bool?,
 );
 
 Map<String, dynamic> _$SessionViewToJson(SessionView instance) =>
@@ -47,6 +48,7 @@ Map<String, dynamic> _$SessionViewToJson(SessionView instance) =>
       'suspended': ?instance.suspended,
       'tenantId': instance.tenantId,
       'userId': instance.userId,
+      'withPatient': ?instance.withPatient,
     };
 
 const _$MfaStateEnumMap = {

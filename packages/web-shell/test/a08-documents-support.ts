@@ -47,6 +47,7 @@ export const paper = (extra: Partial<Page> = {}): Page => ({
   report: null,
   mouth: null,
   offer: null,
+  consent: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',
@@ -108,7 +109,7 @@ export const documentView = (head: Head = HEAD, extra: Partial<View> = {}): View
     mark:
       head.cancelled === null
         ? null
-        : { kind: 'cancelled', printedAt: null, cancelledAt: head.cancelled.at },
+        : { kind: 'cancelled', printedAt: null, cancelledAt: head.cancelled.at, withdrawnOn: null },
   }),
   images: IMAGES,
   patientId: PATIENT.id,
@@ -151,6 +152,7 @@ export const documentItem = (
   visit: null,
   attachment: null,
   document,
+  consent: null,
   drugs,
 });
 export const REPLACEMENT = {

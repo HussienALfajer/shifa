@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'reviewer_profession.dart';
 import 'reviewer_role.dart';
 
 part 'review_clinical_list_request.g.dart';
@@ -14,6 +15,7 @@ class ReviewClinicalListRequest {
     required this.reviewedOn,
     required this.reviewerName,
     this.note,
+    this.profession,
     this.reviewerRole,
   });
 
@@ -22,6 +24,8 @@ class ReviewClinicalListRequest {
 
   @JsonKey(includeIfNull: false)
   final String? note;
+  @JsonKey(includeIfNull: false)
+  final ReviewerProfession? profession;
   final String reviewedOn;
   final String reviewerName;
   @JsonKey(includeIfNull: false)

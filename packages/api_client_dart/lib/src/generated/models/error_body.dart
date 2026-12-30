@@ -10,8 +10,10 @@ import 'answer_handled.dart';
 import 'appointment_status.dart';
 import 'billing_currency.dart';
 import 'booking_limit.dart';
+import 'consent_offer.dart';
 import 'currency_lock_reason.dart';
 import 'currency_plan.dart';
+import 'document_number.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
 import 'existing_drug.dart';
@@ -57,7 +59,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.held,
+    this.firstPostingAt,
     this.bookingLimit,
     this.call,
     this.candidates,
@@ -68,7 +70,9 @@ class ErrorBody {
     this.clinicPhone,
     this.answerHandled,
     this.confirmPct,
-    this.attemptsLeft,
+    this.conflicts,
+    this.consentNumber,
+    this.consentOffers,
     this.currency,
     this.dailyLimit,
     this.decided,
@@ -80,8 +84,8 @@ class ErrorBody {
     this.existingName,
     this.fieldKeys,
     this.fields,
-    this.firstPostingAt,
     this.accessReason,
+    this.held,
     this.holds,
     this.invoice,
     this.invoiceId,
@@ -94,7 +98,7 @@ class ErrorBody {
     this.lockReason,
     this.maxBytes,
     this.maxPct,
-    this.conflicts,
+    this.attemptsLeft,
     this.missing,
     this.month,
     this.nearest,
@@ -106,8 +110,8 @@ class ErrorBody {
     this.payoutPreview,
     this.place,
     this.planCopy,
-    this.plans,
     this.voice,
+    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
@@ -134,7 +138,7 @@ class ErrorBody {
     this.taken,
     this.until,
     this.visitIds,
-    this.prescription,
+    this.plans,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -167,6 +171,10 @@ class ErrorBody {
   final String? confirmPct;
   @JsonKey(includeIfNull: false)
   final List<VisitConflict>? conflicts;
+  @JsonKey(includeIfNull: false)
+  final DocumentNumber? consentNumber;
+  @JsonKey(includeIfNull: false)
+  final List<ConsentOffer>? consentOffers;
   @JsonKey(includeIfNull: false)
   final BillingCurrency? currency;
   @JsonKey(includeIfNull: false)

@@ -17,7 +17,9 @@ enum DocumentKind {
   @JsonValue('dental_chart')
   dentalChart('dental_chart'),
   @JsonValue('dental_offer')
-  dentalOffer('dental_offer');
+  dentalOffer('dental_offer'),
+  @JsonValue('dental_consent')
+  dentalConsent('dental_consent');
 
   const DocumentKind(this.json);
 

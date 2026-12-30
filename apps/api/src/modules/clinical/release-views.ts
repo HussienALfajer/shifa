@@ -94,13 +94,18 @@ export const summaryActions = (row: ReleaseRow | undefined, chart: ChartState): 
 export const isReleased = ({ kind }: Pick<DocumentRow, 'kind'>): boolean =>
   kind !== 'dental_chart' && kind !== 'dental_offer';
 
-/** A document cancelled as another patient's is never shown again. */
+/** Cancelled as another patient's, or a consent made by mistake: never shown again. */
+export const isBarred = ({
+  kind,
+  cancelReason,
+}: Pick<DocumentRow, 'kind' | 'cancelReason'>): boolean =>
+  cancelReason === 'wrong_patient' || (kind === 'dental_consent' && cancelReason !== null);
+
 export const actionsOn = (
   document: Pick<DocumentRow, 'cancelReason' | 'kind'>,
   row: ReleaseRow | undefined,
   chart: ChartState,
-): ReleaseAction[] =>
-  document.cancelReason === 'wrong_patient' || !isReleased(document) ? [] : showOrHide(row, chart);
+): ReleaseAction[] => (isBarred(document) || !isReleased(document) ? [] : showOrHide(row, chart));
 
 /** Whether an issued document is shown now otherwise than its doctor asks at a second press. */
 export const tickedOtherwise = (

@@ -44,6 +44,7 @@ import {
   ToothCharge,
   ToothChargeOption,
 } from './dental-charge-shapes.ts';
+import { ToothConsent } from './dental-consent-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -104,6 +105,8 @@ export const Mouth = z
     diagnosisList: DentalDiagnosisList.nullable(),
     /** The chart's attachments that name a tooth and are not hidden, newest first (B-01-06). */
     photos: z.array(AttachmentSummary),
+    /** The chart's consents but drafts, newest first (B-02-09). */
+    consents: z.array(ToothConsent),
     /** A verified dentist who may print it (B-01-06). */
     mayPrint: z.boolean(),
   })
@@ -351,6 +354,8 @@ export const RefusedToothCommand = z
     treatments: z.array(ToothChargeOption).optional(),
     /** With `needs_consent_answer`. */
     consent: ConsentStanding.optional(),
+    /** The day it was signed, refused or withdrawn; null with `none`. */
+    consentOn: CalendarDate.nullable().optional(),
   })
   .meta({ id: 'RefusedToothCommand' });
 export type RefusedToothCommand = z.infer<typeof RefusedToothCommand>;

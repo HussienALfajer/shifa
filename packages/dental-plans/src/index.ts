@@ -2,6 +2,7 @@
 export * from './accounts.ts';
 export * from './amounts.ts';
 export * from './charging.ts';
+export * from './consents.ts';
 export * from './desk.ts';
 export * from './limits.ts';
 export * from './ready.ts';

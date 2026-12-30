@@ -57,6 +57,8 @@ export type ErrorFigures = Pick<
   | 'cap'
   | 'difference'
   | 'conflicts'
+  | 'consentNumber'
+  | 'consentOffers'
   | 'savedSections'
   | 'fields'
   | 'visitIds'

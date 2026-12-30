@@ -13,6 +13,7 @@ import { ClinicalAction, MouthAccess, PatientHead } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { VitalMark, VitalsSet } from './clinical-vital-shapes.ts';
 import { defineContract } from './define.ts';
+import { ConsentBrief } from './dental-consent-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 
 const Stamp = z.iso.datetime();
@@ -92,13 +93,13 @@ export const TimelineQuery = z
   .meta({ id: 'TimelineQuery' });
 
 export const TimelineItemKind = z
-  .enum(['visit', 'attachment', 'document'])
+  .enum(['visit', 'attachment', 'document', 'consent'])
   .meta({ id: 'TimelineItemKind' });
 
 export const TimelineItem = z
   .object({
     kind: TimelineItemKind,
-    /** When the visit was opened, the file attached, or the document issued. */
+    /** When the visit was opened, the file attached, the document issued, or the refusal recorded. */
     at: Stamp,
     /** With kind `visit`, null otherwise. */
     visit: ChartVisit.nullable(),
@@ -106,6 +107,11 @@ export const TimelineItem = z
     attachment: AttachmentSummary.nullable(),
     /** With kind `document` (A-08-04), null otherwise. */
     document: DocumentHead.nullable(),
+    /**
+     * With a document of the kind `dental_consent`, as it stands now; and with kind `consent`, a refusal
+     * nobody signed, which has no document (B-02-09). Null otherwise.
+     */
+    consent: ConsentBrief.nullable(),
     /** What an issued prescription names, as printed; empty for every other row. */
     drugs: z.array(z.string()),
   })

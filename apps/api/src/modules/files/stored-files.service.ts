@@ -75,6 +75,9 @@ export interface MadePdf {
   readonly createdBy: string;
 }
 
+/** Of an accepted plan, or of a signed consent. */
+export type SignaturePurpose = 'plan_signature' | 'consent_signature';
+
 /** A report made into a file (A-12-03): never claimed, so that `discard` can remove it. */
 export interface MadeReport extends MadePdf {
   readonly mime: StoredTypeName;
@@ -90,6 +93,8 @@ const READERS: Readonly<Record<StoredPurposeName, readonly PermissionKey[]>> = {
   stamp: [],
   // The proof of an accepted plan (B-02-02): kept, and nothing reads it yet.
   plan_signature: [],
+  // The same of a consent, printed on its own document alone (B-02-09).
+  consent_signature: [],
   // Read by the clinical module's own route alone (`kept`), never by a link.
   document: [],
   // The reports module gives a link to its maker alone (A-12-03).
@@ -187,7 +192,9 @@ export class StoredFiles {
     { clean }: { clean: boolean },
   ): Promise<FileBytes> {
     const row = await this.#file(scope, fileId);
-    if (row.purpose !== purpose) throw new NotFoundException();
+    // What signs a consent is the patient's hand, drawn here: it has no cleaned copy.
+    const drawn = purpose === 'signature' && !clean && row.purpose === 'consent_signature';
+    if (row.purpose !== purpose && !drawn) throw new NotFoundException();
     const parts = await this.clinics.parts(scope, row);
     const part = clean && purpose !== 'logo' ? 'cleaned' : 'original';
     return { bytes: await parts.read(part), mime: row.mime };
@@ -237,11 +244,12 @@ export class StoredFiles {
     return this.#keep(scope, { ...made, purpose: 'report', claimedAt: null }, claim);
   }
 
-  /** The same of a patient's signature the API drew (a PNG), the proof of what they accepted. */
+  /** The same of a patient's signature the API drew (a PNG), the proof of what they accepted or signed. */
   async keepSignature(
     scope: RequestScope,
     { bytes, createdBy }: MadePdf,
     claim: (tx: Tx, fileId: string) => Promise<boolean>,
+    purpose: SignaturePurpose = 'plan_signature',
   ): Promise<boolean> {
     const image = await inspect(bytes);
     if (image?.mime !== 'image/png') throw new Error('a signature that is no PNG');
@@ -250,9 +258,9 @@ export class StoredFiles {
       bytes,
       createdBy,
       mime: image.mime,
-      purpose: 'plan_signature',
+      purpose,
       claimedAt,
-    } as const;
+    };
     return this.#keep(scope, kept, claim, image);
   }
 
@@ -290,7 +298,7 @@ export class StoredFiles {
       purpose,
       claimedAt,
     }: MadeReport & {
-      purpose: 'document' | 'report' | 'plan_signature';
+      purpose: 'document' | 'report' | SignaturePurpose;
       claimedAt: Date | null;
     },
     claim: (tx: Tx, fileId: string) => Promise<boolean>,

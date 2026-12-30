@@ -13,6 +13,7 @@ import {
 import { ReportDraft } from './clinical-report-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
+import { CONSENT_ERROR_DETAILS, CONSENT_ERRORS } from './dental-consent-errors.ts';
 import { PlanCopy } from './dental-plan-copy.ts';
 import { DENTAL_PLAN_ERRORS } from './dental-plan-errors.ts';
 import {
@@ -419,6 +420,8 @@ export const ErrorCode = z
     'has_visit',
     // dental plans (B-02-02)
     ...DENTAL_PLAN_ERRORS,
+    // consents (B-02-09)
+    ...CONSENT_ERRORS,
     // the patient app (A-11b-04)
     ...PATIENT_APP_ERRORS,
   ])
@@ -601,6 +604,7 @@ export const ErrorBody = z
     serviceIds: z.array(z.uuid()).optional(),
     /** The pick refused: only with `name_taken` on ready treatments (B-02-02). */
     readyKey: z.string().optional(),
+    ...CONSENT_ERROR_DETAILS,
     /** Who answered the request first: only with `request_handled` (A-11a-04). */
     requestHandled: RequestHandled.optional(),
   })

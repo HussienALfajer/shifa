@@ -6,6 +6,14 @@ export {
   PUBLISHED_ALLERGENS,
 } from './allergens.ts';
 export {
+  CONSENT_TEXT_KINDS,
+  CONSENT_TEXTS_2026_1,
+  type ConsentTextItem,
+  type ConsentTextKind,
+  type ConsentTextList,
+  PUBLISHED_CONSENT_TEXTS,
+} from './consent-texts.ts';
+export {
   parseTemplateRef,
   type TemplateDefinition,
   TemplateError,

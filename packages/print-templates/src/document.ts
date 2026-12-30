@@ -1,6 +1,7 @@
 // An issued document or a preview as one HTML page: the same for the browser that prints it and for
 // the PDF kept on the server (ADR-0034, ADR-0058; spec A-08 criteria 22, 23).
 import type { PageData, PageImages } from '@shifa/contracts';
+import { consentSheet } from './consent-page.ts';
 import { mouthSheet } from './mouth-page.ts';
 import { offerSheet } from './offer-page.ts';
 import { type PageOptions, pageHtml, type Sheet } from './parts.ts';
@@ -23,6 +24,10 @@ function sheetOf({ page, images }: PrintedPage): Sheet {
   if (page.kind === 'dental_offer') {
     if (page.offer === null) throw new Error('a dental_offer without its plan');
     return offerSheet(page, page.offer, images);
+  }
+  if (page.kind === 'dental_consent') {
+    if (page.consent === null) throw new Error('a dental_consent without its text');
+    return consentSheet(page, page.consent, images);
   }
   // A paper of a report without its words would print as a true one.
   if (page.report === null) throw new Error(`a ${page.kind} without its content`);
