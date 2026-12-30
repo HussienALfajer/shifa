@@ -81,7 +81,7 @@ export class ConsentSigning {
         if (signedOn > today) throw invalid('body.signedOn', 'future_date');
         const signer = body.signer && signerOn(chart, signedOn, body.signer, 'body.signer');
         const photo = await findAttachment(tx, attachmentId);
-        if (!photo || photo.patientId !== chart.id || photo.hiddenAt !== null) {
+        if (photo?.patientId !== chart.id || photo.hiddenAt !== null) {
           throw invalid('body.attachmentId', 'photo_missing');
         }
         if (await isPhotoTaken(tx, attachmentId)) {
@@ -168,14 +168,14 @@ export class ConsentSigning {
     const before = () => tenants.run(who.scope, (tx) => this.#signIn(tx, asked, null));
     const known = await before();
     if (known) return known;
-    let made: ConsentSigned | null = null;
+    const now: { made: ConsentSigned | null } = { made: null };
     await this.writes.withSignature(who, body.signature, 'body.signature', async (tx, fileId) => {
       const { tenantId } = who.scope;
       if (await heldCommand(tx, tenantId, body.commandId)) return false;
-      made = await this.#signIn(tx, asked, fileId);
-      return made !== null;
+      now.made = await this.#signIn(tx, asked, fileId);
+      return now.made !== null;
     });
-    const done = made ?? (await before());
+    const done = now.made ?? (await before());
     if (!done) throw new Error('a signature neither made nor found');
     this.pdfs.nudge(who.scope);
     return done;

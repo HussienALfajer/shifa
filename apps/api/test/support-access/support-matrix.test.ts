@@ -100,6 +100,9 @@ const CLINICAL_READS = new Set([
   'GET /clinical/patients/:id/teeth',
   // B-02-02: the dental plans (dental-plans/access.test.ts reads them in a support session)
   'GET /clinical/patients/:id/plans',
+  // B-02-09: the consents of a chart, and one of them (dental-plans/consents.test.ts)
+  'GET /clinical/patients/:id/consents',
+  'GET /clinical/consents/:id',
 ]);
 /** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
 const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';
@@ -367,6 +370,8 @@ function expected(route: string): { status: number; code?: string } | null {
   if (route === 'GET /messaging/messages/:id/text') {
     return { status: 403, code: 'support_read_only' };
   }
+  // B-02-09: the page of a device that a patient holds; no support session is ever handed over.
+  if (route === 'GET /consent-page') return { status: 409, code: 'not_with_patient' };
   if (CLINICAL_READS.has(route)) return { status: 404, code: 'not_found' };
   const platformOnly = row.platform_admin === 200 && row.owner === 403;
   return { status: platformOnly ? 403 : row.owner };

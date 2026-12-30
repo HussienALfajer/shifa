@@ -220,8 +220,10 @@ describe('a consent', () => {
 
   it('is signed on paper with the photo of its own chart', async () => {
     await issue(NO_SIGNATURE);
-    const { signerName: _, ...signed } = SIGNED;
-    const paper = { ...signed, state: 'on_paper' as const, presentMemberId: present };
+    const paper: Row = {
+      ...{ ...SIGNED, signerName: null },
+      ...{ state: 'on_paper', presentMemberId: present },
+    };
     expect(await consent({ ...paper, signatureFileId: null })).toBe(CHECK);
     await inClinic((tx) =>
       tx.update(attachment).set({ patientId: SECOND, fromPatientId: OWN, version: 2 }),

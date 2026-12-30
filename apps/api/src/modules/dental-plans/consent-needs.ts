@@ -35,7 +35,10 @@ const BY_ITEM: Readonly<Partial<Record<Item, string>>> = {
 const OTHER = 'علاج الأسنان';
 
 /** A treatment of the price list that fits records of the chart. */
-type Fitting = { readonly name: string; readonly kind: ConsentKind | null };
+interface Fitting {
+  readonly name: string;
+  readonly kind: ConsentKind | null;
+}
 export type Fits = (units: readonly ToothHeld[]) => readonly Fitting[];
 
 export function fitsOf(branch: Pick<BranchFacts, 'listed'> | null): Fits {

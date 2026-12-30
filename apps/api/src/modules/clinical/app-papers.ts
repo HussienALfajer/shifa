@@ -15,10 +15,8 @@ import {
 import {
   attachment,
   clinicalDocument,
-  membership,
   patientRelease,
   releaseOpening,
-  roleAssignment,
   type Tx,
   visit,
 } from '@shifa/db';
@@ -29,6 +27,7 @@ import { describeError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { PdfRenderer } from '../print/index.ts';
 import { DEFAULT_TIME_ZONE, wallClockOf } from '../scheduling/index.ts';
+import { doctorsOf } from './app-paper-names.ts';
 import { changesOf, mouthsOf, sentBefore } from './app-paper-versions.ts';
 import { CONSENTS_PORT, type ConsentsPort } from './consents-port.ts';
 import { owePdf, pdfsOf } from './document-copies-store.ts';
@@ -414,28 +413,6 @@ async function openedBy(
     releases
       .filter((r) => rows.some((o) => o.id === r.id && o.version === r.version))
       .map((r) => r.id),
-  );
-}
-
-/** The members' own names; with `doctors`, only of those who are doctors in the clinic. */
-async function doctorsOf(
-  tx: Tx,
-  memberIds: readonly string[],
-  only?: 'doctors',
-): Promise<Map<string, string>> {
-  if (memberIds.length === 0) return new Map();
-  const ids = [...new Set(memberIds)];
-  const members = await tx
-    .select({ id: membership.id, name: membership.displayName })
-    .from(membership)
-    .where(inArray(membership.id, ids));
-  if (only === undefined) return new Map(members.map((m) => [m.id, m.name]));
-  const doctors = await tx
-    .selectDistinct({ id: roleAssignment.membershipId })
-    .from(roleAssignment)
-    .where(and(inArray(roleAssignment.membershipId, ids), eq(roleAssignment.role, 'doctor')));
-  return new Map(
-    members.filter((m) => doctors.some((d) => d.id === m.id)).map((m) => [m.id, m.name]),
   );
 }
 

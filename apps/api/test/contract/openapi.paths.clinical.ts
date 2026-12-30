@@ -14,6 +14,16 @@ export const CLINICAL_PATHS = [
   '/clinical/clinic-drugs',
   '/clinical/clinic-drugs/search',
   '/clinical/clinic-drugs/{id}',
+  '/clinical/consent-texts',
+  '/clinical/consent-texts/{kind}',
+  '/clinical/consent-texts/{kind}/archive',
+  '/clinical/consents/{id}',
+  '/clinical/consents/{id}/cancel',
+  '/clinical/consents/{id}/hand-over',
+  '/clinical/consents/{id}/paper',
+  '/clinical/consents/{id}/print',
+  '/clinical/consents/{id}/refuse',
+  '/clinical/consents/{id}/withdraw',
   '/clinical/dental-services',
   '/clinical/diagnoses/search',
   '/clinical/diagnoses/start',
@@ -34,6 +44,7 @@ export const CLINICAL_PATHS = [
   '/clinical/patients/{id}/alerts',
   '/clinical/patients/{id}/attach-context',
   '/clinical/patients/{id}/attachments',
+  '/clinical/patients/{id}/consents',
   '/clinical/patients/{id}/history',
   '/clinical/patients/{id}/history/no-known-allergy',
   '/clinical/patients/{id}/history/reviewed',
@@ -144,4 +155,12 @@ export const CLINICAL_LIST_PATHS = [
   '/platform/clinical-lists/{key}/versions/{version}/items',
   '/platform/clinical-lists/{key}/versions/{version}/items/search',
   '/platform/clinical-lists/{key}/versions/{version}/review',
+];
+
+/** The page of a device that a patient holds (B-02-09). */
+export const CONSENT_PAGE_PATHS = [
+  '/consent-page',
+  '/consent-page/leave',
+  '/consent-page/return',
+  '/consent-page/sign',
 ];

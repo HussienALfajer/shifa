@@ -231,9 +231,8 @@ export function VitalsDialog({
     values: sent,
   });
   const sendOne = async (commandId: string, sent: SentValues) => {
-    const before = unanswered.current;
+    const [before, onto] = [unanswered.current, base.current];
     unanswered.current = { commandId, values: sent };
-    const onto = base.current;
     const result = await clinicalResult<Saved>(() =>
       onto === null
         ? shell.api.POST('/clinical/vitals', { body: bodyOf(commandId, sent) })

@@ -93,7 +93,7 @@ describe('the question at «تم اليوم»', () => {
       expect.objectContaining({ word: 'none', wentOn: true, kind: 'extraction', consentId: null }),
     ]);
     const audit = await dentalAudit(w.clinic.clinicId, 'dental.consent_missing');
-    expect(audit.filter((r) => r.data?.['doneId'] === rows[0]?.doneId)).toMatchObject([
+    expect(audit.filter((r) => r.data['doneId'] === rows[0]?.doneId)).toMatchObject([
       { data: { patientId: of.patientId, word: 'none', wentOn: true } },
     ]);
     expect(await of.now()).toEqual({ word: 'none', on: null });
@@ -297,7 +297,7 @@ describe('work that reached the server later than it was done', () => {
   const missing = async ({ visitId }: { visitId: string }) =>
     (await dentalAudit(w.clinic.clinicId, 'dental.consent_missing'))
       .filter((r) => r.targetId === visitId)
-      .map((r) => [r.data?.['word'], r.data?.['since']]);
+      .map((r) => [r.data['word'], r.data['since']]);
 
   it('is judged by what the patient had said then, not since', async () => {
     const no = await pulling();

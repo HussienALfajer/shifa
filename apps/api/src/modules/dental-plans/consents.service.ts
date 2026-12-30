@@ -136,7 +136,7 @@ export class ConsentsService {
     body: ConsentWriteRequest,
     requestId: string,
   ): Promise<void> {
-    let member: string | null = null;
+    const present: { memberId: string | null } = { memberId: null };
     const asked = { who, id, requestId, action: 'hand_over', body } as const;
     await this.writes.change(asked, {
       act: async (w) => {
@@ -148,10 +148,10 @@ export class ConsentsService {
         await this.writes.audit(w, row, 'dental.consent_handed_over');
         // Last, and by another connection: whatever fails before leaves the session as it was.
         await this.lock.lock(who.principal, handOverId, at);
-        member = me;
+        present.memberId = me;
       },
     });
-    if (member !== null) await this.connections.handedOver(member);
+    if (present.memberId !== null) await this.connections.handedOver(present.memberId);
   }
 
   withdraw(
@@ -201,7 +201,7 @@ export class ConsentsService {
         const actor = { tenantId, userId, requestId, at };
         const paper = await cancelDocument(tx, actor, documentId, {
           reasonKey: 'other',
-          note: [...reason].slice(0, NOTE_MAX).join('').trim(),
+          note: Array.from(reason).slice(0, NOTE_MAX).join('').trim(),
         });
         await auditVisit(tx, actor, 'clinical.document_cancelled', documentId, {
           ...{ patientId: chart.id, visitId: null, version: paper.version, reasonKey: 'other' },

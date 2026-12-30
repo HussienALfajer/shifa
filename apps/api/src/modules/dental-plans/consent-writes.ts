@@ -103,17 +103,17 @@ export class ConsentWrites {
       });
     const known = await before();
     if (known) return known;
-    let made: Consent | null = null;
+    const now: { made: Consent | null } = { made: null };
     await this.withSignature(asked.who, signature, path, async (tx, fileId) => {
       const { w, repeat } = await this.#held(tx, asked);
       if (repeat) return false;
       check?.(w);
       await act(w, fileId);
       await this.#keep(w, asked);
-      made = await this.#answer(w, false);
+      now.made = await this.#answer(w, false);
       return true;
     });
-    const done = made ?? (await before());
+    const done = now.made ?? (await before());
     if (!done) throw new Error('a consent neither written nor found');
     return done;
   }
@@ -130,7 +130,7 @@ export class ConsentWrites {
   ): Promise<void> {
     if (!isSigned(signature)) throw invalid(path, 'empty_signature');
     const bytes = await signatureImage(signature);
-    let refused: HttpException | null = null;
+    const claimed: { refused: HttpException | null } = { refused: null };
     await this.files.keepSignature(
       scope,
       { bytes, createdBy: scope.userId },
@@ -139,13 +139,13 @@ export class ConsentWrites {
           return await claim(tx, fileId);
         } catch (err) {
           if (!(err instanceof Refused)) throw err;
-          refused = err;
+          claimed.refused = err;
           return false;
         }
       },
       'consent_signature',
     );
-    if (refused) throw refused;
+    if (claimed.refused) throw claimed.refused;
   }
 
   async #held(

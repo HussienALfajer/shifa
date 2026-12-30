@@ -6,7 +6,6 @@ import { CurrencyLockReason, Invoice, InvoiceState } from './billing-invoices.ts
 import { RatesNow } from './billing-rate-shapes.ts';
 import { RefundCap } from './billing-receipts.ts';
 import {
-  DocumentNumber,
   Prescription,
   PrescriptionDraft,
   UnacknowledgedLine,
@@ -14,7 +13,7 @@ import {
 import { ReportDraft } from './clinical-report-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
-import { CONSENT_ERRORS } from './dental-consent-errors.ts';
+import { CONSENT_ERROR_DETAILS, CONSENT_ERRORS } from './dental-consent-errors.ts';
 import { PlanCopy } from './dental-plan-copy.ts';
 import { DENTAL_PLAN_ERRORS } from './dental-plan-errors.ts';
 import {
@@ -22,7 +21,6 @@ import {
   AlreadyDecided,
   AnswerHandled,
   BookingLimit,
-  ConsentOffer,
   CurrencyPlan,
   ExistingDrug,
   HeldRecord,
@@ -606,10 +604,7 @@ export const ErrorBody = z
     serviceIds: z.array(z.uuid()).optional(),
     /** The pick refused: only with `name_taken` on ready treatments (B-02-02). */
     readyKey: z.string().optional(),
-    /** The number it was signed under: only with `already_signed` (B-02-09). */
-    consentNumber: DocumentNumber.optional(),
-    /** What there is instead: only with `no_text` (B-02-09). */
-    consentOffers: z.array(ConsentOffer).optional(),
+    ...CONSENT_ERROR_DETAILS,
     /** Who answered the request first: only with `request_handled` (A-11a-04). */
     requestHandled: RequestHandled.optional(),
   })

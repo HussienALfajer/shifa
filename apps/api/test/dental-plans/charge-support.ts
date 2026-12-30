@@ -116,9 +116,13 @@ export function workIn(
     );
   const versionOf = async (tooth: number) => (await versions()).get(tooth) ?? 0;
   const send = async (...commands: Body[]) => written(await writeOf(w, cookie, visitId, commands));
-  /** The charges of one command that is applied. */
+  /**
+   * The charges of one command that is applied. Asked about a consent (B-02-09), the dentist goes on:
+   * consent-work.test.ts has that question.
+   */
   const charged = async (command: Body): Promise<AppliedToothCharge[]> => {
-    const { applied, refused } = await send(command);
+    const wentOn = command['ask'] === true ? { consentAnswer: 'went_on' } : {};
+    const { applied, refused } = await send({ ...wentOn, ...command });
     const [one] = applied;
     if (!one || refused.length > 0) throw new Error(JSON.stringify(refused));
     return one.charges;

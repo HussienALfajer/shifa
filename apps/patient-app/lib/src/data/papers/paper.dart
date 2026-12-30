@@ -86,9 +86,8 @@ class Paper {
   /// this version is a paper too: it never costs the patient the others.
   factory ofJson(Map<String, Object?> json) {
     if (isKnown(json)) return Paper.of(api.Paper.fromJson(json));
-    return Paper.of(
-      api.Paper.fromJson(asAttachment(json)),
-    )._as(PaperKind.unknown);
+    return Paper.of(api.Paper.fromJson(asAttachment(json)))
+        ._as(PaperKind.unknown);
   }
 
   /// [json] read as an attachment, whose fields every kind has; its mark and

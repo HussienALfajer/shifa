@@ -10,3 +10,14 @@ export const DISCOUNT_REASON: Words = {
   price_correction: 'تصحيح سعر',
   other: 'غير ذلك',
 };
+
+/** What a movement of cash was. */
+export const MOVEMENT: Words = {
+  sale: 'قبض',
+  refund: 'ردّ',
+  expense: 'مصروف',
+  safe_deposit: 'نقل إلى الخزنة',
+  float_adjustment: 'تعديل رصيد البداية',
+  change: 'باقٍ أُعيد للمريض',
+  doctor_payout: 'دفعة لطبيب',
+};

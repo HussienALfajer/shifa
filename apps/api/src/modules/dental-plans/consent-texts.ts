@@ -168,7 +168,7 @@ export class ConsentTexts {
   ): Promise<ConsentKindTexts> {
     const event = 'dental.consent_text_archived';
     return this.#write(who, { kind, what: 'archive', body, requestId, event }, (last) => {
-      if (last?.version == null) throw new ApiError(409, 'stale');
+      if ((last?.version ?? null) === null) throw new ApiError(409, 'stale');
       return { version: null, title: null, parts: null, statement: null };
     });
   }

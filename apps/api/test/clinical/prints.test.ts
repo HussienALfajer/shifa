@@ -159,7 +159,7 @@ describe('the copy rule (criterion 25)', () => {
     await printOf(w, doctor.cookie, id, commandId);
     const cancelledAt = w.clock.now().toISOString();
     await cancelRaw(w, doctor.cookie, id);
-    const mark = { kind: 'cancelled', printedAt: null, cancelledAt };
+    const mark = { kind: 'cancelled', printedAt: null, cancelledAt, withdrawnOn: null };
     expect((await printOf(w, doctor.cookie, id, commandId)).page.mark).toEqual(mark);
     expect((await printOf(w, doctor.cookie, id)).page.mark).toEqual(mark);
     expect((await printRows(id)).map((r) => r.mark)).toEqual(['original', 'cancelled']);

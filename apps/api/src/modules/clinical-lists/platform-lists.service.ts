@@ -21,10 +21,7 @@ import {
   type HiddenClinicalList,
   REVIEWER_ROLE_LISTS,
   type ReviewClinicalListRequest,
-  ReviewerProfession,
-  ReviewerRole,
   type SearchClinicalListRequest,
-  TWO_REVIEWS_LIST,
 } from '@shifa/contracts';
 import {
   clinicalListChange,
@@ -42,57 +39,22 @@ import { SupportDirectory } from '../identity/index.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { CLINICAL_CONTENT, type ClinicalContent, type ListVersion, versionsOf } from './content.ts';
 import { type ListState, listState } from './state.ts';
+import {
+  type ChangeRow,
+  completeReview,
+  isTwice,
+  type ReviewRow,
+  versionView,
+} from './version-view.ts';
 import { finding, wordsOf } from './words.ts';
 
 /** Injection token of the process's one PlatformDb. */
 export const CLINICAL_LISTS_PLATFORM_DB = Symbol('CLINICAL_LISTS_PLATFORM_DB');
 
-type ReviewRow = typeof clinicalListReview.$inferSelect;
-type ChangeRow = typeof clinicalListChange.$inferSelect;
-
 /** Kept with the change that a second review makes; the reviews say who and when. */
 const BOTH_REVIEWED = 'اكتملت مراجعة طبيب الأسنان ومراجعة المحامي';
 
 const listView = (key: ClinicalListKey, state: ListState): ClinicalList => ({ key, ...state });
-
-const isTwice = (key: string) => key === TWO_REVIEWS_LIST;
-/** The review that made the version ready; undefined: one is missing still. */
-function completeReview(reviews: readonly ReviewRow[]): ReviewRow | undefined {
-  const last = reviews.at(-1);
-  if (!last || !isTwice(last.listKey)) return last;
-  const all = ReviewerProfession.options.every((p) => reviews.some((r) => r.reviewerRole === p));
-  return all ? last : undefined;
-}
-/** One column holds the profession of either kind of review. */
-function reviewView(row: ReviewRow): ClinicalListVersion['reviews'][number] {
-  const { reviewerName, reviewerRole, reviewedOn, note } = row;
-  const profession = ReviewerProfession.safeParse(reviewerRole).data ?? null;
-  const role = ReviewerRole.safeParse(reviewerRole).data ?? null;
-  return { reviewerName, reviewerRole: role, profession, reviewedOn, note };
-}
-
-function versionView(
-  { version, source, codeSystem, items }: ListVersion,
-  { live }: ListState,
-  /** The first first. */
-  reviews: readonly ReviewRow[],
-  enabled: ChangeRow | undefined,
-): ClinicalListVersion {
-  const review = completeReview(reviews);
-  const settled = enabled ? 'previous' : review ? 'reviewed' : 'pending_review';
-  return {
-    version,
-    count: items.length,
-    source,
-    codeSystem,
-    state: version === live ? 'live' : settled,
-    review: review ? reviewView(review) : null,
-    reviews: reviews.map(reviewView),
-    enabled: enabled
-      ? { at: enabled.at.toISOString(), byName: enabled.changedByName, reason: enabled.reason }
-      : null,
-  };
-}
 
 /** Everything a list says of an item but its drug group, which has its own part of the diff. */
 const said = (item: ClinicalListItem) => {

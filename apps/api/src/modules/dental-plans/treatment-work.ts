@@ -21,12 +21,7 @@ import {
   workBetween,
 } from '@shifa/dental-plans';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import {
-  holdInvoices,
-  type ListedTreatment,
-  lineCosts,
-  listedTreatments,
-} from '../billing/index.ts';
+import { lineCosts } from '../billing/index.ts';
 import {
   auditVisit,
   type TreatmentWork,
@@ -35,42 +30,16 @@ import {
   type WorkKept,
   type WorkQuestion,
 } from '../clinical/index.ts';
-import { appointmentBranch, todayIn } from '../scheduling/index.ts';
 import { chargeOptions, teethOf } from './charge-options.ts';
-import { fitsOf } from './consent-needs.ts';
-import { ConsentsNow } from './consent-standing.ts';
 import { seesPrices } from './plan-access.ts';
 import { recordEnded } from './plan-chart.ts';
-import { type KeptItem, type KeptPlan, plansOfChart } from './plans-store.ts';
-import { type DoneWhen, type NeededWork, WorkConsents } from './work-consents.ts';
+import type { KeptItem, KeptPlan } from './plans-store.ts';
+import type { DoneWhen, NeededWork } from './work-consents.ts';
+import { type Found, workFound } from './work-found.ts';
 import { writeDone } from './work-items.ts';
 import { WorkLedger } from './work-ledger.ts';
 import { itemPrice, listPrice, type WorkPrice } from './work-prices.ts';
-import {
-  changeWork,
-  chargesOf,
-  type DoneRow,
-  insertWork,
-  type KeptWork,
-  leftCharges,
-  openReviewsOf,
-  WAITS,
-  worksOf,
-  writeRecords,
-} from './work-store.ts';
-
-/** What a request found, before its first command. */
-interface Found {
-  readonly plans: readonly KeptPlan[];
-  /** By plan: today in its branch. */
-  readonly today: ReadonlyMap<string, string>;
-  readonly listed: ReadonlyMap<string, ListedTreatment>;
-  readonly works: readonly KeptWork[];
-  readonly consents: WorkConsents;
-  /** The branch's day of a moment. */
-  readonly dayOf: (at: Date) => string;
-  readonly ledger: Omit<ConstructorParameters<typeof WorkLedger>[0], 'tx' | 'writer' | 'visit'>;
-}
+import { changeWork, type DoneRow, insertWork, WAITS, writeRecords } from './work-store.ts';
 
 /** A command older than this was done before it could be sent; less may be a clock that is wrong. */
 const LATE_MS = 10 * 60_000;
@@ -81,46 +50,7 @@ export class TreatmentWorks implements TreatmentWorkPort {
   constructor(@Inject(CLOCK) private readonly clock: Clock) {}
 
   async begin(tx: Tx, visit: WorkedVisit, mouth: Mouth): Promise<TreatmentWork> {
-    const { patientId, branchId, id, appointmentId } = visit.row;
-    const plans = await plansOfChart(tx, patientId);
-    const today = new Map<string, string>();
-    for (const { row } of plans) {
-      const branch = await appointmentBranch(tx, row.branchId);
-      if (!branch) throw new Error('a plan without its branch');
-      today.set(row.id, todayIn(branch.timeZone, this.clock));
-    }
-    const items = plans.flatMap((p) => p.items);
-    const itemIds = items.map((i) => i.id);
-    const works = await worksOf(tx, { recordIds: mouth.records.map((r) => r.id), itemIds });
-    const charges = await chargesOf(tx, { doneIds: works.map((w) => w.row.id), itemIds });
-    const reviews = await openReviewsOf(tx, {
-      doneIds: works.map((w) => w.row.id),
-      chargeIds: charges.map((c) => c.id),
-    });
-    const agreed = charges.filter((c) => c.by === 'agreement').map((c) => c.id);
-    const left = await leftCharges(tx, agreed);
-    const invoices = await holdInvoices(
-      tx,
-      { id, appointmentId },
-      charges.map((c) => c.invoiceId),
-    );
-    const listed = new Map((await listedTreatments(tx, branchId)).map((t) => [t.serviceId, t]));
-    const own = await appointmentBranch(tx, branchId);
-    if (!own) throw new Error('a visit without its branch');
-    const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
-    const dentistOf = (itemId: string) =>
-      plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
-    return new RequestWork(tx, this.clock, visit, {
-      ...{ plans, today, listed, works },
-      consents: new WorkConsents(
-        await ConsentsNow.read(tx, visit.chart, mouth),
-        visit,
-        this.clock.now(),
-        fitsOf({ listed }),
-      ),
-      dayOf: (at) => todayIn(own.timeZone, { now: () => at }),
-      ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
-    });
+    return new RequestWork(tx, this.clock, visit, await workFound(tx, this.clock, visit, mouth));
   }
 
   amounts(tx: Tx, lineIds: readonly string[]) {

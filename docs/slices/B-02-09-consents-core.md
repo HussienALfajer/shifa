@@ -82,8 +82,11 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 New tests: `apps/api/test/dental-plans/consent*.test.ts`, `packages/db/test/dental-consent-guards.test.ts`, `packages/dental-plans/test/consents.test.ts`, `packages/print-templates/test/consent-*.test.ts`, `packages/web-shell/test/b02-with-patient.test.ts`.
 
 Older tests that follow the contract, none loosened:
+- `dental-plans/charge-support.ts` (`charged`) and `charge-done.test.ts`: a command that asks answers «متابعة دون موافقة» for treatments that need a consent; the question has its own tests.
+- `clinical/documents.test.ts`, `clinical/prints.test.ts`: the mark of a cancelled paper has `withdrawnOn: null`.
+- `support-access/support-matrix.test.ts`: the reads of consents answer like the other reads of a chart, and the patient's page 409.
 - `clinical-lists/platform-lists.test.ts`, `drug-lists.test.ts`: a ninth list, `reviews`, `profession`.
-- The lists of routes, tables, grants and paths (`route-matrix.plans.ts`, `table-access.*.ts`, `tenant-access.test.ts`, `privileges*`), and the shared response fixtures: the new fields, and an answer of each new shape and error.
+- The lists of routes, chart foreign keys (`patients/merge-steps.test.ts`), tables, grants and paths (`route-matrix.plans.ts`, `table-access.*.ts`, `tenant-access.test.ts`, `privileges*`), and the shared response fixtures: the new fields, and an answer of each new shape and error.
 
 ## Stopped at
 The second look at the fixes of the first review, then the pull request.
