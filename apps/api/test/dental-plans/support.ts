@@ -53,8 +53,10 @@ export function rowsOf(res: LightMyRequestResponse) {
   return ServiceRows.parse(res.json()).items;
 }
 
-export async function planWorld(seed: number, options: Options = {}): Promise<PlanWorld> {
-  const w = await dayWorld(seed, options);
+export const planWorld = async (seed: number, options: Options = {}): Promise<PlanWorld> =>
+  withPlans(await dayWorld(seed, options));
+/** The pack, the priced list, two dentists and an accountant in a clinic that is there. */
+export async function withPlans<W extends DayWorld>(w: W): Promise<Omit<W, 'dentist'> & PlanWorld> {
   const [mine, other, accountant] = [
     await dentist(w),
     await dentist(w),
