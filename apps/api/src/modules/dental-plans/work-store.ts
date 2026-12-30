@@ -117,6 +117,17 @@ export async function openReviewsOf(
     .where(and(isNull(dentalReview.endedAt), or(...where)));
 }
 
+/** The charges whose row said «لم يعد ممكنًا» and was ended with a reason: it is not opened again. */
+export async function leftCharges(tx: Tx, chargeIds: readonly string[]): Promise<Set<string>> {
+  if (chargeIds.length === 0) return new Set();
+  const { chargeId, cause, endedHow } = dentalReview;
+  const rows = await tx
+    .selectDistinct({ id: chargeId })
+    .from(dentalReview)
+    .where(and(inArray(chargeId, [...chargeIds]), eq(cause, 'impossible'), eq(endedHow, 'leave')));
+  return new Set(rows.flatMap((r) => r.id ?? []));
+}
+
 export interface Writer {
   readonly tenantId: string;
   readonly userId: string;

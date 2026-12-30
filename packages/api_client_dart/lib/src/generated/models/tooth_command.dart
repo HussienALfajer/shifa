@@ -4,8 +4,10 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'consent_answer.dart';
 import 'dentition.dart';
 import 'extraction_reason.dart';
+import 'tooth_charge.dart';
 import 'tooth_command_kind.dart';
 import 'tooth_detail.dart';
 import 'tooth_diagnosis_kind.dart';
@@ -25,6 +27,9 @@ class ToothCommand {
     required this.commandId,
     required this.deviceTime,
     required this.kind,
+    this.ask,
+    this.charges,
+    this.consentAnswer,
     this.dentition,
     this.detail,
     this.detailText,
@@ -54,8 +59,14 @@ class ToothCommand {
       _$ToothCommandFromJson(json);
 
   final List<String> after;
+  @JsonKey(includeIfNull: false)
+  final bool? ask;
   final List<ToothVersion> baseVersions;
+  @JsonKey(includeIfNull: false)
+  final List<ToothCharge>? charges;
   final String commandId;
+  @JsonKey(includeIfNull: false)
+  final ConsentAnswer? consentAnswer;
   @JsonKey(includeIfNull: false)
   final Dentition? dentition;
   @JsonKey(includeIfNull: false)

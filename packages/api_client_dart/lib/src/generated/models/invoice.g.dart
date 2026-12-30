@@ -20,6 +20,7 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
     json['discountReasonCode'],
   ),
   doctor: InvoiceDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
+  due: Money.fromJson(json['due'] as Map<String, dynamic>),
   equivalents: Equivalents.fromJson(
     json['equivalents'] as Map<String, dynamic>,
   ),
@@ -49,7 +50,11 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
   plan: json['plan'] == null
       ? null
       : Plan.fromJson(json['plan'] as Map<String, dynamic>),
+  planName: json['planName'] as String?,
   provisionalNumber: (json['provisionalNumber'] as num?)?.toInt(),
+  reductions: (json['reductions'] as List<dynamic>)
+      .map((e) => InvoiceReduction.fromJson(e as Map<String, dynamic>))
+      .toList(),
   replacesId: json['replacesId'] as String?,
   state: $enumDecode(_$InvoiceStateEnumMap, json['state']),
   totals: InvoiceTotals.fromJson(json['totals'] as Map<String, dynamic>),
@@ -68,6 +73,7 @@ Map<String, dynamic> _$InvoiceToJson(Invoice instance) => <String, dynamic>{
   'discount': instance.discount,
   'discountReasonCode': instance.discountReasonCode,
   'doctor': instance.doctor,
+  'due': instance.due,
   'equivalents': instance.equivalents,
   'id': instance.id,
   'issuedAt': instance.issuedAt?.toIso8601String(),
@@ -80,7 +86,9 @@ Map<String, dynamic> _$InvoiceToJson(Invoice instance) => <String, dynamic>{
   'patientCredit': instance.patientCredit,
   'payments': instance.payments,
   'plan': instance.plan,
+  'planName': instance.planName,
   'provisionalNumber': instance.provisionalNumber,
+  'reductions': instance.reductions,
   'replacesId': instance.replacesId,
   'state': instance.state,
   'totals': instance.totals,

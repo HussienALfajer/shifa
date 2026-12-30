@@ -33,4 +33,5 @@ const _$PatientMovementKindEnumMap = {
   PatientMovementKind.refund: 'refund',
   PatientMovementKind.valueVoid: 'void',
   PatientMovementKind.creditApplied: 'credit_applied',
+  PatientMovementKind.reduction: 'reduction',
 };

@@ -33,4 +33,5 @@ const _$StatementCauseEnumMap = {
   StatementCause.refund: 'refund',
   StatementCause.lateReceipt: 'late_receipt',
   StatementCause.labCost: 'lab_cost',
+  StatementCause.reduction: 'reduction',
 };

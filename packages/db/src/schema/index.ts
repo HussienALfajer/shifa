@@ -173,16 +173,7 @@ export {
   visitService,
 } from './clinical-signing.ts';
 export * from './clinical-teeth.ts';
-export {
-  type BmiCategoryName,
-  clinicalSetup,
-  type RangeVital,
-  type VitalAgeBand,
-  type VitalMarkName,
-  vitalRange,
-  vitalSet,
-  vitalSetRevision,
-} from './clinical-vitals.ts';
+export * from './clinical-vitals.ts';
 export * from './dental-charges.ts';
 export * from './dental-plan-desk.ts';
 export * from './dental-plans.ts';

@@ -135,11 +135,15 @@ export function keptResult(
       ...(charges.length > 0 && { charges: charges.slice(0, CHARGES_KEPT) }),
     };
   }
-  const { recordIds, treatments: _, ...rest } = refused;
+  const { code, reason, tooth, teeth: on, recordIds } = refused;
   return {
     body,
     ...(about && { about }),
-    refused: { ...rest, ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) },
+    // What fits is worked out again when it is asked again: not kept.
+    refused: {
+      ...{ code, ...(reason && { reason }), ...(tooth !== undefined && { tooth }) },
+      ...{ ...(on && { teeth: on }), ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) },
+    },
   };
 }
 

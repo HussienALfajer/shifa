@@ -18,6 +18,7 @@ class OpenInvoiceItem {
     required this.id,
     required this.issuedAt,
     required this.number,
+    required this.planName,
     required this.state,
     required this.total,
   });
@@ -32,6 +33,8 @@ class OpenInvoiceItem {
   final DateTime? issuedAt;
   @JsonKey(includeIfNull: true)
   final String? number;
+  @JsonKey(includeIfNull: true)
+  final String? planName;
   final InvoiceState state;
   final Money total;
 

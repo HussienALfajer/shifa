@@ -49,7 +49,8 @@ export function conflict(
     | 'item_charged'
     | 'item_not_accepted'
     | 'item_booked'
-    | 'already_handled',
+    | 'already_handled'
+    | 'ended',
   figures: ErrorFigures,
 ): ApiError {
   const error = new ApiError(409, code);

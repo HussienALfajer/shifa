@@ -1,10 +1,14 @@
 // The events of «الإيراد والتحصيل» (spec A-12 criteria 8–10; slice A-12-02), as CTEs for events.ts.
 // * `issued`: each invoice's lines at its issue, after discounts, and as minus at its void; the
 //   invoice's own discount is shared among its lines. `discounts` goes the same way; `voided` is
-//   what was voided, positive.
+//   what was voided, positive. A reduction (B-02-07) takes its lines off on its own day, at the
+//   worth they were issued at: the day of the issue never changes.
 // * `collected`: what each allocation is worth. A receipt collected X = cash − credit it added +
 //   credit it used or refunded − rounding, shared among its allocations by their worth in its
 //   currency, exactly (`collected` CTE; A-12-03 pays doctors by its `base`).
+// * What a reduction moved between the lines of an invoice is a pair on the receipt it came with,
+//   dated by the reduction and worth what that receipt collected: it changes whose it is, and for
+//   which service, never the sum. An allocation that names a doctor is theirs, else its line's own.
 // * A deposit on an invoice not issued yet is credit added; when the invoice is issued it is
 //   credit used and collected, on that day.
 // * Every part is converted once at its moment's rate, and `received` is their sum: when the
@@ -17,6 +21,8 @@ import {
   exchangeRate,
   invoice,
   invoiceLine,
+  invoiceReduction,
+  invoiceReductionLine,
   patientCreditEntry,
   paymentAllocation,
   receipt,
@@ -58,7 +64,8 @@ function invoiceCtes(s: ReportScope): SQL {
     where ${periodSql(column)} is not null`;
   const lines = (which: SQL) => sql`
     select v.*, l.position, l.service_id, l.doctor_member_id, l.gross_minor as gross,
-      l.total_minor as line_total
+      l.total_minor as line_total, l.treatment is not distinct from 'plan' as agreed,
+      sum(l.total_minor) filter (where l.treatment = 'plan') over (partition by v.id, v.sign) as fixed
     from inv v join ${invoiceLine} l on l.invoice_id = v.id where ${which}`;
   return sql`
     inv as materialized (
@@ -68,8 +75,9 @@ function invoiceCtes(s: ReportScope): SQL {
       from: sql`(${lines(sql`v.cuts`)})`,
       pool: sql`id, sign`,
       order: sql`position`,
-      weight: sql`line_total`,
-      total: sql`"cut_all" - total_minor`,
+      // The price of a plan's treatment was agreed: the invoice's own discount is on the others.
+      weight: sql`case when agreed then 0 else line_total end`,
+      total: sql`"cut_all" + coalesce(fixed, 0) - total_minor`,
       as: 'cut',
     })}),
     inv_net as (${sharedRows({
@@ -96,6 +104,7 @@ const BESIDE = sql`coalesce(r.rounding_base_minor, 0) + coalesce(r.exchange_base
  * `held`: taken for (or given back from) an invoice not issued at that time.
  */
 export function collectedCtes(s: ReportScope): SQL {
+  const doctor = sql`coalesce(pa.doctor_member_id, l.doctor_member_id) as doctor_member_id`;
   const signed = (column: SQL) =>
     sql`sum(case when l.direction = 'in' then ${column} else -${column} end)`;
   const credit = (sources: SQL) =>
@@ -120,6 +129,18 @@ export function collectedCtes(s: ReportScope): SQL {
       join days s on s.branch = i.branch_id
       where r.kind in ('deposit', 'refund') and ${periodSql(sql`i.issued_at`)} is not null
     ),
+    shifted as materialized (
+      select ${periodSql(sql`k.created_at`)} as p, ${dayOf(sql`k.created_at`)}, k.created_at as at,
+        ${reportRateSql(sql`k.created_at`)} as rate, k.id as reduction_id, i.branch_id, i.patient_id,
+        i.currency as cur, pa.id as allocation_id, pa.receipt_id, pa.invoice_id, pa.invoice_line_id,
+        pa.amount_minor as own, ${doctor}, l.service_id
+      from ${invoiceReduction} k
+      join ${invoice} i on i.id = k.invoice_id and ${withinSql(s, sql`k.created_at`)}
+      join days s on s.branch = i.branch_id
+      join ${paymentAllocation} pa on pa.reduction_id = k.id
+      join ${invoiceLine} l on l.id = pa.invoice_line_id
+      where ${periodSql(sql`k.created_at`)} is not null
+    ),
     needed as materialized (
       select * from taken
       union all
@@ -127,6 +148,13 @@ export function collectedCtes(s: ReportScope): SQL {
       select distinct null, null::date, o.id, o.kind, o.branch_id, o.patient_id, o.created_at,
         o.created_at, o.currency, o.rounding, null::numeric
       from opened o where not exists (select 1 from taken t where t.id = o.id)
+      union all
+      -- What came with it moved between lines in the period.
+      select null, null::date, r.id, r.kind, r.branch_id, r.patient_id, r.created_at, r.created_at,
+        r.currency, ${BESIDE}, null::numeric
+      from ${receipt} r where r.id in (select receipt_id from shifted)
+        and not exists (select 1 from taken t where t.id = r.id)
+        and not exists (select 1 from opened o where o.id = r.id)
     ),
     cash as materialized (
       select c.*, round(c.base * c.rate) as part from (
@@ -186,16 +214,16 @@ export function collectedCtes(s: ReportScope): SQL {
           where e.invoice_id = d.invoice_id and e.source = 'deposit_excess'), 0) as excess,
         coalesce((select sum(pa.amount_minor) from ${paymentAllocation} pa
           join facts f on f.id = pa.receipt_id and f.held and f.kind = 'deposit'
-          where pa.invoice_id = d.invoice_id), 0) as given
+          where pa.invoice_id = d.invoice_id and pa.reduction_id is null), 0) as given
       from settled d
     ),
     parts as (
       select f.p, f.day, f.rate, f.id as pool, f.id as doc_id, f.at, f.branch_id, f.patient_id,
         pa.id as allocation_id, pa.invoice_id, pa.invoice_line_id, pa.amount_minor as own,
-        l.doctor_member_id, l.service_id, i.currency as cur,
+        ${doctor}, l.service_id, i.currency as cur,
         abs(pa.amount_minor) * coalesce(ri.rate, 1) as weight, f.x as worth, f.applied as whole
       from facts f
-      join ${paymentAllocation} pa on pa.receipt_id = f.id
+      join ${paymentAllocation} pa on pa.receipt_id = f.id and pa.reduction_id is null
       join ${invoiceLine} l on l.id = pa.invoice_line_id
       join ${invoice} i on i.id = pa.invoice_id
       -- "coalesce": PostgreSQL would take the two for independent, expect no rows and look a year up
@@ -205,12 +233,12 @@ export function collectedCtes(s: ReportScope): SQL {
       where f.p is not null and not f.held
       union all
       select d.p, d.day, d.rate, d.invoice_id, f.id, d.at, d.branch_id, f.patient_id,
-        pa.id, pa.invoice_id, pa.invoice_line_id, pa.amount_minor, l.doctor_member_id, l.service_id,
+        pa.id, pa.invoice_id, pa.invoice_line_id, pa.amount_minor, ${doctor}, l.service_id,
         i.currency, pa.amount_minor * f.x / nullif(ri.applied_minor, 0),
         case when d.given = d.held_own then d.held_base
           else round(d.held_base * d.given / nullif(d.held_own, 0)) end, null
       from settled_all d
-      join ${paymentAllocation} pa on pa.invoice_id = d.invoice_id
+      join ${paymentAllocation} pa on pa.invoice_id = d.invoice_id and pa.reduction_id is null
       join ${invoiceLine} l on l.id = pa.invoice_line_id
       join ${invoice} i on i.id = pa.invoice_id
       join facts f on f.id = pa.receipt_id and f.held and f.kind = 'deposit'
@@ -228,8 +256,19 @@ export function collectedCtes(s: ReportScope): SQL {
     })}),
     priced as materialized (
       select p, day, pool, doc_id, at, branch_id, patient_id, allocation_id, invoice_id,
-        invoice_line_id, doctor_member_id, service_id, cur, own, base, round(base * rate) as val
+        invoice_line_id, doctor_member_id, service_id, cur, own, base, round(base * rate) as val,
+        false as is_pair
       from collected
+      union all
+      -- Both rows of a pair have the same amount, so they are worth the same and add up to nothing.
+      select m.p, m.day, m.reduction_id, m.receipt_id, m.at, m.branch_id, m.patient_id,
+        m.allocation_id, m.invoice_id, m.invoice_line_id, m.doctor_member_id, m.service_id, m.cur,
+        m.own, w.base, round(w.base * m.rate), true
+      from shifted m
+      join facts f on f.id = m.receipt_id
+      join ${receiptInvoice} ri on ri.receipt_id = m.receipt_id and ri.invoice_id = m.invoice_id
+      cross join lateral (select
+        round(f.x * m.own * coalesce(ri.rate, 1) / nullif(f.applied, 0)) as base) w
     ),
     got as materialized (
       select pool, sum(base) as base, sum(val) as val from priced group by pool
@@ -305,6 +344,19 @@ export function revenueEvents(s: ReportScope): SQL {
     select p, ${text(kind)} as kind, at, day, branch_id, doctor_member_id, service_id, 'invoice', id,
       patient_id, currency, ${own}, ${convertedSql(s, base, sql`rate`, own, sql`currency`)}
     from inv_net where ${only} and ${memberSql(s, sql`doctor_member_id`)}`;
+  const own = sql`-t.amount_minor`;
+  const base = sql`-t.base_minor`;
+  const reduced = sql`
+    select ${periodSql(sql`k.created_at`)} as p, 'issued' as kind, k.created_at as at,
+      ${dayOf(sql`k.created_at`)}, i.branch_id, l.doctor_member_id, l.service_id, 'invoice', i.id,
+      i.patient_id, i.currency, ${own},
+      ${convertedSql(s, base, reportRateSql(sql`i.issued_at`), own, sql`i.currency`)}
+    from ${invoiceReduction} k
+    join ${invoice} i on i.id = k.invoice_id and ${withinSql(s, sql`k.created_at`)}
+    join days s on s.branch = i.branch_id
+    join ${invoiceReductionLine} t on t.reduction_id = k.id
+    join ${invoiceLine} l on l.id = t.invoice_line_id
+    where ${periodSql(sql`k.created_at`)} is not null and ${memberSql(s, sql`l.doctor_member_id`)}`;
   const cutBase = sql`(case when base_total_minor is not null then off / base_rate end)`;
   const all = s.memberIds.length === 0;
   const parts = all
@@ -321,6 +373,7 @@ export function revenueEvents(s: ReportScope): SQL {
     listed (p, kind, at, day, branch_id, doctor_id, service_id, doc, doc_id, patient_id, cur, own, val)
       as (
       ${invoiceEvent('issued', sql`sign * net`, sql`sign * base`, sql`true`)}
+      union all ${reduced}
       union all ${invoiceEvent('voided', sql`net`, sql`base`, sql`sign < 0`)}
       union all ${invoiceEvent('discounts', sql`sign * off`, sql`sign * ${cutBase}`, sql`off <> 0`)}
       union all

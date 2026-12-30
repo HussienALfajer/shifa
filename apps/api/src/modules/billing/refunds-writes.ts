@@ -45,15 +45,16 @@ async function takeBack(
   scope: RequestScope,
   row: InvoiceRow,
   receiptId: string,
-  amount: bigint,
+  { paidDrop: amount, from }: Pick<RefundPlan, 'paidDrop' | 'from'>,
 ): Promise<void> {
   const held = await heldOnLines(tx, row.id);
   const back: Allocated[] = [];
+  const of = from ?? (await linesOf(tx, [row.id])).reverse().map(({ id }) => ({ id, amount }));
   let left = amount;
-  for (const { id: lineId } of (await linesOf(tx, [row.id])).reverse()) {
-    for (const { doctor, amount: take } of takeFrom(held.get(lineId) ?? [], left)) {
-      back.push({ invoiceId: row.id, lineId, doctor, amount: -take });
-      left -= take;
+  for (const { id: lineId, amount: most } of of) {
+    for (const part of takeFrom(held.get(lineId) ?? [], most < left ? most : left)) {
+      back.push({ invoiceId: row.id, lineId, doctor: part.doctor, amount: -part.amount });
+      left -= part.amount;
     }
   }
   await writeAllocations(tx, { tenantId: scope.tenantId, receiptId }, back);
@@ -158,7 +159,7 @@ export async function writeRefund(
     });
     // The invoice guard takes the fall in what it has paid from this refund (savepoints too).
     await tx.execute(markRefund(receiptId));
-    if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan.paidDrop);
+    if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan);
     const paid = row.paidMinor - plan.paidDrop;
     let state = row.state;
     if (row.state !== 'draft') {

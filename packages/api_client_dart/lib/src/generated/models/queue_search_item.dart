@@ -50,6 +50,7 @@ class QueueSearchItem {
     required this.ticketNumber,
     required this.type,
     this.invoice,
+    this.invoices,
     this.similar,
     this.visit,
   });
@@ -80,6 +81,8 @@ class QueueSearchItem {
   final DateTime? inRoomSince;
   @JsonKey(includeIfNull: false)
   final QueueEntryInvoice? invoice;
+  @JsonKey(includeIfNull: false)
+  final List<QueueEntryInvoice>? invoices;
   final List<QueueMark> marks;
   @JsonKey(includeIfNull: true)
   final DateTime? noShowAt;

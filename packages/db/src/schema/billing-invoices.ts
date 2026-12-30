@@ -87,10 +87,6 @@ export const BILLING_COMMAND_KINDS = [
   // Many services of the price list at once, their target the clinic (B-02-02)
   'treatments_pick',
   'prices_set',
-  // Dental plans (B-02-07), their target the plan or the row of the review list
-  'plan_agreement',
-  'plan_stop',
-  'review_end',
 ] as const;
 
 const tenantId = () =>

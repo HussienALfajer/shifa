@@ -145,6 +145,9 @@ export function draftFor(target: DraftTarget, local: LocalBilling): Invoice {
     payments: [],
     plan: null,
     voided: null,
+    reductions: [],
+    due: money(currency, 0n),
+    planName: null,
     replacesId: null,
     openBalanceElsewhere: [],
     patientCredit: local.creditOf(target.patient.id),
@@ -230,6 +233,7 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
       labCost: null,
       doctorMemberId: inv.doctor.memberId,
       addedByMemberId: held?.addedByMemberId ?? null,
+      treatment: held?.treatment ?? null,
     });
   }
   let discount = edit.discount === undefined ? discountOf(inv.discount) : discountOf(edit.discount);
@@ -269,6 +273,7 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
       balance: money(currency, totals.total),
       baseTotal: baseTotal === null ? null : money(base, baseTotal.minor),
     },
+    due: money(currency, totals.total),
     equivalents: {
       items: eq.items.map((m) => money(m.currency, m.minor)),
       ratesAt: eq.ratesAt?.toISOString() ?? null,

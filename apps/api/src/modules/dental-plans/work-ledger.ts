@@ -37,6 +37,8 @@ export interface LedgerFacts {
   readonly invoices: ReadonlyMap<string, HeldInvoice>;
   readonly charges: readonly ChargeRow[];
   readonly reviews: readonly ReviewRow[];
+  /** The charges whose tooth is gone and that a member left as they are. */
+  readonly left: ReadonlySet<string>;
   readonly itemOf: (id: string) => KeptItem | undefined;
 }
 export type LedgerWork = Pick<DoneRow, 'id' | 'planItemId' | 'commandId' | 'doneOn'>;
@@ -181,6 +183,7 @@ export class WorkLedger {
   /** What was agreed to and is not done: whether the chart still lets it be done (criterion 15). */
   async agreedLeft(charge: ChargeRow, impossible: boolean, day: string): Promise<void> {
     const branchId = this.#facts.invoices.get(charge.invoiceId)?.branchId;
+    if (this.#facts.left.has(charge.id)) return;
     const now = { cause: 'impossible', units: charge.units, day } as const;
     await this.#review(
       { chargeId: charge.id },

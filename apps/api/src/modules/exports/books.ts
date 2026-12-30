@@ -162,6 +162,7 @@ export const BOOKS: readonly Book[] = [
       money('subtotal', 'قبل الحسم'),
       money('discount', 'الحسم'),
       money('total', 'المجموع'),
+      money('reduced', 'التخفيض'),
       money('paid', 'المدفوع'),
       code('void_reason', 'سبب الإلغاء', 'invoice.void_reason_code'),
     ],
@@ -169,7 +170,8 @@ export const BOOKS: readonly Book[] = [
       select ${FROM_PATIENT}, ${numbered('i')}, ${iso('i.issued_at', 'issued_at')},
              b.time_zone as zone, m.display_name as doctor, b.name as branch, i.state, i.currency,
              i.subtotal_minor::text as subtotal, i.discount_minor::text as discount,
-             i.total_minor::text as total, i.paid_minor::text as paid,
+             i.total_minor::text as total, i.reduced_minor::text as reduced,
+             i.paid_minor::text as paid,
              i.void_reason_code as void_reason,
              (select string_agg(l.name, '، ' order by l.position)
                 from invoice_line l

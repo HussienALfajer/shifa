@@ -20,13 +20,16 @@ export {
   PLAN_CURRENCIES_PORT,
   type PlanCurrenciesPort,
 } from './dental-price-list.ts';
+export { assertMayRefund } from './excess-back.ts';
 export {
   assertBillingDevice,
   readReach,
   visibleInvoiceCharts,
   writeReach,
 } from './invoice-access.ts';
-export { invoiceViews, memberNames, numberText, userNames } from './invoices-store.ts';
+export { assertPriced } from './invoice-checks.ts';
+export { type Reducing, reduceInvoice, reductionsBy } from './invoice-reduce.ts';
+export { dueOf, invoiceViews, memberNames, numberText, userNames } from './invoices-store.ts';
 export { heldBillingCommand } from './invoices-writes.ts';
 export {
   type OfflineBillingResult,
@@ -58,7 +61,9 @@ export {
 } from './payout-drawer.ts';
 export {
   type InvoiceBrief,
+  type InvoiceHead,
   invoiceBriefs,
+  invoiceHeads,
   type LineMoney,
   lineMoneyOf,
   overdueTogether,
@@ -75,6 +80,7 @@ export {
   UNIT_SERIES,
 } from './rate-series.ts';
 export { receiptNumber } from './receipts-store.ts';
+export { type CutInvoice, cutAmounts, cutInvoices } from './reduction-plan.ts';
 export { afterCount } from './sessions-late.ts';
 export { billingValues } from './settings-store.ts';
 export { type ShownPrice, shownPrices } from './shown-prices.ts';

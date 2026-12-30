@@ -19,7 +19,9 @@ enum PatientMovementKind {
   @JsonValue('void')
   valueVoid('void'),
   @JsonValue('credit_applied')
-  creditApplied('credit_applied');
+  creditApplied('credit_applied'),
+  @JsonValue('reduction')
+  reduction('reduction');
 
   const PatientMovementKind(this.json);
 

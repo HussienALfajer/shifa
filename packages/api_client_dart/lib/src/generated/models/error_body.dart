@@ -35,6 +35,7 @@ import 'refund_cap.dart';
 import 'reply_handled.dart';
 import 'report_draft.dart';
 import 'request_handled.dart';
+import 'review_ended.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -116,6 +117,7 @@ class ErrorBody {
     this.replyHandled,
     this.reportDraft,
     this.requestHandled,
+    this.reviewEnded,
     this.rows,
     this.savedSections,
     this.serviceCode,
@@ -260,6 +262,8 @@ class ErrorBody {
   final ReportDraft? reportDraft;
   @JsonKey(includeIfNull: false)
   final RequestHandled? requestHandled;
+  @JsonKey(includeIfNull: false)
+  final ReviewEnded? reviewEnded;
   @JsonKey(includeIfNull: false)
   final int? rows;
   @JsonKey(includeIfNull: false)

@@ -128,6 +128,25 @@ export async function planToCharge(
   if (chart.state !== 'active' && !heldBefore) throw new ApiError(409, 'patient_archived');
   return { row, chart };
 }
+/** The same for what comes off its invoices again: `billing.void` in its branch. */
+export async function planToReduce(
+  tx: Tx,
+  who: ClinicalWho,
+  id: string,
+  { heldBefore }: { readonly heldBefore: boolean },
+): Promise<HeldPlan> {
+  const row = await holdPlan(tx, id);
+  await readReach(tx, who, row);
+  assertReduces(who, row.branchId);
+  await assertBillingDevice(tx, who);
+  const chart = await chartOfPlan(tx, who, row);
+  if (chart.state !== 'active' && !heldBefore) throw new ApiError(409, 'patient_archived');
+  return { row, chart };
+}
+export function assertReduces(who: ClinicalWho, branchId: string): void {
+  if (who.permissions.holdsIn(who.principal, 'billing.void', branchId)) return;
+  throw new ApiError(403, 'forbidden');
+}
 export async function planAccountOf(tx: Tx, who: ClinicalWho, id: string): Promise<HeldPlan> {
   const row = await findPlan(tx, id);
   if (!row) throw new NotFoundException();

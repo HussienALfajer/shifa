@@ -151,6 +151,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   requestHandled: json['requestHandled'] == null
       ? null
       : RequestHandled.fromJson(json['requestHandled'] as Map<String, dynamic>),
+  reviewEnded: json['reviewEnded'] == null
+      ? null
+      : ReviewEnded.fromJson(json['reviewEnded'] as Map<String, dynamic>),
   rows: (json['rows'] as num?)?.toInt(),
   savedSections: (json['savedSections'] as List<dynamic>?)
       ?.map((e) => VisitSection.fromJson(e as Map<String, dynamic>))
@@ -253,6 +256,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'replyHandled': ?instance.replyHandled,
   'reportDraft': ?instance.reportDraft,
   'requestHandled': ?instance.requestHandled,
+  'reviewEnded': ?instance.reviewEnded,
   'rows': ?instance.rows,
   'savedSections': ?instance.savedSections,
   'serviceCode': ?instance.serviceCode,
@@ -562,6 +566,13 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.itemNotAccepted: 'item_not_accepted',
   ErrorCode.itemBooked: 'item_booked',
   ErrorCode.alreadyHandled: 'already_handled',
+  ErrorCode.itemCharged: 'item_charged',
+  ErrorCode.lineOfPlan: 'line_of_plan',
+  ErrorCode.hasReductions: 'has_reductions',
+  ErrorCode.draftExists: 'draft_exists',
+  ErrorCode.refundForbidden: 'refund_forbidden',
+  ErrorCode.doesNotAddUp: 'does_not_add_up',
+  ErrorCode.ended: 'ended',
   ErrorCode.currencyInUse: 'currency_in_use',
   ErrorCode.sessionEnded: 'session_ended',
   ErrorCode.appTooOld: 'app_too_old',

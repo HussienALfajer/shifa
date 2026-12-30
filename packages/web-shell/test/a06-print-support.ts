@@ -123,6 +123,7 @@ export function invoicePrint(extra: Partial<InvoicePrint> = {}): InvoicePrint {
       balance: m('USD', '22000'),
       baseTotal: m('USD', '42000'),
     },
+    reduced: null,
     equivalents: { items: [m('SYP', '3195500'), m('TRY', '919600')], ratesAt: at('09:05') },
     plan: {
       id: ID(64),

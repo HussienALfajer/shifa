@@ -22,7 +22,7 @@ import {
   WEEK,
   workIn,
 } from './charge-support.ts';
-import { item, made, offered, planNow, said, setPrice } from './support.ts';
+import { item, made, offered, planNow, refusal, said, setPrice } from './support.ts';
 
 let w: ChargeWorld;
 let me: string;
@@ -79,7 +79,8 @@ describe('a treatment of a plan (criteria 1, 2)', () => {
     const work = await atWork(w, patientId, w.dentist);
     const sent = await work.doneSent(records[0] ?? '', 46, { ask: true });
     const first = await work.charged(sent);
-    const { ask: _, ...old } = sent;
+    const { ask, ...old } = sent;
+    expect(ask).toBe(true);
     expect(await work.charged(old)).toEqual(first);
     expect(await chargeRows(tenantId(), itemOf(plan))).toHaveLength(1);
     expect((await onlyInvoice(w, work.visitId)).lines).toHaveLength(1);
@@ -167,7 +168,13 @@ describe('work of no plan (criterion 6)', () => {
     expect(treatments).toEqual([
       {
         ...{ planItemId: null, planName: null, serviceId: w.service.filling_two },
-        ...{ name: expect.any(String), teeth: [24], count: 1, planned: null, accepted: null },
+        ...{
+          name: expect.any(String) as unknown,
+          teeth: [24],
+          count: 1,
+          planned: null,
+          accepted: null,
+        },
         inAgreement: false,
         unitPrice: { currency: 'SYP', minor: '100000' },
         amount: { currency: 'SYP', minor: '100000' },
@@ -330,7 +337,7 @@ describe('reception’s draft with a treatment on it (criterion 3)', () => {
     const inv = await onlyInvoice(w, work.visitId);
     const visit = { serviceId: w.money.services.visit, quantity: 1 };
     const res = await putOf(w.money, inv, { lines: [visit] }, w.accountant.cookie);
-    expect([res.statusCode, res.json().error.code]).toEqual([409, 'line_of_plan']);
+    expect(refusal(res)).toEqual([409, 'line_of_plan']);
     const [line] = inv.lines;
     const more = await putOf(
       w.money,

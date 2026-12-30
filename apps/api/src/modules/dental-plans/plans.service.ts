@@ -25,10 +25,10 @@ import { holdMouth } from '../patients/index.ts';
 import { planWriter } from './plan-access.ts';
 import { type AskedDraft, type At, checkedDraft, conflict, type DraftOn } from './plan-checks.ts';
 import type { Draft } from './plan-draft.ts';
-import { reconciled } from './plan-lines.ts';
 import { ChartPlans } from './plan-state.ts';
-import { PlanWrites, type Writing } from './plan-writes.ts';
-import { changeItems, changePlan, findPlan, insertPlan } from './plans-store.ts';
+import { assertStoppable, stopWhole, takeOff } from './plan-stopping.ts';
+import { PlanWrites } from './plan-writes.ts';
+import { changePlan, findPlan, insertPlan } from './plans-store.ts';
 
 const inItems: At = (i, field) => ['body.items', i, ...(field ? [field] : [])].join('.');
 const inRecords: At = (i, field) => ['body.records', i, ...(field ? [field] : [])].join('.');
@@ -171,51 +171,16 @@ export class PlansService {
     requestId: string,
   ): Promise<DentalPlan> {
     return this.writes.change(who, { id, requestId, what: 'stop', body }, async (w) => {
-      const { row, draft, offer } = w.now.kept;
       const { items, reason } = body;
       // What an invoice has is stopped with it («إيقاف وتخفيض الفاتورة»).
       const charged = w.now.kept.items
         .filter((i) => i.charged !== null && i.doneOn === null && (items?.includes(i.id) ?? true))
         .map((i) => i.id);
       if (charged.length > 0) throw conflict('item_charged', { itemIds: charged });
-      if (items) return this.#takeOff(w, items, reason);
-      await changePlan(
-        w.tx,
-        row,
-        w.at,
-        {
-          ...{ stoppedAt: w.at, stoppedBy: who.scope.userId, stopReason: reason },
-          draft: offer ? null : draft,
-        },
-        { answers: true },
-      );
-      return { event: 'dental.plan_stopped', data: { version: row.version + 1, whole: true } };
+      const stopping = { tx: w.tx, at: w.at, userId: who.scope.userId, reason };
+      if (items) assertStoppable(w.now, items);
+      const data = await (items ? takeOff(stopping, w.now, items) : stopWhole(stopping, w.now));
+      return { event: 'dental.plan_stopped', data };
     });
-  }
-
-  async #takeOff({ tx, who, now, at }: Writing, ids: readonly string[], reason: string) {
-    const { row, items, draft } = now.kept;
-    const asked = ids.map((id) => {
-      const item = items.find((i) => i.id === id && i.droppedAt === null);
-      if (!item) throw new NotFoundException();
-      return item;
-    });
-    const done = asked.filter((i) => i.doneOn !== null).map((i) => i.id);
-    if (done.length > 0) throw conflict('item_done', { itemIds: done });
-    if (asked.some((i) => i.cancelledAt !== null)) throw new ApiError(409, 'stale');
-    const gone = { cancelledAt: at, cancelledBy: who.scope.userId, cancelReason: reason };
-    await changeItems(tx, row.id, ids, gone);
-    const after = items.map((i) => (ids.includes(i.id) ? { ...i, ...gone } : i));
-    const left = reconciled(draft, items, after);
-    await changePlan(tx, row, at, { draft: left }, { answers: true });
-    return {
-      event: 'dental.plan_stopped' as const,
-      data: {
-        ...{ version: row.version + 1, whole: false, treatments: ids.length },
-        treatmentIds: ids.slice(0, AUDITED),
-      },
-    };
   }
 }
-/** The most ids an audit row names: it holds 1 kB. */
-const AUDITED = 15;

@@ -1,4 +1,4 @@
--- B-02-07 (expand): row security, grants and guards of what 20261230034011_b02_charging added. Runs
+-- B-02-07 (expand): row security, grants and guards of what 20261230044542_b02_charging added. Runs
 -- as shifa_owner, which is NOBYPASSRLS; the triggers run as the caller, under its row security. That
 -- migration adds tables and columns (nullable, or a constant default: no row is rewritten), makes the
 -- two unique indexes of a draft wider by its currency, and widens word checks.
@@ -7,6 +7,7 @@
 --   of a charge only fall; its line is a treatment's line of its invoice.
 -- * invoice_line_doctor, invoice_reduction, invoice_reduction_line (tenant, append-only): read and
 --   add only, whoever runs it.
+-- * installment_plan: what was paid before the plan falls with the rest when its invoice is reduced.
 -- * invoice_guard (replaces 20261213235235's): what an issued invoice asks for is its total less
 --   what was reduced; `reduced_minor` is always the sum of its reductions and never falls.
 -- * payment_allocation_sign (replaces 20261224120556's): the rows that a reduction moves between the
@@ -73,6 +74,8 @@ REVOKE ALL ON "invoice_line_doctor" FROM shifa_app, shifa_auth, shifa_platform, 
 --> statement-breakpoint
 GRANT SELECT, INSERT
   ON "invoice_line_doctor" TO shifa_app;
+--> statement-breakpoint
+GRANT UPDATE ("paid_before_minor") ON "installment_plan" TO shifa_app;
 --> statement-breakpoint
 CREATE POLICY invoice_line_doctor_tenant_isolation ON "invoice_line_doctor"
   USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());

@@ -109,14 +109,25 @@ export type PlanAccount = z.infer<typeof PlanAccount>;
 
 /** What the preview was worked from. */
 export const StopVersions = z
-  .strictObject({
+  .object({
     plan: z.int().min(1),
-    invoices: z
-      .array(z.strictObject({ id: z.uuid(), version: z.int().min(0) }).meta({ id: 'StopInvoice' }))
-      .max(PLAN_LIMITS.items * 2),
+    invoices: z.array(
+      z.object({ id: z.uuid(), version: z.int().min(0) }).meta({ id: 'StopInvoice' }),
+    ),
   })
   .meta({ id: 'StopVersions' });
 export type StopVersions = z.infer<typeof StopVersions>;
+/** As the preview said them. */
+export const StopVersionsInput = z
+  .strictObject({
+    plan: z.int().min(1),
+    invoices: z
+      .array(
+        z.strictObject({ id: z.uuid(), version: z.int().min(0) }).meta({ id: 'StopInvoiceInput' }),
+      )
+      .max(PLAN_LIMITS.items * 2),
+  })
+  .meta({ id: 'StopVersionsInput' });
 /** Empty `itemIds`: the whole plan. */
 export const StopPreviewRequest = z
   .strictObject({ itemIds: Ids })
@@ -165,7 +176,7 @@ export type StopPreview = z.infer<typeof StopPreview>;
 export const StopChargedRequest = z
   .strictObject({
     commandId: z.uuid(),
-    versions: StopVersions,
+    versions: StopVersionsInput,
     /** Empty: the whole plan. */
     itemIds: Ids,
     reason: Reason,
@@ -181,7 +192,7 @@ export const PlanStoppedCharged = z
     desk: DeskPlan.nullable(),
     /** One for each invoice. */
     reductions: z.array(InvoiceReduction),
-    /** The money given back or credited, one for each currency. */
+    /** The money given back or credited, one for each invoice that had more than stays on it. */
     receipts: z.array(Receipt),
   })
   .meta({ id: 'PlanStoppedCharged' });
@@ -251,31 +262,50 @@ export const ReviewsQuery = z
 export type ReviewsQuery = z.infer<typeof ReviewsQuery>;
 export const ReviewParams = z.object({ id: z.uuid() }).meta({ id: 'ReviewParams' });
 /** `price`: of all the row's units, in minor units of the treatment's currency. */
+const EndByCharge = z.strictObject({
+  commandId: z.uuid(),
+  how: z.literal('charge'),
+  serviceId: z.uuid(),
+  price: AmountMinor.refine((s) => s.length <= 12),
+});
+const EndByReduction = z.strictObject({
+  commandId: z.uuid(),
+  how: z.literal('reduce'),
+  reason: Reason,
+  /** Null: nothing was paid above what stays; else 409 `stale`. */
+  excessAs: ExcessAs.nullable(),
+});
+const EndByLeaving = z.strictObject({
+  commandId: z.uuid(),
+  how: z.literal('leave'),
+  reason: Reason,
+});
+const endBy = { charge: EndByCharge, reduce: EndByReduction, leave: EndByLeaving } as const;
+export type EndReviewRequest =
+  | z.infer<typeof EndByCharge>
+  | z.infer<typeof EndByReduction>
+  | z.infer<typeof EndByLeaving>;
+/*
+ * On the wire one object, its fields per `how` (checked by the refinement), as `OfflineChange`: the
+ * Dart client's generator models no `oneOf`. Parsing yields the typed union above.
+ */
 export const EndReviewRequest = z
-  .discriminatedUnion('how', [
-    z
-      .strictObject({
-        commandId: z.uuid(),
-        how: z.literal('charge'),
-        serviceId: z.uuid(),
-        price: AmountMinor.refine((s) => s.length <= 12),
-      })
-      .meta({ id: 'EndReviewCharge' }),
-    z
-      .strictObject({
-        commandId: z.uuid(),
-        how: z.literal('reduce'),
-        reason: Reason,
-        /** Null: nothing was paid above what stays; else 409 `stale`. */
-        excessAs: ExcessAs.nullable(),
-      })
-      .meta({ id: 'EndReviewReduce' }),
-    z
-      .strictObject({ commandId: z.uuid(), how: z.literal('leave'), reason: Reason })
-      .meta({ id: 'EndReviewLeave' }),
-  ])
-  .meta({ id: 'EndReviewRequest' });
-export type EndReviewRequest = z.infer<typeof EndReviewRequest>;
+  .strictObject({
+    commandId: z.uuid(),
+    how: ReviewAction,
+    /** With `charge`. */
+    serviceId: z.uuid().optional(),
+    price: AmountMinor.optional(),
+    /** With `reduce` and `leave`. */
+    reason: Reason.optional(),
+    /** With `reduce`. */
+    excessAs: ExcessAs.nullable().optional(),
+  })
+  .superRefine((body, ctx) => {
+    const { error } = endBy[body.how].safeParse(body);
+    for (const issue of error?.issues ?? []) ctx.addIssue({ ...issue });
+  })
+  .meta({ id: 'EndReviewRequest' }) as unknown as z.ZodType<EndReviewRequest>;
 export const ReviewDone = z
   .object({
     ended: ReviewEnded,
@@ -297,7 +327,9 @@ export const billingPlanAgreement = defineContract({
   path: '/billing/plans/:id/agreement',
   summary: 'Charge accepted treatments now, to be paid in installments: one invoice per currency',
   // 400 `does_not_add_up` with `difference`, `past_due_date`; 409 `item_charged` and
-  // `item_not_accepted` with `itemIds`, `stale`, `plan_stopped`, `currency_off`, `command_id_taken`.
+  // `item_not_accepted` with `itemIds`, `stale`, `plan_stopped`, `currency_off`, `invoice_full` (more
+  // lines in a currency than an invoice holds), `patient_archived`, `command_id_taken`; 403
+  // `device_required`.
   request: { params: PlanParams, body: AgreementRequest },
   responses: { 200: PlanAgreed, ...failed },
 });
@@ -316,7 +348,8 @@ export const billingPlanStopPreview = defineContract({
   method: 'POST',
   path: '/billing/plans/:id/stop/preview',
   summary: 'What stopping treatments would do to the invoices and the installments; writes nothing',
-  // 409 `item_done` with `itemIds`, `plan_stopped`.
+  // 409 `item_done` with `itemIds`, `plan_stopped`, `patient_archived`; 404 also for an item that is
+  // not of the plan.
   request: { params: PlanParams, body: StopPreviewRequest },
   responses: { 200: StopPreview, ...failed },
 });
@@ -328,7 +361,7 @@ export const billingPlanStop = defineContract({
   summary: 'Stop the plan or take treatments off it, reducing the invoices they are on, in one act',
   // 409 `stale` (a payment or a save came since the preview, or `excessAs` does not fit), `item_done`
   // with `itemIds`, `plan_stopped`, `no_open_session`, `drawer_short`, `no_rate_today`,
-  // `command_id_taken`; 403 `refund_forbidden`.
+  // `patient_archived`, `command_id_taken`; 403 `refund_forbidden`, `device_required`.
   request: { params: PlanParams, body: StopChargedRequest },
   responses: { 200: PlanStoppedCharged, ...failed },
 });
@@ -349,8 +382,9 @@ export const billingReviewEnd = defineContract({
   method: 'POST',
   path: '/billing/reviews/:id/end',
   summary: 'End a row: charge the treatment, reduce its invoice, or leave it with a reason',
-  // 409 `ended` with `reviewEnded`, `stale`, `no_open_session`, `command_id_taken`; 403 `forbidden`
-  // for an end that is not in `allowed`, `refund_forbidden`, `discount_above_limit`; 400 `no_price`.
+  // 409 `ended` with `reviewEnded`, `stale`, `no_open_session`, `drawer_short`, `no_rate_today`,
+  // `invoice_full`, `patient_archived`, `command_id_taken`; 403 `forbidden` for an end that is not in
+  // `allowed`, `refund_forbidden`, `discount_above_limit`, `device_required`; 400 `no_price`.
   request: { params: ReviewParams, body: EndReviewRequest },
   responses: { 200: ReviewDone, ...failed },
 });

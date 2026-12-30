@@ -18,6 +18,7 @@ class DeskItem {
   const DeskItem({
     required this.appointment,
     required this.area,
+    required this.charged,
     required this.choice,
     required this.doneOn,
     required this.id,
@@ -27,6 +28,7 @@ class DeskItem {
     required this.phase,
     required this.state,
     required this.teeth,
+    required this.unaccepted,
     this.before,
     this.net,
   });
@@ -40,6 +42,7 @@ class DeskItem {
   final MouthArea? area;
   @JsonKey(includeIfNull: false)
   final Money? before;
+  final bool charged;
   @JsonKey(includeIfNull: true)
   final PlanChoice? choice;
   @JsonKey(includeIfNull: true)
@@ -54,6 +57,7 @@ class DeskItem {
   final int phase;
   final PlanItemState state;
   final List<ToothNumber> teeth;
+  final bool unaccepted;
 
   Map<String, Object?> toJson() => _$DeskItemToJson(this);
 }

@@ -113,3 +113,40 @@ export function takeFrom(parts: readonly HeldPart[], amount: bigint): HeldPart[]
   }
   return taken;
 }
+
+/** What a line holds of one receipt, for one doctor. */
+export interface HeldOf extends HeldPart {
+  readonly receiptId: string;
+}
+/**
+ * What each line of the invoice holds by the receipt it came with, the latest first: a refund took the
+ * latest of its doctor's, and a reduction what it names.
+ */
+export async function heldByReceipt(tx: Tx, invoiceId: string): Promise<Map<string, HeldOf[]>> {
+  const rows = await tx
+    .select()
+    .from(paymentAllocation)
+    .where(eq(paymentAllocation.invoiceId, invoiceId))
+    .orderBy(paymentAllocation.id);
+  const held = new Map<string, HeldOf[]>();
+  for (const row of rows) {
+    const { invoiceLineId: lineId, doctorMemberId: doctor, receiptId, reductionId } = row;
+    const parts = held.get(lineId) ?? [];
+    if (row.amountMinor > 0n) {
+      held.set(lineId, [{ receiptId, doctor, amount: row.amountMinor }, ...parts]);
+      continue;
+    }
+    let left = -row.amountMinor;
+    const after = parts.map((part) => {
+      const isOf = part.doctor === doctor && (!reductionId || part.receiptId === receiptId);
+      const take = !isOf ? 0n : part.amount < left ? part.amount : left;
+      left -= take;
+      return { ...part, amount: part.amount - take };
+    });
+    held.set(
+      lineId,
+      after.filter((p) => p.amount > 0n),
+    );
+  }
+  return held;
+}

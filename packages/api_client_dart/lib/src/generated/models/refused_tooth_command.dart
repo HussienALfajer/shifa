@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'consent_standing.dart';
+import 'tooth_charge_option.dart';
 import 'tooth_impossible.dart';
 import 'tooth_number.dart';
 import 'tooth_refusal_code.dart';
@@ -19,6 +21,8 @@ class RefusedToothCommand {
     required this.recordIds,
     required this.teeth,
     required this.tooth,
+    this.consent,
+    this.treatments,
   });
 
   factory RefusedToothCommand.fromJson(Map<String, Object?> json) =>
@@ -26,12 +30,16 @@ class RefusedToothCommand {
 
   final ToothRefusalCode code;
   final String commandId;
+  @JsonKey(includeIfNull: false)
+  final ConsentStanding? consent;
   @JsonKey(includeIfNull: true)
   final ToothImpossible? reason;
   final List<String> recordIds;
   final List<dynamic> teeth;
   @JsonKey(includeIfNull: true)
   final ToothNumber? tooth;
+  @JsonKey(includeIfNull: false)
+  final List<ToothChargeOption>? treatments;
 
   Map<String, Object?> toJson() => _$RefusedToothCommandToJson(this);
 }

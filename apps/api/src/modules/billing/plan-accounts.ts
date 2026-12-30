@@ -85,6 +85,24 @@ async function daysIn(tx: Tx, ids: readonly string[], clock: Clock): Promise<Map
   return days;
 }
 
+export interface InvoiceHead
+  extends Pick<InvoiceRow, 'id' | 'patientId' | 'branchId' | 'state' | 'currency'> {
+  readonly number: string | null;
+}
+/** Whose they are and how they stand, for what charges on them. */
+export async function invoiceHeads(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, InvoiceHead>> {
+  if (ids.length === 0) return new Map();
+  const { id, patientId, branchId, state, currency, number, numberYear } = invoice;
+  const rows = await tx
+    .select({ id, patientId, branchId, state, currency, number, numberYear })
+    .from(invoice)
+    .where(inArray(id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, { ...r, number: numberText(r) }]));
+}
+
 export interface InvoiceBrief extends Omit<PlanInvoice, 'kind'> {
   readonly currency: Currency;
   readonly overdue: OverdueAmount | null;

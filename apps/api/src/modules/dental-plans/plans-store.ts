@@ -131,17 +131,30 @@ export async function plansByIds(tx: Tx, ids: readonly string[]): Promise<Map<st
 
 /** The offered treatments with these ids, by id. */
 export async function itemsById(tx: Tx, ids: readonly string[]): Promise<Map<string, KeptItem>> {
+  return new Map([...(await plansOfItems(tx, ids))].map(([id, { item }]) => [id, item]));
+}
+
+/** The same with the plan each is of. */
+export async function plansOfItems(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, { readonly plan: KeptPlan; readonly item: KeptItem }>> {
   if (ids.length === 0) return new Map();
-  const rows = await tx
+  const found = await tx
     .selectDistinct({ planId: dentalPlanItem.planId })
     .from(dentalPlanItem)
     .where(inArray(dentalPlanItem.id, [...ids]));
   const plans = await plansByIds(
     tx,
-    rows.map((r) => r.planId),
+    found.map((r) => r.planId),
   );
-  const items = [...plans.values()].flatMap((p) => p.items);
-  return new Map(items.filter((i) => ids.includes(i.id)).map((i) => [i.id, i]));
+  return new Map(
+    [...plans.values()].flatMap((plan) =>
+      plan.items
+        .filter((i) => ids.includes(i.id))
+        .map((item) => [item.id, { plan, item }] as const),
+    ),
+  );
 }
 
 /** What was ever offered of a plan, and the last word on each treatment under each offer. */

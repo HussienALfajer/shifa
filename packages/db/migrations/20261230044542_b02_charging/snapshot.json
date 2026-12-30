@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "be93ebf6-0d6f-4d9f-9a5f-c27e33824db5",
+  "id": "b948daa5-1a81-47f1-b1b0-cabb6718f063",
   "prevIds": [
     "31dbcef3-3ddf-4724-b981-f6a3111bc015"
   ],
@@ -1391,24 +1391,6 @@
         "n|col|public.invoice_line.treatment",
         "n|col|public.invoice_line.rate_id"
       ]
-    },
-    {
-      "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "billing_command"
-      ],
-      "writes": [
-        "s|ck|public.billing_command.billing_command_kind_check"
-      ],
-      "reads": [
-        "n|tbl|public.billing_command",
-        "n|sch|public",
-        "n|col|public.billing_command.kind",
-        "e|col|public.billing_command.kind"
-      ],
-      "sqlHash": "b4aa0581813e9bc4"
     },
     {
       "statementType": "alter_check",
@@ -4317,13 +4299,6 @@
             "opclass": null
           }
         ]
-      }
-    },
-    {
-      "op": "alter",
-      "key": "checks\u0000[\"public\",\"billing_command\",\"billing_command_kind_check\"]",
-      "set": {
-        "value": "\"kind\" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund', 'expense', 'safe_deposit', 'float_adjustment', 'treatments_pick', 'prices_set', 'plan_agreement', 'plan_stop', 'review_end')"
       }
     },
     {

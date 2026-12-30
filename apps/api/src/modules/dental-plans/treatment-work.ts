@@ -49,6 +49,7 @@ import {
   type DoneRow,
   insertWork,
   type KeptWork,
+  leftCharges,
   openReviewsOf,
   WAITS,
   worksOf,
@@ -90,6 +91,8 @@ export class TreatmentWorks implements TreatmentWorkPort {
       doneIds: works.map((w) => w.row.id),
       chargeIds: charges.map((c) => c.id),
     });
+    const agreed = charges.filter((c) => c.by === 'agreement').map((c) => c.id);
+    const left = await leftCharges(tx, agreed);
     const invoices = await holdInvoices(
       tx,
       { id, appointmentId },
@@ -99,7 +102,7 @@ export class TreatmentWorks implements TreatmentWorkPort {
     const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
     return new RequestWork(tx, this.clock, visit, {
       ...{ plans, today, listed, works },
-      ledger: { charges, reviews, invoices, itemOf },
+      ledger: { charges, reviews, left, invoices, itemOf },
     });
   }
 

@@ -38,6 +38,7 @@ import '../models/add_walk_in_result.dart';
 import '../models/addendum.dart';
 import '../models/address_answer.dart';
 import '../models/agree_to_show_request.dart';
+import '../models/agreement_request.dart';
 import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
@@ -201,6 +202,7 @@ import '../models/duplicate_candidates.dart';
 import '../models/duplicate_check_request.dart';
 import '../models/end_app_link.dart';
 import '../models/end_history_item_request.dart';
+import '../models/end_review_request.dart';
 import '../models/ended_sessions.dart';
 import '../models/enter_rate_request.dart';
 import '../models/enter_rate_result.dart';
@@ -387,6 +389,8 @@ import '../models/phrase_book.dart';
 import '../models/pick_treatments_request.dart';
 import '../models/place_name_request.dart';
 import '../models/place_review.dart';
+import '../models/plan_account.dart';
+import '../models/plan_agreed.dart';
 import '../models/plan_answered.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
@@ -396,6 +400,7 @@ import '../models/plan_follow_up_result.dart';
 import '../models/plan_release.dart';
 import '../models/plan_reminders_request.dart';
 import '../models/plan_request.dart';
+import '../models/plan_stopped_charged.dart';
 import '../models/plan_treatments.dart';
 import '../models/plan_write_request.dart';
 import '../models/platform_messaging.dart';
@@ -504,6 +509,8 @@ import '../models/return_verification_request.dart';
 import '../models/reverse_payout_request.dart';
 import '../models/review_booking_request.dart';
 import '../models/review_clinical_list_request.dart';
+import '../models/review_done.dart';
+import '../models/reviews.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
 import '../models/room_list.dart';
@@ -582,9 +589,12 @@ import '../models/statement_list.dart';
 import '../models/statement_month.dart';
 import '../models/stop_all_messaging.dart';
 import '../models/stop_app_file.dart';
+import '../models/stop_charged_request.dart';
 import '../models/stop_clinic_messaging.dart';
 import '../models/stop_page_request.dart';
 import '../models/stop_plan_request.dart';
+import '../models/stop_preview.dart';
+import '../models/stop_preview_request.dart';
 import '../models/stop_verification_request.dart';
 import '../models/submit_verification_request.dart';
 import '../models/subscription.dart';
@@ -1006,11 +1016,36 @@ abstract class CoreClient {
     @Body() required HandleAppAnswer body,
   });
 
+  /// What a plan has agreed, done, charged, paid and left in each currency (one audit row)
+  @GET('/billing/plans/{id}/account')
+  Future<PlanAccount> billingPlanAccount({@Path('id') required String id});
+
+  /// Charge accepted treatments now, to be paid in installments: one invoice per currency
+  @POST('/billing/plans/{id}/agreement')
+  Future<PlanAgreed> billingPlanAgreement({
+    @Path('id') required String id,
+    @Body() required AgreementRequest body,
+  });
+
   /// Record what the patient accepts, refuses or has not decided, signed or said
   @POST('/billing/plans/{id}/answers')
   Future<PlanAnswered> billingPlanAnswer({
     @Path('id') required String id,
     @Body() required AnswerPlanRequest body,
+  });
+
+  /// Stop the plan or take treatments off it, reducing the invoices they are on, in one act
+  @POST('/billing/plans/{id}/stop')
+  Future<PlanStoppedCharged> billingPlanStop({
+    @Path('id') required String id,
+    @Body() required StopChargedRequest body,
+  });
+
+  /// What stopping treatments would do to the invoices and the installments; writes nothing
+  @POST('/billing/plans/{id}/stop/preview')
+  Future<StopPreview> billingPlanStopPreview({
+    @Path('id') required String id,
+    @Body() required StopPreviewRequest body,
   });
 
   /// One scope’s rates, newest first, with each change from the previous one
@@ -1054,6 +1089,20 @@ abstract class CoreClient {
   @POST('/billing/refunds/preview')
   Future<RefundPreview> billingRefundPreview({
     @Body() required RefundPreviewRequest body,
+  });
+
+  /// «حسابات تحتاج مراجعة»: treatments whose work and invoice do not agree
+  @GET('/billing/reviews')
+  Future<Reviews> billingReviews({
+    @Query('branchId') String? branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
+  });
+
+  /// End a row: charge the treatment, reduce its invoice, or leave it with a reason
+  @POST('/billing/reviews/{id}/end')
+  Future<ReviewDone> billingReviewEnd({
+    @Path('id') required String id,
+    @Body() required EndReviewRequest body,
   });
 
   /// The active services with the branch’s prices applied

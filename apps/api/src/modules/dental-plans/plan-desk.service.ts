@@ -10,62 +10,24 @@ import {
   type DeskPlans,
   patientDisplayName,
 } from '@shifa/contracts';
-import { auditEvent, branch, dentalAnswer, dentalAppAnswer, type Tx } from '@shifa/db';
-import { and, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
+import { branch, dentalAnswer, dentalAppAnswer, type Tx } from '@shifa/db';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { PermissionKey } from '../../access/index.ts';
-import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { clinicRoles } from '../appointments/index.ts';
 import { userNames } from '../billing/index.ts';
 import { auditedRead, auditedReads, type ClinicalWho, plansViewRow } from '../clinical/index.ts';
-import {
-  appCharts,
-  type ClinicalChart,
-  chartVisibility,
-  clinicalChart,
-} from '../patients/index.ts';
-import { DEFAULT_TIME_ZONE, dayBounds, todayIn } from '../scheduling/index.ts';
+import { appCharts, type ClinicalChart, clinicalChart } from '../patients/index.ts';
 import { acceptsIn, planMember } from './plan-access.ts';
 import { conflict } from './plan-checks.ts';
 import { ChartPlans, type PlanNow } from './plan-state.ts';
 import { deskPlans } from './plan-views.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { findPlan, type KeptPlan, plansByIds } from './plans-store.ts';
+import { unwritten, visibleTo } from './read-lists.ts';
 import { type WaitingAnswer, waitingAnswers } from './waiting-answers.ts';
 
 const OVER: readonly PlanNow['state'][] = ['completed', 'stopped', 'declined', 'expired'];
-
-const visibleTo = async (tx: Tx, { scope, principal }: ClinicalWho) =>
-  (await chartVisibility(tx, scope, clinicRoles(principal))).visible;
-
-/**
- * The charts whose row of this list the member has not written today: the page asks again by itself, and
- * a row for each time would bury what the read log is for. A support session's grant has its own.
- */
-async function unwritten(
-  tx: Tx,
-  { scope, principal }: ClinicalWho,
-  chartIds: readonly string[],
-  clock: Clock,
-): Promise<string[]> {
-  if (chartIds.length === 0) return [];
-  const { start } = dayBounds(todayIn(DEFAULT_TIME_ZONE, clock), DEFAULT_TIME_ZONE);
-  const written = await tx
-    .selectDistinct({ id: auditEvent.targetId })
-    .from(auditEvent)
-    .where(
-      and(
-        inArray(auditEvent.targetId, [...chartIds]),
-        gte(auditEvent.at, start),
-        eq(auditEvent.event, 'dental.chart_viewed'),
-        eq(auditEvent.actorId, scope.userId),
-        sql`${auditEvent.data}->>'part' = 'plan_answers'`,
-        sql`coalesce(${auditEvent.data}->>'grantId', '') = ${principal.support?.grantId ?? ''}`,
-      ),
-    );
-  const has = new Set(written.map((w) => w.id));
-  return chartIds.filter((id) => !has.has(id));
-}
 
 @Injectable()
 export class PlanDeskService {
@@ -121,7 +83,7 @@ export class PlanDeskService {
           takesBack: a.takesBack,
         };
       });
-      const news = await unwritten(tx, who, [...charts.keys()], clock);
+      const news = await unwritten(tx, who, [...charts.keys()], { clock, part: 'plan_answers' });
       return {
         answer: { rows, count: waiting.length },
         rows: news.map((id) => plansViewRow(who, id, requestId, undefined, 'plan_answers')),

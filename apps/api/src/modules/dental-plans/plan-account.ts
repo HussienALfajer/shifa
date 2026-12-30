@@ -88,8 +88,11 @@ export async function planAccount(
   return {
     planId: kept.row.id,
     parts: parts.toSorted((a, b) => (a.currency < b.currency ? -1 : 1)),
-    invoices: invoices.map(({ currency: _, overdue: __, ...i }) => {
-      return { ...i, kind: agreement.has(i.id) ? 'agreement' : 'visit' };
-    }),
+    invoices: invoices.map((i) => ({
+      ...{ id: i.id, number: i.number, state: i.state, issuedAt: i.issuedAt },
+      ...{ total: i.total, due: i.due, paid: i.paid, balance: i.balance },
+      nextInstallment: i.nextInstallment,
+      kind: agreement.has(i.id) ? 'agreement' : 'visit',
+    })),
   };
 }

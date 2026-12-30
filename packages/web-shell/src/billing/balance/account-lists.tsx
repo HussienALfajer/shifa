@@ -133,6 +133,7 @@ const MOVE_WORD = {
   deposit: 'moveDeposit',
   refund: 'moveRefund',
   void: 'moveVoid',
+  reduction: 'moveReduction',
   credit_applied: 'moveCredit',
 } as const;
 

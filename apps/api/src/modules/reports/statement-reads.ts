@@ -16,6 +16,7 @@ import {
   doctorStatementLine,
   invoice,
   invoiceLine,
+  invoiceReduction,
   paymentAllocation,
   receipt,
   type Tx,
@@ -47,6 +48,8 @@ export interface CollectedRow {
   own: bigint;
   /** In the base currency. */
   base: bigint;
+  /** Moved between the lines of its invoice by a reduction (B-02-07). */
+  moved: boolean;
 }
 
 /** What was collected for `memberIds` in `span`, oldest first; `left`: in no statement yet. */
@@ -73,7 +76,7 @@ export async function collectedRows(
     select x.doctor_member_id::text as member, x.day::text as day,
       (extract(epoch from x.at) * 1000000)::bigint::text as us, x.allocation_id::text as allocation,
       x.doc_id::text as receipt, x.invoice_id::text as invoice, x.invoice_line_id::text as line,
-      x.cur, x.own::text as own, coalesce(x.base, 0)::text as base
+      x.cur, x.own::text as own, coalesce(x.base, 0)::text as base, x.is_pair
     from priced x
     where x.p = 'now' and x.doctor_member_id = any(${idsSql(memberIds)}) ${only}
     order by x.at, x.allocation_id`);
@@ -88,24 +91,30 @@ export async function collectedRows(
     currency: text(r['cur']) as Currency,
     own: big(r['own']),
     base: big(r['base']),
+    moved: r['is_pair'] === true,
   }));
 }
 
 /**
  * Allocations of issued invoices each at the moment it counts, as revenue-events.ts dates them: a
- * deposit at the issue, a receipt taken offline when the desk took it.
+ * deposit at the issue, a receipt taken offline when the desk took it, and what a reduction moved
+ * between lines when it was written, taken from the receipt it came with.
  */
 const allocations = (where: SQL): SQL => sql`
-  select pa.id, pa.invoice_line_id, pa.receipt_id, r.refunds_receipt_id, l.doctor_member_id,
+  select pa.id, pa.invoice_line_id, pa.receipt_id,
+    case when k.id is null then r.refunds_receipt_id else pa.receipt_id end as refunds_receipt_id,
+    coalesce(pa.doctor_member_id, l.doctor_member_id) as doctor_member_id,
     pa.amount_minor, m.at, (m.at at time zone b.time_zone)::date as day
   from ${paymentAllocation} pa
   join ${receipt} r on r.id = pa.receipt_id
   join ${invoice} i on i.id = pa.invoice_id and i.issued_at is not null
   join ${invoiceLine} l on l.id = pa.invoice_line_id
-  cross join lateral (select r.kind in ('deposit', 'refund') and (i.issued_at > r.created_at
+  left join ${invoiceReduction} k on k.id = pa.reduction_id
+  cross join lateral (select k.id is null and r.kind in ('deposit', 'refund') and (i.issued_at > r.created_at
     or (i.issued_at = r.created_at and r.kind = 'deposit')) as held) h
-  cross join lateral (select case when h.held then i.branch_id else r.branch_id end as branch_id,
-    case when h.held then i.issued_at when r.offline then least(r.created_at,
+  cross join lateral (select
+    case when h.held or k.id is not null then i.branch_id else r.branch_id end as branch_id,
+    case when k.id is not null then k.created_at when h.held then i.issued_at when r.offline then least(r.created_at,
       (select c.device_time from ${billingCommand} c where c.id = r.command_id))
       else r.created_at end as at) m
   join ${branch} b on b.id = m.branch_id

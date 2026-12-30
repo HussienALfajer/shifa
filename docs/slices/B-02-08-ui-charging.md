@@ -22,6 +22,16 @@ Reviewers: `reviewer`, `critic`.
 - Totals of a plan are drawn in `sums.tsx` (`PlanTotals`), rows in `rows.tsx`; a treatment done says its day there already.
 - `packages/dental-chart` lets an implant and a bridge be planned for one gap: carrying one out ends the plan of the other, and an undo brings both back.
 
+## From B-02-07
+- Send `ask: true` only from an online screen that can show the question; a queue sends the same command without it. The answers of `needs_charge` go back with the **same** `commandId`. `treatments[]` lists what fits, those of a plan first; no amounts without `billing.view`.
+- `charges[]` is a list: a command may end two treatments, and units above an agreement's come as a line of their own.
+- A line with `treatment` in the invoice drawer: its count, price and currency are fixed, a plan's discount too (409 `line_of_plan`). A new line in another currency than the draft goes to the visit's draft of that currency, which the answer does not show: read the visit's invoices again.
+- What is owed is `due` and `totals.balance`; `totals.total` stays as it was issued. `reductions[]` has the lines, the reason and where the excess went; `InvoicePrint.reduced` is not on the A5 page yet, so its sums do not explain a reduced invoice: draw it with this slice. A reduced invoice is not voided (`has_reductions`).
+- Offer the stop by `allowed`: `stop` for what is on no invoice (the dentist's route), `reduce` for the preview and the stop of this slice. Send `versions` back as the preview gave them; `excessAs` is null when there was no `excess`.
+- An agreement, a stop and a review's end answer 403 `device_required` to a reception session without its device, like a payment.
+- `GET /billing/reviews` is `background`: polling it does not keep a session open. `count` may be more than the rows (200).
+- Already in the web, only to keep it building: «تخفيض فاتورة» among the patient's movements, `due` in the plan dialog's sums, and the two new refusals of a tooth command said as «تعذّر تسجيله».
+
 ## Decisions
 None yet.
 

@@ -271,7 +271,8 @@ export const clinicalPlanStop = defineContract({
   method: 'POST',
   path: '/clinical/plans/:id/stop',
   summary: 'Stop the plan, or take treatments off it, with a reason',
-  // 409 `item_done` with `itemIds`, `plan_stopped`, `stale`; 404 for one that is not in the plan.
+  // 409 `item_done` and `item_charged` (stopped by who may reduce its invoice) with `itemIds`,
+  // `plan_stopped`, `stale`; 404 for one that is not in the plan.
   request: { params: PlanParams, body: StopPlanRequest },
   responses: written,
 });
@@ -292,7 +293,8 @@ export const billingPlanAnswer = defineContract({
   path: '/billing/plans/:id/answers',
   summary: 'Record what the patient accepts, refuses or has not decided, signed or said',
   // 409 `stale` (another answer came first, or a treatment was taken off or is no longer possible),
-  // `offer_changed`, `offer_expired`, `plan_stopped`, `item_done`, `record_held`, `currency_off`;
+  // `offer_changed`, `offer_expired`, `plan_stopped`, `item_done`, `item_charged`, `record_held`,
+  // `currency_off`;
   // `held` only for who reads the notes; 400 `one_of_choice`, `guardian_needed`, `signature_short`;
   // 429 `rate_limited`; 503 while files cannot be kept.
   request: { params: PlanParams, body: AnswerPlanRequest },

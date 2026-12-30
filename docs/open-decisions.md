@@ -1,6 +1,6 @@
 # Open decisions
 
-Status: Living document · Last updated: 2026-12-29 · Owner: product owner
+Status: Living document · Last updated: 2026-12-30 · Owner: product owner
 
 What waits for the owner or an outside expert, and nothing else. Closed rows are in `docs/decisions/`.
 
@@ -38,6 +38,7 @@ Also waiting: ADR-0045 (sign-in codes and super admins), ADR-0050 and ADR-0051 (
 | OD-193 | Who may enter a clinic-wide exchange rate | `POST /billing/rates` without a branch writes the rate every branch uses; any member holding `billing.rates.manage` in one branch (the accountant by default) may enter it, while a branch rate needs the key in that branch | Slice A-06-03 (security review) | Owner | Keep as built: the accountant enters the clinic rate; a branch with its own rate is unaffected | Open |
 | OD-199 | What a count after a send-back may do | The first count shows the cashier the expected balance and the difference; a send-back clears that count, and no movement happens meanwhile, so the second count can type the expected figure and close with no difference and no approver, and the first count's figures are gone (A-06-05 security review M1). The audit row keeps only the currencies that were over, no amounts | Slice A-06-05 (as built: a recount within the threshold closes) | Owner | A count after a send-back always goes to «بانتظار الموافقة», and every count is kept in an append-only history that the approver and the Z report show | Open |
 | OD-203 | Whether the payment preview's `drawerShort[]` may hint at the own drawer before the count | `drawerShort[]` is currency codes only, but repeated previews with growing tenders show when the drawer stops covering the change, so a cashier can bisect their own expected balance to within one cash unit; the spec hides the own expected balance before the count (gap 30) (A-06-06 security review N1) | Slice A-06-06 (as built: no limit, no audit of previews) | Owner | Keep the warning (criterion 17) and count previews per session that answered a short drawer, shown to the approver beside the difference; no throttling | Open |
+| OD-344 | Four money rules of stopping a charged treatment that the spec left open | They decide what a patient gets back and what a doctor is paid | Slice B-02-07 (built under the owner's delegation of 2026-12-30) | Owner | (1) money back is in the invoice's currency, down to the smallest note in use, and what is below it becomes the patient's credit; (2) a reduced invoice is not voided, only reduced further; (3) the lab cost of a treatment taken off stays shared as on the day of the invoice, so a doctor gives back exactly what they got, and reception lowers the lab cost when the lab asks for less; (4) what was collected on it moves to the treatments that stay and counts for their doctor from that day | Open (built as the recommendation; each can be changed for later invoices) |
 
 ## Before launch or a later phase
 

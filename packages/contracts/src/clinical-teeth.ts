@@ -313,7 +313,10 @@ export const AppliedToothCommand = z
   .object({
     commandId: z.uuid(),
     teeth: z.array(z.union([z.literal(0), ToothNumber])),
-    /** Of work done here or taken back, one for each treatment; empty: neither. */
+    /**
+     * Of work done here, or taken back from an invoice: one for each treatment, and one more for units
+     * above an agreement's; empty: neither.
+     */
     charges: z.array(AppliedToothCharge),
     /** Of work whose consent was not in order, as it is kept (B-02-09). */
     consent: ConsentStanding.nullable(),
@@ -331,7 +334,7 @@ export const RefusedToothCommand = z
     teeth: z.array(z.union([z.literal(0), ToothNumber])),
     /** With `would_end`. */
     recordIds: z.array(z.uuid()),
-    /** With `needs_charge`: those of a plan first; empty: nothing priced fits. */
+    /** With `needs_charge`: what fits, those of a plan first. Work that nothing priced fits is not asked about. */
     treatments: z.array(ToothChargeOption).optional(),
     /** With `needs_consent_answer`. */
     consent: ConsentStanding.optional(),

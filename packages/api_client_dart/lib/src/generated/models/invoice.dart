@@ -13,6 +13,7 @@ import 'invoice_doctor.dart';
 import 'invoice_line.dart';
 import 'invoice_patient.dart';
 import 'invoice_payment.dart';
+import 'invoice_reduction.dart';
 import 'invoice_state.dart';
 import 'invoice_totals.dart';
 import 'invoice_voided.dart';
@@ -33,6 +34,7 @@ class Invoice {
     required this.discount,
     required this.discountReasonCode,
     required this.doctor,
+    required this.due,
     required this.equivalents,
     required this.id,
     required this.issuedAt,
@@ -45,7 +47,9 @@ class Invoice {
     required this.patientCredit,
     required this.payments,
     required this.plan,
+    required this.planName,
     required this.provisionalNumber,
+    required this.reductions,
     required this.replacesId,
     required this.state,
     required this.totals,
@@ -67,6 +71,7 @@ class Invoice {
   @JsonKey(includeIfNull: true)
   final DiscountReasonCode? discountReasonCode;
   final InvoiceDoctor doctor;
+  final Money due;
   final Equivalents equivalents;
   final String id;
   @JsonKey(includeIfNull: true)
@@ -86,7 +91,10 @@ class Invoice {
   @JsonKey(includeIfNull: true)
   final Plan? plan;
   @JsonKey(includeIfNull: true)
+  final String? planName;
+  @JsonKey(includeIfNull: true)
   final int? provisionalNumber;
+  final List<InvoiceReduction> reductions;
   @JsonKey(includeIfNull: true)
   final String? replacesId;
   final InvoiceState state;

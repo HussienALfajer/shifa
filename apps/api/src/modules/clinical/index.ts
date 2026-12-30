@@ -56,5 +56,5 @@ export { lateVisits, ownWaiting, unsignedCounts } from './unsigned.ts';
 export { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';
 export { signalInvoiceVisit } from './visit-invoices.ts';
 export { openVisitForAppointment } from './visit-open.ts';
-export { auditVisit, heldCommand, keepCommand } from './visit-store.ts';
+export { auditVisit, heldCommand, keepCommand, lockVisit, visitCharts } from './visit-store.ts';
 export { writeView } from './visit-view.ts';

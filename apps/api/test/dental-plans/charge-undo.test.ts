@@ -19,7 +19,7 @@ import {
   planOfWork,
   reviewsOf,
 } from './charge-support.ts';
-import { answerRaw, item, planNow, refusal, stopRaw } from './support.ts';
+import { answerRaw, figures, item, planNow, refusal, stopRaw } from './support.ts';
 
 let w: ChargeWorld;
 let me: string;
@@ -141,7 +141,7 @@ describe('taken back after the invoice is issued (criterion 8)', () => {
     const now = await planNow(w, me, patientId, plan.id);
     const stop = await stopRaw(w, me, now, { items: [itemId], reason: 'لا حاجة' });
     expect(refusal(stop)).toEqual([409, 'item_charged']);
-    expect(stop.json().error.itemIds).toEqual([itemId]);
+    expect(figures(stop)).toMatchObject({ itemIds: [itemId] });
     const no = await answerRaw(w, me, now, [[itemId, 'no']]);
     expect(refusal(no)).toEqual([409, 'item_charged']);
   });

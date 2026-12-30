@@ -20,9 +20,11 @@ import { PlanPapers } from './plan-papers.ts';
 import { OffersOver, PlanCurrencies } from './plan-ports.ts';
 import { PlanReads } from './plan-reads.ts';
 import { PlanReleaseService } from './plan-release.service.ts';
+import { PlanStopsService } from './plan-stops.service.ts';
 import { PlanWrites } from './plan-writes.ts';
 import { PlanAnswersController, PlanDeskController, PlansController } from './plans.controller.ts';
 import { PlansService } from './plans.service.ts';
+import { ReviewsService } from './reviews.service.ts';
 import { TreatmentWorks } from './treatment-work.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -46,6 +48,8 @@ export class DentalPlansModule {
         AppAnswers,
         PlanReleaseService,
         PlanDeskService,
+        PlanStopsService,
+        ReviewsService,
         { provide: OFFERS_PORT, useClass: OffersOver },
         { provide: PLAN_PAPERS_PORT, useClass: PlanPapers },
         { provide: PLAN_BOOKING_PORT, useClass: PlanBookings },

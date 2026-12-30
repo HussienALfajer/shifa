@@ -27,6 +27,7 @@ InvoiceLine _$InvoiceLineFromJson(Map<String, dynamic> json) => InvoiceLine(
   serviceId: json['serviceId'] as String,
   source: $enumDecode(_$InvoiceLineSourceEnumMap, json['source']),
   total: Money.fromJson(json['total'] as Map<String, dynamic>),
+  treatment: $enumDecodeNullable(_$LineTreatmentEnumMap, json['treatment']),
   unitPrice: Money.fromJson(json['unitPrice'] as Map<String, dynamic>),
 );
 
@@ -44,6 +45,7 @@ Map<String, dynamic> _$InvoiceLineToJson(InvoiceLine instance) =>
       'serviceId': instance.serviceId,
       'source': instance.source,
       'total': instance.total,
+      'treatment': instance.treatment,
       'unitPrice': instance.unitPrice,
     };
 
@@ -57,4 +59,9 @@ const _$InvoiceLineSourceEnumMap = {
   InvoiceLineSource.priceList: 'price_list',
   InvoiceLineSource.frequent: 'frequent',
   InvoiceLineSource.visit: 'visit',
+};
+
+const _$LineTreatmentEnumMap = {
+  LineTreatment.plan: 'plan',
+  LineTreatment.chair: 'chair',
 };

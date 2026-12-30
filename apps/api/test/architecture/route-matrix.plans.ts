@@ -11,6 +11,10 @@ const refused: MatrixRow = { ...noteWriters, doctor: 403 };
 
 /** `dental.plans.accept`: the owner, the doctor and reception. */
 const answerTakers: MatrixRow = { ...noteWriters, owner: 404, receptionist: 404 };
+/** `billing.view`: what waits to be reviewed, a list. */
+const billingViewers: MatrixRow = {
+  ...{ ...answerTakers, owner: 200, doctor: 200, receptionist: 200, accountant: 200 },
+};
 /** `dental.plans.view`, the plans without the chart: the owner, reception and the accountant. */
 const planReaders: MatrixRow = { ...answerTakers, doctor: 403, accountant: 404 };
 
@@ -40,9 +44,14 @@ export const PLAN_ROWS: Matrix = {
     ...{ ...answerTakers, owner: 200, doctor: 200, receptionist: 200 },
   },
   'POST /billing/plan-answers/:id/handled': answerTakers,
-  // B-02-07: «اتفاق تقسيط» in a clinic that has the pack; a plan's account in any.
+  // B-02-07: «اتفاق تقسيط», a stop and a review's end in a clinic that has the pack; a plan's account
+  // and what waits to be reviewed in any.
   'POST /billing/plans/:id/agreement': refused,
   'GET /billing/plans/:id/account': { ...planReaders, doctor: 404 },
+  'POST /billing/plans/:id/stop/preview': refused,
+  'POST /billing/plans/:id/stop': refused,
+  'GET /billing/reviews': billingViewers,
+  'POST /billing/reviews/:id/end': refused,
 };
 
 const plan = (part = '') => `/clinical/plans/${randomUUID()}${part}`;
@@ -111,6 +120,21 @@ export const PLAN_SAMPLES: Readonly<Record<string, Sample>> = {
     },
   }),
   'GET /billing/plans/:id/account': () => ({ url: `/billing/plans/${randomUUID()}/account` }),
+  'POST /billing/plans/:id/stop/preview': () => ({
+    url: `/billing/plans/${randomUUID()}/stop/preview`,
+    body: { itemIds: [] },
+  }),
+  'POST /billing/plans/:id/stop': () => ({
+    url: `/billing/plans/${randomUUID()}/stop`,
+    body: {
+      ...{ commandId: randomUUID(), versions: { plan: 1, invoices: [] }, itemIds: [] },
+      ...{ reason: 'مصفوفة', excessAs: null },
+    },
+  }),
+  'POST /billing/reviews/:id/end': () => ({
+    url: `/billing/reviews/${randomUUID()}/end`,
+    body: { commandId: randomUUID(), how: 'leave', reason: 'مصفوفة' },
+  }),
   'POST /billing/plans/:id/answers': () => ({
     url: `/billing/plans/${randomUUID()}/answers`,
     body: {

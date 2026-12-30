@@ -3681,7 +3681,8 @@
             "total": { "currency": "SYP", "minor": "150000" },
             "labCost": null,
             "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
-            "addedByMemberId": null
+            "addedByMemberId": null,
+            "treatment": null
           },
           {
             "id": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d10",
@@ -3704,7 +3705,8 @@
             "total": { "currency": "SYP", "minor": "585000" },
             "labCost": { "currency": "SYP", "minor": "50000" },
             "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
-            "addedByMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04"
+            "addedByMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
+            "treatment": null
           }
         ],
         "discount": null,
@@ -3727,6 +3729,12 @@
         "payments": [],
         "plan": null,
         "voided": null,
+        "reductions": [],
+        "due": {
+          "currency": "SYP",
+          "minor": "735000"
+        },
+        "planName": null,
         "replacesId": null,
         "openBalanceElsewhere": [],
         "patientCredit": null,
@@ -3773,7 +3781,8 @@
               "total": { "currency": "SYP", "minor": "150000" },
               "labCost": null,
               "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
-              "addedByMemberId": null
+              "addedByMemberId": null,
+              "treatment": null
             }
           ],
           "discount": null,
@@ -3799,6 +3808,12 @@
             "note": "سجّلت على ملف آخر",
             "replacedById": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d09"
           },
+          "reductions": [],
+          "due": {
+            "currency": "SYP",
+            "minor": "150000"
+          },
+          "planName": null,
           "replacesId": null,
           "openBalanceElsewhere": [],
           "patientCredit": null,
@@ -3840,7 +3855,8 @@
               "total": { "currency": "SYP", "minor": "150000" },
               "labCost": null,
               "doctorMemberId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d04",
-              "addedByMemberId": null
+              "addedByMemberId": null,
+              "treatment": null
             }
           ],
           "discount": {
@@ -3861,6 +3877,12 @@
           "payments": [],
           "plan": null,
           "voided": null,
+          "reductions": [],
+          "due": {
+            "currency": "SYP",
+            "minor": "130000"
+          },
+          "planName": null,
           "replacesId": "7a1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d02",
           "openBalanceElsewhere": [
             {
@@ -3969,6 +3991,7 @@
           "balance": { "currency": "SYP", "minor": "735000" },
           "baseTotal": { "currency": "USD", "minor": "5654" }
         },
+        "reduced": null,
         "equivalents": {
           "items": [
             { "currency": "TRY", "minor": "226154" },
@@ -6615,6 +6638,7 @@
             "doctor": {
               "name": "د. سامر"
             },
+            "planName": null,
             "total": {
               "currency": "SYP",
               "minor": "150000"
@@ -6632,6 +6656,7 @@
             "doctor": {
               "name": null
             },
+            "planName": null,
             "total": {
               "currency": "USD",
               "minor": "10000"
@@ -11457,6 +11482,8 @@
                 "choice": null,
                 "state": "accepted",
                 "minutes": 90,
+                "unaccepted": false,
+                "charged": null,
                 "serviceId": "01960000-0000-7000-8000-00000000b204",
                 "plain": "سحب عصب",
                 "recordIds": ["01960000-0000-7000-8000-00000000b205"],
@@ -11480,6 +11507,8 @@
                 "choice": null,
                 "state": "offered",
                 "minutes": 30,
+                "unaccepted": false,
+                "charged": null,
                 "serviceId": "01960000-0000-7000-8000-00000000b207",
                 "plain": "قلع سن",
                 "recordIds": ["01960000-0000-7000-8000-00000000b208"],
@@ -11528,6 +11557,8 @@
                   "choice": null,
                   "state": "draft",
                   "minutes": 30,
+                  "unaccepted": false,
+                  "charged": null,
                   "serviceId": "01960000-0000-7000-8000-00000000b207",
                   "plain": "قلع سن",
                   "recordIds": ["01960000-0000-7000-8000-00000000b208"],
@@ -11555,6 +11586,8 @@
                   "choice": null,
                   "state": "draft",
                   "minutes": 30,
+                  "unaccepted": false,
+                  "charged": null,
                   "serviceId": "01960000-0000-7000-8000-00000000b20b",
                   "plain": "تنظيف الأسنان",
                   "recordIds": [],
@@ -11666,6 +11699,8 @@
           "state": "part",
           "dentistName": "موظف تجريبي",
           "branchId": "01960000-0000-7000-8000-00000000b202",
+          "version": 4,
+          "allowed": [],
           "offerNumber": "2026-000001",
           "documentId": "01960000-0000-7000-8000-00000000b209",
           "answersVersion": 2,
@@ -11681,6 +11716,8 @@
               "choice": null,
               "state": "accepted",
               "minutes": 90,
+              "unaccepted": false,
+              "charged": false,
               "net": { "currency": "SYP", "minor": "300000" },
               "appointment": {
                 "id": "01960000-0000-7000-8000-00000000b210",
@@ -11699,6 +11736,8 @@
               "choice": null,
               "state": "offered",
               "minutes": 30,
+              "unaccepted": false,
+              "charged": false,
               "net": { "currency": "SYP", "minor": "76000" },
               "appointment": null,
               "doneOn": null,
@@ -12027,6 +12066,8 @@
             "state": "part",
             "dentistName": "موظف تجريبي",
             "branchId": "01960000-0000-7000-8000-00000000b202",
+            "version": 4,
+            "allowed": [],
             "offerNumber": "2026-000001",
             "documentId": "01960000-0000-7000-8000-00000000b209",
             "answersVersion": 2,
@@ -12042,6 +12083,8 @@
                 "choice": null,
                 "state": "accepted",
                 "minutes": 90,
+                "unaccepted": false,
+                "charged": false,
                 "net": { "currency": "SYP", "minor": "300000" },
                 "appointment": {
                   "id": "01960000-0000-7000-8000-00000000b210",
@@ -12060,6 +12103,8 @@
                 "choice": null,
                 "state": "offered",
                 "minutes": 30,
+                "unaccepted": false,
+                "charged": false,
                 "net": { "currency": "SYP", "minor": "76000" },
                 "appointment": null,
                 "doneOn": null,
@@ -12281,6 +12326,825 @@
           "code": "already_handled",
           "message": "already_handled",
           "answerHandled": { "at": "2026-12-30T10:00:00.000Z", "byName": "موظف تجريبي" }
+        }
+      }
+    },
+    {
+      "name": "an agreement: one invoice and its installments",
+      "schema": "PlanAgreed",
+      "body": {
+        "invoices": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c0001",
+            "number": "2026-000001",
+            "provisionalNumber": null,
+            "state": "issued",
+            "patient": {
+              "id": "01960000-0000-7000-8000-0000000c0002",
+              "displayName": "أنس يحيى العلي",
+              "fileNumber": 1
+            },
+            "branchId": "01960000-0000-7000-8000-0000000c0003",
+            "doctor": {
+              "memberId": "01960000-0000-7000-8000-0000000c0004",
+              "name": "موظف تجريبي"
+            },
+            "appointmentId": null,
+            "currency": "SYP",
+            "currencyLocked": false,
+            "lockReason": null,
+            "lines": [
+              {
+                "id": "01960000-0000-7000-8000-0000000c0005",
+                "serviceId": "01960000-0000-7000-8000-0000000c0006",
+                "name": "معالجة لبّية لرحى",
+                "source": "price_list",
+                "priceSource": "clinic",
+                "unitPrice": {
+                  "currency": "SYP",
+                  "minor": "300000"
+                },
+                "quantity": 1,
+                "discount": null,
+                "converted": null,
+                "total": {
+                  "currency": "SYP",
+                  "minor": "300000"
+                },
+                "labCost": null,
+                "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
+                "addedByMemberId": null,
+                "treatment": "plan"
+              },
+              {
+                "id": "01960000-0000-7000-8000-0000000c0007",
+                "serviceId": "01960000-0000-7000-8000-0000000c0008",
+                "name": "قلع بسيط",
+                "source": "price_list",
+                "priceSource": "clinic",
+                "unitPrice": {
+                  "currency": "SYP",
+                  "minor": "80000"
+                },
+                "quantity": 1,
+                "discount": null,
+                "converted": null,
+                "total": {
+                  "currency": "SYP",
+                  "minor": "80000"
+                },
+                "labCost": null,
+                "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
+                "addedByMemberId": null,
+                "treatment": "plan"
+              }
+            ],
+            "discount": null,
+            "discountReasonCode": null,
+            "totals": {
+              "subtotal": {
+                "currency": "SYP",
+                "minor": "380000"
+              },
+              "discount": {
+                "currency": "SYP",
+                "minor": "0"
+              },
+              "total": {
+                "currency": "SYP",
+                "minor": "380000"
+              },
+              "paid": {
+                "currency": "SYP",
+                "minor": "0"
+              },
+              "balance": {
+                "currency": "SYP",
+                "minor": "380000"
+              },
+              "baseTotal": {
+                "currency": "USD",
+                "minor": "2923"
+              }
+            },
+            "equivalents": {
+              "items": [
+                {
+                  "currency": "TRY",
+                  "minor": "116923"
+                },
+                {
+                  "currency": "USD",
+                  "minor": "2923"
+                }
+              ],
+              "ratesAt": "2026-12-30T05:11:12.772Z"
+            },
+            "payments": [],
+            "plan": {
+              "id": "01960000-0000-7000-8000-0000000c0009",
+              "currency": "SYP",
+              "downPayment": {
+                "amount": {
+                  "currency": "SYP",
+                  "minor": "100000"
+                },
+                "paidReceiptId": null
+              },
+              "installments": [
+                {
+                  "id": "01960000-0000-7000-8000-0000000c000a",
+                  "dueDate": "2027-01-29",
+                  "amount": {
+                    "currency": "SYP",
+                    "minor": "140000"
+                  },
+                  "paid": {
+                    "currency": "SYP",
+                    "minor": "0"
+                  },
+                  "state": "upcoming",
+                  "overdueDays": 0,
+                  "reminder": {
+                    "dueOn": "2027-01-28",
+                    "state": "waiting",
+                    "at": null
+                  }
+                },
+                {
+                  "id": "01960000-0000-7000-8000-0000000c000b",
+                  "dueDate": "2027-02-28",
+                  "amount": {
+                    "currency": "SYP",
+                    "minor": "140000"
+                  },
+                  "paid": {
+                    "currency": "SYP",
+                    "minor": "0"
+                  },
+                  "state": "upcoming",
+                  "overdueDays": 0,
+                  "reminder": {
+                    "dueOn": "2027-02-27",
+                    "state": "waiting",
+                    "at": null
+                  }
+                }
+              ],
+              "version": 1,
+              "reminders": {
+                "on": true,
+                "clinicOn": true
+              }
+            },
+            "reductions": [],
+            "due": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "planName": "خطة العلاج",
+            "voided": null,
+            "replacesId": null,
+            "openBalanceElsewhere": [],
+            "patientCredit": {
+              "currency": "USD",
+              "minor": "0"
+            },
+            "version": 1,
+            "issuedAt": "2026-12-30T05:11:15.772Z",
+            "issuedByName": "موظف تجريبي",
+            "createdAt": "2026-12-30T05:11:15.772Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "what a plan agreed, charged and collected",
+      "schema": "PlanAccount",
+      "body": {
+        "planId": "01960000-0000-7000-8000-0000000c000c",
+        "parts": [
+          {
+            "currency": "SYP",
+            "agreed": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "done": {
+              "currency": "SYP",
+              "minor": "0"
+            },
+            "invoiced": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "paid": {
+              "currency": "SYP",
+              "minor": "330000"
+            },
+            "left": {
+              "currency": "SYP",
+              "minor": "50000"
+            },
+            "prepaid": {
+              "currency": "SYP",
+              "minor": "330000"
+            },
+            "overdue": null
+          }
+        ],
+        "invoices": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c0001",
+            "number": "2026-000001",
+            "kind": "agreement",
+            "state": "partly_paid",
+            "issuedAt": "2026-12-30T05:11:15.772Z",
+            "total": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "due": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "paid": {
+              "currency": "SYP",
+              "minor": "330000"
+            },
+            "balance": {
+              "currency": "SYP",
+              "minor": "50000"
+            },
+            "nextInstallment": {
+              "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+              "dueDate": "2027-02-28",
+              "amount": {
+                "currency": "SYP",
+                "minor": "50000"
+              },
+              "state": "upcoming",
+              "overdueDays": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "what taking a treatment off its invoice would do",
+      "schema": "StopPreview",
+      "body": {
+        "parts": [
+          {
+            "currency": "SYP",
+            "before": {
+              "currency": "SYP",
+              "minor": "380000"
+            },
+            "reduction": {
+              "currency": "SYP",
+              "minor": "80000"
+            },
+            "after": {
+              "currency": "SYP",
+              "minor": "300000"
+            },
+            "paid": {
+              "currency": "SYP",
+              "minor": "330000"
+            },
+            "excess": {
+              "currency": "SYP",
+              "minor": "30000"
+            },
+            "left": {
+              "currency": "SYP",
+              "minor": "0"
+            }
+          }
+        ],
+        "schedule": [
+          {
+            "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+            "dueDate": null,
+            "before": {
+              "currency": "SYP",
+              "minor": "100000"
+            },
+            "after": {
+              "currency": "SYP",
+              "minor": "100000"
+            }
+          },
+          {
+            "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+            "dueDate": "2027-01-29",
+            "before": {
+              "currency": "SYP",
+              "minor": "140000"
+            },
+            "after": {
+              "currency": "SYP",
+              "minor": "140000"
+            }
+          },
+          {
+            "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+            "dueDate": "2027-02-28",
+            "before": {
+              "currency": "SYP",
+              "minor": "140000"
+            },
+            "after": {
+              "currency": "SYP",
+              "minor": "60000"
+            }
+          }
+        ],
+        "reduced": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c000f",
+            "name": "قلع بسيط",
+            "teeth": [38],
+            "amount": {
+              "currency": "SYP",
+              "minor": "80000"
+            }
+          }
+        ],
+        "cancelled": [],
+        "mayRefund": true,
+        "versions": {
+          "plan": 4,
+          "invoices": [
+            {
+              "id": "01960000-0000-7000-8000-0000000c0001",
+              "version": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a treatment taken off its invoice, with money back",
+      "schema": "PlanStoppedCharged",
+      "body": {
+        "plan": null,
+        "desk": {
+          "id": "01960000-0000-7000-8000-0000000c000c",
+          "version": 5,
+          "name": "خطة العلاج",
+          "state": "accepted",
+          "branchId": "01960000-0000-7000-8000-0000000c0003",
+          "allowed": ["reduce"],
+          "dentistName": "موظف تجريبي",
+          "dentistMemberId": "01960000-0000-7000-8000-0000000c0004",
+          "offerNumber": "2026-000001",
+          "documentId": "01960000-0000-7000-8000-0000000c000d",
+          "validUntil": "2027-01-06",
+          "answersVersion": 2,
+          "answered": {
+            "at": "2026-12-30T05:11:15.772Z",
+            "how": "spoken",
+            "byName": "موظف تجريبي"
+          },
+          "phases": [
+            {
+              "name": null
+            }
+          ],
+          "items": [
+            {
+              "id": "01960000-0000-7000-8000-0000000c000e",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [36],
+              "area": null,
+              "phase": 0,
+              "choice": null,
+              "state": "accepted",
+              "minutes": 90,
+              "unaccepted": false,
+              "doneOn": null,
+              "appointment": null,
+              "missedAt": null,
+              "charged": true,
+              "net": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "before": null
+            },
+            {
+              "id": "01960000-0000-7000-8000-0000000c000f",
+              "name": "قلع بسيط",
+              "teeth": [38],
+              "area": null,
+              "phase": 0,
+              "choice": null,
+              "state": "cancelled",
+              "minutes": 30,
+              "unaccepted": false,
+              "doneOn": null,
+              "appointment": null,
+              "missedAt": null,
+              "charged": false,
+              "net": {
+                "currency": "SYP",
+                "minor": "80000"
+              },
+              "before": null
+            }
+          ],
+          "totals": [
+            {
+              "currency": "SYP",
+              "before": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "net": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "accepted": {
+                "currency": "SYP",
+                "minor": "300000"
+              }
+            }
+          ]
+        },
+        "reductions": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c0010",
+            "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+            "number": 1,
+            "reason": "غيّر رأيه",
+            "at": "2026-12-30T05:11:15.772Z",
+            "byName": "موظف تجريبي",
+            "lines": [
+              {
+                "lineId": "01960000-0000-7000-8000-0000000c0007",
+                "units": 1,
+                "amount": {
+                  "currency": "SYP",
+                  "minor": "80000"
+                }
+              }
+            ],
+            "total": {
+              "currency": "SYP",
+              "minor": "80000"
+            },
+            "excess": {
+              "as": "refund",
+              "amount": {
+                "currency": "SYP",
+                "minor": "30000"
+              },
+              "receiptId": "01960000-0000-7000-8000-0000000c0011"
+            }
+          }
+        ],
+        "receipts": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c0011",
+            "number": "2026-000002",
+            "provisionalNumber": null,
+            "kind": "refund",
+            "invoiceIds": ["01960000-0000-7000-8000-0000000c0001"],
+            "patientId": "01960000-0000-7000-8000-0000000c0002",
+            "branchId": "01960000-0000-7000-8000-0000000c0003",
+            "sessionId": "01960000-0000-7000-8000-0000000c0012",
+            "cashierName": "موظف تجريبي",
+            "at": "2026-12-30T05:11:15.772Z",
+            "currency": "SYP",
+            "lines": [
+              {
+                "direction": "out",
+                "currency": "SYP",
+                "amount": {
+                  "currency": "SYP",
+                  "minor": "30000"
+                },
+                "rateId": "01960000-0000-7000-8000-0000000c0013",
+                "override": null,
+                "rate": "128",
+                "rateKind": "give",
+                "invoiceEquivalent": {
+                  "currency": "SYP",
+                  "minor": "30000"
+                },
+                "baseEquivalent": {
+                  "currency": "USD",
+                  "minor": "234"
+                },
+                "how": "nearest_unit",
+                "nonCash": false,
+                "reference": null,
+                "credit": false
+              }
+            ],
+            "rounding": null,
+            "toCredit": null,
+            "allocations": [
+              {
+                "invoiceId": "01960000-0000-7000-8000-0000000c0001",
+                "lineId": "01960000-0000-7000-8000-0000000c0007",
+                "amount": {
+                  "currency": "SYP",
+                  "minor": "-30000"
+                }
+              }
+            ],
+            "offline": false,
+            "copy": false,
+            "reasonCode": "not_provided",
+            "refundsReceiptId": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "an undone treatment on an issued invoice, waiting to be reviewed",
+      "schema": "Reviews",
+      "body": {
+        "rows": [
+          {
+            "id": "01960000-0000-7000-8000-0000000c001e",
+            "cause": "not_done",
+            "branchId": "01960000-0000-7000-8000-0000000c0003",
+            "day": "2026-12-30",
+            "patient": {
+              "id": "01960000-0000-7000-8000-0000000c001f",
+              "name": "بتول مصطفى كيالي",
+              "fileNumber": 2,
+              "sex": "female"
+            },
+            "treatment": {
+              "serviceId": "01960000-0000-7000-8000-0000000c0006",
+              "name": "معالجة لبّية لرحى",
+              "teeth": [36],
+              "count": 1,
+              "planId": "01960000-0000-7000-8000-0000000c0020",
+              "planName": "خطة العلاج",
+              "doctorName": "موظف تجريبي"
+            },
+            "invoice": {
+              "id": "01960000-0000-7000-8000-0000000c0016",
+              "number": "2026-000002",
+              "state": "issued"
+            },
+            "amount": {
+              "currency": "SYP",
+              "minor": "300000"
+            },
+            "allowed": ["reduce", "leave"]
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "a review that reduced its invoice",
+      "schema": "ReviewDone",
+      "body": {
+        "ended": {
+          "how": "reduce",
+          "at": "2026-12-30T05:11:18.772Z",
+          "byName": "موظف تجريبي"
+        },
+        "invoice": {
+          "id": "01960000-0000-7000-8000-0000000c0016",
+          "number": "2026-000002",
+          "provisionalNumber": null,
+          "state": "paid",
+          "patient": {
+            "id": "01960000-0000-7000-8000-0000000c001f",
+            "displayName": "بتول مصطفى كيالي",
+            "fileNumber": 2
+          },
+          "branchId": "01960000-0000-7000-8000-0000000c0003",
+          "doctor": {
+            "memberId": "01960000-0000-7000-8000-0000000c0004",
+            "name": "موظف تجريبي"
+          },
+          "appointmentId": null,
+          "currency": "SYP",
+          "currencyLocked": false,
+          "lockReason": null,
+          "lines": [
+            {
+              "id": "01960000-0000-7000-8000-0000000c0017",
+              "serviceId": "01960000-0000-7000-8000-0000000c0006",
+              "name": "معالجة لبّية لرحى",
+              "source": "visit",
+              "priceSource": "clinic",
+              "unitPrice": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "quantity": 1,
+              "discount": null,
+              "converted": null,
+              "total": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "labCost": null,
+              "doctorMemberId": "01960000-0000-7000-8000-0000000c0004",
+              "addedByMemberId": "01960000-0000-7000-8000-0000000c0004",
+              "treatment": "plan"
+            }
+          ],
+          "discount": null,
+          "discountReasonCode": null,
+          "totals": {
+            "subtotal": {
+              "currency": "SYP",
+              "minor": "300000"
+            },
+            "discount": {
+              "currency": "SYP",
+              "minor": "0"
+            },
+            "total": {
+              "currency": "SYP",
+              "minor": "300000"
+            },
+            "paid": {
+              "currency": "SYP",
+              "minor": "0"
+            },
+            "balance": {
+              "currency": "SYP",
+              "minor": "0"
+            },
+            "baseTotal": {
+              "currency": "USD",
+              "minor": "2308"
+            }
+          },
+          "equivalents": {
+            "items": [
+              {
+                "currency": "TRY",
+                "minor": "0"
+              },
+              {
+                "currency": "USD",
+                "minor": "0"
+              }
+            ],
+            "ratesAt": "2026-12-30T05:11:12.772Z"
+          },
+          "payments": [],
+          "plan": null,
+          "reductions": [
+            {
+              "id": "01960000-0000-7000-8000-0000000c0021",
+              "invoiceId": "01960000-0000-7000-8000-0000000c0016",
+              "number": 1,
+              "reason": "لم يُنجز",
+              "at": "2026-12-30T05:11:18.772Z",
+              "byName": "موظف تجريبي",
+              "lines": [
+                {
+                  "lineId": "01960000-0000-7000-8000-0000000c0017",
+                  "units": 1,
+                  "amount": {
+                    "currency": "SYP",
+                    "minor": "300000"
+                  }
+                }
+              ],
+              "total": {
+                "currency": "SYP",
+                "minor": "300000"
+              },
+              "excess": null
+            }
+          ],
+          "due": {
+            "currency": "SYP",
+            "minor": "0"
+          },
+          "planName": "خطة العلاج",
+          "voided": null,
+          "replacesId": null,
+          "openBalanceElsewhere": [],
+          "patientCredit": {
+            "currency": "USD",
+            "minor": "0"
+          },
+          "version": 2,
+          "issuedAt": "2026-12-30T05:11:18.772Z",
+          "issuedByName": "موظف تجريبي",
+          "createdAt": "2026-12-30T05:11:18.772Z"
+        },
+        "reduction": {
+          "id": "01960000-0000-7000-8000-0000000c0021",
+          "invoiceId": "01960000-0000-7000-8000-0000000c0016",
+          "number": 1,
+          "reason": "لم يُنجز",
+          "at": "2026-12-30T05:11:18.772Z",
+          "byName": "موظف تجريبي",
+          "lines": [
+            {
+              "lineId": "01960000-0000-7000-8000-0000000c0017",
+              "units": 1,
+              "amount": {
+                "currency": "SYP",
+                "minor": "300000"
+              }
+            }
+          ],
+          "total": {
+            "currency": "SYP",
+            "minor": "300000"
+          },
+          "excess": null
+        },
+        "receipt": null
+      }
+    },
+    {
+      "name": "a treatment that is on an invoice",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "item_charged",
+          "message": "item_charged",
+          "itemIds": ["01960000-0000-7000-8000-00000000b203"]
+        }
+      }
+    },
+    {
+      "name": "a line of a treatment, changed in the drawer",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "line_of_plan",
+          "message": "line_of_plan"
+        }
+      }
+    },
+    {
+      "name": "an invoice with a reduction, voided",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "has_reductions",
+          "message": "has_reductions"
+        }
+      }
+    },
+    {
+      "name": "a second draft of a visit in a currency",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "draft_exists",
+          "message": "draft_exists",
+          "invoiceId": "01960000-0000-7000-8000-0000000c0001"
+        }
+      }
+    },
+    {
+      "name": "money back without the right to give it",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "refund_forbidden",
+          "message": "refund_forbidden"
+        }
+      }
+    },
+    {
+      "name": "an agreement that does not add up",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "does_not_add_up",
+          "message": "does_not_add_up",
+          "difference": {
+            "currency": "SYP",
+            "minor": "-1000"
+          }
+        }
+      }
+    },
+    {
+      "name": "a review another member ended",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "ended",
+          "message": "ended",
+          "reviewEnded": {
+            "how": "reduce",
+            "at": "2026-12-30T10:00:00.000Z",
+            "byName": "موظف تجريبي"
+          }
         }
       }
     }

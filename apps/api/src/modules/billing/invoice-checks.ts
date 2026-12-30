@@ -79,6 +79,23 @@ export function aboveLimit(limitPct: string): ApiError {
   return error;
 }
 
+/** 403 for a treatment charged below its price by more than the clinic's limit, unless they may. */
+export async function assertPriced(
+  tx: Tx,
+  who: Who,
+  branchId: string,
+  { asked, price }: { readonly asked: bigint; readonly price: bigint },
+): Promise<void> {
+  if (asked >= price) return;
+  const { discountLimitPct } = await billingValues(tx, who.scope.tenantId);
+  const share = dec(price - asked)
+    .times(100)
+    .dividedBy(dec(price));
+  if (share.greaterThan(dec(discountLimitPct)) && !mayDiscount(who, branchId)) {
+    throw aboveLimit(discountLimitPct);
+  }
+}
+
 type Approval = Pick<InvoiceRow, 'discountReasonCode' | 'discountApprovedBy' | 'discountPct'>;
 
 /**

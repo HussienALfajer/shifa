@@ -23,6 +23,8 @@ export const BILLING_PATHS = [
   '/billing/plans/{id}/account',
   '/billing/plans/{id}/agreement',
   '/billing/plans/{id}/answers',
+  '/billing/plans/{id}/stop',
+  '/billing/plans/{id}/stop/preview',
   '/billing/rates',
   '/billing/rates/now',
   '/billing/receipts/{id}',
