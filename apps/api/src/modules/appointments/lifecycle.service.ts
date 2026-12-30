@@ -73,7 +73,7 @@ import {
   lockAppointment,
 } from './lifecycle-store.ts';
 import { onlineOf, similarSeen } from './online-detail.ts';
-import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
+import { invalid, ofLength, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 import { queueDayOf } from './queue-day.ts';
 import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
 
@@ -287,7 +287,8 @@ export class LifecycleService {
       now: this.clock.now(),
       doctorId: input.doctorId,
       branchId: row.branchId,
-      type,
+      // Its own length goes with it, whatever type it has now.
+      type: ofLength(type, row.durationMinutes),
       needsRoom: type.roomIds.length > 0 || (await typeListsRooms(tx, type.id)),
       roomId: input.roomId,
       overbook: input.overbook,

@@ -122,9 +122,11 @@ export const plansViewRow = (
   chartId: string,
   requestId: string,
   planId?: string,
+  /** `desk_plans`: as reception reads them, without the chart; `plan_answers`: in its list (B-02-04). */
+  part: 'plans' | 'desk_plans' | 'plan_answers' = 'plans',
 ): ReadAudit =>
   readRow(who, chartId, requestId, 'dental.chart_viewed', {
-    part: 'plans',
+    part,
     ...(planId === undefined ? {} : { planId }),
   });
 
@@ -160,12 +162,24 @@ export async function auditedRead<T>(
   who: ClinicalWho,
   read: (tx: Tx) => Promise<{ answer: T; row: ReadAudit }>,
 ): Promise<T> {
+  return auditedReads(tenants, who, async (tx) => {
+    const { answer, row } = await read(tx);
+    return { answer, rows: [row] };
+  });
+}
+
+/** The same of a list over several charts, a row for each. */
+export async function auditedReads<T>(
+  tenants: TenantDb,
+  who: ClinicalWho,
+  read: (tx: Tx) => Promise<{ answer: T; rows: readonly ReadAudit[] }>,
+): Promise<T> {
   const support = who.scope.readOnly === true;
-  const { answer, row } = await tenants.run(who.scope, async (tx) => {
+  const { answer, rows } = await tenants.run(who.scope, async (tx) => {
     const done = await read(tx);
-    if (!support) await writeView(tx, who, done.row);
+    if (!support) for (const row of done.rows) await writeView(tx, who, row);
     return done;
   });
-  if (support) await tenants.recordRead(who.scope, row);
+  if (support) for (const row of rows) await tenants.recordRead(who.scope, row);
   return answer;
 }

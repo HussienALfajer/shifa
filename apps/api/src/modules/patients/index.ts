@@ -39,6 +39,7 @@ export { type ChartGroup, chartGroup } from './chart-group.ts';
 export { linkPhoneKey } from './charts.ts';
 export {
   type ClinicalChart,
+  chartOfPatient,
   clinicalChart,
   fileNumbersOf,
   holdChart,

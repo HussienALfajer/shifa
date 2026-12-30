@@ -44,6 +44,19 @@ export async function findAppointment(tx: Tx, id: string): Promise<AppointmentRo
   return row;
 }
 
+/** By their ids; one that is not the clinic's is not in it. */
+export async function appointmentsOf(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, AppointmentRow>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select()
+    .from(appointment)
+    .where(inArray(appointment.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
 /**
  * Active, not overbooked, slot bookings (what the exclusion constraints hold): a walk-in holds no
  * calendar time (A-05-03, OD-174).

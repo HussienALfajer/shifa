@@ -9,6 +9,7 @@ import 'home_branch.dart';
 import 'home_item.dart';
 import 'home_main.dart';
 import 'home_part.dart';
+import 'home_plan_answers.dart';
 import 'home_queue.dart';
 import 'home_second.dart';
 import 'home_setup.dart';
@@ -26,6 +27,7 @@ class Home {
     required this.generatedAt,
     required this.main,
     required this.mine,
+    required this.planAnswers,
     required this.queue,
     required this.received,
     required this.second,
@@ -47,6 +49,8 @@ class Home {
   final HomeMain main;
   @JsonKey(includeIfNull: true)
   final HomeQueue? mine;
+  @JsonKey(includeIfNull: true)
+  final HomePlanAnswers? planAnswers;
   @JsonKey(includeIfNull: true)
   final HomeQueue? queue;
   final bool received;

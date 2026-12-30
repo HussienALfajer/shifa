@@ -13,10 +13,12 @@ import {
 import { ReportDraft } from './clinical-report-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
+import { PlanCopy } from './dental-plan-copy.ts';
 import { DENTAL_PLAN_ERRORS } from './dental-plan-errors.ts';
 import {
   AccessReason,
   AlreadyDecided,
+  AnswerHandled,
   BookingLimit,
   CurrencyPlan,
   ExistingDrug,
@@ -584,8 +586,12 @@ export const ErrorBody = z
     held: z.array(HeldRecord).optional(),
     /** Only with `record_changed` (B-02-02). */
     recordIds: z.array(z.uuid()).optional(),
-    /** Only with `record_ended`, `service_off`, `item_done` (B-02-02). */
+    /** With `record_ended`, `service_off`, `item_done` (B-02-02), `item_not_accepted`, `item_booked`. */
     itemIds: z.array(z.uuid()).optional(),
+    /** The plan as the patient has it now: with a refused answer from the app (B-02-04). */
+    planCopy: PlanCopy.optional(),
+    /** Who followed it up: only with `already_handled` (B-02-04). */
+    answerHandled: AnswerHandled.optional(),
     /** The plans whose accepted treatments hold the currency: only with `currency_in_use` (B-02-02). */
     plans: z.array(CurrencyPlan).optional(),
     /** The services saved since: only with `stale` on many prices (B-02-02). */

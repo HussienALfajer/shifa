@@ -18,6 +18,7 @@ export const PATIENT_ACCESS = { patient_link_phones: LINK_OWNER };
 export const VISIT_ACCESS = { visit_own_file: OWN_FILE };
 export const DOCUMENT_ACCESS = { clinical_document_own_file: OWN_FILE };
 export const ATTACHMENT_ACCESS = { attachment_own_file: OWN_FILE };
+export const PLAN_ACCESS = { dental_plan_own_file: OWN_FILE };
 export const RELEASE_ACCESS = { patient_release_own_file: OWN_FILE };
 
 /** As PATIENT_FUNCTIONS (A-11a-04), pinned with them in test/online-policies.test.ts. */

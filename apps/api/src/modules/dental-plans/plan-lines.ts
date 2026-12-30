@@ -61,7 +61,7 @@ export interface Offered extends Pick<KeptPlan, 'items' | 'offer'> {
 /** One that was offered, as it stands now. */
 export function offeredLine(
   item: KeptItem,
-  { row, offer }: Offered,
+  { row, offer }: Pick<Offered, 'row' | 'offer'>,
   { today, mouth }: PlanFacts,
 ): PlanLine {
   const { terms } = item;

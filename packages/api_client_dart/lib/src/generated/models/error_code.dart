@@ -569,6 +569,22 @@ enum ErrorCode {
   itemDone('item_done'),
   @JsonValue('currency_off')
   currencyOff('currency_off'),
+  @JsonValue('not_offered')
+  notOffered('not_offered'),
+  @JsonValue('newer_not_sent')
+  newerNotSent('newer_not_sent'),
+  @JsonValue('other_adult')
+  otherAdult('other_adult'),
+  @JsonValue('guardian_needed')
+  guardianNeeded('guardian_needed'),
+  @JsonValue('lock_needed')
+  lockNeeded('lock_needed'),
+  @JsonValue('item_not_accepted')
+  itemNotAccepted('item_not_accepted'),
+  @JsonValue('item_booked')
+  itemBooked('item_booked'),
+  @JsonValue('already_handled')
+  alreadyHandled('already_handled'),
   @JsonValue('currency_in_use')
   currencyInUse('currency_in_use'),
   @JsonValue('session_ended')

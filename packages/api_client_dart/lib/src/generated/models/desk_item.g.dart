@@ -7,28 +7,42 @@ part of 'desk_item.dart';
 // **************************************************************************
 
 DeskItem _$DeskItemFromJson(Map<String, dynamic> json) => DeskItem(
+  appointment: json['appointment'] == null
+      ? null
+      : PlanItemBooking.fromJson(json['appointment'] as Map<String, dynamic>),
   area: $enumDecodeNullable(_$MouthAreaEnumMap, json['area']),
   choice: json['choice'] == null
       ? null
       : PlanChoice.fromJson(json['choice'] as Map<String, dynamic>),
+  doneOn: json['doneOn'] as String?,
   id: json['id'] as String,
   minutes: (json['minutes'] as num).toInt(),
+  missedAt: json['missedAt'] == null
+      ? null
+      : DateTime.parse(json['missedAt'] as String),
   name: json['name'] as String,
   phase: (json['phase'] as num).toInt(),
   state: $enumDecode(_$PlanItemStateEnumMap, json['state']),
   teeth: (json['teeth'] as List<dynamic>)
       .map((e) => (e as num).toInt())
       .toList(),
+  before: json['before'] == null
+      ? null
+      : Money.fromJson(json['before'] as Map<String, dynamic>),
   net: json['net'] == null
       ? null
       : Money.fromJson(json['net'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$DeskItemToJson(DeskItem instance) => <String, dynamic>{
+  'appointment': instance.appointment,
   'area': instance.area,
+  'before': ?instance.before,
   'choice': instance.choice,
+  'doneOn': instance.doneOn,
   'id': instance.id,
   'minutes': instance.minutes,
+  'missedAt': instance.missedAt?.toIso8601String(),
   'name': instance.name,
   'net': ?instance.net,
   'phase': instance.phase,

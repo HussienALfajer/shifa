@@ -42,7 +42,10 @@ import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
+import '../models/answer_handled.dart';
+import '../models/answer_paper_request.dart';
 import '../models/answer_plan_request.dart';
+import '../models/app_answers.dart';
 import '../models/app_config.dart';
 import '../models/app_links.dart';
 import '../models/app_platform.dart';
@@ -177,6 +180,7 @@ import '../models/deletion_proof_request.dart';
 import '../models/dental_favourites.dart';
 import '../models/dental_favourites_input.dart';
 import '../models/dental_plan.dart';
+import '../models/desk_plans.dart';
 import '../models/device_key.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
@@ -222,6 +226,7 @@ import '../models/follow_up_list.dart';
 import '../models/follow_ups_reminded.dart';
 import '../models/found_chart_list.dart';
 import '../models/free_time.dart';
+import '../models/handle_app_answer.dart';
 import '../models/health_status.dart';
 import '../models/hidden_clinical_list.dart';
 import '../models/hide_attachment_request.dart';
@@ -324,6 +329,7 @@ import '../models/override_history.dart';
 import '../models/owner_action_request.dart';
 import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
+import '../models/paper_answered.dart';
 import '../models/paper_detail.dart';
 import '../models/paper_list.dart';
 import '../models/password_reset_complete.dart';
@@ -384,8 +390,10 @@ import '../models/place_review.dart';
 import '../models/plan_answered.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
+import '../models/plan_copy.dart';
 import '../models/plan_follow_up_request.dart';
 import '../models/plan_follow_up_result.dart';
+import '../models/plan_release.dart';
 import '../models/plan_reminders_request.dart';
 import '../models/plan_request.dart';
 import '../models/plan_treatments.dart';
@@ -533,6 +541,7 @@ import '../models/screen_voice_report.dart';
 import '../models/search_clinical_list_request.dart';
 import '../models/search_verifications_request.dart';
 import '../models/send_message_again.dart';
+import '../models/send_plan_request.dart';
 import '../models/send_summary_request.dart';
 import '../models/send_teeth_request.dart';
 import '../models/service_detail.dart';
@@ -669,6 +678,7 @@ import '../models/whats_app_test.dart';
 import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
 import '../models/window_voice_report.dart';
+import '../models/withdraw_plan_request.dart';
 import '../models/withdraw_summary_request.dart';
 import '../models/write_teeth_request.dart';
 import '../models/write_teeth_result.dart';
@@ -955,6 +965,10 @@ abstract class CoreClient {
   @POST('/billing/movements/{id}/photo/link')
   Future<FileLink> billingExpensePhotoLink({@Path('id') required String id});
 
+  /// The patient’s offered plans as reception sees them (one audit row)
+  @GET('/billing/patients/{id}/plans')
+  Future<DeskPlans> billingPatientPlans({@Path('id') required String id});
+
   /// The patient’s balance card: owed per currency, credit and the next installment
   @GET('/billing/patients/{patientId}/balance')
   Future<PatientBalance> billingPatientBalance({
@@ -976,6 +990,20 @@ abstract class CoreClient {
   @POST('/billing/payments/preview')
   Future<PaymentPreview> billingPaymentPreview({
     @Body() required PaymentPreviewRequest body,
+  });
+
+  /// What patients answered from the app and nobody followed up yet
+  @GET('/billing/plan-answers')
+  Future<AppAnswers> billingPlanAnswers({
+    @Query('branchId') String? branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
+  });
+
+  /// «تمت متابعته»: this answer and those before it leave the list
+  @POST('/billing/plan-answers/{id}/handled')
+  Future<AnswerHandled> billingPlanAnswerHandled({
+    @Path('id') required String id,
+    @Body() required HandleAppAnswer body,
   });
 
   /// Record what the patient accepts, refuses or has not decided, signed or said
@@ -1708,6 +1736,24 @@ abstract class CoreClient {
   Future<OfferPreview> clinicalPlanPaper({
     @Path('id') required String id,
     @Query('day') String? day,
+  });
+
+  /// Send the latest offer to the patient’s app
+  @PUT('/clinical/plans/{id}/release')
+  Future<PlanRelease> clinicalPlanSend({
+    @Path('id') required String id,
+    @Body() required SendPlanRequest body,
+  });
+
+  /// The latest offer as the patient would read it (one audit row); nothing is sent
+  @GET('/clinical/plans/{id}/release/preview')
+  Future<PlanCopy> clinicalPlanReleasePreview({@Path('id') required String id});
+
+  /// Take the plan back from the patient’s app; what was answered stays
+  @POST('/clinical/plans/{id}/release/withdraw')
+  Future<PlanRelease> clinicalPlanWithdraw({
+    @Path('id') required String id,
+    @Body() required WithdrawPlanRequest body,
   });
 
   /// Stop the plan, or take treatments off it, with a reason
@@ -2825,6 +2871,13 @@ abstract class CoreClient {
   /// One paper (audited)
   @GET('/patient/papers/{id}')
   Future<PaperDetail> patientPaper({@Path('id') required String id});
+
+  /// What the patient accepts, refuses or has not decided of a plan (audited)
+  @POST('/patient/papers/{id}/answers')
+  Future<PaperAnswered> patientPaperAnswer({
+    @Path('id') required String id,
+    @Body() required AnswerPaperRequest body,
+  });
 
   /// The stored file, or the marked copy of a cancelled paper; marks it opened (audited)
   @GET('/patient/papers/{id}/file')
@@ -4192,6 +4245,7 @@ abstract class CoreClient {
     @Query('from') required String from,
     @Query('to') required String to,
     @Query('typeId') required String typeId,
+    @Query('durationMinutes') int? durationMinutes,
     @Query('includeTaken') String? includeTaken,
   });
 

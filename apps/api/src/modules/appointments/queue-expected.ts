@@ -158,7 +158,10 @@ export async function expectedByAppointment(
   const delays = await delaysByQueue(tx, [...items.keys()]);
   const ids = [...items.values()].flat().map((i) => i.item.id);
   const rows = await tx
-    .select({ id: appointment.id, typeId: appointment.typeId, memberId: appointment.memberId })
+    .select({
+      ...{ id: appointment.id, typeId: appointment.typeId, memberId: appointment.memberId },
+      durationMinutes: appointment.durationMinutes,
+    })
     .from(appointment)
     .where(inArray(appointment.id, ids));
   const of = new Map(rows.map((r) => [r.id, r]));
@@ -187,8 +190,12 @@ export async function expectedByAppointment(
       ruleFor(frozenRule(occurrence), queue ? 'queue' : 'slot'),
     );
     const pace = paces.get(occurrence.memberId) ?? null;
-    const length = (id: string) =>
-      visitMinutes(pace, types.get(of.get(id)?.typeId ?? '')?.durationMinutes ?? 0);
+    const length = (id: string) => {
+      const row = of.get(id);
+      const usual = types.get(row?.typeId ?? '')?.durationMinutes ?? 0;
+      // Booked for longer or shorter than usual: the pace says nothing of it.
+      return row?.durationMinutes ?? visitMinutes(pace, usual);
+    };
     const inRoom = list.find((l) => l.status === 'in_room')?.item;
     const since = inRoom ? entries.get(inRoom.id)?.inRoomSince : null;
     const times = expectedTimes({

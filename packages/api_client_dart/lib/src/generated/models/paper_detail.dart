@@ -9,7 +9,9 @@ import 'my_paper_kind.dart';
 import 'my_paper_state.dart';
 import 'paper_file.dart';
 import 'paper_line.dart';
+import 'paper_mark.dart';
 import 'paper_summary.dart';
+import 'plan_copy.dart';
 
 part 'paper_detail.g.dart';
 
@@ -27,9 +29,11 @@ class PaperDetail {
     required this.kind,
     required this.lines,
     required this.linkId,
+    required this.mark,
     required this.mouth,
     required this.number,
     required this.personId,
+    required this.plan,
     required this.replacedBy,
     required this.state,
     required this.summary,
@@ -55,10 +59,14 @@ class PaperDetail {
   final List<PaperLine> lines;
   final String linkId;
   @JsonKey(includeIfNull: true)
+  final PaperMark? mark;
+  @JsonKey(includeIfNull: true)
   final MouthCopy? mouth;
   @JsonKey(includeIfNull: true)
   final String? number;
   final String personId;
+  @JsonKey(includeIfNull: true)
+  final PlanCopy? plan;
   @JsonKey(includeIfNull: true)
   final String? replacedBy;
   final MyPaperState state;

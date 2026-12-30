@@ -1,22 +1,34 @@
 // The dental plans of a patient (spec B-02a, Permissions; slice B-02-02). Reading is of who reads the
 // chart; writing also needs the clinic's `pack.dental`, and which dentist writes which plan is decided
-// in the service (plan-access.ts). The patient's answer is billing's side of it, for reception too.
+// in the service (plan-access.ts). The patient's answer is billing's side of it, for reception too, and
+// so are the offered plans and what came from the app (B-02-04).
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Query } from '@nestjs/common';
 import {
+  type AnswerHandled,
+  type AppAnswers,
+  billingPatientPlans,
   billingPlanAnswer,
+  billingPlanAnswerHandled,
+  billingPlanAnswers,
   clinicalDentalServices,
   clinicalPatientPlans,
   clinicalPlanDiscard,
   clinicalPlanMake,
   clinicalPlanOffer,
   clinicalPlanPaper,
+  clinicalPlanReleasePreview,
   clinicalPlanSave,
+  clinicalPlanSend,
   clinicalPlanStop,
   clinicalPlanTakeOver,
+  clinicalPlanWithdraw,
   type DentalPlan,
+  type DeskPlans,
   type OfferPreview,
   type PatientPlans,
   type PlanAnswered,
+  type PlanCopy,
+  type PlanRelease,
   type PlanTreatments,
   type RequestBody,
   type RequestParams,
@@ -28,6 +40,7 @@ import {
   PermissionCheck,
   type Principal,
   type RequestScope,
+  RequireAnyPermission,
   RequireEntitlement,
   RequirePermission,
 } from '../../access/index.ts';
@@ -36,7 +49,9 @@ import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts'
 import { DENTAL_PACK } from '../clinical/index.ts';
 import { AnswersService } from './answers.service.ts';
 import { OffersService } from './offers.service.ts';
+import { PlanDeskService } from './plan-desk.service.ts';
 import { PlanReads } from './plan-reads.ts';
+import { PlanReleaseService } from './plan-release.service.ts';
 import { PlansService } from './plans.service.ts';
 
 @Controller('clinical')
@@ -45,6 +60,7 @@ export class PlansController {
     @Inject(PlanReads) private readonly reads: PlanReads,
     @Inject(PlansService) private readonly plans: PlansService,
     @Inject(OffersService) private readonly offers: OffersService,
+    @Inject(PlanReleaseService) private readonly releases: PlanReleaseService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -180,6 +196,48 @@ export class PlansController {
     const who = this.#who(scope, principal);
     return this.offers.preview(who, params.id, query.day, request.requestId);
   }
+
+  @RequirePermission('clinical.release')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(clinicalPlanReleasePreview)
+  @Get('plans/:id/release/preview')
+  releasePreview(
+    @Param() params: RequestParams<typeof clinicalPlanReleasePreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanCopy> {
+    return this.releases.preview(this.#who(scope, principal), params.id, request.requestId);
+  }
+
+  @RequirePermission('clinical.release')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(clinicalPlanSend)
+  @Put('plans/:id/release')
+  send(
+    @Param() params: RequestParams<typeof clinicalPlanSend>,
+    @Body() body: RequestBody<typeof clinicalPlanSend>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanRelease> {
+    return this.releases.send(this.#who(scope, principal), params.id, body, request.requestId);
+  }
+
+  /** The owner, known by the settings' key, in the stead of a dentist who cannot (OD-293); no pack needed. */
+  @RequireAnyPermission('clinical.release', 'clinic.settings.manage')
+  @Contract(clinicalPlanWithdraw)
+  @HttpCode(200)
+  @Post('plans/:id/release/withdraw')
+  withdraw(
+    @Param() params: RequestParams<typeof clinicalPlanWithdraw>,
+    @Body() body: RequestBody<typeof clinicalPlanWithdraw>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanRelease> {
+    return this.releases.withdraw(this.#who(scope, principal), params.id, body, request.requestId);
+  }
 }
 
 @Controller('billing/plans')
@@ -203,5 +261,54 @@ export class PlanAnswersController {
   ): Promise<PlanAnswered> {
     const who = { scope, principal, permissions: this.permissions };
     return this.answers.answer(who, params.id, body, request.requestId);
+  }
+}
+
+@Controller('billing')
+export class PlanDeskController {
+  constructor(
+    @Inject(PlanDeskService) private readonly desk: PlanDeskService,
+    @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
+  ) {}
+
+  #who(scope: RequestScope, principal: Principal) {
+    return { scope, principal, permissions: this.permissions };
+  }
+
+  @RequirePermission('dental.plans.view')
+  @Contract(billingPatientPlans)
+  @Get('patients/:id/plans')
+  patient(
+    @Param() params: RequestParams<typeof billingPatientPlans>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<DeskPlans> {
+    return this.desk.patient(this.#who(scope, principal), params.id, request.requestId);
+  }
+
+  @RequirePermission('dental.plans.accept')
+  @Contract(billingPlanAnswers)
+  @Get('plan-answers')
+  answers(
+    @Query() query: RequestQuery<typeof billingPlanAnswers>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<AppAnswers> {
+    return this.desk.answers(this.#who(scope, principal), query.branchId, request.requestId);
+  }
+
+  @RequirePermission('dental.plans.accept')
+  @Contract(billingPlanAnswerHandled)
+  @HttpCode(200)
+  @Post('plan-answers/:id/handled')
+  handled(
+    @Param() params: RequestParams<typeof billingPlanAnswerHandled>,
+    @Body() body: RequestBody<typeof billingPlanAnswerHandled>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<AnswerHandled> {
+    return this.desk.handled(this.#who(scope, principal), params.id, body.commandId);
   }
 }

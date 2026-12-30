@@ -9,6 +9,11 @@ import type { Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 /** Signed in, and refused: for the key, or for the pack. */
 const refused: MatrixRow = { ...noteWriters, doctor: 403 };
 
+/** `dental.plans.accept`: the owner, the doctor and reception. */
+const answerTakers: MatrixRow = { ...noteWriters, owner: 404, receptionist: 404 };
+/** `dental.plans.view`, the plans without the chart: the owner, reception and the accountant. */
+const planReaders: MatrixRow = { ...answerTakers, doctor: 403, accountant: 404 };
+
 export const PLAN_ROWS: Matrix = {
   // The owner's treatments and prices; prices belong to every clinic, whatever its packs.
   'GET /billing/services/dental-ready': refused,
@@ -25,6 +30,16 @@ export const PLAN_ROWS: Matrix = {
   'POST /clinical/plans/:id/offer': refused,
   'POST /clinical/plans/:id/stop': refused,
   'POST /billing/plans/:id/answers': refused,
+  // B-02-04: sent to the patient's app, in a clinic that has the pack; taken back in any.
+  'GET /clinical/plans/:id/release/preview': refused,
+  'PUT /clinical/plans/:id/release': refused,
+  'POST /clinical/plans/:id/release/withdraw': { ...noteWriters, owner: 404 },
+  // Reception's plans and the answers that came from the app: read and followed up after the pack.
+  'GET /billing/patients/:id/plans': planReaders,
+  'GET /billing/plan-answers': {
+    ...{ ...answerTakers, owner: 200, doctor: 200, receptionist: 200 },
+  },
+  'POST /billing/plan-answers/:id/handled': answerTakers,
 };
 
 const plan = (part = '') => `/clinical/plans/${randomUUID()}${part}`;
@@ -65,6 +80,20 @@ export const PLAN_SAMPLES: Readonly<Record<string, Sample>> = {
   'POST /clinical/plans/:id/stop': () => ({
     url: plan('/stop'),
     body: { ...write(), reason: 'مصفوفة' },
+  }),
+  'GET /clinical/plans/:id/release/preview': () => ({ url: plan('/release/preview') }),
+  'PUT /clinical/plans/:id/release': () => ({
+    url: plan('/release'),
+    body: { commandId: randomUUID(), expectVersion: 0, offerNumber: '2026-000001' },
+  }),
+  'POST /clinical/plans/:id/release/withdraw': () => ({
+    url: plan('/release/withdraw'),
+    body: write(),
+  }),
+  'GET /billing/patients/:id/plans': () => ({ url: `/billing/patients/${randomUUID()}/plans` }),
+  'POST /billing/plan-answers/:id/handled': () => ({
+    url: `/billing/plan-answers/${randomUUID()}/handled`,
+    body: { commandId: randomUUID() },
   }),
   'POST /billing/plans/:id/answers': () => ({
     url: `/billing/plans/${randomUUID()}/answers`,

@@ -1,9 +1,9 @@
 # Dental plans
 
-Status: Living · Last updated: 2026-12-29 · Owner: product owner
-Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), slice [B-02-02](../slices/B-02-02-plans-core.md)
+Status: Living · Last updated: 2026-12-30 · Owner: product owner
+Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), slices [B-02-02](../slices/B-02-02-plans-core.md), [B-02-04](../slices/B-02-04-release-and-reception.md)
 
-How treatments, plans, offers and answers are stored, priced and written: `packages/dental-plans` (the rules), the dental details of `service` (module `billing`), six tables and the API's module `dental-plans`. The rules themselves are in the spec.
+How treatments, plans, offers and answers are stored, priced and written: `packages/dental-plans` (the rules), the dental details of `service` (module `billing`), eight tables and the API's module `dental-plans`. The rules themselves are in the spec.
 
 **Treatments.** A dental treatment is a row of `service` with `dental` (jsonb, shape in the contracts): ready key, what it fits on the chart, teeth, what it is counted by, minutes, lab, kind of consent, English name, the patient's words.
 - `service.price_minor` may be null only where `dental` is not (database check). An unpriced service is in no list that charges, books a price or shows one to the public; once priced it never loses its price.
@@ -17,6 +17,8 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 | `dental_plan_item` | one row per treatment that was ever offered: the terms in force (`offer_item_id`), its place, `answer`, `cancelled_at`, `dropped_at`, `done_on` | yes |
 | `dental_offer`, `dental_offer_item` | a numbered version: last day, document, discounts and who approved them; the frozen terms of each treatment it asks about | never |
 | `dental_answer`, `dental_answer_item` | one act of the patient: when, on which offer, how, who recorded it, guardian, signature file; one value per treatment | never |
+| `dental_app_answer` | beside an answer that came from the app: account, person, session, command, lock; who followed it up and when | the follow-up, once |
+| `dental_item_booking` | which appointment was booked for which treatment | never |
 
 `draft` (jsonb) is what is not offered yet: phases, treatments (service, records, count, phase, discount, choice), discounts on totals and an approval above the limit. It holds **no price**: a draft is priced from the branch's list each time it is read, so it cannot show an old one. The treatments keep their id from the draft to the offers.
 
@@ -45,4 +47,16 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 
 **Merge.** The plans move with the chart (`dental_plan.patient_id`, `from_patient_id`); the rest hangs off them, and the documents move as they do. Records keep their ids, so each stays held by its own plan and `held[]` names both.
 
-**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `charged`, `appointment`, `consent` and `app` are not in the shapes yet, and nothing sets `done_on`: B-02-04, B-02-07 and B-02-09 add them with what fills them.
+**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `charged` is always false, `consent` is not in the shapes yet, and nothing sets `done_on`: B-02-07 and B-02-09 add them with what fills them.
+
+## In the app, at reception and in a booking (B-02-04)
+
+**Sent.** A plan in the app is a `patient_release` of its own subject (`plan`), with the rules of A-11b: one row per plan, a version per change, and `offer_id` on each shown version. The dentist sends the offer in force by its number; a newer offer changes nothing in the app until it is sent too. Sending needs the plan's dentist, `clinical.release` and the pack; taking back needs neither pack nor active chart, and the owner may do it for a dentist who cannot (OD-293).
+
+**`PlanCopy`** is a type of its own, made by the server alone (`plan-copy.ts`) and the same in the preview, the paper, an answer and a refusal. It shows the frozen terms of the last offer that was **sent**, with what was settled or refused before it, and today's states. It has no record, diagnosis, discount reason, reason of a stop, author nor draft. A newer offer is only said to exist. Its state is the first that fits: stopped (an archived chart too), `newer_not_sent`, completed, open, expired, answered. The papers reach it through clinical's `PLAN_PAPERS_PORT`; the kind `plan` goes only to an app that knows it (`KNOWS_KIND`, from 0.3.0).
+
+**An answer from the app** (`app-answers.service.ts`) is a `dental_answer` with `how = 'app'` and no member behind it. In this order: 30 a minute for an account (and 50 a day for a plan, counted under its lock); the paper (404, 410); the reader; the phone's lock; then one transaction that takes the account's command, holds the plan as every write does, reads link and release again, and answers a repeat before it looks at anything that may have changed since. Who may: the holder from 18 on for their own file, or for a child under 18 the adult holder who added it as theirs, named as father or mother; nobody by consent, nor from a phone only a clinic confirmed, nor while the clinic is suspended. Saying the same again writes nothing. The rules of an answer itself are shared with reception's (`plan-answering.ts`). A refusal about the plan carries the plan as it is now, and counts as a reading of it. It charges, books and cancels nothing: `stillBooked` names the appointments of what was taken back.
+
+**At reception.** `DeskPlan` has the plan without the chart. «ردود جديدة من التطبيق» has one row per plan, merged from the answers nobody followed up; following it up closes those up to the one that was read, never a later one. A treatment taken back whose appointment stands comes first. The home page counts the same list. A support session reads no name, phone nor guardian.
+
+**Booked** is read, never stored: a treatment is booked while its latest appointment stands, so cancelling, missing or ending it without the treatment done frees it. The appointments module asks through `PLAN_BOOKING_PORT`: the plans are held before the doctor's time is taken, each treatment is accepted, of this patient and free, and the rows are written in the booking's transaction. The booking may have a length of its own (`appointment.duration_minutes`), which free time, moving it and the expected times of a queue follow.

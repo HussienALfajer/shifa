@@ -12,6 +12,7 @@ import 'plan_draft.dart';
 import 'plan_item.dart';
 import 'plan_offer.dart';
 import 'plan_phase.dart';
+import 'plan_release.dart';
 import 'plan_state.dart';
 import 'plan_stopped.dart';
 import 'plan_total.dart';
@@ -25,6 +26,7 @@ class DentalPlan {
     required this.allowed,
     required this.answers,
     required this.answersVersion,
+    required this.app,
     required this.branchId,
     required this.dentist,
     required this.discountReasonCode,
@@ -48,6 +50,7 @@ class DentalPlan {
   final List<PlanAction> allowed;
   final List<PlanAnswerRow> answers;
   final int answersVersion;
+  final PlanRelease app;
   final String branchId;
   final PlanDentist dentist;
   @JsonKey(includeIfNull: true)

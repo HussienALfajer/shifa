@@ -41,6 +41,10 @@ const MINUTE = 60_000;
 export const invalid = (path: string, reason?: 'past' | 'not_offered' | 'room_not_of_type') =>
   new RequestValidationError([{ path, code: 'custom', ...(reason ? { reason } : {}) }]);
 
+/** A type with the length an appointment has of its own (B-02-04); its rooms and buffer stay. */
+export const ofLength = (type: BookingType, minutes: number | null | undefined): BookingType =>
+  minutes === null || minutes === undefined ? type : { ...type, durationMinutes: minutes };
+
 /** What a placement needs to know. */
 export interface Place {
   tx: Tx;

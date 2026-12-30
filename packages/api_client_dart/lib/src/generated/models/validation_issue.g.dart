@@ -123,6 +123,7 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.notCopied: 'not_copied',
   ValidationIssueReason.idsMismatch: 'ids_mismatch',
   ValidationIssueReason.followUpPatient: 'follow_up_patient',
+  ValidationIssueReason.planPatient: 'plan_patient',
   ValidationIssueReason.emptyVisit: 'empty_visit',
   ValidationIssueReason.missingOtherReason: 'missing_other_reason',
   ValidationIssueReason.chunkSize: 'chunk_size',

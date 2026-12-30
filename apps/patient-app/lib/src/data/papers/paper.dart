@@ -355,6 +355,8 @@ PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
   api.MyPaperKind.summary => PaperKind.summary,
   api.MyPaperKind.attachment => PaperKind.attachment,
   api.MyPaperKind.teeth => PaperKind.teeth,
+  // Sent to the version that opens it alone (B-02-06).
+  api.MyPaperKind.plan => PaperKind.unknown,
 };
 
 DateTime _dayOf(String date) => DateTime.parse('${date}T00:00:00Z');

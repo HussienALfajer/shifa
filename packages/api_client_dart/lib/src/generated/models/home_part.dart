@@ -14,6 +14,8 @@ enum HomePart {
   billing('billing'),
   @JsonValue('waiting')
   waiting('waiting'),
+  @JsonValue('plan_answers')
+  planAnswers('plan_answers'),
   @JsonValue('branches')
   branches('branches'),
   @JsonValue('setup')
