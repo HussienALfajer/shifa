@@ -8,7 +8,9 @@ import { z } from 'zod';
 import { DiscountInput, DiscountReasonCode, InvoiceDiscount } from './billing-invoices.ts';
 import { ServicePriceSource } from './billing-services.ts';
 import { DocumentNumber } from './clinical-prescription-shapes.ts';
+import { PatientAppAccount, Release } from './clinical-release-shapes.ts';
 import { MouthArea, ToothDetail, ToothItem, ToothNumber } from './clinical-teeth-shapes.ts';
+import { PlanChoice, PlanItemBooking, PlanPhase } from './dental-plan-copy.ts';
 import { PlanTreatment, TreatmentPer } from './dental-services.ts';
 import { HeldRecord } from './error-shapes.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
@@ -21,10 +23,6 @@ export const PlanState = z.enum(PLAN_STATES).meta({ id: 'PlanState' });
 /** `open`: not yet («يفكّر فيه»). */
 export const PlanAnswer = z.enum(ANSWERS).meta({ id: 'PlanAnswer' });
 
-/** Null: named by its place, «المرحلة الأولى». */
-export const PlanPhase = z
-  .object({ name: z.string().trim().min(1).max(80).nullable() })
-  .meta({ id: 'PlanPhase' });
 /** A phase of what is not offered yet. Accepted treatments go where the phase they were offered in goes. */
 export const PlanDraftPhase = z
   .object({
@@ -33,10 +31,6 @@ export const PlanDraftPhase = z
     was: z.int().min(0).nullable(),
   })
   .meta({ id: 'PlanDraftPhase' });
-/** One of several treatments for one place, of which one is taken. */
-export const PlanChoice = z
-  .object({ groupId: z.uuid(), recommended: z.boolean() })
-  .meta({ id: 'PlanChoice' });
 
 export const PlanItemAction = z.enum(['answer', 'stop']).meta({ id: 'PlanItemAction' });
 const shown = {
@@ -52,6 +46,9 @@ const shown = {
   state: PlanItemState,
   /** The usual ones. */
   minutes: z.int().min(0),
+  /** The appointment that stands for it (B-02-04). */
+  appointment: PlanItemBooking.nullable(),
+  doneOn: CalendarDate.nullable(),
 };
 export const PlanItem = z
   .object({
@@ -70,7 +67,6 @@ export const PlanItem = z
     part: Money.optional(),
     /** What it costs in the end. */
     net: Money.optional(),
-    doneOn: CalendarDate.nullable(),
     allowed: z.array(PlanItemAction),
   })
   .meta({ id: 'PlanItem' });
@@ -144,8 +140,19 @@ export const PlanStopped = z
   .object({ at: Stamp, byName: z.string().nullable(), reason: z.string() })
   .meta({ id: 'PlanStopped' });
 export const PlanAction = z
-  .enum(['write', 'offer', 'answer', 'stop', 'take_over'])
+  .enum(['write', 'offer', 'answer', 'send', 'stop', 'take_over'])
   .meta({ id: 'PlanAction' });
+
+/** The plan in the patient's app (criterion 16). `sentOffer` is not the latest: «لم يُرسل الجديد». */
+export const PlanRelease = z
+  .object({
+    ...Release.shape,
+    /** The offer the patient has; null: never sent, or taken back. */
+    sentOffer: DocumentNumber.nullable(),
+    account: PatientAppAccount,
+  })
+  .meta({ id: 'PlanRelease' });
+export type PlanRelease = z.infer<typeof PlanRelease>;
 
 export const DentalPlan = z
   .object({
@@ -170,13 +177,27 @@ export const DentalPlan = z
     renewal: PlanDraft.nullable(),
     /** Newest first. */
     answers: z.array(PlanAnswerRow),
+    app: PlanRelease,
     stopped: PlanStopped.nullable(),
     allowed: z.array(PlanAction),
   })
   .meta({ id: 'DentalPlan' });
 export type DentalPlan = z.infer<typeof DentalPlan>;
 
-export const DeskItem = z.object({ ...shown, net: Money.optional() }).meta({ id: 'DeskItem' });
+export const DeskItem = z
+  .object({
+    ...shown,
+    net: Money.optional(),
+    /** Before its discount and its part of the total's; null without one. */
+    before: Money.nullable().optional(),
+    /** The last appointment for it that the patient did not come to; null once it is booked again. */
+    missedAt: Stamp.nullable(),
+  })
+  .meta({ id: 'DeskItem' });
+/** Who took the last answer, and how. */
+export const DeskAnswer = z
+  .object({ at: Stamp, how: AnswerHow, byName: z.string().nullable() })
+  .meta({ id: 'DeskAnswer' });
 export const DeskPlan = z
   .object({
     id: z.uuid(),
@@ -188,6 +209,10 @@ export const DeskPlan = z
     /** The offer to print. */
     documentId: z.uuid(),
     answersVersion: z.int().min(0),
+    /** Null: not answered yet. */
+    answered: DeskAnswer.nullable(),
+    /** The dentist to book with; null: no longer one here. */
+    dentistMemberId: z.uuid().nullable(),
     validUntil: CalendarDate,
     phases: z.array(PlanPhase),
     items: z.array(DeskItem),

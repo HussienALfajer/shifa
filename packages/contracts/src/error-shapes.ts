@@ -176,3 +176,13 @@ export const CurrencyPlan = z
   })
   .meta({ id: 'CurrencyPlan' });
 export type CurrencyPlan = z.infer<typeof CurrencyPlan>;
+
+/** Who followed up an answer from the app, and when: with 409 `already_handled` (B-02-04). */
+export const AnswerHandled = z
+  .object({
+    at: z.iso.datetime(),
+    /** The member as the clinic typed it; null: no longer one. */
+    byName: z.string().nullable(),
+  })
+  .meta({ id: 'AnswerHandled' });
+export type AnswerHandled = z.infer<typeof AnswerHandled>;

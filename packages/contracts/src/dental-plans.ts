@@ -13,13 +13,13 @@ import { PageData } from './clinical-documents.ts';
 import { ClinicalChartParams } from './clinical-history.ts';
 import { DocumentNumber } from './clinical-prescription-shapes.ts';
 import { defineContract } from './define.ts';
+import { PlanChoice } from './dental-plan-copy.ts';
 import {
   DentalPlan,
   DeskPlan,
   GuardianRelation,
   PatientPlans,
   PlanAnswer,
-  PlanChoice,
   PlanDraftPhase,
   PlanTotalDiscount,
 } from './dental-plan-shapes.ts';
@@ -27,6 +27,7 @@ import { ErrorEnvelope } from './errors.ts';
 import { Money } from './money-shapes.ts';
 import { PageImages } from './page-images.ts';
 
+export * from './dental-plan-copy.ts';
 export * from './dental-plan-paper.ts';
 export * from './dental-plan-shapes.ts';
 

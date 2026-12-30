@@ -35,6 +35,10 @@ export type BookingSource = z.infer<typeof BookingSource>;
 
 export const APPOINTMENT_RULES = {
   noteMax: 200,
+  /** Of an appointment that takes a length of its own: for treatments of a plan (B-02-04). */
+  minutesMin: 5,
+  minutesMax: 480,
+  planItemsMax: 40,
   /** Dates one free-time answer covers at most. */
   daysMax: 31,
 } as const;
@@ -47,6 +51,7 @@ const realDate = (day: string): boolean => {
 };
 const Day = z.string().regex(DATE).refine(realDate);
 const Stamp = z.iso.datetime();
+const Minutes = z.int().min(APPOINTMENT_RULES.minutesMin).max(APPOINTMENT_RULES.minutesMax);
 /** Control, format and line-separator characters (NUL, bidi overrides): never in a note. */
 const HIDDEN = /[\p{C}\p{Zl}\p{Zp}]/u;
 
@@ -151,10 +156,22 @@ export const CreateAppointmentRequest = z
     overbook: z.boolean(),
     /** «موعد متابعة» of one's own visit (A-07 criterion 18), of the same patient. */
     followUpOfVisitId: z.uuid().optional(),
+    /** «حجز من الخطة» (B-02a criterion 23): accepted treatments of the patient's dental plans. */
+    planItemIds: z
+      .array(z.uuid())
+      .min(1)
+      .max(APPOINTMENT_RULES.planItemsMax)
+      .refine((all) => new Set(all).size === all.length)
+      .optional(),
+    /** Its own length, with `planItemIds` alone; absent: the type's. */
+    durationMinutes: Minutes.optional(),
   })
   .superRefine((value, ctx) => {
     if ((value.start === null) === (value.queue === null)) {
       ctx.addIssue({ code: 'custom', path: ['start'] });
+    }
+    if (value.durationMinutes !== undefined && value.planItemIds === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['durationMinutes'] });
     }
   })
   .meta({ id: 'CreateAppointmentRequest' });
@@ -168,6 +185,13 @@ export const FreeTimeQuery = z
     typeId: z.uuid(),
     from: Day,
     to: Day,
+    /** A length of its own instead of the type's, for treatments of a plan (B-02-04). */
+    durationMinutes: z.coerce
+      .number()
+      .int()
+      .min(APPOINTMENT_RULES.minutesMin)
+      .max(APPOINTMENT_RULES.minutesMax)
+      .optional(),
     /** Taken starts too (`slots[].taken`); needs `appointments.overbook`. */
     includeTaken: z.stringbool().optional(),
   })
@@ -271,7 +295,9 @@ export const appointmentsCreate = defineContract({
   // 201 for a new booking and for a replay of the same id and body. 409 `slot_taken`,
   // `outside_hours`, `shift_full`, `overbook_limit`, `appointment_id_taken`; 404 a chart the
   // member may not see. With `followUpOfVisitId`: 404 a visit the member may not read, 403
-  // `forbidden` another doctor's, 400 `validation_failed` (`follow_up_patient`) another chart's.
+  // `forbidden` another doctor's, 400 `validation_failed` (`follow_up_patient`) another chart's. With
+  // `planItemIds` (B-02-04): 409 `item_not_accepted`, `item_booked` with `itemIds`, 403 `forbidden`
+  // without `dental.plans.view`, 400 `plan_patient` for another patient's.
   request: { body: CreateAppointmentRequest },
   responses: { 201: AppointmentCard, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

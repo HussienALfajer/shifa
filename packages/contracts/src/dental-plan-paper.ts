@@ -2,7 +2,7 @@
 // the list, the chart or the plan reaches it. It says nothing of a diagnosis.
 import { z } from 'zod';
 import { MouthArea, ToothNumber } from './clinical-teeth-shapes.ts';
-import { PlanChoice, PlanPhase } from './dental-plan-shapes.ts';
+import { PlanChoice, PlanPhase } from './dental-plan-copy.ts';
 import { TreatmentPer } from './dental-services.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
