@@ -61,13 +61,13 @@ export function SafetyLine({
 }
 
 /** After «تم اليوم» or a session: the instructions that fit it (B-03c 12). */
-export function ToGive() {
+export function ToGive({ to = 'give' }: { to?: string }) {
   return (
     <Button
       size="sm"
       startIcon="file-text"
       onClick={() => {
-        openCase('give');
+        openCase(to);
       }}
     >
       تعليمات للمريض

@@ -156,7 +156,7 @@ export function SessionBox({
         }}
       />
       <div>
-        <ToGive />
+        <ToGive to={work.phase === 'finished' ? 'give-canal' : 'give-between'} />
       </div>
       <Line icon="info">كلها اختيارية. ما لا تكتبه لا يُذكر في الملاحظة.</Line>
     </Box>

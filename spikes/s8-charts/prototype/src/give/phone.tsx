@@ -53,7 +53,7 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
                 <small>{h.title}</small>
                 <small>{`${DOCTOR} · ${CLINIC}`}</small>
               </span>
-              <em data-new>جديدة</em>
+              {id === 'cancelled' ? <em>ملغاة</em> : <em data-new>جديدة</em>}
             </button>
           )}
           <button type="button">
@@ -122,6 +122,14 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
               <p>لا اتصال. هذه النسخة محفوظة على هذا الهاتف منذ اليوم 12:05.</p>
             </Band>
           ) : null}
+          {id === 'cancelled' ? (
+            <Band tone="warning">
+              <p>
+                ألغت العيادة هذه الورقة في 05/01/2027. للتعليمات الصحيحة يُرجى الاتصال بها. ما تحت
+                «لا ينتظر العيادة» يبقى صحيحًا.
+              </p>
+            </Band>
+          ) : null}
           <h3>{h.title}</h3>
           <p className="pa-quiet">{`${child ? 'طفل تجريبي · ' : ''}${DOCTOR} · 05/01/2027`}</p>
           {child ? null : (
@@ -130,11 +138,6 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
               <p>{LINE}</p>
             </section>
           )}
-          {id === 'cancelled' ? (
-            <Band tone="warning">
-              <p>ألغت العيادة هذه الورقة في 05/01/2027. تبقى للقراءة، ولا يُعمل بها.</p>
-            </Band>
-          ) : null}
           {fixed ? (
             <section data-urgent>
               <h4>لا ينتظر العيادة</h4>

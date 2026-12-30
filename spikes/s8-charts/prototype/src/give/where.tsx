@@ -30,7 +30,8 @@ const PAPERS = [
     take: false,
   },
 ] as const;
-type Print = 'asked' | 'out';
+/** `again`: a copy was asked for, and the first one is out all the same. */
+type Print = 'asked' | 'out' | 'again';
 export function DeskPapers() {
   const [state, setState] = useState<Readonly<Record<string, Print>>>({ '2027-000031': 'out' });
   const [taken, setTaken] = useState(false);
@@ -84,7 +85,7 @@ export function DeskPapers() {
                       استُردّت
                     </Button>
                   )
-                ) : print === 'asked' ? (
+                ) : print === 'asked' || print === 'again' ? (
                   <>
                     <Button
                       size="sm"
@@ -98,7 +99,7 @@ export function DeskPapers() {
                       size="sm"
                       variant="ghost"
                       onClick={() => {
-                        set();
+                        set(print === 'again' ? 'out' : undefined);
                       }}
                     >
                       لم تخرج
@@ -109,7 +110,7 @@ export function DeskPapers() {
                     size="sm"
                     startIcon="printer"
                     onClick={() => {
-                      set('asked');
+                      set(print === 'out' ? 'again' : 'asked');
                     }}
                   >
                     {print === 'out' ? 'اطبع نسخة' : 'اطبعها'}
@@ -152,7 +153,13 @@ export function FilePapers() {
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    openCase(how.startsWith('أُلغيت') ? 'give-cancelled' : 'give-given');
+                    openCase(
+                      what.startsWith('قلع')
+                        ? 'surgery-signed'
+                        : how.startsWith('أُلغيت')
+                          ? 'give-cancelled'
+                          : 'give-given',
+                    );
                   }}
                 >
                   اقرأها

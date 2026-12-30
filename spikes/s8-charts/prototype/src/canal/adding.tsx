@@ -62,7 +62,7 @@ export function Stands({ work, act }: { work: Work; act: ReactNode }) {
   if (phase === 'open' || phase === 'none') return null;
   if (phase === 'finished')
     return (
-      <Callout tone="success" title="اكتمل سحب العصب اليوم" action={<ToGive />}>
+      <Callout tone="success" title="اكتمل سحب العصب اليوم" action={<ToGive to="give-canal" />}>
         ما زلت تستطيع إكمال قيمه أو التراجع حتى توقّع الزيارة. إن بقي على السن تاج في الخطة فهو
         العلاج التالي.
       </Callout>

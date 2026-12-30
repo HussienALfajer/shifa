@@ -114,7 +114,7 @@ export function SurgeryPage({
         <Callout
           tone="success"
           title={s.other ? 'تم اليوم' : `سُجّل ${teethWords(out)} مقلوعًا`}
-          action={<ToGive />}
+          action={<ToGive to="give-cut" />}
         >
           {`${price ? `أُضيف ${price} إلى حساب الزيارة. ` : 'لم يُضف شيء إلى الحساب: ما كُتب بالكلمات لا سعر له، فأضف خدمة إن أردت. '}${stay.length > 0 ? `بقي قلع ${teethWords(stay)} مخططًا له. ` : ''}${mustOff(s) ? `القطب باقية حتى ${s.off}. ` : ''}يمكنك إكمال الملاحظة والتراجع حتى توقّع الزيارة.`}
         </Callout>

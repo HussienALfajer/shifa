@@ -11,8 +11,9 @@ export interface Given {
   title: string;
   line: string;
   /** Asked for; came out, says the member; or not wanted. */
-  print: 'asked' | 'out' | 'none';
-  app: boolean;
+  print: 'asked' | 'out' | 'again' | 'none';
+  /** `waits`: until the patient has an account. */
+  app: 'has' | 'waits' | 'none';
   /** Cancelled, and why. */
   back?: string;
 }
@@ -36,20 +37,24 @@ export function GivenRow({
         </span>
         <span className="b2-tags">
           {g.back ? <Badge tone="warning">{`أُلغيت: ${g.back}`}</Badge> : null}
-          {g.print === 'out' ? <Badge>طُبعت</Badge> : null}
-          {g.app ? (
-            <Badge tone={g.back ? 'neutral' : 'success'}>
-              {g.back === undefined
-                ? 'في تطبيق المريض'
-                : g.back === WRONG
-                  ? 'خرجت من التطبيق'
-                  : 'في التطبيق، وعليها أنها ملغاة'}
+          {g.print === 'out' || g.print === 'again' ? <Badge>طُبعت</Badge> : null}
+          {g.app === 'none' ? null : (
+            <Badge tone={g.back || g.app === 'waits' ? 'neutral' : 'success'}>
+              {g.app === 'waits'
+                ? g.back
+                  ? 'لن تصل إلى التطبيق'
+                  : 'تنتظر حساب المريض'
+                : g.back === undefined
+                  ? 'في تطبيق المريض'
+                  : g.back === WRONG
+                    ? 'خرجت من التطبيق'
+                    : 'في التطبيق، وعليها أنها ملغاة'}
             </Badge>
-          ) : null}
+          )}
         </span>
       </div>
       <div className="v-acts">
-        {g.print === 'asked' && !g.back ? (
+        {(g.print === 'asked' || g.print === 'again') && !g.back ? (
           <>
             <span className="text-caption">هل خرجت الورقة؟</span>
             <Button
@@ -59,6 +64,15 @@ export function GivenRow({
               }}
             >
               خرجت
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                onPrint(g.print === 'again' ? 'out' : 'none');
+              }}
+            >
+              لم تخرج
             </Button>
           </>
         ) : null}
@@ -72,7 +86,7 @@ export function GivenRow({
               variant="ghost"
               startIcon="printer"
               onClick={() => {
-                onPrint('asked');
+                onPrint(g.print === 'out' || g.print === 'again' ? 'again' : 'asked');
               }}
             >
               {g.print === 'none' ? 'اطبعها' : 'اطبعها ثانية'}

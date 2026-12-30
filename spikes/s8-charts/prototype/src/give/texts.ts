@@ -31,7 +31,8 @@ const NUMB = 'لا طعام ساخنًا ولا مضغ حتى يزول التخ�
 const SPIT = 'لا مضمضة قوية ولا بصق ولا شرب بالقشة في اليوم الأول.';
 const SMOKE = 'لا تدخين ثلاثة أيام على الأقل.';
 const EFFORT = 'لا جهد شديدًا ولا مشروبات ساخنة في اليوم الأول.';
-const ASPIRIN = 'لا أسبرين لتسكين الألم، إلا أسبرين وصفه طبيب من قبل فيبقى كما هو.';
+const PAINKILLER =
+  'لا مسكّن غير الذي وصفته العيادة، ولا سيما مع مميّع للدم. الأسبرين الذي وصفه طبيب من قبل يبقى كما هو.';
 const GAUZE = 'العضّ بثبات على الشاش نصف ساعة. إن بقي النزف يُعاد بشاش نظيف.';
 const SOFT = 'طعام طري وفاتر في اليوم الأول، والمضغ على الجهة الأخرى.';
 const SALT = 'من اليوم التالي: مضمضة لطيفة بماء دافئ وملح بعد الطعام.';
@@ -44,7 +45,7 @@ export const HANDOUTS: readonly Handout[] = [
     parts: {
       normal: ['ألم وتورّم خفيف يومين أو ثلاثة.', 'لعاب مصبوغ بالدم في اليوم الأول.'],
       do: [GAUZE, SOFT, SALT, 'تنظيف بقية الأسنان كالعادة.'],
-      avoid: [NUMB, SPIT, SMOKE, EFFORT, ASPIRIN],
+      avoid: [NUMB, SPIT, SMOKE, EFFORT, PAINKILLER],
       call: [BLEEDS, LATER, SPREADS],
     },
   },
@@ -55,12 +56,13 @@ export const HANDOUTS: readonly Handout[] = [
     parts: {
       normal: ['نقاط دم قليلة على الوسادة في الليلة الأولى.', 'ألم خفيف يومًا أو يومين.'],
       do: [
-        'العضّ على الشاش ربع ساعة بمساعدة الأهل.',
+        'العضّ على الشاش ربع ساعة بمساعدة الأهل. إن بقي النزف يُعاد بشاش نظيف.',
         'مراقبة الطفل حتى يزول التخدير، كي لا يعضّ شفته أو خده.',
         SOFT,
       ],
       avoid: [
-        'لا أسبرين للطفل أبدًا.',
+        'لا أسبرين للطفل لتسكين الألم. إن وصفه له طبيبه من قبل فيبقى كما هو.',
+        NUMB,
         'لا لمس للمكان بالإصبع أو اللسان.',
         'لا شرب بالقشة ولا مضمضة في اليوم الأول.',
       ],
@@ -83,11 +85,12 @@ export const HANDOUTS: readonly Handout[] = [
         SALT,
         'النوم والرأس مرفوع في الليلة الأولى.',
       ],
-      avoid: ['لا شد للقطب ولا لمس لها.', NUMB, SPIT, SMOKE, EFFORT, ASPIRIN],
+      avoid: ['لا شد للقطب ولا لمس لها.', NUMB, SPIT, SMOKE, EFFORT, PAINKILLER],
       call: [
         BLEEDS,
         LATER,
-        'تورّم أو صعوبة في فتح الفم يزيدان بعد اليوم الثالث، أو معهما حرارة.',
+        'حرارة، في أي يوم.',
+        'تورّم أو صعوبة في فتح الفم يزيدان بعد اليوم الثالث.',
         'خدر في الشفة أو اللسان باقٍ في اليوم التالي.',
         'قطبة انفكّت ومعها نزف.',
       ],
@@ -118,7 +121,7 @@ export const HANDOUTS: readonly Handout[] = [
         'موعد الحشوة الدائمة أو التاج في وقته، فالسن أضعف من قبل وقد ينكسر.',
         'تنظيف السن كالعادة.',
       ],
-      avoid: ['لا مضغ قاسيًا على السن قبل حشوته الدائمة أو تاجه.'],
+      avoid: [NUMB, 'لا مضغ قاسيًا على السن قبل حشوته الدائمة أو تاجه.'],
       call: ['انكسار جزء من السن أو سقوط الحشوة.', LATER, SPREADS],
     },
   },
@@ -129,7 +132,7 @@ export const HANDOUTS: readonly Handout[] = [
     parts: {
       normal: ['لثة مؤلمة قليلًا، ودم خفيف عند التنظيف أيامًا.', 'حساسية من البارد أسابيع.'],
       do: ['فرشاة ناعمة وتنظيف بين الأسنان كل يوم من اليوم نفسه.', SALT],
-      avoid: ['لا تدخين، فهو يبطئ التئام اللثة.', 'لا طعام حارًا ولا قاسيًا في اليوم الأول.'],
+      avoid: [NUMB, 'لا تدخين، فهو يبطئ التئام اللثة.', 'لا طعام حارًا ولا قاسيًا في اليوم الأول.'],
       call: [BLEEDS, SPREADS],
     },
   },
@@ -171,6 +174,6 @@ export const handout = (id: string): Handout => HANDOUTS.find((h) => h.id === id
 export const PHONE = '\u2066021 000 0000\u2069';
 /** Shifa's standing sentences, the same on paper and in the app. To a clinic's own text only its
  * phone is added. */
-const AFTER_WORK = ['pull', 'pull-child', 'cut', 'between', 'gum'];
+const AFTER_WORK = ['pull', 'pull-child', 'cut', 'between', 'canal', 'gum'];
 export const standing = (h: Handout, own: boolean) =>
   !own && AFTER_WORK.includes(h.id) ? { medicines: MEDICINES, urgent: URGENT } : undefined;

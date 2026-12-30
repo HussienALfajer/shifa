@@ -66,29 +66,6 @@ function Editor({
       }}
       onClose={close}
     >
-      {leaving ? (
-        <Callout
-          tone="warning"
-          title="كتبت شيئًا ولم تحفظه"
-          action={
-            <span className="v-acts">
-              <Button
-                size="sm"
-                onClick={() => {
-                  setLeaving(false);
-                }}
-              >
-                أكمل الكتابة
-              </Button>
-              <Button size="sm" variant="ghost" onClick={onClose}>
-                اخرج دون حفظ
-              </Button>
-            </span>
-          }
-        >
-          الخروج الآن يمحو ما كتبته في هذه النافذة.
-        </Callout>
-      ) : null}
       <Callout tone="warning" title="لا تراجع شفاء نص العيادة">
         ما فيه على مسؤولية العيادة. يُضاف إليه هاتف العيادة فقط: اكتب أنت متى يُذهب إلى الإسعاف، وألا
         يوقف المريض دواءً وصفه طبيب آخر.
@@ -150,6 +127,29 @@ function Editor({
           {see ? 'عد إلى الكتابة' : 'كما يقرؤها المريض'}
         </Button>
       </div>
+      {leaving ? (
+        <Callout
+          tone="warning"
+          title="كتبت شيئًا ولم تحفظه"
+          action={
+            <span className="v-acts">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setLeaving(false);
+                }}
+              >
+                أكمل الكتابة
+              </Button>
+              <Button size="sm" variant="ghost" onClick={onClose}>
+                اخرج دون حفظ
+              </Button>
+            </span>
+          }
+        >
+          الخروج الآن يمحو ما كتبته في هذه النافذة.
+        </Callout>
+      ) : null}
     </Ask>
   );
 }

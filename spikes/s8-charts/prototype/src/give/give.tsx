@@ -31,10 +31,16 @@ export type GiveCase =
   | 'failed'
   | 'own'
   | 'back'
-  | 'cancelled';
+  | 'cancelled'
+  | 'cut'
+  | 'between'
+  | 'canal';
 const OFFERED: Readonly<Partial<Record<GiveCase, readonly string[]>>> = {
   child: ['pull-child'],
   hidden: [],
+  cut: ['cut'],
+  between: ['between'],
+  canal: ['canal'],
 };
 /** The clinic's own text: one of its parts was left empty. */
 const OWN: Handout = {
@@ -56,8 +62,16 @@ const ADDED: Handout = {
 };
 const WHY_OF: Readonly<Record<string, string>> = {
   cut: 'لأن السن 38 قُلع اليوم جراحيًا',
+  canal: 'لأن سحب عصب السن 46 اكتمل اليوم',
   between: 'لأن سحب عصب السن 46 بدأ ولم يكتمل',
   'pull-child': 'لأن السن 85 قُلع اليوم',
+};
+/** Where the page was opened from. */
+const BACK: Readonly<Partial<Record<GiveCase, string>>> = {
+  cut: 'surgery-done',
+  between: 'canal-work',
+  canal: 'canal-done',
+  child: 'rx-child',
 };
 const LINE = 'القطب ثلاث، وموعد إزالتها الثلاثاء 12/01/2027.';
 
@@ -77,7 +91,7 @@ export function Give({ id }: { id: GiveCase }) {
             title: handout(id === 'cancelled' ? 'between' : 'cut').title,
             line: id === 'cancelled' ? '' : LINE,
             print: 'out',
-            app: true,
+            app: 'has',
             ...(id === 'back' ? { back: WRONG } : {}),
             ...(id === 'cancelled' ? { back: 'ليست لهذا العلاج' } : {}),
           },
@@ -108,11 +122,23 @@ export function Give({ id }: { id: GiveCase }) {
   const shown = given.find((g) => g.no === see);
   const more = [...HANDOUTS, ADDED].filter((h) => !offered.includes(h.id));
   const one = chosen[0];
+  const wrong = given.find((g) => g.back === WRONG);
   return (
     <div className="v-visit">
       <Crumbs way={['دوري', who.name, 'الزيارة', 'تعليمات للمريض']} />
       <PatientHead child={child} />
-      <h2 className="b2-title">تعليمات للمريض</h2>
+      <div className="b2-between">
+        <h2 className="b2-title">تعليمات للمريض</h2>
+        <Button
+          variant="ghost"
+          startIcon="arrow-back"
+          onClick={() => {
+            openCase(BACK[id] ?? 'give-sign');
+          }}
+        >
+          رجوع إلى الزيارة
+        </Button>
+      </div>
       {offline ? (
         <Callout tone="warning" icon="wifi-slash" title="لا شبكة الآن">
           تُعطى التعليمات برقم من الخادم، فتحتاج شبكة. تبقى معروضة هنا حتى تعود.
@@ -134,9 +160,14 @@ export function Give({ id }: { id: GiveCase }) {
           هذا نص الأطفال، وتصل التعليمات إلى تطبيق من يدير ملفه من أهله.
         </Callout>
       ) : null}
-      {given.some((g) => g.back === WRONG) ? (
-        <Callout tone="warning" title="خرجت الورقة من تطبيق هذا المريض">
-          ما طُبع منها يطلبه الاستقبال من المريض. لإعطائها لصاحبها افتح زيارته هو.
+      {wrong ? (
+        <Callout
+          tone="warning"
+          title={
+            wrong.app === 'has' ? 'خرجت الورقة من تطبيق هذا المريض' : 'أُلغيت الورقة لهذا المريض'
+          }
+        >
+          {`${wrong.print === 'none' ? '' : 'ما طُبع منها يطلبه الاستقبال من المريض. '}لإعطائها لصاحبها افتح زيارته هو.`}
         </Callout>
       ) : null}
       <div className="b2-plan" data-last>
@@ -292,7 +323,7 @@ export function Give({ id }: { id: GiveCase }) {
                 title: textOf(o).title,
                 line: lines[o]?.trim() ?? '',
                 print: print ? 'asked' : 'none',
-                app,
+                app: !app ? 'none' : id === 'no-account' ? 'waits' : 'has',
               }),
             );
             setGiven([...given, ...next]);

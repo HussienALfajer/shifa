@@ -196,7 +196,7 @@ export function Rx({ id }: { id: RxCase }) {
         <Button
           size="lg"
           onClick={() => {
-            openCase('give');
+            openCase(child ? 'give-child' : 'give');
           }}
         >
           تعليمات للمريض
