@@ -6988,6 +6988,12 @@ abstract class AppWords {
   /// **'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر، لكنها لم تُرسل. راجع ما تغيّر.'**
   String get patientPlanBandKept;
 
+  /// patientPlan.bandKeptUnsure
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر. راجع ما تغيّر ثم أرسلها.'**
+  String get patientPlanBandKeptUnsure;
+
   /// patientPlan.bandNewer
   ///
   /// In ar, this message translates to:

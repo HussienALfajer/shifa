@@ -118,6 +118,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       draft,
       person: widget.person,
       kept: answering.kept,
+      unsure: answering.unsure,
       isRefused: isRefused,
     );
     return AppPage(
@@ -145,7 +146,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
           ),
           MainButton(
             words.patientPlanReview,
-            count.told == 0 ? null : _answering.review,
+            // An answer that was sent may go back to undecided by itself.
+            count.told == 0 && !draft.changes(plan) ? null : _answering.review,
           ),
           if (draft.changes(plan))
             MainButton.second(words.patientPlanLeaveAsIs, _answering.leave),

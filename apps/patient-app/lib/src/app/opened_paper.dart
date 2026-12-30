@@ -127,6 +127,20 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     await _open(store, run);
   }
 
+  /// Opens it anew for a page that comes to it: what is still in memory may
+  /// have been erased from the phone meanwhile, and is not shown again.
+  Future<void> reopen() async {
+    final store = ref.read(appGateProvider).store;
+    if (store == null || state.loading) return;
+    final run = _run = Object();
+    state = const PaperView(loading: true);
+    await _open(store, run);
+  }
+
+  /// The server refused something about it: what it took back is erased at
+  /// once, without asking again.
+  Future<void> refused(RefusedError error) => _failed(error, _run = Object());
+
   /// The plan as the server just said it, in answer to the patient's own
   /// word: shown and kept in place of the one here, and what was asked before
   /// it knows less.

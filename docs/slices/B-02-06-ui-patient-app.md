@@ -33,6 +33,7 @@ Reviewers: `reviewer`, `critic` on screenshots.
 - **Nothing changes under the finger that confirms it:** a plan replaced while the last page is open leads back to the plan, with the reason.
 - **The lock is asked for once per answer**, and not on a phone that has no lock any more (`lockProven` null), as the file itself does.
 - **A refusal for the clinic's reasons** (`record_held`, `currency_off`, `call_clinic`) leaves the plan readable with a call, without the buttons, until it is opened again.
+- **The server says when a plan was sent again** (`editedAt`, null until then, in `app-papers.ts`): the phone erases its copy by it, and an open plan reads itself anew. The contract's fields are unchanged.
 - **Cancelled treatments** are shown with «أُلغي» and stand outside every sum.
 
 Different from the drawings:
@@ -48,6 +49,7 @@ None: the tests came in the same commit as the code, not before it.
 - `apps/patient-app/test/data/plan_draft_test.dart` (on the contract's own example answers), `test/screens/plan_test.dart` and `plan_refused_test.dart` (what is sent, a lost answer that did and did not arrive, the lock, every refusal, offline, a kept copy that is erased, a child, another adult, the screen reader's names), `plan_pictures_test.dart`: 32 states, each on a phone, in the dark, and on a small phone at twice the text.
 - `packages/shifa_ui`: goldens of the treatment, its parts and the row, and `patient_components_test.dart` (48 dp, names, twice the text).
 - `critic`, one round beside the approved drawings: eleven points, all taken; the code page is in the [backlog](../backlog/from-B-02-06.md).
+- `reviewer` on `66adfe49`: one high, three medium, three low, all fixed, each of the app's with a test where the screen shows it: an open plan did not notice a newer offer (the server never said when a plan was sent again), a choice that was not sent kept an erased plan readable, a 410 to the answer waited for a second request, "send again" could follow a plan that had changed; an expired offer's sum stood under "not decided yet", an answer could not go back to undecided alone, an unknown kind opened as a consent.
 - Not seen here: a real phone, TalkBack, an emulator, and one journey from the clinic's sending to the Flutter screen. The consent paper is tested with a made answer until B-02-09 sends one.
 
 ## Stopped at

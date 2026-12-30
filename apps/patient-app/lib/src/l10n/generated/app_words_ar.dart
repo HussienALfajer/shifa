@@ -5305,6 +5305,10 @@ class AppWordsAr extends AppWords {
       'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر، لكنها لم تُرسل. راجع ما تغيّر.';
 
   @override
+  String get patientPlanBandKeptUnsure =>
+      'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر. راجع ما تغيّر ثم أرسلها.';
+
+  @override
   String get patientPlanBandNewer =>
       'غيّرت العيادة هذا العرض، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.';
 

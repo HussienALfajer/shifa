@@ -161,9 +161,11 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
         kept ??= ref.keepAlive();
       }
     });
+    TreatmentPlan? seen;
     ref.listen(openedPaperProvider(id), (before, now) {
-      final was = before?.paper?.plan;
+      final was = seen ?? before?.paper?.plan;
       final plan = now.paper?.plan;
+      seen = plan ?? was;
       if (was != null && plan != null && !was.isSameAs(plan)) {
         _changed(was, plan);
       }
@@ -182,7 +184,11 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
     // What the patient said since then is theirs to send yet.
     if (_landed(plan) && _isSaid(_request!, state.draft, was)) return _sent();
     // Never what is confirmed under the finger that confirms it.
-    state = PlanAnswering(draft: state.draft.on(plan), kept: true);
+    state = PlanAnswering(
+      draft: state.draft.on(plan),
+      kept: true,
+      unsure: state.unsure,
+    );
   }
 
   /// Whether [plan] is what the lost answer made of it: it arrived.
@@ -350,7 +356,8 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
     final draft = state.draft;
     final papers = ref.read(papersProvider.notifier);
     final hadLine = ref.read(onlineProvider);
-    _booked = [if (_plan case final plan?) ...draft.on(plan).stillBooked(plan)];
+    final plan = _plan;
+    _booked = [if (plan != null) ...draft.on(plan).stillBooked(plan)];
     state = PlanAnswering(
       step: PlanStep.last,
       draft: draft,
@@ -374,13 +381,14 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
       ]);
     } on Object catch (thrown) {
       if (!ref.mounted) return;
-      await _failed(AppError.from(thrown), draft, hadLine: hadLine);
+      await _failed(AppError.from(thrown), draft, of: plan, hadLine: hadLine);
     }
   }
 
   Future<void> _failed(
     AppError error,
     PlanDraft draft, {
+    required TreatmentPlan? of,
     required bool hadLine,
   }) async {
     void stay(PlanUnsent told, {bool unsure = false}) {
@@ -393,7 +401,7 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
           ? PlanUnsent.lost
           : told;
       // The plan changed while it was on its way: it is read anew first.
-      final isNew = plan != null && !draft.isEmpty && draft.isLostOn(plan);
+      final isNew = plan != null && of != null && !plan.isSameAs(of);
       state = PlanAnswering(
         step: isNew ? PlanStep.reading : PlanStep.last,
         draft: isNew ? draft.on(plan) : draft,
@@ -411,10 +419,10 @@ class PlanAnsweringNotifier extends Notifier<PlanAnswering> {
             : stay(PlanUnsent.lost, unsure: true);
       case TooManyError():
         return stay(PlanUnsent.tooMany);
-      case RefusedError(status: 404 || 410):
+      case RefusedError(status: 404 || 410) && final refused:
         // Taken back meanwhile: the paper's own page says so.
         state = const PlanAnswering();
-        return await _paper.retry();
+        return await _paper.refused(refused);
       case RefusedError(:final code, :final body):
         final why = _refusals[code];
         // Its own id is no longer good: the next one is another command.

@@ -109,10 +109,12 @@ describe('a plan in the app', () => {
     expect(JSON.stringify(copy)).not.toContain(next.offer?.number);
     expect(await markOf(app)).toEqual([null]);
     // Sent, it is new again in the same paper.
+    expect(await papersOf(app)).toMatchObject([{ editedAt: null }]);
     releaseOf(await sendRaw(w, me, next));
-    expect(await papersOf(app)).toMatchObject([
-      { id: paperId, isNew: true, mark: 'waits_for_answer' },
-    ]);
+    const [again] = await papersOf(app);
+    expect(again).toMatchObject({ id: paperId, isNew: true, mark: 'waits_for_answer' });
+    // The app erases the copy it kept by this.
+    expect(again?.editedAt).not.toBeNull();
     const now = await readPlan(app, paperId);
     expect(now).toMatchObject({ offerNumber: next.offer?.number, again: true, state: 'open' });
     expect(now.items.find((i) => i.id === pull)?.mark).toEqual({

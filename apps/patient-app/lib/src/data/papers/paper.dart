@@ -281,7 +281,7 @@ class OpenedPaper {
     }
     return OpenedPaper._of(
       api.PaperDetail.fromJson(Paper.asAttachment(json)),
-      PaperKind.consent,
+      Paper.isKnown(json) ? PaperKind.consent : PaperKind.unknown,
     );
   }
 

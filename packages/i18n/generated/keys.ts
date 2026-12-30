@@ -7908,6 +7908,7 @@ export type PatientPlanKey =
   | 'bandGuardianChild'
   | 'bandGuardianSelf'
   | 'bandKept'
+  | 'bandKeptUnsure'
   | 'bandNewer'
   | 'bandOther'
   | 'bandPartExpired'

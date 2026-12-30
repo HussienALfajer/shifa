@@ -66,8 +66,13 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
   void initState() {
     super.initState();
     // An answer that was not sent kept the plan here since the last look: it
-    // is asked for anew. A paper that is just being opened is not asked twice.
-    unawaited(Future.microtask(() => mounted ? _again() : null));
+    // is opened anew. A paper that is just being opened is not asked twice.
+    unawaited(
+      Future.microtask(() async {
+        if (!mounted) return;
+        await ref.read(openedPaperProvider(widget.id).notifier).reopen();
+      }),
+    );
   }
 
   void _cannotDraw() => setState(() => _unreadable = true);

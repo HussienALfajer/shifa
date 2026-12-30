@@ -112,6 +112,7 @@ extension PlanWords on AppWords {
     PlanDraft draft, {
     required FamilyPerson? person,
     required bool kept,
+    bool unsure = false,
     bool isRefused = false,
   }) {
     const info = ShifaStatusTone.info;
@@ -167,7 +168,10 @@ extension PlanWords on AppWords {
     }
     if (isRefused) return (tone: warning, text: patientPlanBandCallClinic);
     if (kept && !draft.isEmpty) {
-      return (tone: info, text: patientPlanBandKept);
+      return (
+        tone: info,
+        text: unsure ? patientPlanBandKeptUnsure : patientPlanBandKept,
+      );
     }
     if (draft.changes(plan)) {
       return (tone: info, text: patientPlanBandChanging);
@@ -224,7 +228,16 @@ extension PlanWords on AppWords {
       ];
     }
     final says = draft.answersOn(plan).values.contains(PlanAnswer.yes);
-    final isOver = waits.every((item) => item.state == TreatmentState.expired);
+    // Beside an offer that stands, another may be over.
+    final over = [
+      for (final item in waits)
+        if (item.state == TreatmentState.expired) item,
+    ];
+    final open = [
+      for (final item in waits)
+        if (item.state != TreatmentState.expired) item,
+    ];
+    final isWhole = taken.isEmpty && (over.isEmpty || open.isEmpty);
     return [
       if (taken.isNotEmpty)
         (
@@ -236,18 +249,18 @@ extension PlanWords on AppWords {
           amounts: amounts(taken),
           note: null,
         ),
-      if (waits.isNotEmpty)
-        (
-          label: taken.isEmpty
-              ? patientPlanSumPlan
-              : isOver
-              ? patientPlanSumExpired
-              : patientPlanSumWaiting,
-          amounts: amounts(waits),
-          note: waits.any((item) => item.groupId != null)
-              ? patientPlanSumNote
-              : null,
-        ),
+      for (final (label, items) in [
+        (patientPlanSumWaiting, open),
+        (patientPlanSumExpired, over),
+      ])
+        if (items.isNotEmpty)
+          (
+            label: isWhole ? patientPlanSumPlan : label,
+            amounts: amounts(items),
+            note: items.any((item) => item.groupId != null)
+                ? patientPlanSumNote
+                : null,
+          ),
     ];
   }
 }

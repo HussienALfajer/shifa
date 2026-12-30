@@ -106,6 +106,30 @@ void main() {
     expect(find.text('وصل ردك إلى العيادة'), findsOneWidget);
   });
 
+  testWidgets('changed while a lost answer was on its way, it is read anew', (
+    tester,
+  ) async {
+    final app = await openPlan(tester);
+    await toLast(tester);
+    app.api.lost.add('POST $answerPath');
+    final hold = app.api.hold = Completer<void>();
+    await tester.tap(find.text('أؤكد ردي'));
+    await tester.pump();
+    app.api.hold = null;
+    serve(app, {
+      ...againCopy,
+      'items': changed({
+        root: {'net': money(40)},
+      }),
+    }, planRow(editedAt: '2026-12-30T09:00:00.000Z'));
+    await comeBack(tester, app);
+    hold.complete();
+    await TestApp.settleScreen(tester);
+    expect(find.text('أعد الإرسال'), findsNothing);
+    expect(find.textContaining('راجع ما تغيّر ثم أرسلها'), findsOneWidget);
+    expect(find.text('\u206640\u2069 دولار'), findsOneWidget);
+  });
+
   testWidgets('sends the same command after a lost answer', (tester) async {
     final app = await openPlan(tester);
     app.api.lost.add('POST $answerPath');
@@ -246,6 +270,35 @@ void main() {
     await press(tester, 'خطة العلاج');
     expect(find.text('\u206640\u2069 دولار'), findsOneWidget);
     expect(find.textContaining('رد على ما تريد'), findsOneWidget);
+  });
+
+  testWidgets('an answer that was sent goes back to undecided alone', (
+    tester,
+  ) async {
+    final app = await openPlan(tester, planApp(copy: partCopy));
+    app.api.answers['POST $answerPath'] = (200, answered(partCopy));
+    await pressOf(tester, _crown, 'غيّر ردي');
+    await pressOf(tester, _crown, 'أقبل');
+    await press(tester, 'راجع ردك وأرسله');
+    await press(tester, 'أؤكد ردي');
+    expect(answersSent(app), containsPair(crown, 'open'));
+  });
+
+  testWidgets('with choices that were not sent, what was erased is not shown', (
+    tester,
+  ) async {
+    final app = planApp();
+    await app.pump(tester, at: Routes.file, size: planScreen);
+    await press(tester, 'خطة العلاج');
+    await pressOf(tester, 'سحب عصب', 'أقبل');
+    await androidBack(tester);
+    serve(app, againCopy, planRow(editedAt: '2026-12-30T09:00:00.000Z'));
+    await comeBack(tester, app);
+    expect(await kept(tester, app), isEmpty);
+    await goOffline(tester, app);
+    await press(tester, 'خطة العلاج');
+    expect(find.text('تحتاج الخطة اتصالًا'), findsOneWidget);
+    expect(find.byType(ShifaTreatment), findsNothing);
   });
 
   group('without a connection', () {

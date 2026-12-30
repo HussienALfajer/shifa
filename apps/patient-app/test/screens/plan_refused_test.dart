@@ -158,7 +158,8 @@ void main() {
       tester,
     ) async {
       final app = await openPlan(tester);
-      app.api.answers[planPath] = (410, refusal('withdrawn'));
+      // Known from the refusal itself: nothing is asked for again.
+      app.api.lost.add('GET $planPath');
       await sendInto(tester, app, (410, refusal('withdrawn')));
       expect(find.text('لم تعد هذه الخطة متاحة'), findsOneWidget);
       expect(await kept(tester, app), isEmpty);
