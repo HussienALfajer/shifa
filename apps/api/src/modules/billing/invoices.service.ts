@@ -15,18 +15,15 @@
 // Every write raises the version and writes the `billing.invoice` signal.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Invoice, OpenInvoiceRequest, UpdateInvoiceRequest } from '@shifa/contracts';
-import { billingSetup, type Tx } from '@shifa/db';
+import type { Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { dec } from '@shifa/money';
-import { eq } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { findAppointment, isWaiting } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
-import { todayIn } from '../scheduling/index.ts';
-import { settleDeposits } from './deposit-issue.ts';
 import { assertCurrencyFree, assertTreatmentsKept, ownCurrencyOnly } from './draft-currencies.ts';
 import {
   assertBillingDevice,
@@ -50,7 +47,8 @@ import {
   standingInvoiceOf,
   typeService,
 } from './invoice-drafts.ts';
-import { baseTotalOf, type Discount } from './invoice-rules.ts';
+import { issueDraft } from './invoice-issue.ts';
+import type { Discount } from './invoice-rules.ts';
 import {
   type BranchMoney,
   findInvoice,
@@ -61,12 +59,10 @@ import {
   moneyOf,
 } from './invoices-store.ts';
 import {
-  auditInvoice,
   invalid,
   keepCommand,
   keptLine,
   movedAmount,
-  nextNumber,
   priced,
   pricedLines,
   replayOf,
@@ -74,7 +70,7 @@ import {
   totalsSet,
   writeLines,
 } from './invoices-writes.ts';
-import { activeBranches, billingValues, lockSetup } from './settings-store.ts';
+import { activeBranches, lockSetup } from './settings-store.ts';
 import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 
 @Injectable()
@@ -291,56 +287,12 @@ export class BillingInvoicesService {
       const lines = await linesOf(tx, [row.id]);
       if (lines.length === 0) throw new ApiError(409, 'empty_invoice');
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
-      // Issue keeps the snapshot the draft was saved with (review N1), checked against today's
-      // limit as saved; a base changed since the save takes a new base total, and so does a draft
-      // saved before its currency had a rate: it has no base total to keep (audit BIL-7).
+      // Checked against today's limit as it was saved.
       await assertApproved(tx, who, row, dec(row.discountPct));
-      const values = await billingValues(tx, scope.tenantId);
-      const base = baseTotalOf(m.base, m.rates, row.currency, row.totalMinor);
-      const rebased =
-        row.baseCurrency === values.base && row.baseTotalMinor !== null
-          ? {}
-          : {
-              baseCurrency: m.base,
-              baseTotalMinor: base?.minor ?? null,
-              baseRateId: base?.rate?.id ?? null,
-              baseRate: base?.rate?.receive ?? null,
-            };
-      const at = this.clock.now();
-      const year = Number.parseInt(todayIn(m.zone, this.clock).slice(0, 4), 10);
-      const number = await nextNumber(tx, scope.tenantId, year);
-      if (setup.firstPostingAt === null) {
-        await tx
-          .update(billingSetup)
-          // The base locks as it stands now (criterion 3), stored so the cascade never moves it.
-          .set({ firstPostingAt: at, lockedBase: values.base })
-          .where(eq(billingSetup.tenantId, scope.tenantId));
-      }
-      // A draft's deposits count now; what they held above the total becomes credit (OD-206).
-      const deposits = await settleDeposits(tx, scope, row, lines, m, at);
-      const saved = await saveInvoice(tx, row, scope, at, {
-        // Nothing to pay: a zero-total invoice is paid as it is issued (A-06-06, review N8).
-        state: row.totalMinor === 0n ? 'paid' : (deposits?.state ?? 'issued'),
-        ...(deposits ? { paidMinor: deposits.paidMinor } : {}),
-        numberYear: year,
-        number,
-        issuedAt: at,
-        issuedBy: scope.userId,
-        ...rebased,
-      });
+      const issuing = { scope, clock: this.clock, requestId, setup, m };
+      const saved = await issueDraft(tx, row, lines, issuing);
       await this.visits.changed(tx, saved);
       await keepCommand(tx, scope, { ...body, kind: 'invoice_issue', targetId: row.id });
-      await auditInvoice(tx, scope, {
-        requestId,
-        targetId: row.id,
-        event: 'billing.invoice_issued',
-        data: {
-          currency: row.currency,
-          lines: lines.length,
-          discounted: row.discountMinor > 0n,
-          ...(row.discountReasonCode ? { discountReasonCode: row.discountReasonCode } : {}),
-        },
-      });
       return this.#view(tx, saved, m);
     });
   }

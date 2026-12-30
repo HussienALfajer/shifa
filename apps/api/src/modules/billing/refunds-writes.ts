@@ -11,17 +11,16 @@ import {
   auditEvent,
   cashMovement,
   markRefund,
-  paymentAllocation,
   receipt,
   receiptInvoice,
   receiptLine,
   type Tx,
 } from '@shifa/db';
 import { dec, fromBase, toMinor } from '@shifa/money';
-import { eq, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
+import { type Allocated, heldOnLines, takeFrom, writeAllocations } from './allocations.ts';
 import { writeCredit } from './credit-store.ts';
 import { dueOf, type InvoiceRow, linesOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
@@ -48,31 +47,16 @@ async function takeBack(
   receiptId: string,
   amount: bigint,
 ): Promise<void> {
-  const held = await tx
-    .select({
-      lineId: paymentAllocation.invoiceLineId,
-      total: sql<string>`sum(${paymentAllocation.amountMinor})`,
-    })
-    .from(paymentAllocation)
-    .where(eq(paymentAllocation.invoiceId, row.id))
-    .groupBy(paymentAllocation.invoiceLineId);
-  const byLine = new Map(held.map((h) => [h.lineId, BigInt(h.total)]));
-  const lines = (await linesOf(tx, [row.id])).reverse();
+  const held = await heldOnLines(tx, row.id);
+  const back: Allocated[] = [];
   let left = amount;
-  for (const l of lines) {
-    if (left === 0n) break;
-    const has = byLine.get(l.id) ?? 0n;
-    if (has <= 0n) continue;
-    const take = has < left ? has : left;
-    await tx.insert(paymentAllocation).values({
-      tenantId: scope.tenantId,
-      receiptId,
-      invoiceId: row.id,
-      invoiceLineId: l.id,
-      amountMinor: -take,
-    });
-    left -= take;
+  for (const { id: lineId } of (await linesOf(tx, [row.id])).reverse()) {
+    for (const { doctor, amount: take } of takeFrom(held.get(lineId) ?? [], left)) {
+      back.push({ invoiceId: row.id, lineId, doctor, amount: -take });
+      left -= take;
+    }
   }
+  await writeAllocations(tx, { tenantId: scope.tenantId, receiptId }, back);
 }
 
 export async function writeRefund(

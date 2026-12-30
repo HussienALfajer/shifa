@@ -9,6 +9,7 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import { PLAN_BOOKING_PORT } from '../appointments/index.ts';
 import { PLAN_CURRENCIES_PORT, TREATMENT_LINES_PORT } from '../billing/index.ts';
 import { OFFERS_PORT, PLAN_PAPERS_PORT, TREATMENT_WORK_PORT } from '../clinical/index.ts';
+import { AgreementsService } from './agreements.service.ts';
 import { AnswersService } from './answers.service.ts';
 import { AppAnswers } from './app-answers.service.ts';
 import { HeldLines } from './held-lines.ts';
@@ -40,6 +41,7 @@ export class DentalPlansModule {
         PlanReads,
         PlansService,
         OffersService,
+        AgreementsService,
         AnswersService,
         AppAnswers,
         PlanReleaseService,

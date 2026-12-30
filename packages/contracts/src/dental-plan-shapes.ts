@@ -150,8 +150,12 @@ export const PlanAnswerRow = z
 export const PlanStopped = z
   .object({ at: Stamp, byName: z.string().nullable(), reason: z.string() })
   .meta({ id: 'PlanStopped' });
+/**
+ * `agree`: an agreement of installments (`billing.charge`). `reduce`: stopping what is on an invoice
+ * too (`billing.void`), where `stop` is the dentist's own, of what is on none.
+ */
 export const PlanAction = z
-  .enum(['write', 'offer', 'answer', 'send', 'stop', 'take_over', 'agree'])
+  .enum(['write', 'offer', 'answer', 'send', 'stop', 'take_over', 'agree', 'reduce'])
   .meta({ id: 'PlanAction' });
 
 /** The plan in the patient's app (criterion 16). `sentOffer` is not the latest: «لم يُرسل الجديد». */
@@ -214,6 +218,8 @@ export const DeskAnswer = z
 export const DeskPlan = z
   .object({
     id: z.uuid(),
+    /** What an agreement is asked with. */
+    version: z.int().min(1),
     name: z.string(),
     state: PlanState,
     dentistName: z.string(),
@@ -230,6 +236,8 @@ export const DeskPlan = z
     phases: z.array(PlanPhase),
     items: z.array(DeskItem),
     totals: z.array(PlanTotal).optional(),
+    /** `agree` and `reduce` alone. */
+    allowed: z.array(PlanAction),
   })
   .meta({ id: 'DeskPlan' });
 export type DeskPlan = z.infer<typeof DeskPlan>;

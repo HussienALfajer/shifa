@@ -3,7 +3,14 @@
 // it was paid before) fills the down payment first, then the installments in order. An
 // installment is `paid` once filled, else `overdue` past its date in the branch's day (with
 // `overdueDays`), `due` on it, `upcoming` before it. Rows an edit replaced are retired, never read.
-import type { Installment, MessageState, Money, NextInstallment, Plan } from '@shifa/contracts';
+import type {
+  Installment,
+  MessageState,
+  Money,
+  NextInstallment,
+  OverdueAmount,
+  Plan,
+} from '@shifa/contracts';
 import { installment, installmentPlan, receipt, receiptInvoice, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, asc, eq, gte, isNull } from 'drizzle-orm';
@@ -157,6 +164,16 @@ async function factsOf(tx: Tx, inv: InvoiceRow, plan: PlanRow, today: string): P
     }),
     version: plan.version,
   };
+}
+
+/** What is still owed on its installments past their day; null: none is. */
+export function overdueOf(inv: InvoiceRow, plan: PlanFacts): OverdueAmount | null {
+  if (inv.state === 'voided') return null;
+  const late = plan.installments.filter((i) => i.state === 'overdue');
+  const since = late.map((i) => i.dueDate).toSorted()[0];
+  if (since === undefined) return null;
+  const left = late.reduce((s, i) => s + BigInt(i.amount.minor) - BigInt(i.paid.minor), 0n);
+  return { amount: money(plan.currency, left), since };
 }
 
 /** The installment still owed that comes first by date (an overdue one before any other). */

@@ -11,8 +11,10 @@ import {
   dentalOfferItem,
   dentalPlan,
   dentalPlanItem,
+  invoice,
   type Tx,
 } from '@shifa/db';
+import type { Currency } from '@shifa/money';
 import { and, desc, eq, inArray, isNull, ne, type SQL, sql } from 'drizzle-orm';
 import { type Draft, draftOf } from './plan-draft.ts';
 
@@ -182,6 +184,29 @@ export const plansAwaiting = (tx: Tx, branchIds: readonly string[]): Promise<Kep
     tx,
     sql`${inArray(dentalPlan.branchId, [...branchIds])} and ${dentalPlan.stoppedAt} is null and exists (select 1 from ${dentalPlanItem} i where i.tenant_id = ${dentalPlan.tenantId} and i.plan_id = ${dentalPlan.id} and i.answer = 'yes' and i.cancelled_at is null and i.done_on is null)`,
   );
+
+/** The plans with an invoice of these branches that is not paid, and its currency. */
+export async function plansOwed(
+  tx: Tx,
+  branchIds: readonly string[],
+): Promise<{ planId: string; branchId: string; currency: Currency }[]> {
+  return tx
+    .selectDistinct({
+      planId: dentalPlanItem.planId,
+      branchId: invoice.branchId,
+      currency: invoice.currency,
+    })
+    .from(dentalCharge)
+    .innerJoin(dentalPlanItem, eq(dentalPlanItem.id, dentalCharge.planItemId))
+    .innerJoin(invoice, eq(invoice.id, dentalCharge.invoiceId))
+    .where(
+      and(
+        isNull(dentalCharge.endedAt),
+        inArray(invoice.branchId, [...branchIds]),
+        inArray(invoice.state, ['draft', 'issued', 'partly_paid']),
+      ),
+    );
+}
 
 /** Which of these treatments another plan offered already. */
 export async function itemsElsewhere(

@@ -27,7 +27,11 @@ export function ageBandOf(age: ClinicalAge): AgeBand {
 }
 
 /** The chart as every clinical header names it, its age on `today`. */
-export function headOf(chart: ClinicalChart, today: string): PatientHead {
+export function headOf(
+  chart: ClinicalChart,
+  today: string,
+  overdue?: PatientHead['overdue'],
+): PatientHead {
   const age = clinicalAge(chart.birthDate, today, chart.birthDateEstimated);
   return {
     id: chart.id,
@@ -37,5 +41,6 @@ export function headOf(chart: ClinicalChart, today: string): PatientHead {
     age,
     ageBand: ageBandOf(age),
     mergedInto: chart.mergedInto,
+    ...(overdue ? { overdue } : {}),
   };
 }

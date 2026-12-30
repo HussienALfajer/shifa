@@ -284,3 +284,18 @@ export async function invoiceView(tx: Tx, row: InvoiceRow, m: BranchMoney): Prom
     createdAt: row.createdAt.toISOString(),
   };
 }
+
+/** These invoices as the drawer reads them, in this order. */
+export async function invoiceViews(
+  tx: Tx,
+  ids: readonly string[],
+  clock: Clock,
+): Promise<Invoice[]> {
+  const views: Invoice[] = [];
+  for (const id of ids) {
+    const row = await findInvoice(tx, id);
+    if (!row) throw new Error('an invoice written and not found');
+    views.push(await invoiceView(tx, row, await moneyOf(tx, row.tenantId, row.branchId, clock)));
+  }
+  return views;
+}

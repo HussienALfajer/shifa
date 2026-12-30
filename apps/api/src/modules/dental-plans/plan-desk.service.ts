@@ -84,7 +84,7 @@ export class PlanDeskService {
       const ordered = [...theirs.filter((p) => !isOver(p)), ...theirs.filter(isOver)];
       const member = await planMember(tx, who, clock.now());
       return {
-        answer: { plans: await deskPlans(tx, member, ordered) },
+        answer: { plans: await deskPlans(tx, member, chart, ordered) },
         row: plansViewRow(who, chart.id, requestId, undefined, 'desk_plans'),
       };
     });

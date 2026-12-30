@@ -93,6 +93,7 @@ export const PlanInvoice = z
     nextInstallment: NextInstallment.nullable(),
   })
   .meta({ id: 'PlanInvoice' });
+export type PlanInvoice = z.infer<typeof PlanInvoice>;
 export const PlanAccount = z
   .object({
     planId: z.uuid(),

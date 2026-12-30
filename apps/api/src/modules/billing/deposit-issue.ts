@@ -3,10 +3,11 @@
 // allocated to the lines oldest receipt first, what was paid becomes at most the total, and what
 // the deposits held above it becomes the patient's credit in the base currency at today's receive
 // rate (`deposit_excess`, the invoice's own snapshot rate with no rate today, OD-202).
-import { paymentAllocation, receipt, receiptInvoice, type Tx } from '@shifa/db';
+import { receipt, receiptInvoice, type Tx } from '@shifa/db';
 import { type Currency, dec, type RateTable, toBase, toMinor } from '@shifa/money';
 import { and, asc, eq } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
+import { allocate } from './allocations.ts';
 import { writeCredit } from './credit-store.ts';
 import type { BranchMoney, InvoiceRow, LineRow } from './invoices-store.ts';
 import { allocateToLines } from './payment-rules.ts';
@@ -50,14 +51,15 @@ export async function settleDeposits(
     if (left === 0n) break;
     const part = h.applied < left ? h.applied : left;
     const plan = planInvoice({ ...row, paidMinor: kept - left }, lines, linePaid);
-    for (const a of allocateToLines(plan, part)) {
-      await tx.insert(paymentAllocation).values({
-        tenantId: scope.tenantId,
-        receiptId: h.receiptId,
-        invoiceId: row.id,
-        invoiceLineId: a.lineId,
-        amountMinor: a.amount,
-      });
+    const parts = allocateToLines(plan, part);
+    const into = { tenantId: scope.tenantId, receiptId: h.receiptId };
+    await allocate(
+      tx,
+      into,
+      parts.map((a) => ({ ...a, invoiceId: row.id })),
+      at,
+    );
+    for (const a of parts) {
       linePaid.set(a.lineId, (linePaid.get(a.lineId) ?? 0n) + a.amount);
     }
     left -= part;

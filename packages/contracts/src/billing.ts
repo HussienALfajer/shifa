@@ -11,7 +11,7 @@ import { ErrorEnvelope } from './errors.ts';
 import { BillingCurrency } from './money-shapes.ts';
 import { QueueTicketWidth } from './queue-settings.ts';
 
-export { BillingCurrency, MinorUnits, Money } from './money-shapes.ts';
+export { BillingCurrency, MinorUnits, Money, OverdueAmount } from './money-shapes.ts';
 
 /** A positive amount in major units as a decimal string (a cash unit, a note): `"10"`, `"0.25"`. */
 const MajorText = /^(0|[1-9]\d{0,3})(\.\d{1,2})?$/;

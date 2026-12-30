@@ -6,6 +6,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
+import { assertBillingDevice, readReach, writeReach } from '../billing/index.ts';
 import {
   type ClinicalWho,
   DENTAL_PACK,
@@ -108,4 +109,35 @@ export async function planToAnswer(tx: Tx, who: ClinicalWho, id: string): Promis
   if (!chart) throw new NotFoundException();
   if (chart.state === 'archived') throw new ApiError(409, 'patient_archived');
   return { row, chart };
+}
+
+/**
+ * The same for its money, by whoever reads or charges invoices in its branch (a doctor those of their
+ * own patients); `heldBefore`: a command that comes again is answered on an archived chart too.
+ */
+export async function planToCharge(
+  tx: Tx,
+  who: ClinicalWho,
+  id: string,
+  { heldBefore }: { readonly heldBefore: boolean },
+): Promise<HeldPlan> {
+  const row = await holdPlan(tx, id);
+  await writeReach(tx, who, row);
+  await assertBillingDevice(tx, who);
+  const chart = await chartOfPlan(tx, who, row);
+  if (chart.state !== 'active' && !heldBefore) throw new ApiError(409, 'patient_archived');
+  return { row, chart };
+}
+export async function planAccountOf(tx: Tx, who: ClinicalWho, id: string): Promise<HeldPlan> {
+  const row = await findPlan(tx, id);
+  if (!row) throw new NotFoundException();
+  await readReach(tx, who, row);
+  return { row, chart: await chartOfPlan(tx, who, row) };
+}
+/** 404 for a chart the member may not see, and for a plan never offered to who reads no notes. */
+async function chartOfPlan(tx: Tx, who: ClinicalWho, row: PlanRow): Promise<ClinicalChart> {
+  const roles = rolesIn(who.principal, row.branchId);
+  const chart = await clinicalChart(tx, who.scope, roles, row.patientId);
+  if (!chart || (row.offered === 0 && !mayRead(who, row.branchId))) throw new NotFoundException();
+  return chart;
 }

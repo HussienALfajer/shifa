@@ -18,7 +18,7 @@ import { userNames } from '../billing/index.ts';
 import { isDentist } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { type PlanMember, seesPrices } from './plan-access.ts';
-import { allowedOn } from './plan-allowed.ts';
+import { allowedOn, deskAllowedOn } from './plan-allowed.ts';
 import { type PlanInApp, plansInApp } from './plan-app.ts';
 import { bookingsOf, type ItemBooking, NOT_BOOKED } from './plan-bookings.ts';
 import type { PlanLine, PricedDraft } from './plan-lines.ts';
@@ -194,7 +194,8 @@ export async function planOne(
 /** What reception reads of offered plans (criterion 22). */
 export async function deskPlans(
   tx: Tx,
-  { who }: PlanMember,
+  member: PlanMember,
+  chart: Pick<ClinicalChart, 'state'>,
   plans: readonly PlanNow[],
 ): Promise<DeskPlan[]> {
   const ids = plans.map((p) => p.kept.row.id);
@@ -208,11 +209,12 @@ export async function deskPlans(
   for (const now of plans) {
     const { row, offer } = now.kept;
     if (!offer) throw new Error('a plan for the desk that was never offered');
-    const prices = seesPrices(who, row.branchId);
+    const prices = seesPrices(member.who, row.branchId);
     const dentist = await dentistNamed(tx, row.dentistMemberId);
     const last = answers.find((a) => a.planId === row.id);
     views.push({
-      ...{ id: row.id, name: row.name, state: now.state, branchId: row.branchId },
+      ...{ id: row.id, version: row.version, name: row.name, state: now.state },
+      ...{ branchId: row.branchId, allowed: deskAllowedOn(member, now, chart) },
       ...{ dentistName: dentist.name, dentistMemberId: dentist.active ? dentist.id : null },
       ...{ offerNumber: offer.number, documentId: offer.documentId, validUntil: offer.validUntil },
       answersVersion: row.answersVersion,
@@ -238,8 +240,13 @@ const pricesOf = (line: PlanLine) => {
   };
 };
 
-export async function deskPlan(tx: Tx, member: PlanMember, now: PlanNow): Promise<DeskPlan> {
-  const [view] = await deskPlans(tx, member, [now]);
+export async function deskPlan(
+  tx: Tx,
+  member: PlanMember,
+  chart: Pick<ClinicalChart, 'state'>,
+  now: PlanNow,
+): Promise<DeskPlan> {
+  const [view] = await deskPlans(tx, member, chart, [now]);
   if (!view) throw new Error('a plan and no view of it');
   return view;
 }

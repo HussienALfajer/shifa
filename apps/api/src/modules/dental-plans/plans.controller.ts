@@ -7,6 +7,8 @@ import {
   type AnswerHandled,
   type AppAnswers,
   billingPatientPlans,
+  billingPlanAccount,
+  billingPlanAgreement,
   billingPlanAnswer,
   billingPlanAnswerHandled,
   billingPlanAnswers,
@@ -26,6 +28,8 @@ import {
   type DeskPlans,
   type OfferPreview,
   type PatientPlans,
+  type PlanAccount,
+  type PlanAgreed,
   type PlanAnswered,
   type PlanCopy,
   type PlanRelease,
@@ -47,6 +51,7 @@ import {
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
 import { DENTAL_PACK } from '../clinical/index.ts';
+import { AgreementsService } from './agreements.service.ts';
 import { AnswersService } from './answers.service.ts';
 import { OffersService } from './offers.service.ts';
 import { PlanDeskService } from './plan-desk.service.ts';
@@ -244,6 +249,7 @@ export class PlansController {
 export class PlanAnswersController {
   constructor(
     @Inject(AnswersService) private readonly answers: AnswersService,
+    @Inject(AgreementsService) private readonly agreements: AgreementsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -261,6 +267,36 @@ export class PlanAnswersController {
   ): Promise<PlanAnswered> {
     const who = { scope, principal, permissions: this.permissions };
     return this.answers.answer(who, params.id, body, request.requestId);
+  }
+
+  @RequirePermission('billing.charge')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(billingPlanAgreement)
+  @HttpCode(200)
+  @Post(':id/agreement')
+  agree(
+    @Param() params: RequestParams<typeof billingPlanAgreement>,
+    @Body() body: RequestBody<typeof billingPlanAgreement>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanAgreed> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.agreements.agree(who, params.id, body, request.requestId);
+  }
+
+  /** What is on invoices is read and collected without the pack too. */
+  @RequirePermission('billing.view')
+  @Contract(billingPlanAccount)
+  @Get(':id/account')
+  account(
+    @Param() params: RequestParams<typeof billingPlanAccount>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanAccount> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.agreements.account(who, params.id, request.requestId);
   }
 }
 

@@ -68,6 +68,15 @@ export interface LineWriter {
   readonly at: Date;
 }
 
+/** As a line of the visit where this doctor did it. */
+export const pricedTreatment = (line: TreatmentLine, doctorMemberId: string): PricedLine => ({
+  ...{ serviceId: line.serviceId, name: line.name, priceSource: line.priceSource },
+  ...{ unitCurrency: line.currency, unitPriceMinor: line.unitPrice, quantity: line.units },
+  discount: amountOff(line.off),
+  ...{ source: 'visit', labCostMinor: null, doctorMemberId, addedByMemberId: doctorMemberId },
+  treatment: line.treatment,
+});
+
 /** The visit's invoices that stand and those of `ids`, held in one order until the transaction ends. */
 export async function holdInvoices(
   tx: Tx,
@@ -139,13 +148,7 @@ export async function addTreatmentLine(
   writer: LineWriter,
 ): Promise<{ invoiceId: string; lineId: string } | null> {
   const { doctorMemberId, patientId, branchId, appointmentId } = visit;
-  const priced: PricedLine = {
-    ...{ serviceId: line.serviceId, name: line.name, priceSource: line.priceSource },
-    ...{ unitCurrency: line.currency, unitPriceMinor: line.unitPrice, quantity: line.units },
-    discount: amountOff(line.off),
-    ...{ source: 'visit', labCostMinor: null, doctorMemberId, addedByMemberId: doctorMemberId },
-    treatment: line.treatment,
-  };
+  const priced = pricedTreatment(line, doctorMemberId);
   const subject = { appointmentId, visitId: visit.id };
   const draft: NewDraft = { ...subject, patientId, branchId, doctorMemberId };
   const opening = async (first: PricedLine) => {

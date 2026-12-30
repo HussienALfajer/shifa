@@ -26,6 +26,7 @@ import {
 } from './invoices-store.ts';
 import { invalid, saveInvoice } from './invoices-writes.ts';
 import { activeRows, fill, findPlan, type InstallmentRow, type PlanRow } from './plans-store.ts';
+import { insertRows, insertSchedule } from './plans-writes.ts';
 
 const locked = () => new ApiError(409, 'paid_installment_locked');
 
@@ -145,52 +146,28 @@ export class BillingPlansService {
     paidBefore: bigint,
     at: Date,
   ): Promise<string> {
-    const { scope } = who;
-    let planId: string;
-    if (plan) {
-      planId = plan.id;
-      await tx
-        .update(installmentPlan)
-        .set({
-          version: plan.version + 1,
-          downPaymentMinor: BigInt(body.downPayment),
-          updatedBy: scope.userId,
-          updatedAt: at,
-        })
-        .where(eq(installmentPlan.id, plan.id));
-      const keptIds = new Set(kept.map((r) => r.id));
-      const retire = rows.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
-      if (retire.length > 0) {
-        await tx.update(installment).set({ retiredAt: at }).where(inArray(installment.id, retire));
-      }
-    } else {
-      const [made] = await tx
-        .insert(installmentPlan)
-        .values({
-          tenantId: scope.tenantId,
-          invoiceId: row.id,
-          downPaymentMinor: BigInt(body.downPayment),
-          paidBeforeMinor: paidBefore,
-          createdBy: scope.userId,
-          updatedBy: scope.userId,
-          createdAt: at,
-          updatedAt: at,
-        })
-        .returning({ id: installmentPlan.id });
-      if (!made) throw new Error('plan not written');
-      planId = made.id;
+    const { tenantId, userId } = who.scope;
+    const rowsOf = body.installments.map((i) => ({ dueDate: i.dueDate, amount: BigInt(i.amount) }));
+    const downPayment = BigInt(body.downPayment);
+    if (!plan) {
+      const writer = { tenantId, userId, at };
+      return insertSchedule(tx, writer, row.id, { downPayment, paidBefore, rows: rowsOf });
     }
-    for (const [position, asked] of body.installments.entries()) {
-      if (position < kept.length) continue;
-      await tx.insert(installment).values({
-        tenantId: scope.tenantId,
-        planId,
-        position,
-        dueDate: asked.dueDate,
-        amountMinor: BigInt(asked.amount),
-        createdAt: at,
-      });
+    await tx
+      .update(installmentPlan)
+      .set({
+        version: plan.version + 1,
+        downPaymentMinor: downPayment,
+        updatedBy: userId,
+        updatedAt: at,
+      })
+      .where(eq(installmentPlan.id, plan.id));
+    const keptIds = new Set(kept.map((r) => r.id));
+    const retire = rows.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
+    if (retire.length > 0) {
+      await tx.update(installment).set({ retiredAt: at }).where(inArray(installment.id, retire));
     }
-    return planId;
+    await insertRows(tx, { tenantId, at }, plan.id, rowsOf, kept.length);
+    return plan.id;
   }
 }

@@ -14,6 +14,24 @@ export function answerable({ kept, today }: PlanNow, { id, state }: PlanLine): b
   return item !== undefined && today <= item.validUntil && ANSWERED.includes(state);
 }
 
+/** What the desk may do too, wherever the plan is read. */
+export function deskAllowedOn(
+  { who, pack }: PlanMember,
+  { kept: { row }, lines }: PlanNow,
+  chart: Pick<ClinicalChart, 'state'>,
+): ('agree' | 'reduce')[] {
+  const open = pack && chart.state === 'active' && row.stoppedAt === null;
+  if (!open || who.principal.support !== undefined) return [];
+  const may = (key: 'billing.charge' | 'billing.void') =>
+    who.permissions.holdsIn(who.principal, key, row.branchId);
+  const agrees = lines.some((l) => l.state === 'accepted' && l.charged === null);
+  const reduces = lines.some((l) => l.charged !== null && l.state !== 'done');
+  return [
+    ...(agrees && may('billing.charge') ? (['agree'] as const) : []),
+    ...(reduces && may('billing.void') ? (['reduce'] as const) : []),
+  ];
+}
+
 export interface Allowed {
   readonly plan: DentalPlan['allowed'];
   readonly item: (line: PlanLine) => PlanItem['allowed'];
@@ -44,6 +62,7 @@ export function allowedOn(
       ...(maySend ? (['send'] as const) : []),
       ...(own && (left.length > 0 || now.draft !== null) ? (['stop'] as const) : []),
       ...(writes && !own ? (['take_over'] as const) : []),
+      ...deskAllowedOn(member, now, chart),
     ],
     item: (line) => [
       ...(answers && answerable(now, line) ? (['answer'] as const) : []),

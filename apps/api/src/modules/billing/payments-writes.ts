@@ -8,7 +8,6 @@ import {
   allowLateMovement,
   auditEvent,
   cashMovement,
-  paymentAllocation,
   receipt,
   receiptCounter,
   receiptInvoice,
@@ -20,6 +19,7 @@ import { sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
+import { allocate } from './allocations.ts';
 import { writeCredit } from './credit-store.ts';
 import { dueOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
@@ -149,15 +149,10 @@ export async function writePayment(
           : crossRate(plan.table, row.currency, plan.currency, 'receive').toString(),
     });
   }
-  for (const a of plan.allocations) {
-    await tx.insert(paymentAllocation).values({
-      tenantId: scope.tenantId,
-      receiptId,
-      invoiceId: a.invoiceId,
-      invoiceLineId: a.lineId,
-      amountMinor: a.amount,
-    });
-  }
+  // Taken offline, it counts for whose the line was when the desk took it.
+  const device = new Date(input.deviceTime);
+  const counts = input.offline && device < at ? device : at;
+  await allocate(tx, { tenantId: scope.tenantId, receiptId }, plan.allocations, counts);
   const moves = drawerMoves(plan);
   const movement = (currency: Currency, amountMinor: bigint, nonCash: boolean) =>
     tx.insert(cashMovement).values({
