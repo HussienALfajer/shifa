@@ -9,6 +9,7 @@ import 'support/account_samples.dart';
 import 'support/harness.dart';
 import 'support/mouth_samples.dart';
 import 'support/patient_samples.dart';
+import 'support/plan_samples.dart';
 
 /// The two phones of the drawings.
 const _phones = [Size(390, 844), Size(320, 640)];
@@ -39,6 +40,7 @@ void main() {
     ...samples,
     ...accountSamples,
     ...mouthSamples,
+    ...planSamples,
   }.entries) {
     group(name, () {
       for (final MapEntry(key: state, value: widget) in states.entries) {

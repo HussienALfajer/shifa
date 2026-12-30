@@ -164,7 +164,7 @@ class PapersNotifier extends CachedNotifier<PaperList> {
       if (listed?['state'] != copy['state'] ||
           (listed?['editedAt'] != copy['editedAt'] &&
               !_isKeptMouth(listed!, copy)) ||
-          _isAnotherMouth(listed!, copy)) {
+          _isAnother(listed!, copy)) {
         await _erase(store, doc);
       }
     }
@@ -174,10 +174,11 @@ class PapersNotifier extends CachedNotifier<PaperList> {
   static bool _isKeptMouth(Json listed, Json copy) =>
       copy['mouth'] != null && Paper.ofJson(listed).isAfter(Paper.ofJson(copy));
 
-  /// The copy was taken back and another sent: that one is a first one again,
-  /// so only that it is new, or its day, tells it from the copy.
-  static bool _isAnotherMouth(Json listed, Json copy) =>
-      copy['mouth'] != null &&
+  /// The mouth or the plan was taken back and another sent: that one is a
+  /// first one again, so only that it is new, or its day, tells it from the
+  /// copy.
+  static bool _isAnother(Json listed, Json copy) =>
+      (copy['mouth'] != null || copy['plan'] != null) &&
       listed['editedAt'] == null &&
       (listed['isNew'] == true || listed['date'] != copy['date']);
 

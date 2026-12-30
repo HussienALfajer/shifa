@@ -23,6 +23,7 @@ import 'package:patient_app/src/screens/file/medical_page.dart';
 import 'package:patient_app/src/screens/file/mouth_page.dart';
 import 'package:patient_app/src/screens/file/paper_pages.dart';
 import 'package:patient_app/src/screens/file/paper_trouble.dart';
+import 'package:patient_app/src/screens/file/plan/plan_page.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/sheets.dart';
@@ -61,6 +62,14 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
   /// What the list said of it, also once it has left the list: whom to ask.
   Paper? _listed;
 
+  @override
+  void initState() {
+    super.initState();
+    // An answer that was not sent kept the plan here since the last look: it
+    // is asked for anew. A paper that is just being opened is not asked twice.
+    unawaited(Future.microtask(() => mounted ? _again() : null));
+  }
+
   void _cannotDraw() => setState(() => _unreadable = true);
 
   @override
@@ -77,17 +86,22 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       ),
     );
     _listed = listed ?? _listed;
-    // It left the list while it is open: the clinic is asked about it.
+    // It left the list while it is open, or the list says something else of
+    // a plan: the clinic is asked about it.
     ref.listen(papersProvider, (before, now) {
-      bool names(Loaded<PaperList>? loaded) =>
-          loaded?.value?.items.any((paper) => paper.id == widget.id) ?? false;
+      Paper? row(Loaded<PaperList>? loaded) => loaded?.value?.items
+          .where((paper) => paper.id == widget.id)
+          .firstOrNull;
       final view = ref.read(openedPaperProvider(widget.id));
-      if (view.paper?.mouth != null &&
-          view.trouble == null &&
-          names(before) &&
-          !names(now)) {
-        unawaited(_again());
-      }
+      if (view.trouble != null) return;
+      final (was, isNow) = (row(before), row(now));
+      if (was == null) return;
+      final isPlan = view.paper?.plan != null;
+      final isLeft = isNow == null && (isPlan || view.paper?.mouth != null);
+      final isOther =
+          isPlan &&
+          (was.editedAt != isNow?.editedAt || was.mark != isNow?.mark);
+      if (isLeft || isOther) unawaited(_again());
     });
     final opened = view.paper;
     final paper = opened?.paper ?? _listed;
@@ -102,7 +116,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
         children: [
           PaperTroubleNotice(
             trouble,
-            isMouth: paper?.kind == PaperKind.teeth,
+            kind: paper?.kind,
             error: view.error,
             phone: opened?.clinicPhone ?? _clinicPhone(paper),
             onRetry: _again,
@@ -114,10 +128,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       return AppPage(
         title: title,
         fallback: Routes.file,
-        children: [
-          if (view.loading)
-            PaperFetching(isMouth: paper?.kind == PaperKind.teeth),
-        ],
+        children: [if (view.loading) PaperFetching(kind: paper?.kind)],
       );
     }
     if (opened.mouth case final mouth?) {
@@ -140,6 +151,16 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
                 )
               : null,
         ),
+      );
+    }
+    if (opened.plan case final plan?) {
+      return PlanPage(
+        id: widget.id,
+        title: title,
+        plan: plan,
+        view: view,
+        person: _person(opened.paper),
+        phone: opened.clinicPhone ?? _clinicPhone(opened.paper),
       );
     }
     final share = [
