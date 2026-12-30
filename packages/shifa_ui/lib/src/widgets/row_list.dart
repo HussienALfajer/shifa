@@ -243,6 +243,12 @@ enum ShifaPaperState {
 
   /// Void: it still opens, marked.
   cancelled,
+
+  /// Something is asked of the reader: «تنتظر ردك».
+  waiting,
+
+  /// It asked, and that is over: «انتهى العرض».
+  over,
 }
 
 /// A paper of «ملفي»: a prescription, a report, a leave. New ones say so
@@ -258,6 +264,7 @@ class ShifaPaperRow extends StatelessWidget {
     this.state = ShifaPaperState.read,
     this.freshLabel = 'جديد',
     this.cancelledLabel = 'ملغاة',
+    this.askLabel = '',
     super.key,
   });
 
@@ -281,6 +288,9 @@ class ShifaPaperRow extends StatelessWidget {
 
   /// The word of a void one.
   final String cancelledLabel;
+
+  /// The words of one that waits, or whose question is over.
+  final String askLabel;
 
   /// Opens it.
   final VoidCallback? onPressed;
@@ -314,6 +324,24 @@ class ShifaPaperRow extends StatelessWidget {
         label: cancelledLabel,
         tone: ShifaStatusTone.danger,
       ),
+      ShifaPaperState.waiting => Container(
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: shifa.spacing.space3,
+          vertical: shifa.spacing.space1,
+        ),
+        decoration: BoxDecoration(
+          color: shifa.colors.brandPrimary,
+          borderRadius: BorderRadius.circular(shifa.shapes.radiusPill),
+        ),
+        child: Text(
+          askLabel,
+          style: shifa.smallText.copyWith(
+            color: shifa.colors.brandOnPrimary,
+            fontWeight: shifa.typography.labelMd.fontWeight,
+          ),
+        ),
+      ),
+      ShifaPaperState.over => Text(askLabel, style: shifa.smallText),
     };
     return ShifaRow(
       title: title,

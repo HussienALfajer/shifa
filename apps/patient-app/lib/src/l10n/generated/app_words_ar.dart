@@ -5229,4 +5229,514 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientFileZoomHint => 'قرّب بإصبعين.';
+
+  @override
+  String get patientPlanAccepted => 'قبلته';
+
+  @override
+  String patientPlanAnswerFor({required String treatment}) {
+    return 'ردك على $treatment';
+  }
+
+  @override
+  String get patientPlanAskNote =>
+      'الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.';
+
+  @override
+  String get patientPlanBackToEdit => 'ارجع وعدّل';
+
+  @override
+  String get patientPlanBandAgain => 'هذا أحدث عرض من طبيبك.';
+
+  @override
+  String get patientPlanBandAgainAccepted =>
+      'هذا أحدث عرض من طبيبك. ما قبلته من قبل باقٍ بسعره، ونسألك عن الباقي فقط.';
+
+  @override
+  String get patientPlanBandCallClinic =>
+      'لا يصل الرد إلى العيادة من التطبيق الآن. اتصل بها لترد على الخطة.';
+
+  @override
+  String get patientPlanBandChanging =>
+      'غيّر ما تريد ثم أرسل. لا يتغير شيء قبل أن ترسل.';
+
+  @override
+  String patientPlanBandChild({
+    required String age,
+    required String name,
+    required String sex,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'f': 'أنت ترد عن $name لأنها دون $age سنة.',
+      'other': 'أنت ترد عن $name لأنه دون $age سنة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientPlanBandCompleted => 'أُنجز كل ما قبلته في هذه الخطة.';
+
+  @override
+  String patientPlanBandExpired({required String date}) {
+    return 'انتهى هذا العرض يوم $date، فلم يعد يمكن قبوله. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.';
+  }
+
+  @override
+  String patientPlanBandGuardianChild({
+    required String name,
+    required String sex,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'f':
+          'تقرأ خطة $name هنا. الرد عليها لأحد والديها: من هاتفه، أو في العيادة.',
+      'other':
+          'تقرأ خطة $name هنا. الرد عليها لأحد والديه: من هاتفه، أو في العيادة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String patientPlanBandGuardianSelf({required String age}) {
+    return 'تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون $age سنة: يرد من هاتفه، أو في العيادة.';
+  }
+
+  @override
+  String get patientPlanBandKept =>
+      'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر، لكنها لم تُرسل. راجع ما تغيّر.';
+
+  @override
+  String get patientPlanBandKeptUnsure =>
+      'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر. راجع ما تغيّر ثم أرسلها.';
+
+  @override
+  String get patientPlanBandNewer =>
+      'غيّرت العيادة هذا العرض، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.';
+
+  @override
+  String patientPlanBandOther({required String name, required String sex}) {
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'f': 'هذه خطة $name. تقرؤها، والرد عليها لها وحدها من هاتفها.',
+      'other': 'هذه خطة $name. تقرؤها، والرد عليها له وحده من هاتفه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String patientPlanBandPartExpired({required String date}) {
+    return 'انتهى عرض ما لم تقبله يوم $date. اطلب من العيادة عرضًا جديدًا إن كنت تريده.';
+  }
+
+  @override
+  String get patientPlanBandSent =>
+      'وصل ردك إلى العيادة. يمكنك تغييره ما دام العلاج لم يُنجز ولم يدخل في فاتورة.';
+
+  @override
+  String get patientPlanBandSentOver =>
+      'وصل ردك إلى العيادة. لتغييره الآن اتصل بها.';
+
+  @override
+  String get patientPlanBandStopped => 'أوقفت العيادة هذه الخطة.';
+
+  @override
+  String get patientPlanBandStoppedDone =>
+      'أوقفت العيادة هذه الخطة. ما أُنجز منها باقٍ هنا.';
+
+  @override
+  String get patientPlanBandUnproven =>
+      'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.';
+
+  @override
+  String patientPlanBeforeDiscount({required String price}) {
+    return 'قبل الحسم $price';
+  }
+
+  @override
+  String patientPlanBookedAt({required String date, required String time}) {
+    return 'موعده يوم $date الساعة $time';
+  }
+
+  @override
+  String get patientPlanCallClinic => 'اتصل بالعيادة';
+
+  @override
+  String get patientPlanCancelled => 'أُلغي';
+
+  @override
+  String get patientPlanChange => 'غيّر ردي';
+
+  @override
+  String patientPlanChangeFor({required String treatment}) {
+    return 'غيّر ردك على $treatment';
+  }
+
+  @override
+  String get patientPlanCharged => 'حُسب في فاتورة';
+
+  @override
+  String get patientPlanChoice => 'لهذا المكان أكثر من حل.';
+
+  @override
+  String get patientPlanChoiceAsk =>
+      'لهذا المكان أكثر من حل. اختر واحدًا، أو اسأل طبيبك.';
+
+  @override
+  String patientPlanChosen({required String answer}) {
+    return 'اخترت: $answer';
+  }
+
+  @override
+  String get patientPlanConsentKind => 'موافقات';
+
+  @override
+  String get patientPlanConsentPaper => 'موافقة على علاج';
+
+  @override
+  String get patientPlanDeclined => 'لم تقبله';
+
+  @override
+  String get patientPlanDone => 'أُنجز';
+
+  @override
+  String patientPlanDoneOn({required String date}) {
+    return 'أُنجز $date';
+  }
+
+  @override
+  String get patientPlanExpiredItem => 'انتهى عرضه';
+
+  @override
+  String get patientPlanFailed =>
+      'لم يؤكد الخادم وصول ردك. أعد الإرسال، ولن يصل مرتين.';
+
+  @override
+  String get patientPlanFailedText => 'لم نستطع فتحها الآن. ملفك محفوظ.';
+
+  @override
+  String get patientPlanFailedTitle => 'تعذّر فتح الخطة';
+
+  @override
+  String get patientPlanFetching => 'تُفتح خطة العلاج';
+
+  @override
+  String get patientPlanFootHint =>
+      'رد على ما تريد. ما تتركه يبقى معروضًا عليك.';
+
+  @override
+  String patientPlanFootTold({required String all, required String told}) {
+    return 'رددت على $told من $all، ولم تُرسل بعد';
+  }
+
+  @override
+  String get patientPlanFootUnsure => 'لم نتأكد أن ردك وصل. راجعه وأعد إرساله.';
+
+  @override
+  String get patientPlanFootUnsureOffline =>
+      'لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.';
+
+  @override
+  String get patientPlanGoAccount => 'افتح «حسابي»';
+
+  @override
+  String get patientPlanGoneTitle => 'لم تعد هذه الخطة متاحة';
+
+  @override
+  String get patientPlanKind => 'خطط العلاج';
+
+  @override
+  String patientPlanLastBooked({required String date, required String time}) {
+    return 'موعدك $date الساعة $time يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.';
+  }
+
+  @override
+  String patientPlanLastBookedFor({
+    required String date,
+    required String time,
+  }) {
+    return 'الموعد يوم $date الساعة $time يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.';
+  }
+
+  @override
+  String patientPlanLastFor({required String name}) {
+    return 'ترد عن $name.';
+  }
+
+  @override
+  String get patientPlanLastLater => 'لم تقرر بعد';
+
+  @override
+  String patientPlanLastLaterUntil({required String date}) {
+    return 'يبقى معروضًا عليك حتى $date.';
+  }
+
+  @override
+  String get patientPlanLastNo => 'لا تريد';
+
+  @override
+  String get patientPlanLastNoConsent =>
+      'ليس هذا موافقة على إجراء العلاج. تسألك العيادة عنها قبل البدء.';
+
+  @override
+  String get patientPlanLastNothingBooked => 'لا يُحجز موعد.';
+
+  @override
+  String get patientPlanLastNothingNewBooked => 'لا يُحجز موعد جديد.';
+
+  @override
+  String get patientPlanLastNothingPaid => 'لا يُدفع شيء الآن.';
+
+  @override
+  String get patientPlanLastTitle => 'راجع ردك';
+
+  @override
+  String get patientPlanLastYes => 'تقبل';
+
+  @override
+  String get patientPlanLastYesFor => 'تقبل له';
+
+  @override
+  String get patientPlanLastYesForHer => 'تقبل لها';
+
+  @override
+  String get patientPlanLeaveAsIs => 'اترك ردي كما كان';
+
+  @override
+  String get patientPlanLockFailed =>
+      'لم يُفتح القفل، فلم يُرسل ردك. اختياراتك باقية.';
+
+  @override
+  String get patientPlanLockGo => 'أكّد ببصمتك أو قفل هاتفك';
+
+  @override
+  String get patientPlanLockHead => 'نتأكد أنك أنت';
+
+  @override
+  String get patientPlanLockReason => 'أكّد ردك على خطة العلاج';
+
+  @override
+  String get patientPlanLockText =>
+      'طلبتَ قفل ملفك الطبي، فنسألك مرة أخرى قبل إرسال ردك. لم يُرسل شيء بعد.';
+
+  @override
+  String get patientPlanLockTitle => 'تأكيد ردك';
+
+  @override
+  String get patientPlanLost =>
+      'انقطع الاتصال، ولم نتأكد أن ردك وصل. أعد الإرسال، ولن يصل مرتين.';
+
+  @override
+  String get patientPlanMarkExpired => 'انتهى العرض';
+
+  @override
+  String get patientPlanMarkNew => 'جديد';
+
+  @override
+  String patientPlanMarkPrice({required String now, required String was}) {
+    return 'كان $was، صار $now';
+  }
+
+  @override
+  String get patientPlanMarkWaits => 'تنتظر ردك';
+
+  @override
+  String get patientPlanNo => 'لا أريده';
+
+  @override
+  String get patientPlanNoneOfMany => 'لا أريد أيًّا منها';
+
+  @override
+  String get patientPlanNoneOfTwo => 'لا أريد أيًّا منهما';
+
+  @override
+  String get patientPlanOfflineKept => 'اختياراتك باقية هنا ولم تُرسل.';
+
+  @override
+  String get patientPlanOfflineSuffix => 'الرد يحتاج اتصالًا.';
+
+  @override
+  String get patientPlanOfflineText =>
+      'لم تفتح هذه الخطة من قبل على هذا الهاتف. افتحها مرة مع اتصال، فتبقى محفوظة عندك.';
+
+  @override
+  String get patientPlanOfflineTitle => 'تحتاج الخطة اتصالًا';
+
+  @override
+  String patientPlanPhaseNamed({required String name, required String phase}) {
+    return '$phase: $name';
+  }
+
+  @override
+  String patientPlanPhaseNth({required String nth, required String number}) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'p1': 'الأولى',
+      'p2': 'الثانية',
+      'p3': 'الثالثة',
+      'p4': 'الرابعة',
+      'p5': 'الخامسة',
+      'p6': 'السادسة',
+      'p7': 'السابعة',
+      'p8': 'الثامنة',
+      'p9': 'التاسعة',
+      'p10': 'العاشرة',
+      'other': '$number',
+    });
+    return 'المرحلة $_temp0';
+  }
+
+  @override
+  String get patientPlanPricesNote => 'الأسعار بعملتها كما كتبتها العيادة.';
+
+  @override
+  String get patientPlanRecommended => 'يقترحه الطبيب';
+
+  @override
+  String get patientPlanRefusedChanged =>
+      'أرسل طبيبك عرضًا أحدث وأنت تقرأ هذا. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.';
+
+  @override
+  String get patientPlanRefusedCharged =>
+      'حُسب علاج مما رددت عليه في فاتورة، فلم يعد يمكن تغيير الرد عليه هنا. نُبقي بقية اختياراتك، فراجعها ثم أرسلها.';
+
+  @override
+  String get patientPlanRefusedClinic =>
+      'لا تستطيع العيادة أن تأخذ ردك من التطبيق الآن. اتصل بها لترد على الخطة.';
+
+  @override
+  String get patientPlanRefusedDone =>
+      'أُنجز علاج مما رددت عليه وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.';
+
+  @override
+  String patientPlanRefusedExpired({required String date}) {
+    return 'انتهى هذا العرض يوم $date قبل أن ترسل ردك. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.';
+  }
+
+  @override
+  String get patientPlanRefusedNewer =>
+      'غيّرت العيادة هذا العرض وأنت تقرأ، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.';
+
+  @override
+  String get patientPlanRefusedReader =>
+      'لم يعد الرد على هذه الخطة ممكنًا من هذا الحساب. افتح الخطة لترى السبب.';
+
+  @override
+  String get patientPlanRefusedStale =>
+      'سُجّل رد آخر على هذه الخطة وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.';
+
+  @override
+  String get patientPlanRefusedStopped => 'أوقفت العيادة هذه الخطة وأنت تقرأ.';
+
+  @override
+  String get patientPlanRefusedTitle => 'لم يُرسل ردك';
+
+  @override
+  String patientPlanRestValidUntil({required String date}) {
+    return 'ما لم تقبله بعد صالح حتى $date';
+  }
+
+  @override
+  String get patientPlanReview => 'راجع ردك وأرسله';
+
+  @override
+  String get patientPlanSend => 'أؤكد ردي';
+
+  @override
+  String get patientPlanSendAgain => 'أعد الإرسال';
+
+  @override
+  String patientPlanSentBooked({required String date, required String time}) {
+    return 'الموعد يوم $date الساعة $time ما زال محجوزًا. اتصل بالعيادة إن أردت إلغاءه.';
+  }
+
+  @override
+  String get patientPlanSentNone =>
+      'لم تقبل أي علاج، فلن يبدأ شيء. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.';
+
+  @override
+  String patientPlanSentOpen({required String date}) {
+    return 'لم تقبل شيئًا بعد. ما لم تقرره يبقى معروضًا عليك حتى $date.';
+  }
+
+  @override
+  String get patientPlanSentSome =>
+      'ردك لا يحجز موعدًا ولا يدفع شيئًا. لتحجز اتصل بالعيادة، أو انتظر اتصالها.';
+
+  @override
+  String get patientPlanSentTitle => 'وصل ردك إلى العيادة';
+
+  @override
+  String get patientPlanShowNewest => 'اعرض الأحدث';
+
+  @override
+  String get patientPlanShowPlan => 'اعرض الخطة';
+
+  @override
+  String get patientPlanSumAccepted => 'ما قبلته';
+
+  @override
+  String get patientPlanSumAccepting => 'ما تقبله';
+
+  @override
+  String get patientPlanSumDone => 'مجموع ما أُنجز';
+
+  @override
+  String get patientPlanSumExpired => 'ما انتهى عرضه';
+
+  @override
+  String get patientPlanSumLast => 'مجموع ما تقبله';
+
+  @override
+  String get patientPlanSumLastNow => 'مجموع ما تقبله الآن';
+
+  @override
+  String get patientPlanSumNote => 'محسوب فيه الحل الذي يقترحه الطبيب.';
+
+  @override
+  String get patientPlanSumPlan => 'مجموع الخطة';
+
+  @override
+  String get patientPlanSumWaiting => 'ما لم تقرره بعد';
+
+  @override
+  String get patientPlanSumWithNow => 'ما قبلته من قبل مع ما تقبله الآن';
+
+  @override
+  String patientPlanTeeth({required String numbers}) {
+    return 'الأسنان $numbers';
+  }
+
+  @override
+  String patientPlanTitle({required String name, required String to}) {
+    String _temp0 = intl.Intl.selectLogic(to, {
+      'other': 'خطة علاج $name',
+      'self': 'خطة العلاج',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientPlanTooMany =>
+      'أرسلت مرات كثيرة. انتظر قليلًا ثم أعد الإرسال.';
+
+  @override
+  String patientPlanTooth({required String number}) {
+    return 'السن $number';
+  }
+
+  @override
+  String get patientPlanUnsent =>
+      'لا اتصال، فلم يُرسل ردك. أعد الإرسال حين يعود الاتصال.';
+
+  @override
+  String patientPlanValidUntil({required String date}) {
+    return 'صالحة حتى $date';
+  }
+
+  @override
+  String get patientPlanWithdrawnText =>
+      'سحبتها العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.';
+
+  @override
+  String get patientPlanYes => 'أقبل';
+
+  @override
+  String get patientPlanYesChoice => 'أختار هذا';
 }

@@ -33,6 +33,7 @@ class AppPage extends ConsumerWidget {
     this.onBack,
     this.actions = const [],
     this.foot = const [],
+    this.footFollows = false,
     this.centred = false,
     this.band,
     this.lazy = false,
@@ -64,6 +65,10 @@ class AppPage extends ConsumerWidget {
   /// Buttons and lines that stay below, the main one first.
   final List<Widget> foot;
 
+  /// At twice the text size the [foot] comes after what scrolls: on a small
+  /// phone it would cover what must be read before it is pressed.
+  final bool footFollows;
+
   /// In the middle of the screen, for one that says a single thing.
   final bool centred;
 
@@ -77,6 +82,8 @@ class AppPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final onBack = this.onBack;
+    final follows = footFollows && stacksAt(context);
+    final stays = foot.isNotEmpty && !follows;
     final page = Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(
@@ -98,16 +105,27 @@ class AppPage extends ConsumerWidget {
                   .removeViewInsets(removeBottom: true)
                   .removePadding(
                     removeTop: title.isNotEmpty,
-                    removeBottom: foot.isNotEmpty || keyboard > 0,
+                    removeBottom: stays || keyboard > 0,
                   ),
               child: _Messages(
                 child:
                     body ??
-                    _Body(centred: centred, lazy: lazy, children: children),
+                    _Body(
+                      centred: centred,
+                      lazy: lazy,
+                      children: [
+                        ...children,
+                        if (follows && foot.isNotEmpty)
+                          Stacked(
+                            gap: context.shifa.spacing.space2,
+                            children: foot,
+                          ),
+                      ],
+                    ),
               ),
             ),
           ),
-          if (foot.isNotEmpty) PageFoot(children: foot),
+          if (stays) PageFoot(children: foot),
         ],
       ),
     );

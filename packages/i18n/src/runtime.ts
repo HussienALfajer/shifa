@@ -101,11 +101,11 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // Left out: `patientApp` and `patientFile`, which only the Flutter app reads, from the generated ARB
-  // (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
+  // Left out: `patientApp`, `patientFile` and `patientPlan`, which only the Flutter app reads, from the
+  // generated ARB (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
 } satisfies Record<
   string,
-  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'publicBooking'>, object>
+  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'patientPlan' | 'publicBooking'>, object>
 >;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */

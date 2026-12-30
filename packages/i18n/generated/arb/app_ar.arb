@@ -6302,5 +6302,692 @@
   "patientFileZoomHint": "قرّب بإصبعين.",
   "@patientFileZoomHint": {
     "description": "patientFile.zoomHint"
+  },
+  "patientPlanAccepted": "قبلته",
+  "@patientPlanAccepted": {
+    "description": "patientPlan.accepted"
+  },
+  "patientPlanAnswerFor": "ردك على {treatment}",
+  "@patientPlanAnswerFor": {
+    "description": "patientPlan.answerFor",
+    "placeholders": {
+      "treatment": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanAskNote": "الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.",
+  "@patientPlanAskNote": {
+    "description": "patientPlan.askNote"
+  },
+  "patientPlanBackToEdit": "ارجع وعدّل",
+  "@patientPlanBackToEdit": {
+    "description": "patientPlan.backToEdit"
+  },
+  "patientPlanBandAgain": "هذا أحدث عرض من طبيبك.",
+  "@patientPlanBandAgain": {
+    "description": "patientPlan.bandAgain"
+  },
+  "patientPlanBandAgainAccepted": "هذا أحدث عرض من طبيبك. ما قبلته من قبل باقٍ بسعره، ونسألك عن الباقي فقط.",
+  "@patientPlanBandAgainAccepted": {
+    "description": "patientPlan.bandAgainAccepted"
+  },
+  "patientPlanBandCallClinic": "لا يصل الرد إلى العيادة من التطبيق الآن. اتصل بها لترد على الخطة.",
+  "@patientPlanBandCallClinic": {
+    "description": "patientPlan.bandCallClinic"
+  },
+  "patientPlanBandChanging": "غيّر ما تريد ثم أرسل. لا يتغير شيء قبل أن ترسل.",
+  "@patientPlanBandChanging": {
+    "description": "patientPlan.bandChanging"
+  },
+  "patientPlanBandChild": "{sex, select, f {أنت ترد عن {name} لأنها دون {age} سنة.} other {أنت ترد عن {name} لأنه دون {age} سنة.}}",
+  "@patientPlanBandChild": {
+    "description": "patientPlan.bandChild",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandCompleted": "أُنجز كل ما قبلته في هذه الخطة.",
+  "@patientPlanBandCompleted": {
+    "description": "patientPlan.bandCompleted"
+  },
+  "patientPlanBandExpired": "انتهى هذا العرض يوم {date}، فلم يعد يمكن قبوله. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.",
+  "@patientPlanBandExpired": {
+    "description": "patientPlan.bandExpired",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandGuardianChild": "{sex, select, f {تقرأ خطة {name} هنا. الرد عليها لأحد والديها: من هاتفه، أو في العيادة.} other {تقرأ خطة {name} هنا. الرد عليها لأحد والديه: من هاتفه، أو في العيادة.}}",
+  "@patientPlanBandGuardianChild": {
+    "description": "patientPlan.bandGuardianChild",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandGuardianSelf": "تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون {age} سنة: يرد من هاتفه، أو في العيادة.",
+  "@patientPlanBandGuardianSelf": {
+    "description": "patientPlan.bandGuardianSelf",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandKept": "هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر، لكنها لم تُرسل. راجع ما تغيّر.",
+  "@patientPlanBandKept": {
+    "description": "patientPlan.bandKept"
+  },
+  "patientPlanBandKeptUnsure": "هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر. راجع ما تغيّر ثم أرسلها.",
+  "@patientPlanBandKeptUnsure": {
+    "description": "patientPlan.bandKeptUnsure"
+  },
+  "patientPlanBandNewer": "غيّرت العيادة هذا العرض، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.",
+  "@patientPlanBandNewer": {
+    "description": "patientPlan.bandNewer"
+  },
+  "patientPlanBandOther": "{sex, select, f {هذه خطة {name}. تقرؤها، والرد عليها لها وحدها من هاتفها.} other {هذه خطة {name}. تقرؤها، والرد عليها له وحده من هاتفه.}}",
+  "@patientPlanBandOther": {
+    "description": "patientPlan.bandOther",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandPartExpired": "انتهى عرض ما لم تقبله يوم {date}. اطلب من العيادة عرضًا جديدًا إن كنت تريده.",
+  "@patientPlanBandPartExpired": {
+    "description": "patientPlan.bandPartExpired",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBandSent": "وصل ردك إلى العيادة. يمكنك تغييره ما دام العلاج لم يُنجز ولم يدخل في فاتورة.",
+  "@patientPlanBandSent": {
+    "description": "patientPlan.bandSent"
+  },
+  "patientPlanBandSentOver": "وصل ردك إلى العيادة. لتغييره الآن اتصل بها.",
+  "@patientPlanBandSentOver": {
+    "description": "patientPlan.bandSentOver"
+  },
+  "patientPlanBandStopped": "أوقفت العيادة هذه الخطة.",
+  "@patientPlanBandStopped": {
+    "description": "patientPlan.bandStopped"
+  },
+  "patientPlanBandStoppedDone": "أوقفت العيادة هذه الخطة. ما أُنجز منها باقٍ هنا.",
+  "@patientPlanBandStoppedDone": {
+    "description": "patientPlan.bandStoppedDone"
+  },
+  "patientPlanBandUnproven": "تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.",
+  "@patientPlanBandUnproven": {
+    "description": "patientPlan.bandUnproven"
+  },
+  "patientPlanBeforeDiscount": "قبل الحسم {price}",
+  "@patientPlanBeforeDiscount": {
+    "description": "patientPlan.beforeDiscount",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanBookedAt": "موعده يوم {date} الساعة {time}",
+  "@patientPlanBookedAt": {
+    "description": "patientPlan.bookedAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanCallClinic": "اتصل بالعيادة",
+  "@patientPlanCallClinic": {
+    "description": "patientPlan.callClinic"
+  },
+  "patientPlanCancelled": "أُلغي",
+  "@patientPlanCancelled": {
+    "description": "patientPlan.cancelled"
+  },
+  "patientPlanChange": "غيّر ردي",
+  "@patientPlanChange": {
+    "description": "patientPlan.change"
+  },
+  "patientPlanChangeFor": "غيّر ردك على {treatment}",
+  "@patientPlanChangeFor": {
+    "description": "patientPlan.changeFor",
+    "placeholders": {
+      "treatment": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanCharged": "حُسب في فاتورة",
+  "@patientPlanCharged": {
+    "description": "patientPlan.charged"
+  },
+  "patientPlanChoice": "لهذا المكان أكثر من حل.",
+  "@patientPlanChoice": {
+    "description": "patientPlan.choice"
+  },
+  "patientPlanChoiceAsk": "لهذا المكان أكثر من حل. اختر واحدًا، أو اسأل طبيبك.",
+  "@patientPlanChoiceAsk": {
+    "description": "patientPlan.choiceAsk"
+  },
+  "patientPlanChosen": "اخترت: {answer}",
+  "@patientPlanChosen": {
+    "description": "patientPlan.chosen",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanConsentKind": "موافقات",
+  "@patientPlanConsentKind": {
+    "description": "patientPlan.consentKind"
+  },
+  "patientPlanConsentPaper": "موافقة على علاج",
+  "@patientPlanConsentPaper": {
+    "description": "patientPlan.consentPaper"
+  },
+  "patientPlanDeclined": "لم تقبله",
+  "@patientPlanDeclined": {
+    "description": "patientPlan.declined"
+  },
+  "patientPlanDone": "أُنجز",
+  "@patientPlanDone": {
+    "description": "patientPlan.done"
+  },
+  "patientPlanDoneOn": "أُنجز {date}",
+  "@patientPlanDoneOn": {
+    "description": "patientPlan.doneOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanExpiredItem": "انتهى عرضه",
+  "@patientPlanExpiredItem": {
+    "description": "patientPlan.expiredItem"
+  },
+  "patientPlanFailed": "لم يؤكد الخادم وصول ردك. أعد الإرسال، ولن يصل مرتين.",
+  "@patientPlanFailed": {
+    "description": "patientPlan.failed"
+  },
+  "patientPlanFailedText": "لم نستطع فتحها الآن. ملفك محفوظ.",
+  "@patientPlanFailedText": {
+    "description": "patientPlan.failedText"
+  },
+  "patientPlanFailedTitle": "تعذّر فتح الخطة",
+  "@patientPlanFailedTitle": {
+    "description": "patientPlan.failedTitle"
+  },
+  "patientPlanFetching": "تُفتح خطة العلاج",
+  "@patientPlanFetching": {
+    "description": "patientPlan.fetching"
+  },
+  "patientPlanFootHint": "رد على ما تريد. ما تتركه يبقى معروضًا عليك.",
+  "@patientPlanFootHint": {
+    "description": "patientPlan.footHint"
+  },
+  "patientPlanFootTold": "رددت على {told} من {all}، ولم تُرسل بعد",
+  "@patientPlanFootTold": {
+    "description": "patientPlan.footTold",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "told": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanFootUnsure": "لم نتأكد أن ردك وصل. راجعه وأعد إرساله.",
+  "@patientPlanFootUnsure": {
+    "description": "patientPlan.footUnsure"
+  },
+  "patientPlanFootUnsureOffline": "لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.",
+  "@patientPlanFootUnsureOffline": {
+    "description": "patientPlan.footUnsureOffline"
+  },
+  "patientPlanGoAccount": "افتح «حسابي»",
+  "@patientPlanGoAccount": {
+    "description": "patientPlan.goAccount"
+  },
+  "patientPlanGoneTitle": "لم تعد هذه الخطة متاحة",
+  "@patientPlanGoneTitle": {
+    "description": "patientPlan.goneTitle"
+  },
+  "patientPlanKind": "خطط العلاج",
+  "@patientPlanKind": {
+    "description": "patientPlan.kind"
+  },
+  "patientPlanLastBooked": "موعدك {date} الساعة {time} يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.",
+  "@patientPlanLastBooked": {
+    "description": "patientPlan.lastBooked",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanLastBookedFor": "الموعد يوم {date} الساعة {time} يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.",
+  "@patientPlanLastBookedFor": {
+    "description": "patientPlan.lastBookedFor",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanLastFor": "ترد عن {name}.",
+  "@patientPlanLastFor": {
+    "description": "patientPlan.lastFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanLastLater": "لم تقرر بعد",
+  "@patientPlanLastLater": {
+    "description": "patientPlan.lastLater"
+  },
+  "patientPlanLastLaterUntil": "يبقى معروضًا عليك حتى {date}.",
+  "@patientPlanLastLaterUntil": {
+    "description": "patientPlan.lastLaterUntil",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanLastNo": "لا تريد",
+  "@patientPlanLastNo": {
+    "description": "patientPlan.lastNo"
+  },
+  "patientPlanLastNoConsent": "ليس هذا موافقة على إجراء العلاج. تسألك العيادة عنها قبل البدء.",
+  "@patientPlanLastNoConsent": {
+    "description": "patientPlan.lastNoConsent"
+  },
+  "patientPlanLastNothingBooked": "لا يُحجز موعد.",
+  "@patientPlanLastNothingBooked": {
+    "description": "patientPlan.lastNothingBooked"
+  },
+  "patientPlanLastNothingNewBooked": "لا يُحجز موعد جديد.",
+  "@patientPlanLastNothingNewBooked": {
+    "description": "patientPlan.lastNothingNewBooked"
+  },
+  "patientPlanLastNothingPaid": "لا يُدفع شيء الآن.",
+  "@patientPlanLastNothingPaid": {
+    "description": "patientPlan.lastNothingPaid"
+  },
+  "patientPlanLastTitle": "راجع ردك",
+  "@patientPlanLastTitle": {
+    "description": "patientPlan.lastTitle"
+  },
+  "patientPlanLastYes": "تقبل",
+  "@patientPlanLastYes": {
+    "description": "patientPlan.lastYes"
+  },
+  "patientPlanLastYesFor": "تقبل له",
+  "@patientPlanLastYesFor": {
+    "description": "patientPlan.lastYesFor"
+  },
+  "patientPlanLastYesForHer": "تقبل لها",
+  "@patientPlanLastYesForHer": {
+    "description": "patientPlan.lastYesForHer"
+  },
+  "patientPlanLeaveAsIs": "اترك ردي كما كان",
+  "@patientPlanLeaveAsIs": {
+    "description": "patientPlan.leaveAsIs"
+  },
+  "patientPlanLockFailed": "لم يُفتح القفل، فلم يُرسل ردك. اختياراتك باقية.",
+  "@patientPlanLockFailed": {
+    "description": "patientPlan.lockFailed"
+  },
+  "patientPlanLockGo": "أكّد ببصمتك أو قفل هاتفك",
+  "@patientPlanLockGo": {
+    "description": "patientPlan.lockGo"
+  },
+  "patientPlanLockHead": "نتأكد أنك أنت",
+  "@patientPlanLockHead": {
+    "description": "patientPlan.lockHead"
+  },
+  "patientPlanLockReason": "أكّد ردك على خطة العلاج",
+  "@patientPlanLockReason": {
+    "description": "patientPlan.lockReason"
+  },
+  "patientPlanLockText": "طلبتَ قفل ملفك الطبي، فنسألك مرة أخرى قبل إرسال ردك. لم يُرسل شيء بعد.",
+  "@patientPlanLockText": {
+    "description": "patientPlan.lockText"
+  },
+  "patientPlanLockTitle": "تأكيد ردك",
+  "@patientPlanLockTitle": {
+    "description": "patientPlan.lockTitle"
+  },
+  "patientPlanLost": "انقطع الاتصال، ولم نتأكد أن ردك وصل. أعد الإرسال، ولن يصل مرتين.",
+  "@patientPlanLost": {
+    "description": "patientPlan.lost"
+  },
+  "patientPlanMarkExpired": "انتهى العرض",
+  "@patientPlanMarkExpired": {
+    "description": "patientPlan.markExpired"
+  },
+  "patientPlanMarkNew": "جديد",
+  "@patientPlanMarkNew": {
+    "description": "patientPlan.markNew"
+  },
+  "patientPlanMarkPrice": "كان {was}، صار {now}",
+  "@patientPlanMarkPrice": {
+    "description": "patientPlan.markPrice",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "was": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanMarkWaits": "تنتظر ردك",
+  "@patientPlanMarkWaits": {
+    "description": "patientPlan.markWaits"
+  },
+  "patientPlanNo": "لا أريده",
+  "@patientPlanNo": {
+    "description": "patientPlan.no"
+  },
+  "patientPlanNoneOfMany": "لا أريد أيًّا منها",
+  "@patientPlanNoneOfMany": {
+    "description": "patientPlan.noneOfMany"
+  },
+  "patientPlanNoneOfTwo": "لا أريد أيًّا منهما",
+  "@patientPlanNoneOfTwo": {
+    "description": "patientPlan.noneOfTwo"
+  },
+  "patientPlanOfflineKept": "اختياراتك باقية هنا ولم تُرسل.",
+  "@patientPlanOfflineKept": {
+    "description": "patientPlan.offlineKept"
+  },
+  "patientPlanOfflineSuffix": "الرد يحتاج اتصالًا.",
+  "@patientPlanOfflineSuffix": {
+    "description": "patientPlan.offlineSuffix"
+  },
+  "patientPlanOfflineText": "لم تفتح هذه الخطة من قبل على هذا الهاتف. افتحها مرة مع اتصال، فتبقى محفوظة عندك.",
+  "@patientPlanOfflineText": {
+    "description": "patientPlan.offlineText"
+  },
+  "patientPlanOfflineTitle": "تحتاج الخطة اتصالًا",
+  "@patientPlanOfflineTitle": {
+    "description": "patientPlan.offlineTitle"
+  },
+  "patientPlanPhaseNamed": "{phase}: {name}",
+  "@patientPlanPhaseNamed": {
+    "description": "patientPlan.phaseNamed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanPhaseNth": "المرحلة {nth, select, p1 {الأولى} p2 {الثانية} p3 {الثالثة} p4 {الرابعة} p5 {الخامسة} p6 {السادسة} p7 {السابعة} p8 {الثامنة} p9 {التاسعة} p10 {العاشرة} other {{number}}}",
+  "@patientPlanPhaseNth": {
+    "description": "patientPlan.phaseNth",
+    "placeholders": {
+      "nth": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanPricesNote": "الأسعار بعملتها كما كتبتها العيادة.",
+  "@patientPlanPricesNote": {
+    "description": "patientPlan.pricesNote"
+  },
+  "patientPlanRecommended": "يقترحه الطبيب",
+  "@patientPlanRecommended": {
+    "description": "patientPlan.recommended"
+  },
+  "patientPlanRefusedChanged": "أرسل طبيبك عرضًا أحدث وأنت تقرأ هذا. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.",
+  "@patientPlanRefusedChanged": {
+    "description": "patientPlan.refusedChanged"
+  },
+  "patientPlanRefusedCharged": "حُسب علاج مما رددت عليه في فاتورة، فلم يعد يمكن تغيير الرد عليه هنا. نُبقي بقية اختياراتك، فراجعها ثم أرسلها.",
+  "@patientPlanRefusedCharged": {
+    "description": "patientPlan.refusedCharged"
+  },
+  "patientPlanRefusedClinic": "لا تستطيع العيادة أن تأخذ ردك من التطبيق الآن. اتصل بها لترد على الخطة.",
+  "@patientPlanRefusedClinic": {
+    "description": "patientPlan.refusedClinic"
+  },
+  "patientPlanRefusedDone": "أُنجز علاج مما رددت عليه وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.",
+  "@patientPlanRefusedDone": {
+    "description": "patientPlan.refusedDone"
+  },
+  "patientPlanRefusedExpired": "انتهى هذا العرض يوم {date} قبل أن ترسل ردك. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.",
+  "@patientPlanRefusedExpired": {
+    "description": "patientPlan.refusedExpired",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanRefusedNewer": "غيّرت العيادة هذا العرض وأنت تقرأ، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.",
+  "@patientPlanRefusedNewer": {
+    "description": "patientPlan.refusedNewer"
+  },
+  "patientPlanRefusedReader": "لم يعد الرد على هذه الخطة ممكنًا من هذا الحساب. افتح الخطة لترى السبب.",
+  "@patientPlanRefusedReader": {
+    "description": "patientPlan.refusedReader"
+  },
+  "patientPlanRefusedStale": "سُجّل رد آخر على هذه الخطة وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.",
+  "@patientPlanRefusedStale": {
+    "description": "patientPlan.refusedStale"
+  },
+  "patientPlanRefusedStopped": "أوقفت العيادة هذه الخطة وأنت تقرأ.",
+  "@patientPlanRefusedStopped": {
+    "description": "patientPlan.refusedStopped"
+  },
+  "patientPlanRefusedTitle": "لم يُرسل ردك",
+  "@patientPlanRefusedTitle": {
+    "description": "patientPlan.refusedTitle"
+  },
+  "patientPlanRestValidUntil": "ما لم تقبله بعد صالح حتى {date}",
+  "@patientPlanRestValidUntil": {
+    "description": "patientPlan.restValidUntil",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanReview": "راجع ردك وأرسله",
+  "@patientPlanReview": {
+    "description": "patientPlan.review"
+  },
+  "patientPlanSend": "أؤكد ردي",
+  "@patientPlanSend": {
+    "description": "patientPlan.send"
+  },
+  "patientPlanSendAgain": "أعد الإرسال",
+  "@patientPlanSendAgain": {
+    "description": "patientPlan.sendAgain"
+  },
+  "patientPlanSentBooked": "الموعد يوم {date} الساعة {time} ما زال محجوزًا. اتصل بالعيادة إن أردت إلغاءه.",
+  "@patientPlanSentBooked": {
+    "description": "patientPlan.sentBooked",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanSentNone": "لم تقبل أي علاج، فلن يبدأ شيء. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.",
+  "@patientPlanSentNone": {
+    "description": "patientPlan.sentNone"
+  },
+  "patientPlanSentOpen": "لم تقبل شيئًا بعد. ما لم تقرره يبقى معروضًا عليك حتى {date}.",
+  "@patientPlanSentOpen": {
+    "description": "patientPlan.sentOpen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanSentSome": "ردك لا يحجز موعدًا ولا يدفع شيئًا. لتحجز اتصل بالعيادة، أو انتظر اتصالها.",
+  "@patientPlanSentSome": {
+    "description": "patientPlan.sentSome"
+  },
+  "patientPlanSentTitle": "وصل ردك إلى العيادة",
+  "@patientPlanSentTitle": {
+    "description": "patientPlan.sentTitle"
+  },
+  "patientPlanShowNewest": "اعرض الأحدث",
+  "@patientPlanShowNewest": {
+    "description": "patientPlan.showNewest"
+  },
+  "patientPlanShowPlan": "اعرض الخطة",
+  "@patientPlanShowPlan": {
+    "description": "patientPlan.showPlan"
+  },
+  "patientPlanSumAccepted": "ما قبلته",
+  "@patientPlanSumAccepted": {
+    "description": "patientPlan.sumAccepted"
+  },
+  "patientPlanSumAccepting": "ما تقبله",
+  "@patientPlanSumAccepting": {
+    "description": "patientPlan.sumAccepting"
+  },
+  "patientPlanSumDone": "مجموع ما أُنجز",
+  "@patientPlanSumDone": {
+    "description": "patientPlan.sumDone"
+  },
+  "patientPlanSumExpired": "ما انتهى عرضه",
+  "@patientPlanSumExpired": {
+    "description": "patientPlan.sumExpired"
+  },
+  "patientPlanSumLast": "مجموع ما تقبله",
+  "@patientPlanSumLast": {
+    "description": "patientPlan.sumLast"
+  },
+  "patientPlanSumLastNow": "مجموع ما تقبله الآن",
+  "@patientPlanSumLastNow": {
+    "description": "patientPlan.sumLastNow"
+  },
+  "patientPlanSumNote": "محسوب فيه الحل الذي يقترحه الطبيب.",
+  "@patientPlanSumNote": {
+    "description": "patientPlan.sumNote"
+  },
+  "patientPlanSumPlan": "مجموع الخطة",
+  "@patientPlanSumPlan": {
+    "description": "patientPlan.sumPlan"
+  },
+  "patientPlanSumWaiting": "ما لم تقرره بعد",
+  "@patientPlanSumWaiting": {
+    "description": "patientPlan.sumWaiting"
+  },
+  "patientPlanSumWithNow": "ما قبلته من قبل مع ما تقبله الآن",
+  "@patientPlanSumWithNow": {
+    "description": "patientPlan.sumWithNow"
+  },
+  "patientPlanTeeth": "الأسنان {numbers}",
+  "@patientPlanTeeth": {
+    "description": "patientPlan.teeth",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanTitle": "{to, select, other {خطة علاج {name}} self {خطة العلاج}}",
+  "@patientPlanTitle": {
+    "description": "patientPlan.title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanTooMany": "أرسلت مرات كثيرة. انتظر قليلًا ثم أعد الإرسال.",
+  "@patientPlanTooMany": {
+    "description": "patientPlan.tooMany"
+  },
+  "patientPlanTooth": "السن {number}",
+  "@patientPlanTooth": {
+    "description": "patientPlan.tooth",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanUnsent": "لا اتصال، فلم يُرسل ردك. أعد الإرسال حين يعود الاتصال.",
+  "@patientPlanUnsent": {
+    "description": "patientPlan.unsent"
+  },
+  "patientPlanValidUntil": "صالحة حتى {date}",
+  "@patientPlanValidUntil": {
+    "description": "patientPlan.validUntil",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientPlanWithdrawnText": "سحبتها العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.",
+  "@patientPlanWithdrawnText": {
+    "description": "patientPlan.withdrawnText"
+  },
+  "patientPlanYes": "أقبل",
+  "@patientPlanYes": {
+    "description": "patientPlan.yes"
+  },
+  "patientPlanYesChoice": "أختار هذا",
+  "@patientPlanYesChoice": {
+    "description": "patientPlan.yesChoice"
   }
 }

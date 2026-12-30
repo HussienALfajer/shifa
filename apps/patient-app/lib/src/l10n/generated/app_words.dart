@@ -6896,6 +6896,775 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'قرّب بإصبعين.'**
   String get patientFileZoomHint;
+
+  /// patientPlan.accepted
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلته'**
+  String get patientPlanAccepted;
+
+  /// patientPlan.answerFor
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك على {treatment}'**
+  String patientPlanAnswerFor({required String treatment});
+
+  /// patientPlan.askNote
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار بعملتها كما كتبتها العيادة. عندك سؤال؟ اسأل طبيبك قبل أن ترد.'**
+  String get patientPlanAskNote;
+
+  /// patientPlan.backToEdit
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع وعدّل'**
+  String get patientPlanBackToEdit;
+
+  /// patientPlan.bandAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أحدث عرض من طبيبك.'**
+  String get patientPlanBandAgain;
+
+  /// patientPlan.bandAgainAccepted
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أحدث عرض من طبيبك. ما قبلته من قبل باقٍ بسعره، ونسألك عن الباقي فقط.'**
+  String get patientPlanBandAgainAccepted;
+
+  /// patientPlan.bandCallClinic
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يصل الرد إلى العيادة من التطبيق الآن. اتصل بها لترد على الخطة.'**
+  String get patientPlanBandCallClinic;
+
+  /// patientPlan.bandChanging
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر ما تريد ثم أرسل. لا يتغير شيء قبل أن ترسل.'**
+  String get patientPlanBandChanging;
+
+  /// patientPlan.bandChild
+  ///
+  /// In ar, this message translates to:
+  /// **'{sex, select, f {أنت ترد عن {name} لأنها دون {age} سنة.} other {أنت ترد عن {name} لأنه دون {age} سنة.}}'**
+  String patientPlanBandChild({
+    required String age,
+    required String name,
+    required String sex,
+  });
+
+  /// patientPlan.bandCompleted
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز كل ما قبلته في هذه الخطة.'**
+  String get patientPlanBandCompleted;
+
+  /// patientPlan.bandExpired
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى هذا العرض يوم {date}، فلم يعد يمكن قبوله. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.'**
+  String patientPlanBandExpired({required String date});
+
+  /// patientPlan.bandGuardianChild
+  ///
+  /// In ar, this message translates to:
+  /// **'{sex, select, f {تقرأ خطة {name} هنا. الرد عليها لأحد والديها: من هاتفه، أو في العيادة.} other {تقرأ خطة {name} هنا. الرد عليها لأحد والديه: من هاتفه، أو في العيادة.}}'**
+  String patientPlanBandGuardianChild({
+    required String name,
+    required String sex,
+  });
+
+  /// patientPlan.bandGuardianSelf
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون {age} سنة: يرد من هاتفه، أو في العيادة.'**
+  String patientPlanBandGuardianSelf({required String age});
+
+  /// patientPlan.bandKept
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر، لكنها لم تُرسل. راجع ما تغيّر.'**
+  String get patientPlanBandKept;
+
+  /// patientPlan.bandKeptUnsure
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أحدث ما في خطتك. اختياراتك باقية لما لم يتغيّر. راجع ما تغيّر ثم أرسلها.'**
+  String get patientPlanBandKeptUnsure;
+
+  /// patientPlan.bandNewer
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرت العيادة هذا العرض، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.'**
+  String get patientPlanBandNewer;
+
+  /// patientPlan.bandOther
+  ///
+  /// In ar, this message translates to:
+  /// **'{sex, select, f {هذه خطة {name}. تقرؤها، والرد عليها لها وحدها من هاتفها.} other {هذه خطة {name}. تقرؤها، والرد عليها له وحده من هاتفه.}}'**
+  String patientPlanBandOther({required String name, required String sex});
+
+  /// patientPlan.bandPartExpired
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى عرض ما لم تقبله يوم {date}. اطلب من العيادة عرضًا جديدًا إن كنت تريده.'**
+  String patientPlanBandPartExpired({required String date});
+
+  /// patientPlan.bandSent
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل ردك إلى العيادة. يمكنك تغييره ما دام العلاج لم يُنجز ولم يدخل في فاتورة.'**
+  String get patientPlanBandSent;
+
+  /// patientPlan.bandSentOver
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل ردك إلى العيادة. لتغييره الآن اتصل بها.'**
+  String get patientPlanBandSentOver;
+
+  /// patientPlan.bandStopped
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفت العيادة هذه الخطة.'**
+  String get patientPlanBandStopped;
+
+  /// patientPlan.bandStoppedDone
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفت العيادة هذه الخطة. ما أُنجز منها باقٍ هنا.'**
+  String get patientPlanBandStoppedDone;
+
+  /// patientPlan.bandUnproven
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.'**
+  String get patientPlanBandUnproven;
+
+  /// patientPlan.beforeDiscount
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الحسم {price}'**
+  String patientPlanBeforeDiscount({required String price});
+
+  /// patientPlan.bookedAt
+  ///
+  /// In ar, this message translates to:
+  /// **'موعده يوم {date} الساعة {time}'**
+  String patientPlanBookedAt({required String date, required String time});
+
+  /// patientPlan.callClinic
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالعيادة'**
+  String get patientPlanCallClinic;
+
+  /// patientPlan.cancelled
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي'**
+  String get patientPlanCancelled;
+
+  /// patientPlan.change
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر ردي'**
+  String get patientPlanChange;
+
+  /// patientPlan.changeFor
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر ردك على {treatment}'**
+  String patientPlanChangeFor({required String treatment});
+
+  /// patientPlan.charged
+  ///
+  /// In ar, this message translates to:
+  /// **'حُسب في فاتورة'**
+  String get patientPlanCharged;
+
+  /// patientPlan.choice
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا المكان أكثر من حل.'**
+  String get patientPlanChoice;
+
+  /// patientPlan.choiceAsk
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا المكان أكثر من حل. اختر واحدًا، أو اسأل طبيبك.'**
+  String get patientPlanChoiceAsk;
+
+  /// patientPlan.chosen
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترت: {answer}'**
+  String patientPlanChosen({required String answer});
+
+  /// patientPlan.consentKind
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقات'**
+  String get patientPlanConsentKind;
+
+  /// patientPlan.consentPaper
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة على علاج'**
+  String get patientPlanConsentPaper;
+
+  /// patientPlan.declined
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقبله'**
+  String get patientPlanDeclined;
+
+  /// patientPlan.done
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز'**
+  String get patientPlanDone;
+
+  /// patientPlan.doneOn
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز {date}'**
+  String patientPlanDoneOn({required String date});
+
+  /// patientPlan.expiredItem
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى عرضه'**
+  String get patientPlanExpiredItem;
+
+  /// patientPlan.failed
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يؤكد الخادم وصول ردك. أعد الإرسال، ولن يصل مرتين.'**
+  String get patientPlanFailed;
+
+  /// patientPlan.failedText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نستطع فتحها الآن. ملفك محفوظ.'**
+  String get patientPlanFailedText;
+
+  /// patientPlan.failedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الخطة'**
+  String get patientPlanFailedTitle;
+
+  /// patientPlan.fetching
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح خطة العلاج'**
+  String get patientPlanFetching;
+
+  /// patientPlan.footHint
+  ///
+  /// In ar, this message translates to:
+  /// **'رد على ما تريد. ما تتركه يبقى معروضًا عليك.'**
+  String get patientPlanFootHint;
+
+  /// patientPlan.footTold
+  ///
+  /// In ar, this message translates to:
+  /// **'رددت على {told} من {all}، ولم تُرسل بعد'**
+  String patientPlanFootTold({required String all, required String told});
+
+  /// patientPlan.footUnsure
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتأكد أن ردك وصل. راجعه وأعد إرساله.'**
+  String get patientPlanFootUnsure;
+
+  /// patientPlan.footUnsureOffline
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.'**
+  String get patientPlanFootUnsureOffline;
+
+  /// patientPlan.goAccount
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح «حسابي»'**
+  String get patientPlanGoAccount;
+
+  /// patientPlan.goneTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد هذه الخطة متاحة'**
+  String get patientPlanGoneTitle;
+
+  /// patientPlan.kind
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط العلاج'**
+  String get patientPlanKind;
+
+  /// patientPlan.lastBooked
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك {date} الساعة {time} يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.'**
+  String patientPlanLastBooked({required String date, required String time});
+
+  /// patientPlan.lastBookedFor
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد يوم {date} الساعة {time} يبقى محجوزًا. اتصل بالعيادة إن أردت إلغاءه.'**
+  String patientPlanLastBookedFor({required String date, required String time});
+
+  /// patientPlan.lastFor
+  ///
+  /// In ar, this message translates to:
+  /// **'ترد عن {name}.'**
+  String patientPlanLastFor({required String name});
+
+  /// patientPlan.lastLater
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقرر بعد'**
+  String get patientPlanLastLater;
+
+  /// patientPlan.lastLaterUntil
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى معروضًا عليك حتى {date}.'**
+  String patientPlanLastLaterUntil({required String date});
+
+  /// patientPlan.lastNo
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تريد'**
+  String get patientPlanLastNo;
+
+  /// patientPlan.lastNoConsent
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس هذا موافقة على إجراء العلاج. تسألك العيادة عنها قبل البدء.'**
+  String get patientPlanLastNoConsent;
+
+  /// patientPlan.lastNothingBooked
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُحجز موعد.'**
+  String get patientPlanLastNothingBooked;
+
+  /// patientPlan.lastNothingNewBooked
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُحجز موعد جديد.'**
+  String get patientPlanLastNothingNewBooked;
+
+  /// patientPlan.lastNothingPaid
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُدفع شيء الآن.'**
+  String get patientPlanLastNothingPaid;
+
+  /// patientPlan.lastTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع ردك'**
+  String get patientPlanLastTitle;
+
+  /// patientPlan.lastYes
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبل'**
+  String get patientPlanLastYes;
+
+  /// patientPlan.lastYesFor
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبل له'**
+  String get patientPlanLastYesFor;
+
+  /// patientPlan.lastYesForHer
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبل لها'**
+  String get patientPlanLastYesForHer;
+
+  /// patientPlan.leaveAsIs
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك ردي كما كان'**
+  String get patientPlanLeaveAsIs;
+
+  /// patientPlan.lockFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفتح القفل، فلم يُرسل ردك. اختياراتك باقية.'**
+  String get patientPlanLockFailed;
+
+  /// patientPlan.lockGo
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد ببصمتك أو قفل هاتفك'**
+  String get patientPlanLockGo;
+
+  /// patientPlan.lockHead
+  ///
+  /// In ar, this message translates to:
+  /// **'نتأكد أنك أنت'**
+  String get patientPlanLockHead;
+
+  /// patientPlan.lockReason
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد ردك على خطة العلاج'**
+  String get patientPlanLockReason;
+
+  /// patientPlan.lockText
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبتَ قفل ملفك الطبي، فنسألك مرة أخرى قبل إرسال ردك. لم يُرسل شيء بعد.'**
+  String get patientPlanLockText;
+
+  /// patientPlan.lockTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد ردك'**
+  String get patientPlanLockTitle;
+
+  /// patientPlan.lost
+  ///
+  /// In ar, this message translates to:
+  /// **'انقطع الاتصال، ولم نتأكد أن ردك وصل. أعد الإرسال، ولن يصل مرتين.'**
+  String get patientPlanLost;
+
+  /// patientPlan.markExpired
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العرض'**
+  String get patientPlanMarkExpired;
+
+  /// patientPlan.markNew
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get patientPlanMarkNew;
+
+  /// patientPlan.markPrice
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {was}، صار {now}'**
+  String patientPlanMarkPrice({required String now, required String was});
+
+  /// patientPlan.markWaits
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتظر ردك'**
+  String get patientPlanMarkWaits;
+
+  /// patientPlan.no
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أريده'**
+  String get patientPlanNo;
+
+  /// patientPlan.noneOfMany
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أريد أيًّا منها'**
+  String get patientPlanNoneOfMany;
+
+  /// patientPlan.noneOfTwo
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أريد أيًّا منهما'**
+  String get patientPlanNoneOfTwo;
+
+  /// patientPlan.offlineKept
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياراتك باقية هنا ولم تُرسل.'**
+  String get patientPlanOfflineKept;
+
+  /// patientPlan.offlineSuffix
+  ///
+  /// In ar, this message translates to:
+  /// **'الرد يحتاج اتصالًا.'**
+  String get patientPlanOfflineSuffix;
+
+  /// patientPlan.offlineText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تفتح هذه الخطة من قبل على هذا الهاتف. افتحها مرة مع اتصال، فتبقى محفوظة عندك.'**
+  String get patientPlanOfflineText;
+
+  /// patientPlan.offlineTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج الخطة اتصالًا'**
+  String get patientPlanOfflineTitle;
+
+  /// patientPlan.phaseNamed
+  ///
+  /// In ar, this message translates to:
+  /// **'{phase}: {name}'**
+  String patientPlanPhaseNamed({required String name, required String phase});
+
+  /// patientPlan.phaseNth
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة {nth, select, p1 {الأولى} p2 {الثانية} p3 {الثالثة} p4 {الرابعة} p5 {الخامسة} p6 {السادسة} p7 {السابعة} p8 {الثامنة} p9 {التاسعة} p10 {العاشرة} other {{number}}}'**
+  String patientPlanPhaseNth({required String nth, required String number});
+
+  /// patientPlan.pricesNote
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار بعملتها كما كتبتها العيادة.'**
+  String get patientPlanPricesNote;
+
+  /// patientPlan.recommended
+  ///
+  /// In ar, this message translates to:
+  /// **'يقترحه الطبيب'**
+  String get patientPlanRecommended;
+
+  /// patientPlan.refusedChanged
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل طبيبك عرضًا أحدث وأنت تقرأ هذا. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.'**
+  String get patientPlanRefusedChanged;
+
+  /// patientPlan.refusedCharged
+  ///
+  /// In ar, this message translates to:
+  /// **'حُسب علاج مما رددت عليه في فاتورة، فلم يعد يمكن تغيير الرد عليه هنا. نُبقي بقية اختياراتك، فراجعها ثم أرسلها.'**
+  String get patientPlanRefusedCharged;
+
+  /// patientPlan.refusedClinic
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تستطيع العيادة أن تأخذ ردك من التطبيق الآن. اتصل بها لترد على الخطة.'**
+  String get patientPlanRefusedClinic;
+
+  /// patientPlan.refusedDone
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز علاج مما رددت عليه وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.'**
+  String get patientPlanRefusedDone;
+
+  /// patientPlan.refusedExpired
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى هذا العرض يوم {date} قبل أن ترسل ردك. اطلب من العيادة عرضًا جديدًا إن كنت تريد العلاج.'**
+  String patientPlanRefusedExpired({required String date});
+
+  /// patientPlan.refusedNewer
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرت العيادة هذا العرض وأنت تقرأ، فلم يعد يمكن الرد عليه. اطلب العرض الجديد من العيادة.'**
+  String get patientPlanRefusedNewer;
+
+  /// patientPlan.refusedReader
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الرد على هذه الخطة ممكنًا من هذا الحساب. افتح الخطة لترى السبب.'**
+  String get patientPlanRefusedReader;
+
+  /// patientPlan.refusedStale
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل رد آخر على هذه الخطة وأنت تقرأ. نُبقي اختياراتك لما لم يتغيّر، فراجعها ثم أرسلها.'**
+  String get patientPlanRefusedStale;
+
+  /// patientPlan.refusedStopped
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفت العيادة هذه الخطة وأنت تقرأ.'**
+  String get patientPlanRefusedStopped;
+
+  /// patientPlan.refusedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل ردك'**
+  String get patientPlanRefusedTitle;
+
+  /// patientPlan.restValidUntil
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لم تقبله بعد صالح حتى {date}'**
+  String patientPlanRestValidUntil({required String date});
+
+  /// patientPlan.review
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع ردك وأرسله'**
+  String get patientPlanReview;
+
+  /// patientPlan.send
+  ///
+  /// In ar, this message translates to:
+  /// **'أؤكد ردي'**
+  String get patientPlanSend;
+
+  /// patientPlan.sendAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد الإرسال'**
+  String get patientPlanSendAgain;
+
+  /// patientPlan.sentBooked
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد يوم {date} الساعة {time} ما زال محجوزًا. اتصل بالعيادة إن أردت إلغاءه.'**
+  String patientPlanSentBooked({required String date, required String time});
+
+  /// patientPlan.sentNone
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقبل أي علاج، فلن يبدأ شيء. يمكنك أن تغيّر ردك قبل آخر يوم في العرض.'**
+  String get patientPlanSentNone;
+
+  /// patientPlan.sentOpen
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقبل شيئًا بعد. ما لم تقرره يبقى معروضًا عليك حتى {date}.'**
+  String patientPlanSentOpen({required String date});
+
+  /// patientPlan.sentSome
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك لا يحجز موعدًا ولا يدفع شيئًا. لتحجز اتصل بالعيادة، أو انتظر اتصالها.'**
+  String get patientPlanSentSome;
+
+  /// patientPlan.sentTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل ردك إلى العيادة'**
+  String get patientPlanSentTitle;
+
+  /// patientPlan.showNewest
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الأحدث'**
+  String get patientPlanShowNewest;
+
+  /// patientPlan.showPlan
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الخطة'**
+  String get patientPlanShowPlan;
+
+  /// patientPlan.sumAccepted
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قبلته'**
+  String get patientPlanSumAccepted;
+
+  /// patientPlan.sumAccepting
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تقبله'**
+  String get patientPlanSumAccepting;
+
+  /// patientPlan.sumDone
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع ما أُنجز'**
+  String get patientPlanSumDone;
+
+  /// patientPlan.sumExpired
+  ///
+  /// In ar, this message translates to:
+  /// **'ما انتهى عرضه'**
+  String get patientPlanSumExpired;
+
+  /// patientPlan.sumLast
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع ما تقبله'**
+  String get patientPlanSumLast;
+
+  /// patientPlan.sumLastNow
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع ما تقبله الآن'**
+  String get patientPlanSumLastNow;
+
+  /// patientPlan.sumNote
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوب فيه الحل الذي يقترحه الطبيب.'**
+  String get patientPlanSumNote;
+
+  /// patientPlan.sumPlan
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الخطة'**
+  String get patientPlanSumPlan;
+
+  /// patientPlan.sumWaiting
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لم تقرره بعد'**
+  String get patientPlanSumWaiting;
+
+  /// patientPlan.sumWithNow
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قبلته من قبل مع ما تقبله الآن'**
+  String get patientPlanSumWithNow;
+
+  /// patientPlan.teeth
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسنان {numbers}'**
+  String patientPlanTeeth({required String numbers});
+
+  /// patientPlan.title
+  ///
+  /// In ar, this message translates to:
+  /// **'{to, select, other {خطة علاج {name}} self {خطة العلاج}}'**
+  String patientPlanTitle({required String name, required String to});
+
+  /// patientPlan.tooMany
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلت مرات كثيرة. انتظر قليلًا ثم أعد الإرسال.'**
+  String get patientPlanTooMany;
+
+  /// patientPlan.tooth
+  ///
+  /// In ar, this message translates to:
+  /// **'السن {number}'**
+  String patientPlanTooth({required String number});
+
+  /// patientPlan.unsent
+  ///
+  /// In ar, this message translates to:
+  /// **'لا اتصال، فلم يُرسل ردك. أعد الإرسال حين يعود الاتصال.'**
+  String get patientPlanUnsent;
+
+  /// patientPlan.validUntil
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة حتى {date}'**
+  String patientPlanValidUntil({required String date});
+
+  /// patientPlan.withdrawnText
+  ///
+  /// In ar, this message translates to:
+  /// **'سحبتها العيادة. إن أردت أن تعرف السبب فاسأل طبيبك.'**
+  String get patientPlanWithdrawnText;
+
+  /// patientPlan.yes
+  ///
+  /// In ar, this message translates to:
+  /// **'أقبل'**
+  String get patientPlanYes;
+
+  /// patientPlan.yesChoice
+  ///
+  /// In ar, this message translates to:
+  /// **'أختار هذا'**
+  String get patientPlanYesChoice;
 }
 
 class _AppWordsDelegate extends LocalizationsDelegate<AppWords> {
