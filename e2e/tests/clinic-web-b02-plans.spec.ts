@@ -412,7 +412,7 @@ test('(10) a plan is stopped with its reason, and stays to be read', async () =>
   const page = dentist;
   await open(page, world.fresh);
   await press(page, 'أوقف الخطة');
-  await choose(page, 'السبب', 'سافر المريض');
+  await choose(page, 'السبب', '(سافر المريض|سافرت المريضة)');
   await look(page, 'b02-plans-stop');
   await answer(page, 'أوقف الخطة');
   await expect(badge(page)).toHaveText('متوقفة');
