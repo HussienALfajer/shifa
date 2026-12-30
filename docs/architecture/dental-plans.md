@@ -1,7 +1,7 @@
 # Dental plans
 
 Status: Living · Last updated: 2026-12-30 · Owner: product owner
-Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), [B-02b](../specs/dental/B-02b-charging-and-installments.md), slices [B-02-02](../slices/B-02-02-plans-core.md), [B-02-04](../slices/B-02-04-release-and-reception.md), [B-02-07](../slices/B-02-07-charging.md)
+Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), [B-02b](../specs/dental/B-02b-charging-and-installments.md), [B-02c](../specs/dental/B-02c-consents.md), slices [B-02-02](../slices/B-02-02-plans-core.md), [B-02-04](../slices/B-02-04-release-and-reception.md), [B-02-07](../slices/B-02-07-charging.md), [B-02-09](../slices/B-02-09-consents-core.md)
 
 How treatments, plans, offers and answers are stored, priced and written: `packages/dental-plans` (the rules), the dental details of `service` (module `billing`), eight tables and the API's module `dental-plans`. The rules themselves are in the spec.
 
@@ -47,7 +47,7 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 
 **Merge.** The plans move with the chart (`dental_plan.patient_id`, `from_patient_id`); the rest hangs off them, and the documents move as they do. Records keep their ids, so each stays held by its own plan and `held[]` names both.
 
-**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `consent` is not in the plan's shapes yet: B-02-09 adds it with what fills it. How `charged` and `done_on` are filled is under «Charging» below.
+**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `consent` of a treatment is under «Consents». How `charged` and `done_on` are filled is under «Charging» below.
 
 ## In the app, at reception and in a booking (B-02-04)
 
@@ -76,3 +76,15 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 **Reports.** `revenue-events.ts` reads a reduction as negative `issued` of its day and a pair as `collected` of its day. Every other share of a receipt leaves rows with a `reduction_id` out: they are not money that came in. `statement-reads.ts` reads both, so an approved month never changes and the next one has the adjustment `reduction`.
 
 **Order of locks:** command, chart, visit, mouth, plan, billing setup (an agreement), invoices by id, cash session, credit. A void reads which charts its lines are of, holds them, then locks the invoice and checks again.
+
+## Consents (B-02-09)
+
+**What stands in which table.** `consent_text`: the clinic's own texts, append-only; the newest row of a kind is a version, or says that it was archived. Shifa's are the list `consent_texts` of A-08, live once a dentist and a lawyer reviewed the same version. `dental_consent`: what a patient was asked and said; its words, line and `dental_consent_item` (the treatments as they were named) are frozen at the start, and a trigger lets it go one way. `dental_done_consent`: beside a work done without a valid consent, the word that stood then (`none`, `refused`, `withdrawn`, `old`) and whether the dentist was told; nothing takes it away.
+
+**What covers a treatment** depends on the day, so it is computed (`packages/dental-plans/src/consents.ts`) and never stored: the plan, the visit, the question at «تم اليوم» and what is kept all ask that one function.
+
+**The paper** is a document of A-08 of the kind `dental_consent`, issued in the transaction of the signature. Its picture of a signature (purpose `consent_signature`) is used in that document alone. What a withdrawn paper says, and the consent of a timeline row or a tooth, clinical asks through `CONSENTS_PORT`. To who may not read the notes every route answers as for a document that does not exist.
+
+**The device in the patient's hands.** `session.with_patient_id` is the id of a hand-over (`dental_consent.hand_over_id`). While it is set the access guard answers 423 `with_patient` before roles and clinic, on every route without `@WhileWithPatient()`; which handlers may carry it is a list the start-up check enforces (`WITH_PATIENT_HANDLERS`), and `GET /auth/session` then names no clinic, role or permission. The session is locked by the last statement of the hand-over: a failure before it leaves the session open, a failure after it leaves a page with nothing to sign, which the password opens. Going back runs in a tenant scope of its own (`handOverScope`), after the password.
+
+**Order of locks:** command, chart, mouth, consent, then the document's number.
