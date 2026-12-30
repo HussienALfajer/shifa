@@ -69,7 +69,7 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 
 **After the first review**
 - **Who signs for themselves** is counted from the latest day an estimated birth date allows, so somebody registered as «17» needs a parent for a year. The app's own rule (when a parent's access ends) looks the other way and stays.
-- **Work that arrives late** (without a connection) is judged by what the patient had said when it was done. A command that says no `ask` and is more than ten minutes old counts as late. A paper has no hour: one of the same day was there, unless the dentist said «متابعة دون موافقة».
+- **Work that arrives late** (without a connection) is judged by what the patient had said when it was done. A command that says no `ask` and is more than ten minutes old counts as late, though never as older than its visit, whatever the device's clock says; where that time changes the word, the audit log says how it stood by now (`since`). A paper has no hour: one of the same day was there, unless the dentist said «متابعة دون موافقة».
 - **Done again on the row of an invoice that is out**, the newest word counts: `dental_done_consent` keeps `signed` for that case alone.
 - **«None» of the price list counts**: the chart's own idea of what a work needs is used only where no treatment of the list fits it.
 - **Printing** asks `clinical.documents.print` too, but of its own dentist, as every paper of A-08.

@@ -194,7 +194,8 @@ export async function consentsOfLines(
     lines.flatMap((line) => {
       const { id, serviceId, consentKind, recordIds, teeth, area, doneOn } = line;
       const word = kept.get(id);
-      if (word) return [[id, { word: word.word, on: word.on }] as const];
+      // Signed when it was done again: as long as that consent stands, like any other.
+      if (word && word.word !== 'signed') return [[id, { word: word.word, on: word.on }] as const];
       const kind = now.kindOf(serviceId, consentKind);
       if (!kind) return [];
       const need = { planItemId: id, recordIds, teeth, area, kind };

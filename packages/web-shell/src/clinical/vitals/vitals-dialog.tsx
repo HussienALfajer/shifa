@@ -231,6 +231,7 @@ export function VitalsDialog({
     values: sent,
   });
   const sendOne = async (commandId: string, sent: SentValues) => {
+    const before = unanswered.current;
     unanswered.current = { commandId, values: sent };
     const onto = base.current;
     const result = await clinicalResult<Saved>(() =>
@@ -242,6 +243,8 @@ export function VitalsDialog({
           }),
     );
     if (isAnswered(result)) unanswered.current = null;
+    // Turned away at the door: this save was not taken, and one held before it is still open.
+    else if (result.kind === 'refused') unanswered.current = before;
     if (result.kind === 'ok') base.current = result.value.set;
     return result;
   };

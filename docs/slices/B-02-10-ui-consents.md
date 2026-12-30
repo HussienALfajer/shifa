@@ -34,6 +34,7 @@ Reviewers: `reviewer`, `security-reviewer`, `critic`.
 - **The question at «تم اليوم»** is `needs_consent_answer` with `consent` (the word and `consentOn`, its day), only with `ask`. It can come together with `needs_charge`: send both answers with the same `commandId`. Offline: ask from `PlanItem.consent` and `GET …/consents`, and say so.
 - **No live signal** says that a consent was signed, attached or withdrawn (the channel is reception's too): read again when the window or the visit comes back.
 - **`photo_used`** (400 on `attachmentId`): that photo is the paper of another consent.
+- **Send `ask: true` whenever the device is online, and a new `deviceTime`** when «تم» goes again after «وقّع الآن»: without `ask` a time of more than ten minutes ago is believed, and a signature made since would not count.
 - **Shown nowhere yet, on purpose:** `timeline-card.tsx` leaves rows of the kind `consent` out (a refusal nobody signed); a tooth's history has `consents`; `ListKey` in `admin/clinical-lists/data.ts` leaves `consent_texts` out. Its two reviews are `reviews[]` of a version, each with its `profession`; 409 `reviewed_by_this_profession`.
 - **Shifa's six texts are drafts** in `packages/clinical-templates`; clinics see none of them until both reviews are recorded (OD-343).
 

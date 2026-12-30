@@ -26,6 +26,8 @@ export interface NeededWork {
   readonly records: readonly string[];
   readonly need: ConsentDone;
   readonly stands: ConsentStands;
+  /** Of work judged by the time a device gave: how it stands by now, where that is another word. */
+  readonly since: ConsentStands['word'] | null;
   /** Done again on its own row, whose word of the first time may be kept: this one takes its place. */
   readonly again: boolean;
 }
@@ -91,7 +93,9 @@ export class WorkConsents {
       };
       const later = when.late ? afterWork(when) : undefined;
       const stands = this.#now.stands(need, when.day, { done, later });
-      return [{ doneId, records, need, stands, again: work.again }];
+      const { word } = this.#now.stands(need, when.day, { done });
+      const since = word === stands.word ? null : word;
+      return [{ doneId, records, need, stands, since, again: work.again }];
     });
   }
 
@@ -126,19 +130,22 @@ export class WorkConsents {
   ): Promise<ConsentStanding | null> {
     const { who, row, requestId } = this.#visit;
     const { tenantId, userId } = who.scope;
-    for (const { doneId, need, stands, again } of needed) {
+    for (const { doneId, need, stands, since, again } of needed) {
       const { consent, word } = stands;
-      if (word === 'signed' && !again) continue;
-      await insertDoneConsent(tx, {
-        ...{ tenantId, doneId, commandId, kind: need.kind, word },
-        wentOn: wentOn && word !== 'signed',
-        ...{ consentId: consent?.id ?? null, consentOn: consent?.on ?? null },
-        ...{ createdBy: userId, createdAt: at },
-      });
-      if (word === 'signed') continue;
+      if (word !== 'signed' || again) {
+        await insertDoneConsent(tx, {
+          ...{ tenantId, doneId, commandId, kind: need.kind, word },
+          wentOn: wentOn && word !== 'signed',
+          ...{ consentId: consent?.id ?? null, consentOn: consent?.on ?? null },
+          ...{ createdBy: userId, createdAt: at },
+        });
+      }
+      // A device's own time never changes the word without a trace.
+      if (word === 'signed' && since === null) continue;
       const actor = { tenantId, userId, requestId, at };
       await auditVisit(tx, actor, 'dental.consent_missing', row.id, {
         ...{ patientId: row.patientId, doneId, word, wentOn },
+        ...(since !== null && { since }),
         ...(consent && { consentId: consent.id }),
       });
     }

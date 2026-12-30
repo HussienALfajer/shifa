@@ -275,6 +275,18 @@ describe('in the visit', () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it('a save turned away at the door is not sent again with its old values', async () => {
+    const api = await open();
+    api.answers[VITALS_API] = () => errorAnswer(429, 'rate_limited');
+    await type(fieldOf('pulse'), '172');
+    await save();
+    api.answers[VITALS_API] = () => json(200, saved());
+    await type(fieldOf('pulse'), '72');
+    await save();
+    expect(sent(api).map((b) => b['values'])).toMatchObject([{ pulse: '172' }, { pulse: '72' }]);
+    expect(noDialog()).toBe(true);
+  });
+
   it('values changed after a lost answer correct its set, never a second one', async () => {
     const api = await open();
     api.answers[VITALS_API] = () => errorAnswer(503, 'unavailable');

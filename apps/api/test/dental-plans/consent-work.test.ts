@@ -224,37 +224,6 @@ describe('«تم» is never refused for a consent', () => {
   });
 });
 
-describe('work that reached the server later than it was done', () => {
-  /** Done eleven minutes ago, without a connection. */
-  const earlier = () => ({
-    ask: false,
-    deviceTime: new Date(w.clock.now().getTime() - 11 * 60_000).toISOString(),
-  });
-
-  it('is judged by what the patient had said then, not since', async () => {
-    const no = await pulling();
-    await refuseRaw(w, me, await consentFor(no));
-    expect((await doneWith(no, earlier())).applied?.consent).toBe('none');
-    // «متابعة دون موافقة» on the device, and a paper of that day attached since.
-    const went = await pulling();
-    await onPaper(w, me, await consentFor(went));
-    const { sent, applied } = await doneWith(went, { ...earlier(), consentAnswer: 'went_on' });
-    expect(applied?.consent).toBe('none');
-    expect(await goneOnRows(sent.commandId)).toMatchObject([{ word: 'none', wentOn: true }]);
-    expect(await went.now()).toEqual({ word: 'none', on: null });
-    // Nobody said so: a paper has no hour, and one of the day was there.
-    const paper = await pulling();
-    await onPaper(w, me, await consentFor(paper));
-    expect((await doneWith(paper, earlier())).applied?.consent).toBeNull();
-    const back = await pulling();
-    const { consent } = await onPaper(w, me, await consentFor(back), {
-      signedOn: addDays(DAY, -3),
-    });
-    await withdrawRaw(w, me, consent);
-    expect((await doneWith(back, earlier())).applied?.consent).toBeNull();
-  });
-});
-
 describe('what the owner says a treatment needs', () => {
   it('is what counts: one that needs none is neither listed nor asked about', async () => {
     const { serviceId } = item((await pulling()).plan);
@@ -287,13 +256,16 @@ describe('a signature that comes late', () => {
     await doneWith(of, { consentAnswer: 'went_on' });
     parsed(await issueOf(w.money, await onlyInvoice(w, of.work.visitId)));
     await of.work.undo(of.recordId, 48);
-    await onPaper(w, me, await consentFor(of));
+    const { consent: signed } = await onPaper(w, me, await consentFor(of));
     const again = await doneWith(of);
     expect(again.applied?.consent).toBeNull();
     expect(await doneRows(of.work.visitId)).toHaveLength(1);
     expect(await of.now()).toEqual({ word: 'signed', on: DAY });
     const audit = await dentalAudit(w.clinic.clinicId, 'dental.consent_missing');
     expect(audit.filter((r) => r.targetId === of.work.visitId)).toHaveLength(1);
+    // That signature was a mistake: nothing says any more that the treatment was signed for.
+    expect((await cancelRaw(w, me, signed)).statusCode).toBe(200);
+    expect(await of.now()).toBeNull();
   });
 
   it('stands on its own, and what was kept with the work stays', async () => {
@@ -317,5 +289,53 @@ describe('a signature that comes late', () => {
     expect(mouth(await mouthOf(w, me, of.patientId)).consents[0]).toMatchObject({
       ...{ state: 'cancelled', on: cancelled.on },
     });
+  });
+});
+
+// Last: it moves the clock.
+describe('work that reached the server later than it was done', () => {
+  const missing = async ({ visitId }: { visitId: string }) =>
+    (await dentalAudit(w.clinic.clinicId, 'dental.consent_missing'))
+      .filter((r) => r.targetId === visitId)
+      .map((r) => [r.data?.['word'], r.data?.['since']]);
+
+  it('is judged by what the patient had said then, not since', async () => {
+    const no = await pulling();
+    const went = await pulling();
+    const paper = await pulling();
+    const back = await pulling();
+    const earlier = { ask: false, deviceTime: w.clock.now().toISOString() };
+    w.clock.advanceBy(12 * 60_000);
+    await refuseRaw(w, me, await consentFor(no));
+    expect((await doneWith(no, earlier)).applied?.consent).toBe('none');
+    // «متابعة دون موافقة» on the device, and a paper of that day attached since.
+    await onPaper(w, me, await consentFor(went));
+    const { sent, applied } = await doneWith(went, { ...earlier, consentAnswer: 'went_on' });
+    expect(applied?.consent).toBe('none');
+    expect(await goneOnRows(sent.commandId)).toMatchObject([{ word: 'none', wentOn: true }]);
+    expect(await went.now()).toEqual({ word: 'none', on: null });
+    // Nobody said so: a paper has no hour, and one of the day was there.
+    await onPaper(w, me, await consentFor(paper));
+    expect((await doneWith(paper, earlier)).applied?.consent).toBeNull();
+    const signedOn = addDays(DAY, -3);
+    const { consent } = await onPaper(w, me, await consentFor(back), { signedOn });
+    await withdrawRaw(w, me, consent);
+    expect((await doneWith(back, earlier)).applied?.consent).toBeNull();
+    // What the device's own time changed is in the audit log.
+    expect(await missing(no.work)).toEqual([['none', 'refused']]);
+    expect(await missing(went.work)).toEqual([['none', 'signed']]);
+    expect(await missing(paper.work)).toEqual([]);
+    expect(await missing(back.work)).toEqual([['signed', 'withdrawn']]);
+  });
+
+  it('is never of before the visit, whatever the device’s clock says', async () => {
+    const { plan, patientId, records } = await planOfWork(w, [PULL]);
+    await refuseRaw(w, me, await consentFor({ plan, patientId }));
+    w.clock.advanceBy(60_000);
+    const work = await atWork(w, patientId, w.dentist);
+    const slow = { ask: false, deviceTime: `${addDays(DAY, -30)}T09:00:00.000Z` };
+    const { applied } = await doneWith({ work, recordId: records[0] ?? '' }, slow);
+    expect(applied?.consent).toBe('refused');
+    expect(await missing(work)).toEqual([['refused', undefined]]);
   });
 });

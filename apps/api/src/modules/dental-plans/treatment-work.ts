@@ -249,12 +249,16 @@ class RequestWork implements TreatmentWork {
     return null;
   }
 
-  /** A screen that can ask is online: what it sends is done now. */
+  /**
+   * A screen that can ask is online: what it sends is done now. Never before the visit was opened,
+   * whatever the device's clock says: a slow one would lose a signature that was there.
+   */
   #when(deviceTime: string, ask: boolean, wentOn: boolean): DoneWhen {
     const now = this.clock.now();
     const said = new Date(deviceTime);
     const late = !ask && now.getTime() - said.getTime() > LATE_MS;
-    const at = late ? said : now;
+    const { createdAt: opened } = this.visit.row;
+    const at = late ? new Date(Math.max(said.getTime(), opened.getTime())) : now;
     return { at, day: this.found.dayOf(at), late, wentOn };
   }
 
