@@ -54,6 +54,7 @@ import {
 } from './invoices-writes.ts';
 import { FREQUENT_DAYS_MS, frequentIds } from './service-use.ts';
 import { branchServices } from './services-store.ts';
+import type { TreatmentLinesPort } from './treatment-lines-port.ts';
 
 /** The visit as billing needs it. */
 export interface BilledVisit {
@@ -289,6 +290,7 @@ export async function addVisitService(
   visit: BilledVisit,
   input: { serviceId: string; quantity: number },
   clock: Clock,
+  treatments: Pick<TreatmentLinesPort, 'chargedAhead'>,
 ): Promise<{ lineId: string; invoiceId: string } | null> {
   const svc = (await branchServices(tx, visit.branchId)).find((s) => s.id === input.serviceId);
   if (!svc) return null;
@@ -307,20 +309,23 @@ export async function addVisitService(
   if (!draft) {
     // A consultation is charged once, and not for an appointment cancelled or missed.
     const first = (await invoicesOf(tx, visit)).length === 0 && (await attended(tx, visit));
-    const type = first ? await typeService(tx, visit.branchId, visit.typeId) : null;
+    const own = first ? await typeService(tx, visit.branchId, visit.typeId) : null;
+    const { patientId, branchId } = visit;
+    const of = { ...subject(visit), patientId };
+    // The doctor adding the type's own service adds it once; an agreement may charge it already.
+    const isOwn = own?.id === svc.id || (own && (await treatments.chargedAhead(tx, of, own.id)));
+    const type = isOwn ? null : own;
     const opening = {
       source: 'appointment_type',
       quantity: 1,
       doctorMemberId,
       addedByMemberId: null,
     } as const;
-    const { patientId, branchId } = visit;
     const opened = await insertDraft(
       tx,
       who.scope,
       { ...subject(visit), patientId, branchId, doctorMemberId },
-      // The doctor adding the type's own service adds it once.
-      type && type.id !== svc.id ? [lineOf(type, opening), line] : [line],
+      type ? [lineOf(type, opening), line] : [line],
       { m: await moneyOf(tx, who.scope.tenantId, branchId, clock), at: clock.now() },
     );
     if (opened) return { lineId, invoiceId: opened.id };

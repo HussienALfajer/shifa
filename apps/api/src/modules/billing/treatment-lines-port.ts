@@ -1,8 +1,10 @@
 // What voiding an invoice asks of the dental plans (spec B-02b criteria 7, 8; slice B-02-07): its
-// treatments' lines are charges of theirs. That module reads this one, so it provides the port (a
-// global provider) and this module never imports it. Runs in the void's transaction.
+// treatments' lines are charges of theirs; and what opening one asks, for what was charged before it
+// was done. That module reads this one, so it provides the port (a
+// global provider) and this module never imports it. Runs in the caller's transaction.
 import type { Tx } from '@shifa/db';
-import type { LineWriter } from './treatment-lines.ts';
+import type { LineWriter } from './draft-restate.ts';
+import type { InvoiceSubject } from './invoice-drafts.ts';
 
 export const TREATMENT_LINES_PORT = Symbol('TREATMENT_LINES_PORT');
 
@@ -24,4 +26,13 @@ export interface TreatmentLinesPort {
     invoiceId: string,
     moved: ReadonlyMap<string, ChargedLine> | null,
   ): Promise<void>;
+  /**
+   * Whether an agreement charges this service already for what the visit is for: it waits to be done,
+   * or this visit did it. The type's own service is then no second charge.
+   */
+  chargedAhead(tx: Tx, visit: PatientVisit, serviceId: string): Promise<boolean>;
+}
+/** A visit, or the appointment it will be of. */
+export interface PatientVisit extends InvoiceSubject {
+  readonly patientId: string;
 }

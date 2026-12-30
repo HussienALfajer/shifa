@@ -91,14 +91,14 @@ export async function recordsOfWorks(
     .where(and(inArray(doneId, [...doneIds]), held, eq(planned, false)));
 }
 
-/** Whether the visit did another work of this service that stands. */
-export async function isDoneBeside(
+/** How many of this service the visit's other works that stand did, but for those of an agreement. */
+export async function unitsBeside(
   tx: Tx,
   of: { readonly visitId: string; readonly serviceId: string; readonly doneId: string },
-): Promise<boolean> {
-  const { id, visitId, serviceId, undoneAt } = dentalDone;
-  const [other] = await tx
-    .select({ id })
+): Promise<number> {
+  const { id, visitId, serviceId, undoneAt, units, how } = dentalDone;
+  const rows = await tx
+    .select({ units })
     .from(dentalDone)
     .where(
       and(
@@ -106,10 +106,10 @@ export async function isDoneBeside(
         eq(serviceId, of.serviceId),
         isNull(undoneAt),
         ne(id, of.doneId),
+        ne(how, 'in_agreement'),
       ),
-    )
-    .limit(1);
-  return other !== undefined;
+    );
+  return rows.reduce((sum, r) => sum + r.units, 0);
 }
 
 /** The charges in force of these works and treatments, the first first. */
@@ -161,15 +161,17 @@ export async function openReviewsOf(
     .where(and(isNull(dentalReview.endedAt), or(...where)));
 }
 
-/** The charges whose row said «لم يعد ممكنًا» and was ended with a reason: it is not opened again. */
-export async function leftCharges(tx: Tx, chargeIds: readonly string[]): Promise<Set<string>> {
-  if (chargeIds.length === 0) return new Set();
+/** The charges whose row was ended with a reason, and what it said: that is not opened again. */
+export async function leftCharges(
+  tx: Tx,
+  chargeIds: readonly string[],
+): Promise<{ chargeId: string | null; cause: ReviewCauseName }[]> {
+  if (chargeIds.length === 0) return [];
   const { chargeId, cause, endedHow } = dentalReview;
-  const rows = await tx
-    .selectDistinct({ id: chargeId })
+  return tx
+    .selectDistinct({ chargeId, cause })
     .from(dentalReview)
-    .where(and(inArray(chargeId, [...chargeIds]), eq(cause, 'impossible'), eq(endedHow, 'leave')));
-  return new Set(rows.flatMap((r) => r.id ?? []));
+    .where(and(inArray(chargeId, [...chargeIds]), eq(endedHow, 'leave')));
 }
 
 export interface Writer {

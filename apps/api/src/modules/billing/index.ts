@@ -22,6 +22,7 @@ export {
   type PlanCurrenciesPort,
   treatmentsOfClinic,
 } from './dental-price-list.ts';
+export type { LineWriter } from './draft-restate.ts';
 export { assertMayRefund } from './excess-back.ts';
 export {
   assertBillingDevice,
@@ -92,8 +93,6 @@ export {
   giveLineTo,
   type HeldInvoice,
   holdInvoices,
-  issuedAsType,
-  type LineWriter,
   lineCosts,
   removeTreatmentLine,
   resizeTreatmentLine,
@@ -101,9 +100,11 @@ export {
 } from './treatment-lines.ts';
 export {
   type ChargedLine,
+  type PatientVisit,
   TREATMENT_LINES_PORT,
   type TreatmentLinesPort,
 } from './treatment-lines-port.ts';
+export { type LineLeft, takeTypedLines, typedUnitsIssued } from './typed-lines.ts';
 export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
 export {
   addVisitService,

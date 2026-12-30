@@ -7,10 +7,12 @@ import {
   dentalAnswer,
   dentalAnswerItem,
   dentalCharge,
+  dentalDone,
   dentalOffer,
   dentalOfferItem,
   dentalPlan,
   dentalPlanItem,
+  dentalReview,
   invoice,
   type Tx,
 } from '@shifa/db';
@@ -219,6 +221,24 @@ export async function plansOwed(
         inArray(invoice.state, ['draft', 'issued', 'partly_paid']),
       ),
     );
+}
+
+/** The plans with work that waits in these branches to be charged at their price, and its currency. */
+export async function plansUncharged(
+  tx: Tx,
+  branchIds: readonly string[],
+): Promise<{ planId: string; branchId: string; currency: Currency }[]> {
+  return tx
+    .selectDistinct({
+      planId: dentalPlanItem.planId,
+      branchId: dentalReview.branchId,
+      currency: dentalOfferItem.currency,
+    })
+    .from(dentalReview)
+    .innerJoin(dentalDone, eq(dentalDone.id, dentalReview.doneId))
+    .innerJoin(dentalPlanItem, eq(dentalPlanItem.id, dentalDone.planItemId))
+    .innerJoin(dentalOfferItem, eq(dentalOfferItem.id, dentalPlanItem.offerItemId))
+    .where(and(isNull(dentalReview.endedAt), inArray(dentalReview.branchId, [...branchIds])));
 }
 
 /** Which of these treatments another plan offered already. */

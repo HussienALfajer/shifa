@@ -12,6 +12,7 @@ import {
   isAsked,
   type PlanState,
   stateOfPlan,
+  withChoicesMade,
 } from '@shifa/dental-plans';
 import type { Clock } from '../../platform/clock.ts';
 import { type ListedTreatment, listedTreatments } from '../billing/index.ts';
@@ -93,9 +94,9 @@ export class ChartPlans {
 
   async nowOf(kept: KeptPlan): Promise<PlanNow> {
     const facts = await this.factsOf(kept);
-    const lines = kept.items
-      .filter((i) => i.droppedAt === null)
-      .map((i) => offeredLine(i, kept, facts));
+    const lines = withChoicesMade(
+      kept.items.filter((i) => i.droppedAt === null).map((i) => offeredLine(i, kept, facts)),
+    );
     const stopped = kept.row.stoppedAt !== null;
     const state = stateOfPlan(lines, { stopped, offered: kept.offer !== null });
     const draft = kept.draft && pricedDraft(kept.draft, kept, facts);

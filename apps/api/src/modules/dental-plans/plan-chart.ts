@@ -1,6 +1,7 @@
 // What a dental plan reads of the chart (spec B-02a criteria 3, 5, 6, 15): the planned records it
 // carries out, whether they were ended without it, and which of them a plan can still take.
 import { type Mouth, type ToothHeld, unitsWith } from '@shifa/dental-chart';
+import { keysOf, worksIn } from '@shifa/dental-plans';
 
 /** A planned record of the chart, or the units of a planned bridge. */
 export interface PlannedPlace {
@@ -55,4 +56,14 @@ export function recordEnded(mouth: Records, recordIds: readonly string[]): boole
     }
     return unit.ended.how !== 'replaced' || isPlanned(unit);
   });
+}
+
+/**
+ * Whether one of the records was carried out here. For a treatment that is not done itself, by other
+ * work: of another plan, or charged as something else.
+ */
+export function carriedOut(mouth: Records, recordIds: readonly string[]): boolean {
+  if (recordIds.length === 0) return false;
+  const done = new Set([...worksIn(mouth).values()].flatMap(keysOf));
+  return recordIds.some((id) => done.has(id));
 }

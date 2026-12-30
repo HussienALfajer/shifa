@@ -19,6 +19,7 @@ import {
 import { type ClinicalWho, mouthOfChart } from '../clinical/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { appointmentBranch, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
+import { chargedAhead } from './charged-ahead.ts';
 import { invalid } from './plan-checks.ts';
 import { moneyOf } from './plan-views.ts';
 import { type KeptItem, plansOfItems } from './plans-store.ts';
@@ -60,7 +61,8 @@ export async function chargeReviewed(
   // The dentist who did it, whoever has the visit now.
   const done = { ...visit, doctorMemberId: work.doctorMemberId };
   const made = await addTreatmentLine(tx, done, line, {
-    ...{ scope: who.scope, clock, at, requestId },
+    ...{ scope: who.scope, clock, at, requestId, found: new Map() },
+    isAhead: (id) => chargedAhead(tx, { ...visit, visitId: visit.id }, id),
   });
   if (!made) throw new ApiError(409, 'invoice_full');
   const itemIds = work.planItemId === null ? [] : [work.planItemId];

@@ -31,8 +31,10 @@ import {
   type WorkQuestion,
 } from '../clinical/index.ts';
 import { chargeOptions, teethOf } from './charge-options.ts';
+import { chargedAhead } from './charged-ahead.ts';
+import { deskItems, deskRows } from './desk-found.ts';
 import { seesPrices } from './plan-access.ts';
-import { recordEnded } from './plan-chart.ts';
+import { carriedOut, recordEnded } from './plan-chart.ts';
 import type { KeptItem, KeptPlan } from './plans-store.ts';
 import type { DoneWhen, NeededWork } from './work-consents.ts';
 import { type Found, workFound } from './work-found.ts';
@@ -78,41 +80,9 @@ class RequestWork implements TreatmentWork {
     this.#priced = [...found.listed.values()]
       .filter((t) => t.offered)
       .map((t) => ({ id: t.serviceId, treatment: t.dental }));
-    this.#desk = { rows: this.#rows(), items: this.#items() };
+    this.#desk = { rows: deskRows(found), items: deskItems(found) };
   }
 
-  #items(): Desk['items'] {
-    return this.found.plans
-      .filter((p) => p.row.stoppedAt === null)
-      .flatMap((p) => p.items)
-      .filter((i) => i.cancelledAt === null && i.droppedAt === null)
-      .map(({ id, terms, answer, doneOn }) => ({
-        ...{ id, records: terms.recordIds, accepted: answer === 'yes', per: terms.per },
-        ...{ count: terms.count, done: doneOn !== null },
-        treatment: this.found.listed.get(terms.serviceId)?.dental ?? null,
-      }));
-  }
-  #rows(): DeskRow[] {
-    const { charges, invoices } = this.found.ledger;
-    const issued = (id: string) => (invoices.get(id)?.state ?? 'draft') !== 'draft';
-    return this.found.works.flatMap(({ row, records }): DeskRow[] => {
-      const { id, planItemId: itemId, serviceId, units } = row;
-      const undone = row.undoneAt !== null;
-      const stands = charges.some((c) => c.doneId === id && issued(c.invoiceId));
-      if (undone && !stands) return [];
-      const per =
-        this.#item(itemId)?.item.terms.per ??
-        (serviceId === null ? null : (this.found.listed.get(serviceId)?.dental.per ?? null));
-      const ids = (planned: boolean) =>
-        records.filter((r) => r.planned === planned).map((r) => r.id);
-      return [
-        {
-          ...{ id, itemId, serviceId, per, units, undone, stands },
-          ...{ records: ids(false), planned: ids(true) },
-        },
-      ];
-    });
-  }
   #item(id: string | null): { readonly plan: KeptPlan; readonly item: KeptItem } | undefined {
     for (const plan of this.found.plans) {
       const item = plan.items.find((i) => i.id === id);
@@ -229,7 +199,11 @@ class RequestWork implements TreatmentWork {
     const { tenantId, userId } = scope;
     const { tx, clock, visit } = this;
     const { requestId } = visit;
-    const writer = { tenantId, userId, at, scope, clock, requestId };
+    const { id: visitId, appointmentId, patientId } = visit.row;
+    const isAhead = (serviceId: string) =>
+      chargedAhead(tx, { visitId, appointmentId, patientId }, serviceId);
+    const found = new Map();
+    const writer = { tenantId, userId, at, scope, clock, requestId, found, isAhead };
     const ledger = new WorkLedger({ ...this.found.ledger, tx, writer, visit: visit.row });
     const works = new Map<string, DoneRow>(this.found.works.map(({ row }) => [row.id, row]));
     const items = new Map<string, string | null>();
@@ -264,7 +238,10 @@ class RequestWork implements TreatmentWork {
     return told;
   }
 
-  /** The treatments of an agreement that wait for their work: a tooth taken out ends some. */
+  /**
+   * The treatments of an agreement that wait for their work: a tooth taken out ends some, and those of
+   * a stopped plan, which were done and are not after all, wait for nothing.
+   */
   async #agreedLeft(ledger: WorkLedger, items: ReadonlyMap<string, string | null>): Promise<void> {
     const mouth = this.#mouth;
     if (!mouth) return;
@@ -272,8 +249,14 @@ class RequestWork implements TreatmentWork {
       const item = this.#item(charge.planItemId)?.item;
       if (charge.by !== 'agreement' || !item) continue;
       if ((items.has(item.id) ? items.get(item.id) : item.doneOn) !== null) continue;
-      const gone = recordEnded(mouth, item.terms.recordIds);
-      await ledger.agreedLeft(charge, gone, this.visit.day);
+      const { recordIds } = item.terms;
+      const isOver = recordEnded(mouth, recordIds) || carriedOut(mouth, recordIds);
+      const cause = this.found.ledger.isStopped(item.id)
+        ? 'not_done'
+        : isOver
+          ? 'impossible'
+          : null;
+      await ledger.agreedLeft(charge, cause, this.visit.day);
     }
   }
 

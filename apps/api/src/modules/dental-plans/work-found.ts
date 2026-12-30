@@ -59,8 +59,14 @@ export async function workFound(
   const own = await appointmentBranch(tx, branchId);
   if (!own) throw new Error('a visit without its branch');
   const itemOf = (itemId: string) => items.find((i) => i.id === itemId);
-  const dentistOf = (itemId: string) =>
-    plans.find((p) => p.items.some((i) => i.id === itemId))?.row.dentistMemberId;
+  const planOf = (itemId: string) => plans.find((p) => p.items.some((i) => i.id === itemId))?.row;
+  const facts = {
+    itemOf,
+    dentistOf: (itemId: string) => planOf(itemId)?.dentistMemberId,
+    isStopped: (itemId: string) => (planOf(itemId)?.stoppedAt ?? null) !== null,
+    isLeft: (chargeId: string, cause: string) =>
+      left.some((l) => l.chargeId === chargeId && l.cause === cause),
+  };
   return {
     ...{ plans, today, listed, works },
     consents: new WorkConsents(
@@ -70,6 +76,6 @@ export async function workFound(
       fitsOf({ listed }),
     ),
     dayOf: (at) => todayIn(own.timeZone, { now: () => at }),
-    ledger: { charges, reviews, left, invoices, itemOf, dentistOf },
+    ledger: { charges, reviews, invoices, ...facts },
   };
 }

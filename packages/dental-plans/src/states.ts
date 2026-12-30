@@ -33,7 +33,7 @@ export interface OfferedItem {
   readonly answer: Answer;
   readonly doneOn: string | null;
   readonly cancelled: boolean;
-  /** Its planned record ended otherwise than by being carried out. */
+  /** Its planned record is over: ended without it, or carried out by work that is not this treatment. */
   readonly recordEnded: boolean;
 }
 /** What is known of its plan. */
@@ -60,7 +60,25 @@ export function stateOfItem(item: OfferedItem, plan: OfferedPlan): ItemState {
 export interface StatedItem {
   readonly state: ItemState;
   readonly choice: { readonly groupId: string } | null;
+  /** Of one that is impossible: its place was treated, by work of another plan or of none. */
+  readonly doneBeside?: boolean;
+  /** An invoice has it. */
+  readonly charged?: object | null;
 }
+
+/** The other choices of one that was done are not taken, whoever recorded an answer. */
+export function withChoicesMade<T extends StatedItem>(items: readonly T[]): T[] {
+  const made = new Set(items.flatMap((i) => (i.state === 'done' ? (i.choice?.groupId ?? []) : [])));
+  // On the same record as the one done, it reads as treated by other work.
+  const isOpen = (i: T) =>
+    i.state === 'offered' ||
+    i.state === 'expired' ||
+    (i.state === 'impossible' && i.doneBeside === true && !i.charged);
+  return items.map((i) =>
+    i.choice && made.has(i.choice.groupId) && isOpen(i) ? { ...i, state: 'declined' } : i,
+  );
+}
+
 const TAKEN: readonly ItemState[] = ['accepted', 'done'];
 const NOT_TAKEN: readonly ItemState[] = ['declined', 'offered', 'expired'];
 
@@ -83,8 +101,12 @@ export function stateOfPlan(
     return some ? 'part' : 'accepted';
   }
   if (has('offered')) return 'offered';
+  // What an invoice has is agreed to still, until a member says what becomes of it.
+  const gone = items.filter((i) => i.state === 'impossible');
+  if (gone.some((i) => i.charged)) return 'accepted';
   if (has('done')) return 'completed';
   if (has('expired')) return 'expired';
+  if (!has('declined') && gone.some((i) => i.doneBeside)) return 'completed';
   // Nothing is left of it: all was taken off, or can no longer be done.
   return has('declined') ? 'declined' : 'stopped';
 }

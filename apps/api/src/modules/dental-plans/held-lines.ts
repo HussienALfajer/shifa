@@ -8,12 +8,15 @@ import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import {
   type ChargedLine,
   type LineWriter,
+  type PatientVisit,
   resizeTreatmentLine,
   type TreatmentLinesPort,
 } from '../billing/index.ts';
 import { visitBranches } from '../clinical/index.ts';
 import { holdChart, holdMouth } from '../patients/index.ts';
+import { chargedAhead } from './charged-ahead.ts';
 import { itemsById } from './plans-store.ts';
+import { waitAgain } from './work-items.ts';
 import { termsOf } from './work-prices.ts';
 import {
   type ChargeRow,
@@ -84,6 +87,15 @@ export class HeldLines implements TreatmentLinesPort {
       if (branchId === undefined) throw new Error('work without its visit');
       await waits(tx, writer, work, { units, branchId });
     }
+    await waitAgain(
+      tx,
+      charges.flatMap((c) => c.planItemId ?? []),
+      at,
+    );
+  }
+
+  chargedAhead(tx: Tx, visit: PatientVisit, serviceId: string): Promise<boolean> {
+    return chargedAhead(tx, visit, serviceId);
   }
 
   /** On its new line, for the units that were done of it. */
