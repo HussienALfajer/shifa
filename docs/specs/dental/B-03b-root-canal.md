@@ -22,8 +22,21 @@ Tests (DEN-45)
 
 The treatment
 4. «ابدأ سحب العصب» opens a treatment on the chart's planned `root_canal` record of that tooth; without one it plans it in the same act. One treatment is open for a record at a time. The page of B-03a (8) comes first, with the consent.
-5. **Its state is read, never typed:** open from its first session; finished while its record stands as done; over when the tooth was taken out or the plan for it ended; stopped by a dentist's word with a reason. Taking back «تم اليوم» opens it again.
-6. While open, the tooth carries «بدأ ولم يكتمل» on the mouth, in its history, on a day chosen in the past, in print, and in the patient's copy the next time the dentist sends it. It is a mark drawn from the treatment, not a second record.
+5. **Its state is read from the chart, never typed.** Only stopping and going on again are a dentist's own word:
+
+| On the chart | The treatment | «بدأ ولم يكتمل» on the tooth |
+|---|---|---|
+| planned | open | yes |
+| done, by its own record or another that carried the plan out | finished | no |
+| done, then taken back in the same visit | open | yes |
+| done and signed, then marked wrong in a later visit | unfinished; «تابع العلاج» goes on with it on a new planned record, its canals and consent kept | yes |
+| done, later replaced (canal treated again, tooth out) | stays finished, in the history | no |
+| its plan ended because an extraction is planned | «ينتظر القلع»; open again if that is taken back | yes |
+| the tooth is out | over, unfinished | no |
+| its planned record taken off or marked wrong | unfinished | yes |
+| stopped by a dentist (16) | stopped; «تابع العلاج» as above | yes |
+
+6. **An opened tooth is never shown as untouched.** The mark of the table stands on the mouth, in the tooth's history, on a day chosen in the past, in print, and in the patient's copy the next time the dentist sends it, where a canal begun or finished counts as «تغيّر الفم بعد الإرسال». It is drawn from the treatment, not a second record.
 
 Canals (DEN-44)
 7. A canal has a name offered by the kind of tooth (MB, MB2, DB, P, ML, DL, D, B, L, single) or typed; one found later is added, one that was no canal is taken off with a reason. Its state: found, not found or blocked, prepared, medicated, filled.
@@ -33,28 +46,26 @@ Canals (DEN-44)
 11. X-rays of the tooth (B-01b 4) can be marked: before, length, cone, after. The same file, no copy.
 
 Finishing, stopping
-12. «اكتمل» is «تم اليوم» of the record: the same command and route as on the chart and in the plan, with its charge (B-02b 1, 2, 5, 6) and its consent. There is no second way to mark it done. Pressed on the chart or in the plan while canals are not filled, it names them and asks once; going on is possible.
-13. A canal treated without this page is still marked done as today. «سجّل القنوات» is offered, not demanded.
-14. **Consent** is asked when the treatment begins, not when it ends weeks later. The answer given then (signed, or «متابعة دون موافقة») holds until the treatment is finished, whatever its age: the 6 months of B-02c (11) count to the first session. It is asked again only if the patient withdrew it.
-15. **Money** (OD-352): begun, it charges nothing; finished, it charges once. Beginning is told to whoever sees the plan at reception as «بدأت», without canals or sessions, so that a payment on account can be taken (A-06). Under an agreement it is charged already, and finishing charges nothing.
-16. «إيقاف» by the dentist asks for a reason and what the tooth is left with. It charges nothing by itself; the dentist may add a service for what was done (A-07 17). Stopping a plan that holds a begun treatment says so before it is confirmed, with its sessions, for what was paid for it would otherwise be given back whole (B-02b 17). In the app the patient no longer changes the answer to a begun treatment; the page says to call the clinic.
-17. A treatment without a session for 30 days shows as «لم يكتمل منذ …» in the visit and on the patient's file, and at reception as begun and not booked. Nobody is called by itself (B-08).
+12. «اكتمل» is «تم اليوم» of the record: the same command and route as on the chart and in the plan, with its charge (B-02b 1, 2, 5, 6). There is no second way to mark it done. Pressed on the chart or in the plan while canals are not filled, it names them and asks once; going on is possible.
+13. A canal treated without this page is still marked done as today, and then the page of B-03a (8) and the consent are asked at «تم اليوم». «سجّل القنوات» is offered, not demanded.
+14. **Consent** is asked when the treatment begins, not when it ends weeks later. The 6 months of B-02c (11) count to the first session, so a signature valid then does not grow old while the treatment goes on; «متابعة دون موافقة» is not asked again either. Everything else of B-02c stands: a refusal, a withdrawal, a cancelled consent, or a patient who turned 18 after a guardian signed is asked at the next session.
+15. **Money** (OD-352): begun, it charges nothing; finished, it charges once. Beginning is told to whoever sees the plan at reception as «بدأت», without canals or sessions, so that a payment on account can be taken (A-06). One begun outside a plan is not seen there; the page offers to put it in a plan in one press. Under an agreement it is charged already, and finishing charges nothing.
+16. «إيقاف» by the dentist asks for a reason and what the tooth is left with. It charges nothing by itself; the dentist may add a service for what was done (A-07 17). Stopping a plan that holds a begun treatment says «بدأت» before it is confirmed, for what was paid for it would otherwise be given back whole (B-02b 17); its sessions only to who reads the notes. The patient's right to change an answer in the app stays (B-02a 19): a "no" to a begun treatment comes first in reception's list, marked «بدأت», and the tooth keeps its mark.
+17. A treatment without a session for 30 days shows as «لم يكتمل منذ …» in the visit and on the patient's file, and, in a plan, at reception as begun and not booked. Nobody is called by itself (B-08).
 
 Kept, signed, corrected
 18. Signing locks a session. A wrong value is corrected in a later visit by a new one marked «تصحيح» with a reason; the old one stays readable. A visit with only a session or a test is not empty anywhere.
 19. The note gets the session as lines on a press (B-01b 5, 16, 17), canal by canal.
 
 ## Edge cases
-- The tooth is extracted: the record ends (B-01a 13), the treatment is over and leaves «لم يكتمل».
 - A canal treatment again on a treated tooth is a new treatment; the old one stays in the history.
 - Two devices write on one canal: the later is refused with both values (B-01a 20); on different canals both are kept.
 - Two charts merge: both treatments come along with their visits; two open ones on one tooth are shown, and a dentist stops one.
-- A record marked wrong («سُجّل خطأً») while its treatment has sessions: the treatment is over, its sessions stay readable.
 - A session in a visit whose appointment was cancelled stays, marked with it.
 - `pack.dental` is lost: readable; nothing new.
 
 ## Offline
-With the visit open, sessions and tests are kept on the device and sent in order with the tooth commands, encrypted (ADR-0057). «اكتمل» made offline charges when it arrives (B-02b 11).
+With the visit open, sessions and tests are kept on the device and sent in order with the tooth commands, encrypted (ADR-0057). «اكتمل» made offline charges when it arrives (B-02b 11). When a command they hang on is refused (a colleague wrote on the tooth meanwhile), the sessions and tests are kept and shown as «لم تُربط بعد» for the dentist to attach or drop; they are never lost, and never hold up what waits behind them.
 
 ## Permissions
 No new key. Write: the visit's dentist (`clinical.notes.write`), or `dental.chart.assist` in the dentist's draft for tests and canals; beginning, finishing, stopping and correcting are the dentist's. Read: `clinical.notes.view`, «مرضاي فقط»; other specialties read only. Reception gets one word, «بدأت», with `dental.plans.view`. Support reads, marked and audited.
@@ -65,21 +76,22 @@ Tables: `tenant_id`, FORCE RLS, isolation case, export; append-only, refused by 
 ## Where it crosses other parts
 | Crosses | Rule | Proof |
 |---|---|---|
-| Chart (B-01) | the record is the chart's; the treatment hangs on it and keeps no status of its own | undo, wrong, extraction, replacement and a merge, each followed by reading the state |
-| Plan (B-02a) | a begun treatment stays held by its plan; declining or stopping it says that it was begun; its appointment ends without it done, so it can be booked again | API tests of answer, stop, booking, and the patient's own "no" in the app, which is refused as begun |
+| Chart (B-01) | the record is the chart's; the treatment hangs on it and keeps no status of its own | every row of the table of criterion 5, on the real chart package, and a merge |
+| Plan (B-02a) | a begun treatment stays held by its plan; declining or stopping it says that it was begun; its appointment ends without it done, so it can be booked again | API tests of answer, stop, booking, and the patient's own "no" in the app, then finished all the same (B-02b 5) |
 | Charging (B-02b) | one charge, from «تم اليوم» alone | three visits, two dentists, the command twice, offline: one line; undone and done again: one line |
-| Consent (B-02c) | asked at the beginning, not again at the end | signed 7 months before the end; withdrawn between two sessions |
-| Patient's copy (B-01b 13) | says «بدأ ولم يكتمل», no canal | the copy's test of excluded fields gains canals and tests |
+| Consent (B-02c) | asked at the beginning, not again at the end | signed 7 months before the end; refused, withdrawn, or turned 18 between two sessions; done with nothing begun |
+| Patient's copy (B-01b 13) | says «بدأ ولم يكتمل», no canal | the copy's test of excluded fields gains canals and tests; `changesSince` names a canal begun, stopped and finished |
 
 ## Verification contract
 | Criteria | Proof |
 |---|---|
 | 1–3 | API and contract tests; not done is never shown as no response; list version test |
-| 4–6 | Table-driven tests of the state from the chart's events; drawing on today and on an old day |
+| 4–6 | Table-driven tests: each row of criterion 5 made by real chart commands; drawing on today and on an old day |
 | 7–11 | API tests: canal added and taken off, newest value with its author, limits, two writers |
 | 12–14 | API tests of each path to done, canals left, consent at the beginning |
 | 15–17 | API tests with a plan, without, under an agreement, stopped; reception's answer holds one word more and nothing else |
-| 18, 19 | Database guard; correction; note text kept |
+| 18, 19, edge cases | Database guard; correction; note text kept; two open ones after a merge; a cancelled appointment; `pack.dental` lost |
+| Offline | Browser test with the network cut; API test: the plan refused, its sessions kept and attached, the queue goes on |
 | Permissions | Route matrix; isolation cases |
 | Screens | Drawings and contract approved; built screens compared; journey: begin, second session, finish, pay |
 | Clinical words | A real dentist treats an invented case on it before any clinic uses it (OD-17) |

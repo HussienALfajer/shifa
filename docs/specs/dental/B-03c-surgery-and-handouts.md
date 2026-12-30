@@ -16,19 +16,19 @@ Requirements: DEN-50, DEN-56, CLN-17, DEN-25.
 
 ## Acceptance criteria
 The surgery note (DEN-50)
-1. «ابدأ القلع» on planned extractions, one or several teeth of one operation; or «جراحة أخرى» (draining an abscess, apical surgery, biopsy, other in words), which touches no record of the chart. The page of B-03a (8) comes first.
+1. «ابدأ القلع» on planned extractions, one or several teeth of one operation; or «جراحة أخرى»: a treatment of the price list that is counted by visit (draining an abscess), or in words (apical surgery, biopsy), always with its tooth or its place in the mouth. The page of B-03a (8) comes first, with the kind of consent that treatment needs, the general one where it is in words.
 2. **The right tooth:** the teeth come from the chart and are never typed. The page names each by number and in words with its side, the reason of the extraction and its last x-ray, and the dentist confirms them once before the note opens.
 3. For each tooth: simple or surgical, flap, bone removed, tooth sectioned, whole or a piece left. For the operation: anaesthesia (kind, medicine, number of cartridges), stitches (number, dissolving or not, the day to take them out), what was done against bleeding, whether it had stopped, complications (a piece of root left, sinus opened, numbness, bleeding, a neighbour tooth hurt, other) with words. Everything but the kind may stay empty, and empty is shown as not said.
 4. No dose is judged: the number of cartridges is written, and the page does not suggest that a limit was checked (A-08 16).
-5. **The note does not take the tooth out.** «تم اليوم» does, by the one command of B-01 and B-02, from the note, the chart or the plan. Marked elsewhere, the note is offered, not demanded. Signing points at a note whose tooth is not marked, and at an extraction taken back whose note still names it; neither stops the signature.
-6. **A piece of root left** goes on the chart as «بقايا جذر» at the extracted tooth, by one press from the note. The chart refuses that today (`no_tooth`) and learns it: it stands there with the extraction, ends when the piece is taken out, is named when an implant or a bridge is planned over it, and is told in the explanation and in the patient's copy.
+5. **The note does not take the tooth out.** «تم اليوم» does, by the one command of B-01 and B-02, from the note, the chart or the plan. Marked elsewhere, the note is offered, not demanded. Signing points at a note whose tooth is not marked, and at an extraction taken back whose note still names it; neither stops the signature. For «جراحة أخرى» the note itself has «تم اليوم»: it marks the treatment of the plan done and charges it by B-02b's rules, which nothing on a screen can do today ([backlog](../../backlog/from-B-02-07.md)).
+6. **A piece of root left** goes on the chart as «بقايا جذر» at the extracted tooth, by one press from the note. The chart refuses that today (`no_tooth`) and learns it: the piece is recorded together with the extraction or after it, never before, for an extraction ends what stood there. It is named when an implant or a bridge is planned over it, and is told in the explanation and in the patient's copy. **Taking it out later** is an extraction at that place, which the chart refuses today too and allows only while a piece is there: planned or done, with its consent, charge and undo like any other. It ends the piece; the first extraction keeps its day.
 7. The charge stays the plan's. When the note says surgical and the charged treatment is the simple one, or the other way round, this is said, and the price changes only by B-02's own ways.
-8. Stitches with a day offer the follow-up of A-07 (18) for that day. Until a visit says «أزيلت القطب» the file shows them as still in.
+8. Stitches that must be taken out have a day, which offers the follow-up of A-07 (18). Until a visit says «أزيلت القطب» the file shows them as still in. Dissolving ones ask for nothing.
 9. Kept with the visit, locked by signing, corrected by an addendum that names the note. A visit with only a surgery note is not empty anywhere. Its lines go into the visit's note on a press.
 
 Handouts (DEN-56)
 10. A platform list of about eight texts, in plain Arabic: after an extraction, after one for a child, after surgery with stitches, between two sessions of a root canal, after a root canal, after deep cleaning, after whitening, brushing and care. Claude drafts them; they stay hidden until a dentist has reviewed them. A clinic writes its own from the first day, and its own comes first (as B-02c 3).
-11. Every text of an operation says what is normal, what is not, and when to call; that no medicine another doctor prescribed is to be stopped; and carries the clinic's phone.
+11. Shifa's texts of an operation say what is normal, what is not, and when to call, and that no medicine another doctor prescribed is to be stopped. The page adds the clinic's phone to every text. A clinic's own text has the same parts as fields, and an empty one is pointed out.
 12. Each treatment of the list may name its handout; Shifa's suggestion can be changed by the owner. After «تم اليوم», after a session and at signing, those of the visit are offered together. The dentist may add a line (≤ 500 characters). Nothing is given by itself.
 13. «أعطِ المريض» issues a paper of A-08: frozen words with their version, the day, the dentist. One press prints it and shows it in the patient's app (OD-353); either can be unticked, and it can be taken back. The owner can turn the kind off for the app.
 14. In reception's «أوراق اليوم» it is called «تعليمات للمريض», without the treatment. The push says only that something new is in the file.
@@ -36,7 +36,7 @@ Handouts (DEN-56)
 
 Prescription templates (CLN-17)
 16. Shifa's templates (A-08 2) gain a new version with dental ones: pain after an extraction, pain without ibuprofen, a spreading infection, the same with a penicillin allergy, infection around a wisdom tooth, mouth rinse, thrush. They are marked dental and shown first to dentists; other doctors do not see them.
-17. A template may carry a short warning to the doctor, shown before its lines are taken: when not to use it. Those with an antibiotic say that toothache from the nerve alone, and an abscess that is treated the same day without fever or spreading, are not treated with one. Those with ibuprofen name blood thinners, kidney disease and pregnancy. It is text, not a check; every check of A-08 runs on the lines as always.
+17. A template may carry a short warning to the doctor, shown before its lines are taken: when not to use it. Those with an antibiotic say that in an adult with normal immunity toothache from the nerve alone, and an abscess that is treated the same day without fever or spreading, are not treated with one; and, for a penicillin allergy, that the substitute depends on whether the reaction was severe. Those with ibuprofen name blood thinners, kidney disease and pregnancy. It is text, not a check; every check of A-08 runs on the lines as always.
 18. For adults only. Children's doses go by weight, which A-08 leaves out; a child's visit says so in place of the list.
 19. They stay hidden until a pharmacist or doctor has reviewed the version, and never live without the drug list (A-08 58). A dentist saves their own templates and bundles as today.
 
@@ -50,7 +50,7 @@ Prescription templates (CLN-17)
 - Two charts merge: notes and papers move with their visits.
 
 ## Offline
-The surgery note is kept on the device as tooth records are. A handout is issued with the network; without it the page says so, and it stays offered.
+The surgery note is kept on the device as tooth records are; when the extraction it hangs on is refused, it is kept and shown as B-03b's sessions are. A handout is issued with the network; without it the page says so, and it stays offered.
 
 ## Permissions
 No new key. Surgery note: the visit's dentist; `dental.chart.assist` may fill it, not begin it. Handout: `clinical.notes.write` to give, `clinical.documents.print` to print again, `clinical.release` for the app. Texts of the clinic: owner (`clinical.setup.manage`) or a dentist. Reception prints a given one, and sees no note. Support reads, marked and audited.
@@ -61,15 +61,16 @@ Tables: `tenant_id`, FORCE RLS, isolation case, export with the papers. Clinic t
 ## Where it crosses other parts
 | Crosses | Rule | Proof |
 |---|---|---|
-| Chart (B-01) | extraction and root piece are records of the chart; the note points to them | the piece recorded, seen on an old day, ended, under a planned implant, in the copy; undo of the extraction |
-| Plan and charge (B-02) | one way to done; the note never charges | done from the note, then pressed again in the plan: one line; three teeth: three lines, or the plan's |
+| Chart (B-01) | extraction and root piece are records of the chart; the note points to them | the piece recorded, seen on an old day, taken out months later and that undone, under a planned implant, in the copy; undo of the first extraction |
+| Plan and charge (B-02) | one way to done; the note never charges | done from the note, then pressed again in the plan: one line; three teeth: three lines, or the plan's; a drained abscess of a plan: done and charged once |
 | Consent (B-02c) | asked when the note opens, not again at «تم اليوم» of the same visit | signed for 38 and not for 48 in one operation: asked for 48 alone |
 | Papers and app (A-08, A-11b) | a handout is one more kind on every route of papers | reception's list, «أوراق اليوم», timeline, export, an old app, the owner's switch |
 
 ## Verification contract
 | Criteria | Proof |
 |---|---|
-| 1–5, 7–9 | API tests; browser journey from plan to done; a test that every tooth named is one of the chart's |
+| 1–5, 7–9, edge cases | API tests, one tooth of four not taken out and a merge among them; browser journey from plan to done; a test that every tooth named is one of the chart's |
+| Offline | Browser test with the network cut; the extraction refused, the note kept |
 | 6 | Table-driven tests in the chart package, and the sentences of the explanation |
 | 10–12 | API tests: hidden, reviewed, clinic's own first, changed treatment |
 | 13–15 | API tests of print, app, untick, take back, the kind switched off; print goldens; a test that reception's row names no treatment |

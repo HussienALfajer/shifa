@@ -19,14 +19,14 @@ The drawings go on in the prototype of S8 (`spikes/s8-charts/prototype`, a new m
 | Step | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|---|
 | 1 | B-03-02 API: coded answers in the template engine (ADR), safety questions, risks and chips, examination | nothing to see yet | T0 | 7,500 |
-| 2 | B-03-03 API: tooth tests, root canals, surgery note; the one question before an operation; «بدأ» in the plan and at reception; a root piece on the chart | nothing to see yet | T0 | 8,000 |
-| 2 | B-03-04 Screens: safety questions, the page before an operation, examination | patients asked and examined | T0 | 6,500 |
+| 2 | B-03-03 API: tooth tests, root canals, surgery note; the one question before an operation; «بدأ» in the plan and at reception; «بدأ ولم يكتمل» in the mouth and in the patient's copy; a root piece on the chart and its removal | nothing to see yet | T0 | 8,000 |
+| 2 | B-03-04 Screens: safety questions, the page before an operation, examination; the questions' list and review in admin web | patients asked and examined | T0 | 7,000 |
 | 3 | B-03-05 API: handouts as papers and in the app, clinic's texts, dental templates, lists | nothing to see yet | T0 | 5,000 |
 | 3 | B-03-06 Screens: tooth tests, root canals, surgery note | canals and extractions documented | T0 | 7,500 |
-| 4 | B-03-07 Screens: handouts, templates, admin web; the patient app's page | instructions on paper and in the app | T1 | 6,000 |
+| 4 | B-03-07 Screens: handouts, templates, their lists in admin web; the patient app's page | instructions on paper and in the app | T1 | 6,000 |
 | 5 | Audit of B-03 (`/audit-phase`), first across the parts, then each | | | |
 
-About 40,000 lines in six build slices after this one. Slices of one step may run side by side: one is the API with its schema and contract, the other the clinic web on the API of the step before. B-03-04 draws the page before an operation from B-03-02's answers; the question itself is asked by B-03-03's write, and B-03-06 joins the two.
+About 41,000 lines in six build slices after this one. Slices of one step may run side by side: one is the API with its schema and contract, the other the clinic web on the API of the step before. B-03-04 draws the page before an operation from B-03-02's answers; the question itself is asked by B-03-03's write, and B-03-06 joins the two.
 
 No permission key is added, and every migration only adds, so no pull request of these waits for the owner by the present list.
 
