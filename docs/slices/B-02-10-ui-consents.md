@@ -1,6 +1,6 @@
 # B-02-10 Screens: consents, the patient's page and the texts
 
-Status: Planned · Tier: T0 (the patient holds the clinic's tablet) · PR: auto-merge · Branch: the thread's
+Status: In progress · Tier: T0 (the patient holds the clinic's tablet) · PR: auto-merge · Branch: the thread's
 Specs: [B-02c](../specs/dental/B-02c-consents.md), all criteria on screen · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-10 · Requirements: DEN-27, CLN-22
 Needs: B-02-08, B-02-09.
 
@@ -46,10 +46,35 @@ Reviewers: `reviewer`, `security-reviewer`, `critic`.
 - **A journey on the real server early:** it found what the fake server hid (the count of a bridge's units, the branch's price).
 
 ## Decisions
-None yet.
+Places:
+- **The card «الموافقات» is in «الخطط»** of the visit and of the chart, under the plans, with its own read; hidden on 403. Its rows: what needs a consent first (an unsigned one says «أكملها»), then other unsigned ones, then «موافقات أخرى». The dialog of an unsigned consent is a state that was not drawn.
+- **It is read again** when «الخطط» comes to the front (after the teeth are sent), when the plan's treatments change, after its own writes, and when the window returns after a minute. No live signal says it.
+- **The viewer is a full-screen dialog of its own** (`ConsentViewer`); the timeline opens a signed consent as any document, and a refusal nobody signed in this viewer.
+- **The badge «دون موافقة» beside a plan's treatment** shows once the plan was offered.
+- **The patient's page** is `/consent`, access `with-patient`, outside the clinic's list of pages. Its column is `max-w-2xl` (672 px; drawn 720 px, for which no token exists).
+
+Handing over:
+- **After the 204 the session in the cache is locked at once** and the other tabs are told; each asks the server. A lost answer is settled by asking again or by the 423.
+- **The tab that handed over shows the reading page**; every other tab says that the device is with a patient. Their password dialog does not read the consent.
+- **Nothing unsent goes with the device**: checked before the consent is begun, in every tab (the others have 400 ms to answer).
+- **The idle time runs on** over the patient's page. After the return the visit opens at «الخطط» and the card says whether the patient signed.
+- **The password field of the return is `new-password`**, so that a browser does not offer the member's saved one to the patient.
+
+The question at «تم اليوم»:
+- **«وقّع الآن» on planned work drops the record** and opens the new consent with the treatment chosen; work already in the mouth is recorded with `went_on` and signed late. Closing the question records nothing, and leaves the device at once.
+- **Offline it is asked from the consents read on this page**; where they were not read, a treatment whose kind needs one is asked too. The blank paper is built from the clinic's text.
+- **Whoever may not begin a consent** (an assistant) sees the question without «وقّع الآن».
+- **A page closed with the question unanswered**: the kept work is sent later without asking and stays «دون موافقة».
+- **A guardian's consent ends on the 18th birthday**: the question says so in words of its own, told from the day it is valid until.
+
+Paper and texts:
+- **Its own paper form is offered when there is no text**; printing starts the consent, and its photo is attached after.
+- **The page and the paper read alike**: only the risks are a list.
+- **The owner's editor keeps the typed words after a stale save** for copying, and turns saving off.
+- **In admin web the six texts are one version with two reviews**, as the server keeps them, not a review of each kind as drawn.
 
 ## Locked test changes
-None.
+- `b02-charging-saver.test.ts`: «records work whose consent nobody can be asked about yet, without the question» said what B-02-08 did until this slice. Replaced by «work whose consent is not in order» (4 tests: asked, answered with the same id, dropped, both questions together).
 
 ## Stopped at
 Not started.
