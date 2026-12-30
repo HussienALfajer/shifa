@@ -279,6 +279,71 @@ export class FakePlans extends PlansBook {
     });
   }
 
+  send(id: string, body: Schemas['SendPlanRequest']): Schemas['PlanRelease'] {
+    this.#once(body.commandId, () => {
+      const plan = this.of(id);
+      const number = this.#mayBeSent(plan);
+      if (number !== body.offerNumber) throw new Refused(409, 'offer_changed');
+      const has = this.inApp.get(id);
+      if ((has?.version ?? 0) !== body.expectVersion) throw new Refused(409, 'stale');
+      const version = body.expectVersion + 1;
+      // By the clock of the page, which says «اليوم» of it.
+      const at = new Date().toISOString();
+      this.inApp.set(id, { offer: number, version, at, openedAt: null });
+      return plan;
+    });
+    return this.app(this.of(id));
+  }
+  #mayBeSent(plan: Kept): string {
+    if (plan.stopped) throw new Refused(409, 'plan_stopped');
+    if (!plan.offer) throw new Refused(409, 'not_offered');
+    if (isOver({ validUntil: plan.offer.validUntil, today: this.today }))
+      throw new Refused(409, 'offer_expired');
+    return plan.offer.number;
+  }
+  withdraw(id: string, body: Schemas['WithdrawPlanRequest']): Schemas['PlanRelease'] {
+    this.#once(body.commandId, () => {
+      const has = this.inApp.get(id);
+      if (!has || has.offer === null || has.version !== body.expectVersion)
+        throw new Refused(409, 'stale');
+      this.inApp.set(id, { ...has, offer: null, version: has.version + 1 });
+      return this.of(id);
+    });
+    return this.app(this.of(id));
+  }
+  /** As the patient would read it. */
+  preview(id: string): Schemas['PlanCopy'] {
+    const plan = this.of(id);
+    const offerNumber = this.#mayBeSent(plan);
+    const { items, phases, totals, state, dentist, offer, answersVersion } = this.view(plan);
+    const has = this.inApp.get(id);
+    return {
+      ...{ offerNumber, answersVersion, clinicName: 'عيادة تجريبية', doctorName: dentist.name },
+      ...{ validUntil: offer?.validUntil ?? '', phases },
+      items: items.flatMap((i): Schemas['PlanCopyItem'][] => {
+        if (i.net === undefined || i.unitPrice === undefined || i.state === 'draft') return [];
+        const gross = String(BigInt(i.unitPrice.minor) * BigInt(i.count));
+        return [
+          {
+            ...{ id: i.id, plain: i.plain, name: i.name, phase: i.phase, net: i.net },
+            ...{ choice: i.choice, doneOn: i.doneOn, appointment: i.appointment },
+            teeth: i.teeth.map((tooth) => ({ tooth, words: 'سن تجريبي' })),
+            place: i.teeth.length === 0 && i.area !== null ? 'الفم كله' : null,
+            before: gross === i.net.minor ? null : { currency: i.net.currency, minor: gross },
+            state: i.state === 'impossible' ? 'cancelled' : i.state,
+            ...{ charged: false, mark: null, mayAnswer: i.state === 'offered' },
+          },
+        ];
+      }),
+      totals: (totals ?? []).map(({ currency, net, accepted }) => ({
+        ...{ currency, net, accepted },
+        waiting: { currency, minor: String(BigInt(net.minor) - BigInt(accepted.minor)) },
+      })),
+      ...{ again: has !== undefined, state: state === 'offered' ? 'open' : 'answered' },
+      ...{ mayAnswer: true, whyNot: null },
+    };
+  }
+
   paper(id: string, day: string | null): Schemas['OfferPreview'] {
     const now = this.now(this.of(id));
     const next = now.draft ?? now.renewal;
@@ -315,6 +380,24 @@ export class FakePlans extends PlansBook {
       guardian: this.minor ? { name: 'ولي تجريبي', relation: 'father' } : null,
       items: Object.entries(said).map(([name, answer]) => ({ id: this.itemOf(name, id), answer })),
     });
+    return this;
+  }
+  /** Sent by the dentist before the page was opened, and read if `openedAt`. */
+  sentToApp({ id = this.first.id, openedAt = null as string | null, at = NOW } = {}): this {
+    const plan = this.of(id);
+    const version = (this.inApp.get(id)?.version ?? 0) + 1;
+    this.inApp.set(id, { offer: plan.offer?.number ?? null, version, at, openedAt });
+    return this;
+  }
+  /** The same, said by the patient from their phone. */
+  answeredInApp(said: Readonly<Record<string, Schemas['PlanAnswer']>>): this {
+    this.answered(said);
+    const [last, ...before] = this.first.answers;
+    if (last) this.first.answers = [{ ...last, how: 'app', byName: null }, ...before];
+    return this;
+  }
+  bookedFor(name: string, startsAt: string, id = nextId()): this {
+    this.booked.set(this.itemOf(name), { id, startsAt });
     return this;
   }
   done(name: string, on = this.today): this {

@@ -8,7 +8,9 @@ import {
   OfferPlanRequest,
   PlanWriteRequest,
   SavePlanRequest,
+  SendPlanRequest,
   StopPlanRequest,
+  WithdrawPlanRequest,
 } from '@shifa/contracts';
 import { READY } from '@shifa/dental-plans';
 import { must } from './a03-support.ts';
@@ -144,6 +146,9 @@ export function withPlans(api: FakeApi, server: FakePlans, path = PLANS_API): Fa
     '/offer': (id, body) => server.offer(id, OfferPlanRequest.parse(body)),
     '/stop': (id, body) =>
       server.stop(id, StopPlanRequest.parse(body) as Schemas['StopPlanRequest']),
+    '/release/preview': (id) => server.preview(id),
+    '/release': (id, body) => server.send(id, SendPlanRequest.parse(body)),
+    '/release/withdraw': (id, body) => server.withdraw(id, WithdrawPlanRequest.parse(body)),
     '/paper': (id, _, url) => server.paper(id, url.searchParams.get('day')),
   };
   const fetch = api.fetch;
@@ -152,10 +157,13 @@ export function withPlans(api: FakeApi, server: FakePlans, path = PLANS_API): Fa
     const [, kind, id = '', end = ''] =
       /^\/api\/(clinical|billing)\/plans\/([^/]+)(\/.*)?$/.exec(pathname) ?? [];
     if (api.answers[pathname] === undefined && kind === 'billing' && end === '/answers')
-      api.answers[pathname] = said((body) => ({
-        plan: server.answer(id, AnswerPlanRequest.parse(body)),
-        desk: null,
-      }));
+      api.answers[pathname] = said((body) => {
+        const plan = server.answer(id, AnswerPlanRequest.parse(body));
+        // Who does not read the notes gets reception's own view of it.
+        return server.atDesk
+          ? { plan: null, desk: server.deskView(server.of(id)) }
+          : { plan, desk: null };
+      });
     const route = kind === 'clinical' ? routes[end] : undefined;
     if (api.answers[pathname] === undefined && route)
       api.answers[pathname] = said((body, url) => route(id, body, url));

@@ -56,11 +56,15 @@ export const COLLEAGUE: Schemas['PlanDentist'] = {
   active: true,
 };
 
-/** Sending to the app has its own screens (B-02-05). */
-const NOT_SENT: Plan['app'] = {
-  ...{ state: 'hidden', how: null, at: null, byName: null, openedAt: null },
-  ...{ earlierOpenedAt: null, version: 0, allowed: [], sentOffer: null, account: 'none' },
-};
+/** What of a plan the patient's app has (B-02-05). */
+export interface InApp {
+  /** The offer that was sent; null: taken back. */
+  offer: string | null;
+  version: number;
+  at: string;
+  openedAt: string | null;
+}
+type DeskPlan = Schemas['DeskPlan'];
 
 interface Now {
   readonly lines: readonly Line[];
@@ -68,6 +72,13 @@ interface Now {
   readonly draft: Priced | null;
   readonly renewal: Priced | null;
   readonly holds: Held;
+}
+
+/** What it cost before its discount; null without one. */
+function beforeOf({ unitPrice, net, count }: Schemas['PlanItem']): Schemas['Money'] | null {
+  if (unitPrice === undefined) return null;
+  const minor = String(BigInt(unitPrice.minor) * BigInt(count));
+  return minor === net?.minor ? null : { currency: unitPrice.currency, minor };
 }
 
 export class PlansBook {
@@ -85,6 +96,15 @@ export class PlansBook {
   limit = '10';
   above = false;
   minor = false;
+  /** Whether the patient has an account that reads the chart, and this member may send to it. */
+  account: Plan['app']['account'] = 'linked';
+  sends = true;
+  /** The member who asks is of reception. */
+  atDesk = false;
+  readonly inApp = new Map<string, InApp>();
+  /** By treatment: the appointment that stands, and the last one the patient did not come to. */
+  readonly booked = new Map<string, Schemas['PlanItemBooking']>();
+  readonly missed = new Map<string, string>();
 
   constructor(mouth: FakeMouth, treatments: readonly Treatment[]) {
     this.mouth = mouth;
@@ -119,6 +139,25 @@ export class PlansBook {
     );
   }
 
+  app(plan: Kept): Plan['app'] {
+    const has = this.inApp.get(plan.id);
+    const shown = this.account === 'none' ? 'waiting_account' : 'shown';
+    const mine = this.writes && this.sends && plan.dentist.id === this.me.id;
+    const { offer } = plan;
+    const stands = offer !== null && plan.stopped === null && this.today <= offer.validUntil;
+    const maySend = mine && this.pack && stands && has?.offer !== offer.number;
+    return {
+      state: has === undefined ? 'hidden' : has.offer === null ? 'withdrawn' : shown,
+      ...{ how: has ? 'by_doctor' : null, at: has?.at ?? null, byName: has ? ME.name : null },
+      ...{ openedAt: has?.openedAt ?? null, earlierOpenedAt: null, version: has?.version ?? 0 },
+      allowed: [
+        ...(maySend ? (['show'] as const) : []),
+        ...(mine && has && has.offer !== null ? (['hide'] as const) : []),
+      ],
+      ...{ sentOffer: has?.offer ?? null, account: this.account },
+    };
+  }
+
   view(plan: Kept): Plan {
     const now = this.now(plan);
     const { offer } = plan;
@@ -130,19 +169,22 @@ export class PlansBook {
       this.today <= (plan.items.find((i) => i.line.id === id)?.validUntil ?? '');
     const left = now.lines.filter((l) => l.state !== 'done' && l.state !== 'cancelled');
     const next = now.draft ?? now.renewal;
+    const app = this.app(plan);
     const allowed: Plan['allowed'] = [
       ...(own ? (['write'] as const) : []),
       ...(own && next && askedIn(next).length > 0 ? (['offer'] as const) : []),
       ...(offer && now.lines.some(answerable) ? (['answer'] as const) : []),
+      ...(app.allowed.includes('show') ? (['send'] as const) : []),
       ...(own && (left.length > 0 || plan.draft) ? (['stop'] as const) : []),
       ...(this.writes && !own && plan.stopped === null ? (['take_over'] as const) : []),
     ];
-    const items = now.lines.map((l) =>
-      itemView(l, this.prices, [
+    const items = now.lines.map((l) => ({
+      ...itemView(l, this.prices, [
         ...(offer && answerable(l) ? (['answer'] as const) : []),
         ...(own && left.includes(l) ? (['stop'] as const) : []),
       ]),
-    );
+      appointment: this.booked.get(l.id) ?? null,
+    }));
     const first = now.draft && draftView(now.draft, this.prices);
     const body = offer
       ? {
@@ -163,8 +205,34 @@ export class PlansBook {
       answersVersion: plan.answersVersion,
       draftOf: offer && first,
       renewal: now.renewal && draftView(now.renewal, this.prices),
-      app: NOT_SENT,
+      app,
       ...{ answers: plan.answers, stopped: plan.stopped, allowed },
+    };
+  }
+
+  /** The same plan at reception: no draft, record, note, reason nor what is counted. */
+  deskView(plan: Kept): DeskPlan {
+    const { offer, items, totals, answers, dentist, ...of } = this.view(plan);
+    const { number, documentId, validUntil } = must(offer, 'an offer');
+    const [last] = answers;
+    return {
+      ...{ id: of.id, name: of.name, state: of.state, branchId: of.branchId, phases: of.phases },
+      ...{ dentistName: dentist.name, dentistMemberId: dentist.active ? dentist.id : null },
+      ...{ offerNumber: number, documentId, validUntil, answersVersion: of.answersVersion },
+      answered: last ? { at: last.at, how: last.how, byName: last.byName } : null,
+      items: items.map((i) => ({
+        ...{ id: i.id, name: i.name, teeth: i.teeth, area: i.area, phase: i.phase },
+        ...{ choice: i.choice, state: i.state, minutes: i.minutes, doneOn: i.doneOn },
+        ...{ appointment: i.appointment, missedAt: this.missed.get(i.id) ?? null },
+        ...(i.net === undefined ? {} : { net: i.net, before: beforeOf(i) }),
+      })),
+      ...(totals === undefined ? {} : { totals }),
+    };
+  }
+  desk(): Schemas['DeskPlans'] {
+    const { plans } = this.read();
+    return {
+      plans: plans.filter((p) => p.offer !== null).map((p) => this.deskView(this.of(p.id))),
     };
   }
 

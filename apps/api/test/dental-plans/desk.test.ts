@@ -11,11 +11,13 @@ import { get } from '../queue/support.ts';
 import { addBranchViaApi, openBranchLimit } from '../scheduling/support.ts';
 import { activeMember } from '../team/support.ts';
 import {
+  CROWN,
   deskOf,
   deskRaw,
   handleRaw,
   listOf,
   listRaw,
+  offeredAgain,
   offeredPlan,
   type PlanApps,
   PULL,
@@ -23,8 +25,10 @@ import {
   planApps,
   ROOT,
   readPlan,
+  releaseOf,
   rowOf,
   say,
+  sendRaw,
   sentPlan,
 } from './app-support.ts';
 import { bookingOf } from './booking-support.ts';
@@ -169,6 +173,43 @@ describe('answers from the app', () => {
     });
     expect((await homeOf(w.world.app, me)).planAnswers).toBeNull();
     expect((await homeOf(w.world.app, w.accountant.cookie)).planAnswers).toBeNull();
+  });
+
+  it('count the ways for one place as one: taking one refuses nothing (B-02-05)', async () => {
+    const one = await sentPlan(w, [ROOT, CROWN]);
+    const groupId = randomUUID();
+    const plan = await offeredAgain(w, one.plan, one.patientId, ({ items = [] }) => {
+      const crown = items.at(-1);
+      if (!crown) throw new Error('no crown');
+      const metal = { ...crown, id: randomUUID(), serviceId: w.service.crown_metal };
+      const way = (of: typeof crown, recommended: boolean) => ({
+        ...of,
+        choice: { groupId, recommended },
+      });
+      return { items: [...items.slice(0, -1), way(crown, true), way(metal, false)] };
+    });
+    releaseOf(await sendRaw(w, me, plan));
+    const [root = '', zirconia = '', metal = ''] = plan.items.map((i) => i.id);
+    await answeredBy(one, [
+      [root, 'yes'],
+      [zirconia, 'no'],
+      [metal, 'yes'],
+    ]);
+    expect(await rowOf(w, desk, plan.id)).toMatchObject({
+      ...{ whole: true, asked: 2, yes: [{ id: root }, { id: metal }], no: [], open: [] },
+    });
+    // Refused after it was booked: the place once, by the way that is taken back.
+    const card = await bookingOf(w, {
+      ...{ patientId: one.patientId, itemIds: [metal], time: '09:40' },
+    });
+    await answeredBy(one, [
+      [zirconia, 'no'],
+      [metal, 'no'],
+    ]);
+    expect(await rowOf(w, desk, plan.id)).toMatchObject({
+      ...{ whole: false, asked: 2, yes: [{ id: root }], no: [{ id: metal }], open: [] },
+      takesBack: { id: card.id },
+    });
   });
 
   it('are written down as read, once a day for a member and a patient', async () => {

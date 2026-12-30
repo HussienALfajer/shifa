@@ -61,6 +61,14 @@ describe('the detail (booked, confirmed, over, queue)', () => {
     expect(text).not.toContain('اتصال');
   });
 
+  it('says the length it was booked for, not the one of its type (B-02-05)', async () => {
+    const card = slotCard(1, '10:15');
+    const end = new Date(Date.parse(card.start) + 75 * 60_000).toISOString();
+    const text = textOf(await openDetail(detailApi('reception', detail({ ...card, end }))));
+    expect(text).toContain('استشارة جديدة · 75 د');
+    expect(text).toContain('10:15–11:30');
+  });
+
   it('marks an overbooked one and a queue number with its expected time', async () => {
     const over = detail(slotCard(1, '10:15', { overbooked: true }));
     over.history[0] = { ...must(over.history[0], 'created line'), action: 'overbooked' };
