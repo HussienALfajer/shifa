@@ -2,6 +2,7 @@
 // answer writes an audit row, so it is read once per opening and after a write that asks for it, never on
 // focus and never by polling; what a write answers is put in its place. Ids only in keys.
 import type { Schemas } from '@shifa/api-client-ts';
+import { fitsRecords } from '@shifa/dental-plans';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useShell } from '../../providers.tsx';
@@ -40,6 +41,31 @@ export function usePlansRead(of: PlansOf, enabled: boolean) {
     ...ONCE,
   });
 }
+
+type Api = ReturnType<typeof useShell>['shell']['api'];
+/** The clinic's dental treatments with the prices of `branchId`; null: not read. */
+export async function treatmentsIn(api: Api, branchId: string): Promise<Treatment[] | null> {
+  try {
+    const { data } = await api.GET('/clinical/dental-services', {
+      params: { query: { branchId } },
+    });
+    return data?.items ?? null;
+  } catch {
+    return null;
+  }
+}
+/** `plans` with another list: which of it fits what is planned is worked out as the server does. */
+export const pricedIn = (plans: PatientPlans, treatments: Treatment[]): PatientPlans => ({
+  ...plans,
+  treatments,
+  free: plans.free.map((f) => ({
+    ...f,
+    serviceIds: treatments.filter((t) => fitsRecords(t.dental, unitsOf(f))).map((t) => t.serviceId),
+  })),
+});
+/** The planned teeth of a record, or the area it is on. */
+export const unitsOf = ({ teeth, area, item, detail }: FreeRecord) =>
+  (teeth.length === 0 ? [null] : teeth).map((tooth) => ({ tooth, area, values: { item, detail } }));
 
 /** Puts what a write answered in the place of the plan; one that was just made stands first. */
 export function usePutPlan({ tenantId, patientId, branchId }: PlansOf) {

@@ -18,12 +18,17 @@ import { Sums } from './sums.tsx';
 import type { PlansPage } from './use-plans.ts';
 
 const DAYS = PLAN_LIMITS.offerDays;
+/** Half an hour: a change in the settings reaches the next offers the same morning. */
+const DAYS_KEPT = 30 * 60_000;
 
-/** How many days the clinic's offers hold, as the paper of this one would say. */
+/**
+ * How many days the clinic's offers hold, as the paper of this one would say. That read is audited as one
+ * of the chart, so its days, which are the clinic's and nothing of the patient, are kept for the next offer.
+ */
 function useUsualDays(tenantId: string, plan: Plan): number | null {
   const { shell } = useShell();
   const { data } = useQuery({
-    queryKey: [...clinicalKey(tenantId), 'plan-days', plan.id],
+    queryKey: [...clinicalKey(tenantId), 'plan-days', plan.branchId],
     queryFn: async () => {
       const { data: preview } = await shell.api.GET('/clinical/plans/{id}/paper', {
         params: { path: { id: plan.id }, query: {} },
@@ -33,7 +38,7 @@ function useUsualDays(tenantId: string, plan: Plan): number | null {
       // It counts both ends; an offer holds so many days after today.
       return daysBetween(todayIn(page.timeZone), page.offer.validUntil) - 1;
     },
-    ...{ staleTime: Number.POSITIVE_INFINITY, gcTime: 0, retry: false },
+    ...{ staleTime: DAYS_KEPT, gcTime: DAYS_KEPT, retry: false },
     ...{ refetchOnWindowFocus: false, refetchOnReconnect: false },
   });
   return data !== undefined && data >= DAYS.min && data <= DAYS.max ? data : null;

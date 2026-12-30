@@ -5,6 +5,7 @@ import { PLAN_LIMITS } from '@shifa/dental-plans';
 import { Callout, Combobox, NumberInput, Radio, RadioGroup } from '@shifa/ui';
 import { useMemo, useRef, useState } from 'react';
 import type { Alert } from '../alerts.tsx';
+import type { Draft } from '../teeth/command.ts';
 import { whyWords } from '../teeth/text.ts';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { PlaceFields } from './add-fields.tsx';
@@ -49,6 +50,11 @@ export interface AddProps {
   onClose: () => void;
 }
 const LIST = 'list';
+interface Kept extends Pick<PlanItem, 'teeth' | 'area'> {
+  readonly what: string;
+  readonly recordIds: string[];
+}
+type Opened = Pick<Extract<Draft, { kind: 'change' }>, 'recordId' | 'said'>;
 
 export function AddDialog(props: AddProps) {
   const { page, plan, data, instead, teeth, alerts, words, online, onClose } = props;
@@ -62,7 +68,9 @@ export function AddDialog(props: AddProps) {
   const [said, setSaid] = useState<Said | null>(null);
   const [isSaving, setSaving] = useState(false);
   /** What went on the teeth already: another press does not plan it twice. */
-  const kept = useRef<{ what: string; recordIds: string[] } | null>(null);
+  const [kept, setKept] = useState<Kept | null>(null);
+  /** Materials taken back from the teeth for a choice that is not in the plan yet. */
+  const opening = useRef<Opened[]>([]);
   /** The change as it was sent: another press after a lost answer sends the same. */
   const sent = useRef<{ what: string; edit: Edit } | null>(null);
 
@@ -108,6 +116,12 @@ export function AddDialog(props: AddProps) {
     return findPlace({ ...{ treatment, typed, mouth, data, gap, words }, saver: teeth.saver });
   }, [treatment, teeth, mouth, asks, isSame, typed, data, gap, words]);
 
+  const asking = treatment === null ? '' : JSON.stringify([treatment.serviceId, typed]);
+  // On the teeth since a press whose answer was lost: only the plan still waits for it.
+  const own = kept?.what === asking ? kept : null;
+  const place = own === null ? found : null;
+  const isOpening = isSame && mouth !== null && saysAnother(treatment, instead, mouth) !== null;
+
   const choose = (next: string | null) => {
     const to = listed.find((t) => t.serviceId === next);
     setServiceId(next);
@@ -135,29 +149,30 @@ export function AddDialog(props: AddProps) {
     !isOutside &&
     (asks === 'nothing'
       ? picked !== null || (count !== null && count >= 1 && count <= PLAN_LIMITS.count)
-      : isSame || (picks ? picked !== null : found?.kind === 'planned' || found?.kind === 'new'));
+      : isSame ||
+        own !== null ||
+        (picks ? picked !== null : found?.kind === 'planned' || found?.kind === 'new'));
 
   /** Plans it on the teeth first; null: it was not, and why is said. */
   async function recordIds(of: Treatment): Promise<string[] | null> {
     if (picked !== null) return picked.recordIds;
     if (asks === 'nothing') return [];
     if (isSame) return (await opened(of, instead)) ? instead.recordIds : null;
+    if (own !== null) return (await reached()) ? own.recordIds : null;
     if (found?.kind === 'planned') return found.record.recordIds;
     if (found?.kind !== 'new' || teeth === null) return null;
-    const what = JSON.stringify([of.serviceId, typed]);
-    if (kept.current?.what !== what) {
-      const out = teeth.saver.write(found.draft);
-      if (!('done' in out)) {
-        const why =
-          'held' in out
-            ? say('whyHeld', { teeth: out.held.join('، ') })
-            : `${whyWords(say, out.refused, found.teeth)}.`;
-        setSaid({ tone: 'danger', title: text('notRecordedTitle'), words: why });
-        return null;
-      }
-      kept.current = { what, recordIds: found.draft.parts.map((p) => p.recordId) };
+    const out = teeth.saver.write(found.draft);
+    if (!('done' in out)) {
+      const why =
+        'held' in out
+          ? say('whyHeld', { teeth: out.held.join('، ') })
+          : `${whyWords(say, out.refused, found.teeth)}.`;
+      setSaid({ tone: 'danger', title: text('notRecordedTitle'), words: why });
+      return null;
     }
-    return (await reached()) ? kept.current.recordIds : null;
+    const recordIds = found.draft.parts.map((p) => p.recordId);
+    setKept({ what: asking, recordIds, teeth: [...found.teeth], area: found.area });
+    return (await reached()) ? recordIds : null;
   }
   /** What was planned on the teeth is on the server: a plan holds nothing the server does not have. */
   async function reached(): Promise<boolean> {
@@ -171,7 +186,7 @@ export function AddDialog(props: AddProps) {
         isLost: true,
       });
     else {
-      kept.current = null;
+      setKept(null);
       setSaid({ tone: 'danger', title: text('notRecordedTitle'), words: text('refusedChanged') });
     }
     return false;
@@ -184,12 +199,23 @@ export function AddDialog(props: AddProps) {
       const now = teeth.saver.view().mouth;
       const recordId = now === null ? null : saysAnother(of, item, now);
       if (recordId === null) break;
+      const was = now?.records.find((r) => r.id === recordId)?.values;
       const open = { detail: null, detailText: null };
       const out = teeth.saver.write({ kind: 'change', recordId, said: open, ends: [] });
       if (!('done' in out)) break;
+      if (was)
+        opening.current.push({
+          recordId,
+          said: { detail: was.detail, detailText: was.detailText },
+        });
       changed += 1;
     }
     return changed > 0 ? reached() : true;
+  }
+  /** The other way did not go into the plan: the teeth say their material again. */
+  function closeAgain() {
+    for (const one of opening.current.splice(0))
+      teeth?.saver.write({ kind: 'change', ...one, ends: [] });
   }
 
   async function save() {
@@ -198,11 +224,13 @@ export function AddDialog(props: AddProps) {
     setSaving(true);
     const ids = await recordIds(treatment);
     if (ids !== null) {
-      const place =
-        picked ?? (found?.kind === 'planned' ? found.record : found?.kind === 'new' ? found : null);
+      const planned =
+        picked ??
+        own ??
+        (found?.kind === 'planned' ? found.record : found?.kind === 'new' ? found : null);
       const where = at({
-        teeth: isSame ? instead.teeth : (place?.teeth ?? []),
-        area: isSame ? instead.area : (place?.area ?? null),
+        teeth: isSame ? instead.teeth : (planned?.teeth ?? []),
+        area: isSame ? instead.area : (planned?.area ?? null),
         per: treatment.dental.per,
       });
       const item: ItemInput = {
@@ -222,6 +250,7 @@ export function AddDialog(props: AddProps) {
           : { name: instead.name, at: at(instead) }),
       });
       const end = await page.save(plan, sent.current.edit, did);
+      if (end.kind === 'told' || (end.kind === 'said' && end.said.isLost !== true)) closeAgain();
       if (end.kind === 'said') {
         const isElsewhere = end.refused?.code === 'record_changed' && mouth === null;
         setSaid(
@@ -272,7 +301,7 @@ export function AddDialog(props: AddProps) {
         disabled={isSaving}
         onValueChange={choose}
       />
-      {isSame && <Line icon="info">{text('toothPlanned')}</Line>}
+      {isSame && <Line icon="info">{text(isOpening ? 'sameOpened' : 'toothPlanned')}</Line>}
       {isOutside && (
         <Callout tone="warning" title={text('outsideTitle')}>
           {text('outsideText')}
@@ -312,16 +341,17 @@ export function AddDialog(props: AddProps) {
       )}
       {asks !== 'nothing' && !isSame && !picks && !isOutside && treatment !== null && (
         <PlaceFields
-          {...{ treatment, asks, typed, found, tell, alerts, words }}
+          {...{ treatment, asks, typed, tell, alerts, words }}
+          found={place}
           disabled={isSaving}
         />
       )}
-      {found?.kind === 'wrong' && found.at === 'place' && (
-        <Callout tone="warning">{found.why}</Callout>
+      {place?.kind === 'wrong' && place.at === 'place' && (
+        <Callout tone="warning">{place.why}</Callout>
       )}
-      {found?.kind === 'new' && found.ends.length > 0 && (
+      {place?.kind === 'new' && place.ends.length > 0 && (
         <Callout tone="warning" title={say('endsWith')}>
-          {found.ends.join('، ')}
+          {place.ends.join('، ')}
         </Callout>
       )}
       {said !== null && <SaidCallout said={said} />}

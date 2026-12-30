@@ -3,6 +3,7 @@
 // plans, and never that it failed.
 import { heldRecords, heldTogether } from '@shifa/dental-plans';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
+import { RecordDenied } from '../chart/data.ts';
 import type { TeethView } from '../teeth/teeth-view.ts';
 import { type PlansOf, usePlansRead } from './data.ts';
 import type { Plan } from './draft.ts';
@@ -16,7 +17,10 @@ export function heldBy(plans: readonly Plan[]): ReadonlyMap<string, string> {
     plans.map(({ state, items, offer, draftOf }) =>
       heldRecords({
         ...{ stopped: state === 'stopped', state, items },
-        draft: draftOf?.items ?? (offer === null ? items : []),
+        // What the patient refused stays out of the next offer: no plan holds its tooth.
+        draft: (draftOf?.items ?? (offer === null ? items : [])).filter(
+          (i) => i.state !== 'declined',
+        ),
       }),
     ),
   );
@@ -39,8 +43,8 @@ export function InPlans({
 }) {
   const isPlanned =
     view.mouth?.records.some((r) => r.ended === null && r.values.status === 'planned') === true;
-  const { data } = usePlansRead(of, enabled && isPlanned);
-  const plans = data?.plans;
+  const { data, error } = usePlansRead(of, enabled && isPlanned);
+  const plans = error instanceof RecordDenied ? undefined : data?.plans;
   const held = useMemo(() => (plans === undefined ? NONE : heldBy(plans)), [plans]);
   return <InPlansContext value={held}>{children}</InPlansContext>;
 }

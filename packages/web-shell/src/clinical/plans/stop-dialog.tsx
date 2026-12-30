@@ -28,7 +28,11 @@ export function StopDialog({
 }) {
   const toast = useToast();
   // A draft that was never offered stops as one.
-  const left = plan.offer === null ? [] : plan.items.filter((i) => i.allowed.includes('stop'));
+  // What the patient refused is not going on: there is nothing of it to stop.
+  const left =
+    plan.offer === null
+      ? []
+      : plan.items.filter((i) => i.allowed.includes('stop') && i.state !== 'declined');
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [reason, setReason] = useState<Reason | null>(null);
   const [own, setOwn] = useState('');

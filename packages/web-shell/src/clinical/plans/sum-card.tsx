@@ -19,9 +19,16 @@ export interface SumActs {
   readonly disabled: boolean;
 }
 
-function answerWords({ text }: PlanWords, { answers }: Plan, zone: string): string | null {
+function answerWords(words: PlanWords, { answers, offer }: Plan, zone: string): string | null {
   const [last] = answers;
   if (last === undefined) return null;
+  const said = saidWords(words, last, zone);
+  // They answered an offer before this one: this one they have not seen yet.
+  return offer === null || last.offerNumber === offer.number
+    ? said
+    : words.text('answerOnOffer', { said, number: numberWords(last.offerNumber) });
+}
+function saidWords({ text }: PlanWords, last: Plan['answers'][number], zone: string): string {
   const { at, how, byName, guardian } = last;
   const when = { date: fullDate(dayIn(at, zone)), time: timeIn(at, zone) };
   if (how === 'app') return text('answerApp', when);
@@ -85,7 +92,8 @@ function Acts({
           {text('editPlan')}
         </Button>
       )}
-      {offer !== null && !isEditing && (
+      {/* The paper holds the prices: only who sees them opens it. */}
+      {offer !== null && !isEditing && state !== 'stopped' && plan.totals !== undefined && (
         <Button startIcon="printer" disabled={disabled} onClick={press('paper')}>
           {text('printOffer')}
         </Button>
@@ -150,7 +158,7 @@ export function SumCard({
           {totals === undefined ? (
             <p className="m-0 text-caption leading-body text-text-muted">{text('noPrices')}</p>
           ) : (
-            <PlanTotals totals={totals} words={words} />
+            <PlanTotals totals={totals} isEditing={isEditing} words={words} />
           )}
           {(totalDiscounts ?? []).map((d) => (
             <Line key={d.currency} icon="minus">

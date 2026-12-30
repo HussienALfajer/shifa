@@ -27,7 +27,7 @@ import {
   wholeOf,
 } from './answers.ts';
 import { Ask, Line, PAIR } from './ask.tsx';
-import type { Plan, PlanItem } from './draft.ts';
+import { leadFirst, type Plan, type PlanItem } from './draft.ts';
 import { type PlanWords, phaseWord, sumsOf } from './place.ts';
 import { type Said, SaidCallout } from './said.tsx';
 import { Sums } from './sums.tsx';
@@ -44,12 +44,11 @@ const pointsOf = ({ points }: SignPadStroke): [number, number][] =>
 
 export function AnswerDialog({
   page,
-  plan,
-  offer,
   isMinor,
   words,
   online,
   onClose,
+  ...asked
 }: {
   page: PlansPage;
   plan: Plan;
@@ -61,6 +60,8 @@ export function AnswerDialog({
   onClose: () => void;
 }) {
   const { text, money, at } = words;
+  // As it was opened: a signature is of these treatments, prices and offer, whatever is read since.
+  const [{ plan, offer }] = useState(asked);
   const toast = useToast();
   const phases = askedPhases(plan);
   const groups = phases.flatMap((p) => p.groups);
@@ -86,7 +87,9 @@ export function AnswerDialog({
   const left = leftOf(groups, taken);
   const refuses = left.length > 0 && rest === 'no';
   const answers = answersOf(groups, taken, refuses);
-  const isAny = taken.length > 0 || refuses;
+  // They take back what they accepted, to think about it again.
+  const takesBack = taken.length === 0 && takenIn(groups).length > 0;
+  const isAny = taken.length > 0 || refuses || takesBack;
   const signs = taken.length > 0 && how === 'signed';
   const isSigned = isSignature(ink.map(pointsOf));
   const name = who.trim();
@@ -179,7 +182,7 @@ export function AnswerDialog({
           take([...without([g]), ...(next === NONE ? [] : [next])]);
         }}
       >
-        {g.map((i) => (
+        {leadFirst(g).map((i) => (
           <Radio key={i.id} value={i.id}>
             {wayOf(i)}
           </Radio>
@@ -198,7 +201,7 @@ export function AnswerDialog({
       ok={
         taken.length > 0
           ? text('acceptOk', { count: taken.length })
-          : text(refuses ? 'declineOk' : 'answerNeeds')
+          : text(refuses ? 'declineOk' : takesBack ? 'takeBackOk' : 'answerNeeds')
       }
       off={!online || !isReady}
       busy={page.busy !== null}
@@ -283,6 +286,7 @@ export function AnswerDialog({
       )}
       {taken.length > 0 && (
         <>
+          <Line icon="info">{text('consentLine')}</Line>
           <SegmentedControl
             aria-label={text('howSaid')}
             items={[
@@ -318,7 +322,6 @@ export function AnswerDialog({
           )}
         </>
       )}
-      <Line icon="info">{text('consentLine')}</Line>
       {said !== null && <SaidCallout said={said} />}
     </Ask>
   );

@@ -3,7 +3,6 @@
 // shown here does not keep it from being printed.
 import { Button, Callout, SegmentedControl, useToast } from '@shifa/ui';
 import { useState } from 'react';
-import { fullDate } from '../../appointments/time.ts';
 import { useDocument } from '../documents/data.ts';
 import { PaperPreview, type Printable } from '../documents/paper.tsx';
 import { numberWords, useDocumentText } from '../documents/text.ts';
@@ -89,8 +88,9 @@ export function PaperDialog({
           paper={paper}
           loading={isFetching}
           blackWhite={isGrey}
+          wide
           label={text('paperLabel')}
-          caption={text('validUntil', { date: fullDate(offer.validUntil) })}
+          caption={text('paperCaption')}
         />
       )}
     </Ask>

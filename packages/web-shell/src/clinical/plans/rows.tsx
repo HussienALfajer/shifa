@@ -15,7 +15,7 @@ import {
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { fullDate } from '../../appointments/time.ts';
-import type { PlanItem, Shown } from './draft.ts';
+import { leadFirst, type PlanItem, type Shown } from './draft.ts';
 import { grossOf, type Place, type PlanWords, phaseWord } from './place.ts';
 
 const TONE = {
@@ -55,7 +55,7 @@ export function PlaceBox({ place, words }: { place: Place; words: PlanWords }) {
     <span
       className={cn(
         'flex min-h-9 shrink-0 items-center justify-center rounded-control border border-border-strong px-2 text-center font-semibold tabular-nums',
-        isNumber ? 'min-w-11' : 'min-w-(--shifa-width-22) text-caption',
+        isNumber ? 'min-w-11' : 'w-(--shifa-width-14) text-caption sm:w-(--shifa-width-22)',
       )}
     >
       {words.at(place)}
@@ -134,9 +134,20 @@ function RowMenu({ item, acts, words }: { item: PlanItem; acts: RowActs; words: 
   );
 }
 
-function Row({ item, acts, words }: { item: PlanItem; acts: RowActs | null; words: PlanWords }) {
+function Row({
+  item,
+  acts,
+  words,
+  isLeading = item.choice?.recommended === true,
+}: {
+  item: PlanItem;
+  acts: RowActs | null;
+  words: PlanWords;
+  /** The one that is recommended, while the choice is open. */
+  isLeading?: boolean;
+}) {
   const { text, where } = words;
-  const { state, doneOn, choice } = item;
+  const { state, doneOn } = item;
   const isGone = GONE.includes(state);
   const caption = [where(item), item.recordIds.length === 0 ? text('fromList') : '']
     .filter((w) => w !== '')
@@ -147,13 +158,13 @@ function Row({ item, acts, words }: { item: PlanItem; acts: RowActs | null; word
       data-state={state}
       className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3"
     >
-      {choice?.recommended === true && (
+      {isLeading && (
         <span className="flex basis-full">
           <Badge tone="brand">{text('recommended')}</Badge>
         </span>
       )}
       <PlaceBox place={item} words={words} />
-      <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-(--shifa-width-24) flex-col gap-0.5 sm:basis-(--shifa-width-37-5)">
         <b className={cn('font-semibold', isGone && 'text-text-muted line-through')}>{item.name}</b>
         {caption !== '' && (
           <span className="text-caption leading-body text-text-muted">{caption}</span>
@@ -183,16 +194,17 @@ function Choice({
   text,
 }: {
   group: readonly PlanItem[];
-  row: (item: PlanItem) => ReactNode;
+  row: (item: PlanItem, isLeading: boolean) => ReactNode;
   text: PlanWords['text'];
 }) {
   const isTaken = group.some((i) => i.state === 'accepted' || i.state === 'done');
+  const isLead = (i: PlanItem) => i.choice?.recommended === true;
   return (
     <li className="my-2 min-w-0 rounded-surface border border-dashed border-border-strong p-3">
       <p className="m-0 text-caption leading-body text-text-muted">
         {text(isTaken ? 'choiceTaken' : 'choiceRecommended')}
       </p>
-      <ul className={LINED}>{group.map(row)}</ul>
+      <ul className={LINED}>{leadFirst(group).map((i) => row(i, isLead(i) && !isTaken))}</ul>
     </li>
   );
 }
@@ -207,7 +219,13 @@ export function Phases({
   words: PlanWords;
 }) {
   const { text } = words;
-  const row = (item: PlanItem) => <Row key={item.id} item={item} acts={acts} words={words} />;
+  const row = (item: PlanItem, isLeading?: boolean) => (
+    <Row
+      key={item.id}
+      {...{ item, acts, words }}
+      {...(isLeading === undefined ? {} : { isLeading })}
+    />
+  );
   return shown.phases.map(({ name, groups }, place) => (
     <Card key={groups[0]?.[0]?.id ?? place}>
       <CardHeader title={phaseWord(text, name, place)} />

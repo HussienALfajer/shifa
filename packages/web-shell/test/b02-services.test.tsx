@@ -77,6 +77,8 @@ const openRow = async (root: HTMLElement, name: string) => {
   await flush(60);
 };
 
+const pathOf = (id: string) => `/billing/services/${id}`;
+
 describe('the treatments', () => {
   it('stand first, each with its sign, what it is counted by, its price and its consent', async () => {
     const api = dentalApi();
@@ -261,8 +263,6 @@ describe('many prices at once', () => {
 });
 
 describe('one treatment', () => {
-  const pathOf = (id: string) => `/billing/services/${id}`;
-
   it('changes its price alone, and says what was accepted keeps its own', async () => {
     const api = dentalApi();
     const root = await openPage(api, SERVICES);
@@ -356,6 +356,15 @@ describe('one treatment', () => {
     });
     expect(isOpen()).toBe(false);
   });
+});
+
+it('a price is not carried to another currency', async () => {
+  const api = dentalApi();
+  const root = await openPage(api, SERVICES);
+  await press(root, 'ضع الأسعار');
+  await click(radioNamed(currencyOf(ZIRCONIA.name), 'ل.س'));
+  expect(priceOf(ZIRCONIA.name).value).toBe('');
+  expect(dialog().textContent).toContain('تتغير العملة لكل الفروع');
 });
 
 describe('the billing settings', () => {

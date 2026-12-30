@@ -9,7 +9,7 @@ import { Ask, PAIR } from '../../../clinical/plans/ask.tsx';
 import { usePlansText } from '../../../clinical/plans/words.ts';
 import { useShell } from '../../../providers.tsx';
 import { sendBilling } from '../../errors.ts';
-import type { Service } from '../../setup-data.ts';
+import { type Service, sentBefore } from '../../setup-data.ts';
 import { useBillingText } from '../../text.ts';
 import { checked, createBody, type ServiceDraft, updateBody } from '../draft.ts';
 import {
@@ -55,6 +55,8 @@ export function DentalDialog({
   const [busy, setBusy] = useState(false);
   /** A new one whose details did not arrive: it is in the list, so only they are sent again. */
   const [made, setMade] = useState<Service | null>(null);
+  /** A service was sent and no answer came: the clinic may have it, without its details. */
+  const [mayBeThere, setMayBeThere] = useState(false);
   useUnsaved({ unsaved: () => JSON.stringify(draft) !== JSON.stringify(first) });
   const { service } = draft;
   const plain = isPlainTyped ? draft.dental.plain : service.name;
@@ -98,15 +100,26 @@ export function DentalDialog({
     if (of === null) {
       const body = createBody(asked, ok);
       const created = await sendBilling(() => shell.api.POST('/billing/services', { body }));
-      if (!created.ok) {
+      const isTaken =
+        !created.ok && created.failure.kind !== 'offline' && created.failure.code === 'name_taken';
+      const mine = isTaken && mayBeThere ? await sentBefore(shell.api, body) : undefined;
+      if (mine === null) {
+        setBusy(false);
+        setNotice('lost');
+        return;
+      }
+      if (mine === undefined && !created.ok) {
         setBusy(false);
         const { failure } = created;
-        if (failure.kind === 'offline') setNotice('lost');
-        else if (failure.code === 'name_taken') setProblems(['nameTaken']);
+        if (failure.kind === 'offline') {
+          setMayBeThere(true);
+          setNotice('lost');
+        } else if (failure.code === 'name_taken') setProblems(['nameTaken']);
         else setNotice('refused');
         return;
       }
-      of = created.data;
+      of = created.ok ? created.data : (mine ?? null);
+      if (of === null) return;
       setMade(of);
     }
     const id = of.id;

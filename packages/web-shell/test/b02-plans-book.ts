@@ -56,6 +56,12 @@ export const COLLEAGUE: Schemas['PlanDentist'] = {
   active: true,
 };
 
+/** Sending to the app has its own screens (B-02-05). */
+const NOT_SENT: Plan['app'] = {
+  ...{ state: 'hidden', how: null, at: null, byName: null, openedAt: null },
+  ...{ earlierOpenedAt: null, version: 0, allowed: [], sentOffer: null, account: 'none' },
+};
+
 interface Now {
   readonly lines: readonly Line[];
   readonly state: PlanState;
@@ -157,6 +163,7 @@ export class PlansBook {
       answersVersion: plan.answersVersion,
       draftOf: offer && first,
       renewal: now.renewal && draftView(now.renewal, this.prices),
+      app: NOT_SENT,
       ...{ answers: plan.answers, stopped: plan.stopped, allowed },
     };
   }

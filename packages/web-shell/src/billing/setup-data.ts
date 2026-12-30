@@ -106,6 +106,32 @@ export function useDentalServices(tenantId: string, enabled: boolean) {
   });
 }
 
+type Api = ReturnType<typeof useShell>['shell']['api'];
+/**
+ * A service that was sent and whose answer was lost: the one of that name and price without dental
+ * details. Undefined: the name is of another; null: not read.
+ */
+export async function sentBefore(
+  api: Api,
+  sent: Pick<Schemas['CreateServiceRequest'], 'name' | 'currency' | 'price'>,
+): Promise<Service | null | undefined> {
+  try {
+    const { data } = await api.POST('/billing/services/search', {
+      body: { active: 'all', text: sent.name, limit: 100 },
+    });
+    if (!data) return null;
+    return data.items.find(
+      ({ name, currency, price, dental }) =>
+        dental === null &&
+        name === sent.name &&
+        currency === sent.currency &&
+        price?.minor === sent.price,
+    );
+  } catch {
+    return null;
+  }
+}
+
 /** GET /billing/services/dental-ready: Shifa's ready treatments, and which the clinic has. */
 export function useReadyTreatments(tenantId: string) {
   const { shell } = useShell();

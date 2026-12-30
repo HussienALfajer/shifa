@@ -2,7 +2,7 @@
 // phases, what it comes to beside them, and the questions about it. Who does not write it reads it.
 import { isAsked, PLAN_LIMITS } from '@shifa/dental-plans';
 import { Button, Card, CardBody, EmptyState } from '@shifa/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Alert } from '../alerts.tsx';
 import type { TeethPage } from '../teeth/use-teeth.ts';
 import { AddDialog } from './add-dialog.tsx';
@@ -13,6 +13,7 @@ import {
   again,
   canMove,
   editOf,
+  isStuck,
   led,
   moved,
   nextOf,
@@ -31,10 +32,15 @@ import { StopDialog } from './stop-dialog.tsx';
 import { type PlanAsk, SumCard } from './sum-card.tsx';
 import type { PlansPage } from './use-plans.ts';
 
-type Open = PlanAsk | { readonly discount: PlanItem | null } | { readonly add: PlanItem | null };
+type Open =
+  | PlanAsk
+  | { readonly discount: PlanItem | null }
+  /** With the clinic's list as the plan's own branch prices it. */
+  | { readonly add: PlanItem | null; readonly data: PatientPlans };
 
 /** What can be done with a treatment that is not settled; the server says the same (spec B-02a, 6–8). */
 function actsFor(plan: Plan, item: PlanItem): ReadonlyMap<Act, boolean> | null {
+  if (isStuck(plan, item)) return new Map([['remove', true]]);
   const edit = editOf(plan);
   if (!edit.items.some((i) => i.id === item.id)) return null;
   if (item.state === 'declined') return new Map([['again', true]]);
@@ -60,6 +66,8 @@ export function PlanView({
   alerts,
   failed,
   online,
+  isBehind,
+  onAsking,
 }: {
   page: PlansPage;
   plan: Plan;
@@ -74,6 +82,10 @@ export function PlanView({
   /** What goes on working when the plans cannot be read. */
   failed: string;
   online: boolean;
+  /** Something was planned or written since the plans were read. */
+  isBehind: boolean;
+  /** A question is open: what it is about is not read again under it. */
+  onAsking: (is: boolean) => void;
 }) {
   const { text, at } = words;
   const [open, setOpen] = useState<Open | null>(null);
@@ -89,12 +101,21 @@ export function PlanView({
   };
   /** Planned on the teeth, or taken out of a plan, since they were read. */
   const openAdd = async (beside: PlanItem | null) => {
-    if (page.isBehind && (await page.reread()) === null) {
+    const now = isBehind ? await page.reread() : data;
+    const priced = now && (await page.pricedFor(plan.branchId, now));
+    if (!priced) {
       page.tell({ tone: 'danger', title: text('plansFailedTitle'), words: failed });
       return;
     }
-    setOpen({ add: beside });
+    setOpen({ add: beside, data: priced });
   };
+  const isAsking = open !== null;
+  useEffect(() => {
+    onAsking(isAsking);
+    return () => {
+      onAsking(false);
+    };
+  }, [isAsking, onAsking]);
 
   const on = (act: Act, item: PlanItem) => {
     const edit = editOf(plan);
@@ -118,7 +139,9 @@ export function PlanView({
         void page.change(again(edit, id), text('didAgain', about));
         return;
       case 'remove':
-        void page.takeOut(removed(edit, id, plan), name, text('didRemove', about));
+        // What the teeth no longer allow is not in the change already: there is nothing to bring back.
+        if (isStuck(plan, item)) void page.change(edit, text('didRemove', about));
+        else void page.takeOut(removed(edit, id, plan), name, text('didRemove', about));
     }
   };
   const acts: RowActs | null =
@@ -194,7 +217,8 @@ export function PlanView({
       )}
       {open !== null && typeof open === 'object' && 'add' in open && (
         <AddDialog
-          {...{ page, plan, data, teeth, alerts, words, online }}
+          {...{ page, plan, teeth, alerts, words, online }}
+          data={open.data}
           instead={open.add}
           onClose={close}
         />

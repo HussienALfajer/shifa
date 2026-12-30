@@ -104,7 +104,7 @@ export function DiscountDialog({
   const { before, amount, isOver, most } = found;
   const isTooBig = discount?.kind === 'amount' && BigInt(discount.value) > before;
   // What was allowed before may still cover it: then the server says, not this page.
-  const isRefused = isOver && !mayExceed && plan.discountReasonCode === null;
+  const isRefused = isOver && !mayExceed && (plan.draftOf ?? plan).discountReasonCode === null;
   const changed = () => {
     setSaid(null);
   };

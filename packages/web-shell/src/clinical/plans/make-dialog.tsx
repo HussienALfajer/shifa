@@ -1,11 +1,13 @@
 // «خطة جديدة» (slice B-02-03; spec B-02a criteria 3–5, 7; design/screens/dental-plans/make, make-held): of what
 // is planned on the teeth, each with the treatment of the clinic's list that fits it. What another
 // plan holds is shown and not taken; an implant and a bridge over one gap become two ways for it.
+import type { Mouth } from '@shifa/dental-chart';
+import { countOf } from '@shifa/dental-plans';
 import { Badge, Callout, Checkbox, Input, Radio, RadioGroup, useToast } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { nameOf } from '../teeth/text.ts';
 import { Ask, Line, ROW, ROWS } from './ask.tsx';
-import type { FreeRecord, PatientPlans, Treatment } from './data.ts';
+import { type FreeRecord, type PatientPlans, type Treatment, unitsOf } from './data.ts';
 import { editOf, nextOf, type PlanItem, paired } from './draft.ts';
 import type { Place, PlanWords } from './place.ts';
 import { PlaceBox } from './rows.tsx';
@@ -16,16 +18,32 @@ import type { PlansPage } from './use-plans.ts';
 const NAME_MAX = 80;
 const keyOf = ({ recordIds }: FreeRecord) => recordIds[0] ?? '';
 
+interface Pair {
+  readonly implant: FreeRecord;
+  readonly bridge: FreeRecord;
+  /** The chart says that the bridge hangs there; else the dentist says whether they are two ways. */
+  readonly isSure: boolean;
+}
+/** From the patient's right to their left. */
+const along = (n: number) => ([1, 4, 5, 8].includes(Math.floor(n / 10)) ? -(n % 10) : n % 10);
+/** Whether the bridge hangs over the tooth: one that rests on the implant needs it. Null: not known. */
+function hangsOver(bridge: FreeRecord, tooth: number, mouth: Mouth | null): boolean | null {
+  const unit = mouth?.records.find((r) => r.tooth === tooth && bridge.recordIds.includes(r.id));
+  if (unit) return unit.values.role !== null && unit.values.role !== 'abutment';
+  const [from, to] = [Math.min, Math.max].map((end) => end(...bridge.teeth.map(along)));
+  return along(tooth) === from || along(tooth) === to ? false : null;
+}
 /** One planned implant and one planned bridge over its place: two ways to fill the gap. */
-function pairIn(chosen: readonly FreeRecord[]): [FreeRecord, FreeRecord] | null {
+function pairIn(chosen: readonly FreeRecord[], mouth: Mouth | null): Pair | null {
   const implants = chosen.filter((f) => f.item === 'implant');
   const [implant] = implants;
-  if (implant === undefined || implants.length !== 1) return null;
-  const bridges = chosen.filter(
-    (f) => f.item === 'bridge' && f.teeth.some((t) => implant.teeth.includes(t)),
-  );
+  const [tooth] = implant?.teeth ?? [];
+  if (implant === undefined || tooth === undefined || implants.length !== 1) return null;
+  const bridges = chosen.filter((f) => f.item === 'bridge' && f.teeth.includes(tooth));
   const [bridge] = bridges;
-  return bridge !== undefined && bridges.length === 1 ? [implant, bridge] : null;
+  if (bridge === undefined || bridges.length !== 1) return null;
+  const hangs = hangsOver(bridge, tooth, mouth);
+  return hangs === false ? null : { implant, bridge, isSure: hangs === true };
 }
 /** What the open plans hold, a treatment once, each with the plan it is in. */
 function heldIn({ held, plans }: PatientPlans): { item: PlanItem; plan: string }[] {
@@ -45,6 +63,7 @@ export function MakeDialog({
   page,
   data,
   branchId,
+  mouth,
   words,
   online,
   onClose,
@@ -52,6 +71,8 @@ export function MakeDialog({
   page: PlansPage;
   data: PatientPlans;
   branchId: string;
+  /** The teeth of an open visit; null: not read here. */
+  mouth: Mouth | null;
   words: PlanWords;
   online: boolean;
   onClose: () => void;
@@ -63,14 +84,15 @@ export function MakeDialog({
   const [name, setName] = useState(held.length > 0 ? '' : text('planNameUsual'));
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [which, setWhich] = useState<Readonly<Record<string, string>>>({});
-  const [isPaired, setPaired] = useState(true);
+  const [saysPaired, setPaired] = useState<boolean | null>(null);
   const [said, setSaid] = useState<Said | null>(null);
   const [isSaving, setSaving] = useState(false);
 
   const fits = free.filter((f) => f.serviceIds.length > 0);
   const lost = free.length - fits.length;
   const chosen = fits.filter((f) => !off.has(keyOf(f)));
-  const pair = pairIn(chosen);
+  const pair = pairIn(chosen, mouth);
+  const isPaired = saysPaired ?? pair?.isSure ?? false;
   const serviceOf = (f: FreeRecord) => which[keyOf(f)] ?? f.serviceIds[0] ?? '';
   const treatmentOf = (id: string): Treatment | undefined =>
     treatments.find((t) => t.serviceId === id);
@@ -107,7 +129,9 @@ export function MakeDialog({
       page.choose(plan.id);
       if (pair !== null && isPaired) {
         const ways = plan.items.filter((i) =>
-          pair.some((f) => f.recordIds.some((id) => i.recordIds.includes(id))),
+          [pair.implant, pair.bridge].some((f) =>
+            f.recordIds.some((id) => i.recordIds.includes(id)),
+          ),
         );
         const both = await page.save(
           plan,
@@ -148,7 +172,8 @@ export function MakeDialog({
     const key = keyOf(f);
     const isOn = !off.has(key);
     const price = treatmentOf(serviceOf(f))?.price;
-    const count = treatmentOf(serviceOf(f))?.dental.per === 'unit' ? f.teeth.length : 1;
+    const per = treatmentOf(serviceOf(f))?.dental.per;
+    const count = per === undefined ? 1 : countOf(per, unitsOf(f));
     if (f.serviceIds.length === 0)
       return row(key, f, null, named(title, f), <Badge tone="warning">{text('noFit')}</Badge>);
     return row(
@@ -254,8 +279,8 @@ export function MakeDialog({
           }}
         >
           {text('pair', {
-            first: `${itemName(pair[0])} ${at(pair[0])}`,
-            second: text('bridgeAt', { place: at(pair[1]) }),
+            first: text('implantAt', { place: at(pair.implant) }),
+            second: text('bridgeAt', { place: at(pair.bridge) }),
           })}
         </Checkbox>
       )}

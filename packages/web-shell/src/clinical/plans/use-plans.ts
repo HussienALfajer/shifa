@@ -9,7 +9,14 @@ import { useShell } from '../../providers.tsx';
 import { RecordDenied } from '../chart/data.ts';
 import type { ClinicalResult } from '../data.ts';
 import { listed } from '../teeth/text.ts';
-import { type PatientPlans, type PlansOf, usePlansRead, usePutPlan } from './data.ts';
+import {
+  type PatientPlans,
+  type PlansOf,
+  pricedIn,
+  treatmentsIn,
+  usePlansRead,
+  usePutPlan,
+} from './data.ts';
 import { type Edit, editOf, type Plan } from './draft.ts';
 import type { PlanWords } from './place.ts';
 import { refusedSaid, type Said } from './said.tsx';
@@ -78,6 +85,14 @@ export function usePlans(of: PlansOf, opened: boolean, { text, at }: PlanWords) 
     if (again.isError || again.data === undefined) return null;
     setBehind(false);
     return again.data;
+  };
+  /** `now` with the clinic's list as `branchId` prices it, which is what a plan of that branch takes. */
+  const pricedFor = async (branchId: string, now: PatientPlans): Promise<PatientPlans | null> => {
+    if (branchId === of.branchId) return now;
+    setReading(true);
+    const items = await treatmentsIn(shell.api, branchId);
+    setReading(false);
+    return items && pricedIn(now, items);
   };
   const named = (ids: readonly string[]) => {
     const all = plans.flatMap((p) => [...p.items, ...((p.draftOf ?? p.renewal)?.items ?? [])]);
@@ -186,10 +201,11 @@ export function usePlans(of: PlansOf, opened: boolean, { text, at }: PlanWords) 
     busy: writing.busy ?? (reading ? 'read' : null),
     isBehind,
     state:
-      data !== undefined
-        ? ('ready' as const)
-        : read.error instanceof RecordDenied
-          ? ('denied' as const)
+      // The plans leave the screen with the right to see them.
+      read.error instanceof RecordDenied
+        ? ('denied' as const)
+        : data !== undefined
+          ? ('ready' as const)
           : read.isError && !read.isFetching
             ? ('failed' as const)
             : ('loading' as const),
@@ -199,6 +215,7 @@ export function usePlans(of: PlansOf, opened: boolean, { text, at }: PlanWords) 
       setProblem(null);
     },
     reread,
+    pricedFor,
     tellConflict: (planId: string, did: string) => {
       setConflict({ planId, did });
     },

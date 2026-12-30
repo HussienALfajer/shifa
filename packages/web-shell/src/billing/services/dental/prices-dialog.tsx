@@ -78,6 +78,11 @@ export function PricesDialog({
           <li key={s.id} className={cn(ROW, 'justify-between')}>
             <span className="flex min-w-0 flex-col">
               <b className="font-semibold">{s.name}</b>
+              {s.price !== null && (typed[s.id]?.currency ?? s.currency) !== s.currency && (
+                <span className="text-caption leading-body text-text-muted">
+                  {text('currencyClears')}
+                </span>
+              )}
               {s.dental !== null && (
                 <span className="text-caption leading-body text-text-muted">
                   {text('perOf', { per: perWord(text, s.dental.per) })}
@@ -90,7 +95,11 @@ export function PricesDialog({
               disabled={busy !== null}
               onChange={(next) => {
                 setProblem((was) => (was === 'stale' ? was : null));
-                setTyped({ ...typed, [s.id]: next });
+                const now = typed[s.id] ?? typedOf(s);
+                // The price it has is of the other currency; one that was just typed is not.
+                const isOld = s.price !== null && now.price === typedOf(s).price;
+                const price = next.currency !== now.currency && isOld ? '' : next.price;
+                setTyped({ ...typed, [s.id]: { ...next, price } });
               }}
               text={text}
               billing={billing}

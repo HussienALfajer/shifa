@@ -24,6 +24,26 @@ const settledIn = ({ items }: Plan) =>
 /** What is not offered yet, or would be offered anew; else the offer itself. */
 export const nextOf = (plan: Plan): PlanDraft | null => plan.draftOf ?? plan.renewal;
 
+/**
+ * Another way for its place may be gone from the teeth, and leaves the change with it: alone it is no
+ * choice, and one of those left is recommended. One that was offered stands as it was offered.
+ */
+function leftChoice(item: PlanItem, items: readonly PlanItem[], plan: Plan): PlanItem['choice'] {
+  const { choice } = item;
+  if (choice === null) return null;
+  const { groupId } = choice;
+  const isIn = (i: PlanItem) => i.choice?.groupId === groupId;
+  if (plan.offer !== null && plan.items.some(isIn)) return choice;
+  const group = items.filter(isIn);
+  if (group.length === 1) return null;
+  if (group.some((i) => i.choice?.recommended)) return choice;
+  return { groupId, recommended: item === group[0] };
+}
+/** What the teeth no longer allow, and still waits in what would be offered: it can only leave it. */
+export const isStuck = (plan: Plan, { id, state }: PlanItem): boolean =>
+  state === 'impossible' &&
+  (nextOf(plan)?.items ?? (plan.offer === null ? plan.items : [])).some((i) => i.id === id);
+
 /** The plan as it would be sent with nothing changed. */
 export function editOf(plan: Plan): Edit {
   const from = nextOf(plan);
@@ -41,11 +61,12 @@ export function editOf(plan: Plan): Edit {
     phases: from
       ? from.phases.map(({ name, was }) => ({ name, was }))
       : plan.phases.map(({ name }, at) => ({ name, was: plan.offer === null ? null : at })),
-    items: items.map(({ id, serviceId, recordIds, count, phase, discount, choice, state }) => ({
-      ...{ id, serviceId, recordIds, phase, choice },
-      ...(recordIds.length === 0 ? { count } : {}),
-      discount: discount ? { kind: discount.kind, value: discount.value } : null,
-      ...(state === 'draft' && refused.has(id) ? { again: true } : {}),
+    items: items.map((item) => ({
+      ...{ id: item.id, serviceId: item.serviceId, recordIds: item.recordIds, phase: item.phase },
+      choice: leftChoice(item, items, plan),
+      ...(item.recordIds.length === 0 ? { count: item.count } : {}),
+      discount: item.discount ? { kind: item.discount.kind, value: item.discount.value } : null,
+      ...(item.state === 'draft' && refused.has(item.id) ? { again: true } : {}),
     })),
     totalDiscounts: own?.totalDiscounts ?? [],
     discountReasonCode: own?.discountReasonCode ?? null,
@@ -146,6 +167,10 @@ export function removed(edit: Edit, id: string, plan: Plan): Edit {
   });
   return tidy({ ...edit, items }, plan);
 }
+
+/** The ways for one place as they are read: what the dentist recommends stands first. */
+export const leadFirst = <T extends Pick<PlanItem, 'choice'>>(group: readonly T[]): T[] =>
+  group.toSorted((a, b) => Number(b.choice?.recommended) - Number(a.choice?.recommended));
 
 /** «الخيار المقترح». */
 export function led(edit: Edit, id: string): Edit {

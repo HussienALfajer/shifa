@@ -164,7 +164,7 @@ describe('the patient’s answer', () => {
     expect(stateOf(ZIRCONIA.name)).toBe('offered');
     expect(sums()).toContain('قبله المريض، بالدولار');
     expect(sums()).toContain('وينتظر رده 120 دولار');
-    expect(sums()).toMatch(/سجّل .+ رد المريض، بتوقيعه/);
+    expect(sums()).toMatch(/سُجّل رد المريض بتوقيعه، .+ بيد .+/);
   });
 
   it('is signed again when it changed after the signature', async () => {
@@ -420,8 +420,8 @@ describe('the teeth of a plan on the list of the teeth', () => {
     const api = await openPlans(server);
     await goTo('الأسنان');
     await pressTooth(46);
-    expect(recordRow('معالجة لبّية').textContent).toContain('في خطة «خطة الشتاء»');
-    expect(recordRow('تاج').textContent).not.toContain('في خطة');
+    expect(recordRow('معالجة لبّية').textContent).toContain('في «خطة الشتاء»');
+    expect(recordRow('تاج').textContent).not.toContain('خطة الشتاء');
     // The plans that were read are what says it: the audited read is not made twice.
     expect(callsTo(api, `GET ${PLANS_API}`)).toBe(1);
   });

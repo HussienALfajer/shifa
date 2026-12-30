@@ -82,12 +82,16 @@ export function PlansTab({
   const { data, plan, plans, reread, busy } = page;
   const failed = text(teeth === null ? 'plansFailedChart' : 'plansFailedText');
 
-  // Back from the teeth with something else planned there: read once more, for the same teeth once.
+  // Back from the teeth with something else planned there: read once more, for the same teeth once, and
+  // never under a question: what the patient signs, or the dentist adds to, stays as it was opened.
   const since = sinceRead(teeth, data);
+  const isBehind = page.isBehind || since !== '';
+  const [isAsking, setAsking] = useState(false);
+  const isQuiet = !isAsking && open === null && busy === null;
   const asked = useRef('');
   const saver = teeth?.saver;
   useEffect(() => {
-    if (!active || since === '' || asked.current === since || busy !== null || !online) return;
+    if (!active || since === '' || asked.current === since || !isQuiet || !online) return;
     asked.current = since;
     void (async () => {
       if ((await saver?.flush()) === 'saved') await reread();
@@ -95,7 +99,7 @@ export function PlansTab({
   });
 
   const openMake = async () => {
-    if (page.isBehind && (await reread()) === null) {
+    if (isBehind && (await reread()) === null) {
       page.tell({ tone: 'danger', title: text('plansFailedTitle'), words: failed });
       return;
     }
@@ -208,10 +212,16 @@ export function PlansTab({
         <PlanView
           key={plan.id}
           {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed, online }}
+          isBehind={isBehind}
+          onAsking={setAsking}
         />
       )}
       {open === 'make' && branchId !== null && (
-        <MakeDialog {...{ page, data, branchId, words, online }} onClose={close} />
+        <MakeDialog
+          {...{ page, data, branchId, words, online }}
+          mouth={teeth?.view.mouth ?? null}
+          onClose={close}
+        />
       )}
       {open === 'others' && plan !== null && (
         <OtherPlans

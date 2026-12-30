@@ -61,7 +61,16 @@ export function Sums({
 }
 
 /** Once the patient accepted something: what they accepted, and what still waits for them. */
-export function PlanTotals({ totals, words }: { totals: Totals; words: PlanWords }) {
+export function PlanTotals({
+  totals,
+  isEditing,
+  words,
+}: {
+  totals: Totals;
+  /** What is not accepted was not offered yet. */
+  isEditing: boolean;
+  words: PlanWords;
+}) {
   const { text, money } = words;
   const inOrder = SUM_ORDER.flatMap((c) => totals.filter((t) => t.currency === c));
   if (!inOrder.some((t) => t.accepted.minor !== '0'))
@@ -82,7 +91,11 @@ export function PlanTotals({ totals, words }: { totals: Totals; words: PlanWords
           name: text('acceptedIn', { currency: text(`in_${currency}`) }),
           amount: money(accepted),
           about:
-            waits > 0n ? text('stillWaits', { amount: money(minorOf(currency, waits)) }) : null,
+            waits > 0n
+              ? text(isEditing ? 'inNewOffer' : 'stillWaits', {
+                  amount: money(minorOf(currency, waits)),
+                })
+              : null,
         };
       })}
     />
