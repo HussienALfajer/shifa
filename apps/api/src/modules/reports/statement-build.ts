@@ -2,7 +2,9 @@
 // A-12-03), for the statement not approved yet; an approved one is read back as it was frozen.
 // * Lines are what was collected and given back in the month on the doctor's lines, each by the rule
 //   of the day it was collected.
-// * What was given back of an earlier month's collection is an adjustment (`refund`) of that month.
+// * What was given back of an earlier month's collection is an adjustment (`refund`) of that month, and
+//   so is what an invoice's reduction moved off a line (`reduction`, B-02-07). An issued line keeps the
+//   amount its lab cost is shared over, whatever was reduced: what is taken back is what was given.
 // * The doctor's first month after the last approved one also settles what changed behind it: a
 //   receipt that arrived late, a refund dated there, a lab cost set or changed since; and it takes
 //   the negative total the last one ended with.
@@ -188,7 +190,7 @@ function linesOfRow(
       {
         ...common,
         kind: late ? 'adjustment' : 'line',
-        cause: late ? 'late_receipt' : null,
+        cause: !late ? null : row.moved ? 'reduction' : 'late_receipt',
         month: here,
         own: row.own,
         collected: row.base,
@@ -224,7 +226,7 @@ function linesOfRow(
     return {
       ...common,
       kind: ordinary ? 'line' : 'adjustment',
-      cause: ordinary ? null : 'refund',
+      cause: ordinary ? null : row.moved ? 'reduction' : 'refund',
       month: s.month,
       own: s.own,
       collected: s.base,

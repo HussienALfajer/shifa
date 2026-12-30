@@ -1,7 +1,7 @@
 # Dental plans
 
 Status: Living · Last updated: 2026-12-30 · Owner: product owner
-Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), slices [B-02-02](../slices/B-02-02-plans-core.md), [B-02-04](../slices/B-02-04-release-and-reception.md)
+Sources: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), [screen contract](../specs/dental/B-02-screen-contract.md), [B-02b](../specs/dental/B-02b-charging-and-installments.md), slices [B-02-02](../slices/B-02-02-plans-core.md), [B-02-04](../slices/B-02-04-release-and-reception.md), [B-02-07](../slices/B-02-07-charging.md)
 
 How treatments, plans, offers and answers are stored, priced and written: `packages/dental-plans` (the rules), the dental details of `service` (module `billing`), eight tables and the API's module `dental-plans`. The rules themselves are in the spec.
 
@@ -47,7 +47,7 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 
 **Merge.** The plans move with the chart (`dental_plan.patient_id`, `from_patient_id`); the rest hangs off them, and the documents move as they do. Records keep their ids, so each stays held by its own plan and `held[]` names both.
 
-**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `charged` is always false, `consent` is not in the shapes yet, and nothing sets `done_on`: B-02-07 and B-02-09 add them with what fills them.
+**Seams.** `billing` asks for accepted currencies through `PLAN_CURRENCIES_PORT`, as it does for visits, and never imports this module. `consent` is not in the plan's shapes yet: B-02-09 adds it with what fills it. How `charged` and `done_on` are filled is under «Charging» below.
 
 ## In the app, at reception and in a booking (B-02-04)
 
@@ -60,3 +60,19 @@ How treatments, plans, offers and answers are stored, priced and written: `packa
 **At reception.** `DeskPlan` has the plan without the chart. «ردود جديدة من التطبيق» has one row per plan, merged from the answers nobody followed up; following it up closes those up to the one that was read, never a later one. A treatment taken back whose appointment stands comes first. The home page counts the same list. A support session reads no name, phone nor guardian.
 
 **Booked** is read, never stored: a treatment is booked while its latest appointment stands, so cancelling, missing or ending it without the treatment done frees it. The appointments module asks through `PLAN_BOOKING_PORT`: the plans are held before the doctor's time is taken, each treatment is accepted, of this patient and free, and the rows are written in the booking's transaction. The booking may have a length of its own (`appointment.duration_minutes`), which free time, moving it and the expected times of a queue follow.
+
+## Charging (B-02-07)
+
+**What stands in which table.** `dental_done` is work that was done (a command and part), with its chart records in `dental_done_record`: a record is held by one live row, so the same work is never done twice. `dental_charge` ties a treatment or its work to one invoice line; unique indexes over the live rows let a treatment be charged once, by a visit or by an agreement, and `extra` beside it for units above an agreement's. `dental_review` is a row of «حسابات تحتاج مراجعة». Billing knows a line of a treatment by `invoice_line.treatment` (`plan`, `chair`) alone.
+
+**From the chart to the invoice.** What is done is read from the mouth before and after each command, never from the command's name, so every way back (undo, remove, «سُجّل خطأ», another status) takes its charge back without a rule of its own. Clinical asks through `TREATMENT_WORK_PORT` and billing tells of its lines through `TREATMENT_LINES_PORT`; neither imports this module. The record, the line and what ties them are one transaction. The write to the teeth is never refused for billing: only a command with `ask` is asked back (`needs_charge`), and what could not be charged waits in the review list. Work that a `change` made another treatment is charged anew; a plan's stays the plan's (`desk.ts`). The service of the visit's own type is on its invoices once, whichever came first.
+
+**Drafts.** A visit has one draft for each currency; nothing of a treatment is converted. A line of a plan is its unit price × units with one discount amount, so it is exactly the treatment's net, and the invoice's own discount leaves it out (`netOfLines`).
+
+**Reductions.** An issued invoice changes in two ways: a void, or `invoice_reduction` (append-only, numbered, with its lines and their worth in the base currency). `total_minor` never changes; what is asked for is `dueOf(invoice)` = total − `reduced_minor`, and whoever asks what is owed uses it. An invoice with a reduction is not voided. In one transaction, for each invoice by id: the excess goes back, the reduction is written, what the reduced lines still hold moves to the lines with room as pairs of `payment_allocation` that carry `reduction_id` and add up to zero on the receipt the money came with, then the installments are cut from the last.
+
+**Whose it is.** `invoice_line_doctor` says from when what is collected on a line counts for another dentist; an allocation names them (`doctor_member_id`), and one that names nobody is the line's own dentist's. It counts from the device's time of the work. What is given back leaves the one it was collected for: what the named receipt brought first, then the latest.
+
+**Reports.** `revenue-events.ts` reads a reduction as negative `issued` of its day and a pair as `collected` of its day. Every other share of a receipt leaves rows with a `reduction_id` out: they are not money that came in. `statement-reads.ts` reads both, so an approved month never changes and the next one has the adjustment `reduction`.
+
+**Order of locks:** command, chart, visit, mouth, plan, billing setup (an agreement), invoices by id, cash session, credit. A void reads which charts its lines are of, holds them, then locks the invoice and checks again.

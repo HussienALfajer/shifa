@@ -7,9 +7,15 @@ import {
   type AnswerHandled,
   type AppAnswers,
   billingPatientPlans,
+  billingPlanAccount,
+  billingPlanAgreement,
   billingPlanAnswer,
   billingPlanAnswerHandled,
   billingPlanAnswers,
+  billingPlanStop,
+  billingPlanStopPreview,
+  billingReviewEnd,
+  billingReviews,
   clinicalDentalServices,
   clinicalPatientPlans,
   clinicalPlanDiscard,
@@ -26,13 +32,19 @@ import {
   type DeskPlans,
   type OfferPreview,
   type PatientPlans,
+  type PlanAccount,
+  type PlanAgreed,
   type PlanAnswered,
   type PlanCopy,
   type PlanRelease,
+  type PlanStoppedCharged,
   type PlanTreatments,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
+  type ReviewDone,
+  type Reviews,
+  type StopPreview,
 } from '@shifa/contracts';
 import {
   CurrentPrincipal,
@@ -47,12 +59,15 @@ import {
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
 import { DENTAL_PACK } from '../clinical/index.ts';
+import { AgreementsService } from './agreements.service.ts';
 import { AnswersService } from './answers.service.ts';
 import { OffersService } from './offers.service.ts';
 import { PlanDeskService } from './plan-desk.service.ts';
 import { PlanReads } from './plan-reads.ts';
 import { PlanReleaseService } from './plan-release.service.ts';
+import { PlanStopsService } from './plan-stops.service.ts';
 import { PlansService } from './plans.service.ts';
+import { ReviewsService } from './reviews.service.ts';
 
 @Controller('clinical')
 export class PlansController {
@@ -244,6 +259,8 @@ export class PlansController {
 export class PlanAnswersController {
   constructor(
     @Inject(AnswersService) private readonly answers: AnswersService,
+    @Inject(AgreementsService) private readonly agreements: AgreementsService,
+    @Inject(PlanStopsService) private readonly stops: PlanStopsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -262,12 +279,75 @@ export class PlanAnswersController {
     const who = { scope, principal, permissions: this.permissions };
     return this.answers.answer(who, params.id, body, request.requestId);
   }
+
+  @RequirePermission('billing.charge')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(billingPlanAgreement)
+  @HttpCode(200)
+  @Post(':id/agreement')
+  agree(
+    @Param() params: RequestParams<typeof billingPlanAgreement>,
+    @Body() body: RequestBody<typeof billingPlanAgreement>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanAgreed> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.agreements.agree(who, params.id, body, request.requestId);
+  }
+
+  /** What is on invoices is read and collected without the pack too. */
+  @RequirePermission('billing.view')
+  @Contract(billingPlanAccount)
+  @Get(':id/account')
+  account(
+    @Param() params: RequestParams<typeof billingPlanAccount>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanAccount> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.agreements.account(who, params.id, request.requestId);
+  }
+
+  @RequirePermission('billing.void')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(billingPlanStopPreview)
+  @HttpCode(200)
+  @Post(':id/stop/preview')
+  previewStop(
+    @Param() params: RequestParams<typeof billingPlanStopPreview>,
+    @Body() body: RequestBody<typeof billingPlanStopPreview>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<StopPreview> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.stops.preview(who, params.id, body, request.requestId);
+  }
+
+  @RequirePermission('billing.void')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(billingPlanStop)
+  @HttpCode(200)
+  @Post(':id/stop')
+  stop(
+    @Param() params: RequestParams<typeof billingPlanStop>,
+    @Body() body: RequestBody<typeof billingPlanStop>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PlanStoppedCharged> {
+    const who = { scope, principal, permissions: this.permissions };
+    return this.stops.stop(who, params.id, body, request.requestId);
+  }
 }
 
 @Controller('billing')
 export class PlanDeskController {
   constructor(
     @Inject(PlanDeskService) private readonly desk: PlanDeskService,
+    @Inject(ReviewsService) private readonly reviews: ReviewsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
   ) {}
 
@@ -310,5 +390,32 @@ export class PlanDeskController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<AnswerHandled> {
     return this.desk.handled(this.#who(scope, principal), params.id, body.commandId);
+  }
+
+  @RequirePermission('billing.charge')
+  @Contract(billingReviews)
+  @Get('reviews')
+  waiting(
+    @Query() query: RequestQuery<typeof billingReviews>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<Reviews> {
+    return this.reviews.list(this.#who(scope, principal), query.branchId, request.requestId);
+  }
+
+  @RequirePermission('billing.charge')
+  @RequireEntitlement(DENTAL_PACK)
+  @Contract(billingReviewEnd)
+  @HttpCode(200)
+  @Post('reviews/:id/end')
+  end(
+    @Param() params: RequestParams<typeof billingReviewEnd>,
+    @Body() body: RequestBody<typeof billingReviewEnd>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<ReviewDone> {
+    return this.reviews.end(this.#who(scope, principal), params.id, body, request.requestId);
   }
 }

@@ -13,6 +13,14 @@ ToothCommand _$ToothCommandFromJson(Map<String, dynamic> json) => ToothCommand(
   commandId: json['commandId'] as String,
   deviceTime: DateTime.parse(json['deviceTime'] as String),
   kind: $enumDecode(_$ToothCommandKindEnumMap, json['kind']),
+  ask: json['ask'] as bool?,
+  charges: (json['charges'] as List<dynamic>?)
+      ?.map((e) => ToothCharge.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  consentAnswer: $enumDecodeNullable(
+    _$ConsentAnswerEnumMap,
+    json['consentAnswer'],
+  ),
   dentition: $enumDecodeNullable(_$DentitionEnumMap, json['dentition']),
   detail: $enumDecodeNullable(_$ToothDetailEnumMap, json['detail']),
   detailText: json['detailText'] as String?,
@@ -54,8 +62,11 @@ ToothCommand _$ToothCommandFromJson(Map<String, dynamic> json) => ToothCommand(
 Map<String, dynamic> _$ToothCommandToJson(ToothCommand instance) =>
     <String, dynamic>{
       'after': instance.after,
+      'ask': ?instance.ask,
       'baseVersions': instance.baseVersions,
+      'charges': ?instance.charges,
       'commandId': instance.commandId,
+      'consentAnswer': ?instance.consentAnswer,
       'dentition': ?instance.dentition,
       'detail': ?instance.detail,
       'detailText': ?instance.detailText,
@@ -95,6 +106,8 @@ const _$ToothCommandKindEnumMap = {
   ToothCommandKind.setAside: 'set_aside',
   ToothCommandKind.settle: 'settle',
 };
+
+const _$ConsentAnswerEnumMap = {ConsentAnswer.wentOn: 'went_on'};
 
 const _$DentitionEnumMap = {
   Dentition.primary: 'primary',

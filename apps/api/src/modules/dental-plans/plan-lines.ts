@@ -20,7 +20,7 @@ import type { Discount } from '@shifa/money';
 import type { ListedTreatment } from '../billing/index.ts';
 import { recordEnded, teethOf, unitsOf } from './plan-chart.ts';
 import type { Draft, DraftItem } from './plan-draft.ts';
-import type { KeptItem, KeptPlan } from './plans-store.ts';
+import type { ItemCharged, KeptItem, KeptPlan } from './plans-store.ts';
 
 export interface PlanLine extends PricedItem {
   readonly serviceId: string;
@@ -37,6 +37,9 @@ export interface PlanLine extends PricedItem {
   /** Its place in the phases it is read with. */
   readonly phase: number;
   readonly doneOn: string | null;
+  /** Done though the patient had not said yes. */
+  readonly unaccepted: boolean;
+  readonly charged: ItemCharged | null;
 }
 
 /** The facts a plan is read by: its branch's day and list, and the chart. */
@@ -46,7 +49,7 @@ export interface PlanFacts {
   readonly mouth: Pick<Mouth, 'records'>;
 }
 
-const discountIn = (terms: KeptItem['terms']): Discount | null =>
+export const discountIn = (terms: KeptItem['terms']): Discount | null =>
   terms.discountKind === null || terms.discountValue === null
     ? null
     : { kind: terms.discountKind, value: terms.discountValue };
@@ -86,11 +89,14 @@ export function offeredLine(
     // One taken off keeps the place it had, whatever phases there are now.
     phase: Math.min(item.phase, (offer?.phases.length ?? 1) - 1),
     doneOn: item.doneOn,
+    unaccepted: item.doneOn !== null && item.answer !== 'yes',
+    charged: item.charged,
   };
 }
 
-/** Accepted, or done: its terms stay whatever is offered next. */
-const isSettled = (i: KeptItem) => i.answer === 'yes' && i.cancelledAt === null;
+/** Accepted, or done with a yes or without one: its terms stay whatever is offered next. */
+const isSettled = (i: KeptItem) =>
+  (i.answer === 'yes' || i.doneOn !== null) && i.cancelledAt === null;
 /** What a new offer asks about: neither settled nor gone, nor the other choice of what is settled. */
 export function waitingOf(items: readonly KeptItem[]): KeptItem[] {
   const taken = new Set(items.filter(isSettled).flatMap((i) => i.terms.choiceId ?? []));
@@ -169,9 +175,13 @@ function draftLine(
   }
   const treatment = facts.listed.get(item.serviceId);
   if (!treatment) throw new Error('a plan with a treatment the list does not have');
+  const charged = prior?.charged ?? null;
   const terms = priceHolds(prior, item, facts.today)
     ? offeredLine(prior, plan, facts)
-    : { ...listedTerms(item, treatment), doneOn: null };
+    : {
+        ...listedTerms(item, treatment),
+        ...{ doneOn: null, unaccepted: false, charged },
+      };
   const units = unitsOf(facts.mouth, item.recordIds);
   const complete = units.length > 0 && units.length === item.recordIds.length;
   const count = (complete ? countOf(terms.per, units) : 0) || item.count;

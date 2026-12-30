@@ -10,6 +10,7 @@ import 'mouth_area.dart';
 import 'plan_choice.dart';
 import 'plan_item_action.dart';
 import 'plan_item_booking.dart';
+import 'plan_item_charged.dart';
 import 'plan_item_state.dart';
 import 'service_price_source.dart';
 import 'tooth_number.dart';
@@ -23,6 +24,7 @@ class PlanItem {
     required this.allowed,
     required this.appointment,
     required this.area,
+    required this.charged,
     required this.choice,
     required this.count,
     required this.doneOn,
@@ -36,6 +38,7 @@ class PlanItem {
     required this.serviceId,
     required this.state,
     required this.teeth,
+    required this.unaccepted,
     this.discount,
     this.net,
     this.partValue,
@@ -51,6 +54,8 @@ class PlanItem {
   final PlanItemBooking? appointment;
   @JsonKey(includeIfNull: true)
   final MouthArea? area;
+  @JsonKey(includeIfNull: true)
+  final PlanItemCharged? charged;
   @JsonKey(includeIfNull: true)
   final PlanChoice? choice;
   final int count;
@@ -76,6 +81,7 @@ class PlanItem {
   final String serviceId;
   final PlanItemState state;
   final List<ToothNumber> teeth;
+  final bool unaccepted;
   @JsonKey(includeIfNull: false)
   final Money? unitPrice;
 

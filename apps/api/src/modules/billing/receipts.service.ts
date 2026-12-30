@@ -7,9 +7,17 @@
 
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { NextInstallment, Receipt, ReceiptPrint, ReceiptWidth } from '@shifa/contracts';
-import { branch, receipt, receiptInvoice, receiptPrint, type Tx, tenant } from '@shifa/db';
+import {
+  branch,
+  invoiceReduction,
+  receipt,
+  receiptInvoice,
+  receiptPrint,
+  type Tx,
+  tenant,
+} from '@shifa/db';
 import { dec, toMinor } from '@shifa/money';
-import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { optInInvites } from '../messaging/index.ts';
@@ -81,9 +89,10 @@ export class BillingReceiptsService {
       let before = 0n;
       let after = 0n;
       for (const p of paid) {
-        const owed = p.invoice.totalMinor - p.earlier;
+        const owed = p.invoice.totalMinor - (await this.#reduced(tx, p.invoice, row)) - p.earlier;
         before += inReceipt(owed, p.link.rate);
-        after += inReceipt(owed - p.link.appliedMinor, p.link.rate);
+        const applied = row.kind === 'refund' ? -p.link.appliedMinor : p.link.appliedMinor;
+        after += inReceipt(owed - applied, p.link.rate);
       }
       const chart = (await bookedCharts(tx, [row.patientId])).get(row.patientId);
       const phone = (await chartPhones(tx, [row.patientId])).get(row.patientId);
@@ -186,7 +195,8 @@ export class BillingReceiptsService {
       const sums = await tx
         .select({
           invoiceId: receiptInvoice.invoiceId,
-          total: sql<string>`sum(${receiptInvoice.appliedMinor})`,
+          // What a refund gave back is owed again.
+          total: sql<string>`sum(case when ${receipt.kind} = 'refund' then -${receiptInvoice.appliedMinor} else ${receiptInvoice.appliedMinor} end)`,
         })
         .from(receiptInvoice)
         .innerJoin(receipt, eq(receipt.id, receiptInvoice.receiptId))
@@ -208,6 +218,18 @@ export class BillingReceiptsService {
       if (invoice) out.push({ link, invoice, earlier: earlier.get(invoice.id) ?? 0n });
     }
     return out;
+  }
+
+  /** What had been taken off the invoice when the receipt was written. */
+  async #reduced(tx: Tx, inv: InvoiceRow, row: ReceiptRow): Promise<bigint> {
+    if (inv.reducedMinor === 0n) return 0n;
+    const [sum] = await tx
+      .select({ total: sql<string>`coalesce(sum(${invoiceReduction.amountMinor}), 0)` })
+      .from(invoiceReduction)
+      .where(
+        and(eq(invoiceReduction.invoiceId, inv.id), lte(invoiceReduction.createdAt, row.createdAt)),
+      );
+    return BigInt(sum?.total ?? 0);
   }
 
   /** The next installment of a planned invoice this receipt paid (one invoice only). */

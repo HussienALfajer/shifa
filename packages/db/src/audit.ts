@@ -494,6 +494,14 @@ export const TENANT_EVENTS = [
   'dental.plan_answered',
   'dental.plan_stopped',
   'dental.plan_moved',
+  // B-02-07 (spec B-02b, Permissions): work recorded on no invoice («دون حساب»), or in another count
+  // than was planned (the visit is the target); a plan agreed in installments, stopped with its
+  // invoices reduced (the plan), and a row of «حسابات تحتاج مراجعة» ended (the row). Ids, codes, counts
+  // and versions; never a treatment, a tooth, an amount or a reason
+  'dental.work_free',
+  'dental.work_recounted',
+  'dental.plan_agreed',
+  'dental.review_ended',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),

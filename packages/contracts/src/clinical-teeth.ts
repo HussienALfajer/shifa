@@ -11,6 +11,7 @@ import {
   type CommandKind as Kind,
   MILK_TEETH,
 } from '@shifa/dental-chart';
+import { PLAN_LIMITS } from '@shifa/dental-plans/kinds';
 import { z } from 'zod';
 import { RealDate } from './billing-dates.ts';
 import { AttachmentSummary } from './clinical-attachment-shapes.ts';
@@ -36,6 +37,13 @@ import {
 } from './clinical-teeth-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { defineContract } from './define.ts';
+import {
+  AppliedToothCharge,
+  ConsentAnswer,
+  ConsentStanding,
+  ToothCharge,
+  ToothChargeOption,
+} from './dental-charge-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -193,6 +201,18 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
   };
 
 /**
+ * One command can carry out several treatments: each one of a plan is named once, and at most one
+ * other says what the rest of the work is. What none of them covers is charged as without `ask`.
+ */
+const charges = z
+  .array(ToothCharge)
+  .min(1)
+  .max(PLAN_LIMITS.items)
+  .refine((all) => {
+    const planned = all.flatMap((c) => c.planItemId ?? []);
+    return new Set(planned).size === planned.length && all.length - planned.length <= 1;
+  });
+/**
  * One thing a person did. `add`: `item`, `parts` (a record id for each place; a bridge's units share
  * `groupId`) and what is said of it; without a status, a finding, or a treatment found in the
  * mouth. `change`: only what changes. `mark_done`: `doneOn`, today without it. `note` and
@@ -200,6 +220,11 @@ const FIELDS_OF: Readonly<Record<Kind, readonly [must: readonly Field[], may: re
  * on the record in this visit. `set_aside`: `remove`, of the version not chosen when two people
  * wrote on one tooth. `settle`: what stays (`keep`) of what `Mouth.settle` asks about a tooth, or
  * without `tooth` about the whole mouth; the rest ends as `replaced`.
+ *
+ * Work done here («تم اليوم»: `mark_done`, `add`, `change`) is charged with it (B-02-07). `ask`: the
+ * screen can show a question, so what has none answer is refused as `needs_charge` or
+ * `needs_consent_answer`, kept nowhere, and the same `commandId` comes back with `charges` or
+ * `consentAnswer`. Without `ask`, as every offline command, the work is always recorded.
  */
 export const ToothCommand = z
   .strictObject({
@@ -217,6 +242,9 @@ export const ToothCommand = z
     ends: ids.default([]),
     ...said,
     ...own,
+    ask: z.boolean().optional(),
+    charges: charges.optional(),
+    consentAnswer: ConsentAnswer.optional(),
   })
   .superRefine((c, ctx) => {
     const [must, may] = FIELDS_OF[c.kind];
@@ -228,6 +256,11 @@ export const ToothCommand = z
     }
     if (c.kind === 'diagnosis' && (c.text ?? '').length > TEETH_RULES.diagnosisMax) {
       ctx.addIssue({ code: 'custom', path: ['text'] });
+    }
+    // Only work is charged.
+    const works = ['mark_done', 'add', 'change'].includes(c.kind);
+    for (const field of ['ask', 'charges', 'consentAnswer'] as const) {
+      if (!works && c[field] !== undefined) ctx.addIssue({ code: 'custom', path: [field] });
     }
     // Typed, or picked from the list.
     const picked = c.diagnosisCode !== undefined;
@@ -266,7 +299,8 @@ export type WriteTeethRequest = z.infer<typeof WriteTeethRequest>;
  * `after` was, on a tooth of both. `earlier_missing`: one it was made `after` was never answered; the
  * same command is sent again after it. `visit_signed`: not saved, the visit was signed first.
  * `forbidden`: the dentist's alone. `unknown_diagnosis`: a list version no clinic was ever given, or
- * a code it does not hold.
+ * a code it does not hold. Only with `ask`: `needs_charge`, what the work can be charged as (`treatments`), and
+ * `needs_consent_answer` (`consent`).
  */
 export const ToothRefusalCode = z
   .enum([
@@ -282,12 +316,24 @@ export const ToothRefusalCode = z
     'forbidden',
     'command_id_taken',
     'unknown_diagnosis',
+    'needs_charge',
+    'needs_consent_answer',
   ])
   .meta({ id: 'ToothRefusalCode' });
 export type ToothRefusalCode = z.infer<typeof ToothRefusalCode>;
 
 export const AppliedToothCommand = z
-  .object({ commandId: z.uuid(), teeth: z.array(z.union([z.literal(0), ToothNumber])) })
+  .object({
+    commandId: z.uuid(),
+    teeth: z.array(z.union([z.literal(0), ToothNumber])),
+    /**
+     * Of work done here, or taken back from an invoice: one for each treatment, and one more for units
+     * above an agreement's; empty: neither.
+     */
+    charges: z.array(AppliedToothCharge),
+    /** Of work whose consent was not in order, as it is kept (B-02-09). */
+    consent: ConsentStanding.nullable(),
+  })
   .meta({ id: 'AppliedToothCommand' });
 export type AppliedToothCommand = z.infer<typeof AppliedToothCommand>;
 export const RefusedToothCommand = z
@@ -301,6 +347,10 @@ export const RefusedToothCommand = z
     teeth: z.array(z.union([z.literal(0), ToothNumber])),
     /** With `would_end`. */
     recordIds: z.array(z.uuid()),
+    /** With `needs_charge`: what fits, those of a plan first. Work that nothing priced fits is not asked about. */
+    treatments: z.array(ToothChargeOption).optional(),
+    /** With `needs_consent_answer`. */
+    consent: ConsentStanding.optional(),
   })
   .meta({ id: 'RefusedToothCommand' });
 export type RefusedToothCommand = z.infer<typeof RefusedToothCommand>;

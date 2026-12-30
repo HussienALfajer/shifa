@@ -47,11 +47,14 @@ export {
   invoice,
   invoiceCounter,
   invoiceLine,
+  invoiceLineDoctor,
 } from './billing-invoices.ts';
 export { cashMovementPhoto } from './billing-photos.ts';
 export { installment, installmentPlan } from './billing-plans.ts';
 export { exchangeRate } from './billing-rates.ts';
 export {
+  invoiceReduction,
+  invoiceReductionLine,
   paymentAllocation,
   RECEIPT_KINDS,
   REFUND_REASON_CODES,
@@ -83,6 +86,7 @@ export {
   type ClinicalCommandKind,
   type ClinicalCommandResult,
   clinicalCommand,
+  type KeptToothCharge,
   VISIT_STATES,
   type VisitStateName,
   visit,
@@ -169,16 +173,8 @@ export {
   visitService,
 } from './clinical-signing.ts';
 export * from './clinical-teeth.ts';
-export {
-  type BmiCategoryName,
-  clinicalSetup,
-  type RangeVital,
-  type VitalAgeBand,
-  type VitalMarkName,
-  vitalRange,
-  vitalSet,
-  vitalSetRevision,
-} from './clinical-vitals.ts';
+export * from './clinical-vitals.ts';
+export * from './dental-charges.ts';
 export * from './dental-plan-desk.ts';
 export * from './dental-plans.ts';
 export {

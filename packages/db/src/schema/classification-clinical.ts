@@ -97,6 +97,12 @@ export const CLINICAL_TABLES = {
   // written once and nothing else), and the appointments booked for treatments (append-only).
   dental_app_answer: { kind: 'tenant' },
   dental_item_booking: { kind: 'tenant', access: 'append-only' },
+  // B-02-07: the treatments carried out with the records of the chart they are made of, the lines
+  // they are charged by, and «حسابات تحتاج مراجعة» (guards let each move one way; none is deleted).
+  dental_done: { kind: 'tenant' },
+  dental_done_record: { kind: 'tenant' },
+  dental_charge: { kind: 'tenant' },
+  dental_review: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

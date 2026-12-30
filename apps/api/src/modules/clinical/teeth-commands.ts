@@ -1,8 +1,8 @@
 // The commands of a request on the dental chart, decided one after the other in memory (spec B-01a
 // criteria 12–16, 19; slices B-01-02, B-01-03): each is a repeat of one made before, refused, or becomes events on
 // which the next is decided. The rules are @shifa/dental-chart's; here is what only the server knows.
-import type { ToothCommand } from '@shifa/contracts';
-import type { ClinicalCommandResult, clinicalCommand } from '@shifa/db';
+import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
+import type { ClinicalCommandResult, clinicalCommand, KeptToothCharge } from '@shifa/db';
 import {
   type Command,
   type Context,
@@ -14,6 +14,7 @@ import {
   type ToothEvent,
   versionKey,
 } from '@shifa/dental-chart';
+import type { TreatmentWork } from './treatment-work-port.ts';
 
 export type RefusalCode =
   | Refusal['code']
@@ -21,13 +22,16 @@ export type RefusalCode =
   | 'earlier_missing'
   | 'visit_signed'
   | 'command_id_taken'
-  | 'unknown_diagnosis';
+  | 'unknown_diagnosis'
+  | 'needs_charge';
 export interface Refused {
   readonly code: RefusalCode;
   readonly reason?: Extract<Refusal, { code: 'impossible' }>['reason'];
   readonly tooth?: number;
   readonly teeth?: readonly number[];
   readonly recordIds?: readonly string[];
+  /** With `needs_charge`. */
+  readonly treatments?: readonly ToothChargeOption[];
 }
 export interface Decided {
   readonly commandId: string;
@@ -38,6 +42,8 @@ export interface Decided {
   readonly about?: readonly number[] | undefined;
   /** Answered as the first time: nothing is written now. */
   readonly repeat: boolean;
+  /** Of a repeat, what its work was charged as. */
+  readonly charges?: readonly KeptToothCharge[] | undefined;
 }
 
 function must<T>(value: T | undefined): T {
@@ -113,24 +119,41 @@ export const newRecords = (c: ToothCommand): string[] => {
 
 /** The most ids a kept refusal names: its row holds 4 KB. */
 const NAMED = 80;
+/** And the most charges a kept answer names. */
+const CHARGES_KEPT = 12;
 type Held = typeof clinicalCommand.$inferSelect;
 
 /** What is kept of a command, for its repeat. */
 export function keptResult(
   body: string,
   { teeth, refused, about }: Decided,
+  charges: readonly KeptToothCharge[] = [],
 ): ClinicalCommandResult {
-  if (!refused) return { body, teeth };
-  const { recordIds, ...rest } = refused;
+  if (!refused) {
+    return {
+      ...{ body, teeth },
+      ...(charges.length > 0 && { charges: charges.slice(0, CHARGES_KEPT) }),
+    };
+  }
+  const { code, reason, tooth, teeth: on, recordIds } = refused;
   return {
     body,
     ...(about && { about }),
-    refused: { ...rest, ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) },
+    // What fits is worked out again when it is asked again: not kept.
+    refused: {
+      ...{ code, ...(reason && { reason }), ...(tooth !== undefined && { tooth }) },
+      ...{ ...(on && { teeth: on }), ...(recordIds && { recordIds: recordIds.slice(0, NAMED) }) },
+    },
   };
 }
 
 /** No answer to what was asked: the same command may still get one, so it is not kept. */
-const PASSING: readonly RefusalCode[] = ['earlier_missing', 'visit_signed', 'command_id_taken'];
+const PASSING: readonly RefusalCode[] = [
+  'earlier_missing',
+  'visit_signed',
+  'command_id_taken',
+  'needs_charge',
+];
 export const isKept = ({ repeat, refused }: Decided) =>
   !repeat && !(refused && PASSING.includes(refused.code));
 
@@ -148,6 +171,7 @@ export interface Batch {
   readonly context: Context;
   /** What an item of a version clinics were ever given says; null: none. */
   readonly picked: (command: ToothCommand) => PickedDiagnosis | null;
+  readonly work: Pick<TreatmentWork, 'decide'>;
 }
 
 function repeated(held: Held, command: ToothCommand, batch: Batch): Decided {
@@ -157,9 +181,12 @@ function repeated(held: Held, command: ToothCommand, batch: Batch): Decided {
     held.targetId === batch.visitId &&
     held.userId === batch.userId &&
     held.result.body === batch.hashOf(command);
-  const { teeth = [], refused } = held.result;
+  const { teeth = [], refused, charges } = held.result;
   if (!same) return { commandId, teeth: [], refused: { code: 'command_id_taken' }, repeat: true };
-  return { commandId, teeth, refused: refused ? (refused as Refused) : null, repeat: true };
+  return {
+    ...{ commandId, teeth, charges, repeat: true },
+    refused: refused ? (refused as Refused) : null,
+  };
 }
 
 /**
@@ -244,6 +271,11 @@ export function decideAll(
     const outcome = decide(mouth, commandOf(command, picked), context);
     if ('refused' in outcome) {
       no(outcome.refused);
+      continue;
+    }
+    const treatments = batch.work.decide(command, mouth, outcome.mouth);
+    if (treatments) {
+      no({ code: 'needs_charge', treatments });
       continue;
     }
     mouth = outcome.mouth;

@@ -103,11 +103,14 @@ export const StatementLine = z
 export type StatementLine = z.infer<typeof StatementLine>;
 
 export const StatementCause = z
-  .enum(['refund', 'late_receipt', 'lab_cost'])
+  .enum(['refund', 'late_receipt', 'lab_cost', 'reduction'])
   .meta({ id: 'StatementCause' });
 export type StatementCause = z.infer<typeof StatementCause>;
 
-/** «تسوية»: what an earlier month owes or is owed. */
+/**
+ * «تسوية»: what an earlier month owes or is owed. `reduction`: collected on a treatment that a stopped
+ * plan took off its invoice, and counted for another line since (B-02-07).
+ */
 export const StatementAdjustment = z
   .object({
     /** The month it belongs to. */

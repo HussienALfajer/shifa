@@ -196,8 +196,7 @@ function itemSaid(
     net: moneyOf(currency, net),
     before: gross === net ? null : moneyOf(currency, gross),
     choice: alone ? null : choice,
-    // An invoice for a treatment comes with B-02-07.
-    charged: false,
+    charged: line.charged !== null,
   };
 }
 

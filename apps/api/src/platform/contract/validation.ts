@@ -88,6 +88,7 @@ export type ErrorFigures = Pick<
   | 'plans'
   | 'planCopy'
   | 'answerHandled'
+  | 'reviewEnded'
   | 'serviceIds'
   | 'readyKey'
 >;

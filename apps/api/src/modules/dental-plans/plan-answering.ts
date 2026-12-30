@@ -26,6 +26,8 @@ export function answersNow(now: PlanNow, said: AnswerPlanRequest['items']): Answ
   const items = now.kept.items.filter((i) => i.droppedAt === null);
   const answers = new Map() as Answers;
   const done: string[] = [];
+  /** Agreed in installments, or done once and on an invoice still (B-02-07). */
+  const charged: string[] = [];
   said.forEach(({ id, answer }, i) => {
     const item = items.find((k) => k.id === id);
     if (!item) {
@@ -34,6 +36,7 @@ export function answersNow(now: PlanNow, said: AnswerPlanRequest['items']): Answ
     }
     if (item.cancelledAt !== null) throw new ApiError(409, 'stale');
     if (item.doneOn !== null) done.push(id);
+    else if (item.charged) charged.push(id);
     answers.set(item, answer);
   });
   const others = [...answers].flatMap(([item, answer]) =>
@@ -45,6 +48,8 @@ export function answersNow(now: PlanNow, said: AnswerPlanRequest['items']): Answ
   const left = others.filter((o) => o.cancelledAt === null);
   done.push(...left.filter((o) => o.doneOn !== null).map((o) => o.id));
   if (done.length > 0) throw conflict('item_done', { itemIds: [...new Set(done)] });
+  charged.push(...left.filter((o) => o.charged !== null).map((o) => o.id));
+  if (charged.length > 0) throw conflict('item_charged', { itemIds: [...new Set(charged)] });
   const { today, lines } = now;
   for (const [{ id, validUntil }, answer] of answers) {
     if (isOver({ validUntil, today })) throw new ApiError(409, 'offer_expired');

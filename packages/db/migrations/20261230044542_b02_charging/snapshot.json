@@ -1,0 +1,4319 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b948daa5-1a81-47f1-b1b0-cabb6718f063",
+  "prevIds": [
+    "31dbcef3-3ddf-4724-b981-f6a3111bc015"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line_doctor"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_line_doctor",
+        "n|tbl|public.invoice_line_doctor",
+        "e|tbl|public.invoice_line_doctor",
+        "n|rel|public.invoice_line_doctor",
+        "n|type|public.invoice_line_doctor",
+        "n|rel|public.invoice_line_doctor_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_reduction",
+        "n|tbl|public.invoice_reduction",
+        "e|tbl|public.invoice_reduction",
+        "n|rel|public.invoice_reduction",
+        "n|type|public.invoice_reduction",
+        "n|rel|public.invoice_reduction_pkey",
+        "n|rel|public.invoice_reduction_tenant_id_invoice_id_number_key",
+        "n|rel|public.invoice_reduction_tenant_id_invoice_id_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction_line"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_reduction_line",
+        "n|tbl|public.invoice_reduction_line",
+        "e|tbl|public.invoice_reduction_line",
+        "n|rel|public.invoice_reduction_line",
+        "n|type|public.invoice_reduction_line",
+        "n|rel|public.invoice_reduction_line_pkey",
+        "n|rel|public.invoice_reduction_line_reduction_id_line_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|tbl|public.dental_charge",
+        "n|tbl|public.dental_charge",
+        "e|tbl|public.dental_charge",
+        "n|rel|public.dental_charge",
+        "n|type|public.dental_charge",
+        "n|rel|public.dental_charge_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|tbl|public.dental_done",
+        "n|tbl|public.dental_done",
+        "e|tbl|public.dental_done",
+        "n|rel|public.dental_done",
+        "n|type|public.dental_done",
+        "n|rel|public.dental_done_pkey",
+        "n|rel|public.dental_done_tenant_id_command_id_part_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done_record"
+      ],
+      "writes": [
+        "s|tbl|public.dental_done_record",
+        "n|tbl|public.dental_done_record",
+        "e|tbl|public.dental_done_record",
+        "n|rel|public.dental_done_record",
+        "n|type|public.dental_done_record",
+        "n|rel|public.dental_done_record_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_review"
+      ],
+      "writes": [
+        "s|tbl|public.dental_review",
+        "n|tbl|public.dental_review",
+        "e|tbl|public.dental_review",
+        "n|rel|public.dental_review",
+        "n|type|public.dental_review",
+        "n|rel|public.dental_review_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice",
+        "reduced_minor"
+      ],
+      "writes": [
+        "s|col|public.invoice.reduced_minor",
+        "n|col|public.invoice.reduced_minor",
+        "e|col|public.invoice.reduced_minor"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_line",
+        "treatment"
+      ],
+      "writes": [
+        "s|col|public.invoice_line.treatment",
+        "n|col|public.invoice_line.treatment",
+        "e|col|public.invoice_line.treatment"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_allocation",
+        "doctor_member_id"
+      ],
+      "writes": [
+        "s|col|public.payment_allocation.doctor_member_id",
+        "n|col|public.payment_allocation.doctor_member_id",
+        "e|col|public.payment_allocation.doctor_member_id"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_allocation",
+        "reduction_id"
+      ],
+      "writes": [
+        "s|col|public.payment_allocation.reduction_id",
+        "n|col|public.payment_allocation.reduction_id",
+        "e|col|public.payment_allocation.reduction_id"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_appointment_id_draft_key"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "n|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "e|idx|public.invoice_tenant_id_appointment_id_draft_key",
+        "n|rel|public.invoice_tenant_id_appointment_id_draft_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.appointment_id",
+        "n|col|public.invoice.currency"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "1966bf8162614535"
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_visit_id_draft_key"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "n|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "e|idx|public.invoice_tenant_id_visit_id_draft_key",
+        "n|rel|public.invoice_tenant_id_visit_id_draft_key"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.visit_id",
+        "n|col|public.invoice.currency"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "8cc5a0468e70eda1"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_line_doctor",
+        "invoice_line_doctor_tenant_id_invoice_line_id_since_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_line_doctor_tenant_id_invoice_line_id_since_idx",
+        "n|idx|public.invoice_line_doctor_tenant_id_invoice_line_id_since_idx",
+        "e|idx|public.invoice_line_doctor_tenant_id_invoice_line_id_since_idx",
+        "n|rel|public.invoice_line_doctor_tenant_id_invoice_line_id_since_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line_doctor",
+        "n|sch|public",
+        "n|col|public.invoice_line_doctor.tenant_id",
+        "n|col|public.invoice_line_doctor.invoice_line_id",
+        "n|col|public.invoice_line_doctor.since"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_reduction",
+        "invoice_reduction_tenant_id_command_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_reduction_tenant_id_command_id_idx",
+        "n|idx|public.invoice_reduction_tenant_id_command_id_idx",
+        "e|idx|public.invoice_reduction_tenant_id_command_id_idx",
+        "n|rel|public.invoice_reduction_tenant_id_command_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.command_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_reduction",
+        "invoice_reduction_tenant_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_reduction_tenant_id_created_at_idx",
+        "n|idx|public.invoice_reduction_tenant_id_created_at_idx",
+        "e|idx|public.invoice_reduction_tenant_id_created_at_idx",
+        "n|rel|public.invoice_reduction_tenant_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_reduction_line",
+        "invoice_reduction_line_tenant_id_line_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_reduction_line_tenant_id_line_id_idx",
+        "n|idx|public.invoice_reduction_line_tenant_id_line_id_idx",
+        "e|idx|public.invoice_reduction_line_tenant_id_line_id_idx",
+        "n|rel|public.invoice_reduction_line_tenant_id_line_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction_line",
+        "n|sch|public",
+        "n|col|public.invoice_reduction_line.tenant_id",
+        "n|col|public.invoice_reduction_line.invoice_line_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_reduction_line",
+        "invoice_reduction_line_tenant_id_invoice_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_reduction_line_tenant_id_invoice_id_idx",
+        "n|idx|public.invoice_reduction_line_tenant_id_invoice_id_idx",
+        "e|idx|public.invoice_reduction_line_tenant_id_invoice_id_idx",
+        "n|rel|public.invoice_reduction_line_tenant_id_invoice_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction_line",
+        "n|sch|public",
+        "n|col|public.invoice_reduction_line.tenant_id",
+        "n|col|public.invoice_reduction_line.invoice_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payment_allocation",
+        "payment_allocation_tenant_id_reduction_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.payment_allocation_tenant_id_reduction_id_idx",
+        "n|idx|public.payment_allocation_tenant_id_reduction_id_idx",
+        "e|idx|public.payment_allocation_tenant_id_reduction_id_idx",
+        "n|rel|public.payment_allocation_tenant_id_reduction_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public",
+        "n|col|public.payment_allocation.tenant_id",
+        "n|col|public.payment_allocation.reduction_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_plan_item_id_live_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_plan_item_id_live_key",
+        "n|idx|public.dental_charge_tenant_id_plan_item_id_live_key",
+        "e|idx|public.dental_charge_tenant_id_plan_item_id_live_key",
+        "n|rel|public.dental_charge_tenant_id_plan_item_id_live_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.plan_item_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_done_id_live_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_done_id_live_key",
+        "n|idx|public.dental_charge_tenant_id_done_id_live_key",
+        "e|idx|public.dental_charge_tenant_id_done_id_live_key",
+        "n|rel|public.dental_charge_tenant_id_done_id_live_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.done_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_line_id_live_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_line_id_live_key",
+        "n|idx|public.dental_charge_tenant_id_line_id_live_key",
+        "e|idx|public.dental_charge_tenant_id_line_id_live_key",
+        "n|rel|public.dental_charge_tenant_id_line_id_live_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.line_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_plan_item_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_plan_item_id_idx",
+        "n|idx|public.dental_charge_tenant_id_plan_item_id_idx",
+        "e|idx|public.dental_charge_tenant_id_plan_item_id_idx",
+        "n|rel|public.dental_charge_tenant_id_plan_item_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.plan_item_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_line_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_line_id_idx",
+        "n|idx|public.dental_charge_tenant_id_line_id_idx",
+        "e|idx|public.dental_charge_tenant_id_line_id_idx",
+        "n|rel|public.dental_charge_tenant_id_line_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.line_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_done_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_done_id_idx",
+        "n|idx|public.dental_charge_tenant_id_done_id_idx",
+        "e|idx|public.dental_charge_tenant_id_done_id_idx",
+        "n|rel|public.dental_charge_tenant_id_done_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.done_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_invoice_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_invoice_id_idx",
+        "n|idx|public.dental_charge_tenant_id_invoice_id_idx",
+        "e|idx|public.dental_charge_tenant_id_invoice_id_idx",
+        "n|rel|public.dental_charge_tenant_id_invoice_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.invoice_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_charge",
+        "dental_charge_tenant_id_command_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_charge_tenant_id_command_id_idx",
+        "n|idx|public.dental_charge_tenant_id_command_id_idx",
+        "e|idx|public.dental_charge_tenant_id_command_id_idx",
+        "n|rel|public.dental_charge_tenant_id_command_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.command_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_done",
+        "dental_done_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_done_tenant_id_visit_id_idx",
+        "n|idx|public.dental_done_tenant_id_visit_id_idx",
+        "e|idx|public.dental_done_tenant_id_visit_id_idx",
+        "n|rel|public.dental_done_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_done",
+        "dental_done_tenant_id_plan_item_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_done_tenant_id_plan_item_id_idx",
+        "n|idx|public.dental_done_tenant_id_plan_item_id_idx",
+        "e|idx|public.dental_done_tenant_id_plan_item_id_idx",
+        "n|rel|public.dental_done_tenant_id_plan_item_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.plan_item_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_done_record",
+        "dental_done_record_tenant_id_record_id_held_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_done_record_tenant_id_record_id_held_key",
+        "n|idx|public.dental_done_record_tenant_id_record_id_held_key",
+        "e|idx|public.dental_done_record_tenant_id_record_id_held_key",
+        "n|rel|public.dental_done_record_tenant_id_record_id_held_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done_record",
+        "n|sch|public",
+        "n|col|public.dental_done_record.tenant_id",
+        "n|col|public.dental_done_record.record_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_review",
+        "dental_review_tenant_id_done_id_open_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_review_tenant_id_done_id_open_key",
+        "n|idx|public.dental_review_tenant_id_done_id_open_key",
+        "e|idx|public.dental_review_tenant_id_done_id_open_key",
+        "n|rel|public.dental_review_tenant_id_done_id_open_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.done_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_review",
+        "dental_review_tenant_id_charge_id_open_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_review_tenant_id_charge_id_open_key",
+        "n|idx|public.dental_review_tenant_id_charge_id_open_key",
+        "e|idx|public.dental_review_tenant_id_charge_id_open_key",
+        "n|rel|public.dental_review_tenant_id_charge_id_open_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.charge_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_review",
+        "dental_review_tenant_id_branch_id_open_idx"
+      ],
+      "writes": [
+        "s|idx|public.dental_review_tenant_id_branch_id_open_idx",
+        "n|idx|public.dental_review_tenant_id_branch_id_open_idx",
+        "e|idx|public.dental_review_tenant_id_branch_id_open_idx",
+        "n|rel|public.dental_review_tenant_id_branch_id_open_idx"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.branch_id",
+        "n|col|public.dental_review.opened_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line_doctor"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line_doctor.invoice_line_doctor_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice_line_doctor.invoice_line_doctor_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice_line_doctor.invoice_line_doctor_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice_line_doctor.invoice_line_doctor_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line_doctor",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice_line_doctor.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line_doctor"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line_doctor.invoice_line_doctor_line_fk",
+        "n|fk|public.invoice_line_doctor.invoice_line_doctor_line_fk",
+        "e|fk|public.invoice_line_doctor.invoice_line_doctor_line_fk",
+        "n|con|public.invoice_line_doctor.invoice_line_doctor_line_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line_doctor",
+        "n|sch|public",
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line_doctor.tenant_id",
+        "n|col|public.invoice_line_doctor.invoice_line_id",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.id",
+        "e|uniqueness|public.invoice_line.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line_doctor"
+      ],
+      "writes": [
+        "s|fk|public.invoice_line_doctor.invoice_line_doctor_doctor_fk",
+        "n|fk|public.invoice_line_doctor.invoice_line_doctor_doctor_fk",
+        "e|fk|public.invoice_line_doctor.invoice_line_doctor_doctor_fk",
+        "n|con|public.invoice_line_doctor.invoice_line_doctor_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line_doctor",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.invoice_line_doctor.tenant_id",
+        "n|col|public.invoice_line_doctor.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction.invoice_reduction_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice_reduction.invoice_reduction_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice_reduction.invoice_reduction_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice_reduction.invoice_reduction_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction.invoice_reduction_invoice_fk",
+        "n|fk|public.invoice_reduction.invoice_reduction_invoice_fk",
+        "e|fk|public.invoice_reduction.invoice_reduction_invoice_fk",
+        "n|con|public.invoice_reduction.invoice_reduction_invoice_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.invoice_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction.invoice_reduction_receipt_fk",
+        "n|fk|public.invoice_reduction.invoice_reduction_receipt_fk",
+        "e|fk|public.invoice_reduction.invoice_reduction_receipt_fk",
+        "n|con|public.invoice_reduction.invoice_reduction_receipt_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.receipt_id",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.id",
+        "e|uniqueness|public.receipt.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction_line.invoice_reduction_line_tenant_id_tenant_id_fkey",
+        "n|fk|public.invoice_reduction_line.invoice_reduction_line_tenant_id_tenant_id_fkey",
+        "e|fk|public.invoice_reduction_line.invoice_reduction_line_tenant_id_tenant_id_fkey",
+        "n|con|public.invoice_reduction_line.invoice_reduction_line_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction_line",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.invoice_reduction_line.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction_line.invoice_reduction_line_reduction_fk",
+        "n|fk|public.invoice_reduction_line.invoice_reduction_line_reduction_fk",
+        "e|fk|public.invoice_reduction_line.invoice_reduction_line_reduction_fk",
+        "n|con|public.invoice_reduction_line.invoice_reduction_line_reduction_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction_line",
+        "n|sch|public",
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|col|public.invoice_reduction_line.tenant_id",
+        "n|col|public.invoice_reduction_line.invoice_id",
+        "n|col|public.invoice_reduction_line.reduction_id",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.invoice_id",
+        "n|col|public.invoice_reduction.id",
+        "e|uniqueness|public.invoice_reduction.id.invoice_id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_reduction_line"
+      ],
+      "writes": [
+        "s|fk|public.invoice_reduction_line.invoice_reduction_line_line_fk",
+        "n|fk|public.invoice_reduction_line.invoice_reduction_line_line_fk",
+        "e|fk|public.invoice_reduction_line.invoice_reduction_line_line_fk",
+        "n|con|public.invoice_reduction_line.invoice_reduction_line_line_fk"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_reduction_line",
+        "n|sch|public",
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_reduction_line.tenant_id",
+        "n|col|public.invoice_reduction_line.invoice_line_id",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.id",
+        "e|uniqueness|public.invoice_line.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_allocation"
+      ],
+      "writes": [
+        "s|fk|public.payment_allocation.payment_allocation_doctor_fk",
+        "n|fk|public.payment_allocation.payment_allocation_doctor_fk",
+        "e|fk|public.payment_allocation.payment_allocation_doctor_fk",
+        "n|con|public.payment_allocation.payment_allocation_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.payment_allocation.tenant_id",
+        "n|col|public.payment_allocation.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_allocation"
+      ],
+      "writes": [
+        "s|fk|public.payment_allocation.payment_allocation_reduction_fk",
+        "n|fk|public.payment_allocation.payment_allocation_reduction_fk",
+        "e|fk|public.payment_allocation.payment_allocation_reduction_fk",
+        "n|con|public.payment_allocation.payment_allocation_reduction_fk"
+      ],
+      "reads": [
+        "n|tbl|public.payment_allocation",
+        "n|sch|public",
+        "n|tbl|public.invoice_reduction",
+        "n|sch|public",
+        "n|col|public.payment_allocation.tenant_id",
+        "n|col|public.payment_allocation.invoice_id",
+        "n|col|public.payment_allocation.reduction_id",
+        "n|col|public.invoice_reduction.tenant_id",
+        "n|col|public.invoice_reduction.invoice_id",
+        "n|col|public.invoice_reduction.id",
+        "e|uniqueness|public.invoice_reduction.id.invoice_id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|fk|public.dental_charge.dental_charge_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_charge.dental_charge_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_charge.dental_charge_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_charge.dental_charge_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|fk|public.dental_charge.dental_charge_plan_item_fk",
+        "n|fk|public.dental_charge.dental_charge_plan_item_fk",
+        "e|fk|public.dental_charge.dental_charge_plan_item_fk",
+        "n|con|public.dental_charge.dental_charge_plan_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|tbl|public.dental_plan_item",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.plan_item_id",
+        "n|col|public.dental_plan_item.tenant_id",
+        "n|col|public.dental_plan_item.id",
+        "e|uniqueness|public.dental_plan_item.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|fk|public.dental_charge.dental_charge_done_fk",
+        "n|fk|public.dental_charge.dental_charge_done_fk",
+        "e|fk|public.dental_charge.dental_charge_done_fk",
+        "n|con|public.dental_charge.dental_charge_done_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.done_id",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.id",
+        "e|uniqueness|public.dental_done.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|fk|public.dental_charge.dental_charge_invoice_fk",
+        "n|fk|public.dental_charge.dental_charge_invoice_fk",
+        "e|fk|public.dental_charge.dental_charge_invoice_fk",
+        "n|con|public.dental_charge.dental_charge_invoice_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.invoice_id",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_charge"
+      ],
+      "writes": [
+        "s|fk|public.dental_charge.dental_charge_line_fk",
+        "n|fk|public.dental_charge.dental_charge_line_fk",
+        "e|fk|public.dental_charge.dental_charge_line_fk",
+        "n|con|public.dental_charge.dental_charge_line_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.line_id",
+        "n|col|public.invoice_line.tenant_id",
+        "n|col|public.invoice_line.id",
+        "e|uniqueness|public.invoice_line.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_done.dental_done_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_done.dental_done_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_done.dental_done_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_visit_fk",
+        "n|fk|public.dental_done.dental_done_visit_fk",
+        "e|fk|public.dental_done.dental_done_visit_fk",
+        "n|con|public.dental_done.dental_done_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_doctor_fk",
+        "n|fk|public.dental_done.dental_done_doctor_fk",
+        "e|fk|public.dental_done.dental_done_doctor_fk",
+        "n|con|public.dental_done.dental_done_doctor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.doctor_member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_plan_item_fk",
+        "n|fk|public.dental_done.dental_done_plan_item_fk",
+        "e|fk|public.dental_done.dental_done_plan_item_fk",
+        "n|con|public.dental_done.dental_done_plan_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.dental_plan_item",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.plan_item_id",
+        "n|col|public.dental_plan_item.tenant_id",
+        "n|col|public.dental_plan_item.id",
+        "e|uniqueness|public.dental_plan_item.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done"
+      ],
+      "writes": [
+        "s|fk|public.dental_done.dental_done_service_fk",
+        "n|fk|public.dental_done.dental_done_service_fk",
+        "e|fk|public.dental_done.dental_done_service_fk",
+        "n|con|public.dental_done.dental_done_service_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|tbl|public.service",
+        "n|sch|public",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.service_id",
+        "n|col|public.service.tenant_id",
+        "n|col|public.service.id",
+        "e|uniqueness|public.service.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done_record"
+      ],
+      "writes": [
+        "s|fk|public.dental_done_record.dental_done_record_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_done_record.dental_done_record_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_done_record.dental_done_record_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_done_record.dental_done_record_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done_record",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_done_record.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_done_record"
+      ],
+      "writes": [
+        "s|fk|public.dental_done_record.dental_done_record_done_fk",
+        "n|fk|public.dental_done_record.dental_done_record_done_fk",
+        "e|fk|public.dental_done_record.dental_done_record_done_fk",
+        "n|con|public.dental_done_record.dental_done_record_done_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_done_record",
+        "n|sch|public",
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_done_record.tenant_id",
+        "n|col|public.dental_done_record.done_id",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.id",
+        "e|uniqueness|public.dental_done.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_review"
+      ],
+      "writes": [
+        "s|fk|public.dental_review.dental_review_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_review.dental_review_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_review.dental_review_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_review.dental_review_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_review"
+      ],
+      "writes": [
+        "s|fk|public.dental_review.dental_review_branch_fk",
+        "n|fk|public.dental_review.dental_review_branch_fk",
+        "e|fk|public.dental_review.dental_review_branch_fk",
+        "n|con|public.dental_review.dental_review_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_review"
+      ],
+      "writes": [
+        "s|fk|public.dental_review.dental_review_done_fk",
+        "n|fk|public.dental_review.dental_review_done_fk",
+        "e|fk|public.dental_review.dental_review_done_fk",
+        "n|con|public.dental_review.dental_review_done_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|tbl|public.dental_done",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.done_id",
+        "n|col|public.dental_done.tenant_id",
+        "n|col|public.dental_done.id",
+        "e|uniqueness|public.dental_done.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_review"
+      ],
+      "writes": [
+        "s|fk|public.dental_review.dental_review_charge_fk",
+        "n|fk|public.dental_review.dental_review_charge_fk",
+        "e|fk|public.dental_review.dental_review_charge_fk",
+        "n|con|public.dental_review.dental_review_charge_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_review",
+        "n|sch|public",
+        "n|tbl|public.dental_charge",
+        "n|sch|public",
+        "n|col|public.dental_review.tenant_id",
+        "n|col|public.dental_review.charge_id",
+        "n|col|public.dental_charge.tenant_id",
+        "n|col|public.dental_charge.id",
+        "e|uniqueness|public.dental_charge.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|ck|public.invoice.invoice_reduced_check",
+        "n|ck|public.invoice.invoice_reduced_check",
+        "e|ck|public.invoice.invoice_reduced_check",
+        "n|con|public.invoice.invoice_reduced_check"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.reduced_minor",
+        "n|col|public.invoice.total_minor",
+        "n|col|public.invoice.state"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_line"
+      ],
+      "writes": [
+        "s|ck|public.invoice_line.invoice_line_treatment_check",
+        "n|ck|public.invoice_line.invoice_line_treatment_check",
+        "e|ck|public.invoice_line.invoice_line_treatment_check",
+        "n|con|public.invoice_line.invoice_line_treatment_check"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_line",
+        "n|sch|public",
+        "n|col|public.invoice_line.treatment",
+        "n|col|public.invoice_line.rate_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_statement_line"
+      ],
+      "writes": [
+        "s|ck|public.doctor_statement_line.doctor_statement_line_codes_check"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_statement_line",
+        "n|sch|public",
+        "n|col|public.doctor_statement_line.kind",
+        "n|col|public.doctor_statement_line.cause",
+        "n|col|public.doctor_statement_line.month",
+        "n|col|public.doctor_statement_line.own_currency",
+        "n|col|public.doctor_statement_line.position",
+        "e|col|public.doctor_statement_line.kind",
+        "e|col|public.doctor_statement_line.cause",
+        "e|col|public.doctor_statement_line.month",
+        "e|col|public.doctor_statement_line.own_currency",
+        "e|col|public.doctor_statement_line.position"
+      ],
+      "sqlHash": "f12d6a69f39f5424"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_plan_item"
+      ],
+      "writes": [
+        "s|ck|public.dental_plan_item.dental_plan_item_check"
+      ],
+      "reads": [
+        "n|tbl|public.dental_plan_item",
+        "n|sch|public",
+        "n|col|public.dental_plan_item.answer",
+        "n|col|public.dental_plan_item.phase",
+        "n|col|public.dental_plan_item.position",
+        "n|col|public.dental_plan_item.dropped_at",
+        "n|col|public.dental_plan_item.cancelled_at",
+        "e|col|public.dental_plan_item.answer",
+        "e|col|public.dental_plan_item.phase",
+        "e|col|public.dental_plan_item.position",
+        "e|col|public.dental_plan_item.done_on",
+        "e|col|public.dental_plan_item.dropped_at",
+        "e|col|public.dental_plan_item.cancelled_at"
+      ],
+      "sqlHash": "d7cb7f55714d419b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_line_doctor",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_reduction",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_reduction_line",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_charge",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_done",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_done_record",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_review",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "reduced_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "treatment",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "amount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "excess_as",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "excess_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "reduction_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "units",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "amount_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "base_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_allocation",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_allocation",
+        "name": "reduction_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "plan_item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "done_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "units",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "invoice_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "ended_how",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "part",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "doctor_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "done_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "plan_item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "service_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "units",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "teeth",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "how",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "undone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "done_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "record_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "planned",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "done",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "held",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "cause",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "done_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "charge_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "units",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "ended_how",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "ended_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_doctor_tenant_id_invoice_line_id_since_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "since",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_tenant_id_command_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "command_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_tenant_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_tenant_id_line_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_tenant_id_invoice_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_allocation",
+        "name": "payment_allocation_tenant_id_reduction_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "reduction_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"reduction_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_plan_item_id_live_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null and \"by\" <> 'extra'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_done_id_live_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "done_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null and \"by\" <> 'extra'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_line_id_live_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_plan_item_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_line_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_done_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "done_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_invoice_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_command_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "command_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_tenant_id_plan_item_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "plan_item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "dental_done_record_tenant_id_record_id_held_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"held\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_tenant_id_done_id_open_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "done_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_tenant_id_charge_id_open_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "charge_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_tenant_id_branch_id_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "opened_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_doctor_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_doctor_line_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_line",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_doctor_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_invoice_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_receipt_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "receipt",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_reduction_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id",
+          "reduction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_reduction",
+        "columnsTo": [
+          "tenant_id",
+          "invoice_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_line_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_line",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_allocation",
+        "name": "payment_allocation_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_allocation",
+        "name": "payment_allocation_reduction_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id",
+          "reduction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_reduction",
+        "columnsTo": [
+          "tenant_id",
+          "invoice_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_plan_item_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan_item",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_done_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "done_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_done",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_invoice_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_line_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice_line",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_doctor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "doctor_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_plan_item_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "plan_item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_plan_item",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_service_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "service_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "service",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "dental_done_record_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "dental_done_record_done_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "done_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_done",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_done_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "done_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_done",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_charge_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "charge_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "dental_charge",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line_doctor",
+        "name": "invoice_line_doctor_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "dental_done_record_pkey",
+        "columns": [
+          "tenant_id",
+          "done_id",
+          "record_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_tenant_id_invoice_id_number_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_tenant_id_invoice_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "invoice_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_reduction_id_line_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "reduction_id",
+          "invoice_line_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_tenant_id_command_id_part_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "command_id",
+          "part"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_reduced_check",
+        "value": "\"reduced_minor\" between 0 and \"total_minor\" and (\"reduced_minor\" = 0 or \"state\" not in ('draft', 'voided'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_line",
+        "name": "invoice_line_treatment_check",
+        "value": "\"treatment\" is null or (\"treatment\" in ('plan', 'chair') and \"rate_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_check",
+        "value": "\"number\" >= 1 and \"amount_minor\" >= 0 and char_length(\"reason\") between 1 and 500 and \"reason\" = btrim(\"reason\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction",
+        "name": "invoice_reduction_excess_check",
+        "value": "num_nulls(\"excess_as\", \"excess_minor\", \"receipt_id\") in (0, 3) and (\"excess_as\" is null or (\"excess_as\" in ('refund', 'credit') and \"excess_minor\" > 0))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_reduction_line",
+        "name": "invoice_reduction_line_check",
+        "value": "\"units\" between 1 and 99 and \"amount_minor\" >= 0 and (\"base_minor\" is null or \"base_minor\" >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_check",
+        "value": "\"by\" in ('visit', 'agreement', 'extra') and \"units\" between 1 and 99 and (\"ended_at\" is null) = (\"ended_how\" is null) and (\"ended_how\" is null or \"ended_how\" in ('undone', 'voided', 'reduced'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_line_check",
+        "value": "(\"line_id\" is null) = (\"ended_how\" is not distinct from 'undone')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_charge",
+        "name": "dental_charge_by_check",
+        "value": "case \"by\" when 'agreement' then \"plan_item_id\" is not null and \"done_id\" is null else \"done_id\" is not null end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done",
+        "name": "dental_done_check",
+        "value": "\"part\" between 0 and 99 and \"units\" between 1 and 99 and cardinality(\"teeth\") <= 52 and \"how\" in ('added', 'in_agreement', 'free', 'waits_for_price', 'waits_for_review')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_done_record",
+        "name": "dental_done_record_check",
+        "value": "\"held\" or not \"done\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_check",
+        "value": "\"cause\" in ('not_charged', 'not_done', 'impossible', 'no_price') and \"units\" between 1 and 99 and case when \"cause\" in ('not_charged', 'no_price') then \"done_id\" is not null and \"charge_id\" is null else \"charge_id\" is not null and \"done_id\" is null end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_review",
+        "name": "dental_review_ended_check",
+        "value": "num_nulls(\"ended_at\", \"ended_how\", \"ended_by\") in (0, 3) and (\"ended_how\" is null or \"ended_how\" in ('charge', 'reduce', 'leave', 'gone')) and (\"reason\" is not null) = (\"ended_how\" is not null and \"ended_how\" in ('reduce', 'leave')) and (\"reason\" is null or (char_length(\"reason\") between 1 and 500 and \"reason\" = btrim(\"reason\")))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"invoice_tenant_id_appointment_id_draft_key\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "currency",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"invoice_tenant_id_visit_id_draft_key\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "currency",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"doctor_statement_line\",\"doctor_statement_line_codes_check\"]",
+      "set": {
+        "value": "\"kind\" in ('line', 'adjustment') and (\"kind\" = 'adjustment') = (\"cause\" is not null) and (\"cause\" is null or \"cause\" in ('refund', 'late_receipt', 'lab_cost', 'reduction')) and \"month\" ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$' and \"own_currency\" in ('SYP', 'TRY', 'USD') and \"position\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"dental_plan_item\",\"dental_plan_item_check\"]",
+      "set": {
+        "value": "\"answer\" in ('yes', 'no', 'open') and \"phase\" between 0 and 9 and \"position\" >= 0 and (\"dropped_at\" is null or (\"answer\" <> 'yes' and \"cancelled_at\" is null))"
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // on the client, except what a person typed (a note's text, a name, reception's reason).
 import { z } from 'zod';
 import { AppointmentStatus } from './appointment-status.ts';
-import { Money } from './money-shapes.ts';
+import { Money, OverdueAmount } from './money-shapes.ts';
 import { Sex } from './patient-card.ts';
 import { CalendarDate } from './patient-input.ts';
 
@@ -98,6 +98,8 @@ export const PatientHead = z
     age: ClinicalAge,
     ageBand: AgeBand,
     mergedInto: MergedInto.nullable(),
+    /** Installments past their day, by currency; only in the chart and the visit, and with `billing.view`. */
+    overdue: z.array(OverdueAmount).optional(),
   })
   .meta({ id: 'PatientHead' });
 export type PatientHead = z.infer<typeof PatientHead>;

@@ -81,6 +81,8 @@ const _$PlanActionEnumMap = {
   PlanAction.send: 'send',
   PlanAction.stop: 'stop',
   PlanAction.takeOver: 'take_over',
+  PlanAction.agree: 'agree',
+  PlanAction.reduce: 'reduce',
 };
 
 const _$DiscountReasonCodeEnumMap = {

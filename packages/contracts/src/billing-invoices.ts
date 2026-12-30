@@ -102,6 +102,11 @@ export const InvoiceLine = z
     doctorMemberId: z.uuid(),
     /** The doctor who added it in the visit (A-07-06); null otherwise. */
     addedByMemberId: z.uuid().nullable(),
+    /**
+     * Done on the teeth or in an agreement (B-02-07): its service, count, price and currency are not
+     * the drawer's to change, nor its discount when it is a plan's (409 `line_of_plan`).
+     */
+    treatment: z.enum(['plan', 'chair']).meta({ id: 'LineTreatment' }).nullable(),
   })
   .meta({ id: 'InvoiceLine' });
 export type InvoiceLine = z.infer<typeof InvoiceLine>;
@@ -117,6 +122,36 @@ export const Equivalents = z
   .meta({ id: 'Equivalents' });
 export type Equivalents = z.infer<typeof Equivalents>;
 
+/** What a reduction does with more paid than is left to owe: back to the patient, or their credit. */
+export const ExcessAs = z.enum(['refund', 'credit']).meta({ id: 'ExcessAs' });
+export type ExcessAs = z.infer<typeof ExcessAs>;
+export const InvoiceReductionLine = z
+  .object({ lineId: z.uuid(), units: z.int().min(1), amount: Money })
+  .meta({ id: 'InvoiceReductionLine' });
+/**
+ * «تخفيض الفاتورة» (spec B-02b criterion 17; B-02-07): treatments of a plan that were not done, taken
+ * off an issued invoice, which keeps its number, date and payments. Never changed after.
+ */
+export const InvoiceReduction = z
+  .object({
+    id: z.uuid(),
+    invoiceId: z.uuid(),
+    /** 1, 2, … of its invoice. */
+    number: z.int().min(1),
+    at: z.iso.datetime(),
+    byName: z.string().nullable(),
+    reason: z.string(),
+    lines: z.array(InvoiceReductionLine),
+    total: Money,
+    /** What had been paid above what was left to owe; null: nothing. */
+    excess: z
+      .object({ as: ExcessAs, amount: Money, receiptId: z.uuid() })
+      .meta({ id: 'InvoiceReductionExcess' })
+      .nullable(),
+  })
+  .meta({ id: 'InvoiceReduction' });
+export type InvoiceReduction = z.infer<typeof InvoiceReduction>;
+
 export const InvoiceTotals = z
   .object({
     /** The lines before any discount. */
@@ -125,6 +160,7 @@ export const InvoiceTotals = z
     discount: Money,
     total: Money,
     paid: Money,
+    /** What is owed: the total less its reductions, less what was paid. */
     balance: Money,
     /** The total in the base currency at the receive rate; null without a rate. */
     baseTotal: Money.nullable(),
@@ -210,6 +246,12 @@ export const Invoice = z
     /** The installment plan (A-06-07), or null. */
     plan: Plan.nullable(),
     voided: InvoiceVoided.nullable(),
+    /** Oldest first. */
+    reductions: z.array(InvoiceReduction),
+    /** The total less the reductions. */
+    due: Money,
+    /** The dental plan its treatments are of; null: none, or of several. */
+    planName: z.string().nullable(),
     /** The invoice this draft replaces, when opened by a void. */
     replacesId: z.uuid().nullable(),
     openBalanceElsewhere: z.array(OpenInvoiceRef),
@@ -293,6 +335,8 @@ export const InvoicePrint = z
     doctor: InvoiceDoctor,
     lines: z.array(InvoicePrintLine),
     totals: InvoiceTotals,
+    /** What the reductions took off the total; null: nothing. */
+    reduced: Money.nullable(),
     equivalents: Equivalents,
     /** The schedule, with `?plan=true` (A-06-07, improvement 13); null otherwise. */
     plan: Plan.nullable(),

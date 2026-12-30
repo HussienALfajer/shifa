@@ -216,13 +216,16 @@ export class PlansBook {
     const { number, documentId, validUntil } = must(offer, 'an offer');
     const [last] = answers;
     return {
-      ...{ id: of.id, name: of.name, state: of.state, branchId: of.branchId, phases: of.phases },
+      ...{ id: of.id, version: of.version, name: of.name, state: of.state },
+      // Nothing is charged here: neither an agreement nor a stop with one is drawn yet (B-02-08).
+      ...{ branchId: of.branchId, phases: of.phases, allowed: [] },
       ...{ dentistName: dentist.name, dentistMemberId: dentist.active ? dentist.id : null },
       ...{ offerNumber: number, documentId, validUntil, answersVersion: of.answersVersion },
       answered: last ? { at: last.at, how: last.how, byName: last.byName } : null,
       items: items.map((i) => ({
         ...{ id: i.id, name: i.name, teeth: i.teeth, area: i.area, phase: i.phase },
         ...{ choice: i.choice, state: i.state, minutes: i.minutes, doneOn: i.doneOn },
+        ...{ charged: i.charged !== null, unaccepted: i.unaccepted },
         ...{ appointment: i.appointment, missedAt: this.missed.get(i.id) ?? null },
         ...(i.net === undefined ? {} : { net: i.net, before: beforeOf(i) }),
       })),

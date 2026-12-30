@@ -17,6 +17,7 @@ import {
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { patientOverdue } from '../billing/index.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
@@ -89,7 +90,10 @@ export class ChartService {
       const today = this.#today();
       const alerts = await alertsWith(tx, this.lists, chart.id, rows, today);
       return {
-        answer: { patient: headOf(chart, today), alerts },
+        answer: {
+          patient: headOf(chart, today, await patientOverdue(tx, who, chart.id, this.clock)),
+          alerts,
+        },
         row: recordViewRow(who, chart.id, 'alerts', requestId),
       };
     });

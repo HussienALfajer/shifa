@@ -16,6 +16,7 @@ import 'invoice_doctor.dart';
 import 'invoice_line.dart';
 import 'invoice_patient.dart';
 import 'invoice_payment.dart';
+import 'invoice_reduction.dart';
 import 'invoice_state.dart';
 import 'invoice_totals.dart';
 import 'invoice_voided.dart';
@@ -225,6 +226,8 @@ class OfflineChangeDataSealedInvoice extends OfflineChangeDataSealed
   @override
   final InvoiceDoctor doctor;
   @override
+  final Money due;
+  @override
   final Equivalents equivalents;
   @override
   final String id;
@@ -249,7 +252,11 @@ class OfflineChangeDataSealedInvoice extends OfflineChangeDataSealed
   @override
   final Plan? plan;
   @override
+  final String? planName;
+  @override
   final int? provisionalNumber;
+  @override
+  final List<InvoiceReduction> reductions;
   @override
   final String? replacesId;
   @override
@@ -270,6 +277,7 @@ class OfflineChangeDataSealedInvoice extends OfflineChangeDataSealed
     required this.discount,
     required this.discountReasonCode,
     required this.doctor,
+    required this.due,
     required this.equivalents,
     required this.id,
     required this.issuedAt,
@@ -282,7 +290,9 @@ class OfflineChangeDataSealedInvoice extends OfflineChangeDataSealed
     required this.patientCredit,
     required this.payments,
     required this.plan,
+    required this.planName,
     required this.provisionalNumber,
+    required this.reductions,
     required this.replacesId,
     required this.state,
     required this.totals,

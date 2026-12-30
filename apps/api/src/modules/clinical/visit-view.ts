@@ -9,6 +9,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { ReadAudit } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { entriesByAppointment, findAppointment, namesByUser } from '../appointments/index.ts';
+import { patientOverdue } from '../billing/index.ts';
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { addendaOf } from './addenda-store.ts';
 import { headOf } from './age.ts';
@@ -108,7 +109,7 @@ export async function visitView(
     !(await hasTeeth(tx, row.id));
   return {
     id: row.id,
-    patient: headOf(chart, today),
+    patient: headOf(chart, today, await patientOverdue(tx, who, chart.id, clock)),
     doctor: {
       memberId: row.doctorMemberId,
       name: doctor.name,

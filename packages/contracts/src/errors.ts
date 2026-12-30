@@ -28,6 +28,7 @@ import {
   PublicPageCheck,
   ReplyHandled,
   RequestHandled,
+  ReviewEnded,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
@@ -506,7 +507,7 @@ export const ErrorBody = z
     sessionId: z.uuid().optional(),
     /** The open sessions holding the currency: only with `currency_in_open_session` (gap 55). */
     sessionIds: z.array(z.uuid()).optional(),
-    /** The invoice that cannot be paid: only with `invoice_not_payable` (A-06-06). */
+    /** The invoice that cannot be paid: only with `invoice_not_payable` (A-06-06); the other draft: `draft_exists`. */
     invoiceId: z.uuid().optional(),
     /** Its state: only with `invoice_not_payable` (A-06-06). */
     state: InvoiceState.optional(),
@@ -516,7 +517,7 @@ export const ErrorBody = z
     currency: BillingCurrency.optional(),
     /** What may still be given back: only with `refund_exceeds_paid` (A-06-07, gap 22). */
     cap: RefundCap.optional(),
-    /** The plan's sum less what it must add up to: only with `plan_sum_mismatch` (A-06-07). */
+    /** The plan's sum less what it must add up to: with `plan_sum_mismatch` (A-06-07), `does_not_add_up`. */
     difference: Money.optional(),
     /** The stale sections as the server holds them: only with `stale_visit` (A-07-02). */
     conflicts: z.array(VisitConflict).optional(),
@@ -586,12 +587,14 @@ export const ErrorBody = z
     held: z.array(HeldRecord).optional(),
     /** Only with `record_changed` (B-02-02). */
     recordIds: z.array(z.uuid()).optional(),
-    /** With `record_ended`, `service_off`, `item_done` (B-02-02), `item_not_accepted`, `item_booked`. */
+    /** With `record_ended`, `service_off`, `item_done` (B-02-02), `item_not_accepted`, `item_booked`, `item_charged`. */
     itemIds: z.array(z.uuid()).optional(),
     /** The plan as the patient has it now: with a refused answer from the app (B-02-04). */
     planCopy: PlanCopy.optional(),
     /** Who followed it up: only with `already_handled` (B-02-04). */
     answerHandled: AnswerHandled.optional(),
+    /** How it was ended, and by whom: only with `ended` (B-02-07). */
+    reviewEnded: ReviewEnded.optional(),
     /** The plans whose accepted treatments hold the currency: only with `currency_in_use` (B-02-02). */
     plans: z.array(CurrencyPlan).optional(),
     /** The services saved since: only with `stale` on many prices (B-02-02). */

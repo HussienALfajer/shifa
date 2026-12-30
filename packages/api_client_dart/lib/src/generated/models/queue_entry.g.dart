@@ -53,6 +53,9 @@ QueueEntry _$QueueEntryFromJson(Map<String, dynamic> json) => QueueEntry(
   invoice: json['invoice'] == null
       ? null
       : QueueEntryInvoice.fromJson(json['invoice'] as Map<String, dynamic>),
+  invoices: (json['invoices'] as List<dynamic>?)
+      ?.map((e) => QueueEntryInvoice.fromJson(e as Map<String, dynamic>))
+      .toList(),
   similar: json['similar'] as bool?,
   visit: json['visit'] == null
       ? null
@@ -72,6 +75,7 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'expectedAt': instance.expectedAt?.toIso8601String(),
       'inRoomSince': instance.inRoomSince?.toIso8601String(),
       'invoice': ?instance.invoice,
+      'invoices': ?instance.invoices,
       'marks': instance.marks,
       'noShowAt': instance.noShowAt?.toIso8601String(),
       'noShowBy': instance.noShowBy,

@@ -10,6 +10,7 @@ import {
   commissionRule,
   doctorStatement,
   invoice,
+  invoiceLine,
   membership,
   paymentAllocation,
   receipt,
@@ -131,7 +132,7 @@ export async function earliestRuleDay(tx: Tx, d: DoctorRow): Promise<string> {
   return earliestOf(d.joinedAt, (await approvedMonths(tx, [d.memberId])).get(d.memberId) ?? null);
 }
 
-/** What was collected on the member's invoices since `joinedAt`, net of refunds, per currency. */
+/** What was collected for the member since `joinedAt`, net of refunds, per currency. */
 async function collectedSince(tx: Tx, memberId: string, joinedAt: string): Promise<Money[]> {
   const rows = await tx
     .select({
@@ -140,10 +141,11 @@ async function collectedSince(tx: Tx, memberId: string, joinedAt: string): Promi
     })
     .from(paymentAllocation)
     .innerJoin(invoice, eq(invoice.id, paymentAllocation.invoiceId))
+    .innerJoin(invoiceLine, eq(invoiceLine.id, paymentAllocation.invoiceLineId))
     .innerJoin(receipt, eq(receipt.id, paymentAllocation.receiptId))
     .where(
       and(
-        eq(invoice.doctorMemberId, memberId),
+        sql`coalesce(${paymentAllocation.doctorMemberId}, ${invoiceLine.doctorMemberId}) = ${memberId}`,
         gte(receipt.createdAt, dayBounds(joinedAt, COMMISSION_ZONE).start),
       ),
     )

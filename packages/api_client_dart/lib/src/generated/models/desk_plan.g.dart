@@ -7,6 +7,9 @@ part of 'desk_plan.dart';
 // **************************************************************************
 
 DeskPlan _$DeskPlanFromJson(Map<String, dynamic> json) => DeskPlan(
+  allowed: (json['allowed'] as List<dynamic>)
+      .map((e) => $enumDecode(_$PlanActionEnumMap, e))
+      .toList(),
   answered: json['answered'] == null
       ? null
       : DeskAnswer.fromJson(json['answered'] as Map<String, dynamic>),
@@ -26,12 +29,14 @@ DeskPlan _$DeskPlanFromJson(Map<String, dynamic> json) => DeskPlan(
       .toList(),
   state: $enumDecode(_$PlanStateEnumMap, json['state']),
   validUntil: json['validUntil'] as String,
+  version: (json['version'] as num).toInt(),
   totals: (json['totals'] as List<dynamic>?)
       ?.map((e) => PlanTotal.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
 
 Map<String, dynamic> _$DeskPlanToJson(DeskPlan instance) => <String, dynamic>{
+  'allowed': instance.allowed,
   'answered': instance.answered,
   'answersVersion': instance.answersVersion,
   'branchId': instance.branchId,
@@ -46,6 +51,18 @@ Map<String, dynamic> _$DeskPlanToJson(DeskPlan instance) => <String, dynamic>{
   'state': instance.state,
   'totals': ?instance.totals,
   'validUntil': instance.validUntil,
+  'version': instance.version,
+};
+
+const _$PlanActionEnumMap = {
+  PlanAction.write: 'write',
+  PlanAction.offer: 'offer',
+  PlanAction.answer: 'answer',
+  PlanAction.send: 'send',
+  PlanAction.stop: 'stop',
+  PlanAction.takeOver: 'take_over',
+  PlanAction.agree: 'agree',
+  PlanAction.reduce: 'reduce',
 };
 
 const _$PlanStateEnumMap = {

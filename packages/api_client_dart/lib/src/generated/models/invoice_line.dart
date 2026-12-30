@@ -8,6 +8,7 @@ import 'invoice_discount.dart';
 import 'invoice_line_converted.dart';
 import 'invoice_line_source.dart';
 import 'line_price_source.dart';
+import 'line_treatment.dart';
 import 'money.dart';
 
 part 'invoice_line.g.dart';
@@ -27,6 +28,7 @@ class InvoiceLine {
     required this.serviceId,
     required this.source,
     required this.total,
+    required this.treatment,
     required this.unitPrice,
   });
 
@@ -49,6 +51,8 @@ class InvoiceLine {
   final String serviceId;
   final InvoiceLineSource source;
   final Money total;
+  @JsonKey(includeIfNull: true)
+  final LineTreatment? treatment;
   final Money unitPrice;
 
   Map<String, Object?> toJson() => _$InvoiceLineToJson(this);

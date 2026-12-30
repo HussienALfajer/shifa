@@ -29,7 +29,11 @@ enum ToothRefusalCode {
   @JsonValue('command_id_taken')
   commandIdTaken('command_id_taken'),
   @JsonValue('unknown_diagnosis')
-  unknownDiagnosis('unknown_diagnosis');
+  unknownDiagnosis('unknown_diagnosis'),
+  @JsonValue('needs_charge')
+  needsCharge('needs_charge'),
+  @JsonValue('needs_consent_answer')
+  needsConsentAnswer('needs_consent_answer');
 
   const ToothRefusalCode(this.json);
 

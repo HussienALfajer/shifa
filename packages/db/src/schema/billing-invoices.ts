@@ -1,19 +1,23 @@
 // Invoices (spec A-06 criteria 11–14, 35–38; slice A-06-04b). Tenant tables: tenant_id leads every
 // key and index, ENABLE + FORCE RLS with the tenant policy (custom migration), an isolation case
 // each. Money is bigint minor units, rates NUMERIC; never a float.
-// * invoice: one chart, branch and doctor, optionally an appointment (one open draft per
-//   appointment). Its currency is its first line's; totals are stored in it with the base total at
+// * invoice: one chart, branch and doctor, optionally an appointment (or a visit). Its currency is its first line's; totals are stored in it with the base total at
 //   the receive rate (null without a rate). `number` comes at issue from invoice_counter (one clinic
 //   sequence per year, never reused); `provisional_number` is the number a reception device gave it
 //   offline, with that device (A-06-08; unique per device). Voided with a reason,
 //   never deleted (no DELETE grant); `replaced_by_id` names the draft a void opened. `paid_minor`
 //   and `currency_lock` are written by A-06-06 and A-06-07. `version` is the drawer's
-//   `expectVersion`.
+//   `expectVersion`. One open draft per appointment, visit and currency (B-02b criterion 3).
+//   `reduced_minor` is what its reductions took off (billing-receipts.ts): it owes
+//   `total_minor - reduced_minor`; only a reduction written with it raises it.
 // * invoice_line: a line with its price kept from when it was added (criterion 51), its discount,
 //   the receive rate it was converted at (`rate_id`, `rate`) and its lab cost (gap 61). A draft's
 //   lines are replaced freely; an issued invoice's lines change only in their lab cost (the API
 //   enforces it). A line a doctor added in their visit (A-07-06) has the source `visit` and names
-//   them.
+//   them. `treatment`: done on the teeth or in an agreement of a dental plan (B-02-07); the drawer
+//   neither changes nor removes it, and the invoice's own discount never reaches a `plan` one.
+// * invoice_line_doctor: from when what is collected on a line counts for another dentist than the
+//   line's (B-02b criterion 14). Append-only.
 // * invoice_counter: the last number of a clinic's year. Updated in place, never deleted.
 // * billing_command: each `commandId` a billing write was made with, so a repeat answers the same
 //   invoice and another write's id is refused (contract, "One service for online and offline").
@@ -66,6 +70,8 @@ export const VOID_REASON_CODES = [
   'other',
 ] as const;
 export const LINE_SOURCES = ['appointment_type', 'price_list', 'frequent', 'visit'] as const;
+/** Of a dental plan, or of the price list (B-02-07). */
+export const LINE_TREATMENTS = ['plan', 'chair'] as const;
 export const PRICE_SOURCES = ['branch', 'clinic'] as const;
 export const CURRENCY_LOCKS = ['payment', 'deposit'] as const;
 export const BILLING_COMMAND_KINDS = [
@@ -127,6 +133,8 @@ export const invoice = pgTable(
     discountMinor: minor('discount_minor').notNull().default(0n),
     totalMinor: minor('total_minor').notNull().default(0n),
     paidMinor: minor('paid_minor').notNull().default(0n),
+    /** What its reductions took off the total (B-02-07). */
+    reducedMinor: minor('reduced_minor').notNull().default(0n),
     baseCurrency: text('base_currency').$type<BillingCurrency>().notNull(),
     baseTotalMinor: minor('base_total_minor'),
     /** The receive rate of the invoice's currency the base total used (null: the base itself, or none). */
@@ -151,7 +159,7 @@ export const invoice = pgTable(
     primaryKey({ name: 'invoice_pkey', columns: [t.tenantId, t.id] }),
     unique('invoice_tenant_id_number_key').on(t.tenantId, t.numberYear, t.number),
     uniqueIndex('invoice_tenant_id_appointment_id_draft_key')
-      .on(t.tenantId, t.appointmentId)
+      .on(t.tenantId, t.appointmentId, t.currency)
       .where(sql`${t.state} = 'draft' and ${t.appointmentId} is not null`),
     index('invoice_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
     index('invoice_tenant_id_branch_id_created_at_idx').on(t.tenantId, t.branchId, t.createdAt),
@@ -164,7 +172,7 @@ export const invoice = pgTable(
       .where(sql`${t.voidedAt} is not null`),
     index('invoice_tenant_id_appointment_id_idx').on(t.tenantId, t.appointmentId),
     uniqueIndex('invoice_tenant_id_visit_id_draft_key')
-      .on(t.tenantId, t.visitId)
+      .on(t.tenantId, t.visitId, t.currency)
       .where(sql`${t.state} = 'draft' and ${t.visitId} is not null`),
     index('invoice_tenant_id_visit_id_idx').on(t.tenantId, t.visitId),
     uniqueIndex('invoice_tenant_id_provisional_key')
@@ -248,6 +256,10 @@ export const invoice = pgTable(
       'invoice_void_check',
       sql`(${t.state} = 'voided') = (${t.voidedAt} is not null) and (${t.voidedAt} is null) = (${t.voidedBy} is null) and (${t.voidedAt} is null) = (${t.voidReasonCode} is null) and (${t.voidReasonCode} is null or ${t.voidReasonCode} in (${words(VOID_REASON_CODES)})) and (${t.voidNote} is null or char_length(${t.voidNote}) between 1 and 200)`,
     ),
+    check(
+      'invoice_reduced_check',
+      sql`${t.reducedMinor} between 0 and ${t.totalMinor} and (${t.reducedMinor} = 0 or ${t.state} not in ('draft', 'voided'))`,
+    ),
     check('invoice_version_check', sql`${t.version} >= 0`),
   ],
 );
@@ -279,6 +291,7 @@ export const invoiceLine = pgTable(
     doctorMemberId: uuid('doctor_member_id').notNull(),
     /** The doctor who added it in the visit (A-07-06); null for reception's lines. */
     addedByMemberId: uuid('added_by_member_id'),
+    treatment: text('treatment').$type<(typeof LINE_TREATMENTS)[number]>(),
     createdAt: createdAt(),
   },
   (t) => [
@@ -330,7 +343,42 @@ export const invoiceLine = pgTable(
       'invoice_line_rate_check',
       sql`(${t.rateId} is null) = (${t.rate} is null) and (${t.rate} is null or ${t.rate} > 0)`,
     ),
+    check(
+      'invoice_line_treatment_check',
+      sql`${t.treatment} is null or (${t.treatment} in (${words(LINE_TREATMENTS)}) and ${t.rateId} is null)`,
+    ),
     check('invoice_line_name_check', sql`char_length(${t.name}) between 1 and 60`),
+  ],
+);
+
+export const invoiceLineDoctor = pgTable(
+  'invoice_line_doctor',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
+    invoiceLineId: uuid('invoice_line_id').notNull(),
+    doctorMemberId: uuid('doctor_member_id').notNull(),
+    since: at('since').notNull(),
+    /** A user id (audit actor; no foreign key). */
+    createdBy: uuid('created_by').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'invoice_line_doctor_pkey', columns: [t.tenantId, t.id] }),
+    index('invoice_line_doctor_tenant_id_invoice_line_id_since_idx').on(
+      t.tenantId,
+      t.invoiceLineId,
+      t.since,
+    ),
+    foreignKey({
+      name: 'invoice_line_doctor_line_fk',
+      columns: [t.tenantId, t.invoiceLineId],
+      foreignColumns: [invoiceLine.tenantId, invoiceLine.id],
+    }),
+    foreignKey({
+      name: 'invoice_line_doctor_doctor_fk',
+      columns: [t.tenantId, t.doctorMemberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
   ],
 );
 

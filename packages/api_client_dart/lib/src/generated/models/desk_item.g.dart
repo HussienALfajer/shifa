@@ -11,6 +11,7 @@ DeskItem _$DeskItemFromJson(Map<String, dynamic> json) => DeskItem(
       ? null
       : PlanItemBooking.fromJson(json['appointment'] as Map<String, dynamic>),
   area: $enumDecodeNullable(_$MouthAreaEnumMap, json['area']),
+  charged: json['charged'] as bool,
   choice: json['choice'] == null
       ? null
       : PlanChoice.fromJson(json['choice'] as Map<String, dynamic>),
@@ -26,6 +27,7 @@ DeskItem _$DeskItemFromJson(Map<String, dynamic> json) => DeskItem(
   teeth: (json['teeth'] as List<dynamic>)
       .map((e) => (e as num).toInt())
       .toList(),
+  unaccepted: json['unaccepted'] as bool,
   before: json['before'] == null
       ? null
       : Money.fromJson(json['before'] as Map<String, dynamic>),
@@ -38,6 +40,7 @@ Map<String, dynamic> _$DeskItemToJson(DeskItem instance) => <String, dynamic>{
   'appointment': instance.appointment,
   'area': instance.area,
   'before': ?instance.before,
+  'charged': instance.charged,
   'choice': instance.choice,
   'doneOn': instance.doneOn,
   'id': instance.id,
@@ -48,6 +51,7 @@ Map<String, dynamic> _$DeskItemToJson(DeskItem instance) => <String, dynamic>{
   'phase': instance.phase,
   'state': instance.state,
   'teeth': instance.teeth,
+  'unaccepted': instance.unaccepted,
 };
 
 const _$MouthAreaEnumMap = {

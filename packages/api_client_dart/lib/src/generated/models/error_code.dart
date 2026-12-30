@@ -585,6 +585,20 @@ enum ErrorCode {
   itemBooked('item_booked'),
   @JsonValue('already_handled')
   alreadyHandled('already_handled'),
+  @JsonValue('item_charged')
+  itemCharged('item_charged'),
+  @JsonValue('line_of_plan')
+  lineOfPlan('line_of_plan'),
+  @JsonValue('has_reductions')
+  hasReductions('has_reductions'),
+  @JsonValue('draft_exists')
+  draftExists('draft_exists'),
+  @JsonValue('refund_forbidden')
+  refundForbidden('refund_forbidden'),
+  @JsonValue('does_not_add_up')
+  doesNotAddUp('does_not_add_up'),
+  @JsonValue('ended')
+  ended('ended'),
   @JsonValue('currency_in_use')
   currencyInUse('currency_in_use'),
   @JsonValue('session_ended')

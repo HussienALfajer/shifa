@@ -16,6 +16,9 @@ PatientHead _$PatientHeadFromJson(Map<String, dynamic> json) => PatientHead(
       ? null
       : MergedInto.fromJson(json['mergedInto'] as Map<String, dynamic>),
   sex: $enumDecode(_$SexEnumMap, json['sex']),
+  overdue: (json['overdue'] as List<dynamic>?)
+      ?.map((e) => OverdueAmount.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$PatientHeadToJson(PatientHead instance) =>
@@ -26,6 +29,7 @@ Map<String, dynamic> _$PatientHeadToJson(PatientHead instance) =>
       'fileNumber': instance.fileNumber,
       'id': instance.id,
       'mergedInto': instance.mergedInto,
+      'overdue': ?instance.overdue,
       'sex': instance.sex,
     };
 

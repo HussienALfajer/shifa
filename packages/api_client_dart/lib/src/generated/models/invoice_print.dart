@@ -10,6 +10,7 @@ import 'invoice_patient.dart';
 import 'invoice_print_line.dart';
 import 'invoice_state.dart';
 import 'invoice_totals.dart';
+import 'money.dart';
 import 'plan.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
@@ -33,6 +34,7 @@ class InvoicePrint {
     required this.plan,
     required this.provisionalNumber,
     required this.ratesFooter,
+    required this.reduced,
     required this.state,
     required this.sypDisplay,
     required this.timeZone,
@@ -60,6 +62,8 @@ class InvoicePrint {
   @JsonKey(includeIfNull: true)
   final int? provisionalNumber;
   final List<RatesFooterItem> ratesFooter;
+  @JsonKey(includeIfNull: true)
+  final Money? reduced;
   final InvoiceState state;
   final bool sypDisplay;
   final String timeZone;

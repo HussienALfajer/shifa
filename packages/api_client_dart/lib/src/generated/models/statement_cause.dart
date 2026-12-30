@@ -11,7 +11,9 @@ enum StatementCause {
   @JsonValue('late_receipt')
   lateReceipt('late_receipt'),
   @JsonValue('lab_cost')
-  labCost('lab_cost');
+  labCost('lab_cost'),
+  @JsonValue('reduction')
+  reduction('reduction');
 
   const StatementCause(this.json);
 

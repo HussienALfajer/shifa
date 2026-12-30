@@ -111,6 +111,7 @@ function linesHtml({ lines, ladder }: Statement): string {
 const CAUSE = {
   refund: 'استرداد',
   late_receipt: 'إيصال متأخر',
+  reduction: 'تخفيض فاتورة',
   lab_cost: 'تكلفة مخبر',
 } as const;
 

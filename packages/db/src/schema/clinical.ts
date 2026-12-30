@@ -300,6 +300,21 @@ export interface ClinicalCommandResult {
     readonly teeth?: readonly number[];
     readonly recordIds?: readonly string[];
   };
+  /** What its work was charged as (B-02-07); the first ones, where they would not fit. */
+  readonly charges?: readonly KeptToothCharge[];
+}
+/** As the contract's `AppliedToothCharge`, without its amount: that is read again. */
+export interface KeptToothCharge {
+  readonly how:
+    | 'added'
+    | 'in_agreement'
+    | 'free'
+    | 'waits_for_price'
+    | 'waits_for_review'
+    | 'line_removed';
+  readonly planItemId: string | null;
+  readonly invoiceId: string | null;
+  readonly lineId: string | null;
 }
 
 export const clinicalCommand = pgTable(

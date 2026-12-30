@@ -52,6 +52,26 @@ export async function visitOfAppointment(
   return row;
 }
 
+/** The branch of each of these visits. */
+export async function visitBranches(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: visit.id, branchId: visit.branchId })
+    .from(visit)
+    .where(inArray(visit.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, r.branchId]));
+}
+
+/** Whose chart each of these visits is in (visit id → chart id). */
+export async function visitCharts(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select({ id: visit.id, patientId: visit.patientId })
+    .from(visit)
+    .where(inArray(visit.id, [...new Set(ids)]));
+  return new Map(rows.map((r) => [r.id, r.patientId]));
+}
+
 /**
  * The visit locked until the transaction ends: its writes run one at a time. Decide on the row
  * answered, never on one read before: it may have moved to another doctor, been signed or merged.

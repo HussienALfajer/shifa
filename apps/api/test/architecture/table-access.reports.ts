@@ -16,6 +16,8 @@ export const REPORTS_OWNED: readonly string[] = [
 ];
 
 const REVENUE = 'read: «الإيراد والتحصيل» and its reconciliation (A-12 criteria 8 to 10)';
+const REDUCED =
+  'read: what a reduction takes off counts on its own day, and what it moves between lines for whom it is (B-02b criteria 21, 22)';
 const DEBTS = 'read: «الذمم» and «الأقساط» age what is owed now (A-12 criteria 11, 12)';
 const DRAWERS = 'read: «المصاريف» and «إغلاقات الصناديق» (A-12 criteria 13, 15)';
 const VISITS =
@@ -25,6 +27,8 @@ export const REPORTS_EXCEPTIONS: Readonly<Record<string, string>> = {
   branch: 'read: a report covers the reader’s branches, each by its own days (A-12 criteria 1, 6)',
   invoice: REVENUE,
   invoiceLine: REVENUE,
+  invoiceReduction: REDUCED,
+  invoiceReductionLine: REDUCED,
   receipt: REVENUE,
   receiptLine: REVENUE,
   receiptInvoice: REVENUE,

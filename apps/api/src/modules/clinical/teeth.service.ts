@@ -12,7 +12,7 @@ import type {
   WriteTeethRequest,
   WriteTeethResult,
 } from '@shifa/contracts';
-import { clinicalCommand, type Tx } from '@shifa/db';
+import { clinicalCommand, type KeptToothCharge, type Tx } from '@shifa/db';
 import { type Context, type Held, type Mouth, mouthOf, type Subject } from '@shifa/dental-chart';
 import { inArray, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
@@ -58,6 +58,7 @@ import {
   visitMarks,
 } from './teeth-store.ts';
 import { allRecords, authorsOf, type MouthFacts, mouthPart, orderOf } from './teeth-view.ts';
+import { TREATMENT_WORK_PORT, type TreatmentWorkPort } from './treatment-work-port.ts';
 import { type ClinicalWho, readable } from './visit-access.ts';
 import {
   auditVisit,
@@ -108,6 +109,7 @@ export class TeethService {
     @Inject(ClinicalHashKey) private readonly hashes: ClinicalHashKey,
     @Inject(DENTAL_DIAGNOSIS_LISTS) private readonly lists: DentalDiagnosisLists,
     @Inject(AttachmentViews) private readonly attachments: AttachmentViews,
+    @Inject(TREATMENT_WORK_PORT) private readonly work: TreatmentWorkPort,
   ) {}
 
   /** The mouth of the chart, with what the member may do in `visitId`, where that is of it. */
@@ -206,10 +208,13 @@ export class TeethService {
     const { day, today } = await daysOf(tx, row, this.clock);
     const age = ageOn(chart, today);
     const context: Context = { visit: { id, day }, today, by, newId: randomUUID };
-    // The device's clock is no part of what was asked.
+    // The device's clock is no part of what was asked, nor whether its screen can show a question:
+    // one whose answer was lost comes back from a queue, without it.
     const hashOf = (command: ToothCommand) =>
-      this.hashes.of([id, { ...command, deviceTime: undefined }]);
-    const { decided, events } = decideAll(mouthOf(before, age, merges), {
+      this.hashes.of([id, { ...command, deviceTime: undefined, ask: undefined }]);
+    const start = mouthOf(before, age, merges);
+    const work = await this.work.begin(tx, { who, requestId, row, day }, start);
+    const { decided, events } = decideAll(start, {
       commands,
       hashOf,
       held,
@@ -219,6 +224,7 @@ export class TeethService {
       isDraft: row.state === 'draft',
       context,
       picked: await pickedDiagnoses(tx, this.lists, commands),
+      work,
     });
     // After the chart's last event and its last merge, whatever this server's clock says.
     const last = Math.max(before.at(-1)?.writtenAt.getTime() ?? 0, lastAt?.getTime() ?? 0);
@@ -226,12 +232,13 @@ export class TeethService {
     const written = events.map((e): StoredEvent => ({ ...e, writtenBy: userId, writtenAt: at }));
     const actor = { tenantId, userId, requestId, at };
     await insertEvents(tx, tenantId, written);
+    const charged = await work.write(at);
     const sent = new Map(commands.map((c) => [c.commandId, c]));
     const kept = decided.filter(isKept).flatMap((d) => {
       const command = sent.get(d.commandId);
       if (!command) return [];
       const deviceTime = new Date(command.deviceTime);
-      const result = keptResult(hashOf(command), d);
+      const result = keptResult(hashOf(command), d, charged.get(d.commandId));
       const kind = 'teeth_write' as const;
       return [{ tenantId, id: d.commandId, kind, targetId: id, result, userId, deviceTime }];
     });
@@ -248,10 +255,11 @@ export class TeethService {
     const { shown, teeth, others } = partOf(mouth, decided, id);
     // Records the request did not write are read with it (criterion 28 of A-07).
     if (others) await writeView(tx, who, mouthViewRow(who, row.patientId, id, requestId));
+    const applied = decided.flatMap((d) =>
+      d.refused ? [] : [{ ...d, charges: charged.get(d.commandId) ?? d.charges ?? [] }],
+    );
     return {
-      applied: decided
-        .filter((d) => d.refused === null)
-        .map((d) => ({ commandId: d.commandId, teeth: [...d.teeth] })),
+      applied: await this.#charged(tx, who, row.branchId, applied),
       refused: decided.flatMap((d) => (d.refused ? [refusedView(d.commandId, d.refused)] : [])),
       mouth: mouthPart(mouth, facts, (r) => shown.has(r.id), teeth),
       visit: {
@@ -260,6 +268,25 @@ export class TeethService {
         writtenOn: written.length > 0 ? row.version : null,
       },
     };
+  }
+
+  /** What each did, with the amounts of its lines for who may see them. */
+  async #charged(
+    tx: Tx,
+    who: ClinicalWho,
+    branchId: string,
+    applied: readonly (Decided & { readonly charges: readonly KeptToothCharge[] })[],
+  ): Promise<WriteTeethResult['applied']> {
+    const sees = who.permissions.holdsIn(who.principal, 'billing.view', branchId);
+    const lines = applied.flatMap((d) => d.charges.flatMap((c) => c.lineId ?? []));
+    const amounts = sees ? await this.work.amounts(tx, lines) : null;
+    return applied.map((d) => ({
+      ...{ commandId: d.commandId, teeth: [...d.teeth], consent: null },
+      charges: d.charges.map((c) => ({
+        ...c,
+        ...(amounts && { amount: amounts.get(c.lineId ?? '') ?? null }),
+      })),
+    }));
   }
 
   /** The visit's new version, its audit row (ids and counts) and its signal. */
@@ -292,6 +319,7 @@ const refusedView = (commandId: string, refused: Refused) => ({
   tooth: refused.tooth ?? null,
   teeth: [...(refused.teeth ?? [])],
   recordIds: [...(refused.recordIds ?? [])],
+  ...(refused.treatments && { treatments: [...refused.treatments] }),
 });
 
 /**

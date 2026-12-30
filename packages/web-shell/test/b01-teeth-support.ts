@@ -180,7 +180,7 @@ export class FakeMouth {
     if (wrote) this.version += 1;
     return {
       applied: result.flatMap(({ commandId, teeth, refused }) =>
-        refused ? [] : [{ commandId, teeth }],
+        refused ? [] : [{ commandId, teeth, charges: [], consent: null }],
       ),
       refused: result.flatMap(({ commandId, refused }) =>
         refused

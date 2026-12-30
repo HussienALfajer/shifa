@@ -834,6 +834,7 @@
   "moveDeposit": "عربون",
   "moveRefund": "استرداد",
   "moveVoid": "إلغاء",
+  "moveReduction": "تخفيض فاتورة",
   "moveCredit": "من الرصيد",
   "moveMore": "عرض المزيد",
   "moveOpenInvoice": "فتح الفاتورة {number}",

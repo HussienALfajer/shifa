@@ -139,7 +139,8 @@ describe('a voided invoice opened again beside the doctor’s new draft', () => 
       const issued = parsed(await issueOf(w, draft));
       const [gone, added] = await Promise.all([
         voidOf(w, issued, { reopenWithLines: true }),
-        add(visitId, w.services.cleaning),
+        // Of its currency: one of another has a draft of its own (B-02b criterion 3).
+        add(visitId, w.services.visit),
       ]);
       const { replacement } = voided(gone);
       const { invoiceId } = serviced(added);

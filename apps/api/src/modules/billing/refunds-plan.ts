@@ -83,6 +83,8 @@ export interface RefundPlan {
   kept: { rounding: bigint; exchange: bigint };
   /** What the invoice's paid amount falls by. */
   paidDrop: bigint;
+  /** The lines it leaves, when they are said; else the last lines first. */
+  from?: readonly { readonly id: string; readonly amount: bigint }[];
 }
 
 interface Context {
@@ -93,7 +95,7 @@ interface Context {
 
 type Body = Pick<RefundPreviewRequest, 'receiptId' | 'invoiceId' | 'patientId' | 'to' | 'lines'>;
 
-function giveTable(m: BranchMoney): RateTable {
+export function giveTable(m: BranchMoney): RateTable {
   const rates: Partial<Record<Currency, { receive: string; give: string }>> = {};
   for (const [c, r] of Object.entries(m.rates) as [
     Currency,
@@ -104,7 +106,7 @@ function giveTable(m: BranchMoney): RateTable {
   return { base: m.base, rates };
 }
 
-const noRate = (currency: Currency): ApiError => {
+export const noRate = (currency: Currency): ApiError => {
   const error = new ApiError(409, 'no_rate_today');
   error.figures = { currency };
   return error;

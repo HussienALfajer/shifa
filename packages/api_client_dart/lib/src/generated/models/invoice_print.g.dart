@@ -32,6 +32,9 @@ InvoicePrint _$InvoicePrintFromJson(Map<String, dynamic> json) => InvoicePrint(
   ratesFooter: (json['ratesFooter'] as List<dynamic>)
       .map((e) => RatesFooterItem.fromJson(e as Map<String, dynamic>))
       .toList(),
+  reduced: json['reduced'] == null
+      ? null
+      : Money.fromJson(json['reduced'] as Map<String, dynamic>),
   state: $enumDecode(_$InvoiceStateEnumMap, json['state']),
   sypDisplay: json['sypDisplay'] as bool,
   timeZone: json['timeZone'] as String,
@@ -53,6 +56,7 @@ Map<String, dynamic> _$InvoicePrintToJson(InvoicePrint instance) =>
       'plan': instance.plan,
       'provisionalNumber': instance.provisionalNumber,
       'ratesFooter': instance.ratesFooter,
+      'reduced': instance.reduced,
       'state': instance.state,
       'sypDisplay': instance.sypDisplay,
       'timeZone': instance.timeZone,

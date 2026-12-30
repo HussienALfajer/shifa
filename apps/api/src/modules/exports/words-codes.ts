@@ -1,5 +1,7 @@
 // What each code in the archive means (spec A-12 criterion 36), by `table.column`. The codes are those
 // of the database's own checks: a test compares both, so a code without a meaning fails it.
+
+import { CHARGING_CODE_WORDS } from './words-charging.ts';
 import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
 import { CURRENCY, DISCOUNT, DISCOUNT_REASON } from './words-money.ts';
@@ -56,6 +58,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   ...APP_CODE_WORDS,
   ...TEETH_CODE_WORDS,
   ...PLAN_CODE_WORDS,
+  ...CHARGING_CODE_WORDS,
   ...ONLINE_CODE_WORDS,
   'visit_follow_up_plan.interval': { ...FOLLOW_UP, other: 'تاريخ اختاره الطبيب' },
   'appointment.status': {
@@ -160,6 +163,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     refund: 'ردّ مبلغ',
     late_receipt: 'إيصال وصل متأخراً',
     lab_cost: 'تغيّر كلفة المخبر',
+    reduction: 'تخفيض فاتورة',
   },
   'doctor_statement_line.own_currency': CURRENCY,
   'document_print.mark': { original: 'الأصل', copy: 'نسخة', cancelled: 'ملغاة' },

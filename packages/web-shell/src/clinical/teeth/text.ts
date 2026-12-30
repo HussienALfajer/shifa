@@ -286,7 +286,10 @@ export function whyWords(text: DentalText, refusal: AnyRefusal, on: readonly num
     case 'earlier_refused':
     case 'earlier_missing':
       return text('whyEarlier');
+    // The two that are asked back are only answered to a command that asks (B-02-08, B-02-10).
     case 'command_id_taken':
+    case 'needs_charge':
+    case 'needs_consent_answer':
     case 'stale_tooth':
     case 'unknown_diagnosis':
     case 'visit_signed':

@@ -29,6 +29,18 @@ export const DENTAL_PLAN_ERRORS = [
   'item_not_accepted',
   'item_booked',
   'already_handled',
+  // charging (B-02-07): a treatment that is on an invoice (with `itemIds`), and a line of a treatment,
+  // which the drawer does not change; an invoice with a reduction, which is not opened again; money
+  // back without `billing.refund`; an agreement that does not add up (with `difference`); a row of
+  // «حسابات تحتاج مراجعة» somebody ended (with `reviewEnded`)
+  'item_charged',
+  'line_of_plan',
+  'has_reductions',
+  // the visit has another draft in that currency (with `invoiceId`): one for each
+  'draft_exists',
+  'refund_forbidden',
+  'does_not_add_up',
+  'ended',
   // billing settings: a currency switched off that accepted treatments hold (with `plans`)
   'currency_in_use',
 ] as const;

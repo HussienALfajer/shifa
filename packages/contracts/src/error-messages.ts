@@ -302,5 +302,12 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   item_booked: 'The treatment has an appointment already',
   already_handled: 'Another member followed up this answer',
   currency_off: 'The branch does not take this currency any more',
+  item_charged: 'The treatment is on an invoice already',
+  line_of_plan: 'The line belongs to a treatment and is not changed here',
+  has_reductions: 'An invoice with a reduction is not opened again',
+  draft_exists: 'The visit has another draft in this currency',
+  refund_forbidden: 'You may not give money back',
+  does_not_add_up: 'The down payment and the installments do not add up',
+  ended: 'Another member ended this row',
   currency_in_use: 'Accepted treatments hold this currency',
 };

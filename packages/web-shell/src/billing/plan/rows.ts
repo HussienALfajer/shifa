@@ -44,9 +44,9 @@ export function startRows(inv: Invoice, today: string): PlanRow[] {
   const plan = inv.plan;
   if (plan !== null) {
     // Payments since the plan was made fill the down payment first: what was paid before it is
-    // the invoice's total less the plan's.
+    // what the invoice asks for less the plan's.
     const paidSince =
-      wireMinor(inv.totals.paid.minor) - (wireMinor(inv.totals.total.minor) - planTarget(inv));
+      wireMinor(inv.totals.paid.minor) - (wireMinor(inv.due.minor) - planTarget(inv));
     return [
       {
         key: key(),

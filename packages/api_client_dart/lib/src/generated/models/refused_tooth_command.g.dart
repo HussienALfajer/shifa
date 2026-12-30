@@ -16,6 +16,10 @@ RefusedToothCommand _$RefusedToothCommandFromJson(Map<String, dynamic> json) =>
           .toList(),
       teeth: json['teeth'] as List<dynamic>,
       tooth: (json['tooth'] as num?)?.toInt(),
+      consent: $enumDecodeNullable(_$ConsentStandingEnumMap, json['consent']),
+      treatments: (json['treatments'] as List<dynamic>?)
+          ?.map((e) => ToothChargeOption.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$RefusedToothCommandToJson(
@@ -23,10 +27,12 @@ Map<String, dynamic> _$RefusedToothCommandToJson(
 ) => <String, dynamic>{
   'code': instance.code,
   'commandId': instance.commandId,
+  'consent': ?instance.consent,
   'reason': instance.reason,
   'recordIds': instance.recordIds,
   'teeth': instance.teeth,
   'tooth': instance.tooth,
+  'treatments': ?instance.treatments,
 };
 
 const _$ToothRefusalCodeEnumMap = {
@@ -42,6 +48,8 @@ const _$ToothRefusalCodeEnumMap = {
   ToothRefusalCode.forbidden: 'forbidden',
   ToothRefusalCode.commandIdTaken: 'command_id_taken',
   ToothRefusalCode.unknownDiagnosis: 'unknown_diagnosis',
+  ToothRefusalCode.needsCharge: 'needs_charge',
+  ToothRefusalCode.needsConsentAnswer: 'needs_consent_answer',
 };
 
 const _$ToothImpossibleEnumMap = {
@@ -80,4 +88,11 @@ const _$ToothImpossibleEnumMap = {
   ToothImpossible.changedElsewhere: 'changed_elsewhere',
   ToothImpossible.recordedToothLost: 'recorded_tooth_lost',
   ToothImpossible.chartFull: 'chart_full',
+};
+
+const _$ConsentStandingEnumMap = {
+  ConsentStanding.none: 'none',
+  ConsentStanding.refused: 'refused',
+  ConsentStanding.withdrawn: 'withdrawn',
+  ConsentStanding.old: 'old',
 };

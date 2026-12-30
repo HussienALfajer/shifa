@@ -3,7 +3,7 @@
 import type { PaymentRequest, PaymentTender } from '@shifa/contracts';
 import type { PaymentResult } from '@shifa/money';
 import { invalid } from './invoices-writes.ts';
-import { type InvoicePart, netOfLines, type PlanInvoice } from './payment-rules.ts';
+import { type InvoicePart, netsLeft, type PlanInvoice } from './payment-rules.ts';
 
 type AllocationInput = NonNullable<PaymentRequest['allocation']>[number];
 
@@ -60,7 +60,7 @@ export function cashierAllocation(
     if (!plan || !line) throw invalid(path, 'allocation_line');
     const amount = BigInt(a.amount);
     const taken = (used.get(line.id) ?? 0n) + amount;
-    const owed = (netOfLines(plan).get(line.id) ?? 0n) - (plan.linePaid.get(line.id) ?? 0n);
+    const owed = (netsLeft(plan).get(line.id) ?? 0n) - (plan.linePaid.get(line.id) ?? 0n);
     if (taken > owed) throw invalid(path, 'allocation_line');
     used.set(line.id, taken);
     sums.set(plan.id, (sums.get(plan.id) ?? 0n) + amount);

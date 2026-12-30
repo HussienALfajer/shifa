@@ -1105,6 +1105,71 @@
         ],
         "type": "object"
       },
+      "AgreementPart": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "downPayment": {
+            "$ref": "#/components/schemas/AmountMinor"
+          },
+          "installments": {
+            "items": {
+              "$ref": "#/components/schemas/PlanInstallmentInput"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "downPayment",
+          "installments"
+        ],
+        "type": "object"
+      },
+      "AgreementRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "expectVersion": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "itemIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "perCurrency": {
+            "items": {
+              "$ref": "#/components/schemas/AgreementPart"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commandId",
+          "expectVersion",
+          "itemIds",
+          "perCurrency"
+        ],
+        "type": "object"
+      },
       "AlertChip": {
         "properties": {
           "detail": {
@@ -2152,12 +2217,88 @@
         ],
         "type": "object"
       },
+      "AppliedToothCharge": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "how": {
+            "$ref": "#/components/schemas/ToothChargeHow"
+          },
+          "invoiceId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lineId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planItemId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "how",
+          "planItemId",
+          "invoiceId",
+          "lineId"
+        ],
+        "type": "object"
+      },
       "AppliedToothCommand": {
         "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/AppliedToothCharge"
+            },
+            "type": "array"
+          },
           "commandId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentStanding"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "teeth": {
             "items": {
@@ -2176,7 +2317,9 @@
         },
         "required": [
           "commandId",
-          "teeth"
+          "teeth",
+          "charges",
+          "consent"
         ],
         "type": "object"
       },
@@ -10443,6 +10586,12 @@
         ],
         "type": "string"
       },
+      "ConsentAnswer": {
+        "enum": [
+          "went_on"
+        ],
+        "type": "string"
+      },
       "ConsentCode": {
         "properties": {
           "code": {
@@ -10483,6 +10632,15 @@
           "implant",
           "orthodontics",
           "whitening"
+        ],
+        "type": "string"
+      },
+      "ConsentStanding": {
+        "enum": [
+          "none",
+          "refused",
+          "withdrawn",
+          "old"
         ],
         "type": "string"
       },
@@ -12286,6 +12444,9 @@
               }
             ]
           },
+          "charged": {
+            "type": "boolean"
+          },
           "choice": {
             "anyOf": [
               {
@@ -12348,6 +12509,9 @@
               "$ref": "#/components/schemas/ToothNumber"
             },
             "type": "array"
+          },
+          "unaccepted": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -12361,12 +12525,20 @@
           "minutes",
           "appointment",
           "doneOn",
+          "unaccepted",
+          "charged",
           "missedAt"
         ],
         "type": "object"
       },
       "DeskPlan": {
         "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAction"
+            },
+            "type": "array"
+          },
           "answered": {
             "anyOf": [
               {
@@ -12442,10 +12614,16 @@
           "validUntil": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
             "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
           }
         },
         "required": [
           "id",
+          "version",
           "name",
           "state",
           "dentistName",
@@ -12457,7 +12635,8 @@
           "dentistMemberId",
           "validUntil",
           "phases",
-          "items"
+          "items",
+          "allowed"
         ],
         "type": "object"
       },
@@ -13962,6 +14141,50 @@
         ],
         "type": "object"
       },
+      "EndReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "excessAs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExcessAs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "how": {
+            "$ref": "#/components/schemas/ReviewAction"
+          },
+          "price": {
+            "$ref": "#/components/schemas/AmountMinor"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "how"
+        ],
+        "type": "object"
+      },
       "EndedBy": {
         "enum": [
           "patient",
@@ -14469,6 +14692,9 @@
           "requestHandled": {
             "$ref": "#/components/schemas/RequestHandled"
           },
+          "reviewEnded": {
+            "$ref": "#/components/schemas/ReviewEnded"
+          },
           "rows": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -14848,6 +15074,13 @@
           "item_not_accepted",
           "item_booked",
           "already_handled",
+          "item_charged",
+          "line_of_plan",
+          "has_reductions",
+          "draft_exists",
+          "refund_forbidden",
+          "does_not_add_up",
+          "ended",
           "currency_in_use",
           "session_ended",
           "app_too_old",
@@ -14938,6 +15171,13 @@
         "enum": [
           "upcoming",
           "past"
+        ],
+        "type": "string"
+      },
+      "ExcessAs": {
+        "enum": [
+          "refund",
+          "credit"
         ],
         "type": "string"
       },
@@ -18520,6 +18760,9 @@
           "doctor": {
             "$ref": "#/components/schemas/InvoiceDoctor"
           },
+          "due": {
+            "$ref": "#/components/schemas/Money"
+          },
           "equivalents": {
             "$ref": "#/components/schemas/Equivalents"
           },
@@ -18603,6 +18846,12 @@
               }
             ]
           },
+          "planName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "provisionalNumber": {
             "anyOf": [
               {
@@ -18614,6 +18863,12 @@
                 "type": "null"
               }
             ]
+          },
+          "reductions": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceReduction"
+            },
+            "type": "array"
           },
           "replacesId": {
             "anyOf": [
@@ -18669,6 +18924,9 @@
           "payments",
           "plan",
           "voided",
+          "reductions",
+          "due",
+          "planName",
           "replacesId",
           "openBalanceElsewhere",
           "patientCredit",
@@ -18812,6 +19070,16 @@
           "total": {
             "$ref": "#/components/schemas/Money"
           },
+          "treatment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineTreatment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "unitPrice": {
             "$ref": "#/components/schemas/Money"
           }
@@ -18829,7 +19097,8 @@
           "total",
           "labCost",
           "doctorMemberId",
-          "addedByMemberId"
+          "addedByMemberId",
+          "treatment"
         ],
         "type": "object"
       },
@@ -19065,6 +19334,16 @@
             },
             "type": "array"
           },
+          "reduced": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/InvoiceState"
           },
@@ -19091,6 +19370,7 @@
           "doctor",
           "lines",
           "totals",
+          "reduced",
           "equivalents",
           "plan",
           "ratesFooter",
@@ -19132,6 +19412,114 @@
           "quantity",
           "discount",
           "total"
+        ],
+        "type": "object"
+      },
+      "InvoiceReduction": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excess": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceReductionExcess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceReductionLine"
+            },
+            "type": "array"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceId",
+          "number",
+          "at",
+          "byName",
+          "reason",
+          "lines",
+          "total",
+          "excess"
+        ],
+        "type": "object"
+      },
+      "InvoiceReductionExcess": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "as": {
+            "$ref": "#/components/schemas/ExcessAs"
+          },
+          "receiptId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "as",
+          "amount",
+          "receiptId"
+        ],
+        "type": "object"
+      },
+      "InvoiceReductionLine": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lineId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "units": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lineId",
+          "units",
+          "amount"
         ],
         "type": "object"
       },
@@ -19820,6 +20208,13 @@
           "acknowledgement"
         ],
         "type": "object"
+      },
+      "LineTreatment": {
+        "enum": [
+          "plan",
+          "chair"
+        ],
+        "type": "string"
       },
       "LinkAppAttempt": {
         "additionalProperties": false,
@@ -26129,6 +26524,12 @@
               "null"
             ]
           },
+          "planName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/InvoiceState"
           },
@@ -26143,7 +26544,8 @@
           "doctor",
           "total",
           "balance",
-          "state"
+          "state",
+          "planName"
         ],
         "type": "object"
       },
@@ -26531,6 +26933,22 @@
           "branchId",
           "branchName",
           "shifts"
+        ],
+        "type": "object"
+      },
+      "OverdueAmount": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "since": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "since"
         ],
         "type": "object"
       },
@@ -29054,6 +29472,12 @@
               }
             ]
           },
+          "overdue": {
+            "items": {
+              "$ref": "#/components/schemas/OverdueAmount"
+            },
+            "type": "array"
+          },
           "sex": {
             "$ref": "#/components/schemas/Sex"
           }
@@ -29597,7 +30021,8 @@
           "deposit",
           "refund",
           "void",
-          "credit_applied"
+          "credit_applied",
+          "reduction"
         ],
         "type": "string"
       },
@@ -31463,6 +31888,79 @@
         ],
         "type": "object"
       },
+      "PlanAccount": {
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/PlanInvoice"
+            },
+            "type": "array"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAccountPart"
+            },
+            "type": "array"
+          },
+          "planId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "parts",
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "PlanAccountPart": {
+        "properties": {
+          "agreed": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "done": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "invoiced": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "overdue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverdueAmount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "prepaid": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "currency",
+          "agreed",
+          "done",
+          "invoiced",
+          "paid",
+          "left",
+          "prepaid",
+          "overdue"
+        ],
+        "type": "object"
+      },
       "PlanAction": {
         "enum": [
           "write",
@@ -31470,9 +31968,25 @@
           "answer",
           "send",
           "stop",
-          "take_over"
+          "take_over",
+          "agree",
+          "reduce"
         ],
         "type": "string"
+      },
+      "PlanAgreed": {
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoices"
+        ],
+        "type": "object"
       },
       "PlanAnswer": {
         "enum": [
@@ -32185,6 +32699,81 @@
         ],
         "type": "object"
       },
+      "PlanInvoice": {
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "issuedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlanInvoiceKind"
+          },
+          "nextInstallment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextInstallment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InvoiceState"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "state",
+          "issuedAt",
+          "total",
+          "due",
+          "paid",
+          "balance",
+          "nextInstallment"
+        ],
+        "type": "object"
+      },
+      "PlanInvoiceKind": {
+        "enum": [
+          "visit",
+          "agreement"
+        ],
+        "type": "string"
+      },
       "PlanItem": {
         "properties": {
           "allowed": {
@@ -32207,6 +32796,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MouthArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charged": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanItemCharged"
               },
               {
                 "type": "null"
@@ -32304,6 +32903,9 @@
             },
             "type": "array"
           },
+          "unaccepted": {
+            "type": "boolean"
+          },
           "unitPrice": {
             "$ref": "#/components/schemas/Money"
           }
@@ -32319,6 +32921,8 @@
           "minutes",
           "appointment",
           "doneOn",
+          "unaccepted",
+          "charged",
           "serviceId",
           "plain",
           "recordIds",
@@ -32370,6 +32974,30 @@
           "startsAt"
         ],
         "type": "object"
+      },
+      "PlanItemCharged": {
+        "properties": {
+          "by": {
+            "$ref": "#/components/schemas/PlanItemChargedBy"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "by"
+        ],
+        "type": "object"
+      },
+      "PlanItemChargedBy": {
+        "enum": [
+          "visit",
+          "agreement"
+        ],
+        "type": "string"
       },
       "PlanItemInput": {
         "additionalProperties": false,
@@ -32777,6 +33405,49 @@
           "at",
           "byName",
           "reason"
+        ],
+        "type": "object"
+      },
+      "PlanStoppedCharged": {
+        "properties": {
+          "desk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeskPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DentalPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            },
+            "type": "array"
+          },
+          "reductions": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceReduction"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan",
+          "desk",
+          "reductions",
+          "receipts"
         ],
         "type": "object"
       },
@@ -35929,6 +36600,12 @@
               }
             ]
           },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/QueueEntryInvoice"
+            },
+            "type": "array"
+          },
           "marks": {
             "items": {
               "$ref": "#/components/schemas/QueueMark"
@@ -37008,6 +37685,12 @@
                 "type": "null"
               }
             ]
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/QueueEntryInvoice"
+            },
+            "type": "array"
           },
           "marks": {
             "items": {
@@ -39000,6 +39683,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentStanding"
+          },
           "reason": {
             "anyOf": [
               {
@@ -39041,6 +39727,12 @@
                 "type": "null"
               }
             ]
+          },
+          "treatments": {
+            "items": {
+              "$ref": "#/components/schemas/ToothChargeOption"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -41377,6 +42069,14 @@
         ],
         "type": "object"
       },
+      "ReviewAction": {
+        "enum": [
+          "charge",
+          "reduce",
+          "leave"
+        ],
+        "type": "string"
+      },
       "ReviewBookingRequest": {
         "additionalProperties": false,
         "properties": {
@@ -41398,6 +42098,15 @@
           "holdId"
         ],
         "type": "object"
+      },
+      "ReviewCause": {
+        "enum": [
+          "not_charged",
+          "not_done",
+          "impossible",
+          "no_price"
+        ],
+        "type": "string"
       },
       "ReviewClinic": {
         "properties": {
@@ -41440,6 +42149,107 @@
         "required": [
           "reviewerName",
           "reviewedOn"
+        ],
+        "type": "object"
+      },
+      "ReviewDone": {
+        "properties": {
+          "ended": {
+            "$ref": "#/components/schemas/ReviewEnded"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Invoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Receipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reduction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceReduction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ended",
+          "invoice",
+          "reduction",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReviewEndHow": {
+        "enum": [
+          "charge",
+          "reduce",
+          "leave",
+          "gone"
+        ],
+        "type": "string"
+      },
+      "ReviewEnded": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "how": {
+            "$ref": "#/components/schemas/ReviewEndHow"
+          }
+        },
+        "required": [
+          "how",
+          "at",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "ReviewInvoice": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/InvoiceState"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "state"
         ],
         "type": "object"
       },
@@ -41509,12 +42319,163 @@
         ],
         "type": "object"
       },
+      "ReviewRow": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAction"
+            },
+            "type": "array"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "cause": {
+            "$ref": "#/components/schemas/ReviewCause"
+          },
+          "day": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewInvoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/AppAnswerPatient"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/ReviewTreatment"
+          }
+        },
+        "required": [
+          "id",
+          "cause",
+          "patient",
+          "branchId",
+          "treatment",
+          "day",
+          "invoice",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "ReviewTreatment": {
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "doctorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serviceId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "serviceId",
+          "name",
+          "teeth",
+          "count",
+          "planId",
+          "planName",
+          "doctorName"
+        ],
+        "type": "object"
+      },
       "ReviewerRole": {
         "enum": [
           "pharmacist",
           "doctor"
         ],
         "type": "string"
+      },
+      "Reviews": {
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "count"
+        ],
+        "type": "object"
       },
       "RoleScopeInput": {
         "properties": {
@@ -46874,7 +47835,8 @@
         "enum": [
           "refund",
           "late_receipt",
-          "lab_cost"
+          "lab_cost",
+          "reduction"
         ],
         "type": "string"
       },
@@ -47293,6 +48255,51 @@
         ],
         "type": "object"
       },
+      "StopChargedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "excessAs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExcessAs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "itemIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/StopVersionsInput"
+          }
+        },
+        "required": [
+          "commandId",
+          "versions",
+          "itemIds",
+          "reason",
+          "excessAs"
+        ],
+        "type": "object"
+      },
       "StopClinicMessaging": {
         "additionalProperties": false,
         "properties": {
@@ -47330,6 +48337,73 @@
         ],
         "type": "object"
       },
+      "StopInvoice": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "StopInvoiceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "StopItem": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "teeth",
+          "amount"
+        ],
+        "type": "object"
+      },
       "StopPageRequest": {
         "additionalProperties": false,
         "properties": {
@@ -47347,6 +48421,41 @@
         "required": [
           "commandId",
           "expectVersion"
+        ],
+        "type": "object"
+      },
+      "StopPart": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "excess": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "reduction": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "currency",
+          "before",
+          "reduction",
+          "after",
+          "paid",
+          "excess",
+          "left"
         ],
         "type": "object"
       },
@@ -47386,6 +48495,100 @@
         ],
         "type": "object"
       },
+      "StopPreview": {
+        "properties": {
+          "cancelled": {
+            "items": {
+              "$ref": "#/components/schemas/StopItem"
+            },
+            "type": "array"
+          },
+          "mayRefund": {
+            "type": "boolean"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/StopPart"
+            },
+            "type": "array"
+          },
+          "reduced": {
+            "items": {
+              "$ref": "#/components/schemas/StopItem"
+            },
+            "type": "array"
+          },
+          "schedule": {
+            "items": {
+              "$ref": "#/components/schemas/StopScheduleRow"
+            },
+            "type": "array"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/StopVersions"
+          }
+        },
+        "required": [
+          "parts",
+          "schedule",
+          "reduced",
+          "cancelled",
+          "mayRefund",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "StopPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "itemIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "itemIds"
+        ],
+        "type": "object"
+      },
+      "StopScheduleRow": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "dueDate",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
       "StopVerificationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -47409,6 +48612,48 @@
           "commandId",
           "expectVersion",
           "reason"
+        ],
+        "type": "object"
+      },
+      "StopVersions": {
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/StopInvoice"
+            },
+            "type": "array"
+          },
+          "plan": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan",
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "StopVersionsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/StopInvoiceInput"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "plan": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan",
+          "invoices"
         ],
         "type": "object"
       },
@@ -48735,6 +49980,122 @@
         ],
         "type": "string"
       },
+      "ToothCharge": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "free": {
+            "const": true,
+            "type": "boolean"
+          },
+          "planItemId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ToothChargeHow": {
+        "enum": [
+          "added",
+          "in_agreement",
+          "free",
+          "waits_for_price",
+          "waits_for_review",
+          "line_removed"
+        ],
+        "type": "string"
+      },
+      "ToothChargeOption": {
+        "properties": {
+          "accepted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "inAgreement": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planItemId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "teeth": {
+            "items": {
+              "$ref": "#/components/schemas/ToothNumber"
+            },
+            "type": "array"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "planItemId",
+          "planName",
+          "serviceId",
+          "name",
+          "teeth",
+          "count",
+          "planned",
+          "accepted",
+          "inAgreement"
+        ],
+        "type": "object"
+      },
       "ToothCommand": {
         "additionalProperties": false,
         "properties": {
@@ -48748,6 +50109,9 @@
             "maxItems": 200,
             "type": "array"
           },
+          "ask": {
+            "type": "boolean"
+          },
           "baseVersions": {
             "items": {
               "$ref": "#/components/schemas/ToothVersion"
@@ -48755,10 +50119,21 @@
             "maxItems": 53,
             "type": "array"
           },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ToothCharge"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
           "commandId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "consentAnswer": {
+            "$ref": "#/components/schemas/ConsentAnswer"
           },
           "dentition": {
             "$ref": "#/components/schemas/Dentition"
@@ -50070,7 +51445,9 @@
           "visit_signed",
           "forbidden",
           "command_id_taken",
-          "unknown_diagnosis"
+          "unknown_diagnosis",
+          "needs_charge",
+          "needs_consent_answer"
         ],
         "type": "string"
       },
@@ -59641,6 +61018,168 @@
         "x-permission": "dental.plans.accept"
       }
     },
+    "/billing/plans/{id}/account": {
+      "get": {
+        "operationId": "billingPlanAccount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAccount"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "What a plan has agreed, done, charged, paid and left in each currency (one audit row)",
+        "x-permission": "billing.view"
+      }
+    },
+    "/billing/plans/{id}/agreement": {
+      "post": {
+        "operationId": "billingPlanAgreement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgreementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAgreed"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Charge accepted treatments now, to be paid in installments: one invoice per currency",
+        "x-permission": "billing.charge"
+      }
+    },
     "/billing/plans/{id}/answers": {
       "post": {
         "operationId": "billingPlanAnswer",
@@ -59750,6 +61289,188 @@
         },
         "summary": "Record what the patient accepts, refuses or has not decided, signed or said",
         "x-permission": "dental.plans.accept"
+      }
+    },
+    "/billing/plans/{id}/stop": {
+      "post": {
+        "operationId": "billingPlanStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopChargedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStoppedCharged"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Stop the plan or take treatments off it, reducing the invoices they are on, in one act",
+        "x-permission": "billing.void"
+      }
+    },
+    "/billing/plans/{id}/stop/preview": {
+      "post": {
+        "operationId": "billingPlanStopPreview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "What stopping treatments would do to the invoices and the installments; writes nothing",
+        "x-permission": "billing.void"
       }
     },
     "/billing/rates": {
@@ -60313,6 +62034,166 @@
         },
         "summary": "The cap of a refund, its lines at give rates and the currencies the drawer lacks",
         "x-permission": "billing.refund"
+      }
+    },
+    "/billing/reviews": {
+      "get": {
+        "operationId": "billingReviews",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reviews"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "«حسابات تحتاج مراجعة»: treatments whose work and invoice do not agree",
+        "x-permission": "billing.charge"
+      }
+    },
+    "/billing/reviews/{id}/end": {
+      "post": {
+        "operationId": "billingReviewEnd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDone"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "End a row: charge the treatment, reduce its invoice, or leave it with a reason",
+        "x-permission": "billing.charge"
       }
     },
     "/billing/services": {

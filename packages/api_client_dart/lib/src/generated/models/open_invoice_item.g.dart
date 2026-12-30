@@ -17,6 +17,7 @@ OpenInvoiceItem _$OpenInvoiceItemFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['issuedAt'] as String),
       number: json['number'] as String?,
+      planName: json['planName'] as String?,
       state: $enumDecode(_$InvoiceStateEnumMap, json['state']),
       total: Money.fromJson(json['total'] as Map<String, dynamic>),
     );
@@ -28,6 +29,7 @@ Map<String, dynamic> _$OpenInvoiceItemToJson(OpenInvoiceItem instance) =>
       'id': instance.id,
       'issuedAt': instance.issuedAt?.toIso8601String(),
       'number': instance.number,
+      'planName': instance.planName,
       'state': instance.state,
       'total': instance.total,
     };

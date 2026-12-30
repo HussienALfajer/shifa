@@ -22,6 +22,7 @@ export {
   baseTotalOf,
   converted as convertedAtReceive,
   type Discount,
+  discountableOf,
   discountFits,
   discountOf,
   discountShare,

@@ -17,7 +17,11 @@ enum PlanAction {
   @JsonValue('stop')
   stop('stop'),
   @JsonValue('take_over')
-  takeOver('take_over');
+  takeOver('take_over'),
+  @JsonValue('agree')
+  agree('agree'),
+  @JsonValue('reduce')
+  reduce('reduce');
 
   const PlanAction(this.json);
 

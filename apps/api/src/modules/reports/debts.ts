@@ -7,7 +7,7 @@ import { installment, installmentPlan, invoice, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, type SQL } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
-import { billingValues, fill, type InstallmentRow, numberText } from '../billing/index.ts';
+import { billingValues, dueOf, fill, type InstallmentRow, numberText } from '../billing/index.ts';
 import { chartsTreatedBy } from '../patients/index.ts';
 import { addDays, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { partWorth } from './convert.ts';
@@ -149,7 +149,7 @@ async function partsOf(tx: Tx, s: ReportScope, invoices: readonly InvoiceRow[]):
     );
     const inPlan = parts.reduce((n, p) => n + p.amount, 0n);
     const paidInPlan = parts.reduce((n, p) => n + p.paid, 0n);
-    const rest = part(null, issued, inv.totalMinor - inPlan, inv.paidMinor - paidInPlan);
+    const rest = part(null, issued, dueOf(inv) - inPlan, inv.paidMinor - paidInPlan);
     return [...parts, rest];
   });
 }

@@ -37,6 +37,10 @@ export const BILLING_OWNED: readonly string[] = [
   'installmentPlan',
   'installment',
   'commissionRule',
+  // B-02-07: whose a treatment's line is from a moment on, and what reductions took off
+  'invoiceLineDoctor',
+  'invoiceReduction',
+  'invoiceReductionLine',
   // A-06-08: a reception device's provisional numbers and last billing snapshot
   'billingDeviceCounter',
   'auditEvent',
@@ -56,6 +60,10 @@ export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: a commission rule starts after the last approved month (A-06 criterion 53, OD-318)',
   memberDevice:
     'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05); a reception member takes money from a registered device only (`device_required`, OD-180, A-06-08)',
+  dentalCharge:
+    'read: an invoice names the dental plan its treatments are of (B-02-07, contract row `Invoice.planName`)',
+  dentalPlanItem: 'read: as dentalCharge (B-02-07)',
+  dentalPlan: 'read: as dentalCharge (B-02-07)',
   queueCommand:
     'read: one command id space, so a billing write refuses an id a queue write kept (A-06-08, backlog A-06-04b)',
   offlineCommand:

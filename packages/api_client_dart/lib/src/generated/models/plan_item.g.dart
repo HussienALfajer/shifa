@@ -14,6 +14,9 @@ PlanItem _$PlanItemFromJson(Map<String, dynamic> json) => PlanItem(
       ? null
       : PlanItemBooking.fromJson(json['appointment'] as Map<String, dynamic>),
   area: $enumDecodeNullable(_$MouthAreaEnumMap, json['area']),
+  charged: json['charged'] == null
+      ? null
+      : PlanItemCharged.fromJson(json['charged'] as Map<String, dynamic>),
   choice: json['choice'] == null
       ? null
       : PlanChoice.fromJson(json['choice'] as Map<String, dynamic>),
@@ -33,6 +36,7 @@ PlanItem _$PlanItemFromJson(Map<String, dynamic> json) => PlanItem(
   teeth: (json['teeth'] as List<dynamic>)
       .map((e) => (e as num).toInt())
       .toList(),
+  unaccepted: json['unaccepted'] as bool,
   discount: json['discount'] == null
       ? null
       : InvoiceDiscount.fromJson(json['discount'] as Map<String, dynamic>),
@@ -55,6 +59,7 @@ Map<String, dynamic> _$PlanItemToJson(PlanItem instance) => <String, dynamic>{
   'allowed': instance.allowed,
   'appointment': instance.appointment,
   'area': instance.area,
+  'charged': instance.charged,
   'choice': instance.choice,
   'count': instance.count,
   'discount': ?instance.discount,
@@ -72,6 +77,7 @@ Map<String, dynamic> _$PlanItemToJson(PlanItem instance) => <String, dynamic>{
   'serviceId': instance.serviceId,
   'state': instance.state,
   'teeth': instance.teeth,
+  'unaccepted': instance.unaccepted,
   'unitPrice': ?instance.unitPrice,
 };
 

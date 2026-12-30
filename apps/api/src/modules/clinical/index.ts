@@ -45,10 +45,23 @@ export {
   sharingsOf,
   ToldByPatient,
 } from './told-by-patient.ts';
+export {
+  TREATMENT_WORK_PORT,
+  type TreatmentWork,
+  type TreatmentWorkPort,
+  type WorkedVisit,
+} from './treatment-work-port.ts';
 export { unbookedFollowUps } from './unbooked-follow-ups.ts';
 export { lateVisits, ownWaiting, unsignedCounts } from './unsigned.ts';
 export { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';
 export { signalInvoiceVisit } from './visit-invoices.ts';
 export { openVisitForAppointment } from './visit-open.ts';
-export { auditVisit, heldCommand, keepCommand } from './visit-store.ts';
+export {
+  auditVisit,
+  heldCommand,
+  keepCommand,
+  lockVisit,
+  visitBranches,
+  visitCharts,
+} from './visit-store.ts';
 export { writeView } from './visit-view.ts';

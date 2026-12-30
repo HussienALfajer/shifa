@@ -25,6 +25,15 @@ import {
   installmentPlanCase,
   patientCreditEntryCase,
 } from './credit-plans.ts';
+import {
+  dentalChargeCase,
+  dentalDoneCase,
+  dentalDoneRecordCase,
+  dentalReviewCase,
+  invoiceLineDoctorCase,
+  invoiceReductionCase,
+  invoiceReductionLineCase,
+} from './dental-charges.ts';
 import { dentalAppAnswerCase, dentalItemBookingCase } from './dental-plan-desk.ts';
 import {
   dentalAnswerCase,
@@ -351,4 +360,11 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   dentalAnswerItemCase,
   dentalAppAnswerCase,
   dentalItemBookingCase,
+  dentalChargeCase,
+  dentalDoneCase,
+  dentalDoneRecordCase,
+  dentalReviewCase,
+  invoiceLineDoctorCase,
+  invoiceReductionCase,
+  invoiceReductionLineCase,
 ];

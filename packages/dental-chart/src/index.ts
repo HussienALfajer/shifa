@@ -24,6 +24,7 @@ export {
   type EventKind,
   type Held,
   inForce,
+  isValue,
   type NoteValues,
   type Place,
   ROLES,

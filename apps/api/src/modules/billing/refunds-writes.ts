@@ -2,8 +2,8 @@
 // transaction once the plan is checked: a receipt of `kind: refund` numbered from the clinic's
 // yearly counter with its out lines at give rates (the unit's remainder kept as its rounding, what
 // the rates' move since the payment kept or cost as its exchange difference), the invoice it gives
-// back from with what its paid amount falls by, negative allocations taken from the last lines
-// first, one `refund` drawer movement per currency, the credit it gains or spends, the invoice
+// back from with what its paid amount falls by, negative allocations (of the payment it names first,
+// then from the last lines), one `refund` drawer movement per currency, the credit it gains or spends, the invoice
 // moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids and codes only)
 // and the kept command id.
 import {
@@ -11,19 +11,18 @@ import {
   auditEvent,
   cashMovement,
   markRefund,
-  paymentAllocation,
   receipt,
   receiptInvoice,
   receiptLine,
   type Tx,
 } from '@shifa/db';
 import { dec, fromBase, toMinor } from '@shifa/money';
-import { eq, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
+import { type Allocated, heldByReceipt, takeFrom, writeAllocations } from './allocations.ts';
 import { writeCredit } from './credit-store.ts';
-import { type InvoiceRow, linesOf } from './invoices-store.ts';
+import { dueOf, type InvoiceRow, linesOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
 import { writtenAt } from './payments-offline.ts';
 import { nextReceiptNumber } from './payments-writes.ts';
@@ -40,39 +39,41 @@ export interface RefundInput {
   offline?: { provisionalNumber: number; deviceId: string; late: boolean } | undefined;
 }
 
-/** Negative allocations of `amount`, from the invoice's last lines first. */
+/**
+ * Negative allocations of `amount`: of what the payment it names brought, then of the rest, from the
+ * invoice's last lines first. Each leaves the doctor it was collected for.
+ */
 async function takeBack(
   tx: Tx,
   scope: RequestScope,
   row: InvoiceRow,
   receiptId: string,
-  amount: bigint,
+  {
+    paidDrop: amount,
+    from,
+    fromReceiptId,
+  }: Pick<RefundPlan, 'paidDrop' | 'from' | 'fromReceiptId'>,
 ): Promise<void> {
-  const held = await tx
-    .select({
-      lineId: paymentAllocation.invoiceLineId,
-      total: sql<string>`sum(${paymentAllocation.amountMinor})`,
-    })
-    .from(paymentAllocation)
-    .where(eq(paymentAllocation.invoiceId, row.id))
-    .groupBy(paymentAllocation.invoiceLineId);
-  const byLine = new Map(held.map((h) => [h.lineId, BigInt(h.total)]));
-  const lines = (await linesOf(tx, [row.id])).reverse();
+  const held = await heldByReceipt(tx, row.id);
+  const of = from ?? (await linesOf(tx, [row.id])).reverse().map(({ id }) => ({ id, amount }));
+  /** By line and doctor. */
+  const back = new Map<string, Allocated>();
   let left = amount;
-  for (const l of lines) {
-    if (left === 0n) break;
-    const has = byLine.get(l.id) ?? 0n;
-    if (has <= 0n) continue;
-    const take = has < left ? has : left;
-    await tx.insert(paymentAllocation).values({
-      tenantId: scope.tenantId,
-      receiptId,
-      invoiceId: row.id,
-      invoiceLineId: l.id,
-      amountMinor: -take,
-    });
-    left -= take;
+  for (const isNamed of fromReceiptId === null ? [false] : [true, false]) {
+    for (const { id: lineId, amount: most } of of) {
+      const parts = (held.get(lineId) ?? []).filter(
+        (p) => (p.receiptId === fromReceiptId) === isNamed,
+      );
+      for (const { part, amount: take } of takeFrom(parts, most < left ? most : left)) {
+        const key = `${lineId} ${part.doctor ?? ''}`;
+        const before = back.get(key)?.amount ?? 0n;
+        const own = { invoiceId: row.id, lineId, doctor: part.doctor };
+        back.set(key, { ...own, amount: before - take });
+        left -= take;
+      }
+    }
   }
+  await writeAllocations(tx, { tenantId: scope.tenantId, receiptId }, [...back.values()]);
 }
 
 export async function writeRefund(
@@ -174,11 +175,11 @@ export async function writeRefund(
     });
     // The invoice guard takes the fall in what it has paid from this refund (savepoints too).
     await tx.execute(markRefund(receiptId));
-    if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan.paidDrop);
+    if (row.state !== 'draft') await takeBack(tx, scope, row, receiptId, plan);
     const paid = row.paidMinor - plan.paidDrop;
     let state = row.state;
     if (row.state !== 'draft') {
-      state = paid === 0n ? 'issued' : paid < row.totalMinor ? 'partly_paid' : 'paid';
+      state = paid === 0n ? 'issued' : paid < dueOf(row) ? 'partly_paid' : 'paid';
     }
     await saveInvoice(tx, row, scope, at, { paidMinor: paid, state });
   }

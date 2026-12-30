@@ -17,6 +17,12 @@ Tests written first: a note and a tooth queued in another tab arrive after the r
 Estimated hand-written lines: ~7,000.
 Reviewers: `reviewer`, `security-reviewer`.
 
+## From B-02-07
+- `applied[].consent` is always null and `needs_consent_answer` is never raised: both are in the contract, waiting. The place is `TREATMENT_WORK_PORT` (clinical declares it, `dental-plans` answers it): `prepare` reads after the mouth is held, then one synchronous question for each command. Both questions are passing refusals and may come together; the same `commandId` returns with its answers, and `ask` is not in its fingerprint.
+- What is done is read from the mouth before and after a command, so ask about what joined it, not about the command's kind. Work of no plan has a `dental_done` row too.
+- A new table hanging off a visit, plan or invoice needs nothing in a chart's merge; one with a patient does.
+- The migrations of B-02-07 are the newest: generate yours after `main` is in.
+
 ## Decisions
 None yet.
 

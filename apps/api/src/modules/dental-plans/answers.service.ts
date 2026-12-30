@@ -163,6 +163,6 @@ export class AnswersService {
     const member = await planMember(tx, who, this.writes.clock.now());
     return mayRead(who, now.kept.row.branchId)
       ? { plan: await planOne(tx, member, chart, now), desk: null }
-      : { plan: null, desk: await deskPlan(tx, member, now) };
+      : { plan: null, desk: await deskPlan(tx, member, chart, now) };
   }
 }

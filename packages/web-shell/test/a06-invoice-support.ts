@@ -58,6 +58,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         labCost: null,
         doctorMemberId: DOCTOR_ID,
         addedByMemberId: null,
+        treatment: null,
       },
       {
         id: ID(53),
@@ -73,6 +74,7 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
         labCost: null,
         doctorMemberId: DOCTOR_ID,
         addedByMemberId: null,
+        treatment: null,
       },
     ],
     discount: null,
@@ -95,6 +97,10 @@ export function invoice(extra: Partial<Invoice> = {}): Invoice {
     payments: [],
     plan: null,
     voided: null,
+    reductions: [],
+    // As the server says it: without a reduction, its total.
+    due: extra.totals?.total ?? syp('222625'),
+    planName: null,
     replacesId: null,
     openBalanceElsewhere: [],
     patientCredit: null,
