@@ -2,7 +2,7 @@
 // @shifa/i18n, typed by its keys, and what the price list and a plan both say of a treatment: what it is
 // on the chart, what it is counted by, and money in its own currency.
 import type { Schemas } from '@shifa/api-client-ts';
-import type { Per } from '@shifa/dental-plans';
+import { type Per, READY } from '@shifa/dental-plans';
 import type { DentalPlansKey } from '@shifa/i18n';
 import type { Currency } from '@shifa/money';
 import { useMemo } from 'react';
@@ -20,6 +20,11 @@ export function usePlansText(): PlansText {
 export type ServiceDental = Schemas['ServiceDental'];
 export type Fit = ServiceDental['fits'][number];
 
+/** «التجميل»: of Shifa's list; one the clinic made itself has none. */
+export function groupWord(text: PlansText, { readyKey }: Pick<ServiceDental, 'readyKey'>): string {
+  const group = READY.find((t) => t.key === readyKey)?.group;
+  return text(group === undefined ? 'groupOwn' : `group_${group}`);
+}
 export const perWord = (text: PlansText, per: Per) => text(`per_${per}`);
 
 /** «حشوة · كومبوزيت»: what of the chart a treatment carries out, as it stands in a plan. */

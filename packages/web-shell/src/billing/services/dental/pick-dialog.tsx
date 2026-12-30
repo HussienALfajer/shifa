@@ -107,7 +107,10 @@ export function PickDialog({
           disabled={busy !== null}
           onPut={(key, next) => {
             setProblem(null);
-            setPicked(({ [key]: _was, ...rest }) => (next ? { ...rest, [key]: next } : rest));
+            setPicked((old) => {
+              const rest = Object.entries(old).filter(([k]) => k !== key);
+              return Object.fromEntries(next ? [...rest, [key, next]] : rest);
+            });
           }}
         />
       )}

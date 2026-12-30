@@ -27,7 +27,10 @@ const NEW: DentalInput = {
   nameEn: null,
   plain: '',
 };
-export const inputOf = ({ readyKey: _readyKey, ...dental }: ServiceDental): DentalInput => dental;
+export function inputOf(read: ServiceDental): DentalInput {
+  const { fits, teeth, per, minutes, lab, consentKind, nameEn, plain } = read;
+  return { fits, teeth, per, minutes, lab, consentKind, nameEn, plain };
+}
 export const newTreatment = (currency: Currency): TreatmentDraft => ({
   service: newDraft(currency),
   dental: NEW,

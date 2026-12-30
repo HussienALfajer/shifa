@@ -175,7 +175,7 @@ describe('the ready list', () => {
     await press(dialog(), 'أضف إلى قائمتي (2)');
     expect(bodiesOf(api, PICK)).toEqual([
       {
-        commandId: expect.any(String),
+        commandId: expect.any(String) as string,
         picks: [
           { readyKey: 'filling_amalgam', price: '1850', currency: 'USD' },
           { readyKey: 'extraction', price: null, currency: 'USD' },
@@ -235,7 +235,7 @@ describe('many prices at once', () => {
     await press(dialog(), 'احفظ الأسعار');
     expect(bodiesOf(api, PRICES)).toEqual([
       {
-        commandId: expect.any(String),
+        commandId: expect.any(String) as string,
         rows: [
           { id: CLEANING.id, expectVersion: 3, price: '30000', currency: 'SYP' },
           { id: ZIRCONIA.id, expectVersion: 3, price: '13000', currency: 'USD' },

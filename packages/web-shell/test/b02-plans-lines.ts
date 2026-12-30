@@ -16,10 +16,9 @@ import {
   sameTerms,
   spread,
   stateOfItem,
-  type TotalDiscount,
   totalsOf,
 } from '@shifa/dental-plans';
-import type { Currency, Discount } from '@shifa/money';
+import type { Currency } from '@shifa/money';
 
 export type Treatment = Schemas['PlanTreatment'];
 export type Line = Omit<PricedItem, 'choice'> & {
@@ -140,7 +139,7 @@ function draftLine(item: DraftItem, prior: Offered | undefined, plan: Kept, fact
     plain: treatment?.dental.plain ?? '',
     minutes: treatment?.dental.minutes ?? 0,
     per: treatment?.dental.per ?? ('tooth' as const),
-    currency: (treatment?.price?.currency ?? 'USD') as Currency,
+    currency: treatment?.price?.currency ?? 'USD',
     unitPrice: minorOf(treatment?.price),
     doneOn: null,
   };
@@ -152,7 +151,7 @@ function draftLine(item: DraftItem, prior: Offered | undefined, plan: Kept, fact
     count: (units.length > 0 ? countOf(terms.per, units) : 0) || item.count,
     teeth: units.flatMap((u) => u.tooth ?? []),
     area: units[0]?.area ?? null,
-    discount: item.discount as Discount | null,
+    discount: item.discount,
     part: 0n,
     state: ended(facts.mouth, item.recordIds) ? 'impossible' : 'draft',
   };
@@ -165,7 +164,7 @@ export const staysRefused = (item: DraftItem, prior: Offered | undefined): boole
   prior?.answer === 'no' &&
   !item.again &&
   sameTerms(
-    { ...item, discount: item.discount as Discount | null, currency: 'USD', unitPrice: 0n },
+    { ...item, discount: item.discount, currency: 'USD', unitPrice: 0n },
     { ...prior.line, currency: 'USD', unitPrice: 0n },
   );
 
@@ -195,7 +194,7 @@ export function pricedDraft(stored: Draft, plan: Kept, facts: Facts): Priced {
     ),
   );
   const unshared = [...rest, ...own];
-  const parts = spread(unshared, stored.totalDiscounts as TotalDiscount[]);
+  const parts = spread(unshared, stored.totalDiscounts);
   const lines = own.map((l) => ({ ...l, part: l.part + (parts.get(l.id) ?? 0n) }));
   return { stored, lines, all: [...rest, ...lines], unshared };
 }

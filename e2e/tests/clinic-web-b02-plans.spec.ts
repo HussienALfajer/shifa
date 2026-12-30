@@ -388,7 +388,7 @@ test('(9) a guardian answers for a child', async () => {
   await press(page, 'قدّم العرض للمريض');
   await answer(page, 'قدّم العرض');
   await press(page, 'سجّل رد المريض');
-  await dialog(page).getByRole('checkbox', { name: 'قبل الخطة كلها' }).click();
+  await dialog(page).getByRole('button', { name: 'قبل الخطة كلها' }).click();
   await dialog(page).getByLabel('اسم ولي الأمر').fill('ولي تجريبي');
   await choose(page, 'صلته بالمريض', 'الأم');
   await dialog(page).getByText('أكّد شفهيًا', { exact: true }).click();

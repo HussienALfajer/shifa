@@ -14,7 +14,6 @@ import {
 import { useDentalText } from '../../../clinical/teeth/text.ts';
 import {
   type DentalInput,
-  type DentalProblem,
   fitsKey,
   GROWN,
   isOnTeeth,
@@ -48,7 +47,8 @@ export function DentalFields({
 }: {
   read: ServiceDental | null;
   dental: DentalInput;
-  problems: readonly (DentalProblem | string)[];
+  /** Of DentalProblem, or what the server found. */
+  problems: readonly string[];
   /** `isPlain`: what the patient reads was typed. */
   onChange: (next: DentalInput, isPlain: boolean) => void;
   text: PlansText;

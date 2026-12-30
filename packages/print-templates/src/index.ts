@@ -19,3 +19,4 @@ export { blankSheetHtml, measuringSheetHtml } from './sheets.ts';
 export { type StatementPaper, statementHtml } from './statement-page.ts';
 export { PAPERS, type PaperSize } from './style.ts';
 export { FORM_TEXT } from './text.ts';
+export { bridgeWords } from './tooth-words.ts';

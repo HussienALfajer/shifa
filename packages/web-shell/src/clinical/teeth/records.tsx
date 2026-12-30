@@ -10,6 +10,7 @@ import {
   unitsWith,
 } from '@shifa/dental-chart';
 import { Button, IconButton } from '@shifa/ui';
+import { useInPlan } from '../plans/in-plans.tsx';
 import { Answers, RecordMark } from './parts.tsx';
 import type { TeethView } from './teeth-view.ts';
 import {
@@ -115,6 +116,7 @@ function Row({
   const units = mouth === null ? [] : unitsWith(mouth.records, record);
   const details = detailsOf(text, values.item);
   const by = facts.get(record.said?.id ?? '')?.byName ?? null;
+  const inPlan = useInPlan(record.id);
   const asksWhen = mine && may.includes('change') && values.status === 'existing';
   const asksDetail =
     details !== null &&
@@ -149,6 +151,7 @@ function Row({
             {[
               statusWords(text, values, record.since),
               ...(by === null ? [] : [by]),
+              ...(inPlan === null ? [] : [inPlan]),
               ...(visits.get(record.visitId)?.cancelled === true ? [text('visitCancelled')] : []),
             ].join(' · ')}
           </small>

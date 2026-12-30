@@ -13,12 +13,12 @@ import {
 import { READY } from '@shifa/dental-plans';
 import { must } from './a03-support.ts';
 import { AID, BRANCH } from './a04-support.ts';
-import { hasButton, one, openPage } from './a05d-support.ts';
+import { dialog, hasButton, one, openPage } from './a05d-support.ts';
 import { context, ratesNow } from './a06-support.ts';
 import { CHART_PAGE, PATIENT, recordApi, SUMMARY_API, summary } from './a07-chart-support.ts';
 import { a07Session, VISIT_PAGE, type Visit, visit } from './a07-visit-support.ts';
-import { HEAD, printed } from './a08-documents-support.ts';
-import { FakeMouth, nextId, teethApi, withTeeth } from './b01-teeth-support.ts';
+import { documentApi, documentView, HEAD, printed } from './a08-documents-support.ts';
+import { FakeMouth, nextId, pressIn, teethApi, withTeeth } from './b01-teeth-support.ts';
 import { FakePlans, Refused } from './b02-plans-server.ts';
 import { dentalOf } from './b02-services-support.ts';
 import { click, flush } from './render.tsx';
@@ -96,6 +96,11 @@ export function withPlan(
   server.make({ commandId: nextId(), name, branchId: BRANCH, records });
   return server;
 }
+/** The tooth is gone, and with it what was planned on it. */
+export function pulled({ mouth }: FakePlans, tooth: number): void {
+  const planned = mouth.mouth.records.filter((r) => r.tooth === tooth && r.ended === null);
+  mouth.add('extracted', tooth, { ends: planned.map((r) => r.id) });
+}
 export const plansOn = (mouth = plannedMouth()) => new FakePlans(mouth, TREATMENTS);
 /** The two ways to replace 36, one of which the patient takes. */
 export function withChoice(server: FakePlans): FakePlans {
@@ -163,6 +168,7 @@ export function withPlans(api: FakeApi, server: FakePlans, path = PLANS_API): Fa
     });
   api.answers['/api/billing/rates/now'] = () => json(200, { ...ratesNow(), branchId: BRANCH });
   api.answers[PRINTS_API] = () => json(200, printed());
+  api.answers[documentApi()] = () => json(200, documentView());
   const base = api.session;
   if (base && server.prices)
     api.session = {
@@ -216,15 +222,25 @@ export async function openChartPlans(server: FakePlans, api = chartApi(server)):
 }
 
 export const plans = () => one('[data-testid="plans"]');
-export const words = () => plans().textContent;
+/** As it is read: a number set apart in its line carries marks that nobody sees. */
+export const seen = (text: string) => text.replace(/[\u2066-\u2069]/g, '');
+export const words = () => seen(plans().textContent);
 export const rows = () => [...plans().querySelectorAll<HTMLElement>('[data-testid="plan-item"]')];
 export const row = (name: string) =>
   must(
     rows().find((r) => r.querySelector('b')?.textContent === name),
     `treatment ${name}`,
   );
-export const sums = () => one('[data-testid="plan-sums"]').textContent;
+export const sums = () => seen(one('[data-testid="plan-sums"]').textContent);
 export const has = (name: string) => hasButton(plans(), name);
+export const press = async (name: string) => {
+  await pressIn(plans(), name);
+  await flush(80);
+};
+export const inDialog = async (name: string) => {
+  await pressIn(dialog(), name);
+  await flush(80);
+};
 /** An act of the menu of a treatment. */
 export async function act(name: string, item: string): Promise<void> {
   await click(must(row(name).querySelector('button[aria-label^="خيارات"]'), `menu of ${name}`));

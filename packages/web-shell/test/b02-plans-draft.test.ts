@@ -24,6 +24,7 @@ import {
   FILLING,
   IMPLANT,
   plansOn,
+  pulled,
   WHITENING,
   withChoice,
   withPlan,
@@ -100,7 +101,7 @@ describe('what a change of a plan sends', () => {
 
   it('leaves out what is no longer possible', () => {
     const server = withPlan(plansOn()).offered();
-    server.mouth.add('extracted', 26);
+    pulled(server, 26);
     expect(planOf(server).items.find((i) => i.name === FILLING.name)?.state).toBe('impossible');
     expect(edit(server).items.map((i) => i.serviceId)).toEqual([
       CANAL.serviceId,

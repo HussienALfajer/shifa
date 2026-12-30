@@ -27,6 +27,7 @@ import {
   goTo,
   has,
   IMPLANT,
+  inDialog,
   lastBody,
   openChartPlans,
   openPlans,
@@ -36,8 +37,11 @@ import {
   plans,
   plansApi,
   plansOn,
+  press,
+  pulled,
   row,
   rows,
+  seen,
   sign,
   sums,
   TREATMENTS,
@@ -47,7 +51,7 @@ import {
   words,
   ZIRCONIA,
 } from './b02-plans-support.ts';
-import { click, field, flush, type } from './render.tsx';
+import { click, field, type } from './render.tsx';
 import { errorAnswer } from './support.ts';
 
 let tray: ReturnType<typeof printer>;
@@ -59,14 +63,6 @@ afterEach(async () => {
   await closePage();
 });
 
-const press = async (name: string) => {
-  await pressIn(plans(), name);
-  await flush(80);
-};
-const inDialog = async (name: string) => {
-  await pressIn(dialog(), name);
-  await flush(80);
-};
 const offBy = (name: string) => buttonNamed(dialog(), name).disabled;
 const stateOf = (name: string) => row(name).dataset['state'];
 const badge = () => one('[data-testid="plan-state"]').textContent;
@@ -91,7 +87,7 @@ describe('offering a plan', () => {
     expect(noDialog()).toBe(true);
     expect(badge()).toBe('معروضة');
     expect(sums()).toContain('العرض 2026-000318');
-    expect(toasts()).toContain('قُدّم العرض 2026-000318');
+    expect(seen(toasts())).toContain('قُدّم العرض 2026-000318');
     // The paper is what comes next to a patient who sits there.
     expect(has('سجّل رد المريض')).toBe(true);
     expect(plans().querySelectorAll('button[aria-label^="خيارات"]')).toHaveLength(0);
@@ -124,7 +120,7 @@ describe('offering a plan', () => {
     const server = withPlan(plansOn());
     await openPlans(server);
     await press('قدّم العرض للمريض');
-    server.mouth.add('extracted', 26);
+    pulled(server, 26);
     await inDialog('قدّم العرض');
     expect(dialog().textContent).toContain('تغيّرت حال علاج في الخطة على المخطط');
     expect(dialog().textContent).toContain(FILLING.name);
@@ -194,7 +190,7 @@ describe('the patient’s answer', () => {
     const server = offered();
     const api = await openPlans(server);
     await press('سجّل رد المريض');
-    await click(boxIn(dialog(), 'قبل الخطة كلها'));
+    await pressIn(dialog(), 'قبل الخطة كلها');
     await pressIn(dialog(), 'أكّد شفهيًا');
     await inDialog('سجّل القبول (3)');
     expect(lastBody(api, answersApi(server.first.id))).toMatchObject({
@@ -242,7 +238,7 @@ describe('the patient’s answer', () => {
     const api = plansApi(server, { patient: { ...visit().patient, age, ageBand: 'child' } });
     await openPlans(server, api);
     await press('سجّل رد المريض');
-    await click(boxIn(dialog(), 'قبل الخطة كلها'));
+    await pressIn(dialog(), 'قبل الخطة كلها');
     await pressIn(dialog(), 'أكّد شفهيًا');
     expect(offBy('سجّل القبول (3)')).toBe(true);
     await type(field(dialog(), 'اسم ولي الأمر'), 'ولي تجريبي');
@@ -271,7 +267,6 @@ describe('the patient’s answer', () => {
     const server = offered();
     const api = plansApi(server);
     const path = answersApi(server.first.id);
-    await openPlans(server, api);
     let lose = true;
     const fetch = api.fetch;
     api.fetch = async (request) => {
@@ -280,6 +275,7 @@ describe('the patient’s answer', () => {
       lose = false;
       throw new TypeError('no network');
     };
+    await openPlans(server, api);
     await press('سجّل رد المريض');
     await click(boxIn(dialog(), CANAL.name));
     await pressIn(dialog(), 'أكّد شفهيًا');
@@ -380,7 +376,7 @@ describe('after the offer', () => {
 
   it('what the tooth no longer allows leaves the total, and says why', async () => {
     const server = offered().answered({ [FILLING.name]: 'yes', [CANAL.name]: 'yes' });
-    server.mouth.add('extracted', 26);
+    pulled(server, 26);
     await openPlans(server);
     expect(words()).toContain('لم يعد علاج في الخطة ممكنًا');
     expect(stateOf(FILLING.name)).toBe('impossible');

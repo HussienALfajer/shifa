@@ -21,6 +21,7 @@ import {
   goTo,
   has,
   IMPLANT,
+  inDialog,
   lastBody,
   METAL,
   menuItem,
@@ -32,6 +33,7 @@ import {
   plans,
   plansApi,
   plansOn,
+  press,
   row,
   rows,
   sums,
@@ -52,11 +54,6 @@ afterEach(async () => {
   await closePage();
 });
 
-const press = (name: string) => pressIn(plans(), name);
-const inDialog = async (name: string) => {
-  await pressIn(dialog(), name);
-  await flush(80);
-};
 const saved = (server: FakePlans) => planApi(server.first.id);
 const stateOf = (name: string) => row(name).dataset['state'];
 const names = () => rows().map((r) => r.querySelector('b')?.textContent);
@@ -167,7 +164,7 @@ describe('making a plan', () => {
     };
     await press('خطة جديدة');
     await inDialog('أنشئ الخطة (5)');
-    expect(dialog().textContent).toContain('لم يُحفظ');
+    expect(dialog().textContent).toContain('لم يصل الحفظ');
     await inDialog('أنشئ الخطة (5)');
     expect(noDialog()).toBe(true);
     expect(server.kept).toHaveLength(1);
@@ -260,7 +257,7 @@ describe('writing a draft', () => {
     await act(CANAL.name, 'أخرجه من الخطة');
     expect(names()).toEqual([FILLING.name, ZIRCONIA.name]);
     expect(toasts()).toContain(`أُخرج ${CANAL.name} من الخطة`);
-    await pressIn(document, 'تراجع');
+    await pressIn(one(':not(button)[aria-label="الإشعارات"]'), 'تراجع');
     await flush(80);
     expect(names()).toEqual([FILLING.name, CANAL.name, ZIRCONIA.name]);
   });
