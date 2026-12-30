@@ -99,6 +99,7 @@ export function Questions({
   if (reach === 'hidden')
     return (
       <>
+        <h2 className="sr-only">أسئلة السلامة</h2>
         <EmptyState
           icon="eye-slash"
           title="أسئلة السلامة غير متاحة بعد"

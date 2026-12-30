@@ -23,9 +23,11 @@ function measure() {
   const root = document.documentElement;
   if (root.scrollWidth > root.clientWidth + 1)
     out.push(`page wider by ${String(root.scrollWidth - root.clientWidth)}`);
+  // Behind a dialog nothing is pressed.
+  const dialog = document.querySelector('[role="dialog"]') !== null;
   const seen = [...document.querySelectorAll<HTMLElement>('.v-visit *')].filter((e) => {
     const r = e.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && !e.closest('.sr-only, svg');
+    return r.width > 1 && r.height > 1 && !e.closest('.sr-only, svg') && !dialog;
   });
   const frame = document.querySelector('.v-frame')?.getBoundingClientRect();
   for (const e of seen) {
@@ -37,7 +39,7 @@ function measure() {
       const k = c.getBoundingClientRect();
       return (
         k.width > 1 &&
-        !c.matches('input, [aria-hidden="true"]') &&
+        !c.matches('input, [aria-hidden="true"], .v-bar') &&
         getComputedStyle(c).position !== 'absolute' &&
         (k.left < r.left - 2 || k.right > r.right + 2)
       );

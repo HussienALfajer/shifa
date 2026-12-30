@@ -134,12 +134,15 @@ export function ExamPage({
   const show = (id: PartId) => parts.some((p) => p.id === id);
   if (readOnly && lines.length === 0)
     return (
-      <EmptyState
-        icon="stethoscope"
-        title="لا فحص كامل في هذه الزيارة"
-        description="يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين."
-        actions={<Button onClick={onBack}>رجوع إلى الزيارة</Button>}
-      />
+      <>
+        <h2 className="sr-only">فحص كامل</h2>
+        <EmptyState
+          icon="stethoscope"
+          title="لا فحص كامل في هذه الزيارة"
+          description="يكتبه طبيب الأسنان، ومن يأذن له صاحب العيادة من المساعدين."
+          actions={<Button onClick={onBack}>رجوع إلى الزيارة</Button>}
+        />
+      </>
     );
   return (
     <>
