@@ -210,9 +210,42 @@ describe('a bridge', () => {
     c.go(c.bridging(three));
     // Its implants stay as long as it is planned.
     expect(c.why({ kind: 'remove', recordId: c.record(16, 'implant').id })).toBe('tooth_in_bridge');
-    expect(c.why(c.adding(15, 'implant', planned))).toBe('tooth_in_bridge');
     c.done(16, 'implant');
     expect(c.lines(16)).toEqual(['implant', 'planned bridge']);
+  });
+  // «زرعة أو جسر»: two ways to fill one gap, of which the patient takes one (spec B-02a, story 2).
+  it('can be planned for the gap of a planned implant, and the implant for its gap', () => {
+    const c = gap().plan(15, 'implant');
+    expect(bridgeUnits(c.mouth, [16, 15, 14], true)?.map((u) => u.role)).toEqual([
+      'abutment',
+      'abutment',
+      'abutment',
+    ]);
+    expect(bridgeUnits(c.mouth, [16, 15, 14], true, [15])?.map((u) => u.role)).toEqual([
+      'abutment',
+      'pontic',
+      'abutment',
+    ]);
+    c.go(c.bridging(three));
+    expect(c.lines(15)).toEqual(['missing', 'planned bridge', 'planned implant']);
+    const other = gap();
+    other.go(other.bridging(three));
+    expect(other.why(other.adding(15, 'implant', planned))).toBeUndefined();
+    // One is carried out, and the other is planned no more, on none of its teeth.
+    c.done(15, 'implant');
+    expect([16, 15, 14].map((n) => c.lines(n))).toEqual([[], ['implant'], []]);
+    c.go({ kind: 'undo', recordId: c.record(15, 'implant').id });
+    expect(c.lines(15)).toEqual(['missing', 'planned bridge', 'planned implant']);
+    expect(c.lines(16)).toEqual(['planned bridge']);
+    c.go({ kind: 'mark_done', recordId: c.record(15, 'bridge').id, doneOn: null });
+    expect([16, 15, 14].map((n) => c.lines(n))).toEqual([
+      ['bridge'],
+      ['bridge', 'missing'],
+      ['bridge'],
+    ]);
+    // Only over a gap: a tooth that stands holds the bridge.
+    const full = new Chart().add(14, 'missing');
+    expect(full.why(full.bridging(three))).toBe('tooth_still_there');
   });
   it('holds its teeth, but lets one go whose place an implant will take', () => {
     const c = gap();

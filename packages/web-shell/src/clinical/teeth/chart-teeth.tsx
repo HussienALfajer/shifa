@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useIsPhone } from '../../auth/media.ts';
 import { useAttached } from '../files/uploads.tsx';
+import { InPlans } from '../plans/in-plans.tsx';
 import type { Favourites } from './data.ts';
 import { AccessNotice, MergedNotices } from './notices.tsx';
 import { DayBar, DayNotice } from './old-day.tsx';
@@ -84,16 +85,18 @@ export function ChartTeeth({
       {day !== null && live.view.mouth !== null && (
         <DayNotice mouth={live.view.mouth} day={day} text={text} />
       )}
-      <TeethTab
-        reading={reading}
-        subject={subject}
-        rec={rec}
-        text={text}
-        phone={phone}
-        active={active}
-        alerts={[]}
-        favourites={NONE}
-      />
+      <InPlans of={{ tenantId, patientId, branchId }} enabled={!isOff} view={page.view}>
+        <TeethTab
+          reading={reading}
+          subject={subject}
+          rec={rec}
+          text={text}
+          phone={phone}
+          active={active}
+          alerts={[]}
+          favourites={NONE}
+        />
+      </InPlans>
       {day !== null && (
         <DayBar
           mouth={live.view.mouth}

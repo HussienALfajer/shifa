@@ -9,6 +9,7 @@ export type {
   ClinicExportKey,
   CommonKey,
   DentalKey,
+  DentalPlansKey,
   DocumentsKey,
   ErrorsKey,
   HomeKey,

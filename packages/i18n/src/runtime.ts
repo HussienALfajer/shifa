@@ -20,6 +20,8 @@ import clinicExport from './locales/ar/clinicExport.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 // B-01-04: the dental chart: teeth, surfaces, what is recorded.
 import dental from './locales/ar/dental.json' with { type: 'json' };
+// B-02-03: a clinic's dental treatments and their prices, and a patient's plans.
+import dentalPlans from './locales/ar/dentalPlans.json' with { type: 'json' };
 // A-08-06: issuing, printing and reading an issued document.
 import documents from './locales/ar/documents.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
@@ -78,6 +80,7 @@ const RESOURCES = {
     clinicalSetup,
     common,
     dental,
+    dentalPlans,
     documents,
     errors,
     home,
@@ -101,11 +104,11 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // Left out: `patientApp` and `patientFile`, which only the Flutter app reads, from the generated ARB
-  // (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
+  // Left out: `patientApp`, `patientFile` and `patientPlan`, which only the Flutter app reads, from the
+  // generated ARB (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
 } satisfies Record<
   string,
-  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'publicBooking'>, object>
+  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'patientPlan' | 'publicBooking'>, object>
 >;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */
@@ -154,6 +157,7 @@ export function createI18n(): i18n {
       'clinicalSetup',
       'common',
       'dental',
+      'dentalPlans',
       'documents',
       'errors',
       'messaging',

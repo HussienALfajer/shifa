@@ -1,6 +1,7 @@
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter/foundation.dart';
 import 'package:patient_app/src/data/papers/mouth.dart';
+import 'package:patient_app/src/data/papers/plan.dart';
 
 /// What a paper is.
 enum PaperKind {
@@ -25,8 +26,23 @@ enum PaperKind {
   /// «مخطط أسناني»: a mouth, not a file.
   teeth,
 
+  /// «خطة العلاج»: read and answered here, not a file.
+  plan,
+
+  /// «موافقة على علاج»: signed at the clinic, a file.
+  consent,
+
   /// Of a newer app: this one can only say so.
   unknown,
+}
+
+/// What a plan's row says beside its name.
+enum PlanMark {
+  /// «تنتظر ردك».
+  waits,
+
+  /// «انتهى العرض».
+  expired,
 }
 
 /// A paper of «ملفي» as the list shows it.
@@ -46,6 +62,7 @@ class Paper {
     this.cancelled = false,
     this.replacedBy,
     this.editedAt,
+    this.mark,
   });
 
   /// From the server's model.
@@ -62,36 +79,48 @@ class Paper {
     cancelled: paper.state == api.MyPaperState.cancelled,
     replacedBy: paper.replacedBy,
     editedAt: paper.editedAt,
+    mark: _markOf(paper.mark),
   );
 
   /// From a row of the list as the server sent it. A kind that came after
   /// this version is a paper too: it never costs the patient the others.
   factory ofJson(Map<String, Object?> json) {
-    if (isKnown(json)) return Paper.of(api.Paper.fromJson(json));
-    // Read as an attachment, whose fields every kind has.
-    final paper = Paper.of(
-      api.Paper.fromJson({
-        ...json,
-        'kind': api.MyPaperKind.attachment.json,
-        'title': null,
-      }),
-    );
-    return Paper(
-      id: paper.id,
-      kind: PaperKind.unknown,
-      personId: paper.personId,
-      linkId: paper.linkId,
-      clinicName: paper.clinicName,
-      doctorName: paper.doctorName,
-      day: paper.day,
-      fresh: paper.fresh,
-      cancelled: paper.cancelled,
-    );
+    if (_isListed(json)) return Paper.of(api.Paper.fromJson(json));
+    final kind = isKnown(json) ? PaperKind.consent : PaperKind.unknown;
+    return Paper.of(api.Paper.fromJson(asAttachment(json)))._as(kind);
   }
 
-  /// Whether this version knows the kind of a paper the server sent.
-  static bool isKnown(Map<String, Object?> json) =>
+  /// [json] read as an attachment, whose fields every kind has; its mark and
+  /// name are left to the version that knows them.
+  static Map<String, Object?> asAttachment(Map<String, Object?> json) => {
+    ...json,
+    'kind': api.MyPaperKind.attachment.json,
+    'title': null,
+    'mark': null,
+  };
+
+  static bool _isListed(Map<String, Object?> json) =>
       api.MyPaperKind.values.any((kind) => kind.json == json['kind']);
+
+  /// Whether this version knows the kind of a paper the server sent. The
+  /// server names consents from B-02-09 on: the generated client does not.
+  static bool isKnown(Map<String, Object?> json) =>
+      _isListed(json) || json['kind'] == PaperKind.consent.name;
+
+  /// The same paper of [kind].
+  Paper _as(PaperKind kind) => Paper(
+    id: id,
+    kind: kind,
+    personId: personId,
+    linkId: linkId,
+    clinicName: clinicName,
+    doctorName: doctorName,
+    day: day,
+    fresh: fresh,
+    cancelled: cancelled,
+    replacedBy: replacedBy,
+    editedAt: editedAt,
+  );
 
   /// Its id.
   final String id;
@@ -127,8 +156,12 @@ class Paper {
   /// The paper that took a void one's place.
   final String? replacedBy;
 
-  /// When a summary was last changed after it was sent, or a mouth sent again.
+  /// When a summary was last changed after it was sent, or a mouth or a plan
+  /// sent again.
   final DateTime? editedAt;
+
+  /// Of a plan.
+  final PlanMark? mark;
 
   /// Whether this is what was sent after [kept], which the patient had. Null
   /// is the first one, and also the first after one was taken back.
@@ -238,13 +271,25 @@ class OpenedPaper {
     this.lines = const [],
     this.summary,
     this.mouth,
+    this.plan,
   });
 
-  /// From the server's model.
-  factory of(api.PaperDetail detail) => OpenedPaper(
+  /// From what the server sent, or the phone kept of it.
+  factory ofJson(Map<String, Object?> json) {
+    if (Paper._isListed(json)) {
+      return OpenedPaper._of(api.PaperDetail.fromJson(json), null);
+    }
+    return OpenedPaper._of(
+      api.PaperDetail.fromJson(Paper.asAttachment(json)),
+      Paper.isKnown(json) ? PaperKind.consent : PaperKind.unknown,
+    );
+  }
+
+  /// [kind] in place of the one the server's model has.
+  factory _of(api.PaperDetail detail, PaperKind? kind) => OpenedPaper(
     paper: Paper(
       id: detail.id,
-      kind: _kindOf(detail.kind),
+      kind: kind ?? _kindOf(detail.kind),
       title: detail.title,
       personId: detail.personId,
       linkId: detail.linkId,
@@ -255,6 +300,7 @@ class OpenedPaper {
       cancelled: detail.state == api.MyPaperState.cancelled,
       replacedBy: detail.replacedBy,
       editedAt: detail.editedAt,
+      mark: _markOf(detail.mark),
     ),
     number: detail.number,
     clinicPhone: detail.clinicPhone,
@@ -299,6 +345,10 @@ class OpenedPaper {
       null => null,
       final copy => MouthCopy.of(copy),
     },
+    plan: switch (detail.plan) {
+      null => null,
+      final copy => TreatmentPlan.of(copy),
+    },
   );
 
   /// The paper.
@@ -310,7 +360,7 @@ class OpenedPaper {
   /// Where the clinic answers.
   final String? clinicPhone;
 
-  /// Null of a summary and a mouth.
+  /// Null of a summary, a mouth and a plan.
   final PaperFile? file;
 
   /// Of a prescription.
@@ -321,6 +371,9 @@ class OpenedPaper {
 
   /// Of the kind [PaperKind.teeth].
   final MouthCopy? mouth;
+
+  /// Of the kind [PaperKind.plan].
+  final TreatmentPlan? plan;
 }
 
 /// Everything clinics released to the account.
@@ -355,8 +408,14 @@ PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
   api.MyPaperKind.summary => PaperKind.summary,
   api.MyPaperKind.attachment => PaperKind.attachment,
   api.MyPaperKind.teeth => PaperKind.teeth,
-  // Sent to the version that opens it alone (B-02-06).
-  api.MyPaperKind.plan => PaperKind.unknown,
+  api.MyPaperKind.plan => PaperKind.plan,
+};
+
+PlanMark? _markOf(api.PaperMark? mark) => switch (mark) {
+  api.PaperMark.waitsForAnswer => PlanMark.waits,
+  api.PaperMark.expired => PlanMark.expired,
+  // The row says that it is new by [Paper.fresh], as of every paper.
+  api.PaperMark.valueNew || null => null,
 };
 
 DateTime _dayOf(String date) => DateTime.parse('${date}T00:00:00Z');

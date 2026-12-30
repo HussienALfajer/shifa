@@ -220,6 +220,8 @@ export class AppPapers {
       const own = base(release);
       const head: Head = {
         ...{ ...own, kind: 'plan', doctorName, date },
+        // The app keeps what it opened until this says that another offer took its place.
+        editedAt: release.version > 1 ? release.at.toISOString() : null,
         mark: mark ?? (own.isNew ? 'new' : null),
       };
       return { release, patientId, at: release.at, head };

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 import 'fixtures.dart';
+import 'plan_samples.dart';
 
 final String _doctor = 'د. ${people[1].name}';
 const _clinic = 'عيادة الياسمين · فرع الشهباء';
@@ -182,6 +183,7 @@ final Map<String, Map<String, Widget>> samples = {
         ),
       ],
     ),
+    'waits, over': planRows,
     'plain rows': const ShifaRowList(
       rows: [
         ShifaRow(

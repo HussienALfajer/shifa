@@ -1,0 +1,243 @@
+// «الخطط» (slice B-02-03; spec B-02a criteria 1–4; design/screens/dental-plans/none, loading, error, denied, several):
+// the patient's treatment plans, in a visit and on their chart: the newest open one in front, the
+// others one press away.
+import {
+  Badge,
+  Button,
+  Callout,
+  Card,
+  CardBody,
+  EmptyState,
+  Skeleton,
+  SkeletonGroup,
+} from '@shifa/ui';
+import { useEffect, useRef, useState } from 'react';
+import { useActiveClinic, useSignedIn } from '../../account/data.ts';
+import { useOnline } from '../../appointments/book/use-booking.ts';
+import type { Alert } from '../alerts.tsx';
+import type { TeethPage } from '../teeth/use-teeth.ts';
+import type { PatientPlans } from './data.ts';
+import { MakeDialog } from './make-dialog.tsx';
+import { OtherPlans } from './other-plans.tsx';
+import { usePlanWords } from './place.ts';
+import { PlanView } from './plan-view.tsx';
+import { usePlans } from './use-plans.ts';
+
+/** Under it a guardian answers for the patient. */
+export const ADULT = 18;
+
+export interface PlansTabProps {
+  tenantId: string;
+  patientId: string;
+  /** Whose prices a new plan has; null: not known yet. */
+  branchId: string | null;
+  /** The clinic's. */
+  zone: string;
+  isMinor: boolean;
+  /** The teeth of a visit where this member records; null: a plan takes only what is planned. */
+  teeth: TeethPage | null;
+  alerts: readonly Alert[];
+  /** The clinic has the dental pack no more: what was written stays to be read. */
+  isOff: boolean;
+  /** It is the tab in front. */
+  active: boolean;
+}
+
+/** What was planned, or is planned no more, on the teeth since the plans were read; empty: nothing. */
+function sinceRead(teeth: TeethPage | null, data: PatientPlans | undefined): string {
+  const mouth = teeth?.view.mouth ?? null;
+  if (mouth === null || data === undefined) return '';
+  const planned = new Set(
+    mouth.records
+      // What is done elsewhere is no plan's: the server does not list it.
+      .filter((r) => r.ended === null && r.values.status === 'planned' && !r.values.referred)
+      .map((r) => r.id),
+  );
+  const loose = [...data.free.flatMap((f) => f.recordIds), ...data.held.map((h) => h.recordId)];
+  const known = new Set([
+    ...loose,
+    ...data.plans.flatMap((p) =>
+      [...p.items, ...(p.draftOf?.items ?? [])].flatMap((i) => i.recordIds),
+    ),
+  ]);
+  return [...[...planned].filter((id) => !known.has(id)), ...loose.filter((id) => !planned.has(id))]
+    .toSorted()
+    .join();
+}
+
+export function PlansTab({
+  tenantId,
+  patientId,
+  branchId,
+  zone,
+  isMinor,
+  teeth,
+  alerts,
+  isOff,
+  active,
+}: PlansTabProps) {
+  const words = usePlanWords();
+  const { text } = words;
+  const online = useOnline();
+  const page = usePlans({ tenantId, patientId, branchId }, true, words);
+  const branches = useActiveClinic(useSignedIn())?.branches ?? [];
+  const [open, setOpen] = useState<'make' | 'others' | null>(null);
+  const { data, plan, plans, reread, busy } = page;
+  const failed = text(teeth === null ? 'plansFailedChart' : 'plansFailedText');
+
+  // Back from the teeth with something else planned there: read once more, for the same teeth once, and
+  // never under a question: what the patient signs, or the dentist adds to, stays as it was opened.
+  const since = sinceRead(teeth, data);
+  const isBehind = page.isBehind || since !== '';
+  const [isAsking, setAsking] = useState(false);
+  const isQuiet = !isAsking && open === null && busy === null;
+  const asked = useRef('');
+  const saver = teeth?.saver;
+  useEffect(() => {
+    if (!active || since === '' || asked.current === since || !isQuiet || !online) return;
+    asked.current = since;
+    void (async () => {
+      if ((await saver?.flush()) === 'saved') await reread();
+    })();
+  });
+
+  const openMake = async () => {
+    if (isBehind && (await reread()) === null) {
+      page.tell({ tone: 'danger', title: text('plansFailedTitle'), words: failed });
+      return;
+    }
+    setOpen('make');
+  };
+  const close = () => {
+    setOpen(null);
+  };
+  const off = isOff && (
+    <Callout tone="info" title={text('offTitle')}>
+      {text('offText')}
+    </Callout>
+  );
+  if (page.state === 'denied')
+    return (
+      <EmptyState
+        headingLevel={2}
+        icon="eye-slash"
+        title={text('deniedTitle')}
+        description={text('deniedText')}
+      />
+    );
+  if (page.state === 'failed')
+    return (
+      <div data-testid="plans">
+        <Callout
+          tone="danger"
+          title={text('plansFailedTitle')}
+          action={
+            <Button size="sm" onClick={() => void reread()}>
+              {text('retry')}
+            </Button>
+          }
+        >
+          {failed}
+        </Callout>
+      </div>
+    );
+  if (data === undefined)
+    return (
+      <SkeletonGroup label={text('loadingPlans')} className="flex flex-col gap-4">
+        <Skeleton shape="block" className="h-(--shifa-size-dialog)" />
+      </SkeletonGroup>
+    );
+  const { mayWrite } = data;
+  const isOver = plan?.state === 'completed' || plan?.state === 'stopped';
+  const branch = branches.length > 1 ? branches.find((b) => b.id === plan?.branchId)?.name : null;
+  const make = (word: 'newPlan' | 'anotherPlan') => (
+    <Button
+      startIcon="plus"
+      variant={word === 'newPlan' ? 'primary' : 'secondary'}
+      size={word === 'newPlan' ? 'md' : 'sm'}
+      disabled={!online || busy !== null}
+      onClick={() => void openMake()}
+    >
+      {text(word)}
+    </Button>
+  );
+  return (
+    <div data-testid="plans" className="flex min-w-0 flex-col gap-4">
+      {plan !== null && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <h2 className="m-0 min-w-0 text-heading-sm leading-heading font-semibold">
+              {plan.name}
+            </h2>
+            <span className="text-caption leading-body text-text-muted">
+              {[plan.dentist.name, ...(branch ? [branch] : [])].join(' · ')}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {(!mayWrite || (!page.writer && !isOver)) && (
+              <Badge icon="eye">{text('readOnly')}</Badge>
+            )}
+            {plans.length > 1 && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setOpen('others');
+                }}
+              >
+                {text('patientPlans', { count: plans.length })}
+              </Button>
+            )}
+            {mayWrite && make('anotherPlan')}
+          </div>
+        </div>
+      )}
+      {off}
+      {!online && (
+        <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
+          {text('offlineText')}
+        </Callout>
+      )}
+      {plan === null ? (
+        <Card>
+          <CardBody>
+            <EmptyState
+              icon="list"
+              headingLevel={2}
+              title={text('noPlanTitle')}
+              description={
+                mayWrite ? text('noPlanText', { count: data.free.length }) : text('noPlanRead')
+              }
+              actions={mayWrite ? make('newPlan') : undefined}
+            />
+          </CardBody>
+        </Card>
+      ) : (
+        <PlanView
+          key={plan.id}
+          {...{ page, plan, data, words, tenantId, zone, isMinor, teeth, alerts, failed, online }}
+          isBehind={isBehind}
+          onAsking={setAsking}
+        />
+      )}
+      {open === 'make' && branchId !== null && (
+        <MakeDialog
+          {...{ page, data, branchId, words, online }}
+          mouth={teeth?.view.mouth ?? null}
+          onClose={close}
+        />
+      )}
+      {open === 'others' && plan !== null && (
+        <OtherPlans
+          plans={plans}
+          openId={plan.id}
+          words={words}
+          onOpen={(id) => {
+            page.choose(id);
+            close();
+          }}
+          onClose={close}
+        />
+      )}
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import 'package:patient_app/src/api/answers.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/papers.dart';
+import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/data/papers/paper_repository.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
@@ -47,6 +48,7 @@ class PaperView {
     this.trouble,
     this.error,
     this.newer,
+    this.savedAt,
     this.loading = false,
   });
 
@@ -65,6 +67,9 @@ class PaperView {
   /// The mouth that was sent after [paper], which the phone kept: shown when
   /// the patient asks for it.
   final OpenedPaper? newer;
+
+  /// When the server said [paper], in UTC.
+  final DateTime? savedAt;
 
   /// Whether something is still on its way.
   final bool loading;
@@ -94,6 +99,9 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
 
   Object _run = Object();
 
+  /// The paper that is shown, as the server sent it.
+  Json? _sent;
+
   @override
   PaperView build() {
     final store = ref.watch(appGateProvider.select((s) => s.store));
@@ -110,8 +118,48 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     final store = ref.read(appGateProvider).store;
     if (store == null || state.loading) return;
     final run = _run = Object();
-    state = PaperView(paper: state.paper, bytes: state.bytes, loading: true);
+    state = PaperView(
+      paper: state.paper,
+      bytes: state.bytes,
+      savedAt: state.savedAt,
+      loading: true,
+    );
     await _open(store, run);
+  }
+
+  /// Opens it anew for a page that comes to it: what is still in memory may
+  /// have been erased from the phone meanwhile, and is not shown again.
+  Future<void> reopen() async {
+    final store = ref.read(appGateProvider).store;
+    if (store == null || state.loading) return;
+    final run = _run = Object();
+    state = const PaperView(loading: true);
+    await _open(store, run);
+  }
+
+  /// The server refused something about it: what it took back is erased at
+  /// once, without asking again.
+  Future<void> refused(RefusedError error) => _failed(error, _run = Object());
+
+  /// The plan as the server just said it, in answer to the patient's own
+  /// word: shown and kept in place of the one here, and what was asked before
+  /// it knows less.
+  Future<void> takePlan(api.PlanCopy plan) async {
+    final store = ref.read(appGateProvider).store;
+    final before = _sent;
+    if (store == null || before == null) return;
+    final run = _run = Object();
+    final json = {...before, 'plan': plainJson(plan)};
+    state = PaperView(
+      paper: OpenedPaper.ofJson(json),
+      savedAt: ref.read(nowProvider)(),
+    );
+    try {
+      await _keep(store, json, null);
+    } on Object {
+      // The session ended meanwhile: the store is closed, and so is this.
+      if (_current(run)) rethrow;
+    }
   }
 
   /// From the kept mouth to the one that was sent after it, which is asked
@@ -129,7 +177,12 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       final copy = await _copy(store);
       if (!_current(run)) return;
       if (copy != null) {
-        state = PaperView(paper: copy.$1, bytes: copy.$2, loading: true);
+        state = PaperView(
+          paper: copy.paper,
+          bytes: copy.bytes,
+          savedAt: copy.savedAt,
+          loading: true,
+        );
       }
       await _fromServer(store, run);
     } on Object catch (thrown) {
@@ -139,27 +192,31 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
   }
 
   /// What the phone kept; only a copy that is still whole.
-  Future<(OpenedPaper, Uint8List?)?> _copy(PatientStore store) async {
+  Future<({OpenedPaper paper, Uint8List? bytes, DateTime savedAt})?> _copy(
+    PatientStore store,
+  ) async {
     final docs = await store.docs(openedPaperKind);
     final doc = docs.where((doc) => doc.id == id).firstOrNull;
     if (doc == null) return null;
+    final savedAt = doc.savedAt;
     try {
-      final paper = _read(doc.body['paper']! as Json);
+      final json = doc.body['paper']! as Json;
+      final paper = OpenedPaper.ofJson(json);
       final part = StorePart.tryParse(doc.body['part']! as String);
       final hash = paper.file?.sha256;
-      if (paper.file == null) return (paper, null);
+      if (paper.file == null) {
+        _sent = json;
+        return (paper: paper, bytes: null, savedAt: savedAt);
+      }
       if (part == null || hash == null) return null;
       final file = await store.file(part, id);
       if (file == null || !isWhole(file.bytes, hash)) return null;
-      return (paper, file.bytes);
+      return (paper: paper, bytes: file.bytes, savedAt: savedAt);
     } on Object {
       // Kept by a version that wrote it otherwise: it is asked for again.
       return null;
     }
   }
-
-  static OpenedPaper _read(Json json) =>
-      OpenedPaper.of(api.PaperDetail.fromJson(json));
 
   Future<void> _fromServer(PatientStore store, Object run) async {
     if (await _isOfNewerKind(store)) {
@@ -167,9 +224,9 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       return;
     }
     for (var left = _tries; ; left--) {
-      final detail = await _papers.paper(id);
+      final json = await _papers.paper(id);
       if (!_current(run)) return;
-      final paper = OpenedPaper.of(detail);
+      final paper = OpenedPaper.ofJson(json);
       final hash = paper.file?.sha256;
       final same = hash != null && hash == state.paper?.file?.sha256;
       final kept = same ? state.bytes : null;
@@ -177,8 +234,13 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
         final before = state.paper;
         state = _isNewer(paper, before)
             ? PaperView(paper: before, newer: paper)
-            : PaperView(paper: paper, bytes: kept);
-        return await _keep(store, detail, kept);
+            : PaperView(
+                paper: paper,
+                bytes: kept,
+                savedAt: ref.read(nowProvider)(),
+              );
+        _sent = json;
+        return await _keep(store, json, kept);
       }
       // A copy of a version that is no longer this one is not shown, and not
       // left to be found without a connection.
@@ -195,7 +257,7 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
           return;
         }
         state = PaperView(paper: paper, bytes: bytes);
-        return await _keep(store, detail, bytes);
+        return await _keep(store, json, bytes);
       }
       if (left == 1) {
         state = PaperView(paper: paper, trouble: PaperTrouble.slow);
@@ -232,13 +294,9 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
     }
   }
 
-  Future<void> _keep(
-    PatientStore store,
-    api.PaperDetail detail,
-    Uint8List? bytes,
-  ) async {
+  Future<void> _keep(PatientStore store, Json json, Uint8List? bytes) async {
     final papers = ref.read(papersProvider.notifier);
-    final paper = OpenedPaper.of(detail);
+    final paper = OpenedPaper.ofJson(json);
     final part = papers.partOf(paper.paper);
     if (bytes != null) {
       await store.putFile(
@@ -249,7 +307,7 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       );
     }
     await store.putDoc(part, openedPaperKind, id, {
-      'paper': plainJson(detail),
+      'paper': json,
       'part': part.path,
     });
     if (ref.mounted) await papers.opened(id);
@@ -274,6 +332,7 @@ class OpenedPaperNotifier extends Notifier<PaperView> {
       paper: state.paper,
       bytes: state.bytes,
       newer: state.newer,
+      savedAt: state.savedAt,
       error: error,
       trouble: readable
           ? null

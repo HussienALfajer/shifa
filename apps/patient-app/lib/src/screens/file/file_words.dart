@@ -28,12 +28,20 @@ extension FileWords on AppWords {
           },
           name: of?.name.given ?? '',
         ),
+        PaperKind.plan => patientPlanTitle(
+          // Until the family is known it is not called anybody's.
+          to: of?.isHolder ?? true ? 'self' : 'other',
+          name: of?.name.given ?? '',
+        ),
+        PaperKind.consent => patientPlanConsentPaper,
         PaperKind.unknown => patientFilePaperUnknown,
       };
 
   /// «وصفات»: many of them.
   String paperKinds(PaperKind kind) => switch (kind) {
     PaperKind.teeth => patientFileKindTeeth,
+    PaperKind.plan => patientPlanKind,
+    PaperKind.consent => patientPlanConsentKind,
     PaperKind.unknown => '',
     PaperKind.prescription => patientFileKindPrescriptions,
     PaperKind.leave => patientFileKindLeaves,
@@ -69,5 +77,7 @@ ShifaGlyphData paperGlyph(PaperKind kind) => switch (kind) {
   PaperKind.summary => ShifaGlyphs.stethoscope,
   PaperKind.attachment => ShifaGlyphs.picture,
   PaperKind.teeth => ShifaGlyphs.tooth,
+  PaperKind.plan => ShifaGlyphs.list,
+  PaperKind.consent => ShifaGlyphs.document,
   PaperKind.unknown => ShifaGlyphs.download,
 };

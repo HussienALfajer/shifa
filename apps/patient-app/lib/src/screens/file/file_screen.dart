@@ -122,6 +122,13 @@ class _PapersState extends ConsumerState<_Papers> {
             : paper.personId == person.id)
           paper,
     ];
+    // Few have a paper of these: their filters come with the first one.
+    final kinds = [
+      for (final kind in _kinds)
+        if (!_rare.contains(kind) || theirs.any((paper) => paper.kind == kind))
+          kind,
+    ];
+    final chosen = kinds.contains(_kind) ? _kind : null;
     final waiting = [
       if (person != null)
         for (final link in person.links)
@@ -147,16 +154,16 @@ class _PapersState extends ConsumerState<_Papers> {
           label: words.patientFileKindsLabel,
           choices: [
             ShifaChoice(words.patientFileAll),
-            for (final kind in _kinds) ShifaChoice(words.paperKinds(kind)),
+            for (final kind in kinds) ShifaChoice(words.paperKinds(kind)),
           ],
-          selected: _kind == null ? 0 : _kinds.indexOf(_kind!) + 1,
+          selected: chosen == null ? 0 : kinds.indexOf(chosen) + 1,
           onSelected: (i) =>
-              setState(() => _kind = i == 0 ? null : _kinds[i - 1]),
+              setState(() => _kind = i == 0 ? null : kinds[i - 1]),
         ),
         ..._days(
           [
             for (final paper in theirs)
-              if (_kind == null || paper.kind == _kind) paper,
+              if (chosen == null || paper.kind == chosen) paper,
           ],
           online: online,
           kept: value.kept,
@@ -180,8 +187,12 @@ class _PapersState extends ConsumerState<_Papers> {
     PaperKind.referral,
     PaperKind.summary,
     PaperKind.teeth,
+    PaperKind.plan,
+    PaperKind.consent,
     PaperKind.attachment,
   ];
+
+  static const Set<PaperKind> _rare = {PaperKind.plan, PaperKind.consent};
 
   List<Widget> _days(
     List<Paper> papers, {
@@ -269,11 +280,19 @@ class _PaperRow extends StatelessWidget {
       doctor: paper.doctorName ?? '',
       clinic: place,
       glyph: paperGlyph(paper.kind),
-      state: paper.cancelled
-          ? ShifaPaperState.cancelled
-          : paper.fresh
-          ? ShifaPaperState.fresh
-          : ShifaPaperState.read,
+      state: switch (paper) {
+        Paper(cancelled: true) => ShifaPaperState.cancelled,
+        // What is asked comes before that it is new.
+        Paper(mark: PlanMark.waits) => ShifaPaperState.waiting,
+        Paper(mark: PlanMark.expired) => ShifaPaperState.over,
+        Paper(fresh: true) => ShifaPaperState.fresh,
+        _ => ShifaPaperState.read,
+      },
+      askLabel: switch (paper.mark) {
+        PlanMark.waits => words.patientPlanMarkWaits,
+        PlanMark.expired => words.patientPlanMarkExpired,
+        null => '',
+      },
       onPressed: open,
     );
   }
