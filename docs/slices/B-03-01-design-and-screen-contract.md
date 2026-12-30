@@ -44,7 +44,7 @@ Checkpoint 1, approved by the owner on 2026-12-30:
 - An examination made offline and refused is taken into today's visit beside today's own examination, never into it.
 - `AlertChip` of `@shifa/ui` needs a kind for each new danger (B-03-04).
 
-Checkpoint 2, drawn and waiting for approval:
+Checkpoint 2, approved by the owner on 2026-12-31:
 - The page before an extraction, approved in checkpoint 1, gains the right tooth (B-03c 2): number, name, side, reason and last x-ray. Every planned extraction stands there with a tick, and the button names each chosen tooth with its side. This also decides which teeth make one operation.
 - A value of an earlier visit is told with its day and dentist and never looks pressed; a press is always a word of today. The same value measured again is a new value. A correction is a press of its own, with a reason.
 - One press sets the state of every canal that was found; medicament, technique and sealer are said once for the canals of a state.
@@ -57,8 +57,18 @@ Checkpoint 2, drawn and waiting for approval:
 
 For the written contract, not drawn: the mark on an old day, in print and in the tooth's history; what an assistant may press; a surgery note or a test refused after it was made offline, which is shown as a session «لم تُربط بعد» is.
 
+Checkpoint 3, drawn and waiting for approval:
+- The texts speak in names of actions, never in orders to a man, and every line of «ما يجب تجنبه» carries its own "no", so that it cannot be read as advice when the heading has scrolled away.
+- Three things never wait for the clinic to open: breathing or swallowing, bleeding while nobody answers, swelling that reaches the eye or the neck. They stand in Shifa's texts after a work, on paper and in the app alike. A clinic's own text gets only the clinic's phone, and the editor says so.
+- Taking a paper back is A-08's cancelling: for the wrong patient it leaves the app by itself (A-11b 70), for any other reason it stays there marked, and reception asks for the printed one (A-08 56). A cancelled text is not ticked again and loses its personal line; after "wrong patient" it is not offered again in that visit.
+- A paper is said to be printed only after somebody says that it came out (A-08 43).
+- «تعليمات للمريض» stands on the message after «تم اليوم», in the session box of a canal and at signing.
+- Without an account the paper waits for one, as a plan does.
+- Dental templates stand before the general ones for a dentist, and do not exist for another specialty or a child. A template that holds a drug of a recorded allergy says so before it is taken.
+- The lists of the admin web are opened by a second press after the review; the templates cannot be opened while the drug list is hidden (A-08 58).
+
 ## Locked test changes
 None.
 
 ## Stopped at
-Checkpoint 2 is built in `spikes/s8-charts/prototype/src/canal/` and waits for the owner, beside checkpoint 1 in `src/care/` (`vite build --mode care`, one file). The owner asked on 2026-12-31 that this slice be finished and nothing be started after it: the build of B-03 waits for the owner's word. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.
+Checkpoints 1 and 2 are approved. Checkpoint 3 is built in `spikes/s8-charts/prototype/src/give/`, beside `src/care/` and `src/canal/` (`vite build --mode care`, one file). The owner asked on 2026-12-31 that this slice be finished and nothing be started after it: the build of B-03 waits for the owner's word. `e2e/tests/b03-drawings.spec.ts` is temporary: it opens the drawings in CI's browser and is removed before the merge.

@@ -1,11 +1,17 @@
 // A paper of instructions: as it is printed, and frozen when it is given.
 import { DOCTOR, numbered } from '../plans/model.ts';
-import { type Handout, MEDICINES, operation, PARTS, PHONE, URGENT } from './texts.ts';
+import { type Handout, PARTS, PHONE, standing } from './texts.ts';
+
+export const WHO = { name: 'مريض تجريبي', file: '1042' };
+export const CHILD = { name: 'طفل تجريبي', file: '1061' };
 
 export function Sheet({
   h,
   line,
   own = false,
+  version = 1,
+  who = WHO,
+  number,
   state,
 }: {
   h: Handout;
@@ -13,8 +19,15 @@ export function Sheet({
   line: string;
   /** The clinic's text, not Shifa's. */
   own?: boolean;
-  state: 'preview' | 'given' | 'back';
+  version?: number;
+  /** Whose paper it is: the patient of this visit, never typed. */
+  who?: { name: string; file: string };
+  /** Once it is given. */
+  number?: string | undefined;
+  /** `sample`: read in a list, for nobody. */
+  state: 'preview' | 'given' | 'back' | 'sample';
 }) {
+  const fixed = standing(h, own);
   return (
     <article className="v-paper b2-paper g-paper">
       <header>
@@ -28,10 +41,10 @@ export function Sheet({
         </div>
       </header>
       <h2>{h.title}</h2>
-      {state === 'back' ? <p className="b2-stamp">سُحبت في 05/01/2027</p> : null}
-      <p>
-        {`الاسم: مريض تجريبي · ملف 1042 · الرقم ${state === 'preview' ? '—' : numbered('2027-000031')}`}
-      </p>
+      {state === 'back' ? <p className="b2-stamp">أُلغيت في 05/01/2027</p> : null}
+      {state === 'sample' ? null : (
+        <p>{`الاسم: ${who.name} · ملف ${who.file} · الرقم ${number ? numbered(number) : '—'}`}</p>
+      )}
       {line ? (
         <section>
           <h3>كلمة من طبيبتك</h3>
@@ -50,16 +63,22 @@ export function Sheet({
           </section>
         ) : null,
       )}
-      {operation(h) ? (
+      {fixed ? (
         <p>
-          <b>{MEDICINES}</b>
+          <b>{fixed.medicines}</b>
         </p>
       ) : null}
-      <p className="b2-paper-sums">
+      <div className="b2-paper-sums">
         <b>{`هاتف العيادة: ${PHONE}`}</b>
-        {operation(h) ? <span className="g-block">{URGENT}</span> : null}
-      </p>
-      <footer>{`${own ? 'نص العيادة' : 'نص شفاء'}، نسخة 1. صفحة 1 من 1`}</footer>
+        {fixed ? (
+          <ul>
+            {fixed.urgent.map((u) => (
+              <li key={u}>{u}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <footer>{`${own ? 'نص العيادة' : 'نص شفاء'}، نسخة ${String(version)}. صفحة 1 من 1`}</footer>
     </article>
   );
 }

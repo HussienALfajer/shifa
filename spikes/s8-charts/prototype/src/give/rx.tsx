@@ -20,7 +20,8 @@ export function Rx({ id }: { id: RxCase }) {
   );
   const dentist = id !== 'other';
   const child = id === 'child';
-  const off = child || id === 'hidden' || !dentist;
+  const off = child || id === 'hidden';
+  const meets = (l: RxLine) => allergic && l.family === 'penicillin';
   const take = (t: RxTemplate) => {
     setLast(lines);
     setLines([...lines, ...t.lines]);
@@ -68,7 +69,7 @@ export function Rx({ id }: { id: RxCase }) {
                         {l.drug}
                       </bdi>
                       <span className="text-caption text-text-muted">{l.how}</span>
-                      {allergic && l.family === 'penicillin' ? (
+                      {meets(l) ? (
                         <Line icon="warning" tone="warn">
                           من مجموعة البنسلين، والمريض يتحسس منها.
                         </Line>
@@ -115,50 +116,55 @@ export function Rx({ id }: { id: RxCase }) {
           </Box>
         </div>
         <div className="b2-stack">
-          <Box title="قوالب الأسنان من شفاء">
-            {off ? (
-              child ? (
-                <>
-                  <p>
-                    <b>هذه القوالب للبالغين وحدهم.</b>
-                  </p>
+          {dentist ? (
+            <Box title="قوالب الأسنان من شفاء">
+              {off ? (
+                child ? (
+                  <>
+                    <p>
+                      <b>هذه القوالب للبالغين وحدهم.</b>
+                    </p>
+                    <p className="text-text-muted">
+                      جرعة الطفل تُحسب من وزنه، ولا يحسبها النظام. اكتب الدواء بنفسك.
+                    </p>
+                  </>
+                ) : (
                   <p className="text-text-muted">
-                    جرعة الطفل تُحسب من وزنه، ولا يحسبها النظام. اكتب الدواء بنفسك.
+                    تنتظر مراجعة صيدلي أو طبيب. قوالبك التي حفظتها بنفسك تعمل كالمعتاد.
                   </p>
-                </>
-              ) : dentist ? (
-                <p className="text-text-muted">
-                  تنتظر مراجعة صيدلي أو طبيب. قوالبك التي حفظتها بنفسك تعمل كالمعتاد.
-                </p>
+                )
               ) : (
-                <p className="text-text-muted">تظهر لأطباء الأسنان وحدهم.</p>
-              )
-            ) : (
-              <ul className="b2-rows">
-                {DENTAL.map((t) => (
-                  <li key={t.id} className="b2-row">
-                    <div className="b2-what">
-                      <b>{t.name}</b>
-                      <span className="text-caption text-text-muted">
-                        {t.lines.map((l) => l.name).join('، ')}
-                      </span>
-                      {t.warning ? <Badge tone="warning">اقرأ التنبيه أولًا</Badge> : null}
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        if (t.warning) setAsk(t);
-                        else take(t);
-                      }}
-                    >
-                      خذه
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Box>
-          {dentist ? null : (
+                <ul className="b2-rows">
+                  {DENTAL.map((t) => (
+                    <li key={t.id} className="b2-row">
+                      <div className="b2-what">
+                        <b>{t.name}</b>
+                        <span className="text-caption text-text-muted">
+                          {t.lines.map((l) => l.name).join('، ')}
+                        </span>
+                        <span className="b2-tags">
+                          {t.lines.some(meets) ? (
+                            <Badge tone="danger">فيه بنسلين، والمريض يتحسس منه</Badge>
+                          ) : null}
+                          {t.warning ? <Badge tone="warning">اقرأ التنبيه أولًا</Badge> : null}
+                        </span>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          if (t.warning) setAsk(t);
+                          else take(t);
+                        }}
+                      >
+                        خذه
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Box>
+          ) : null}
+          {child || id === 'hidden' ? null : (
             <Box title="قوالب عامة من شفاء">
               <ul className="b2-rows">
                 {GENERAL.map((g) => (
@@ -210,8 +216,17 @@ export function Rx({ id }: { id: RxCase }) {
             setAsk(undefined);
           }}
         >
-          <Callout tone="warning" title="متى لا يُستعمل">
-            {ask.warning?.join(' ')}
+          {ask.lines.some(meets) ? (
+            <Callout tone="danger" title="المريض يتحسس من البنسلين">
+              في هذا القالب دواء من مجموعته. هناك قالب آخر اسمه «التهاب ينتشر، مع حساسية بنسلين».
+            </Callout>
+          ) : null}
+          <Callout tone="warning" title="اقرأ قبل أن تأخذه">
+            <ul className="g-points">
+              {ask.warning?.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
           </Callout>
           <ul className="b2-rows">
             {ask.lines.map((l) => (

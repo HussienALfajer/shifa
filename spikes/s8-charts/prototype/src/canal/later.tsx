@@ -5,6 +5,7 @@ import { askedTone, askedWords } from '../care/chips.tsx';
 import { askedOf, byRisk, type Care, confirmed, DOCTOR, lineOf } from '../care/model.ts';
 import { sameWaits } from '../care/said.tsx';
 import { Box } from '../plans/ask.tsx';
+import { openCase } from '../plans/frame.tsx';
 
 /** One line, no window: what the file holds, and «لا تغيير» in one press. */
 export function SafetyLine({
@@ -56,6 +57,21 @@ export function SafetyLine({
         {known && acts ? ` ${waits ?? 'هل تغيّر شيء في صحة المريض أو أدويته؟'}` : ''}
       </p>
     </section>
+  );
+}
+
+/** After «تم اليوم» or a session: the instructions that fit it (B-03c 12). */
+export function ToGive() {
+  return (
+    <Button
+      size="sm"
+      startIcon="file-text"
+      onClick={() => {
+        openCase('give');
+      }}
+    >
+      تعليمات للمريض
+    </Button>
   );
 }
 

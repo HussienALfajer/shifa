@@ -8,6 +8,7 @@ import type { Steps } from '../care/steps.ts';
 import { Box, Pairs } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { Why } from './asks.tsx';
+import { ToGive } from './later.tsx';
 import {
   differs,
   doneToday,
@@ -110,7 +111,11 @@ export function SurgeryPage({
         </Callout>
       ) : null}
       {s.done && !readOnly ? (
-        <Callout tone="success" title={s.other ? 'تم اليوم' : `سُجّل ${teethWords(out)} مقلوعًا`}>
+        <Callout
+          tone="success"
+          title={s.other ? 'تم اليوم' : `سُجّل ${teethWords(out)} مقلوعًا`}
+          action={<ToGive />}
+        >
           {`${price ? `أُضيف ${price} إلى حساب الزيارة. ` : 'لم يُضف شيء إلى الحساب: ما كُتب بالكلمات لا سعر له، فأضف خدمة إن أردت. '}${stay.length > 0 ? `بقي قلع ${teethWords(stay)} مخططًا له. ` : ''}${mustOff(s) ? `القطب باقية حتى ${s.off}. ` : ''}يمكنك إكمال الملاحظة والتراجع حتى توقّع الزيارة.`}
         </Callout>
       ) : null}

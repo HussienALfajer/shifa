@@ -4,9 +4,18 @@ import { Icon } from '@shifa/ui';
 import { useState } from 'react';
 import { DOCTOR } from '../plans/model.ts';
 import { Band, CLINIC, Go, Message, Phone } from '../plans/phone-parts.tsx';
-import { handout, MEDICINES, operation, PARTS, PHONE, URGENT } from './texts.ts';
+import { handout, PARTS, PHONE, standing } from './texts.ts';
 
-export type PhoneCase = 'list' | 'open' | 'child' | 'back' | 'offline' | 'lost' | 'error' | 'wait';
+export type PhoneCase =
+  | 'list'
+  | 'open'
+  | 'child'
+  | 'back'
+  | 'cancelled'
+  | 'offline'
+  | 'lost'
+  | 'error'
+  | 'wait';
 const LINE = 'القطب ثلاث، وموعد إزالتها الثلاثاء 12/01/2027.';
 
 export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
@@ -15,6 +24,7 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
   const [tried, setTried] = useState(false);
   const child = id === 'child';
   const h = handout(child ? 'pull-child' : 'cut');
+  const fixed = standing(h, false);
   const back = () => {
     setList(true);
   };
@@ -66,7 +76,7 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
       }}
     >
       <Icon name="phone" />
-      {`اتصل بالعيادة \u2066${PHONE}\u2069`}
+      {`اتصل بالعيادة ${PHONE}`}
     </Go>
   );
   return (
@@ -120,6 +130,21 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
               <p>{LINE}</p>
             </section>
           )}
+          {id === 'cancelled' ? (
+            <Band tone="warning">
+              <p>ألغت العيادة هذه الورقة في 05/01/2027. تبقى للقراءة، ولا يُعمل بها.</p>
+            </Band>
+          ) : null}
+          {fixed ? (
+            <section data-urgent>
+              <h4>لا ينتظر العيادة</h4>
+              <ul>
+                {fixed.urgent.map((u) => (
+                  <li key={u}>{u}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {/* What to call for stands first: this page is opened when something worries. */}
           {[...PARTS].reverse().map(([part, title]) => (
             <section key={part} data-call={part === 'call' || undefined}>
@@ -128,15 +153,10 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
                 {h.parts[part].map((l) => (
                   <li key={l}>{l}</li>
                 ))}
-                {part === 'call' && operation(h) ? (
-                  <li>
-                    <b>{URGENT}</b>
-                  </li>
-                ) : null}
               </ul>
             </section>
           ))}
-          <p>{MEDICINES}</p>
+          {fixed ? <p>{fixed.medicines}</p> : null}
         </article>
       )}
       {called ? (

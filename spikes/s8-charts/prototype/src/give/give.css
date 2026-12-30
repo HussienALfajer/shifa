@@ -7,8 +7,12 @@
   padding-inline-start: 18px;
   list-style: disc;
 }
-.g-block {
-  display: block;
+.g-points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 18px;
+  list-style: disc;
 }
 .g-latin {
   justify-self: start;
@@ -34,6 +38,15 @@
   border: 1px solid var(--shifa-color-status-warning-border);
   border-radius: 14px;
   background: var(--shifa-color-status-warning-bg);
+}
+.g-read section[data-urgent="true"] {
+  padding: 14px 16px;
+  border: 1px solid var(--shifa-color-status-danger-border);
+  border-radius: 14px;
+  background: var(--shifa-color-status-danger-bg);
+}
+.g-paper {
+  padding: 18px;
 }
 .g-read section[data-line="true"] {
   border-color: var(--shifa-color-status-info-border);

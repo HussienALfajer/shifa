@@ -4,44 +4,124 @@ import { Badge, Button, Callout } from '@shifa/ui';
 import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Crumbs, Line, openCase, PatientHead } from '../plans/frame.tsx';
+import { numbered } from '../plans/model.ts';
 
 const PAPERS = [
-  ['وصفة طبية', 'مريض تجريبي', '11:40', 'لم تُطبع'],
-  ['تعليمات للمريض', 'مريض تجريبي', '11:42', 'طُبعت عند الطبيبة'],
-  ['تقرير طبي', 'مريضة تجريبية', '10:15', 'طُبعت'],
+  {
+    no: '2027-000029',
+    kind: 'تعليمات للمريض',
+    who: 'مريضة تجريبية · ملف 1077',
+    at: '09:50',
+    take: true,
+  },
+  { no: '2027-000412', kind: 'وصفة طبية', who: 'مريض تجريبي · ملف 1042', at: '11:40', take: false },
+  {
+    no: '2027-000031',
+    kind: 'تعليمات للمريض',
+    who: 'مريض تجريبي · ملف 1042',
+    at: '11:42',
+    take: false,
+  },
+  {
+    no: '2027-000032',
+    kind: 'تعليمات للمريض',
+    who: 'مريض تجريبي · ملف 1042',
+    at: '11:42',
+    take: false,
+  },
 ] as const;
+type Print = 'asked' | 'out';
 export function DeskPapers() {
-  const [done, setDone] = useState<readonly string[]>([]);
+  const [state, setState] = useState<Readonly<Record<string, Print>>>({ '2027-000031': 'out' });
+  const [taken, setTaken] = useState(false);
   return (
     <div className="v-visit">
       <Crumbs way={['الاستقبال', 'أوراق اليوم']} />
       <h1 className="b2-title">أوراق اليوم</h1>
       <ul className="b2-rows b2-boxed bg-bg-surface border-border-default">
-        {PAPERS.map(([kind, who, at, state]) => (
-          <li key={kind} className="b2-row">
-            <div className="b2-what">
-              <b>{kind}</b>
-              <span className="text-caption text-text-muted">{`${who} · د. سمر العلي · ${at}`}</span>
-              <span className="b2-tags">
-                <Badge tone={state === 'لم تُطبع' && !done.includes(kind) ? 'warning' : 'success'}>
-                  {done.includes(kind) ? 'طُبعت الآن' : state}
-                </Badge>
-              </span>
-            </div>
-            <Button
-              size="sm"
-              startIcon="printer"
-              onClick={() => {
-                setDone([...done, kind]);
-              }}
-            >
-              {state === 'لم تُطبع' ? 'اطبعها' : 'اطبعها ثانية'}
-            </Button>
-          </li>
-        ))}
+        {PAPERS.map((p) => {
+          const print = state[p.no];
+          const set = (v?: Print) => {
+            setState(
+              Object.fromEntries([
+                ...Object.entries(state).filter(([no]) => no !== p.no),
+                ...(v ? [[p.no, v] as const] : []),
+              ]),
+            );
+          };
+          return (
+            <li key={p.no} className="b2-row">
+              <div className="b2-what">
+                <b>{p.take && !taken ? 'استردّ الورقة من المريض' : p.kind}</b>
+                <span className="text-caption text-text-muted">
+                  {`${p.take ? `${p.kind} · ` : ''}${p.who}`}
+                </span>
+                <span className="text-caption text-text-muted">
+                  {`الرقم ${numbered(p.no)} · د. سمر العلي · ${p.at}`}
+                </span>
+                <span className="b2-tags">
+                  {p.take ? (
+                    <Badge tone={taken ? 'neutral' : 'danger'}>
+                      {taken ? 'استُردّت' : 'ألغتها الطبيبة بعد طباعتها'}
+                    </Badge>
+                  ) : (
+                    <Badge tone={print === 'out' ? 'success' : 'warning'}>
+                      {print === 'out' ? 'طُبعت' : print === 'asked' ? 'هل خرجت الورقة؟' : 'لم تُطبع'}
+                    </Badge>
+                  )}
+                </span>
+              </div>
+              <div className="v-acts">
+                {p.take ? (
+                  taken ? null : (
+                    <Button
+                      size="sm"
+                      startIcon="check"
+                      onClick={() => {
+                        setTaken(true);
+                      }}
+                    >
+                      استُردّت
+                    </Button>
+                  )
+                ) : print === 'asked' ? (
+                  <>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        set('out');
+                      }}
+                    >
+                      خرجت
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        set();
+                      }}
+                    >
+                      لم تخرج
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    startIcon="printer"
+                    onClick={() => {
+                      set('asked');
+                    }}
+                  >
+                    {print === 'out' ? 'اطبع نسخة' : 'اطبعها'}
+                  </Button>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
       <Line icon="eye-slash">
-        يرى الاستقبال «تعليمات للمريض» وحدها، دون العلاج الذي أُعطيت بعده. يطبعها ولا يغيّرها.
+        يرى الاستقبال «تعليمات للمريض» برقمها، دون العلاج الذي أُعطيت بعده. يطبعها ولا يغيّرها.
       </Line>
     </div>
   );
@@ -60,10 +140,10 @@ export function FilePapers() {
               [
                 ['قلع السن 38', 'د. سمر العلي، ملاحظة القلع محفوظة'],
                 ['تعليمات: بعد جراحة فيها قطب', 'أُعطيت مطبوعة، وفي تطبيق المريض'],
-                ['تعليمات: بعد قلع سن', 'سُحبت: ليست لهذا العلاج'],
+                ['تعليمات: بين جلستين لسحب العصب', 'أُلغيت: ليست لهذا العلاج'],
               ] as const
             ).map(([what, how]) => (
-              <li key={what} className="b2-row" data-gone={how.startsWith('سُحبت')}>
+              <li key={what} className="b2-row" data-gone={how.startsWith('أُلغيت')}>
                 <div className="b2-what">
                   <b>{what}</b>
                   <span className="text-caption text-text-muted">{how}</span>
@@ -72,7 +152,7 @@ export function FilePapers() {
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    openCase(how.startsWith('سُحبت') ? 'give-back' : 'give-given');
+                    openCase(how.startsWith('أُلغيت') ? 'give-cancelled' : 'give-given');
                   }}
                 >
                   اقرأها
@@ -103,7 +183,7 @@ export function SignGive() {
         <h2 className="sr-only">الزيارة</h2>
         {signed ? (
           <Callout tone="success" title="وُقّعت الزيارة">
-            لم تُعطَ تعليمات. تستطيع إعطاءها من السجل السريري ما دام المريض هنا.
+            لم تُعطَ تعليمات في هذه الزيارة.
           </Callout>
         ) : (
           <Box title="زيارة اليوم">

@@ -1,6 +1,7 @@
 // Naming the canals that were found, and how the treatment stands when it is not simply open.
 import { Button, Callout, Input, ToggleChip } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
+import { ToGive } from './later.tsx';
 import { CANALS, latin, live, OFFERED, PHASE, type Work } from './model.ts';
 
 export function Adding({ work, onAdd }: { work: Work; onAdd: (name: string) => void }) {
@@ -61,7 +62,7 @@ export function Stands({ work, act }: { work: Work; act: ReactNode }) {
   if (phase === 'open' || phase === 'none') return null;
   if (phase === 'finished')
     return (
-      <Callout tone="success" title="اكتمل سحب العصب اليوم" action={act}>
+      <Callout tone="success" title="اكتمل سحب العصب اليوم" action={<ToGive />}>
         ما زلت تستطيع إكمال قيمه أو التراجع حتى توقّع الزيارة. إن بقي على السن تاج في الخطة فهو
         العلاج التالي.
       </Callout>

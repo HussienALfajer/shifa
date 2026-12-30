@@ -23,6 +23,7 @@ const wordsOf = (h: Handout): Words => ({
 
 function Editor({
   base,
+  name,
   start,
   next,
   onSave,
@@ -30,20 +31,28 @@ function Editor({
 }: {
   /** Shifa's text of the same name, where there is one. */
   base: Handout | undefined;
+  /** What it is called now. */
+  name: string;
   start: Words;
   next: number;
   onSave: (title: string, parts: Words) => void;
   onClose: () => void;
 }) {
-  const [title, setTitle] = useState(base?.title ?? '');
+  const [title, setTitle] = useState(name);
+  const [leaving, setLeaving] = useState(false);
   const [parts, setParts] = useState<Words>(start);
   const [see, setSee] = useState(false);
   const empty = PARTS.filter(([id]) => parts[id].trim() === '').map(([, name]) => name);
   const linked = PARTS.some(([id]) => LINK.test(parts[id])) || LINK.test(title);
   const none = empty.length === PARTS.length;
+  const changed = title !== name || PARTS.some(([id]) => parts[id] !== start[id]);
+  const close = () => {
+    if (changed) setLeaving(true);
+    else onClose();
+  };
   return (
     <Ask
-      title={base ? `نص العيادة: ${base.title}` : 'نص جديد للعيادة'}
+      title={name ? `نص العيادة: ${name}` : 'نص جديد للعيادة'}
       text={
         next > 1
           ? `يُحفظ كنسخة ${String(next)}. ما أُعطي من قبل يبقى على نصه.`
@@ -55,10 +64,34 @@ function Editor({
       onOk={() => {
         onSave(title.trim(), parts);
       }}
-      onClose={onClose}
+      onClose={close}
     >
+      {leaving ? (
+        <Callout
+          tone="warning"
+          title="كتبت شيئًا ولم تحفظه"
+          action={
+            <span className="v-acts">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setLeaving(false);
+                }}
+              >
+                أكمل الكتابة
+              </Button>
+              <Button size="sm" variant="ghost" onClick={onClose}>
+                اخرج دون حفظ
+              </Button>
+            </span>
+          }
+        >
+          الخروج الآن يمحو ما كتبته في هذه النافذة.
+        </Callout>
+      ) : null}
       <Callout tone="warning" title="لا تراجع شفاء نص العيادة">
-        ما فيه على مسؤولية العيادة. يُضاف هاتف العيادة إليه وحده.
+        ما فيه على مسؤولية العيادة. يُضاف إليه هاتف العيادة فقط: اكتب أنت متى يُذهب إلى الإسعاف، وألا
+        يوقف المريض دواءً وصفه طبيب آخر.
       </Callout>
       {see ? (
         <Sheet
@@ -75,7 +108,8 @@ function Editor({
           }}
           line=""
           own
-          state="preview"
+          version={next}
+          state="sample"
         />
       ) : (
         <>
@@ -102,7 +136,7 @@ function Editor({
       ) : null}
       {empty.length > 0 && !none ? (
         <Line icon="warning" tone="warn">
-          {`فارغ: ${empty.join('، ')}. يمكنك الحفظ، ولن يظهر هذا القسم للمريض.`}
+          {`فارغ: ${empty.join('، ')}. يمكنك الحفظ، ولن يظهر للمريض ما بقي فارغًا.`}
         </Line>
       ) : null}
       <div>
@@ -151,7 +185,7 @@ export function OwnTexts({ id }: { id: 'usual' | 'ready' | 'edit' | 'treatments'
   const [map, setMap] = useState<Readonly<Record<string, string>>>(Object.fromEntries(TREATMENTS));
   const mine = Object.entries(own).filter(([k]) => !HANDOUTS.some((h) => h.id === k));
   const rows = [
-    ...HANDOUTS.map((h) => ({ id: h.id, title: h.title, shifa: true })),
+    ...HANDOUTS.map((h) => ({ id: h.id, title: own[h.id]?.title ?? h.title, shifa: true })),
     ...mine.map(([k, o]) => ({ id: k, title: o.title, shifa: false })),
   ];
   const old = edit ? own[edit] : undefined;
@@ -279,12 +313,13 @@ export function OwnTexts({ id }: { id: 'usual' | 'ready' | 'edit' | 'treatments'
             setRead(undefined);
           }}
         >
-          <Sheet h={handout(read)} line="" state="preview" />
+          <Sheet h={handout(read)} line="" state="sample" />
         </Ask>
       ) : null}
       {edit ? (
         <Editor
           base={HANDOUTS.find((h) => h.id === edit)}
+          name={old?.title ?? HANDOUTS.find((h) => h.id === edit)?.title ?? ''}
           start={old?.parts ?? EMPTY}
           next={(old?.version ?? 0) + 1}
           onSave={(title, parts) => {

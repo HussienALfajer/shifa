@@ -29,14 +29,16 @@ const PARA: RxLine = {
 const NOT_FOR_PAIN =
   'عند بالغ مناعته طبيعية: ألم العصب وحده، والخراج الذي يُعالج في اليوم نفسه دون حرارة ولا انتشار، لا يعالَجان بمضاد حيوي.';
 const IBU =
-  'فيه إيبوبروفين: انتبه لمميّعات الدم وأمراض الكلى والحمل. القالب التالي للألم دون إيبوبروفين.';
+  'فيه إيبوبروفين: انتبه لمميّعات الدم وأمراض الكلى والحمل. للألم دونه قالب آخر اسمه «ألم، دون إيبوبروفين».';
+const METRO =
+  'فيه ميترونيدازول: يقوّي أثر الوارفارين وقد يسبب نزفًا، فاسأل من يصفه له. لا كحول معه، ولا يومين بعده.';
 export const DENTAL: readonly RxTemplate[] = [
   { id: 'pain', name: 'ألم بعد القلع', warning: [IBU], lines: [PAIN, PARA] },
   { id: 'pain-no', name: 'ألم، دون إيبوبروفين', lines: [PARA] },
   {
     id: 'spread',
     name: 'التهاب ينتشر',
-    warning: [NOT_FOR_PAIN],
+    warning: [NOT_FOR_PAIN, METRO],
     lines: [
       {
         id: 'amox',
@@ -72,7 +74,7 @@ export const DENTAL: readonly RxTemplate[] = [
   {
     id: 'wisdom',
     name: 'التهاب حول ضرس العقل',
-    warning: [NOT_FOR_PAIN],
+    warning: [NOT_FOR_PAIN, METRO],
     lines: [
       {
         id: 'metro',
@@ -90,7 +92,7 @@ export const DENTAL: readonly RxTemplate[] = [
         id: 'chlor',
         drug: 'Chlorhexidine 0.12%',
         name: 'كلورهيكسيدين، مضمضة',
-        how: 'ملء ملعقة طعام، مرتان في اليوم، 7 أيام',
+        how: 'مضمضة بملء ملعقة طعام دقيقة ثم بصقها دون بلع، مرتان في اليوم، 7 أيام',
       },
     ],
   },

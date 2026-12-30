@@ -4,6 +4,7 @@ import { Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { DRUGS, FILLS, SEALERS } from './canal-row.tsx';
 import { Chips } from './field.tsx';
+import { ToGive } from './later.tsx';
 import {
   type Canal,
   earlierOf,
@@ -154,6 +155,9 @@ export function SessionBox({
           put({ next }, 'next');
         }}
       />
+      <div>
+        <ToGive />
+      </div>
       <Line icon="info">كلها اختيارية. ما لا تكتبه لا يُذكر في الملاحظة.</Line>
     </Box>
   );

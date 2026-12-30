@@ -26,6 +26,7 @@ function Version({
   who,
   start,
   open = false,
+  held,
   children,
 }: {
   title: string;
@@ -33,6 +34,8 @@ function Version({
   who: keyof typeof JOBS;
   start?: Done | undefined;
   open?: boolean;
+  /** Why it cannot be opened yet, though reviewed. */
+  held?: string | undefined;
   children: ReactNode;
 }) {
   const [done, setDone] = useState<Done | undefined>(start);
@@ -62,6 +65,7 @@ function Version({
         <div className="v-acts">
           {done ? (
             <Button
+              disabled={held !== undefined && !live}
               onClick={() => {
                 setLive(!live);
               }}
@@ -79,6 +83,11 @@ function Version({
             </Button>
           )}
         </div>
+        {held && done && !live ? (
+          <Line icon="warning" tone="warn">
+            {held}
+          </Line>
+        ) : null}
         <Line icon="info">
           تعديل كلمة واحدة نسخة جديدة تحتاج مراجعة جديدة. تبقى النسخة المراجَعة مستعملة إلى ذلك
           الحين.
@@ -158,7 +167,7 @@ export function AdminHandouts({ review = false }: { review?: boolean }) {
             setRead(undefined);
           }}
         >
-          <Sheet h={handout(read)} line="" state="preview" />
+          <Sheet h={handout(read)} line="" state="sample" />
         </Ask>
       ) : null}
     </Version>
@@ -172,6 +181,7 @@ export function AdminRx() {
       title="قوالب وصفات الأسنان"
       about="للبالغين وحدهم، ولأطباء الأسنان وحدهم. لا تُفتح قبل قائمة الأدوية نفسها."
       who="drug"
+      held={listOpen ? undefined : 'افتح قائمة الأدوية أولًا: القوالب تأخذ أدويتها منها.'}
     >
       {listOpen ? null : (
         <Callout
@@ -221,7 +231,7 @@ export function AdminQuestions() {
   return (
     <Version
       title="أسئلة السلامة"
-      about="27 سؤالًا في ست مجموعات، ومع كل خطر جملة تقول لطبيب الأسنان ماذا يتأكد منه ومع من."
+      about="الأسئلة 25 في خمس مجموعات، وللمرأة سؤالان آخران. مع كل خطر جملة تقول لطبيب الأسنان ماذا يتأكد منه ومع من."
       who="dentist"
       start={{ name: 'د. اسم تجريبي', job: 'طبيب أسنان', on: '04/01/2027' }}
     >
