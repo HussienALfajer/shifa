@@ -258,7 +258,7 @@ describe('the account of a plan', () => {
   it('opens an invoice, and takes the payment on the one that is owed first', async () => {
     await openMoney(agreed(4700));
     await toAccount();
-    await click(one('[aria-label="افتح الفاتورة 2026-000412"]'));
+    await click(one('[aria-label="افتحها: الفاتورة 2026-000412"]'));
     await flush(80);
     expect(seen(dialog().textContent)).toContain('2026-000412');
   });

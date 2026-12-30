@@ -6,6 +6,8 @@ import { addDays } from '../../src/modules/scheduling/index.ts';
 import {
   allocationsOfInvoice,
   auditOf,
+  balanceBody,
+  balanceOf,
   creditSum,
   movementsOfKind,
 } from '../billing/credit-support.ts';
@@ -113,6 +115,11 @@ describe('a treatment taken off its invoice (criteria 17, 19, 21)', () => {
     });
     expect(after.lines).toHaveLength(2);
     expect(await heldBy(inv.id)).toEqual([100000n, 0n]);
+    // The patient's account asks for the rest of what it comes to now.
+    const card = balanceBody(await balanceOf(w.money, patientId));
+    expect(card.openInvoices).toMatchObject([
+      { id: inv.id, total: syp('300000'), balance: syp('200000') },
+    ]);
     const plain = await now();
     expect(plain.items.map((i) => i.state)).toEqual(['accepted', 'cancelled']);
     expect(await chargeRows(tenantId(), out)).toMatchObject([{ endedHow: 'reduced', units: 1 }]);

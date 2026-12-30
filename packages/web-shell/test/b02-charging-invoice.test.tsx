@@ -49,7 +49,7 @@ describe('a reduced invoice', () => {
   it('says in the drawer what left it, by which number and why, and is never voided', async () => {
     await openMoney(reduced());
     await toAccount();
-    await click(one('[aria-label="افتح الفاتورة 2026-000412"]'));
+    await click(one('[aria-label="افتحها: الفاتورة 2026-000412"]'));
     await flush(100);
     const words = seen(dialog().textContent);
     expect(words).toContain('أُخرج بالتخفيض 1');
