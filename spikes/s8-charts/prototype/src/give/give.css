@@ -29,6 +29,7 @@
   display: grid;
   gap: 8px;
 }
+.g-read h3,
 .g-read h4 {
   font-weight: 700;
 }
@@ -51,4 +52,12 @@
 .g-read section[data-line="true"] {
   border-color: var(--shifa-color-status-info-border);
   background: var(--shifa-color-status-info-bg);
+}
+.g-bar label,
+.g-bar label span {
+  flex: none;
+}
+.g-head {
+  font-size: 1.05em;
+  font-weight: 700;
 }

@@ -310,7 +310,10 @@ export function Give({ id }: { id: GiveCase }) {
           )}
         </div>
       </div>
-      <section aria-label="إعطاء التعليمات" className="v-bar border-border-default bg-bg-surface">
+      <section
+        aria-label="إعطاء التعليمات"
+        className="v-bar g-bar border-border-default bg-bg-surface"
+      >
         <Button
           variant="primary"
           size="lg"

@@ -38,7 +38,7 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
             </span>
           ))}
         </div>
-        <h3>الثلاثاء 05/01/2027</h3>
+        <h2 className="g-head">الثلاثاء 05/01/2027</h2>
         <div className="pa-rows">
           {id === 'back' ? null : (
             <button
@@ -130,17 +130,17 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
               </p>
             </Band>
           ) : null}
-          <h3>{h.title}</h3>
+          <h2 className="g-head">{h.title}</h2>
           <p className="pa-quiet">{`${child ? 'طفل تجريبي · ' : ''}${DOCTOR} · 05/01/2027`}</p>
           {child ? null : (
             <section data-line>
-              <h4>كلمة من طبيبتك</h4>
+              <h3>ملاحظة من الطبيب</h3>
               <p>{LINE}</p>
             </section>
           )}
           {fixed ? (
             <section data-urgent>
-              <h4>لا ينتظر العيادة</h4>
+              <h3>لا ينتظر العيادة</h3>
               <ul>
                 {fixed.urgent.map((u) => (
                   <li key={u}>{u}</li>
@@ -151,7 +151,7 @@ export function HandoutPhone({ id, big }: { id: PhoneCase; big: boolean }) {
           {/* What to call for stands first: this page is opened when something worries. */}
           {[...PARTS].reverse().map(([part, title]) => (
             <section key={part} data-call={part === 'call' || undefined}>
-              <h4>{title}</h4>
+              <h3>{title}</h3>
               <ul>
                 {h.parts[part].map((l) => (
                   <li key={l}>{l}</li>

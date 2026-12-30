@@ -47,7 +47,7 @@ function Version({
   return (
     <div className="v-visit">
       <Crumbs way={['إدارة شفاء', 'القوائم السريرية', title]} />
-      <h1 className="b2-title">{title}</h1>
+      <h2 className="b2-title">{title}</h2>
       <p className="text-caption text-text-muted">{about}</p>
       <Box
         title="النسخة 2027.1"

@@ -193,7 +193,7 @@ export function OwnTexts({ id }: { id: 'usual' | 'ready' | 'edit' | 'treatments'
     <div className="v-visit">
       <Crumbs way={['الإعدادات', 'نصوص التعليمات']} />
       <div className="b2-between">
-        <h1 className="b2-title">نصوص التعليمات</h1>
+        <h2 className="b2-title">نصوص التعليمات</h2>
         <Button
           startIcon="plus"
           onClick={() => {

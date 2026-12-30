@@ -47,7 +47,7 @@ export function Sheet({
       )}
       {line ? (
         <section>
-          <h3>كلمة من طبيبتك</h3>
+          <h3>ملاحظة من الطبيب</h3>
           <p>{line}</p>
         </section>
       ) : null}
