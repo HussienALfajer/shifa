@@ -1,6 +1,6 @@
 # B-02-10 Screens: consents, the patient's page and the texts
 
-Status: In progress · Tier: T0 (the patient holds the clinic's tablet) · PR: auto-merge · Branch: the thread's
+Status: Done (#428, 2026-12-30) · Tier: T0 (the patient holds the clinic's tablet) · PR: auto-merge · Branch: the thread's
 Specs: [B-02c](../specs/dental/B-02c-consents.md), all criteria on screen · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-10 · Requirements: DEN-27, CLN-22
 Needs: B-02-08, B-02-09.
 
@@ -70,4 +70,4 @@ Paper and texts:
 - Not tried: a real tablet, a printer, a screen reader. Leftovers: [backlog](../backlog/from-B-02-10.md).
 
 ## Stopped at
-Built; the pull request is next.
+Finished.
