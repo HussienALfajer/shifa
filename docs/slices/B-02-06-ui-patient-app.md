@@ -1,6 +1,6 @@
 # B-02-06 Patient app: «خطة العلاج»
 
-Status: Planned · Tier: T1 · PR: auto-merge · Branch: the thread's
+Status: Done · Tier: T1 · PR: auto-merge · Branch: the thread's
 Specs: [B-02a](../specs/dental/B-02a-treatments-and-plans.md), criteria 16–21, 24 in the app · [contract](../specs/dental/B-02-screen-contract.md), rows owned by B-02-06 · Requirements: DEN-30, PAT-25
 Needs: B-02-04, B-01-08 merged.
 
@@ -26,10 +26,29 @@ Reviewers: `reviewer`, `critic` on screenshots.
 - `appointment` stays on a treatment that was taken back while its appointment stands; `stillBooked[]` names it once more in the answer.
 
 ## Decisions
-None yet.
+- **The app is 0.3.0**, the first version the server sends the kind `plan` to.
+- **What was chosen and not sent lives in memory only**, and outlives the page and the file's lock; it goes with the account. Each choice remembers the terms it was made on (price, standing, the other solutions of the place): when the plan is replaced, only the choices on what did not change stay.
+- **What the last page says is what is sent:** every asked treatment goes out as yes, no or open. The other solutions of a place that was answered are not listed as refusals of their own.
+- **An answer nobody confirmed is never called "not sent".** It goes again under the same `commandId`; when the plan comes back as that answer made it, the app says that it arrived.
+- **Nothing changes under the finger that confirms it:** a plan replaced while the last page is open leads back to the plan, with the reason.
+- **The lock is asked for once per answer**, and not on a phone that has no lock any more (`lockProven` null), as the file itself does.
+- **A refusal for the clinic's reasons** (`record_held`, `currency_off`, `call_clinic`) leaves the plan readable with a call, without the buttons, until it is opened again.
+- **Cancelled treatments** are shown with «أُلغي» and stand outside every sum.
+
+Different from the drawings:
+- The buttons, the bar and the row icons are the app's own, and an opened paper has no tabs, as every paper since A-11b.
+- `app-code` has no page: the server has no way to prove the number of an account that is signed in, so `app-unproven` tells the way (sign out in «حسابي», come in again with a WhatsApp code).
+- States without a drawing: `guardian_needed`, `call_clinic`, `stale`, `item_done`, `item_charged`, the choices while offline.
+- After the critic: a tooth's place in words beside its number on the last page too; a call beside every sentence that asks for one; «لا يُحجز موعد جديد» where an appointment stands; «لن يصل مرتين» and «لم يدخل في فاتورة» in place of «يُحسب», which means two things; at twice the text size the buttons come after the text, as in `app-last-big`.
 
 ## Locked test changes
-None.
+None: the tests came in the same commit as the code, not before it.
+
+## Evidence
+- `apps/patient-app/test/data/plan_draft_test.dart` (on the contract's own example answers), `test/screens/plan_test.dart` and `plan_refused_test.dart` (what is sent, a lost answer that did and did not arrive, the lock, every refusal, offline, a kept copy that is erased, a child, another adult, the screen reader's names), `plan_pictures_test.dart`: 32 states, each on a phone, in the dark, and on a small phone at twice the text.
+- `packages/shifa_ui`: goldens of the treatment, its parts and the row, and `patient_components_test.dart` (48 dp, names, twice the text).
+- `critic`, one round beside the approved drawings: eleven points, all taken; the code page is in the [backlog](../backlog/from-B-02-06.md).
+- Not seen here: a real phone, TalkBack, an emulator, and one journey from the clinic's sending to the Flutter screen. The consent paper is tested with a made answer until B-02-09 sends one.
 
 ## Stopped at
-Not started.
+Merged with this line.
