@@ -61,14 +61,15 @@ export interface AppAnswering {
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 
 /** Whether each of these stands as it was said; «not yet» is a word too, the first time. */
-async function isSaid(tx: Tx, answers: Answers): Promise<boolean> {
+async function isSaid(tx: Tx, planId: string, answers: Answers): Promise<boolean> {
   if ([...answers].some(([item, answer]) => item.answer !== answer)) return false;
   const terms = [...answers.keys()].map((i) => i.offerItemId);
   const { offerItemId } = dentalAnswerItem;
   const said = await tx
     .selectDistinct({ offerItemId })
     .from(dentalAnswerItem)
-    .where(inArray(offerItemId, terms));
+    .innerJoin(dentalAnswer, eq(dentalAnswer.id, dentalAnswerItem.answerId))
+    .where(and(eq(dentalAnswer.planId, planId), inArray(offerItemId, terms)));
   return said.length === terms.length;
 }
 
@@ -158,7 +159,7 @@ export class AppAnswers {
     const answers = answersNow(now, items);
     const said = [...answers].map(([{ id: itemId }, answer]) => ({ itemId, answer }));
     // Said already: nothing to keep, nor for the clinic to follow up.
-    if (await isSaid(tx, answers)) {
+    if (await isSaid(tx, planId, answers)) {
       return this.#answered(tx, asked, chart.id, sent, said);
     }
     const at = this.writes.clock.now();

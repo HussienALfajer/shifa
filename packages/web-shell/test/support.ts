@@ -63,6 +63,7 @@ export const QUIET_HOME: Home = {
   mine: null,
   queue: null,
   billing: null,
+  planAnswers: null,
   received: false,
   waiting: [],
   branches: [],

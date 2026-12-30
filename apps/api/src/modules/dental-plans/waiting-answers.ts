@@ -11,7 +11,7 @@ import {
   dentalPlanItem,
   type Tx,
 } from '@shifa/db';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { bookingsOf, type Standing } from './plan-bookings.ts';
 
 /** Of these charts, those the member sees. */
@@ -45,15 +45,17 @@ export async function waitingAnswers(
   if (branchIds.length === 0) return [];
   const { patientId, branchId } = dentalPlan;
   const { itemId, answer: word } = dentalAnswerItem;
-  // Each answer with its words in one read: following it up meanwhile takes both or neither.
+  const { planId: ofPlan, answersVersion } = dentalAnswer;
+  // The last word on each treatment, however often it changed, with its answer in one read: following
+  // it up meanwhile takes both or neither.
   const rows = await tx
-    .select({ answer: dentalAnswer, patientId, branchId, itemId, word })
+    .selectDistinctOn([ofPlan, itemId], { answer: dentalAnswer, patientId, branchId, itemId, word })
     .from(dentalAppAnswer)
     .innerJoin(dentalAnswer, eq(dentalAnswer.id, dentalAppAnswer.answerId))
     .innerJoin(dentalAnswerItem, eq(dentalAnswerItem.answerId, dentalAppAnswer.answerId))
     .innerJoin(dentalPlan, eq(dentalPlan.id, dentalAppAnswer.planId))
     .where(and(isNull(dentalAppAnswer.handledAt), inArray(branchId, [...branchIds])))
-    .orderBy(dentalAnswer.answersVersion);
+    .orderBy(ofPlan, itemId, desc(answersVersion));
   const seen = await visible(rows.map((r) => r.patientId));
   const theirs = rows.filter((r) => seen.has(r.patientId));
   if (theirs.length === 0) return [];
@@ -71,8 +73,7 @@ export async function waitingAnswers(
   );
   return [...plans.values()]
     .flatMap((of) => {
-      const last = of.at(-1);
-      if (!last) return [];
+      const last = of.reduce((a, b) => (a.answer.answersVersion > b.answer.answersVersion ? a : b));
       const words = new Map(of.map((r) => [r.itemId, r.word]));
       const back = [...words].flatMap(([id, said]) =>
         said === 'yes' || accepted.has(id) ? [] : (bookings.get(id)?.appointment ?? []),

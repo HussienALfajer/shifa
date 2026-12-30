@@ -116,7 +116,7 @@ export async function historyOf(tx: Tx, planId: string): Promise<PlanHistory> {
     .select({ offerItemId, answer })
     .from(dentalAnswerItem)
     .innerJoin(dentalAnswer, eq(dentalAnswer.id, dentalAnswerItem.answerId))
-    .where(eq(dentalAnswerItem.planId, planId))
+    .where(eq(dentalAnswer.planId, planId))
     .orderBy(dentalAnswer.answersVersion);
   return { offers, terms, said: new Map(said.map((s) => [s.offerItemId, s.answer])) };
 }
