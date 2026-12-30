@@ -42,6 +42,8 @@ Plans:
 - **A plan of another branch takes the prices of its own branch,** read when a treatment is added.
 - Left to their slices: sending to the app and reception (B-02-05), what was charged and booked (B-02-08), consents (B-02-10).
 
+After the audit of B-02 (2026-12-30): «الخطط» is read again when the teeth disagree with what a plan says, not only when a record is new to it: a work taken back stayed «أُنجز» until the page was opened again.
+
 ## Locked test changes
 - `packages/dental-chart/test/refuse.test.ts` (B-01): the line that refused a planned implant under a planned bridge is gone, because the approved drawing needs both; new cases say what holds instead.
 - This slice's own, before they ever passed: `press`, `inDialog`, the document's answer and `pulled()` moved to `b02-plans-support.ts`; the fake server was cut in two for the lines limit (`b02-plans-book.ts`); «قبل الخطة كلها» is a button and a lost save says «لم يصل الحفظ», as drawn; the «تراجع» of the message is looked for in the message. No case was dropped. After the critic and the reviews: the words of a recorded answer («سُجّل … بيد …»), of a tooth that is in a plan («في «…»»).

@@ -31,6 +31,8 @@ Handing over:
 - **The tab that handed over shows the reading page**; every other tab says that the device is with a patient. Their password dialog does not read the consent.
 - **Nothing unsent goes with the device**: checked before the consent is begun, in every tab (the others have 400 ms to answer).
 - **The idle time runs on** over the patient's page. After the return the visit opens at «الخطط» and the card says whether the patient signed.
+- **The tooth's history says under a work that it went on without a consent,** who recorded it and when (criterion 12, the audit of B-02). Not in the drawing.
+- **A PDF the browser opened in a tab of its own is closed** by the tab that opened it, at the mark (the audit of B-02, `clinical/files/outside.ts`). A tab that was loaded again since does not know it any more, and a browser that downloads PDFs keeps the file: a shared tablet is to be one that draws PDFs in the page.
 - **The password field of the return is `new-password`**, so that a browser does not offer the member's saved one to the patient.
 
 The question at «تم اليوم»:

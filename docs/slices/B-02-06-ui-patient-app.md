@@ -42,6 +42,13 @@ Different from the drawings:
 - States without a drawing: `guardian_needed`, `call_clinic`, `stale`, `item_done`, `item_charged`, the choices while offline.
 - After the critic: a tooth's place in words beside its number on the last page too; a call beside every sentence that asks for one; «لا يُحجز موعد جديد» where an appointment stands; «لن يصل مرتين» and «لم يدخل في فاتورة» in place of «يُحسب», which means two things; at twice the text size the buttons come after the text, as in `app-last-big`.
 
+After the audit of B-02 (2026-12-30):
+- **Work done without a yes is not called accepted:** the sum says «ما قبلته أو أُنجز» once something is done, and a finished plan says «انتهى العمل في هذه الخطة.»
+- **An answered plan whose offer ended has its call button,** beside the sentence that asks for a call.
+- **An answer that arrived while its reply was lost is said to have arrived,** also when the patient changed it and sent again; the change stays open.
+- **`item_charged` brings the plan as it stands** (`WITH_COPY`), so the charged row is read only and the rest can be sent.
+- **After a "no" to the rest of a plan already begun,** the last page does not say that nothing will start.
+
 ## Locked test changes
 None: the tests came in the same commit as the code, not before it.
 

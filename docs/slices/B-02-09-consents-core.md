@@ -78,6 +78,14 @@ Taken without asking, on the owner's word of 2026-12-30 (full delegation for the
 - **One sheet of paper is the signature of one consent** (400 `photo_used`), until that one is cancelled.
 - **A cancelled consent is never sent to the app again.**
 
+**After the audit of B-02 (2026-12-30)**
+- **What needs a consent is named once.** A treatment whose offer expired was listed by its plan and again by its record, and the paper named the tooth twice: the plan that holds the record says it, else the newest that waits for it.
+- **Work that is done keeps the kind and the name of what was charged**; planned work takes any kind that one of its fitting treatments needs. A consent could be asked for under one kind and begun only under another.
+- **A signature by who may not sign covers nothing**: a minor's own, once the birth date is corrected, and a relation's for an adult without a reason. A paper that does not say who signed stands.
+- **Who went on without a consent, and when, is read back**: `Mouth.withoutConsent`, by record, shown in the tooth's history under the work.
+- **A page whose consent was handed over on another tablet** answers `left` with no content, as the contract says, in place of 409: the page then says that there is nothing to sign. Signing it is still 409.
+- **A refusal the patient signed is never sent to the app**, where its row would read as a consent (criterion 16). It stays a document of the chart.
+
 ## Locked test changes
 New tests: `apps/api/test/dental-plans/consent*.test.ts`, `packages/db/test/dental-consent-guards.test.ts`, `packages/dental-plans/test/consents.test.ts`, `packages/print-templates/test/consent-*.test.ts`, `packages/web-shell/test/b02-with-patient.test.ts`.
 
@@ -87,6 +95,8 @@ Older tests that follow the contract, none loosened:
 - `support-access/support-matrix.test.ts`: the reads of consents answer like the other reads of a chart, and the patient's page 409.
 - `clinical-lists/platform-lists.test.ts`, `drug-lists.test.ts`: a ninth list, `reviews`, `profession`.
 - The lists of routes, chart foreign keys (`patients/merge-steps.test.ts`), tables, grants and paths (`route-matrix.plans.ts`, `table-access.*.ts`, `tenant-access.test.ts`, `privileges*`), and the shared response fixtures: the new fields, and an answer of each new shape and error.
+
+After the audit of B-02: `consent-page.test.ts`, «has nothing to sign once the consent went elsewhere», said 409 for reading the page; it says `left` with no content now, as the [contract](../specs/dental/B-02-screen-contract.md) does. Signing there is still 409.
 
 ## Stopped at
 Merged (PR 425).
