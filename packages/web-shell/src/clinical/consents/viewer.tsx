@@ -6,7 +6,6 @@ import {
   Badge,
   Button,
   Callout,
-  DescriptionList,
   Dialog,
   DialogContent,
   EmptyState,
@@ -29,18 +28,13 @@ import { type Opened, openAttachment } from '../files/data.ts';
 import { useOpened, ViewerStage } from '../files/viewer-stage.tsx';
 import { usePlanWords } from '../plans/place.ts';
 import { type Said, SaidCallout } from '../plans/said.tsx';
-import { listed } from '../teeth/text.ts';
 import { type Consent, useConsentRead } from './data.ts';
 import { CancelConsentDialog, WithdrawDialog } from './ends.tsx';
+import { Facts, isRefusal } from './facts.tsx';
 import type { ConsentsOf } from './place.ts';
 import { type ConsentsText, useConsentsText } from './text.ts';
 import { TextReading } from './texts/versions.tsx';
 import { consentStanding, type Standing } from './words.ts';
-
-/** Its patient said no, also where that was cancelled since. */
-const isRefusal = ({ state, signedOn }: Consent) =>
-  state === 'refused' || (state === 'cancelled' && signedOn === null);
-const isLive = ({ state }: Consent) => state === 'signed' || state === 'on_paper';
 
 /** Of its own title: what was signed is told apart from what became of it. */
 function standingOf(text: ConsentsText, consent: Consent): Standing {
@@ -91,51 +85,6 @@ function PaperOf({ view, text }: { view: DocumentView; text: ConsentsText }) {
     <div className="flex min-w-0 flex-1 flex-col items-center p-3 md:overflow-y-auto md:p-5">
       <PaperPreview paper={paper} label={text('viewPaper')} caption={words('issuedCaption')} wide />
     </div>
-  );
-}
-
-function Facts({ consent, of }: { consent: Consent; of: ConsentsOf }) {
-  const text = useConsentsText(of.patient.sex);
-  const { at } = usePlanWords(of.patient);
-  const { items, signedBy } = consent;
-  const signer = (): string | null => {
-    if (consent.number === null) return null;
-    if (signedBy === null) return text('viewOnPhoto');
-    if (signedBy.relation === null) return text('viewPatient');
-    const { name, relation } = signedBy;
-    return text('viewSignerKin', { name, kin: text(`kin_${relation}`) });
-  };
-  const who = signer();
-  const places = items.flatMap((i) => (i.teeth.length === 0 && i.area === null ? [] : [at(i)]));
-  const day = consent.signedOn ?? consent.on;
-  const row = (id: string, label: string, value: string | null, dir?: 'rtl') =>
-    value === null || value === '' ? [] : [{ id, label, value: <bdi dir={dir}>{value}</bdi> }];
-  return (
-    <DescriptionList
-      aria-label={text('viewPaper')}
-      sections={[
-        {
-          id: 'facts',
-          rows: [
-            ...row('what', text('viewTreatment'), listed([...new Set(items.map((i) => i.name))])),
-            ...row('where', text('viewTooth'), listed(places), 'rtl'),
-            ...row('who', text(isRefusal(consent) ? 'viewRefuser' : 'viewSigner'), who),
-            ...row('day', text('viewDay'), day === null ? null : fullDate(day)),
-            ...row('with', text('viewWith'), consent.presentName),
-            ...(consent.presentName === null
-              ? row('dentist', text('viewDentist'), consent.dentistName)
-              : []),
-            ...(isLive(consent)
-              ? row(
-                  'until',
-                  text('viewUntil'),
-                  consent.validUntil === null ? text('viewNoLimit') : fullDate(consent.validUntil),
-                )
-              : []),
-          ],
-        },
-      ]}
-    />
   );
 }
 
