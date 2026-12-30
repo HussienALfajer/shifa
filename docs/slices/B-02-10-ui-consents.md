@@ -63,6 +63,7 @@ Paper and texts:
 ## Locked test changes
 - `b02-charging-saver.test.ts`: «records work whose consent nobody can be asked about yet, without the question» said what B-02-08 did until this slice. Replaced by «work whose consent is not in order» (4 tests: it waits and goes again with its own id, both questions in one command, dropped when left, kept without a connection with its answer).
 - `a07-services.test.tsx`, `a07-vitals.test.tsx`: «a device with the patient in between does not use up the id» (B-02-09) held the form open over a 423. The page now closes there. Replaced by the outcome: it closes, the visit is read again and shows what the lost command did, and nothing is sent by itself; the rule about the id is in `b02-consents-tabs.test.tsx`.
+- `clinic-web-b01-teeth.spec.ts` (3): a canal done today without a consent is now asked about; the journey answers «متابعة دون موافقة» and checks the same record.
 
 ## Evidence
 - The journey `clinic-web-b02-consents.spec.ts` on a tablet, with the real server and database: nine steps.

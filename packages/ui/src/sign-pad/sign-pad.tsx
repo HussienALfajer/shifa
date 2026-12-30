@@ -149,8 +149,9 @@ export function SignPad({ label, large = false, value, onValueChange, className 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <span
           className={cn(
-            'leading-body',
             large ? 'text-body text-text-default' : 'text-caption text-text-muted',
+            // Last: a size after it would take it away.
+            'leading-body',
           )}
         >
           {label}
