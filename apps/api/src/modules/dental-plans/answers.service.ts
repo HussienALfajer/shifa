@@ -14,7 +14,7 @@ import {
   writeView,
 } from '../clinical/index.ts';
 import { StoredFiles } from '../files/index.ts';
-import { isMinor, MemberLimit } from '../patients/index.ts';
+import { MemberLimit, signsFrom } from '../patients/index.ts';
 import { planMember, planToAnswer } from './plan-access.ts';
 import { answersNow, countsOf, writeAnswer } from './plan-answering.ts';
 import { conflict, invalid } from './plan-checks.ts';
@@ -135,7 +135,7 @@ export class AnswersService {
     const { chart } = all;
     const { row } = now.kept;
     const { guardian, how } = body;
-    if (guardian === null && isMinor(chart, now.today)) {
+    if (guardian === null && now.today < signsFrom(chart)) {
       throw invalid('body.guardian', 'guardian_needed');
     }
     const answers = answersNow(now, body.items);

@@ -3,7 +3,11 @@
 // `patient_consent_code`, `patient_try`, `chart_link_attempt` and `release_opening`; the session, the devices, the inbox and the health answers are patient-account's, the bookings
 // online-booking's, the turn's alerts the queue's, and the papers and the history clinical's.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
-import { PatientAccountController, PhoneChangeController } from './account.controller.ts';
+import {
+  PatientAccountController,
+  PhoneChangeController,
+  SessionProofController,
+} from './account.controller.ts';
 import { AccountEndings } from './account-endings.ts';
 import { AccountEraser } from './account-eraser.ts';
 import { AccountViews } from './account-view.service.ts';
@@ -59,6 +63,7 @@ export class PatientAppModule {
       controllers: [
         PatientAccountController,
         PhoneChangeController,
+        SessionProofController,
         AccountDeletionController,
         WebDeletionController,
         FamilyController,

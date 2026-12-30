@@ -113,6 +113,19 @@ describe('who may', () => {
     expect(refusal(res)).toEqual([403, 'guardian_needed']);
   });
 
+  it('not a holder whose typed age may still be under 18', async () => {
+    const born = (years: number) =>
+      `${String(Number(DAMASCUS_DAY.slice(0, 4)) - years)}${DAMASCUS_DAY.slice(4)}`;
+    const { app, chart, paperId, ids } = await sentPlan(w, [ROOT, CROWN], { birthDate: born(17) });
+    await bornOn(chart.id, born(17), true);
+    const copy = await readPlan(app, paperId);
+    expect(copy).toMatchObject({ mayAnswer: false, whyNot: 'guardian_needed' });
+    const res = await sayRaw(app, paperId, copy, [[ids[0] ?? '', 'yes']]);
+    expect(refusal(res)).toEqual([403, 'guardian_needed']);
+    await bornOn(chart.id, born(18), true);
+    expect((await readPlan(app, paperId)).mayAnswer).toBe(true);
+  });
+
   it('not a phone that only a clinic confirmed', async () => {
     const { app, paperId, ids } = await sentPlan(w, [ROOT, PULL]);
     await confirmedBy(app, w.clinic.clinicId);

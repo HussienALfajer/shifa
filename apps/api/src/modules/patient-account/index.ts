@@ -48,6 +48,7 @@ export { PhoneChanges } from './phone-changes.service.ts';
 export { Recoveries } from './recoveries.service.ts';
 export { heldUntil } from './recovery-wait.ts';
 export { CLEAR_PATIENT_COOKIE, PATIENT_COOKIE } from './session-cookie.ts';
+export { SessionProofs } from './session-proofs.service.ts';
 export { PatientSignIns } from './sign-in.service.ts';
 export { receptionCode, type SignInDevice, type SignInStep } from './sign-in-step.ts';
 export { askFor, mustWait, waitStands } from './sign-in-wait.ts';

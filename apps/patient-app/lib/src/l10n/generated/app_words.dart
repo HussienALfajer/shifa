@@ -931,13 +931,13 @@ abstract class AppWords {
   /// patientApp.chartsNoneHere
   ///
   /// In ar, this message translates to:
-  /// **'لا ملف على رقمك في هذه العيادة'**
+  /// **'لا ملف على رقمك في العيادة التي سجّلته'**
   String get patientAppChartsNoneHere;
 
   /// patientApp.chartsNoneHereText
   ///
   /// In ar, this message translates to:
-  /// **'أكدت عيادة رقمك، فنبحث عندها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لنبحث في كل العيادات. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
+  /// **'نبحث فيها وحدها، لأننا لم نتأكد بعد أن الرقم معك. أثبته لنبحث في كل العيادات.'**
   String get patientAppChartsNoneHereText;
 
   /// patientApp.chartsNoneText
@@ -1180,6 +1180,12 @@ abstract class AppWords {
   /// **'غيّر الرقم'**
   String get patientAppCodeChangePhone;
 
+  /// patientApp.codeDownAlone
+  ///
+  /// In ar, this message translates to:
+  /// **'المشكلة عندنا. جرّب بعد قليل.'**
+  String get patientAppCodeDownAlone;
+
   /// patientApp.codeDownText
   ///
   /// In ar, this message translates to:
@@ -1203,6 +1209,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'انتهت مدة الرمز'**
   String get patientAppCodeExpiredTitle;
+
+  /// patientApp.codeHiddenAlone
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك مخفي في واتساب، فلم نستطع أن نتأكد منه. إن أظهرته هناك فاطلب رمزًا جديدًا.'**
+  String get patientAppCodeHiddenAlone;
 
   /// patientApp.codeHiddenText
   ///
@@ -1293,6 +1305,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'أرسل من جديد'**
   String get patientAppCodeSendAgain;
+
+  /// patientApp.codeStopAlone
+  ///
+  /// In ar, this message translates to:
+  /// **'طُلبت رموز كثيرة من هذا الهاتف.'**
+  String get patientAppCodeStopAlone;
 
   /// patientApp.codeStopLater
   ///
@@ -1924,7 +1942,7 @@ abstract class AppWords {
   /// patientApp.errorUnproven
   ///
   /// In ar, this message translates to:
-  /// **'أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
+  /// **'يحتاج هذا أن تثبت أولًا أن رقمك معك: افتح «حسابي» ثم «رقم هاتفي».'**
   String get patientAppErrorUnproven;
 
   /// patientApp.everyone
@@ -2348,7 +2366,7 @@ abstract class AppWords {
   /// patientApp.homeOneClinic
   ///
   /// In ar, this message translates to:
-  /// **'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لترى كل عياداتك. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
+  /// **'ترى هنا عيادة واحدة فقط، لأننا لم نتأكد بعد أن الرقم معك. أثبته لترى كل عياداتك.'**
   String get patientAppHomeOneClinic;
 
   /// patientApp.homePapers
@@ -3131,6 +3149,15 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لا تطبيق خرائط على هذا الهاتف. العنوان مكتوب هنا.'**
   String get patientAppNoMapHere;
+
+  /// patientApp.noWhatsAppAlone
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نستطع فتح واتساب. أرسل من واتساب رقمك إلى {phone} هذا النص كاملًا: {message}'**
+  String patientAppNoWhatsAppAlone({
+    required String message,
+    required String phone,
+  });
 
   /// patientApp.noWhatsAppHere
   ///
@@ -4355,6 +4382,78 @@ abstract class AppWords {
     required String date,
     required String version,
   });
+
+  /// patientApp.proveAfter
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد أن تثبته:'**
+  String get patientAppProveAfter;
+
+  /// patientApp.proveAll
+  ///
+  /// In ar, this message translates to:
+  /// **'ترى هنا كل عياداتك'**
+  String get patientAppProveAll;
+
+  /// patientApp.proveAnswer
+  ///
+  /// In ar, this message translates to:
+  /// **'ترد على خطط علاجك من التطبيق'**
+  String get patientAppProveAnswer;
+
+  /// patientApp.proveDone
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكدنا أن الرقم معك. ترى الآن كل عياداتك، وترد على خططك من هنا.'**
+  String get patientAppProveDone;
+
+  /// patientApp.proveFirstText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتأكد بعد أن هذا الرقم معك. أثبته، ثم تستطيع تغييره.'**
+  String get patientAppProveFirstText;
+
+  /// patientApp.proveFirstTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'أثبت رقمك الحالي أولًا'**
+  String get patientAppProveFirstTitle;
+
+  /// patientApp.proveGo
+  ///
+  /// In ar, this message translates to:
+  /// **'أثبت رقمي'**
+  String get patientAppProveGo;
+
+  /// patientApp.proveIntro
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك مسجّل في العيادة، ولم نتأكد بعد أنه معك. نعطيك رمزًا ترسله لنا من واتساب هذا الرقم.'**
+  String get patientAppProveIntro;
+
+  /// patientApp.proveNoWhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'إن لم يكن على هذا الرقم واتساب، يبقى حسابك كما هو وترد على خططك في العيادة.'**
+  String get patientAppProveNoWhatsApp;
+
+  /// patientApp.proveOthers
+  ///
+  /// In ar, this message translates to:
+  /// **'إن فتح الاستقبال حسابك على هاتف آخر، يُغلق هناك'**
+  String get patientAppProveOthers;
+
+  /// patientApp.proveOthersText
+  ///
+  /// In ar, this message translates to:
+  /// **'ويبقى مفتوحًا على هذا الهاتف.'**
+  String get patientAppProveOthersText;
+
+  /// patientApp.proveStuck
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك باقٍ كما هو، وتستطيع الرد على خطتك في العيادة.'**
+  String get patientAppProveStuck;
 
   /// patientApp.receptionText
   ///
@@ -6979,7 +7078,7 @@ abstract class AppWords {
   /// patientPlan.bandGuardianSelf
   ///
   /// In ar, this message translates to:
-  /// **'تقرأ خطتك هنا. الرد عليها لولي أمرك لأنك دون {age} سنة: يرد من هاتفه، أو في العيادة.'**
+  /// **'تقرأ خطتك هنا، ويرد عليها ولي أمرك: في العيادة، أو من هاتفه إن كان يرى ملفك. إن أتممت {age} سنة فأعطِ العيادة تاريخ ميلادك لترد بنفسك.'**
   String patientPlanBandGuardianSelf({required String age});
 
   /// patientPlan.bandKept
@@ -7039,7 +7138,7 @@ abstract class AppWords {
   /// patientPlan.bandUnproven
   ///
   /// In ar, this message translates to:
-  /// **'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم لك: سجّل الخروج من «حسابي»، ثم ادخل من جديد برمز واتساب.'**
+  /// **'تقرأ الخطة الآن. لترد عليها أثبت أن هذا الرقم معك برمز ترسله من واتساب.'**
   String get patientPlanBandUnproven;
 
   /// patientPlan.beforeDiscount
@@ -7185,12 +7284,6 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لم نتأكد أن ردك وصل. أعد إرساله حين يعود الاتصال.'**
   String get patientPlanFootUnsureOffline;
-
-  /// patientPlan.goAccount
-  ///
-  /// In ar, this message translates to:
-  /// **'افتح «حسابي»'**
-  String get patientPlanGoAccount;
 
   /// patientPlan.goneTitle
   ///

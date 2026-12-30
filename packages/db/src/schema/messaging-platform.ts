@@ -73,6 +73,8 @@ export const PROOF_PURPOSES = [
   'patient_phone',
   'patient_deletion',
   'web_deletion',
+  // B-02-11: the account's own number, for a session that a reception's word opened (ADR-0069)
+  'patient_session',
 ] as const;
 export type ProofPurpose = (typeof PROOF_PURPOSES)[number];
 export const PROOF_STATES = ['waiting', 'hidden_number', 'wrong_sender', 'verified'] as const;

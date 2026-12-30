@@ -127,6 +127,9 @@ class FakePhone implements Phone {
     return true;
   }
 
+  /// Whether an app takes the links it opens, WhatsApp among them.
+  bool opensLinks = true;
+
   /// Whether it has an app store.
   bool hasStore = true;
 
@@ -141,8 +144,8 @@ class FakePhone implements Phone {
 
   @override
   Future<bool> open(Uri url) async {
-    opened.add('$url');
-    return true;
+    if (opensLinks) opened.add('$url');
+    return opensLinks;
   }
 
   /// What was offered to the calendar.

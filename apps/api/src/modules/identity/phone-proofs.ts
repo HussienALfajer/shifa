@@ -52,12 +52,15 @@ const PHRASES: Record<ProofPurpose, string> = {
   patient_phone: NEW_PHONE_PHRASE,
   patient_deletion: DELETION_PHRASE,
   web_deletion: DELETION_PHRASE,
+  // It opens what a sign-in opens, to a phone that is signed in: the same words.
+  patient_session: PROOF_PHRASE,
 };
 const OF_PATIENTS: ReadonlySet<ProofPurpose> = new Set([
   'patient_sign_in',
   'patient_phone',
   'patient_deletion',
   'web_deletion',
+  'patient_session',
 ]);
 
 /**

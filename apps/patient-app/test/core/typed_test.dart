@@ -66,6 +66,6 @@ void main() {
 
   test('a number is shown as people write it, left to right', () {
     expect(phoneText('+963930000123'), ltr('0930\u00a0000\u00a0123'));
-    expect(phoneText('+963 ••• 123'), ltr('+963 ••• 123'));
+    expect(phoneText('+963 ••• 123'), ltr('+963\u00a0•••\u00a0123'));
   });
 }

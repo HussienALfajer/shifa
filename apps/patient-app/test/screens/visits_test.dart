@@ -27,7 +27,7 @@ void main() {
 
   // ADR-0069: nothing is missing without a word on why.
   for (final (one, title, text) in [
-    (true, 'لا ملف على رقمك في هذه العيادة', findsOneWidget),
+    (true, 'لا ملف على رقمك في العيادة التي سجّلته', findsOneWidget),
     (false, 'لا ملف على هذا الرقم', findsNothing),
   ]) {
     testWidgets('home and the files say that they are of one clinic: $one', (
@@ -42,9 +42,11 @@ void main() {
           ),
         });
       await app().pump(tester);
-      expect(find.textContaining('فترى هنا ما يخصها وحدها'), text);
+      expect(find.textContaining('ترى هنا عيادة واحدة فقط'), text);
+      expect(find.text('أثبت رقمي'), text);
       await app().pump(tester, at: Routes.charts);
       expect(find.text(title), findsOneWidget);
+      expect(find.text('أثبت رقمي'), text);
     });
   }
 

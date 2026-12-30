@@ -18,6 +18,7 @@ import { PATIENT_APP_OPTIONS, type PatientAppConfig } from './patient-app-option
 import { PatientSessions } from './patient-sessions.ts';
 import { PhoneChanges } from './phone-changes.service.ts';
 import { Recoveries } from './recoveries.service.ts';
+import { SessionProofs } from './session-proofs.service.ts';
 import { PatientSignIns } from './sign-in.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -43,6 +44,7 @@ export class PatientAccountModule implements OnApplicationShutdown {
       AccountPushes,
       PhoneChanges,
       Recoveries,
+      SessionProofs,
     ];
     return {
       module: PatientAccountModule,

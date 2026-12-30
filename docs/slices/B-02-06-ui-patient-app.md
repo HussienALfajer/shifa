@@ -38,7 +38,7 @@ Reviewers: `reviewer`, `critic` on screenshots.
 
 Different from the drawings:
 - The buttons, the bar and the row icons are the app's own, and an opened paper has no tabs, as every paper since A-11b.
-- `app-code` has no page: the server has no way to prove the number of an account that is signed in, so `app-unproven` tells the way (sign out in «حسابي», come in again with a WhatsApp code).
+- `app-code` has no page: the server has no way to prove the number of an account that is signed in, so `app-unproven` tells the way (sign out in «حسابي», come in again with a WhatsApp code). Built since, in [B-02-11](B-02-11-prove-the-number.md).
 - States without a drawing: `guardian_needed`, `call_clinic`, `stale`, `item_done`, `item_charged`, the choices while offline.
 - After the critic: a tooth's place in words beside its number on the last page too; a call beside every sentence that asks for one; «لا يُحجز موعد جديد» where an appointment stands; «لن يصل مرتين» and «لم يدخل في فاتورة» in place of «يُحسب», which means two things; at twice the text size the buttons come after the text, as in `app-last-big`.
 

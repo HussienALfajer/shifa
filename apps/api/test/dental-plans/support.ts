@@ -257,5 +257,5 @@ export const planRow = async (id: string) => {
 export const answerRows = (planId: string) =>
   db().select().from(dentalAnswer).where(eq(dentalAnswer.planId, planId));
 /** Rewrites the chart's birth date. */
-export const bornOn = (patientId: string, birthDate: string) =>
-  db().update(patient).set({ birthDate }).where(eq(patient.id, patientId));
+export const bornOn = (patientId: string, birthDate: string, birthDateEstimated = false) =>
+  db().update(patient).set({ birthDate, birthDateEstimated }).where(eq(patient.id, patientId));
