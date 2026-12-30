@@ -11,9 +11,10 @@ import {
   type Queued,
   recordOf,
   sharesTooth,
+  type ToothCharge,
 } from './command.ts';
 import type { ServerMouth } from './server-mouth.ts';
-import type { AskedCharge, Charged, KeptRefusal, TeethState, TeethView } from './teeth-view.ts';
+import type { AskedWork, Charged, KeptRefusal, TeethState, TeethView } from './teeth-view.ts';
 
 type Result = Schemas['WriteTeethResult'];
 type RefusedCommand = Schemas['RefusedToothCommand'];
@@ -119,27 +120,52 @@ function areaOf(draft: Draft, mouth: Mouth | null): Area | null {
   const id = recordOf(draft);
   return mouth?.records.find((r) => r.id === id)?.area ?? null;
 }
+/** Refused only until the dentist answered: the same command goes again. */
+export const isQuestion = ({ code }: Pick<RefusedCommand, 'code'>): boolean =>
+  code === 'needs_charge' || code === 'needs_consent_answer';
 export const askedOf = (
-  { commandId, draft, teeth, charges }: Queued,
-  { treatments }: Pick<RefusedCommand, 'treatments'>,
+  { commandId, draft, teeth, charges, consentAnswer }: Queued,
+  { treatments, consent, consentOn }: Pick<RefusedCommand, 'treatments' | 'consent' | 'consentOn'>,
   mouth: Mouth | null,
-): AskedCharge => ({
+): AskedWork => ({
   ...{ commandId, draft, teeth },
   area: areaOf(draft, mouth),
+  consent:
+    consent === undefined || consentAnswer !== undefined
+      ? null
+      : { word: consent, on: consentOn ?? null },
   treatments: treatments ?? [],
   again: charges !== undefined,
 });
+/** The command with what the dentist answered. */
+export const answered = (
+  own: Queued,
+  charges: readonly ToothCharge[],
+  wentOn: boolean,
+): Queued => ({
+  ...own,
+  ...(charges.length === 0 ? {} : { charges }),
+  ...(wentOn ? { consentAnswer: 'went_on' } : {}),
+});
 
-/** What came on the visit's account with this answer, by its command. */
+/** What came on the visit's account with this answer, and what is kept of its consent, by command. */
 export const chargedIn = (
   applied: Result['applied'],
   sent: ReadonlyMap<string, Queued>,
 ): (readonly [string, Charged])[] =>
-  applied.flatMap(({ commandId, charges }) => {
+  applied.flatMap(({ commandId, charges, consent }) => {
     const draft = sent.get(commandId)?.draft;
-    if (draft === undefined || charges.length === 0) return [];
-    return [[commandId, { kind: draft.kind, recordId: recordOf(draft), charges }] as const];
+    if (draft === undefined || (charges.length === 0 && consent === null)) return [];
+    return [
+      [commandId, { kind: draft.kind, recordId: recordOf(draft), charges, consent }] as const,
+    ];
   });
+
+/** The work that waits, and which of it went on without a consent. */
+export const waitingWorks = (queue: readonly Queued[]): Pick<TeethView, 'works' | 'wentOn'> => ({
+  works: new Set(queue.flatMap((q) => (charges(q) ? [q.commandId] : []))),
+  wentOn: new Set(queue.flatMap((q) => (q.consentAnswer === undefined ? [] : [q.commandId]))),
+});
 
 export function stateOf({
   closed,

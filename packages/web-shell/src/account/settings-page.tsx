@@ -23,10 +23,12 @@ import { Link, Navigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { buttonLinkClass } from '../admin/button-link.tsx';
 import { SettingsBranchesCard } from '../branches/settings-branches.tsx';
+import { useCapabilities } from '../capabilities.ts';
 import { errorFacts } from '../client.ts';
 import { mayExport } from '../clinic-export/data.ts';
 import { useExportText } from '../clinic-export/text.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
+import { useConsentsText } from '../clinical/consents/text.ts';
 import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
 import { useTemplateText } from '../clinical/templates/text.ts';
@@ -209,8 +211,11 @@ export function SettingsPage() {
   const publicPage = usePublicPageText();
   const messaging = useMessagingText();
   const clinicApp = useClinicAppText();
+  const consents = useConsentsText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
+  const hasTeeth =
+    useCapabilities(session?.tenantId ?? '').data?.entitlements['pack.dental'] === true;
   if (!session) return null;
   if (!isOwner(session) || session.tenantId === null) return <Navigate to="/account" replace />;
   return (
@@ -249,6 +254,11 @@ export function SettingsPage() {
           )}
           {session.permissions.includes('clinical.setup.manage') && (
             <>
+              {hasTeeth && (
+                <Link to="/settings/consent-texts" className={buttonLinkClass('secondary')}>
+                  {consents('textsTitle')}
+                </Link>
+              )}
               <Link to="/settings/clinic-drugs" className={buttonLinkClass('secondary')}>
                 {templates('clinicDrugs')}
               </Link>

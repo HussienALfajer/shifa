@@ -15,6 +15,7 @@ import {
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
+import { ItemConsent } from '../consents/marks.tsx';
 import { type AnyItem, isFull, leadFirst, type PlanItem, type ShownPhase } from './draft.ts';
 import { grossOf, minorOf, type Place, type PlanWords, phaseWord } from './place.ts';
 import type { PlansText } from './words.ts';
@@ -211,6 +212,7 @@ function Row({
                 : text(`item_${state}`)}
             </Badge>
             {item.unaccepted && <Badge tone="warning">{text('unaccepted')}</Badge>}
+            {isFull(item) && <ItemConsent item={item} />}
             <Booked {...{ item, zone, text }} />
           </span>
         )}

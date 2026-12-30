@@ -10,6 +10,7 @@ import {
   type ConsentWord,
   consentFor,
   consentKindOf,
+  consentMonths,
   consentUntil,
   gravest,
 } from '../src/index.ts';
@@ -57,6 +58,12 @@ describe('how long a consent covers', () => {
     ['general', '2027-01-02', null],
   ])('%s signed on %s: until %s', (kind, on, until) => {
     expect(consentUntil({ kind, on, adultOn: null })).toBe(until);
+  });
+
+  it('says for how many months, and that one without a limit has none', () => {
+    expect(consentMonths('extraction')).toBe(6);
+    expect(consentMonths('implant')).toBe(12);
+    expect([consentMonths('general'), consentMonths('orthodontics')]).toEqual([null, null]);
   });
 
   it('covers its last day and not the next', () => {

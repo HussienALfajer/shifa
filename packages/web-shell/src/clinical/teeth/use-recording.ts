@@ -18,7 +18,6 @@ import {
   type ToothHeld,
 } from '@shifa/dental-chart';
 import { useState } from 'react';
-import type { Whose } from './data.ts';
 import { addOf, type Bridge, bridgeOf, isOnSurfaces, RENEWED, startAction } from './drafts.ts';
 import {
   type DentalText,
@@ -28,6 +27,7 @@ import {
   teethWords,
   whyWords,
 } from './text.ts';
+import { useConsentAsk } from './use-consent-ask.ts';
 import { useKeys } from './use-keys.ts';
 import type { TeethPage } from './use-teeth.ts';
 import { type Reason, useWriting, type Waiting } from './use-writing.ts';
@@ -64,6 +64,7 @@ export function useRecording({
   const [bridge, setBridge] = useState<Bridge | null>(null);
   const [said, setSaid] = useState('');
   const [wait, setWait] = useState<Waiting | null>(null);
+  const { onConsent, ...consent } = useConsentAsk();
   /** The record whose dialog is open, by its id. */
   const [more, setMore] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -90,6 +91,7 @@ export function useRecording({
       if (done) setPicked([]);
     },
     onAsk: setWait,
+    onConsent,
   });
 
   const addDraft = (item: Item, teeth: readonly number[], reason: Reason) =>
@@ -310,8 +312,6 @@ export function useRecording({
   };
 
   const first = n ?? many?.[0] ?? (mouth?.teeth.dentition === 'primary' ? 51 : 11);
-  /** The favourites that come first: a child's own on a milk tooth (criterion 22). */
-  const whose: Whose = isMilk(first) ? 'child' : 'adult';
   return {
     visitId,
     n,
@@ -329,7 +329,8 @@ export function useRecording({
     writing,
     typed,
     line: said === '' ? next() : said,
-    whose,
+    /** The favourites that come first: a child's own on a milk tooth (criterion 22). */
+    whose: isMilk(first) ? ('child' as const) : ('adult' as const),
     say: setSaid,
     press,
     pick,
@@ -388,6 +389,7 @@ export function useRecording({
       if (bridge !== null) dropAll();
     },
     ask: setWait,
+    ...consent,
     openMore: setMore,
     /** What was begun on a tooth is still open when one comes back to it. */
     wordsOpen: (tooth: number): Words | null => words[tooth] ?? null,

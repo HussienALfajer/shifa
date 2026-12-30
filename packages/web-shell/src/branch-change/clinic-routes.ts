@@ -163,6 +163,11 @@ export const CLINIC_ROUTES = {
   '/settings/voice': { name: 'scheduling:voiceTitle', opens: setsQueue },
   '/settings/clinical': { name: 'clinicalSetup:title', opens: key('clinical.setup.manage') },
   '/settings/clinic-drugs': { name: 'templates:clinicDrugs', opens: (s) => opensClinicDrugs(s) },
+  '/settings/consent-texts': {
+    name: 'consents:textsTitle',
+    opens: (s) => holds(s, 'clinical.setup.manage') || holds(s, 'clinical.notes.view'),
+    keeps: ['kind'],
+  },
   '/settings/print': { name: 'printing:brandingTitle', opens: key('clinic.settings.manage') },
   '/settings/patient-app': {
     name: 'clinicApp:settingsTitle',
@@ -199,6 +204,7 @@ export const OUTSIDE_THE_CLINIC: readonly string[] = [
   '/forgot-password',
   '/admin-web',
   '/choose',
+  '/consent',
   '/support',
   '/support/ended',
 ];

@@ -74,7 +74,13 @@ function Rows({
           <ul className="m-0 flex list-none flex-col p-0">
             {rows.map((item) => (
               <TimelineRow
-                key={item.visit?.visitId ?? item.document?.id ?? item.attachment?.id ?? item.at}
+                key={
+                  item.visit?.visitId ??
+                  item.document?.id ??
+                  item.attachment?.id ??
+                  item.consent?.id ??
+                  item.at
+                }
                 tenantId={tenantId}
                 patientId={patientId}
                 name={name}
@@ -120,10 +126,7 @@ export function TimelineCard({
   const text = useClinicalText();
   const documentText = useDocumentText();
   const pages = read.data?.pages ?? [];
-  // A refusal that nobody signed (`consent`) has its row with the screens of the consents (B-02-10).
-  const items = read.isPlaceholderData
-    ? []
-    : pages.flatMap((p) => p.items).filter((i) => i.kind !== 'consent');
+  const items = read.isPlaceholderData ? [] : pages.flatMap((p) => p.items);
   const doctors = pages[0]?.doctors ?? [];
   const waiting = read.isPending || read.isPlaceholderData;
   const failed = read.data === undefined && read.isError;

@@ -8,6 +8,8 @@ import { type ReactNode, useId, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
 import { dayIn, dayMonth, fullDate, wallClock } from '../../appointments/time.ts';
+import { useConsentsHere } from '../consents/consents.tsx';
+import { useConsentsText } from '../consents/text.ts';
 import {
   type DocumentHead,
   drugsLine,
@@ -15,6 +17,7 @@ import {
   numberWords,
   useDocumentText,
 } from '../documents/text.ts';
+import { usePlansText } from '../plans/words.ts';
 import { FILE_WORD, useClinicalText } from '../text.ts';
 import { lineOf } from '../vitals/model.ts';
 import { OffMarks } from '../vitals/vital-field.tsx';
@@ -260,6 +263,48 @@ function DocumentRow({
   );
 }
 
+/** A refusal that nobody signed (B-02-09): it has no paper, so its consent itself is opened. */
+function RefusalRow({
+  at,
+  consent,
+  online,
+}: {
+  at: string;
+  consent: NonNullable<TimelineItem['consent']>;
+  online: boolean;
+}) {
+  const place = useConsentsHere();
+  const own = useConsentsText();
+  const { text, plans } = place?.words ?? { text: own, plans: null };
+  const plansText = usePlansText();
+  const kind = (plans?.text ?? plansText)(`consent_${consent.kind}`);
+  const title = text('timelineRefused', { kind });
+  return (
+    <Row
+      icon="file-text"
+      title={title}
+      facts={[whenOf(at)]}
+      badges={<Badge tone="danger">{text('stRefused')}</Badge>}
+      tools={
+        place !== null && (
+          <Button
+            variant="ghost"
+            size="sm"
+            startIcon="eye"
+            aria-label={`${text('open')}: ${title}`}
+            disabled={!online}
+            onClick={() => {
+              place.open({ kind: 'view', id: consent.id });
+            }}
+          >
+            {text('open')}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
 export function TimelineRow({
   tenantId,
   patientId,
@@ -280,7 +325,7 @@ export function TimelineRow({
   onDocument: (id: string) => void;
 }) {
   const text = useClinicalText();
-  const { visit, document, attachment } = item;
+  const { visit, document, attachment, consent } = item;
   if (visit !== null) return <VisitRow tenantId={tenantId} patientId={patientId} visit={visit} />;
   if (document !== null)
     return (
@@ -292,6 +337,7 @@ export function TimelineRow({
         onOpen={onDocument}
       />
     );
+  if (consent !== null) return <RefusalRow at={item.at} consent={consent} online={online} />;
   if (attachment === null) return null;
   return (
     <Row

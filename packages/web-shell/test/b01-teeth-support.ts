@@ -22,26 +22,19 @@ import { must } from './a03-support.ts';
 import { AID, ZONE } from './a04-support.ts';
 import { buttonNamed, one } from './a05d-support.ts';
 import { a07Api, VISIT_ID, type Visit, visit } from './a07-visit-support.ts';
-import { commandOf, type Sent } from './b01-teeth-command.ts';
+import {
+  commandOf,
+  type FakeCharging,
+  type Refused,
+  refusedOnWire,
+  type Sent,
+} from './b01-teeth-command.ts';
 import { click, flush } from './render.tsx';
 import { type FakeApi, json } from './support.ts';
 
 type Result = Schemas['WriteTeethResult'];
 type Writer = Schemas['ToothWriter'];
 type Stored = ToothEvent & { readonly writtenAt: string; readonly byName: string };
-type Refused = { code: Schemas['ToothRefusalCode'] } & Partial<{
-  reason: Schemas['ToothImpossible'];
-  tooth: number;
-  teeth: readonly number[];
-  recordIds: readonly string[];
-  treatments: readonly Schemas['ToothChargeOption'][];
-}>;
-/** What a command was charged as, or what it is asked about (B-02-08). */
-export interface FakeCharging {
-  readonly asks?: (c: Sent) => readonly Schemas['ToothChargeOption'][] | null;
-  readonly charges: (c: Sent) => readonly Schemas['AppliedToothCharge'][];
-}
-
 export const DENTIST = 'د. سمر العلي';
 export const HELPER = 'هبة تجربة';
 export const TODAY = '2026-12-03';
@@ -60,7 +53,10 @@ export const nextId = () => {
   return `6d2e8a10-7d1b-4e7a-9a40-${String(made).padStart(12, '0')}`;
 };
 
-const PASSING = ['earlier_missing', 'visit_signed', 'command_id_taken', 'needs_charge'];
+const PASSING = [
+  ...['earlier_missing', 'visit_signed', 'command_id_taken', 'needs_charge'],
+  'needs_consent_answer',
+];
 const values = (v: ToothValues) => ({ ...v, surfaces: [...v.surfaces] });
 
 export class FakeMouth {
@@ -190,22 +186,15 @@ export class FakeMouth {
       applied: result.flatMap(({ commandId, teeth, refused }) =>
         refused
           ? []
-          : [{ commandId, teeth, charges: this.#chargesOf(commands, commandId), consent: null }],
+          : [
+              {
+                ...{ commandId, teeth, charges: this.#chargesOf(commands, commandId) },
+                consent: this.#stands(commands, commandId)?.word ?? null,
+              },
+            ],
       ),
       refused: result.flatMap(({ commandId, refused }) =>
-        refused
-          ? [
-              {
-                commandId,
-                code: refused.code,
-                reason: refused.reason ?? null,
-                tooth: refused.tooth ?? null,
-                teeth: [...(refused.teeth ?? [])],
-                recordIds: [...(refused.recordIds ?? [])],
-                ...(refused.treatments ? { treatments: [...refused.treatments] } : {}),
-              },
-            ]
-          : [],
+        refused ? [refusedOnWire(commandId, refused)] : [],
       ),
       mouth: this.#part((r) => touched.has(versionKey(r)) || named.has(r.id), touched, {
         visitId: VISIT_ID,
@@ -220,6 +209,10 @@ export class FakeMouth {
     };
   }
 
+  #stands(commands: readonly Sent[], id: string) {
+    const own = commands.find((c) => c.commandId === id);
+    return own ? (this.charging?.stands?.(own) ?? null) : null;
+  }
   readonly #charged = new Map<string, Schemas['AppliedToothCharge'][]>();
   #chargesOf(commands: readonly Sent[], id: string): Schemas['AppliedToothCharge'][] {
     const own = commands.find((c) => c.commandId === id);
@@ -243,7 +236,10 @@ export class FakeMouth {
     const decided = this.#decide(commandOf(c), VISIT_ID, TODAY, as);
     if ('refused' in decided) return no(decided.refused);
     const treatments = c.ask === true ? (this.charging?.asks?.(c) ?? null) : null;
-    if (treatments !== null) return no({ code: 'needs_charge', treatments });
+    const stands = c.ask === true && !c.consentAnswer ? this.#stands([c], c.commandId) : null;
+    const about = stands && { consent: stands.word, consentOn: stands.on };
+    if (treatments !== null) return no({ code: 'needs_charge', treatments, ...about });
+    if (about) return no({ code: 'needs_consent_answer', ...about });
     this.#write(decided.events, by);
     const answer = { teeth: [...decided.teeth], refused: null };
     this.answers.set(c.commandId, answer);

@@ -1,11 +1,14 @@
 // Where the open visit is, and why it was not signed.
-import { Callout } from '@shifa/ui';
+import { Callout, Tab, TabList, Tabs } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { Crumbs } from '../crumbs.tsx';
 import type { Visit } from '../data.ts';
+import { usePlansText } from '../plans/words.ts';
+import type { DentalText } from '../teeth/text.ts';
 import { dateOn, useClinicalText } from '../text.ts';
 import { PROBLEM_WORD, type SignProblem } from './use-signing.ts';
+import type { VisitTab } from './use-teeth-of.ts';
 
 export function VisitCrumbs({ visit, canOpen }: { visit: Visit; canOpen: boolean }) {
   const text = useClinicalText();
@@ -58,5 +61,32 @@ export function SignNotice({ problem }: { problem: SignProblem }) {
         {text(PROBLEM_WORD[problem])}
       </Callout>
     </div>
+  );
+}
+
+/** The parts of a dental visit: the note, the teeth, the plans. */
+export function VisitTabs({
+  tab,
+  onTab,
+  text,
+}: {
+  tab: VisitTab;
+  onTab: (to: VisitTab) => void;
+  text: DentalText;
+}) {
+  const plans = usePlansText();
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(to) => {
+        onTab(to === 'teeth' || to === 'plans' ? to : 'note');
+      }}
+    >
+      <TabList aria-label={text('tabs')}>
+        <Tab value="note">{text('tabNote')}</Tab>
+        <Tab value="teeth">{text('tabTeeth')}</Tab>
+        <Tab value="plans">{plans('tabPlans')}</Tab>
+      </TabList>
+    </Tabs>
   );
 }

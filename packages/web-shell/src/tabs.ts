@@ -1,7 +1,8 @@
 // What a tab tells the app's other tabs (slice A-01-07 checkpoint 4), on the channel the idle limit
 // shares: a sign-out, `{ type: 'signed-out', reason }`, and a change of clinic or branch,
 // `{ type: 'switched' }`. A tab that hears one asks the server itself and goes by its answer, so a
-// message any page of this origin could post never signs anyone out, or moves them, by itself.
+// message any page of this origin could post never signs anyone out, or moves them, by itself. So does one
+// that hears `{ type: 'handed' }`: the device went to a patient, or came back (B-02-10).
 import type { SignInReason } from './guard.ts';
 
 export const TAB_CHANNEL = 'shifa-session';
@@ -22,7 +23,12 @@ export interface SwitchedMessage {
   from: string;
 }
 
-function announce(message: SignedOutMessage | SwitchedMessage): void {
+export interface HandedMessage {
+  type: 'handed';
+  from: string;
+}
+
+function announce(message: SignedOutMessage | SwitchedMessage | HandedMessage): void {
   if (typeof BroadcastChannel !== 'function') return;
   const out = new BroadcastChannel(TAB_CHANNEL);
   out.postMessage(message);
@@ -54,6 +60,11 @@ export function announceSwitch(): void {
   announce({ type: 'switched', from: HERE });
 }
 
+/** Tells the other tabs that the device went to a patient, or is back with its member. */
+export function announceHanded(): void {
+  announce({ type: 'handed', from: HERE });
+}
+
 /** Calls `listener` with the (checked) reason of another tab's sign-out; returns the unsubscribe. */
 export function onOtherTabSignOut(listener: (reason: SignInReason) => void): () => void {
   return on('signed-out', ({ reason }) => {
@@ -65,6 +76,13 @@ export function onOtherTabSignOut(listener: (reason: SignInReason) => void): () 
 /** Calls `listener` when another tab changed the clinic or the branch; returns the unsubscribe. */
 export function onOtherTabSwitch(listener: () => void): () => void {
   return on('switched', ({ from }) => {
+    if (from !== HERE) listener();
+  });
+}
+
+/** Calls `listener` when the device went to a patient or came back in another tab. */
+export function onOtherTabHanded(listener: () => void): () => void {
+  return on('handed', ({ from }) => {
     if (from !== HERE) listener();
   });
 }

@@ -47,6 +47,7 @@ export function useWriting({
   onSaid,
   onRecorded,
   onAsk,
+  onConsent,
 }: {
   page: TeethPage;
   text: DentalText;
@@ -57,6 +58,9 @@ export function useWriting({
   /** What was taken is done with; `false`: it was refused. */
   onRecorded: (done: boolean) => void;
   onAsk: (wait: Waiting) => void;
+  /** Work of which nobody can ask the server how its consent stands: true, it is asked about here, and
+   * `go` records it without one. */
+  onConsent: (draft: Draft, go: () => void) => boolean;
 }) {
   const { mouth } = view;
   /** What a step was called where its command does not say it, for its undo. */
@@ -79,9 +83,9 @@ export function useWriting({
     teeth.map((t) => (t === 0 ? text('whole') : String(t))).join('، ');
 
   /** Written at once, and said. */
-  const put = (draft: Draft, { what, after, no }: Telling = {}): boolean => {
+  const put = (draft: Draft, { what, after, no }: Telling = {}, wentOn = false): boolean => {
     if (mouth === null) return false;
-    const out = saver.write(draft);
+    const out = saver.write(draft, wentOn);
     if (!('done' in out)) {
       refuse(out, 'tooth' in draft && draft.tooth ? [draft.tooth] : [], no);
       return false;
@@ -132,8 +136,14 @@ export function useWriting({
       refuse(checked, n === null ? [] : [n], telling?.no);
       return;
     }
+    const record = (wentOn: boolean) => {
+      if (put({ ...draft, ends: checked.ends }, telling, wentOn)) done?.();
+    };
     const finish = () => {
-      if (put({ ...draft, ends: checked.ends }, telling)) done?.();
+      const goesOn = () => {
+        record(true);
+      };
+      if (!onConsent(draft, goesOn)) record(false);
     };
     const ends = askedEnds(item, checked.ends);
     if (ends.length === 0) finish();

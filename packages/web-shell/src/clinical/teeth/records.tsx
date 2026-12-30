@@ -13,6 +13,7 @@ import { Badge, Button, IconButton } from '@shifa/ui';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { AfterDone } from '../charging/after.tsx';
 import { useChargingText } from '../charging/words.ts';
+import { RecordConsent } from '../consents/marks.tsx';
 import { useInPlan, useIsUnaccepted } from '../plans/in-plans.tsx';
 import { Answers, RecordMark } from './parts.tsx';
 import type { TeethView } from './teeth-view.ts';
@@ -159,11 +160,10 @@ function Row({
               ...(visits.get(record.visitId)?.cancelled === true ? [text('visitCancelled')] : []),
             ].join(' · ')}
           </small>
-          {isUnaccepted && (
-            <span className="flex pt-1">
-              <Badge tone="warning">{charging('doneUnaccepted')}</Badge>
-            </span>
-          )}
+          <span className="flex flex-wrap gap-2 pt-1 empty:hidden">
+            {isUnaccepted && <Badge tone="warning">{charging('doneUnaccepted')}</Badge>}
+            <RecordConsent record={record} view={view} />
+          </span>
         </div>
         {may.length > 0 && (
           <div className="flex items-center gap-1">

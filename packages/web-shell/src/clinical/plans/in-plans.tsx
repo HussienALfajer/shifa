@@ -77,6 +77,8 @@ export function InPlans({
 }
 
 const useOf = (recordId: string) => useContext(InPlansContext).get(recordId);
+/** The treatment of a plan a record is of; null: of none that was offered. */
+export const useItemOf = (recordId: string): PlanItem | null => useOf(recordId)?.item ?? null;
 
 /** «في «…» بسعر 108 دولار، قبله المريض»; null: in no plan. */
 export function useInPlan(recordId: string): string | null {

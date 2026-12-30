@@ -1,7 +1,6 @@
 // «رد المريض على العرض» (slice B-02-03; spec B-02a criteria 13–16; design/screens/dental-plans/answer,
 // answer-minor): what the patient takes, treatment by treatment, then signed on the screen or said
 // aloud. A signature stands for what was on the screen: any change asks for it again.
-import { isSignature } from '@shifa/dental-plans';
 import {
   Button,
   Callout,
@@ -20,6 +19,7 @@ import { fullDate } from '../../appointments/time.ts';
 import { type Asked, answersOf, type Group, leftOf, newIn, takenIn, wholeOf } from './answers.ts';
 import { Ask, Line, PAIR } from './ask.tsx';
 import { type AnyItem, inPhases, leadFirst } from './draft.ts';
+import { isInked, strokesOf } from './ink.ts';
 import { type PlanWords, phaseWord, sumsOf } from './place.ts';
 import { type Said, SaidCallout } from './said.tsx';
 import { Sums } from './sums.tsx';
@@ -30,9 +30,6 @@ type Kin = (typeof KIN)[number];
 /** The contract's limits. */
 const NAME = { min: 2, max: 120 } as const;
 const NONE = 'none';
-
-const pointsOf = ({ points }: SignPadStroke): [number, number][] =>
-  points.flatMap((x, at) => (at % 2 === 0 ? [[x, points[at + 1] ?? 0] as [number, number]] : []));
 
 export function AnswerDialog({
   page,
@@ -82,7 +79,7 @@ export function AnswerDialog({
   const takesBack = taken.length === 0 && takenIn(groups).length > 0;
   const isAny = taken.length > 0 || refuses || takesBack;
   const signs = taken.length > 0 && how === 'signed';
-  const isSigned = isSignature(ink.map(pointsOf));
+  const isSigned = isInked(ink);
   const name = who.trim();
   const hasGuardian = !asksGuardian || (name.length >= NAME.min && kin !== null);
   const news = newIn(groups, answers);
@@ -95,7 +92,7 @@ export function AnswerDialog({
       ...{ offerNumber, answersVersion, items: isDesk ? news : answers },
       // A refusal needs no hand.
       how: signs ? ('signed' as const) : ('spoken' as const),
-      signature: signs ? { strokes: ink.map(({ points }) => ({ points: [...points] })) } : null,
+      signature: signs ? strokesOf(ink) : null,
       guardian: asksGuardian && kin !== null ? { name, relation: kin } : null,
     };
     let status = 0;

@@ -5,12 +5,13 @@ import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { holds } from '../../patients/data.ts';
 import type { SessionView } from '../../session.ts';
 import type { ClosedWhy } from '../chart/data.ts';
+import { PlansConsents } from '../consents/plans-consents.tsx';
 import { DeskPlans } from './desk-plans.tsx';
 import type { PlanPatient } from './place.ts';
 import { PlansTab } from './plans-tab.tsx';
 
 /** As every date outside a visit is told: the clinics are in Syria. */
-const ZONE = 'Asia/Damascus';
+export const ZONE = 'Asia/Damascus';
 
 /** The record is closed to them, and what was offered is not: not of a patient they may not see. */
 export const seesOffers = (session: SessionView | undefined, why: ClosedWhy): boolean =>
@@ -35,6 +36,19 @@ export function ChartPlans({
   if (atDesk) return <DeskPlans {...props} zone={ZONE} />;
   const branchId = session?.branchId ?? clinic?.branches[0]?.id ?? null;
   return (
-    <PlansTab {...props} active={active} branchId={branchId} zone={ZONE} teeth={null} alerts={[]} />
+    <div className="flex min-w-0 flex-col gap-5">
+      <PlansTab
+        {...props}
+        active={active}
+        branchId={branchId}
+        zone={ZONE}
+        teeth={null}
+        alerts={[]}
+      />
+      <PlansConsents
+        of={{ tenantId: props.tenantId, patientId: props.patient.id, branchId }}
+        active={active}
+      />
+    </div>
   );
 }

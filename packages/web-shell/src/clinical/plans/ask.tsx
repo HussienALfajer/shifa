@@ -2,7 +2,6 @@
 // acts stays in sight while a long question scrolls; while an answer is on its way nothing closes it.
 import { Button, cn, Dialog, DialogActions, DialogContent, Icon, type IconName } from '@shifa/ui';
 import type { ReactNode } from 'react';
-import type { PlansText } from './words.ts';
 
 export function Ask({
   title,
@@ -15,6 +14,8 @@ export function Ask({
   icon,
   onOk,
   no,
+  noBusy = false,
+  onNo,
   onClose,
   text,
   children,
@@ -30,15 +31,19 @@ export function Ask({
   icon?: IconName | undefined;
   onOk?: () => void;
   no?: string | undefined;
+  /** `no` is on its way to the server. */
+  noBusy?: boolean;
+  /** What `no` does, where it is an answer too; closing is then only «×». */
+  onNo?: (() => void) | undefined;
   onClose: () => void;
-  text: PlansText;
+  text: (key: 'close' | 'cancel') => string;
   children?: ReactNode;
 }) {
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !busy) onClose();
+        if (!open && !busy && !noBusy) onClose();
       }}
     >
       <DialogContent
@@ -50,13 +55,13 @@ export function Ask({
       >
         {children}
         <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mt-3 -mb-(--shifa-inset-surface) bg-bg-surface pt-3 pb-(--shifa-inset-surface)">
-          <Button variant="ghost" disabled={busy} onClick={onClose}>
+          <Button variant="ghost" disabled={busy} loading={noBusy} onClick={onNo ?? onClose}>
             {no ?? text('cancel')}
           </Button>
           {ok !== undefined && (
             <Button
               variant={danger ? 'danger' : 'primary'}
-              disabled={off}
+              disabled={off || noBusy}
               loading={busy}
               {...(icon === undefined ? {} : { startIcon: icon })}
               onClick={onOk}

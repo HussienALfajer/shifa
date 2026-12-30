@@ -3,6 +3,7 @@
 // the rest of the address. It is followed once, for the same person in the same place, and only to a
 // route of the app's own list; anything else is forgotten without a word.
 import type { AnyRouter } from '@tanstack/react-router';
+import { isWithPatient } from '../guard.ts';
 import type { SessionState, SessionView } from '../session.ts';
 import { type ClinicPath, isClinicPath, routeOf } from './clinic-routes.ts';
 import { forgetReturn, holdLink, linkHeld, RETURN_KEY } from './return-kept.ts';
@@ -71,6 +72,8 @@ export function keepReturn(
   state: SessionState | undefined,
   endedAt?: number,
 ): void {
+  // The device is with a patient: the page it went from is kept already (B-02-10).
+  if (state?.kind === 'signed-in' && isWithPatient(state.session)) return;
   forgetReturn();
   if (state?.kind !== 'signed-in') return;
   const { userId, tenantId, branchId, support } = state.session;

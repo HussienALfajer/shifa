@@ -16,7 +16,8 @@ export interface WriteProps {
 /** What another admin did first, in words; null for a refusal the dialog keeps. */
 export function overtaken(text: SetupText, result: ClinicalResult<unknown>): string | null {
   if (result.kind !== 'refused') return null;
-  if (result.code === 'already_reviewed') return text('reviewAlready');
+  if (result.code === 'already_reviewed' || result.code === 'reviewed_by_this_profession')
+    return text('reviewAlready');
   if (result.code === 'not_reviewed') return text('enableNotReviewed');
   if (result.code === 'needs_drug_list') return text('needsDrugsTitle');
   return result.code === 'list_hidden' ? text('hideAlready') : null;

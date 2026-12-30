@@ -10,7 +10,11 @@ import {
   LIST_WORDS,
   type ListVersion,
   type ListVersions,
+  PROFESSION_WORD,
+  PROFESSIONS,
+  type Profession,
   ROLE_WORD,
+  waitedFor,
 } from './data.ts';
 
 function stateOf(
@@ -29,8 +33,38 @@ function stateOf(
     : { word: 'stateLive', tone: 'success', icon: 'check-circle' };
 }
 
+/** What the reviewers wrote, of each review once. */
+const notesOf = ({ review, reviews }: ListVersion): string[] => [
+  ...new Set([...reviews, ...(review ? [review] : [])].flatMap(({ note }) => note ?? [])),
+];
+
+/** «طبيب أسنان: … · 18/12/2026», or that it is waited for. */
+function ProfessionLine({
+  profession,
+  version: { reviews },
+}: {
+  profession: Profession;
+  version: ListVersion;
+}) {
+  const text = useSetupText();
+  const by = reviews.find((r) => r.profession === profession);
+  const who = text(PROFESSION_WORD[profession]);
+  return (
+    <span className="text-caption leading-body text-text-muted">
+      {by === undefined
+        ? text('professionNone', { profession: who })
+        : text('professionBy', {
+            profession: who,
+            name: by.reviewerName,
+            date: fullDate(by.reviewedOn),
+          })}
+    </span>
+  );
+}
+
 export type Open =
-  | { kind: 'review' | 'browse'; version: string }
+  | { kind: 'review'; version: ListVersion; profession: Profession | null }
+  | { kind: 'browse'; version: string }
   | { kind: 'enable'; version: ListVersion }
   | { kind: 'hide' }
   | null;
@@ -85,12 +119,18 @@ export function VersionRow({
           </Badge>
         </span>
         <span className="text-caption leading-body text-text-muted">{origin}</span>
-        <span className="text-caption leading-body text-text-muted">
-          {review === null ? text('reviewNone') : reviewed(review)}
-        </span>
-        {review?.note && (
-          <span className="text-caption leading-body text-text-muted">{review.note}</span>
+        {list.key === 'consent_texts' ? (
+          PROFESSIONS.map((p) => <ProfessionLine key={p} profession={p} version={version} />)
+        ) : (
+          <span className="text-caption leading-body text-text-muted">
+            {review === null ? text('reviewNone') : reviewed(review)}
+          </span>
         )}
+        {notesOf(version).map((note) => (
+          <span key={note} className="text-caption leading-body text-text-muted">
+            {note}
+          </span>
+        ))}
         {enabled !== null && (
           <span className="text-caption leading-body text-text-muted">
             {text('enabledBy', {
@@ -113,14 +153,28 @@ export function VersionRow({
             {text('diff')}
           </Button>
         )}
-        {review === null && (
+        {waitedFor(list.key, version).map((profession) => (
+          <Button
+            key={profession}
+            variant="secondary"
+            size="sm"
+            startIcon="pencil"
+            aria-label={text(`reviewOf_${profession}`, { version: name })}
+            onClick={() => {
+              onOpen({ kind: 'review', version, profession });
+            }}
+          >
+            {text(`reviewAs_${profession}`)}
+          </Button>
+        ))}
+        {review === null && list.key !== 'consent_texts' && (
           <Button
             variant="secondary"
             size="sm"
             startIcon="pencil"
             aria-label={text('reviewOf', { version: name })}
             onClick={() => {
-              onOpen({ kind: 'review', version: name });
+              onOpen({ kind: 'review', version, profession: null });
             }}
           >
             {text('review')}

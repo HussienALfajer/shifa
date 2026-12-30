@@ -4,6 +4,7 @@
 import { instructionOf } from '@shifa/clinical-templates/instruction';
 import { Badge, Button, Callout, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import type { ReactNode } from 'react';
+import { type ConsentsText, PARTS, useConsentsText } from '../../clinical/consents/text.ts';
 import { FORM_WORD, useRxText } from '../../clinical/prescription/text.ts';
 import { useSetupText } from '../../clinical/setup/text.ts';
 import { SECTION_WORD, useClinicalText } from '../../clinical/text.ts';
@@ -16,6 +17,20 @@ const lineWords = ({ drugName, form, dose, note }: TemplateLine) =>
   [`\u2068${drugName}\u2069`, instructionOf(dose, form), note]
     .filter((part) => part !== null && part !== '')
     .join(' · ');
+
+/** What a consent's text says, part by part, with each part's name; empty for any other item. */
+function consentWords(text: ConsentsText, { consent }: ListItem): (readonly [string, string])[] {
+  if (consent === undefined) return [];
+  return [
+    ...PARTS.map(([part, name]) => [text(name), consent.parts[part]] as const),
+    [text('editStatement'), consent.statement],
+  ];
+}
+const changedParts = (
+  before: readonly (readonly [string, string])[],
+  now: readonly (readonly [string, string])[],
+): string[] =>
+  before.flatMap(([name, words], at) => (now[at]?.[1] === words ? [] : [`${name}: ${words}`]));
 
 /** A phrase's code names its section; the other lists' codes are read as they are. */
 function useDetail() {
@@ -34,6 +49,7 @@ export function ItemRow({ item, before }: { item: ListItem; before?: ListItem })
   const words = useDetail();
   const { title, detail } = words(item);
   const was = before === undefined ? null : words(before);
+  const consents = useConsentsText();
   const lines = item.lines?.map(lineWords) ?? [];
   const special = item.drug?.special === true;
   // Every part that differs: the name, the English name or range, and whether it has a side; of a
@@ -53,6 +69,7 @@ export function ItemRow({ item, before }: { item: ListItem; before?: ListItem })
           (before.lines ?? []).map(lineWords).join(' + ') === lines.join(' + ')
             ? null
             : (before.lines ?? []).map(lineWords).join(' + '),
+          ...changedParts(consentWords(consents, before), consentWords(consents, item)),
         ]
           .filter((part) => part !== null)
           .join(' · ');
@@ -62,6 +79,7 @@ export function ItemRow({ item, before }: { item: ListItem; before?: ListItem })
     item.drug === undefined &&
     item.lines === undefined &&
     item.diagnosisKind === undefined &&
+    item.consent === undefined &&
     item.code.split(':').length < 3;
   return (
     <li className="flex flex-col gap-0.5 border-t border-border-default py-2 first:border-t-0">
@@ -74,6 +92,11 @@ export function ItemRow({ item, before }: { item: ListItem; before?: ListItem })
           </Badge>
         )}
       </span>
+      {consentWords(consents, item).map(([name, words]) => (
+        <span key={name} className="text-caption leading-body whitespace-pre-line text-text-muted">
+          <b className="font-semibold">{name}:</b> {words}
+        </span>
+      ))}
       {lines.map((line) => (
         <span key={line} className="text-caption leading-body text-text-muted">
           {line}

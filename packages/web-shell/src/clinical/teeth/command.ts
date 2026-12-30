@@ -34,6 +34,8 @@ export interface Queued {
   readonly ofChoice?: true;
   /** What the dentist said the work is charged as (B-02-08). */
   readonly charges?: readonly ToothCharge[];
+  /** «متابعة دون موافقة»: the dentist saw how the consent stands (B-02-10). */
+  readonly consentAnswer?: 'went_on';
   /** With an undo: the command it takes back. Kept here, never sent. */
   readonly undoes?: string;
   /** What it says again is work done here. Kept here, never sent. */
@@ -45,8 +47,10 @@ export interface Queued {
 /** Of `after` one command may name (the contract's `TEETH_RULES.namedMax`). */
 const NAMED_MAX = 200;
 
+/** What is said of a command when it is made. */
+export type Step = Pick<Queued, 'commandId' | 'draft' | 'teeth' | 'undoes' | 'consentAnswer'>;
 export function queued(
-  { commandId, draft, teeth }: Pick<Queued, 'commandId' | 'draft' | 'teeth'>,
+  { commandId, draft, teeth, undoes, consentAnswer }: Step,
   server: Pick<Mouth, 'versions'>,
   before: readonly Queued[],
   deviceTime = new Date().toISOString(),
@@ -63,6 +67,8 @@ export function queued(
     teeth,
     draft,
     ...(ofChoice ? { ofChoice } : {}),
+    ...(undoes === undefined ? {} : { undoes }),
+    ...(consentAnswer === undefined ? {} : { consentAnswer }),
   };
 }
 export const sharesTooth = (a: Pick<Queued, 'teeth'>, teeth: readonly number[]) =>
@@ -79,12 +85,13 @@ export const isWork = (draft: Draft): boolean =>
 export const charges = ({ draft, ofWork }: Pick<Queued, 'draft' | 'ofWork'>): boolean =>
   isWork(draft) || ofWork === true;
 
-/** As the contract has it. `asks`: a question about its charge can be shown now. */
+/** As the contract has it. `asks`: a question about its charge or its consent can be shown now. */
 export function wireOf(own: Queued, asks = false): ToothCommand {
   return {
     ...bareWire(own),
     ...(asks && own.quiet === undefined && charges(own) ? { ask: true } : {}),
     ...(own.charges === undefined ? {} : { charges: own.charges.map((c) => ({ ...c })) }),
+    ...(own.consentAnswer === undefined ? {} : { consentAnswer: own.consentAnswer }),
   };
 }
 function bareWire({ commandId, deviceTime, base, after, draft }: Queued): ToothCommand {

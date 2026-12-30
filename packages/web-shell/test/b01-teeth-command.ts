@@ -87,3 +87,34 @@ export function commandOf(c: Sent): Command {
       };
   }
 }
+
+export type Refused = { code: Schemas['ToothRefusalCode'] } & Partial<{
+  reason: Schemas['ToothImpossible'];
+  tooth: number;
+  teeth: readonly number[];
+  recordIds: readonly string[];
+  treatments: readonly Schemas['ToothChargeOption'][];
+  consent: Schemas['ConsentStanding'];
+  consentOn: string | null;
+}>;
+/** What a command was charged as, or what it is asked about (B-02-08). */
+export interface FakeCharging {
+  readonly asks?: (c: Sent) => readonly Schemas['ToothChargeOption'][] | null;
+  readonly charges: (c: Sent) => readonly Schemas['AppliedToothCharge'][];
+  /** How the consent to it stands, where it is not in order (B-02-10). */
+  readonly stands?: (c: Sent) => { word: Schemas['ConsentStanding']; on: string | null } | null;
+}
+
+export const refusedOnWire = (
+  commandId: string,
+  refused: Refused,
+): Schemas['RefusedToothCommand'] => ({
+  commandId,
+  code: refused.code,
+  reason: refused.reason ?? null,
+  tooth: refused.tooth ?? null,
+  teeth: [...(refused.teeth ?? [])],
+  recordIds: [...(refused.recordIds ?? [])],
+  ...(refused.treatments ? { treatments: [...refused.treatments] } : {}),
+  ...(refused.consent ? { consent: refused.consent, consentOn: refused.consentOn ?? null } : {}),
+});

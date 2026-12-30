@@ -20,6 +20,8 @@ import clinicalSetup from './locales/ar/clinicalSetup.json' with { type: 'json' 
 // A-12-06: «تصدير بيانات العيادة».
 import clinicExport from './locales/ar/clinicExport.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
+// B-02-10: consents to treatment, the page a patient signs, and «نصوص الموافقات».
+import consents from './locales/ar/consents.json' with { type: 'json' };
 // B-01-04: the dental chart: teeth, surfaces, what is recorded.
 import dental from './locales/ar/dental.json' with { type: 'json' };
 // B-02-03: a clinic's dental treatments and their prices, and a patient's plans.
@@ -86,6 +88,7 @@ const RESOURCES = {
     clinical,
     clinicalSetup,
     common,
+    consents,
     dental,
     dentalPlans,
     documents,
@@ -166,6 +169,7 @@ export function createI18n(): i18n {
       'clinical',
       'clinicalSetup',
       'common',
+      'consents',
       'dental',
       'dentalPlans',
       'documents',
