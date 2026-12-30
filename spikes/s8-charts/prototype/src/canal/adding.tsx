@@ -58,17 +58,18 @@ export function Adding({ work, onAdd }: { work: Work; onAdd: (name: string) => v
 /** How the treatment stands, when it is anything but open. */
 export function Stands({ work, act }: { work: Work; act: ReactNode }) {
   const { phase, stop, why } = work;
-  if (phase === 'open') return null;
+  if (phase === 'open' || phase === 'none') return null;
   if (phase === 'finished')
     return (
       <Callout tone="success" title="اكتمل سحب العصب اليوم" action={act}>
-        تستطيع التراجع حتى توقّع الزيارة. إن بقي على السن تاج في الخطة فهو العلاج التالي.
+        ما زلت تستطيع إكمال قيمه أو التراجع حتى توقّع الزيارة. إن بقي على السن تاج في الخطة فهو
+        العلاج التالي.
       </Callout>
     );
-  const text: Readonly<Record<Exclude<typeof phase, 'open' | 'finished'>, string>> = {
-    stopped: `السبب: ${stop?.why ?? ''}. تُرك السن على: ${stop?.left ?? ''}. ما زال يظهر «بدأ ولم يكتمل».`,
+  const text: Readonly<Record<Exclude<typeof phase, 'none' | 'open' | 'finished'>, string>> = {
+    stopped: `السبب: ${stop?.why ?? ''}. ما بقي على السن: ${stop?.left ?? ''}. ما زال يظهر «بدأ ولم يكتمل».`,
     unfinished:
-      'عُلّم «اكتمل» خطأً في زيارة لاحقة. إن تابعته بقيت قنواته وموافقته وسطره في الفاتورة كما هي، ولا يُحسب مرة ثانية.',
+      'سُجّل مكتملًا ووُقّعت الزيارة، ثم تبيّن بعدها أنه خطأ. إن تابعته بقيت قنواته وموافقته وسطره في الفاتورة كما هي، ولا يُحسب مرة ثانية.',
     pull: 'خُطّط لقلع هذا السن، فتوقفت خطته. إن أُلغي القلع عاد العلاج مفتوحًا وحده.',
     over: 'قُلع السن في 05/01/2027 قبل أن يكتمل سحب عصبه. يبقى ما كُتب للقراءة.',
     mistake: `ليس لهذا السن علاج مفتوح. السبب: ${why ?? ''}. يبقى مقروءًا في تاريخ السن.`,

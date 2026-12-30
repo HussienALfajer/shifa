@@ -3,15 +3,23 @@ import { describe, expect, it } from 'vitest';
 import {
   type Canal,
   corrected,
+  earlierOf,
   FILLED,
   FIRST_DAY,
+  filledWords,
+  finished,
   lengthDoubt,
   live,
   NEW_SESSION,
   newest,
   noLength,
   noteOf,
+  OTHER,
+  PLANNED,
+  reopened,
   SECOND,
+  START,
+  todayOf,
   underOf,
   unfilled,
   type Work,
@@ -19,7 +27,9 @@ import {
 } from '../src/canal/model.ts';
 import {
   differs,
+  doneToday,
   going,
+  mustOff,
   staying,
   surgery,
   surgeryLines,
@@ -29,7 +39,7 @@ import {
 import { NO_TESTS, tested, testLines } from '../src/canal/tests-model.ts';
 import { TODAY } from '../src/care/model.ts';
 
-const first = SECOND.canals[0] as Canal;
+const [first] = SECOND.canals as readonly [Canal, ...Canal[]];
 
 describe('a value of a canal', () => {
   it('stays under the one of today, with its day and its dentist', () => {
@@ -41,6 +51,24 @@ describe('a value of a canal', () => {
     const c = written(written(first, 'length', '2'), 'length', '20.5');
     expect(c.has.length).toHaveLength(2);
     expect(written(c, 'length', '').has.length).toEqual(first.has.length);
+  });
+  it('typed up to the old value on the way is not lost, and the same length again is of today', () => {
+    const c = written(first, 'length', '19.5');
+    expect(newest(c, 'length')).toMatchObject({ v: '19.5', day: TODAY });
+    expect(underOf(c, 'length')?.day).toBe(FIRST_DAY);
+  });
+  it('of an earlier visit is told and never stands as pressed today', () => {
+    expect(todayOf(first, 'state')).toBe('');
+    expect(earlierOf(first, 'state')?.v).toBe('medicated');
+    expect(todayOf(written(first, 'state', 'medicated'), 'state')).toBe('medicated');
+  });
+  it('of two dentists on one day keeps both, each under its own name', () => {
+    const c = written(written(first, 'length', '20'), 'length', '19', OTHER);
+    expect(c.has.length?.map((v) => [v.v, v.by === OTHER])).toEqual([
+      ['19', true],
+      ['20', false],
+      ['19.5', true],
+    ]);
   });
   it('corrects the old one only when the dentist says so, with a reason', () => {
     const c = written(first, 'length', '20');
@@ -74,6 +102,7 @@ describe('what is left', () => {
     expect(unfilled(FILLED)).toHaveLength(0);
     const lost: Work = { ...SECOND, canals: [written(first, 'state', 'missing')] };
     expect(unfilled(lost)).toHaveLength(0);
+    expect(filledWords(lost)).toBe('حُشي 0 من 1، وواحدة لم توجد');
     const none: Work = { ...SECOND, canals: [{ ...first, gone: 'فرع' }] };
     expect(live(none)).toHaveLength(0);
   });
@@ -86,6 +115,26 @@ describe('what is left', () => {
     expect(noteOf('46', SECOND)).toEqual([]);
     const lines = noteOf('46', { ...SECOND, now: { ...NEW_SESSION, dam: 'نعم' } });
     expect(lines).toEqual(['سحب عصب السن 46، بدأ ولم يكتمل.', 'الحاجز المطاطي: نعم.']);
+  });
+});
+
+describe('finishing and taking it back', () => {
+  it('charges once: what was charged by an earlier finish stays one line', () => {
+    expect(finished(FILLED).bill).toBe('now');
+    expect(finished(FILLED, true).bill).toBe('free');
+    expect(reopened(finished(FILLED)).bill).toBeUndefined();
+    const again = reopened({ ...SECOND, phase: 'unfinished', bill: 'before' });
+    expect(finished(again).bill).toBe('before');
+    expect(reopened(finished(again)).bill).toBe('before');
+  });
+  it('done without its page goes back to planned, until canals are written', () => {
+    expect(reopened(finished({ ...START, bare: true }))).toEqual(PLANNED);
+    expect(reopened(finished({ ...FILLED, bare: true })).phase).toBe('open');
+  });
+  it('names the day and the dentist of an older length, and no medicament in a filled canal', () => {
+    const lines = noteOf('46', FILLED).join(' ');
+    expect(lines).toContain(`كما قاسه ${OTHER} في ${FIRST_DAY}`);
+    expect(lines).not.toContain('هيدروكسيد');
   });
 });
 
@@ -108,6 +157,17 @@ describe('the surgery note', () => {
     expect(going(s).map((t) => t.n)).toEqual([18, 38]);
     expect(staying(s).map((t) => t.n)).toEqual([48]);
     expect(title(s)).toBe('قلع الأسنان 18 و48 و38');
+  });
+  it('does not take a tooth out, or put it back, once it was done', () => {
+    const s = doneToday(surgery({ teeth: [tooth(38), tooth(48, { out: 'لم يُقلع اليوم' })] }));
+    const later = { ...s, teeth: s.teeth.map((t) => ({ ...t, out: 'لم يُقلع اليوم' as const })) };
+    expect(going(later).map((t) => t.n)).toEqual([38]);
+    expect(staying(later).map((t) => t.n)).toEqual([48]);
+  });
+  it('has nothing to take out without a number of stitches', () => {
+    expect(mustOff(surgery({ thread: 'تُزال', sewn: '3' }))).toBe(true);
+    expect(mustOff(surgery({ thread: 'تُزال', sewn: '0' }))).toBe(false);
+    expect(mustOff(surgery({ thread: 'تُزال' }))).toBe(false);
   });
   it('points at a kind that is not the one of the plan', () => {
     const s = surgery({ teeth: [tooth(38, { way: 'بسيط' })] });

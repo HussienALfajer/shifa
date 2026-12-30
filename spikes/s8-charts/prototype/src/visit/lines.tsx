@@ -2,7 +2,6 @@
 // and the only way to take one off.
 import { useState } from 'react';
 import { entries, record, sharesPlace } from '../dental/model.ts';
-import { openCase } from '../plans/frame.tsx';
 import { DETAIL, nameOf } from './catalogue.ts';
 import { filmOf } from './film.tsx';
 import { isTreatment, type Line, type Mouth, statusOf, surfacesWords } from './mouth.ts';
@@ -69,7 +68,7 @@ export function Records({
   /** B-03b: the canal treatment of this tooth, begun and not finished. */
   begun?: { since: string; by: string; times: string } | undefined;
   /** Opens the page of the canals. */
-  onCanal?: (() => void) | undefined;
+  onCanal?: ((finish: boolean) => void) | undefined;
 } & Acts) {
   return (
     <ul>
@@ -99,7 +98,13 @@ export function Records({
             {readOnly ? null : (
               <div className="does">
                 {onCanal && l.layer === 'planned' && l.item === 'rootCanal' ? (
-                  <button type="button" className="pill go" onClick={onCanal}>
+                  <button
+                    type="button"
+                    className="pill go"
+                    onClick={() => {
+                      onCanal(false);
+                    }}
+                  >
                     {begun ? 'تابع سحب العصب' : 'ابدأ سحب العصب'}
                   </button>
                 ) : null}
@@ -108,7 +113,9 @@ export function Records({
                     type="button"
                     className="pill go"
                     onClick={() => {
-                      onDone(l);
+                      // A begun canal is finished by its own question, which names what is left.
+                      if (begun && onCanal && l.item === 'rootCanal') onCanal(true);
+                      else onDone(l);
                     }}
                   >
                     {l.fact?.referred ? 'تم عنده' : 'تم اليوم'}
@@ -235,22 +242,7 @@ export function Lines({
     mouth.chart.dentition !== 'primary' && n % 10 <= 5 ? entries(record(mouth.chart, other)) : [];
   return (
     <section className="card recorded" aria-label={`المسجّل على السن ${String(n)}`}>
-      {rest.length > 0 ? (
-        <Records
-          n={n}
-          lines={rest}
-          readOnly={readOnly}
-          begun={mouth.begun?.[n]}
-          onCanal={
-            mouth.begun
-              ? () => {
-                  openCase('canal-second');
-                }
-              : undefined
-          }
-          {...acts}
-        />
-      ) : null}
+      {rest.length > 0 ? <Records n={n} lines={rest} readOnly={readOnly} {...acts} /> : null}
       {lines.length === 0 ? <p className="quiet">لا شيء مسجّل على هذا السن</p> : null}
       {diagnoses.length > 0 ? (
         <p className="said">

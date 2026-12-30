@@ -86,6 +86,7 @@ export function Stop({
   );
 }
 
+/** How the treatment is priced, before it is finished. */
 export type Money = 'plan' | 'none' | 'agreed';
 const names = (cs: readonly Canal[]) => cs.map(nameOf).join('، ');
 export function Finish({
@@ -98,22 +99,29 @@ export function Finish({
   tooth: string;
   work: Work;
   money: Money;
-  onFinish: () => void;
+  /** `free`: the dentist chose to charge nothing. */
+  onFinish: (free: boolean) => void;
   onClose: () => void;
 }) {
-  const [bill, setBill] = useState<string | null>(money === 'none' ? null : 'yes');
+  const [bill, setBill] = useState<string | null>(
+    money === 'none' && work.bill !== 'before' ? null : 'yes',
+  );
+  const paid = work.bill === 'before';
   const left = unfilled(work);
   const lost = missing(work);
   const bare = noLength(work);
   const ready = left.length === 0 && live(work).length > 0;
-  const act = money === 'agreed' || bill === 'free' ? 'اكتمل' : 'اكتمل، وأضف 60 دولارًا إلى الحساب';
+  const act =
+    paid || money === 'agreed' || bill === 'free' ? 'اكتمل' : 'اكتمل، وأضف 60 دولارًا إلى الحساب';
   return (
     <Ask
       title={ready ? `اكتمل سحب عصب السن ${tooth}؟` : `بقي ما لم يُحشَ في السن ${tooth}`}
       ok={ready ? act : `${act} رغم ذلك`}
       off={bill === null}
       no={ready ? 'إلغاء' : 'رجوع إلى القنوات'}
-      onOk={onFinish}
+      onOk={() => {
+        onFinish(bill === 'free');
+      }}
       onClose={onClose}
     >
       {live(work).length === 0 ? (
@@ -130,7 +138,7 @@ export function Finish({
       {bare.length > 0 ? (
         <Line icon="warning" tone="warn">{`حُشيت دون طول مكتوب: ${names(bare)}.`}</Line>
       ) : null}
-      {money === 'none' ? (
+      {money === 'none' && !paid ? (
         <RadioGroup label="ما يُحسب، بسعر اليوم" value={bill} onValueChange={setBill}>
           <Radio value="yes">معالجة لبّية لرحى، 60 دولارًا</Radio>
           <Radio value="free" description="يُسجَّل العلاج، ولا يدفع المريض شيئًا.">
@@ -143,7 +151,11 @@ export function Finish({
             ['العلاج', `معالجة لبّية لرحى، ${tooth}`],
             [
               'ما يُضاف الآن',
-              money === 'agreed' ? 'لا شيء: محسوب في اتفاق التقسيط' : '60 دولارًا، كما في الخطة',
+              paid
+                ? 'لا شيء: حُسب حين اكتمل أول مرة'
+                : money === 'agreed'
+                  ? 'لا شيء: محسوب في اتفاق التقسيط'
+                  : 'سعر الخطة، 60 دولارًا',
               true,
             ],
           ]}
@@ -154,25 +166,27 @@ export function Finish({
 }
 
 /** Two dentists wrote on one canal: both values, and one press. */
-export function Clash({ onPick }: { onPick: (length: string) => void }) {
+export function Clash({ onPick }: { onPick: (mine: boolean) => void }) {
   return (
     <section
       className="c-group border-status-warning-border bg-status-warning-bg"
       aria-label="قيمتان لقناة واحدة"
     >
       <b>كتب د. باسل الخطيب طول القناة الإنسية الدهليزية قبل لحظات، وكتبت أنت غيره</b>
-      <p>لم يضع شيء. اختر ما يبقى، والآخر يبقى مقروءًا تحته. بقية القنوات محفوظة كلها.</p>
+      <p>
+        لم يضع شيء. اختر ما يبقى، والآخر يبقى مقروءًا تحته باسم من كتبه. بقية القنوات محفوظة كلها.
+      </p>
       <div className="v-acts">
         <Button
           onClick={() => {
-            onPick('20');
+            onPick(true);
           }}
         >
           ما كتبته أنت: ⁦20.0⁩ مم
         </Button>
         <Button
           onClick={() => {
-            onPick('19');
+            onPick(false);
           }}
         >
           ما كتبه د. باسل: ⁦19.0⁩ مم

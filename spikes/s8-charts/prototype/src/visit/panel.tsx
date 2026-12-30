@@ -5,6 +5,7 @@ import { recordOn } from '../dental/done.ts';
 import { addBridge, type Chart, has, record, sharesPlace, whyNot } from '../dental/model.ts';
 import { Ask, Layers } from '../mouth/tools.tsx';
 import { CardHead, ToothCard } from '../mouth/tooth-card.tsx';
+import { openCase } from '../plans/frame.tsx';
 import { surfaceName } from '../words.ts';
 import { type AnyItem, DIAGNOSES, isExtra, nameOf, onSurfaces } from './catalogue.ts';
 import { Before, More, type Waiting } from './dialogs.tsx';
@@ -273,7 +274,20 @@ export function VisitPanel({
       {head}
       {n === undefined || many || fresh.length === 0 ? null : (
         <section className="card recorded fresh" aria-label="الخطة وما سُجّل الآن">
-          <Records n={n} lines={fresh} readOnly={readOnly} {...acts} />
+          <Records
+            n={n}
+            lines={fresh}
+            readOnly={readOnly}
+            begun={mouth.begun?.[n]}
+            onCanal={
+              mouth.begun?.[n]
+                ? (finish) => {
+                    openCase(finish ? 'canal-finish-second' : 'canal-second');
+                  }
+                : undefined
+            }
+            {...acts}
+          />
         </section>
       )}
       {readOnly || (n === undefined && many === undefined && phone) ? null : (

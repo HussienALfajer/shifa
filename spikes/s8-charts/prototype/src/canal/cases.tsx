@@ -1,5 +1,6 @@
 // The drawings of B-03b and of the operation in B-03c, one address for each state.
-import { all, type Care, HELPER, TODAY } from '../care/model.ts';
+import { all, type Care, fileOf, HELPER, TODAY, yes } from '../care/model.ts';
+import type { Op } from '../care/op.ts';
 import type { Case } from '../plans/frame.tsx';
 import { PlanScreen } from '../plans/plan-screen.tsx';
 import { AppAnswers, ReceptionPlan } from '../plans/reception.tsx';
@@ -10,6 +11,8 @@ import { Copy, FileWaits, RootPiece, SignAsk, TwoOpen } from './begun.tsx';
 import {
   corrected,
   FILLED,
+  FIRST_DAY,
+  finished,
   LATE,
   NEW_SESSION,
   SECOND,
@@ -18,7 +21,7 @@ import {
   written,
 } from './model.ts';
 import { CANAL, PULLS } from './ops.tsx';
-import { FULL, surgery, tooth } from './surgery-model.ts';
+import { doneToday, FULL, surgery, tooth } from './surgery-model.ts';
 import { SOME } from './tests-model.ts';
 import { type ToothScene, ToothVisit } from './tooth-visit.tsx';
 
@@ -30,6 +33,13 @@ const ASKED: Care = {
   speaker: { self: true, name: '', kin: '' },
   file: [],
   last: { day: TODAY, by: HELPER, who: 'المريض' },
+};
+/** Asked at the first session, and a risk among the answers. */
+const KNOWN: Care = {
+  ...ASKED,
+  answers: all(false, { thinner: yes({ which: 'وارفارين' }) }, FIRST_DAY),
+  file: fileOf(all(false, { thinner: yes({ which: 'وارفارين' }) }, FIRST_DAY), HELPER, FIRST_DAY),
+  last: { day: FIRST_DAY, by: HELPER, who: 'المريض' },
 };
 const at = (id: string, name: string, over: Partial<ToothScene>): Case => ({
   id,
@@ -48,7 +58,7 @@ const edit = (
 export const NERVE: readonly Case[] = [
   at('teeth', 'الأسنان: من هنا يبدأ كل شيء', { view: 'teeth' }),
   at('tests', 'اختبارات العصب، فارغة', { view: 'tests' }),
-  at('tests-some', 'اختبارات مع سنين للمقارنة', { view: 'tests', tests: SOME }),
+  at('tests-some', 'اختبارات مع سنّين للمقارنة', { view: 'tests', tests: SOME }),
   at('tests-signed', 'اختبارات بعد التوقيع', { view: 'tests', tests: SOME, reads: 'signed' }),
 ];
 
@@ -63,7 +73,7 @@ const WORKING: Work = {
 export const CANALS_OF: readonly Case[] = [
   at('canal-before', 'قبل البدء: الصفحة التي اعتمدتها', { view: 'before', op: CANAL }),
   at('canal', 'الجلسة الأولى، فارغة', { work: START }),
-  at('canal-second', 'الجلسة الثانية، وفيها قيم سابقة', { work: SECOND }),
+  at('canal-second', 'الجلسة الثانية، وفيها قيم سابقة', { work: SECOND, care: KNOWN }),
   at('canal-work', 'أثناء الجلسة الثانية', { work: WORKING, tests: SOME }),
   at('canal-fix', 'قيمة صُحّحت', {
     work: edit(SECOND, 'MB', (c) =>
@@ -85,6 +95,10 @@ export const ENDS: readonly Case[] = [
   at('canal-filled', 'حُشيت القنوات كلها', { work: FILLED }),
   at('canal-finish', 'اكتمل، مع الحساب', { work: FILLED, first: { what: 'finish' } }),
   at('canal-finish-left', 'اكتمل، وبقيت قناة', { work: WORKING, first: { what: 'finish' } }),
+  at('canal-finish-second', 'اكتمل، ولم تُحشَ أي قناة', {
+    work: SECOND,
+    first: { what: 'finish' },
+  }),
   at('canal-finish-free', 'اكتمل دون خطة', {
     work: FILLED,
     money: 'none',
@@ -95,7 +109,7 @@ export const ENDS: readonly Case[] = [
     money: 'agreed',
     first: { what: 'finish' },
   }),
-  at('canal-done', 'بعد أن اكتمل', { work: { ...FILLED, phase: 'finished' } }),
+  at('canal-done', 'بعد أن اكتمل', { work: finished(FILLED) }),
   at('canal-stop', 'إيقاف العلاج', { work: SECOND, first: { what: 'stop' } }),
   at('canal-stopped', 'علاج أُوقف', {
     work: {
@@ -104,7 +118,9 @@ export const ENDS: readonly Case[] = [
       stop: { why: 'قرر المريض ألا يكمل', left: 'حشوة مؤقتة' },
     },
   }),
-  at('canal-unfinished', 'عُلّم مكتملًا خطأً', { work: { ...SECOND, phase: 'unfinished' } }),
+  at('canal-unfinished', 'عُلّم مكتملًا خطأً', {
+    work: { ...SECOND, phase: 'unfinished', bill: 'before' },
+  }),
   at('canal-pull', 'خُطّط لقلع السن', { work: { ...SECOND, phase: 'pull' } }),
   at('canal-over', 'قُلع السن', { work: { ...SECOND, phase: 'over' } }),
   { id: 'canal-two', name: 'علاجان مفتوحان بعد دمج ملفين', draw: () => <TwoOpen /> },
@@ -138,22 +154,29 @@ export const BEGUN: readonly Case[] = [
   { id: 'copy-begun', name: 'ما يقرؤه المريض', draw: () => <Copy /> },
 ];
 
+const ROOT: Op = {
+  ...PULLS,
+  tooth: '38',
+  name: 'إخراج بقايا جذر',
+  place: 'مكان السن 38',
+  words: 'إخراج بقايا جذر، مكان السن 38',
+  consent: 'none',
+  teeth: [{ n: 38, reason: 'بقايا جذر منذ 29/12/2026', film: '29/12/2026' }],
+};
 const cut = (id: string, name: string, over: Partial<ToothScene>) =>
   at(id, name, { view: 'surgery', op: PULLS, surgery: surgery(), ...over });
 export const SURGERY: readonly Case[] = [
   at('surgery-before', 'قبل القلع: تأكد من السن', { view: 'before', op: PULLS }),
-  at('surgery-before-two', 'قبل قلع سنين، والموافقة على واحد', {
+  at('surgery-before-two', 'قبل قلع سنّين، والموافقة على واحد', {
     view: 'before',
     op: {
       ...PULLS,
       tooth: '38 و48',
       place: 'ضرسا العقل السفليان',
       charge: '1,800 ل.ت',
-      consent: 'none',
-      unsigned: '48',
       teeth: [
         { n: 38, reason: 'انطمار', film: '20/12/2026' },
-        { n: 48, reason: 'التهاب متكرر حوله' },
+        { n: 48, reason: 'التهاب متكرر حوله', unsigned: true },
       ],
     },
   }),
@@ -178,7 +201,7 @@ export const SURGERY: readonly Case[] = [
   cut('surgery-hurt', 'حدثت مضاعفات', {
     surgery: { ...FULL, hurt: 'خدر في الشفة أو اللسان', words: 'شُرح للمريض، ويُراجع بعد أسبوع' },
   }),
-  cut('surgery-done', 'بعد «تم اليوم»', { surgery: { ...FULL, done: true } }),
+  cut('surgery-done', 'بعد «تم اليوم»', { surgery: doneToday(FULL) }),
   at('surgery-other', 'جراحة أخرى: الاختيار', { view: 'other' }),
   cut('surgery-drain', 'جراحة أخرى: تصريف خراج', {
     surgery: surgery({
@@ -188,8 +211,13 @@ export const SURGERY: readonly Case[] = [
     }),
   }),
   cut('surgery-offline', 'دون اتصال', { surgery: FULL, notices: ['offline'] }),
-  cut('surgery-signed', 'بعد التوقيع', { surgery: { ...FULL, done: true }, reads: 'signed' }),
+  cut('surgery-signed', 'بعد التوقيع', {
+    surgery: doneToday({ ...FULL, stopped: '' }),
+    reads: 'signed',
+  }),
   { id: 'surgery-sign', name: 'التوقيع والسن لم يُعلَّم مقلوعًا', draw: () => <SignAsk /> },
+  at('surgery-stitches', 'زيارة تالية، والقطب باقية', { view: 'teeth', stitches: true }),
   { id: 'root-piece', name: 'بقايا جذر بعد أشهر', draw: () => <RootPiece /> },
+  at('root-before', 'قبل إخراج بقايا جذر', { view: 'before', op: ROOT }),
   { id: 'root-implant', name: 'زرعة فوق بقايا جذر', draw: () => <RootPiece implant /> },
 ];

@@ -36,6 +36,7 @@ export const APEX = ['نسج ذروية سليمة', 'التهاب حول الذ
 export const BESIDE: readonly (readonly [string, string])[] = [
   ['45', 'المجاور له'],
   ['47', 'المجاور له'],
+  ['36', 'مثله في الجهة الأخرى'],
   ['16', 'المقابل له فوق'],
 ];
 export const NO_TESTS: Tests = { teeth: ['46'], now: {}, before: [], pulp: '', apex: '' };

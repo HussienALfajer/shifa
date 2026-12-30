@@ -19,11 +19,27 @@ import {
 } from './surgery-model.ts';
 
 const WEEK = '12/01/2027';
-export function ToothBox({ t, onTooth }: { t: OpenTooth; onTooth: (t: OpenTooth) => void }) {
+export function ToothBox({
+  t,
+  stands,
+  onTooth,
+}: {
+  t: OpenTooth;
+  /** After «تم اليوم»: it came out, or it stays planned. The note does not change that. */
+  stands?: 'out' | 'stays' | undefined;
+  onTooth: (t: OpenTooth) => void;
+}) {
+  const outs = stands === 'out' ? OUTS.filter((o) => o !== 'لم يُقلع اليوم') : OUTS;
   return (
     <Box
       title={`السن ${String(t.n)}، ${toothName(t.n)}`}
-      end={t.out ? null : <Badge tone="outline">لم يُذكر كيف انتهى</Badge>}
+      end={
+        t.way === '' ? (
+          <Badge tone="warning">اختر نوع القلع</Badge>
+        ) : t.out ? null : (
+          <Badge tone="outline">لم يُذكر كيف انتهى</Badge>
+        )
+      }
     >
       <Chips
         label="نوع القلع"
@@ -44,18 +60,23 @@ export function ToothBox({ t, onTooth }: { t: OpenTooth; onTooth: (t: OpenTooth)
           }}
         />
       ) : null}
-      <Chips
-        label="كيف انتهى؟"
-        options={OUTS}
-        value={t.out}
-        onValue={(out) => {
-          onTooth({ ...t, out: out as Out, root: false });
-        }}
-      />
+      {stands === 'stays' ? null : (
+        <Chips
+          label="كيف انتهى؟"
+          options={outs}
+          value={t.out}
+          onValue={(out) => {
+            onTooth({ ...t, out: out as Out, root: false });
+          }}
+        />
+      )}
+      {stands === 'out' ? (
+        <Line icon="info">سُجّل مقلوعًا. إن لم يُقلع فعلًا فاضغط «تراجع» في الأسفل.</Line>
+      ) : null}
       {t.out === 'بقيت قطعة من جذره' ? (
         t.root ? (
           <Callout tone="success">
-            تُسجَّل «بقايا جذر» على المخطط مع «تم اليوم»، وتُذكر في شرح الفم وفي نسخة المريض.
+            {`${stands ? 'سُجّلت «بقايا جذر» على المخطط' : 'تُسجَّل «بقايا جذر» على المخطط مع «تم اليوم»'}، وتُذكر في شرح الفم وفي نسخة المريض.`}
           </Callout>
         ) : (
           <Callout
@@ -76,7 +97,13 @@ export function ToothBox({ t, onTooth }: { t: OpenTooth; onTooth: (t: OpenTooth)
           </Callout>
         )
       ) : null}
-      {t.out === 'لم يُقلع اليوم' ? <Line icon="info">يبقى قلعه مخططًا له، ولا يُحسب.</Line> : null}
+      {t.out === 'لم يُقلع اليوم' ? (
+        <Line icon="info">
+          {stands
+            ? 'لم يُقلع اليوم، وبقي قلعه مخططًا له. إن قُلع بعد ذلك فابدأ قلعه من صفحة الأسنان.'
+            : 'يبقى قلعه مخططًا له، ولا يُحسب.'}
+        </Line>
+      ) : null}
     </Box>
   );
 }
@@ -166,7 +193,7 @@ export function Operation({ s, onS }: { s: Surgery; onS: (s: Surgery, typing?: s
         }}
       />
       <Chips
-        label="توقف النزف قبل أن يغادر؟"
+        label="توقف النزف قبل المغادرة؟"
         options={['نعم', 'لا']}
         value={s.stopped}
         onValue={(stopped) => {

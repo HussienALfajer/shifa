@@ -257,7 +257,6 @@ export const PLANS: Readonly<Record<string, Plan>> = {
     items: change(
       {
         root: { begun: { last: '22/12/2026', times: 'جلسة واحدة' }, consent: 'signed' },
-        fill: { state: 'done', doneOn: '22/12/2026', charged: true },
         crown: { off: 10 },
         bridge: { state: 'declined' },
       },

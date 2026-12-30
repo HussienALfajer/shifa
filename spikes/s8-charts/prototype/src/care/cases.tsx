@@ -2,7 +2,6 @@
 import { Box } from '../plans/ask.tsx';
 import type { Case } from '../plans/frame.tsx';
 import { Bare } from './bare.tsx';
-import type { Op } from './before.tsx';
 import { CareVisit, PULL, type Scene } from './care-visit.tsx';
 import { chipOf } from './chips.tsx';
 import { type Exam, NEW, PLACES } from './exam-model.ts';
@@ -22,6 +21,7 @@ import {
   TODAY,
   yes,
 } from './model.ts';
+import type { Op } from './op.ts';
 
 const THEN = '14/09/2026';
 const SAID: Answers = {

@@ -5,31 +5,30 @@ import { type ReactNode, useState } from 'react';
 import { BackBar } from '../care/asking.tsx';
 import { NoteDialog } from '../care/exam.tsx';
 import type { Steps } from '../care/steps.ts';
-import { Box } from '../plans/ask.tsx';
+import { Box, Pairs } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import {
   differs,
+  doneToday,
   going,
+  mustOff,
+  noKind,
   type Surgery,
   staying,
   surgeryLines,
+  surgeryPairs,
   teethWords,
   title,
+  undone,
+  unsaidRoot,
   type Way,
 } from './surgery-model.ts';
 import { Operation, ToothBox } from './surgery-parts.tsx';
 
 function Written({ s }: { s: Surgery }) {
-  const lines = surgeryLines(s);
   return (
     <Box title="ما كُتب عن العملية">
-      <ul className="b2-rows">
-        {lines.map((l) => (
-          <li key={l} className="b2-row">
-            {l}
-          </li>
-        ))}
-      </ul>
+      <Pairs rows={surgeryPairs(s)} />
     </Box>
   );
 }
@@ -61,6 +60,8 @@ export function SurgeryPage({
   const out = going(s);
   const stay = staying(s);
   const wrong = differs(s, charged);
+  const piece = unsaidRoot(s);
+  const kind = noKind(s);
   const readOnly = reads !== undefined;
   const price = s.other
     ? (s.other.price ?? '')
@@ -102,7 +103,12 @@ export function SurgeryPage({
       {notice}
       {s.done && !readOnly ? (
         <Callout tone="success" title={s.other ? 'تم اليوم' : `سُجّل ${teethWords(out)} مقلوعًا`}>
-          {`${price ? `أُضيف ${price} إلى حساب الزيارة. ` : 'لم يُضف شيء إلى الحساب: ما كُتب بالكلمات لا سعر له، فأضف خدمة إن أردت. '}${stay.length > 0 ? `بقي قلع ${teethWords(stay)} مخططًا له. ` : ''}${s.thread === 'تُزال' ? `القطب باقية حتى ${s.off}. ` : ''}يمكنك إكمال الملاحظة والتراجع حتى توقّع الزيارة.`}
+          {`${price ? `أُضيف ${price} إلى حساب الزيارة. ` : 'لم يُضف شيء إلى الحساب: ما كُتب بالكلمات لا سعر له، فأضف خدمة إن أردت. '}${stay.length > 0 ? `بقي قلع ${teethWords(stay)} مخططًا له. ` : ''}${mustOff(s) ? `القطب باقية حتى ${s.off}. ` : ''}يمكنك إكمال الملاحظة والتراجع حتى توقّع الزيارة.`}
+        </Callout>
+      ) : null}
+      {s.done && piece.length > 0 ? (
+        <Callout tone="warning" title="بقيت قطعة من جذر، وليست على المخطط">
+          {`مكان ${teethWords(piece)}. سجّلها من بطاقة السن أدناه، حتى يراها كل طبيب بعدك.`}
         </Callout>
       ) : null}
       {wrong.length > 0 ? (
@@ -120,6 +126,7 @@ export function SurgeryPage({
                 <ToothBox
                   key={t.n}
                   t={t}
+                  stands={s.done ? (out.includes(t) ? 'out' : 'stays') : undefined}
                   onTooth={(next) => {
                     put({ ...s, teeth: s.teeth.map((x) => (x.n === t.n ? next : x)) });
                   }}
@@ -131,7 +138,9 @@ export function SurgeryPage({
         </div>
         <div className="b2-stack">
           <Box title="الحساب">
-            {price ? (
+            {!s.other && out.length === 0 ? (
+              <p>لا يُضاف شيء: لم يُقلع سن. يبقى القلع مخططًا له بسعره.</p>
+            ) : price ? (
               <p>
                 {s.done
                   ? `أُضيف ${price} إلى حساب الزيارة.`
@@ -141,7 +150,7 @@ export function SurgeryPage({
               <p>لا سعر لهذا العمل. أضف خدمة إلى حساب الزيارة إن أردت.</p>
             )}
           </Box>
-          {s.thread === 'تُزال' ? (
+          {mustOff(s) ? (
             <Box title="القطب">
               <p>{`عددها ${s.sewn}، وموعد إزالتها في ${s.off}.`}</p>
               <Line icon="info">يبقى على ملف المريض أنها موجودة حتى تُسجَّل إزالتها في زيارة.</Line>
@@ -165,7 +174,7 @@ export function SurgeryPage({
               startIcon="check"
               disabled={!s.other && out.length === 0}
               onClick={() => {
-                put({ ...s, done: true });
+                put(doneToday(s));
               }}
             >
               {act}
@@ -184,20 +193,24 @@ export function SurgeryPage({
             variant="ghost"
             size="lg"
             startIcon="restart"
-            disabled={steps.undo === undefined}
+            disabled={steps.undo === undefined && !s.done}
             onClick={() => {
               setAdded(false);
-              steps.undo?.();
+              // Left and come back to: «تم اليوم» can be taken back until signing.
+              if (steps.undo) steps.undo();
+              else steps.put(undone(s));
             }}
           >
             تراجع
           </Button>
           <span className="text-caption text-text-muted">
-            {s.done
-              ? 'أُنجز. ما زالت الملاحظة مفتوحة حتى التوقيع.'
-              : s.other
-                ? 'يُحفظ ما تكتبه وحده.'
-                : 'السن لا يصير مقلوعًا على المخطط إلا بزر «تم اليوم».'}
+            {`${kind.length > 0 ? `اختر نوع قلع ${teethWords(kind)}: هو وحده المطلوب. ` : ''}${
+              s.done
+                ? 'أُنجز. ما زالت الملاحظة مفتوحة حتى التوقيع.'
+                : s.other
+                  ? 'يُحفظ ما تكتبه وحده.'
+                  : 'السن لا يصير مقلوعًا على المخطط إلا بزر «تم اليوم».'
+            }`}
           </span>
           {offline ? (
             <Badge tone="warning">ينتظر الإرسال</Badge>

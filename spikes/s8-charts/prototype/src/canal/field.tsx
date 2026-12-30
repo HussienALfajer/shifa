@@ -5,13 +5,14 @@ import { type ReactNode, useState } from 'react';
 import { TODAY } from '../care/model.ts';
 import {
   type Canal,
+  earlierOf,
   type FieldId,
   lengthDoubt,
   mm,
   newest,
+  todayOf,
   underOf,
   type Value,
-  valueOf,
 } from './model.ts';
 
 export interface FieldProps {
@@ -27,7 +28,7 @@ export interface FieldProps {
 const from = (v: Value) => `${v.by}، في ${v.day}`;
 
 /** Under a value: whose it is, and the one that stood before it. */
-function Under({
+export function Under({
   canal,
   field,
   shown,
@@ -109,13 +110,11 @@ function Frame({
   );
 }
 
-const today = (c: Canal, f: FieldId) => (newest(c, f)?.day === TODAY ? valueOf(c, f) : '');
-
 /** A length: its own words when it cannot be. */
 export function Length(props: FieldProps) {
   const { canal, field, label, onWrite } = props;
   const [left, setLeft] = useState(true);
-  const v = today(canal, field);
+  const v = todayOf(canal, field);
   const doubt = left ? lengthDoubt(v) : undefined;
   return (
     <Frame {...props} shown={mm}>
@@ -173,7 +172,7 @@ export function Choose(props: FieldProps & { items: readonly string[] }) {
         <Select
           label={label}
           items={items.map((v) => ({ value: v, label: v }))}
-          value={today(canal, field) || null}
+          value={todayOf(canal, field) || null}
           onValueChange={(v) => {
             onWrite(v ?? '');
           }}
@@ -218,6 +217,28 @@ export function Chips({
           </ToggleChip>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Words of one canal. What an earlier visit wrote is told beside the name and is never shown as
+ * pressed: a press is always a word of today. */
+export function Say({
+  options,
+  ...props
+}: Omit<FieldProps, 'readOnly'> & { options: readonly string[] }) {
+  const { canal, field, label, onWrite, onWrong } = props;
+  const old = earlierOf(canal, field);
+  return (
+    <div className="k-value">
+      <Chips
+        label={label}
+        options={options}
+        value={todayOf(canal, field)}
+        quiet={old ? `آخر مرة: ${old.v}، في ${old.day}` : undefined}
+        onValue={onWrite}
+      />
+      <Under canal={canal} field={field} shown={(v) => v} readOnly={false} onWrong={onWrong} />
     </div>
   );
 }

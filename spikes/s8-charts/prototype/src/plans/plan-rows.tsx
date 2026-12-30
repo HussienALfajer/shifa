@@ -82,7 +82,7 @@ export function Row({
               {clinical ? `بدأت، ${item.begun.times} في ${item.begun.last}` : 'بدأت'}
             </Badge>
           ) : null}
-          {item.begun && !item.booked ? (
+          {item.begun && !item.booked && !gone ? (
             <Badge tone="outline">جلستها القادمة غير محجوزة</Badge>
           ) : null}
           {item.booked ? (

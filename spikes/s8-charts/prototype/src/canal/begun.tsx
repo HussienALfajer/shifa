@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { Ask, Box } from '../plans/ask.tsx';
 import { Crumbs, Line, openCase, PatientHead } from '../plans/frame.tsx';
 import { Chips } from './field.tsx';
+import { Stitches } from './later.tsx';
 
 export function FileWaits() {
-  const [out, setOut] = useState(false);
   return (
     <div className="v-visit">
       <Crumbs way={['المرضى', 'مريض تجريبي', 'السجل السريري']} />
@@ -35,48 +35,12 @@ export function FileWaits() {
             </Button>
           </div>
         </Box>
-        <Box
-          title="القطب"
-          end={<Badge tone={out ? 'success' : 'warning'}>{out ? 'أُزيلت' : 'ما زالت موجودة'}</Badge>}
-        >
-          <p>
-            <b>{out ? 'أُزيلت القطب اليوم' : 'مكان السن 38: عددها 3'}</b>
-          </p>
-          <p className="text-caption text-text-muted">
-            {out
-              ? 'سجّلتها د. سمر العلي في زيارة اليوم.'
-              : 'وُضعت في 05/01/2027، وموعد إزالتها في 12/01/2027.'}
-          </p>
-          <div>
-            {out ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                startIcon="restart"
-                onClick={() => {
-                  setOut(false);
-                }}
-              >
-                تراجع
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                startIcon="check"
-                onClick={() => {
-                  setOut(true);
-                }}
-              >
-                أزيلت القطب
-              </Button>
-            )}
-          </div>
-        </Box>
+        <Stitches signer="سجّلتها د. سمر العلي في زيارة اليوم." />
         <Box title="بقايا جذر" end={<Badge tone="warning">في الفم</Badge>}>
           <p>
             <b>مكان السن 38</b>
           </p>
-          <p className="text-caption text-text-muted">بقيت بعد القلع في 05/01/2027.</p>
+          <p className="text-caption text-text-muted">بقيت بعد القلع في 29/12/2026.</p>
           <div>
             <Button
               size="sm"
@@ -95,7 +59,7 @@ export function FileWaits() {
 
 /** A piece of root months later: planned to come out, taken out, or named before an implant. */
 export function RootPiece({ implant = false }: { implant?: boolean }) {
-  const [state, setState] = useState<'there' | 'planned' | 'out'>('there');
+  const [state, setState] = useState<'there' | 'planned'>('there');
   const [asks, setAsks] = useState(implant);
   return (
     <div className="v-visit">
@@ -103,19 +67,13 @@ export function RootPiece({ implant = false }: { implant?: boolean }) {
       <PatientHead />
       <div className="c-one">
         <h2 className="sr-only">الأسنان</h2>
-        <Box title="مكان السن 38" end={<Badge>مقلوع 05/01/2027</Badge>}>
+        <Box title="مكان السن 38" end={<Badge>مقلوع 29/12/2026</Badge>}>
           <div className="b2-row">
             <div className="b2-what">
               <b>بقايا جذر</b>
               <span className="b2-tags">
-                <Badge
-                  tone={state === 'out' ? 'success' : state === 'planned' ? 'info' : 'warning'}
-                >
-                  {state === 'out'
-                    ? 'أُخرجت اليوم'
-                    : state === 'planned'
-                      ? 'إخراجها مخطط له'
-                      : 'باقية منذ 05/01/2027'}
+                <Badge tone={state === 'planned' ? 'info' : 'warning'}>
+                  {state === 'planned' ? 'إخراجها مخطط له' : 'باقية منذ 29/12/2026'}
                 </Badge>
               </span>
             </div>
@@ -132,12 +90,11 @@ export function RootPiece({ implant = false }: { implant?: boolean }) {
               {state === 'planned' ? (
                 <Button
                   variant="primary"
-                  startIcon="check"
                   onClick={() => {
-                    setState('out');
+                    openCase('root-before');
                   }}
                 >
-                  تم اليوم
+                  ابدأ إخراجها
                 </Button>
               ) : null}
               {state === 'there' ? null : (
@@ -145,7 +102,7 @@ export function RootPiece({ implant = false }: { implant?: boolean }) {
                   variant="ghost"
                   startIcon="restart"
                   onClick={() => {
-                    setState(state === 'out' ? 'planned' : 'there');
+                    setState('there');
                   }}
                 >
                   تراجع
@@ -156,19 +113,17 @@ export function RootPiece({ implant = false }: { implant?: boolean }) {
           <Line icon="info">
             إخراجها قلع مثل غيره: له صفحته قبل العمل وموافقته وسعره. يبقى القلع الأول بيومه.
           </Line>
-          {state === 'out' ? null : (
-            <div>
-              <Button
-                size="sm"
-                startIcon="plus"
-                onClick={() => {
-                  setAsks(true);
-                }}
-              >
-                خطّط لزرعة هنا
-              </Button>
-            </div>
-          )}
+          <div>
+            <Button
+              size="sm"
+              startIcon="plus"
+              onClick={() => {
+                setAsks(true);
+              }}
+            >
+              خطّط لزرعة هنا
+            </Button>
+          </div>
         </Box>
       </div>
       {asks ? (
@@ -183,7 +138,7 @@ export function RootPiece({ implant = false }: { implant?: boolean }) {
           }}
         >
           <Callout tone="warning" title="بقيت هنا قطعة من جذر السن 38">
-            سُجّلت في 05/01/2027. تُخرج عادة قبل الزرعة أو معها. التخطيط ممكن، والقرار لك.
+            سُجّلت في 29/12/2026. تُخرج عادة قبل الزرعة أو معها. التخطيط ممكن، والقرار لك.
           </Callout>
         </Ask>
       ) : null}
@@ -203,11 +158,11 @@ export function SignAsk() {
         <h2 className="sr-only">الزيارة</h2>
         {signed ? (
           <Callout tone="success" title="وُقّعت الزيارة">
-            بقي السن 38 «مخططًا لقلعه» على المخطط، وملاحظة قلعه محفوظة مع الزيارة.
+            بقي السنّان 38 و48 «مخططًا لقلعهما» على المخطط، والملاحظة محفوظة مع الزيارة.
           </Callout>
         ) : (
           <Box title="زيارة اليوم">
-            <p>ملاحظة قلع السن 38 مكتوبة، والسن ما زال على المخطط.</p>
+            <p>ملاحظة القلع مكتوبة، وفيها ما لا يتفق مع المخطط.</p>
             <div>
               <Button
                 variant="primary"
@@ -237,6 +192,12 @@ export function SignAsk() {
           <Line icon="warning" tone="warn">
             كُتبت ملاحظة قلع للسن 38، ولم تضغط «تم اليوم». على المخطط ما زال موجودًا، ولم يُحسب قلعه.
           </Line>
+          <Line icon="warning" tone="warn">
+            تراجعت عن قلع السن 48، وما زالت ملاحظة العملية تذكره.
+          </Line>
+          <Line icon="warning" tone="warn">
+            في الملاحظة أن قطعة من جذر السن 18 بقيت، وليست على المخطط.
+          </Line>
           <div>
             <Button
               size="sm"
@@ -259,15 +220,15 @@ export function Copy() {
   const text: Readonly<Record<string, readonly [string, string]>> = {
     'بدأ ولم يكتمل': [
       'بدأنا سحب عصب هذا السن ولم ننتهِ بعد',
-      'عليه الآن حشوة مؤقتة. لا بد من جلسة أخرى حتى لا يعود الألم أو الالتهاب.',
+      'لا بد من جلسة أخرى حتى لا يعود الألم أو الالتهاب.',
     ],
     اكتمل: [
       'انتهى سحب عصب هذا السن',
-      'يحتاج عادة إلى حشوة دائمة أو تاج يحميه. اسأل طبيبك عن موعده.',
+      'يحتاج عادة إلى حشوة دائمة أو تاج يحميه. يُرجى سؤال الطبيب عن الموعد.',
     ],
     'بقيت قطعة من جذر': [
       'قُلع هذا السن، وبقيت قطعة صغيرة من جذره',
-      'سجّلناها في ملفك. أخبر بها أي طبيب أسنان تزوره. إن شعرت بألم أو تورم فاتصل بنا.',
+      'هي مسجّلة في ملفك. يُرجى إخبار أي طبيب أسنان بها في زيارة قادمة. عند ألم أو تورم يُرجى الاتصال بنا.',
     ],
   };
   const [title, body] = text[which] ?? ['', ''];
@@ -313,7 +274,8 @@ export function TwoOpen() {
         <h2 className="sr-only">الأسنان</h2>
         {done ? (
           <Callout tone="success" title="بقي علاج واحد مفتوح للسن 46">
-            أُوقف الآخر، وكل ما كُتب فيه باقٍ للقراءة في تاريخ السن.
+            أُوقف الآخر، وسُجّل السبب: «علاجان للسن نفسه بعد دمج ملفين». كل ما كُتب فيه باقٍ للقراءة في
+            تاريخ السن.
           </Callout>
         ) : (
           <Box title="للسن 46 علاجان مفتوحان" end={<Badge tone="warning">بعد دمج ملفين</Badge>}>

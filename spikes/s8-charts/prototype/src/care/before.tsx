@@ -25,37 +25,12 @@ import {
   spoken,
   type Work,
 } from './model.ts';
+import { type Op, type OpTooth, only, sureOf, unsignedOf } from './op.ts';
 import { questionsFor } from './questions.ts';
 import { RightTeeth } from './right-teeth.tsx';
 import { News, Pregnancy, sameWaits } from './said.tsx';
 import { Who } from './who.tsx';
 
-export interface OpTooth {
-  n: number;
-  /** Why it is extracted. */
-  reason: string;
-  /** The day of its last x-ray. */
-  film?: string;
-}
-export interface Op {
-  kind: Work;
-  /** «تم اليوم», with its charge; else the work begins. */
-  done: boolean;
-  tooth: string;
-  /** What is done, as it is written on the chart. */
-  name: string;
-  place: string;
-  charge: string;
-  consent: 'signed' | 'none' | 'unknown';
-  /** The day of the signature. */
-  signed: string;
-  /** The teeth of an operation, named and confirmed once before it opens (B-03c 2). */
-  teeth?: readonly OpTooth[];
-  /** Signed for some teeth and not for these. */
-  unsigned?: string;
-  /** Another surgery, in its own words: «تصريف خراج السن 46». */
-  words?: string;
-}
 const DOES: Readonly<Record<Work, string>> = { pull: 'القلع', canal: 'سحب العصب' };
 const ON: Readonly<Record<Work, string>> = { pull: 'قلع السن', canal: 'سحب عصب السن' };
 
@@ -78,8 +53,8 @@ function missing(care: Care, op: Op, reach: Reach): readonly string[] {
     op.consent === 'signed'
       ? undefined
       : op.consent === 'none'
-        ? op.unsigned
-          ? `دون موافقة على ${op.unsigned}`
+        ? (op.teeth ?? []).some((t) => t.unsigned)
+          ? `دون موافقة على ${unsignedOf(op)}`
           : 'دون موافقة'
         : 'دون موافقة على هذا الجهاز',
   ].filter((x) => x !== undefined);
@@ -92,7 +67,7 @@ const ASK: Readonly<Record<'never' | 'part' | 'old', string>> = {
 
 export function Before({
   care,
-  op,
+  op: whole,
   reach,
   onSigned,
   onCare,
@@ -104,22 +79,25 @@ export function Before({
   care: Care;
   op: Op;
   reach: Reach;
-  onSigned: () => void;
+  /** Signed now, for these teeth. */
+  onSigned: (teeth: readonly number[]) => void;
   /** Opens the questions; `straight` when something changed, so that it is not asked twice. */
   onAsk: (straight: boolean) => void;
   /** Goes on, with the words that are kept beside the treatment. */
-  onGo: (kept: readonly string[]) => void;
+  onGo: (kept: readonly string[], teeth: readonly OpTooth[]) => void;
   onBack: () => void;
 }) {
   const [signing, setSigning] = useState(false);
+  const [off, setOff] = useState<readonly number[]>(
+    (whole.teeth ?? []).filter((t) => t.also).map((t) => t.n),
+  );
+  const op = only(whole, off);
   const lacks = missing(care, op, reach);
   const file = byRisk(care.file);
   const at = askedOf(care);
   const does = op.words ?? DOES[op.kind];
   const on = op.words ?? `${ON[op.kind]} ${op.tooth}`;
-  const sure = op.teeth
-    ? `أؤكد ${op.teeth.length > 1 ? 'الأسنان' : 'السن'} ${op.tooth}`
-    : undefined;
+  const sure = op.teeth ? sureOf(op.teeth) : undefined;
   const ended = endedOf(care);
   const waits = sameWaits(care);
   const unknown = questionsFor(care.she).filter((q) => care.answers[q.id]?.say === 'unknown');
@@ -156,7 +134,14 @@ export function Before({
       </div>
       <div className="b2-plan" data-last>
         <div className="b2-stack">
-          {op.teeth ? <RightTeeth teeth={op.teeth} /> : null}
+          {whole.teeth ? (
+            <RightTeeth
+              teeth={whole.teeth}
+              off={off}
+              pulls={whole.words === undefined}
+              onOff={setOff}
+            />
+          ) : null}
           <Box
             title="أسئلة السلامة"
             end={
@@ -290,8 +275,8 @@ export function Before({
             ) : (
               <Line icon="warning" tone="warn">
                 {op.consent === 'none'
-                  ? op.unsigned
-                    ? `لا موافقة موقّعة على السن ${op.unsigned}. الموافقة على البقية وُقّعت في ${op.signed}.`
+                  ? unsignedOf(op) !== ''
+                    ? `لا موافقة موقّعة على السن ${unsignedOf(op)}. الموافقة على البقية وُقّعت في ${op.signed}.`
                     : 'لا موافقة موقّعة على هذا العمل.'
                   : 'لا موافقة على هذا الجهاز، وقد تكون موقّعة على جهاز آخر.'}
               </Line>
@@ -329,7 +314,7 @@ export function Before({
           size="lg"
           {...(calm ? { startIcon: 'check' as const } : {})}
           onClick={() => {
-            onGo(lacks);
+            onGo(lacks, op.teeth ?? []);
           }}
         >
           {lacks.length === 0 ? act : `${act} ${lacks.join('، و')}`}
@@ -361,7 +346,7 @@ export function Before({
           ok="للمعاينة: وقّعها المريض"
           no="رجوع"
           onOk={() => {
-            onSigned();
+            onSigned((op.teeth ?? []).map((t) => t.n));
             setSigning(false);
           }}
           onClose={() => {

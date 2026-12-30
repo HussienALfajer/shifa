@@ -26,6 +26,8 @@ export interface Surgery {
   hurt: string;
   words: string;
   done: boolean;
+  /** The teeth that «تم اليوم» took out: the note no longer changes them, nor the bill. */
+  taken: readonly number[];
 }
 export const tooth = (n: number, over: Partial<OpenTooth> = {}): OpenTooth => ({
   n,
@@ -48,6 +50,7 @@ export const surgery = (over: Partial<Surgery> = {}): Surgery => ({
   hurt: '',
   words: '',
   done: false,
+  taken: [],
   ...over,
 });
 export const HOW = ['شُقّت اللثة', 'أُزيل عظم', 'قُسم السن'];
@@ -68,8 +71,24 @@ export const HURT = [
 ];
 
 /** The teeth that «تم اليوم» takes out, and the one that could not be. */
-export const going = (s: Surgery) => s.teeth.filter((t) => t.out !== 'لم يُقلع اليوم');
-export const staying = (s: Surgery) => s.teeth.filter((t) => t.out === 'لم يُقلع اليوم');
+const goes = (s: Surgery, t: OpenTooth) =>
+  s.done ? s.taken.includes(t.n) : t.out !== 'لم يُقلع اليوم';
+export const going = (s: Surgery) => s.teeth.filter((t) => goes(s, t));
+export const staying = (s: Surgery) => s.teeth.filter((t) => !goes(s, t));
+/** «تم اليوم», and what it takes back again in the draft. */
+export const doneToday = (s: Surgery): Surgery => ({
+  ...s,
+  done: true,
+  taken: going({ ...s, done: false }).map((t) => t.n),
+});
+export const undone = (s: Surgery): Surgery => ({ ...s, done: false, taken: [] });
+/** Stitches that somebody must take out; none without a number. */
+export const mustOff = (s: Surgery) => Number(s.sewn) > 0 && s.thread === 'تُزال';
+/** A piece stayed, and the chart does not say so. */
+export const unsaidRoot = (s: Surgery) =>
+  going(s).filter((t) => t.out === 'بقيت قطعة من جذره' && !t.root);
+/** The one thing the note must say. */
+export const noKind = (s: Surgery) => going(s).filter((t) => t.way === '');
 export const numbers = (all: readonly OpenTooth[]) => all.map((t) => String(t.n)).join(' و');
 export const teethWords = (all: readonly OpenTooth[]) =>
   `${all.length > 1 ? 'الأسنان' : 'السن'} ${numbers(all)}`;
@@ -92,7 +111,9 @@ export function surgeryLines(s: Surgery): readonly string[] {
   ];
   const sewn = s.sewn
     ? [
-        `القطب: ${s.sewn}${s.thread ? `، ${s.thread}` : ''}${s.thread === 'تُزال' && s.off ? ` في ${s.off}` : ''}`,
+        Number(s.sewn) === 0
+          ? 'القطب: لا قطب'
+          : `القطب: ${s.sewn}${s.thread ? `، ${s.thread}` : ''}${mustOff(s) && s.off ? ` في ${s.off}` : ''}`,
       ]
     : [];
   const rest = [
@@ -116,3 +137,30 @@ export const FULL: Surgery = surgery({
   bleed: 'ضغط بالشاش',
   stopped: 'نعم',
 });
+
+/** The signed note, field by field: an empty one is said to be empty. */
+export function surgeryPairs(s: Surgery): readonly (readonly [string, string])[] {
+  const v = (x: string) => x || 'لم يُذكر';
+  return [
+    ...s.teeth.map(
+      (t) =>
+        [
+          `السن ${String(t.n)}`,
+          [t.way ? `قلع ${t.way}` : 'النوع لم يُذكر', t.how, t.out || 'كيف انتهى: لم يُذكر']
+            .filter(Boolean)
+            .join('، '),
+        ] as const,
+    ),
+    ['التخدير', v(s.numb)],
+    ['المادة المخدرة', v(s.drug)],
+    ['عدد الأمبولات', v(s.carts)],
+    [
+      'القطب',
+      v(Number(s.sewn) > 0 ? [s.sewn, s.thread, s.off].filter(Boolean).join('، ') : s.sewn),
+    ],
+    ['لإيقاف النزف', v(s.bleed)],
+    ['توقف النزف قبل المغادرة', v(s.stopped)],
+    ['مضاعفات', v(s.hurt)],
+    ['ملاحظات العملية', v(s.words)],
+  ];
+}

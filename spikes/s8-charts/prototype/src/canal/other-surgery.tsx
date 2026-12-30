@@ -2,6 +2,7 @@
 // with its tooth or its place.
 import { Button, Input, Radio, RadioGroup, Select } from '@shifa/ui';
 import { useState } from 'react';
+import { sideOf } from '../care/op.ts';
 import { Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 
@@ -9,10 +10,17 @@ const LIST = [
   { id: 'drain', name: 'تصريف خراج', price: '400 ل.ت' },
   { id: 'apex', name: 'قطع ذروة الجذر', price: '70 دولارًا' },
 ] as const;
-const PLACES = ['السن 46', 'السن 36', 'السن 11', 'باطن الخد، يمين', 'اللثة، تحت يمين', 'سقف الحلق'];
+/** The teeth are those of the chart, each with its side; the rest are places in the mouth. */
+const TEETH = [46, 36, 11];
+const PLACES = [
+  ...TEETH.map((n) => ({ value: String(n), label: `السن ${String(n)}، ${sideOf(n).join(' ')}` })),
+  ...['باطن الخد، يمين', 'اللثة، تحت يمين', 'سقف الحلق'].map((v) => ({ value: v, label: v })),
+];
 export interface Chosen {
   name: string;
   place: string;
+  /** The tooth, where the place is one. */
+  tooth?: number;
   price?: string;
 }
 export function OtherSurgery({ onGo, onBack }: { onGo: (c: Chosen) => void; onBack: () => void }) {
@@ -53,7 +61,7 @@ export function OtherSurgery({ onGo, onBack }: { onGo: (c: Chosen) => void; onBa
           <Select
             label="السن أو المكان"
             required
-            items={PLACES.map((v) => ({ value: v, label: v }))}
+            items={PLACES}
             value={place}
             onValueChange={setPlace}
           />
@@ -68,7 +76,13 @@ export function OtherSurgery({ onGo, onBack }: { onGo: (c: Chosen) => void; onBa
           size="lg"
           disabled={name === '' || which === null || place === null}
           onClick={() => {
-            onGo({ name, place: place ?? '', ...(found ? { price: found.price } : {}) });
+            const n = TEETH.find((t) => String(t) === place);
+            onGo({
+              name,
+              place: n ? `السن ${String(n)}` : (place ?? ''),
+              ...(n ? { tooth: n } : {}),
+              ...(found ? { price: found.price } : {}),
+            });
           }}
         >
           تابع إلى ما قبل العمل

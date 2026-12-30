@@ -1,5 +1,15 @@
 // «سحب العصب»: one page for the whole treatment, whichever visit and whichever dentist it is.
-import { Badge, Button, Callout, Icon, Menu, MenuContent, MenuItem, MenuTrigger } from '@shifa/ui';
+import {
+  Badge,
+  Button,
+  Callout,
+  Icon,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  ToggleChip,
+} from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
 import { BackBar } from '../care/asking.tsx';
 import type { Steps } from '../care/steps.ts';
@@ -12,18 +22,53 @@ import { CanalRow } from './canal-row.tsx';
 import {
   CANALS,
   type Canal,
+  type CanalState,
+  filledWords,
   latin,
   live,
+  missing,
   nameOf,
   noteOf,
+  OTHER,
   PHASE,
+  reopened,
+  stateName,
+  todayOf,
   unfilled,
+  valueOf,
   type Work,
   written,
   wroteToday,
 } from './model.ts';
 import { SessionBox } from './session-box.tsx';
 import { Films, MoneyBox, Sessions } from './side.tsx';
+
+/** One press for every canal that was found. */
+function AllAre({ work, onWork }: { work: Work; onWork: (w: Work) => void }) {
+  const of = live(work).filter((c) => valueOf(c, 'state') !== 'missing');
+  if (of.length < 2) return null;
+  const all = (s: CanalState) => of.every((c) => todayOf(c, 'state') === s);
+  return (
+    <div role="group" aria-label="حالة القنوات كلها" className="c-says">
+      <span className="text-caption text-text-muted">{`القنوات كلها (${String(of.length)}):`}</span>
+      {(['shaped', 'medicated', 'filled'] as const).map((s) => (
+        <ToggleChip
+          key={s}
+          pressed={all(s)}
+          onClick={() => {
+            const v = all(s) ? '' : s;
+            onWork({
+              ...work,
+              canals: work.canals.map((c) => (of.includes(c) ? written(c, 'state', v) : c)),
+            });
+          }}
+        >
+          {stateName(s)}
+        </ToggleChip>
+      ))}
+    </div>
+  );
+}
 
 export type Notice = 'clash' | 'consent' | 'late' | 'offline';
 export interface CanalProps {
@@ -36,6 +81,8 @@ export interface CanalProps {
   notices: readonly Notice[];
   /** What the tests say, beside the canals. */
   tests: ReactNode;
+  /** The line of the safety questions, in every session (B-03a 8). */
+  risks: ReactNode;
   /** A question that is open at once. */
   first?: Shown | undefined;
   onMoney: (m: Money) => void;
@@ -50,6 +97,7 @@ export function CanalPage({
   money,
   notices,
   tests,
+  risks,
   first,
   onMoney,
   onNotice,
@@ -60,7 +108,11 @@ export function CanalPage({
   const work = steps.now;
   const canals = live(work);
   const left = unfilled(work);
-  const readOnly = reads !== undefined || work.phase !== 'open';
+  // Finished today is still open to the pen: only signing locks it.
+  const readOnly = reads !== undefined || !['open', 'finished'].includes(work.phase);
+  const clash = notices.includes('clash');
+  const offline = notices.includes('offline');
+  const last = work.before[0];
   const put = (w: Work, typing?: string) => {
     setAdded(false);
     steps.put(w, typing);
@@ -69,7 +121,7 @@ export function CanalPage({
     put({ ...work, canals: work.canals.map((c) => (c.id === id ? change(c) : c)) }, typing);
   };
   const lines = noteOf(tooth, work);
-  const ready = canals.length > 0 && left.length === 0 && !notices.includes('clash');
+  const ready = canals.length > 0 && left.length === 0 && !clash;
   const fresh = work.before.length === 0 && !wroteToday(work);
   const [word, tone] = PHASE[work.phase];
   const goOn =
@@ -77,7 +129,7 @@ export function CanalPage({
       <Button
         size="sm"
         onClick={() => {
-          put({ ...work, phase: 'open' });
+          put(reopened(work));
         }}
       >
         تابع العلاج
@@ -109,7 +161,7 @@ export function CanalPage({
           يكتبه طبيب الأسنان، ومن يأذن له من المساعدين.
         </Callout>
       ) : null}
-      {notices.includes('offline') ? (
+      {offline ? (
         <Callout tone="warning" icon="wifi-slash" title="لا شبكة الآن، والتسجيل مستمر">
           ما تكتبه محفوظ مشفّرًا على هذا الجهاز ويُرسل وحده. إن ضغطت «اكتمل» الآن أُضيف إلى الحساب حين
           تعود الشبكة، مرة واحدة.
@@ -129,6 +181,7 @@ export function CanalPage({
               <Button
                 size="sm"
                 onClick={() => {
+                  put({ ...work, consent: 'وقّع المريض من جديد' });
                   onNotice('consent');
                 }}
               >
@@ -138,6 +191,7 @@ export function CanalPage({
                 size="sm"
                 variant="ghost"
                 onClick={() => {
+                  put({ ...work, consent: 'تابعت د. سمر العلي دون موافقة' });
                   onNotice('consent');
                 }}
               >
@@ -149,13 +203,26 @@ export function CanalPage({
           سحبها في 02/01/2027. نسألك مرة واحدة: ما تختاره يبقى حتى يكتمل العلاج، ويُحفظ معه اسمك.
         </Callout>
       ) : null}
-      {notices.includes('clash') ? (
+      {work.consent ? (
+        <Line icon="info">{`سحب المريض موافقته في 02/01/2027. ${work.consent}، 05/01/2027.`}</Line>
+      ) : null}
+      {clash ? (
         <Clash
-          onPick={(v) => {
-            one('MB', (c) => written(c, 'length', v));
+          onPick={(mine) => {
+            one('MB', (c) =>
+              mine
+                ? written(written(c, 'length', '19', OTHER), 'length', '20')
+                : written(written(c, 'length', '20'), 'length', '19', OTHER),
+            );
             onNotice('clash');
           }}
         />
+      ) : null}
+      {risks}
+      {last?.next && work.phase === 'open' && reads === undefined ? (
+        <Callout tone="warning" title={`ترك لك ${last.by} في ${last.day}`}>
+          {last.next}
+        </Callout>
       ) : null}
       <Stands work={work} act={goOn} />
       <div className="b2-plan" data-last>
@@ -164,12 +231,13 @@ export function CanalPage({
             title="القنوات"
             end={
               canals.length > 0 ? (
-                <Badge
-                  tone={left.length === 0 ? 'success' : 'neutral'}
-                >{`حُشي ${String(canals.length - left.length)} من ${String(canals.length)}`}</Badge>
+                <Badge tone={left.length + missing(work).length === 0 ? 'success' : 'neutral'}>
+                  {filledWords(work)}
+                </Badge>
               ) : null
             }
           >
+            {readOnly ? null : <AllAre work={work} onWork={put} />}
             {canals.length > 0 ? (
               <ul className="c-rows">
                 {canals.map((c) => (
@@ -221,7 +289,7 @@ export function CanalPage({
           {tests}
           <MoneyBox
             money={money}
-            done={work.phase === 'finished'}
+            bill={work.bill}
             readOnly={readOnly}
             onPlan={() => {
               onMoney('plan');
@@ -229,7 +297,7 @@ export function CanalPage({
           />
         </div>
       </div>
-      {reads !== undefined || ['over', 'pull', 'mistake'].includes(work.phase) ? (
+      {reads !== undefined || ['none', 'over', 'pull'].includes(work.phase) ? (
         <BackBar onBack={onBack} />
       ) : (
         <section aria-label="إنهاء الجلسة" className="v-bar border-border-default bg-bg-surface">
@@ -237,6 +305,7 @@ export function CanalPage({
             <Button
               variant={ready ? 'primary' : 'secondary'}
               size="lg"
+              disabled={clash}
               {...(ready ? { startIcon: 'check' as const } : {})}
               onClick={() => {
                 setShown({ what: 'finish' });
@@ -258,24 +327,34 @@ export function CanalPage({
             variant="ghost"
             size="lg"
             startIcon="restart"
-            disabled={steps.undo === undefined}
+            disabled={steps.undo === undefined && work.phase === 'open'}
             onClick={() => {
               setAdded(false);
-              steps.undo?.();
+              // Left and come back to: finishing or stopping can be taken back until signing.
+              if (steps.undo) steps.undo();
+              else steps.put(reopened(work));
             }}
           >
             تراجع
           </Button>
           <span className="text-caption text-text-muted">
-            {work.phase !== 'open'
-              ? 'يمكنك التراجع حتى توقّع الزيارة.'
-              : canals.length === 0
-                ? 'ابدأ بالقنوات. كل ما تكتبه يُحفظ لحظة كتابته.'
-                : left.length > 0
-                  ? `بقي ${left.map((c) => (CANALS[c.name] ? latin(c.name) : c.name)).join('، ')}. إن انتهت الجلسة فلا تضغط شيئًا: كل ما كتبته محفوظ.`
-                  : 'حُشيت القنوات كلها.'}
+            {clash
+              ? 'اختر أولًا أي الطولين يبقى.'
+              : work.phase !== 'open'
+                ? 'يمكنك التراجع حتى توقّع الزيارة.'
+                : canals.length === 0
+                  ? 'ابدأ بالقنوات. كل ما تكتبه يُحفظ لحظة كتابته.'
+                  : left.length > 0
+                    ? `بقي ${left.map((c) => (CANALS[c.name] ? latin(c.name) : c.name)).join('، ')}. إن انتهت الجلسة فلا تضغط شيئًا: كل ما كتبته محفوظ.`
+                    : missing(work).length > 0
+                      ? 'حُشيت القنوات التي وُجدت.'
+                      : 'حُشيت القنوات كلها.'}
           </span>
-          <Icon name="cloud-check" label="محفوظ" />
+          {offline ? (
+            <Badge tone="warning">ينتظر الإرسال</Badge>
+          ) : (
+            <Icon name="cloud-check" label="محفوظ" />
+          )}
           {work.phase === 'open' ? (
             <Menu
               onAction={(v) => {

@@ -1,10 +1,10 @@
 // One line of the file on the page before the work: whose word it is, and what to check.
 import { Badge } from '@shifa/ui';
 import { Line } from '../plans/frame.tsx';
-import type { Op } from './before.tsx';
 import { chipOf } from './chips.tsx';
 import { InrBox } from './inr.tsx';
 import { type FileItem, type Inr, lineOf, RISKS, SECTION } from './model.ts';
+import type { Op } from './op.ts';
 
 export function Holds({
   item,

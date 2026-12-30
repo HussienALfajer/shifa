@@ -1,7 +1,7 @@
 // Which question of the page is open, and what its answer writes.
 import { NoteDialog } from '../care/exam.tsx';
 import { Finish, type Money, Stop, Why } from './asks.tsx';
-import { type Canal, corrected, type FieldId, nameOf, type Work } from './model.ts';
+import { type Canal, corrected, type FieldId, finished, nameOf, type Work } from './model.ts';
 
 export type Shown =
   | { what: 'finish' | 'stop' | 'note' | 'mistake' }
@@ -38,8 +38,8 @@ export function CanalAsks({
           tooth={tooth}
           work={work}
           money={money}
-          onFinish={() => {
-            onWork({ ...work, phase: 'finished' });
+          onFinish={(free) => {
+            onWork(finished(work, free));
             onClose();
           }}
           onClose={onClose}

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Box } from '../plans/ask.tsx';
 import { Crumbs, Line } from '../plans/frame.tsx';
 import { Questions } from './asking.tsx';
-import { Before, type Op } from './before.tsx';
+import { Before } from './before.tsx';
 import { askedTone, askedWords, Head, type Reach } from './chips.tsx';
 import { ExamPage, type ExamState } from './exam.tsx';
 import {
@@ -22,6 +22,7 @@ import {
 } from './exam-model.ts';
 import { Kept } from './kept.tsx';
 import { askedOf, byRisk, type Care, lineOf, RISKS, TODAY } from './model.ts';
+import type { Op } from './op.ts';
 import { useSteps } from './steps.ts';
 
 export type View = 'home' | 'questions' | 'exam' | 'teeth' | 'before';

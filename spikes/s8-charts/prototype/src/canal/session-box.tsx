@@ -1,21 +1,22 @@
 // This session: what is the same for every canal, what was used, and what waits for the next time.
-import { Input, Textarea } from '@shifa/ui';
-import { TODAY } from '../care/model.ts';
+import { Textarea } from '@shifa/ui';
 import { Box } from '../plans/ask.tsx';
 import { Line } from '../plans/frame.tsx';
 import { DRUGS, FILLS, SEALERS } from './canal-row.tsx';
 import { Chips } from './field.tsx';
 import {
   type Canal,
+  earlierOf,
   type FieldId,
   live,
-  newest,
   type Session,
   sessionWords,
+  todayOf,
   valueOf,
   type Work,
   written,
 } from './model.ts';
+import { NUMB } from './surgery-model.ts';
 
 /** One press for all the canals of a state, where the canals agree. */
 function ForAll({
@@ -35,14 +36,15 @@ function ForAll({
 }) {
   const of = live(work).filter((c) => valueOf(c, 'state') === state);
   if (of.length === 0) return null;
-  const said = new Set(of.map((c) => valueOf(c, field)));
+  const said = new Set(of.map((c) => todayOf(c, field)));
   const value = said.size === 1 ? ([...said][0] ?? '') : '';
-  const old = of.every((c) => newest(c, field) !== undefined && newest(c, field)?.day !== TODAY);
+  const before = new Set(of.map((c) => earlierOf(c, field)?.v ?? ''));
+  const old = before.size === 1 ? ([...before][0] ?? '') : '';
   const put = (c: Canal, v: string) => (of.includes(c) ? written(c, field, v) : c);
   return (
     <Chips
       label={`${label}، للقنوات ${state === 'filled' ? 'المحشوة' : 'التي فيها دواء'} (${String(of.length)})`}
-      quiet={said.size > 1 ? 'يختلف بين القنوات' : old ? 'من الجلسة السابقة' : undefined}
+      quiet={said.size > 1 ? 'يختلف بين القنوات' : old ? `آخر مرة: ${old}` : undefined}
       options={options}
       value={value}
       onValue={(v) => {
@@ -109,12 +111,13 @@ export function SessionBox({
         state="filled"
         onWork={onWork}
       />
-      <Input
+      <Chips
         label="التخدير"
-        maxLength={120}
+        options={NUMB}
+        many
         value={s.numb}
-        onValueChange={(numb) => {
-          put({ numb }, 'numb');
+        onValue={(numb) => {
+          put({ numb });
         }}
       />
       <Chips

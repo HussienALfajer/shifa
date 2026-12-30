@@ -11,10 +11,9 @@ import {
 import { useState } from 'react';
 import { TODAY } from '../care/model.ts';
 import { Box } from '../plans/ask.tsx';
-import { Line } from '../plans/frame.tsx';
 import { filmOf } from '../visit/film.tsx';
 import type { Money } from './asks.tsx';
-import { FIRST_DAY, OTHER, type Session, sessionWords } from './model.ts';
+import { FIRST_DAY, OTHER, type Session, sessionWords, type Work } from './model.ts';
 
 export function Sessions({ before }: { before: readonly Session[] }) {
   return (
@@ -28,8 +27,7 @@ export function Sessions({ before }: { before: readonly Session[] }) {
         before.map((s) => (
           <div key={s.day} className="c-stack">
             <b>{`في ${s.day}، ${s.by}`}</b>
-            {s.next ? <Line icon="warning" tone="warn">{`ترك لك: ${s.next}`}</Line> : null}
-            <p className="text-caption">{sessionWords({ ...s, next: '' }).join(' · ')}</p>
+            <p className="text-caption">{sessionWords(s).join(' · ')}</p>
           </div>
         ))
       )}
@@ -98,29 +96,34 @@ export function Films({ tooth, readOnly }: { tooth: number; readOnly: boolean })
 
 export function MoneyBox({
   money,
-  done,
+  bill,
   readOnly,
   onPlan,
 }: {
   money: Money;
-  done: boolean;
+  /** What finishing did, once it did. */
+  bill: Work['bill'];
   readOnly: boolean;
   onPlan: () => void;
 }) {
   return (
     <Box title="الحساب">
-      {money === 'plan' ? (
-        <p>
-          {done
-            ? 'أُضيف 60 دولارًا إلى حساب الزيارة، كما في الخطة.'
-            : 'في الخطة بسعر 60 دولارًا، قبله المريض. البدء لا يُحسب، ويُحسب مرة واحدة حين تضغط «اكتمل».'}
-        </p>
+      {bill === 'before' ? (
+        <p>حُسب 60 دولارًا حين اكتمل أول مرة، ويبقى سطرًا واحدًا. لا يُحسب مرة ثانية.</p>
       ) : money === 'agreed' ? (
         <p>محسوب في اتفاق التقسيط. لا يضيف اكتماله شيئًا.</p>
+      ) : bill === 'free' ? (
+        <p>سُجّل دون حساب، كما اخترت. لا يدفع المريض عنه شيئًا.</p>
+      ) : bill === 'now' ? (
+        <p>أُضيف 60 دولارًا إلى حساب الزيارة، مرة واحدة.</p>
+      ) : money === 'plan' ? (
+        <p>
+          في الخطة بسعر 60 دولارًا، قبله المريض. البدء لا يُحسب، ويُحسب مرة واحدة حين تضغط «اكتمل».
+        </p>
       ) : (
         <>
           <p>ليس في خطة، فلا يعرف الاستقبال أنه بدأ ولا يأخذ عنه دفعة.</p>
-          {readOnly || done ? null : (
+          {readOnly ? null : (
             <div>
               <Button size="sm" onClick={onPlan}>
                 ضعه في خطة العلاج
