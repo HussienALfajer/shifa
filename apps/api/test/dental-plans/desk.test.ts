@@ -178,7 +178,7 @@ describe('answers from the app', () => {
   it('count the ways for one place as one: taking one refuses nothing (B-02-05)', async () => {
     const one = await sentPlan(w, [ROOT, CROWN]);
     const groupId = randomUUID();
-    const plan = await offeredAgain(w, one.plan, one.patientId, ({ items = [] }) => {
+    const plan = await offeredAgain(w, one.plan, one.patientId, ({ items }) => {
       const crown = items.at(-1);
       if (!crown) throw new Error('no crown');
       const metal = { ...crown, id: randomUUID(), serviceId: w.service.crown_metal };

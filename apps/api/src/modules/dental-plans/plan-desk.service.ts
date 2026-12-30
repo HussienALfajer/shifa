@@ -219,6 +219,10 @@ async function handledBy(
   return { at: handledAt.toISOString(), byName: (await userNames(tx, [by])).get(by) ?? null };
 }
 
+interface Said {
+  item: KeptPlan['items'][number];
+  word: 'yes' | 'no' | 'open';
+}
 /**
  * What was said, by the names the plan gives the treatments, and how the whole plan stands. The ways for
  * one place are one treatment: once one is taken the others were not refused, and a place whose every way
@@ -231,7 +235,6 @@ function saidOf(
   const placesOf = (of: KeptPlan['items']) => [
     ...Map.groupBy(of, (i) => i.terms.choiceId ?? i.id).values(),
   ];
-  type Said = { item: KeptPlan['items'][number]; word: 'yes' | 'no' | 'open' };
   const words = placesOf(items).flatMap((ways): Said[] => {
     const left = ways.filter((i) => said.has(i.id) && said.get(i.id) !== 'yes');
     const one = left.find((i) => i.id === takenBackId) ?? left[0];
