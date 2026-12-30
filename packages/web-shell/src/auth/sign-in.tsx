@@ -13,6 +13,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type KeyboardEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { buttonLinkClass } from '../admin/button-link.tsx';
 import { errorFacts } from '../client.ts';
+import { heldMark } from '../clinical/consents/held-mark.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { forgetOwed } from '../owed-sign-out.ts';
 import { useShell } from '../providers.tsx';
@@ -29,6 +30,8 @@ import { SignInNotice } from './sign-in-notice.tsx';
  */
 function rememberedFor(reason: string | undefined): string {
   if (reason === 'signed_out') writeRememberedPhone(null);
+  // A patient may still hold the device (B-02-10): whose session it was is not for them.
+  if (heldMark() !== null) return '';
   return readRememberedPhone();
 }
 
@@ -64,6 +67,8 @@ export function SignInPage() {
     app === 'clinic' ? rememberedFor(search.reason) : '',
   );
   const [phone, setPhone] = useState(remembered);
+  // Nor does the browser put a member's saved password here for them.
+  const [isHeld] = useState(() => heldMark() !== null);
   const [password, setPassword] = useState('');
   const [empty, setEmpty] = useState({ phone: false, password: false });
   const [busy, setBusy] = useState(false);
@@ -254,7 +259,7 @@ export function SignInPage() {
         <div className="flex flex-col gap-2" onKeyDown={watchCaps} onKeyUp={watchCaps}>
           <PasswordInput
             label={text('signInPassword')}
-            autoComplete="current-password"
+            autoComplete={isHeld ? 'new-password' : 'current-password'}
             value={password}
             onValueChange={(value) => {
               setPassword(value);

@@ -18076,6 +18076,7 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             consent?: components["schemas"]["ConsentStanding"];
+            consentKind?: components["schemas"]["ConsentKind"];
             consentOn?: string | null;
             reason: components["schemas"]["ToothImpossible"] | null;
             recordIds: string[];

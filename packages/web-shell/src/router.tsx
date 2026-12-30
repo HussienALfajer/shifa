@@ -26,7 +26,7 @@ import { causeOfEnd, forgetReturn } from './branch-change/return-kept.ts';
 import { answerUnsaved } from './branch-change/unsaved-tabs.ts';
 import type { ShellClient } from './client.ts';
 import { followHanding } from './clinical/consents/follow.ts';
-import { expectHanded, forgetReturned } from './clinical/consents/lock.ts';
+import { forgetReturned, noteOpen } from './clinical/consents/lock.ts';
 import { decideRoute, isWithPatient, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
 import { type AdminPages, adminRoutes } from './router-admin.ts';
@@ -416,7 +416,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     const next = `${userId}|${sessionId}|${tenantId ?? ''}|${branchId ?? ''}`;
     const changed = identity !== undefined && identity !== next;
     // Open: should another tab hand the device over next, the patient reads there and not here.
-    if (!isWithPatient(state.session)) expectHanded(null);
+    if (!isWithPatient(state.session)) noteOpen(state.session);
     const rotated = changed && (isMfaRotation(before, state) || isOwnRotation(before, state));
     const previous = before;
     identity = next;

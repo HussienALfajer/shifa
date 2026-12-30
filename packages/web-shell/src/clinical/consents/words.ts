@@ -39,6 +39,10 @@ export function consentStanding(
   }
 }
 
+/** Begun, and neither signed nor refused. */
+export const isDraft = ({ state }: Pick<Consent, 'state'>): boolean =>
+  state === 'draft' || state === 'with_patient';
+
 /** `given`: the consent its word speaks of. */
 export function needStanding(
   text: ConsentsText,

@@ -36,4 +36,23 @@ describe.each(['rtl', 'ltr'] as const)('Dialog focus in %s', (dir) => {
       .poll(() => document.activeElement, { timeout: 1000 })
       .toBe(screen.getByRole('combobox', { name: 'الطبيب' }).element());
   });
+
+  it('starts on the close button where the field is not what is asked first', async () => {
+    const screen = await renderDir(
+      <Dialog>
+        <DialogTrigger>موافقة جديدة</DialogTrigger>
+        <DialogContent title="موافقة جديدة" closeLabel="إغلاق" startsOn="close">
+          <label>
+            سطر اختياري
+            <textarea />
+          </label>
+        </DialogContent>
+      </Dialog>,
+      { dir },
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'موافقة جديدة' }));
+    await expect
+      .poll(() => document.activeElement, { timeout: 1000 })
+      .toBe(screen.getByRole('button', { name: 'إغلاق' }).element());
+  });
 });

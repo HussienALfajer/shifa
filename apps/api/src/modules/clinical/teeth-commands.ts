@@ -1,7 +1,7 @@
 // The commands of a request on the dental chart, decided one after the other in memory (spec B-01a
 // criteria 12–16, 19; slices B-01-02, B-01-03): each is a repeat of one made before, refused, or becomes events on
 // which the next is decided. The rules are @shifa/dental-chart's; here is what only the server knows.
-import type { ConsentStanding, ToothChargeOption, ToothCommand } from '@shifa/contracts';
+import type { ToothChargeOption, ToothCommand } from '@shifa/contracts';
 import type { ClinicalCommandResult, clinicalCommand } from '@shifa/db';
 import {
   type Command,
@@ -14,7 +14,7 @@ import {
   type ToothEvent,
   versionKey,
 } from '@shifa/dental-chart';
-import type { TreatmentWork, WorkKept } from './treatment-work-port.ts';
+import type { TreatmentWork, WorkKept, WorkQuestion } from './treatment-work-port.ts';
 
 export type RefusalCode =
   | Refusal['code']
@@ -34,7 +34,7 @@ export interface Refused {
   /** With `needs_charge`. */
   readonly treatments?: readonly ToothChargeOption[];
   /** With `needs_consent_answer`, and with `needs_charge` where that is asked too. */
-  readonly consent?: { readonly word: ConsentStanding; readonly on: string | null };
+  readonly consent?: NonNullable<WorkQuestion['consent']>;
 }
 export interface Decided {
   readonly commandId: string;

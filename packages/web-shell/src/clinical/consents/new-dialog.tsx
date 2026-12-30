@@ -71,6 +71,8 @@ export function NewDialog({
   const names = treatmentsWords(plans, chosen);
   const isBusy = busy !== null || hands.busy;
   const isStartable = online && !isBusy && chosen.length > 0 && !isSeveral;
+  /** The clinic's own paper has no line of ours. */
+  const isOwnPaper = isMissing && instead === 'paper';
   const hasWay = !isMissing || instead === 'general' || instead === 'paper';
 
   /** `refused`: a refusal needs no text at all. */
@@ -78,7 +80,7 @@ export function NewDialog({
     planItemIds: chosen.flatMap((n) => (n.planItemId === null ? [] : [n.planItemId])),
     recordIds: chosen.flatMap((n) => (n.planItemId === null ? n.recordIds : [])),
     kind: isMissing && instead === 'general' ? 'general' : (kind ?? 'general'),
-    line: line.trim() === '' ? null : line.trim(),
+    line: line.trim() === '' || isOwnPaper ? null : line.trim(),
     ownPaper: isMissing && (instead === 'paper' || (refused && instead !== 'general')),
   });
   const begin = async (): Promise<Consent | null> => {
@@ -122,6 +124,14 @@ export function NewDialog({
     return of?.shifa ? text('newGeneralShifa') : undefined;
   };
   const which = textLine();
+  const okWord = (): string => {
+    if (chosen.length === 0) return text('pickFirst');
+    if (!isMissing) return text('handOver');
+    if (instead === null) return text('pickInstead');
+    if (instead === 'paper') return text('attachSigned');
+    return text(instead === 'write' ? 'openTexts' : 'handOver');
+  };
+  const isNothing = all.needs.length === 0;
   const act = () => {
     if (isMissing && instead === 'write') onWrite(kind);
     else if (isMissing && instead === 'paper') void toPaper();
@@ -132,15 +142,9 @@ export function NewDialog({
       title={text('newTitle')}
       about={text('newText')}
       wide
-      ok={
-        isMissing && instead === null
-          ? text('pickInstead')
-          : isMissing && instead === 'paper'
-            ? text('attachSigned')
-            : isMissing && instead === 'write'
-              ? text('openTexts')
-              : text('handOver')
-      }
+      startsOn="close"
+      ok={isNothing ? undefined : okWord()}
+      no={isNothing ? text('close') : undefined}
       off={!isStartable || (isMissing && instead === null)}
       busy={isBusy}
       onOk={act}
@@ -174,7 +178,7 @@ export function NewDialog({
             </Checkbox>
           );
         })}
-        {all.needs.length === 0 && (
+        {isNothing && (
           <p className="m-0 text-body leading-body text-text-muted">{text('newNothing')}</p>
         )}
       </div>
@@ -212,39 +216,48 @@ export function NewDialog({
           </RadioGroup>
         </>
       )}
-      <Textarea
-        label={text('newLine')}
-        hint={text('newLineHint')}
-        maxLength={CONSENT_RULES.lineMax}
-        value={line}
-        onValueChange={(next) => {
-          setSaid(null);
-          setLine(next);
-        }}
-      />
+      {!isNothing && !isOwnPaper && (
+        <Textarea
+          label={text('newLine')}
+          hint={text('newLineHint')}
+          maxLength={CONSENT_RULES.lineMax}
+          value={line}
+          onValueChange={(next) => {
+            setSaid(null);
+            setLine(next);
+          }}
+        />
+      )}
       {which !== null && <Line icon="file-text">{which}</Line>}
+      {!online && (
+        <Callout tone="warning" icon="wifi-slash" title={text('listOldTitle')}>
+          {text('listOldText')}
+        </Callout>
+      )}
       {said !== null && <SaidCallout said={said} />}
-      <div className="flex flex-wrap gap-2">
-        {!(isMissing && instead !== 'general') && (
+      {!isNothing && (
+        <div className="flex flex-wrap gap-2">
+          {!(isMissing && instead !== 'general') && (
+            <Button
+              size="sm"
+              startIcon="printer"
+              disabled={!isStartable || !hasWay}
+              onClick={() => void toPaper()}
+            >
+              {text('printToSign')}
+            </Button>
+          )}
           <Button
             size="sm"
-            startIcon="printer"
-            disabled={!isStartable || !hasWay}
-            onClick={() => void toPaper()}
+            disabled={!isStartable}
+            onClick={() => {
+              onRefuse(startOf(true), names);
+            }}
           >
-            {text('printToSign')}
+            {text('refuses')}
           </Button>
-        )}
-        <Button
-          size="sm"
-          disabled={!isStartable}
-          onClick={() => {
-            onRefuse(startOf(true), names);
-          }}
-        >
-          {text('refuses')}
-        </Button>
-      </div>
+        </div>
+      )}
     </Ask>
   );
 }

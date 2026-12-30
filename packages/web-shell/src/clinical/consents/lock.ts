@@ -3,6 +3,7 @@
 // member was on is found again once they took the device back.
 import type { QueryClient } from '@tanstack/react-query';
 import type { ShellClient } from '../../client.ts';
+import { isWithPatient } from '../../guard.ts';
 import {
   askSessionAgain,
   askUntilAnswered,
@@ -12,6 +13,7 @@ import {
   sessionQueryKey,
 } from '../../session.ts';
 import { announceHanded } from '../../tabs.ts';
+import { clearHeldMark, heldMark, isMarkedHeld, markHeld } from './held-mark.ts';
 
 /** The session as `GET /auth/session` answers it once it is locked: nothing of a clinic. */
 export const lockedOf = (session: SessionView): SessionView => ({
@@ -48,27 +50,51 @@ export function expectHanded(session: Pick<SessionView, 'sessionId'> | null): vo
   setHanded(session?.sessionId ?? null);
 }
 
+/** The session this tab shows as open; null: none, or it is locked here already. */
+export function openHere(queryClient: QueryClient): SessionView | null {
+  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+  return known?.kind === 'signed-in' && !isWithPatient(known.session) ? known.session : null;
+}
+
+/** What this tab shows is closed now, whatever a read of the session that began before says. */
+export async function closeHere(queryClient: QueryClient): Promise<void> {
+  noteSwitch();
+  await queryClient.cancelQueries({ queryKey: sessionQueryKey });
+  const open = openHere(queryClient);
+  if (open === null) return;
+  const locked: SessionState = { kind: 'signed-in', session: lockedOf(open) };
+  queryClient.setQueryData<SessionState>(sessionQueryKey, locked);
+}
+
 /**
  * The server took the hand-over: the chart leaves this screen before anything else is asked, so a network
- * that goes now does not leave it with the patient.
+ * that goes now does not leave it with the patient; nor does it in the other tabs, which find the mark.
  */
 export async function lockHere(queryClient: QueryClient): Promise<void> {
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
   if (known?.kind !== 'signed-in') return;
-  // A read of the session that began before says that it is open.
-  noteSwitch();
-  await queryClient.cancelQueries({ queryKey: sessionQueryKey });
-  setHanded(known.session.sessionId);
-  const locked: SessionState = { kind: 'signed-in', session: lockedOf(known.session) };
-  queryClient.setQueryData<SessionState>(sessionQueryKey, locked);
+  const { sessionId } = known.session;
+  setHanded(sessionId);
+  markHeld(sessionId);
+  await closeHere(queryClient);
   announceHanded();
+}
+
+/** The session is open, as the server says: the patient who reads next does so where it is handed over, and
+ * a mark of another session is over. */
+export function noteOpen({ sessionId }: SessionView): void {
+  setHanded(null);
+  if (!isMarkedHeld(sessionId)) clearHeldMark();
 }
 
 /** The server may have locked or opened the session: its answer decides, however long it takes. */
 export async function askWhoHolds(shell: ShellClient, queryClient: QueryClient): Promise<void> {
+  const mark = heldMark();
   noteSwitch();
   await queryClient.cancelQueries({ queryKey: sessionQueryKey });
   await askSessionAgain(shell, queryClient).catch(() => askUntilAnswered(shell, queryClient));
+  // It is with its member: a mark that a closed tab left behind says otherwise no more.
+  if (openHere(queryClient) !== null) clearHeldMark(mark);
 }
 
 /** What the member took the device back from; both ids, or nothing. */
@@ -85,6 +111,7 @@ export async function unlockHere(
   { consentId, patientId }: { consentId: string | null; patientId: string | null },
 ): Promise<void> {
   setHanded(null);
+  clearHeldMark();
   returned = consentId === null || patientId === null ? null : { consentId, patientId };
   await askWhoHolds(shell, queryClient);
   announceHanded();

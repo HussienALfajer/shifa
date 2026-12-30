@@ -2,7 +2,12 @@
 // patient's consent covers it (spec B-02c criterion 12; slice B-02-09): asked for each command of a request that changes the chart, by the module of the dental plans, which owns the
 // answer. That module reads this one, so it provides the port (a global provider) and this module
 // never imports it. In the write's own transaction: the visit and the mouth are held.
-import type { ConsentStanding, ToothChargeOption, ToothCommand } from '@shifa/contracts';
+import type {
+  ConsentKind,
+  ConsentStanding,
+  ToothChargeOption,
+  ToothCommand,
+} from '@shifa/contracts';
 import type { KeptToothCharge, Tx } from '@shifa/db';
 import type { Mouth } from '@shifa/dental-chart';
 import type { ClinicalChart } from '../patients/index.ts';
@@ -23,8 +28,13 @@ export interface WorkedVisit {
 export interface WorkQuestion {
   /** What the work can be charged as; empty: that is not the question. */
   readonly treatments: readonly ToothChargeOption[];
-  /** How the consent it needs does not cover it, and the day of that one; null: that is not. */
-  readonly consent: { readonly word: ConsentStanding; readonly on: string | null } | null;
+  /** How the consent it needs does not cover it, the day of that one, and which it needs; null: that is
+   * not. */
+  readonly consent: {
+    readonly word: ConsentStanding;
+    readonly on: string | null;
+    readonly kind: ConsentKind;
+  } | null;
 }
 /** What is kept with a command whose work was recorded. */
 export interface WorkKept {

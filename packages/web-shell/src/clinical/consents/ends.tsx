@@ -98,6 +98,7 @@ export function RefuseDialog({
     <Ask
       title={text('refuseTitle')}
       about={`${names}.`}
+      startsOn="close"
       ok={text('refuseSave')}
       off={!online || !isReady}
       busy={busy !== null}

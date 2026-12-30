@@ -125,7 +125,12 @@ export const isQuestion = ({ code }: Pick<RefusedCommand, 'code'>): boolean =>
   code === 'needs_charge' || code === 'needs_consent_answer';
 export const askedOf = (
   { commandId, draft, teeth, charges, consentAnswer }: Queued,
-  { treatments, consent, consentOn }: Pick<RefusedCommand, 'treatments' | 'consent' | 'consentOn'>,
+  {
+    treatments,
+    consent,
+    consentOn,
+    consentKind,
+  }: Pick<RefusedCommand, 'treatments' | 'consent' | 'consentOn' | 'consentKind'>,
   mouth: Mouth | null,
 ): AskedWork => ({
   ...{ commandId, draft, teeth },
@@ -133,7 +138,7 @@ export const askedOf = (
   consent:
     consent === undefined || consentAnswer !== undefined
       ? null
-      : { word: consent, on: consentOn ?? null },
+      : { word: consent, on: consentOn ?? null, kind: consentKind },
   treatments: treatments ?? [],
   again: charges !== undefined,
 });

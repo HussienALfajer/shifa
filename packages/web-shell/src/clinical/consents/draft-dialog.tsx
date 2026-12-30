@@ -9,6 +9,7 @@ import { listed } from '../teeth/text.ts';
 import type { Consent } from './data.ts';
 import type { ConsentsOf, ConsentWords } from './place.ts';
 import type { ConsentsText } from './text.ts';
+import { TextReading } from './texts/versions.tsx';
 import { notDoneSaid } from './use-consent-write.ts';
 import { type HandOver, useHandOver } from './use-hand-over.ts';
 import { treatmentsWords } from './words.ts';
@@ -48,6 +49,7 @@ export function DraftDialog({
 }) {
   const { busy, handOver } = useHandOver();
   const [said, setSaid] = useState(first);
+  const [reads, setReads] = useState(false);
   const may = (act: Consent['allowed'][number]) => consent.allowed.includes(act);
   const hands = may('hand_over');
   const give = async () => {
@@ -62,10 +64,21 @@ export function DraftDialog({
     ['print', 'printToSign', 'printer'],
     ['attach_paper', 'attachSigned', 'upload'],
     ['refuse', 'refuses', null],
-    ['cancel', 'draftCancel', null],
   ] as const;
   // On the clinic's own paper there is nothing to read here: its photo is what is waited for.
   const main = hands ? null : may('attach_paper') ? 'attach_paper' : null;
+  if (reads && consent.text !== null)
+    return (
+      <TextReading
+        title={consent.text.title}
+        about={treatmentsWords(plans, consent.items)}
+        words={consent.text}
+        text={text}
+        onClose={() => {
+          setReads(false);
+        }}
+      />
+    );
   return (
     <Ask
       title={text('draftTitle')}
@@ -91,13 +104,23 @@ export function DraftDialog({
         <p className="m-0 text-body leading-body">{text('draftLine', { line: consent.line })}</p>
       )}
       <div className="flex flex-wrap gap-2">
+        {consent.text !== null && (
+          <Button
+            size="sm"
+            startIcon="file-text"
+            onClick={() => {
+              setReads(true);
+            }}
+          >
+            {text('draftRead')}
+          </Button>
+        )}
         {acts
           .filter(([act]) => may(act) && act !== main)
           .map(([act, word, icon]) => (
             <Button
               key={act}
               size="sm"
-              variant={act === 'cancel' ? 'ghost' : 'secondary'}
               disabled={!online || busy}
               {...(icon === null ? {} : { startIcon: icon })}
               onClick={() => {
@@ -108,6 +131,19 @@ export function DraftDialog({
             </Button>
           ))}
       </div>
+      {may('cancel') && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="self-start"
+          disabled={!online || busy}
+          onClick={() => {
+            onAct('cancel');
+          }}
+        >
+          {text('draftCancel')}
+        </Button>
+      )}
       {!online && <Callout tone="warning">{text('listOldText')}</Callout>}
       {said !== null && <SaidCallout said={said} />}
     </Ask>

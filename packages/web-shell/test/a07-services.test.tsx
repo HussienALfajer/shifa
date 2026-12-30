@@ -200,17 +200,22 @@ describe('the services of the visit', () => {
     expect(other).not.toBe(first);
   });
 
-  it('a device with the patient in between does not use up the id of a lost add', async () => {
+  it('a device that went to a patient closes the page; back again, it shows what a lost add did', async () => {
     const api = await openVisit(draft());
+    // It arrived, and its answer was lost.
     api.answers[ADD_API] = () => errorAnswer(503, 'unavailable');
     await press('أضف «ضماد»');
+    expect(card().textContent).not.toContain(SLOT_DOCTOR.name);
+    const reads = callsTo(api, `GET ${VISIT_API}`);
+    api.answers[VISIT_API] = () => json(200, draft({ services: [service()] }));
     api.answers[ADD_API] = () => errorAnswer(423, 'with_patient');
     await press('أضف «ضماد»');
-    expect(card().textContent).toContain('لم يصل رد من الخادم');
-    api.answers[ADD_API] = () => json(200, service());
-    await press('أضف «ضماد»');
+    await flush(100);
+    expect(callsTo(api, `GET ${VISIT_API}`)).toBe(reads + 1);
+    expect(hasButton(card(), 'أزِل «ضماد»')).toBe(true);
+    // Nothing is sent by itself once it is back.
     expect(new Set(sent(api).map((b) => b.commandId)).size).toBe(1);
-    expect(sent(api)).toHaveLength(3);
+    expect(sent(api)).toHaveLength(2);
   });
 
   it('once the visit shows the lost line, another press adds another', async () => {

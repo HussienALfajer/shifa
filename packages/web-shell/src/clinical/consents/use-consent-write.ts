@@ -36,6 +36,7 @@ export function notDoneSaid(text: ConsentsText, result: NotDone, status = 0): Sa
     case 'no_text':
       return said(text('refusedText'));
   }
+  if (reasons.includes('one_kind')) return said(text('refusedKind'));
   if (reasons.includes('future_date')) return said(text('futureDate'));
   if (reasons.includes('range')) return said(text('withdrawRange'));
   if (reasons.includes('empty_signature')) return said(text('signShort'));

@@ -1,8 +1,11 @@
 // What the B-02-10 journey finds on the screens of a consent, and the page a patient holds.
 import { expect, type Locator, type Page } from '@playwright/test';
+import type { TotpEnrolStart } from '@shifa/contracts';
 import { damascusDate } from '../scripts/seed-a04.ts';
 import { dialog, press } from './charging.ts';
+import { expectCall } from './page.ts';
 import { urls } from './run.ts';
+import { nextCode } from './totp.ts';
 
 export const consents = (page: Page) => page.getByTestId('consents');
 export const consentRow = (page: Page, what: string) =>
@@ -82,4 +85,21 @@ export async function review(page: Page, as: string, name: string) {
   const [year = '', month = '', day = ''] = damascusDate().split('-');
   await dialog(page).getByRole('spinbutton').first().click();
   await page.keyboard.type(`${day}${month}${year}`);
+}
+
+/** A second factor for a member who has none yet. */
+export async function enrol(page: Page) {
+  const start = await expectCall<TotpEnrolStart>(page, 200, 'POST', '/auth/mfa/enrol/start');
+  await expectCall(page, 200, 'POST', '/auth/mfa/enrol/confirm', {
+    code: await nextCode(start.manualKey),
+  });
+}
+
+/** A tab whose questions about the session never reach the server. */
+export const unanswered = (tab: Page) => tab.route('**/api/auth/session', (route) => route.abort());
+/** That tab, once the device is the patient's: nobody's name is left on it. */
+export async function closedAtOnce(tab: Page, name: string) {
+  await expectPatientPage(tab, 'الجهاز عند مريض يقرأ موافقته');
+  await expect(tab.locator('body')).not.toContainText(name);
+  await tab.close();
 }

@@ -160,7 +160,8 @@ describe('a new consent', () => {
     });
     await openConsents(server);
     await inCard('موافقة جديدة');
-    expect(buttonNamed(dialog(), 'سلّم الجهاز للمريض').disabled).toBe(true);
+    // Nothing is chosen yet, and the button says so.
+    expect(buttonNamed(dialog(), 'اختر العلاج أولًا').disabled).toBe(true);
     for (const name of ['قلع، 18', 'قلع، 28']) await pick(name, 'checkbox');
     expect(asks()).toContain('نص العيادة «قلع»، نسخة 1. لم تراجعه شفاء.');
     await pick('سحب عصب، 46', 'checkbox');

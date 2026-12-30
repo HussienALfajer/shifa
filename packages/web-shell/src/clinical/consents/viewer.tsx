@@ -104,8 +104,8 @@ function Facts({ consent, of }: { consent: Consent; of: ConsentsOf }) {
   const who = signer();
   const places = items.flatMap((i) => (i.teeth.length === 0 && i.area === null ? [] : [at(i)]));
   const day = consent.signedOn ?? consent.on;
-  const row = (id: string, label: string, value: string | null) =>
-    value === null || value === '' ? [] : [{ id, label, value: <bdi>{value}</bdi> }];
+  const row = (id: string, label: string, value: string | null, dir?: 'rtl') =>
+    value === null || value === '' ? [] : [{ id, label, value: <bdi dir={dir}>{value}</bdi> }];
   return (
     <DescriptionList
       aria-label={text('viewPaper')}
@@ -114,7 +114,7 @@ function Facts({ consent, of }: { consent: Consent; of: ConsentsOf }) {
           id: 'facts',
           rows: [
             ...row('what', text('viewTreatment'), listed([...new Set(items.map((i) => i.name))])),
-            ...row('where', text('viewTooth'), listed(places)),
+            ...row('where', text('viewTooth'), listed(places), 'rtl'),
             ...row('who', text(isRefusal ? 'viewRefuser' : 'viewSigner'), who),
             ...row('day', text('viewDay'), day === null ? null : fullDate(day)),
             ...row('with', text('viewWith'), consent.presentName),
@@ -233,7 +233,11 @@ function WithPaper({ documentId, ...props }: OpenedProps & { documentId: string 
                 {words(printing.problem)}
               </p>
             )}
-            <ViewerRelease tenantId={tenantId} view={data} online={online} />
+            <ViewerRelease
+              {...{ tenantId, view: data, online }}
+              // As drawn: beside a paper in full view «إظهار» does not say to whom.
+              showWord={text('viewSend')}
+            />
           </>
         )
       }

@@ -75,19 +75,19 @@ describe('one that is kept', () => {
 
   it('is taken back with its day and reason, and stays', async () => {
     const { server } = await open();
-    await pressIn(dialog(), 'سحب المريض موافقته');
+    await pressIn(dialog(), 'سجّل سحب الموافقة');
     await flush(40);
     await type(field(over() as HTMLElement, 'السبب'), 'غيّر رأيه');
     await pressIn(over(), 'سجّل السحب');
     await flush(120);
     expect(server.bodies('/withdraw')).toMatchObject([{ on: today, reason: 'غيّر رأيه' }]);
     expect(viewer()).toContain(`سُجّل السحب بتاريخ ${fullDate(today)}`);
-    expect(hasButton(dialog(), 'سحب المريض موافقته')).toBe(false);
+    expect(hasButton(dialog(), 'سجّل سحب الموافقة')).toBe(false);
   });
 
   it('is cancelled only with a reason', async () => {
     const { server } = await open();
-    await pressIn(dialog(), 'ألغها لخطأ فيها');
+    await pressIn(dialog(), 'ألغ الموافقة لخطأ فيها');
     await flush(40);
     expect(buttonNamed(over(), 'ألغ الموافقة').disabled).toBe(true);
     await type(field(over() as HTMLElement, 'السبب'), 'وقّع مريض آخر');
@@ -99,7 +99,7 @@ describe('one that is kept', () => {
 
   it('changed on another device: it is read again, and nothing is overwritten', async () => {
     const { server } = await open();
-    await pressIn(dialog(), 'سحب المريض موافقته');
+    await pressIn(dialog(), 'سجّل سحب الموافقة');
     await flush(40);
     server.consents = [{ ...kept, version: 9, state: 'cancelled', allowed: [], reason: 'خطأ' }];
     await pressIn(over(), 'سجّل السحب');

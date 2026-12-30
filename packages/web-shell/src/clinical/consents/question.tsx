@@ -21,8 +21,8 @@ export function ConsentQuestion({
   text: ConsentsText;
   /** It is on the teeth already, and only its day is told: it is recorded, and signed for after. */
   isDone: boolean;
-  /** The member may start a consent. */
-  signs: boolean;
+  /** The member may start a consent; `asking`: that is being read. */
+  signs: boolean | 'asking';
   isOffline: boolean;
   onSign: () => void;
   /** Without a connection: false, nothing is here to be printed. */
@@ -32,9 +32,10 @@ export function ConsentQuestion({
   onClose: () => void;
 }) {
   const [printed, setPrinted] = useState<'no' | 'busy' | 'none' | 'done'>('no');
+  const isAsking = signs === 'asking' && !isOffline;
   const okOf = (): string | undefined => {
     if (isOffline) return text('askPrintBlank');
-    if (!signs) return undefined;
+    if (signs === false) return undefined;
     return text(isDone ? 'askSaveAndSign' : 'signNow');
   };
   const print = async () => {
@@ -48,6 +49,7 @@ export function ConsentQuestion({
       ok={okOf()}
       off={printed === 'none'}
       busy={printed === 'busy'}
+      okBusy={isAsking}
       onOk={isOffline ? () => void print() : onSign}
       no={text('askGoOn')}
       onNo={onGoOn}
@@ -55,7 +57,7 @@ export function ConsentQuestion({
       text={text}
     >
       <Line icon="info">
-        {isDone && signs && !isOffline
+        {isDone && signs !== false && !isOffline
           ? text('askDoneText', { kept })
           : text('askAlways', { kept })}
       </Line>

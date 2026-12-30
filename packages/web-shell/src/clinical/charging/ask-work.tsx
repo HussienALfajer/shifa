@@ -7,6 +7,7 @@ import { todayIn } from '../../appointments/time.ts';
 import { printDocument } from '../../print/document-page.ts';
 import { blankPage } from '../consents/blank.ts';
 import { useConsentsHere } from '../consents/consents.tsx';
+import type { ConsentNeed } from '../consents/data.ts';
 import { ConsentQuestion } from '../consents/question.tsx';
 import {
   doneWork,
@@ -27,6 +28,11 @@ import type { VisitTeeth } from '../teeth/use-teeth.ts';
 import { ChargeQuestion } from './question.tsx';
 import { useChargingText } from './words.ts';
 
+/** To be signed for once it is recorded. */
+interface Late {
+  readonly commandId: string;
+  readonly work: ConsentNeed;
+}
 /** How the dentist answered that the consent is not in order, while the charge is asked. */
 type Went = 'on' | 'thenSigns';
 
@@ -53,21 +59,48 @@ export function AskWork({
 
   // Without a connection the server is not asked: this device says what it knows.
   const { consentOf, consentAsk, closeConsentAsk, say } = rec;
-  const known = useRef({ online: teeth.online, mouth, data });
+  const today = todayIn(visit.timeZone);
+  const known = useRef({ online: teeth.online, mouth, data, today });
   useEffect(() => {
-    known.current = { online: teeth.online, mouth, data };
-  }, [teeth.online, mouth, data]);
+    known.current = { online: teeth.online, mouth, data, today };
+  }, [teeth.online, mouth, data, today]);
   useEffect(() => {
     consentOf.current = (draft) => {
       const { online, ...here } = known.current;
-      return online ? null : standsHere(draft, here.mouth, here.data);
+      return online ? null : standsHere(draft, here.mouth, here.data, here.today);
     };
     return () => {
       consentOf.current = () => null;
     };
   }, [consentOf]);
 
-  const [asked] = view.asks;
+  // «احفظه، ثم وقّع الموافقة»: once the server has this very work, whatever else waits beside it.
+  const [late, setLate] = useState<Late | null>(null);
+  const { asks, works, refusals, clashes, state } = view;
+  useEffect(() => {
+    if (late === null) return;
+    const { commandId, work } = late;
+    const isOpen = state.kind !== 'closed';
+    // Not over another question: it is answered first.
+    if (isOpen && (works.has(commandId) || asks.length > 0)) return;
+    setLate(null);
+    const isKept =
+      isOpen &&
+      refusals.every((r) => r.commandId !== commandId) &&
+      clashes.every((c) => c.mine.every((q) => q.commandId !== commandId));
+    if (!isKept) say(text('askNotOpened'));
+    else
+      void place?.signFor(work, true).then((is) => {
+        if (!is) say(text('askNotRead'));
+      });
+  }, [late, asks, works, refusals, clashes, state, place, say, text]);
+
+  const [asked] = asks;
+  const asksConsent = asked !== undefined && asked.consent !== null;
+  const want = place?.want;
+  useEffect(() => {
+    if (asksConsent) want?.();
+  }, [asksConsent, want]);
   /** What the question tells, of a work and how its consent stands. */
   const told = (draft: Draft, stands: AskedConsent, isOffline: boolean) => {
     const need = needOf(data, recordsOf(draft));
@@ -123,6 +156,7 @@ export function AskWork({
   if (asked === undefined) return null;
   const { commandId, draft, consent, treatments } = asked;
   const isPlan = draft.kind === 'mark_done';
+  const consentKind = consent?.kind;
   /** Off the device at once too: a page left in the next moment would have it sent from there. */
   const drop = () => {
     saver.answer(commandId, null);
@@ -130,18 +164,15 @@ export function AskWork({
   };
   const leave = () => {
     setWent(null);
+    setLate(null);
     drop();
     say(charging('nothingRecorded'));
   };
   const finish = (charges: Parameters<typeof saver.answer>[1], how: Went | null) => {
-    const late = how === 'thenSigns' ? doneWork(words, draft, mouth) : null;
+    if (how === 'thenSigns')
+      setLate({ commandId, work: doneWork(words, draft, mouth, consentKind) });
     setWent(null);
     saver.answer(commandId, charges, how !== null);
-    if (late === null) return;
-    void (async () => {
-      // Signed after it, and only once the server has the work.
-      if ((await saver.flush()) === 'saved') await place?.signLate(late);
-    })();
   };
   const answers = went?.commandId === commandId ? went.how : null;
   const goOn = (how: Went) => {
@@ -149,11 +180,17 @@ export function AskWork({
     else setWent({ commandId, how });
   };
   const signFirst = () => {
+    const work = doneWork(words, draft, mouth, consentKind);
     drop();
     say(text('askNotStarted'));
-    void place?.signFor(recordsOf(draft)).then((is) => {
-      if (!is) say(charging('nothingRecorded'));
+    void place?.signFor(work, false).then((is) => {
+      if (!is) say(text('askNotRead'));
     });
+  };
+  const signs = (): boolean | 'asking' => {
+    if (place === null || place.isDenied) return false;
+    if (data !== undefined) return data.mayStart;
+    return place.read.isError && !place.read.isFetching ? false : 'asking';
   };
   if (consent !== null && answers === null)
     return (
@@ -162,7 +199,7 @@ export function AskWork({
         stands={told(draft, consent, false).stands}
         text={text}
         isDone={!isPlan}
-        signs={place !== null && !place.isDenied && data?.mayStart !== false}
+        signs={signs()}
         isOffline={false}
         onSign={() => {
           if (isPlan) signFirst();

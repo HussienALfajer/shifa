@@ -10,14 +10,13 @@ import type { Consent, ConsentNeed } from './data.ts';
 import { needKey } from './new-dialog.tsx';
 import {
   consentStanding,
+  isDraft,
   isSame,
   needStanding,
   type Standing,
   treatmentsWords,
   treatmentWords,
 } from './words.ts';
-
-const isDraft = ({ state }: Consent) => state === 'draft' || state === 'with_patient';
 
 function Row({
   name,
@@ -75,7 +74,10 @@ export function ConsentsCard({ place }: { place: ConsentsPlace }) {
   const { needs, consents, mayStart } = data;
   const drafts = consents.filter(isDraft);
   const draftOf = (need: ConsentNeed) => drafts.find((d) => d.items.some((i) => isSame(i, need)));
-  const matched = new Set(needs.flatMap((n) => draftOf(n)?.id ?? []));
+  // One whose treatment was signed for meanwhile stands by itself: its row shows what was signed.
+  const matched = new Set(
+    needs.flatMap((n) => (n.word === 'signed' ? [] : (draftOf(n)?.id ?? []))),
+  );
   const live = new Set(
     needs.flatMap((n) => (n.word === 'signed' && n.consentId ? [n.consentId] : [])),
   );

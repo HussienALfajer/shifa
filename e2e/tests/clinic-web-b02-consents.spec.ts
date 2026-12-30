@@ -9,19 +9,22 @@
 // texts open only after both reviews; (9) at a phone's width. In order (the links are one-time). Every
 // screen looked at is axe clean in light and dark.
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
-import type { PatientConsents, TotpEnrolStart } from '@shifa/contracts';
+import type { PatientConsents } from '@shifa/contracts';
 import { type DentalPatient, type DentalWorld, seedTeeth, teethOf } from '../scripts/seed-teeth.ts';
 import { commandId } from '../support/app.ts';
 import { dialog, plans, press, record, teeth, tooth } from '../support/charging.ts';
 import {
   act,
   choose,
+  closedAtOnce,
   consentRow,
   consents,
   draw,
+  enrol,
   expectPatientPage,
   review,
   takeBack,
+  unanswered,
   words,
 } from '../support/consents.ts';
 import { look as lookAt } from '../support/look.ts';
@@ -29,7 +32,6 @@ import { callInPage, consumeSetupLink, expectCall, registerDevice } from '../sup
 import { drawPicture } from '../support/papers.ts';
 import { catchPrints, printed } from '../support/prints.ts';
 import { seeded, urls } from '../support/run.ts';
-import { nextCode } from '../support/totp.ts';
 
 const PASSWORD = 'جملة-سرية-لرحلات-الموافقات';
 
@@ -46,12 +48,6 @@ let owner: Page;
 let admin: Page;
 let dentist: Page;
 
-async function enrol(page: Page) {
-  const start = await expectCall<TotpEnrolStart>(page, 200, 'POST', '/auth/mfa/enrol/start');
-  await expectCall(page, 200, 'POST', '/auth/mfa/enrol/confirm', {
-    code: await nextCode(start.manualKey),
-  });
-}
 async function look(page: Page, name: string) {
   if ((await dialog(page).count()) === 0)
     await page.evaluate(() => {
@@ -158,6 +154,11 @@ test('(1) the clinic writes the text its patients read', async () => {
 test('(2) two teeth, one signature: nothing of the clinic is reached meanwhile', async () => {
   const page = dentist;
   const visit = `${urls().clinic}/visits/${world.fresh.visitId}`;
+  // A tab at another patient, open since before; it cannot ask the server when the device goes.
+  const before = await page.context().newPage();
+  await openVisit(before, world.child, 'teeth');
+  await unanswered(before);
+  await page.bringToFront();
   await openVisit(page, world.fresh, 'plans');
   await look(page, 'b02-consents');
   await press(consents(page), 'موافقة جديدة');
@@ -174,18 +175,18 @@ test('(2) two teeth, one signature: nothing of the clinic is reached meanwhile',
   await expect(page.locator('main')).toContainText(world.fresh.chart.displayName);
   await expect(page.locator('main')).toContainText('سننتظر أسبوعًا بين السنين.');
   await look(page, 'b02-page-reading');
+  await closedAtOnce(before, world.child.chart.displayName);
 
   // The back button, a reload, a typed address: the same page and no more.
   await page.goBack().catch(() => null);
   await expectPatientPage(page, 'موافقة على قلع سن');
   await page.reload();
   await expectPatientPage(page, 'موافقة على قلع سن');
-  for (const path of ['/patients', `/patients/${world.records.chart.id}`, '/settings', '/']) {
+  const chart = `/patients/${world.records.chart.id}`;
+  for (const path of ['/patients', chart, '/settings', '/', `/visits/${world.fresh.visitId}`]) {
     await page.goto(`${urls().clinic}${path}`);
     await expectPatientPage(page, 'موافقة على قلع سن');
   }
-  await page.goto(visit);
-  await expectPatientPage(page, 'موافقة على قلع سن');
   const reads = [`/patients/${world.fresh.chart.id}`, `/clinical/visits/${world.fresh.visitId}`];
   for (const path of [...reads, '/branches'])
     expect((await callInPage(page, 'GET', path)).status).toBe(423);
@@ -338,17 +339,17 @@ test('(5) refused and withdrawn: the question says it, with its day', async () =
 
   await openVisit(page, world.child, 'plans');
   await act(page, 'افتحها', '75');
-  await press(page.getByTestId('consent-viewer'), 'سحبت المريضة موافقتها');
+  await press(page.getByTestId('consent-viewer'), 'سجّل سحب الموافقة');
   await look(page, 'b02-consent-withdraw');
   await press(dialog(page), 'سجّل السحب');
-  // The paper says it too.
   await expect(page.getByTestId('consent-viewer')).toContainText('سُجّل السحب بتاريخ');
+  await look(page, 'b02-consent-withdrawn');
   await press(dialog(page), 'إغلاق');
   await expect(consentRow(page, '، 75').first()).toContainText('سُحبت الموافقة');
   await page.getByRole('tab', { name: 'الأسنان' }).click();
   await tooth(page, 75).click();
   await press(record(page, 'قلع'), 'تم اليوم');
-  await expect(dialog(page)).toContainText('سحبت المريضة موافقتها على');
+  await expect(dialog(page)).toContainText(/سُحبت الموافقة على .?قلع.*السن 75.*\(الأم\)/);
   await look(page, 'b02-ask-withdrawn');
   await press(dialog(page), 'إغلاق');
 });

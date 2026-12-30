@@ -237,7 +237,10 @@ export class FakeMouth {
     if ('refused' in decided) return no(decided.refused);
     const treatments = c.ask === true ? (this.charging?.asks?.(c) ?? null) : null;
     const stands = c.ask === true && !c.consentAnswer ? this.#stands([c], c.commandId) : null;
-    const about = stands && { consent: stands.word, consentOn: stands.on };
+    const about = stands && {
+      ...{ consent: stands.word, consentOn: stands.on },
+      ...(stands.kind && { consentKind: stands.kind }),
+    };
     if (treatments !== null) return no({ code: 'needs_charge', treatments, ...about });
     if (about) return no({ code: 'needs_consent_answer', ...about });
     this.#write(decided.events, by);

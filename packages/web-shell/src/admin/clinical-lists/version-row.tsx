@@ -94,9 +94,11 @@ export function VersionRow({
   const origin =
     source === 'common_references'
       ? text('sourceReferences')
-      : codeSystem === null
-        ? text('sourceNames')
-        : text('sourceNamesOver', { system: codeSystem });
+      : list.key === 'consent_texts'
+        ? text('sourceTexts')
+        : codeSystem === null
+          ? text('sourceNames')
+          : text('sourceNamesOver', { system: codeSystem });
   const reviewed = (by: NonNullable<typeof review>) => {
     const facts = { name: by.reviewerName, date: fullDate(by.reviewedOn) };
     return by.reviewerRole === null

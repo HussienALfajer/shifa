@@ -69,7 +69,7 @@ function Who({
 }) {
   const dental = useDentalText();
   return (
-    <div className="flex flex-col rounded-card bg-bg-surface-raised px-4 py-3">
+    <div className="flex flex-col rounded-surface bg-bg-surface-raised px-4 py-3">
       <b>{patientName}</b>
       {items.map(({ name, teeth, area }, at) => {
         const [only] = teeth;
@@ -115,7 +115,7 @@ export function ConsentPage() {
       {asksStaff && (
         <StaffDialog
           member={null}
-          isSigned={false}
+          kept="unknown"
           isReading={false}
           onClose={() => {
             setAsksStaff(false);
@@ -136,6 +136,7 @@ function Reading({ sessionId }: { sessionId: string }) {
   /** What happened in this tab since the page was read. */
   const [end, setEnd] = useState<'signed' | 'left' | 'reading' | null>(null);
   const [asksStaff, setAsksStaff] = useState(false);
+  const [isUnsure, setIsUnsure] = useState(false);
   const isOpenAgain = read.error instanceof NotLocked;
   useEffect(() => {
     if (isOpenAgain) void askWhoHolds(shell, queryClient);
@@ -226,6 +227,7 @@ function Reading({ sessionId }: { sessionId: string }) {
             window.scrollTo({ top: 0 });
           }}
           onLeave={leave}
+          onUnsure={setIsUnsure}
           readAgain={readAgain}
           text={text}
         />
@@ -250,7 +252,7 @@ function Reading({ sessionId }: { sessionId: string }) {
       {asksStaff && (
         <StaffDialog
           member={page?.memberName ?? null}
-          isSigned={isSigned}
+          kept={isSigned ? 'signed' : isUnsure ? 'unsure' : 'unsigned'}
           isReading={isReading}
           onClose={() => {
             setAsksStaff(false);

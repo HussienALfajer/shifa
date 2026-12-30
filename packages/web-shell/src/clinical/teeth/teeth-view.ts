@@ -27,6 +27,8 @@ export interface KeptRefusal {
 export interface AskedConsent {
   readonly word: Schemas['ConsentStanding'];
   readonly on: string | null;
+  /** Which consent it needs, where the server was asked. */
+  readonly kind?: Schemas['ConsentKind'] | undefined;
 }
 /** Work that is not recorded before the dentist has answered what it is charged as (B-02-08), that its
  * consent is not in order (B-02-10), or both. */

@@ -106,10 +106,13 @@ export function ViewerRelease({
   tenantId,
   view,
   online,
+  showWord,
 }: {
   tenantId: string;
   view: DocumentView;
   online: boolean;
+  /** What «إظهار» is called there. */
+  showWord?: string;
 }) {
   const text = useClinicAppText();
   const words = useDocumentText();
@@ -147,7 +150,7 @@ export function ViewerRelease({
             else void change(true);
           }}
         >
-          {text(shown ? 'hide' : 'show')}
+          {shown ? text('hide') : (showWord ?? text('show'))}
         </Button>
       )}
       {problem !== null && !asking && (

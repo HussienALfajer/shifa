@@ -77,6 +77,7 @@ describe('the question at «تم اليوم»', () => {
       code: 'needs_consent_answer',
       consent: 'none',
       consentOn: null,
+      consentKind: 'extraction',
     });
     expect(await goneOnRows(sent.commandId)).toEqual([]);
     // The same command again asks again, and goes through with the answer.
@@ -244,6 +245,12 @@ describe('what the owner says a treatment needs', () => {
       expect(refused?.consent).toBeUndefined();
       const quiet = await work.send({ ...sent, ask: false });
       expect(quiet.applied[0]?.consent).toBeNull();
+      // Another kind than the chart would say: the question names it, for the consent that is begun.
+      await set('general');
+      const other = planned('extracted', 48);
+      const theirs = await atWork(w, await mouthWith(w, [other]), w.dentist);
+      const asked = await doneWith({ work: theirs, recordId: other.recordId });
+      expect(asked.refused).toMatchObject({ consent: 'none', consentKind: 'general' });
     } finally {
       await set('extraction');
     }

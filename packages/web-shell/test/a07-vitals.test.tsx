@@ -261,17 +261,19 @@ describe('in the visit', () => {
     expect(noDialog()).toBe(true);
   });
 
-  it('a device with the patient in between does not use up the id of a lost save', async () => {
+  it('a device that went to a patient closes the form; back again, the visit is read again', async () => {
     const api = await open();
     api.answers[VITALS_API] = () => errorAnswer(503, 'unavailable');
     await type(fieldOf('pulse'), '72');
     await save();
+    const reads = callsTo(api, `GET ${VISIT_API}`);
     api.answers[VITALS_API] = () => errorAnswer(423, 'with_patient');
     await save();
-    api.answers[VITALS_API] = () => json(200, saved());
-    await save();
+    await flush(100);
+    expect(noDialog()).toBe(true);
+    expect(callsTo(api, `GET ${VISIT_API}`)).toBe(reads + 1);
     const ids = sent(api).map((b) => b['commandId']);
-    expect(ids).toHaveLength(3);
+    expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(1);
   });
 

@@ -2,12 +2,11 @@
 // page-unable, page-offline; spec B-02c criterion 7 and «The network drops while signing»): the statement,
 // who signs, and the box. Nothing is sent before the text was read to its end. After a lost answer the
 // strokes are cleared, and what the server kept is asked before anything is said of it.
-import { Button, Callout, Checkbox, SignPad, type SignPadStroke } from '@shifa/ui';
+import { Button, Callout, Checkbox, Icon, SignPad, type SignPadStroke } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useOnline } from '../../../appointments/book/use-booking.ts';
 import { useWrite } from '../../../patient-app/use-write.ts';
 import { useShell } from '../../../providers.tsx';
-import { Line } from '../../plans/ask.tsx';
 import { isInked, strokesOf } from '../../plans/ink.ts';
 import { isNamed, NOBODY, type Signer, SignerFields, type SignsAs, signerOf } from '../signer.tsx';
 import type { ConsentsText } from '../text.ts';
@@ -22,12 +21,15 @@ export function Signing({
   content,
   onSigned,
   onLeave,
+  onUnsure,
   readAgain,
   text,
 }: {
   content: PageContent;
   onSigned: () => void;
   onLeave: () => void;
+  /** Whether a signature is on its way that nobody knows the end of. */
+  onUnsure: (is: boolean) => void;
   readAgain: () => Promise<ReadAgain>;
   text: ConsentsText;
 }) {
@@ -72,6 +74,9 @@ export function Signing({
   const asks = useRef(ask);
   asks.current = ask;
   const isUnsure = trouble === 'unsure';
+  useEffect(() => {
+    onUnsure(isUnsure);
+  }, [isUnsure, onUnsure]);
   useEffect(() => {
     if (online && isUnsure) void asks.current();
   }, [online, isUnsure]);
@@ -133,6 +138,7 @@ export function Signing({
       />
       <SignPad
         label={text('signHere')}
+        large
         value={ink}
         onValueChange={(next) => {
           if (!isUnsure) setTrouble(null);
@@ -163,7 +169,12 @@ export function Signing({
           {text('signShort')}
         </p>
       ) : (
-        !isReady && <Line icon="info">{text(isRead ? 'pageSignHint' : 'pageReadFirst')}</Line>
+        !isReady && (
+          <p className="m-0 flex gap-2 text-body leading-body">
+            <Icon name="info" className="mt-1 shrink-0" />
+            <span className="min-w-0">{text(isRead ? 'pageSignHint' : 'pageReadFirst')}</span>
+          </p>
+        )
       )}
       <div className="flex flex-wrap gap-3">
         <Button
@@ -175,7 +186,8 @@ export function Signing({
         >
           {text('pageAgree')}
         </Button>
-        <Button size="lg" disabled={busy !== null} onClick={onLeave}>
+        {/* Not while it may be signed already: the next page would say that it is not. */}
+        <Button size="lg" disabled={busy !== null || isUnsure} onClick={onLeave}>
           {text('pageNotNow')}
         </Button>
       </div>

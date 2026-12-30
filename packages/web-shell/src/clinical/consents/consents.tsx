@@ -3,7 +3,15 @@
 // at a time over the page.
 
 import { useNavigate } from '@tanstack/react-router';
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { RecordDenied } from '../chart/data.ts';
 import { usePlanWords } from '../plans/place.ts';
@@ -24,12 +32,13 @@ import { ConsentPaperDialog, PhotoOfPaperDialog } from './paper.tsx';
 import type { ConsentsOf, ConsentWords } from './place.ts';
 import { useConsentsText } from './text.ts';
 import { ConsentViewer } from './viewer.tsx';
+import { isDraft, isSame } from './words.ts';
 
 type Open =
   | {
       readonly kind: 'new';
       readonly picked: readonly string[];
-      /** Work that is done, for a consent signed after it: the list has only what is to be done. */
+      /** Work the list does not have: it has what is to be done, and this is done or was declined. */
       readonly late?: ConsentNeed;
     }
   | { readonly kind: 'draft'; readonly consent: Consent; readonly why?: Said }
@@ -49,10 +58,10 @@ export interface ConsentsPlace {
   /** What the last question ended with. */
   readonly told: Told | null;
   readonly open: (what: Open) => void;
-  /** «وقّع الآن» of what is recorded so; false: nothing here needs a consent. */
-  readonly signFor: (recordIds: readonly string[]) => Promise<boolean>;
-  /** The same of work that is recorded as done. */
-  readonly signLate: (work: ConsentNeed) => Promise<void>;
+  /** «وقّع الآن» of a work, `late` once it is recorded as done; false: the consents could not be read. */
+  readonly signFor: (work: ConsentNeed, late: boolean) => Promise<boolean>;
+  /** Something asks how the consents stand, or who may start one. */
+  readonly want: () => void;
   /** The clinic's texts, read beside the consents of an open visit: a paper is printed without a
    * connection too. */
   readonly texts: ConsentTexts | undefined;
@@ -84,6 +93,9 @@ export function ConsentsHere({
   const [opened, setOpened] = useState<Open | null>(null);
   const [told, setTold] = useState<Told | null>(null);
   const { data } = read;
+  const want = useCallback(() => {
+    setAsked(true);
+  }, []);
 
   // The device came back from the patient: what became of it is said over the list.
   const [cameBack] = useState(() => takeReturned(patient.id));
@@ -94,11 +106,9 @@ export function ConsentsHere({
     const consent = data.consents.find((c) => c.id === cameBack);
     if (consent === undefined) return;
     setTold({
-      kind: 'did',
-      words:
-        consent.state === 'signed'
-          ? text('didSign', { number: consent.number ?? '' })
-          : text('didNotSign'),
+      ...(consent.state === 'signed'
+        ? { kind: 'did', words: text('didSign', { number: consent.number ?? '' }) }
+        : { kind: 'not', said: { tone: 'warning', words: text('didNotSign') } }),
     });
   }, [cameBack, data, text]);
 
@@ -122,20 +132,30 @@ export function ConsentsHere({
   };
   const place: ConsentsPlace = {
     ...{ read, isDenied: read.error instanceof RecordDenied, words, online, told, open, refetch },
-    signFor: async (recordIds) => {
+    signFor: async (work, late) => {
       setAsked(true);
-      const now = await refetch();
-      const isOf = (n: ConsentNeed) => n.recordIds.some((id) => recordIds.includes(id));
-      const needs = now.data?.needs.filter(isOf) ?? [];
-      if (needs.length === 0) return false;
-      open({ kind: 'new', picked: needs.map(needKey) });
+      const { data: now, isError } = await refetch();
+      if (now === undefined || isError) return false;
+      const isOf = (n: ConsentNeed) => n.recordIds.some((id) => work.recordIds.includes(id));
+      const listed = late ? [] : now.needs.filter(isOf);
+      const needs = listed.length > 0 ? listed : [work];
+      // One begun for it and not signed yet is gone on with: a second beside it would only be left over.
+      const begun = now.consents.find(
+        (c) =>
+          isDraft(c) &&
+          c.allowed.some((a) => a === 'hand_over' || a === 'attach_paper') &&
+          c.items.some((i) => needs.some((n) => isSame(i, n))),
+      );
+      if (begun !== undefined) open({ kind: 'draft', consent: begun });
+      // Not in the list: done already, or its line of a plan was declined and is carried out after all.
+      else
+        open({
+          ...{ kind: 'new', picked: needs.map(needKey) },
+          ...(listed.length === 0 && { late: work }),
+        });
       return true;
     },
-    signLate: async (work) => {
-      setAsked(true);
-      await refetch();
-      open({ kind: 'new', picked: [needKey(work)], late: work });
-    },
+    want,
     texts,
   };
   const shared = { of, words, online, onStale, onClose: close };

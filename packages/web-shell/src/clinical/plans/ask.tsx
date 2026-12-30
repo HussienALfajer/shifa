@@ -15,6 +15,8 @@ export function Ask({
   onOk,
   no,
   noBusy = false,
+  okBusy = false,
+  startsOn,
   onNo,
   onClose,
   text,
@@ -33,6 +35,10 @@ export function Ask({
   no?: string | undefined;
   /** `no` is on its way to the server. */
   noBusy?: boolean;
+  /** Whether `ok` may be offered is still being read; the rest can be answered. */
+  okBusy?: boolean;
+  /** `close`: what is written here is not asked first. */
+  startsOn?: 'field' | 'close';
   /** What `no` does, where it is an answer too; closing is then only «×». */
   onNo?: (() => void) | undefined;
   onClose: () => void;
@@ -50,6 +56,7 @@ export function Ask({
         title={title}
         description={about}
         closeLabel={text('close')}
+        startsOn={startsOn}
         // A long question scrolls; nothing in it is pressed flat to fit, and what gets the focus stops
         // above the answers.
         className={cn('*:shrink-0 scroll-pb-24', wide && 'w-(--shifa-size-command)')}
@@ -63,7 +70,7 @@ export function Ask({
             <Button
               variant={danger ? 'danger' : 'primary'}
               disabled={off || noBusy}
-              loading={busy}
+              loading={busy || okBusy}
               {...(icon === undefined ? {} : { startIcon: icon })}
               onClick={onOk}
             >

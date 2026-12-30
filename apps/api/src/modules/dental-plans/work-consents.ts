@@ -102,9 +102,9 @@ export class WorkConsents {
   /** The gravest word of the works this very command did: a correction is not asked about. */
   questionOf(needed: readonly NeededWork[], done: readonly string[]): WorkQuestion['consent'] {
     const own = needed.filter((n) => n.records.some((id) => done.includes(id)));
-    const worst = gravest(own.map((n) => n.stands));
+    const worst = gravest(own.map(({ stands, need }) => ({ ...stands, kind: need.kind })));
     const word = worst && standingOf(worst);
-    return word && { word, on: worst.consent?.on ?? null };
+    return word && { word, on: worst.consent?.on ?? null, kind: worst.kind };
   }
 
   /** The command came through: what it did counts for the next one. */

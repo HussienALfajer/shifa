@@ -14,17 +14,24 @@ import type { ConsentsText } from '../text.ts';
 
 /** The contract's limit. */
 const MAX = 128;
+const ABOUT = {
+  signed: 'staffSigned',
+  unsigned: 'staffUnsigned',
+  unsure: 'staffUnsure',
+  unknown: 'staffForgot',
+} as const;
 
 export function StaffDialog({
   member,
-  isSigned,
+  kept,
   isReading,
   onClose,
   text,
 }: {
   /** Whose password it takes; null: this tab was not told. */
   member: string | null;
-  isSigned: boolean;
+  /** What this tab knows of the signature. */
+  kept: keyof typeof ABOUT;
   isReading: boolean;
   onClose: () => void;
   text: ConsentsText;
@@ -91,7 +98,7 @@ export function StaffDialog({
           error={wrong ?? undefined}
         />
       </form>
-      <Line icon="info">{text(isSigned ? 'staffSigned' : 'staffUnsigned')}</Line>
+      <Line icon="info">{text(ABOUT[kept])}</Line>
       <Button
         size="sm"
         variant="ghost"

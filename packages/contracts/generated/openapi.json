@@ -40953,6 +40953,9 @@
           "consent": {
             "$ref": "#/components/schemas/ConsentStanding"
           },
+          "consentKind": {
+            "$ref": "#/components/schemas/ConsentKind"
+          },
           "consentOn": {
             "anyOf": [
               {

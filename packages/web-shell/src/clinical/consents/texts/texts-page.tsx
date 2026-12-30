@@ -48,7 +48,7 @@ export function ConsentTextsPage() {
   const [open, setOpen] = useState<Open | null>(
     asked === null ? null : { kind: asked, does: 'edit' },
   );
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useState<{ readonly words: string; readonly good: boolean } | null>(null);
   if (!session) return null;
   const { data } = read;
   const wordOf = (kind: ConsentKind) => plans(`consent_${kind}`);
@@ -148,12 +148,12 @@ export function ConsentTextsPage() {
           {...{ of, name, text, zone: DEFAULT_ZONE, writes: mayWrite && online, onClose: close }}
           onPutAway={(now) => {
             put(now);
-            setSaid(text('textsPutAway', { kind: name }));
+            setSaid({ words: text('textsPutAway', { kind: name }), good: true });
             close();
           }}
           onStale={() => {
             close();
-            setSaid(text('textsStale'));
+            setSaid({ words: text('textsStale'), good: false });
             void read.refetch();
           }}
         />
@@ -164,7 +164,10 @@ export function ConsentTextsPage() {
           {...{ of, name, text, online, onClose: close }}
           onSaved={(now, version) => {
             put(now);
-            setSaid(text('textsSaved', { kind: name, version: String(version) }));
+            setSaid({
+              words: text('textsSaved', { kind: name, version: String(version) }),
+              good: true,
+            });
             close();
           }}
         />
@@ -191,9 +194,13 @@ export function ConsentTextsPage() {
         {!mayWrite && <Callout tone="info">{text('textsReadOnly')}</Callout>}
         {said !== null && (
           <div role="status">
-            <Line icon="check" good>
-              {said}
-            </Line>
+            {said.good ? (
+              <Line icon="check" good>
+                {said.words}
+              </Line>
+            ) : (
+              <Callout tone="warning">{said.words}</Callout>
+            )}
           </div>
         )}
         <Card className="px-(--shifa-card-padding) py-2">
