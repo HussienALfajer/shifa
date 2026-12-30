@@ -1,10 +1,10 @@
 // Spec A-08 criteria 23–25, 27, 29, 44, 52 (slice A-08-04; ADR-0034): the papers as the pinned PDF
 // service makes them, compared with goldens a person has looked at, and what they say as text; the
 // same page printed by a browser is the same paper; nothing is ever loaded by address.
-import { createServer, type Server } from 'node:http';
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { PageData } from '@shifa/contracts';
-import { type Browser, chromium } from 'playwright';
+import { type Browser, chromium, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankSheetHtml,
@@ -243,25 +243,31 @@ describe('the other papers', () => {
 
 describe('the browser prints the same paper', () => {
   let browser: Browser;
-  let files: Server;
-  let origin: string;
+  // The app and its fonts, answered inside the browser and never over the network: Chromium drops the
+  // requests on their way when a container starts beside it (ERR_NETWORK_CHANGED), and a paper that
+  // lost a font file is laid out in another letter.
+  const origin = 'http://app.test';
+  const app = async (tab: Page) => {
+    await tab.route(`${origin}/**`, async (route) => {
+      const font = fontAssets().find((f) => route.request().url() === `${origin}/fonts/${f.name}`);
+      if (!font) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><title>app</title>',
+        });
+        return;
+      }
+      // The file of ş and ğ comes late, as on a slow line: the page must wait for it.
+      if (font.name.includes('latin-ext')) await new Promise((r) => setTimeout(r, 1_500));
+      await route.fulfill({ contentType: 'font/woff2', body: Buffer.from(font.bytes) });
+    });
+    await tab.goto(origin);
+  };
   beforeAll(async () => {
     browser = await chromium.launch();
-    files = createServer((req, res) => {
-      const font = fontAssets().find((f) => req.url === `/fonts/${f.name}`);
-      // The file of ş and ğ comes late, as on a slow line: the page must wait for it.
-      const late = font?.name.includes('latin-ext') === true ? 1_500 : 0;
-      if (font) {
-        res.setHeader('content-type', 'font/woff2');
-        setTimeout(() => res.end(font.bytes), late);
-      } else res.setHeader('content-type', 'text/html').end('<!doctype html><title>app</title>');
-    });
-    await new Promise<void>((resolve) => files.listen(0, '127.0.0.1', resolve));
-    origin = `http://127.0.0.1:${String((files.address() as AddressInfo).port)}`;
   });
   afterAll(async () => {
     await browser.close();
-    files.close();
   });
 
   it.each([
@@ -275,7 +281,7 @@ describe('the browser prints the same paper', () => {
   ] as const)('%s', async (_name, data, images) => {
     const html = documentHtml(data, images, { fontCss: fontCss((n) => `${origin}/fonts/${n}`) });
     const tab = await browser.newPage();
-    await tab.goto(origin);
+    await app(tab);
     await tab.setContent(html, { waitUntil: 'load' });
     await tab.waitForFunction(READY_EXPRESSION);
     const printed = await readPdf(

@@ -54,6 +54,7 @@ describe('verify parts', () => {
       'docs:scripts-test',
       // The shards themselves (every one once): verify-e2e.test.mjs.
       ...Array.from({ length: 8 }, (_, i) => [`e2e-${i + 1}:build`, `e2e-${i + 1}:e2e`]).flat(),
+      'node:booking-web',
       'node:typecheck+lint+test',
       'ui-shots:ui-screenshots',
       'ui-shots:ui-storybook-build',
@@ -109,7 +110,7 @@ describe('verify parts', () => {
         assert.deepEqual(step.args.slice(0, base.length), base, `${p}:${step.name}`);
         assert.deepEqual(
           step.args.slice(base.length),
-          [...filters(step), ...shard],
+          [...filters(step).slice(filters(full[step.name]).length), ...shard],
           `${p}:${step.name}`,
         );
       }
@@ -131,15 +132,29 @@ describe('verify parts', () => {
       '@shifa/dart-ui',
       '@shifa/patient-app',
     ]);
-    assert.deepEqual(
-      filters(turboOf(part('dart'))),
-      dart.map((p) => `--filter=${p}`),
-    );
+    assert.deepEqual(filters(turboOf(part('dart'))), [
+      '--filter=!@shifa/booking-web',
+      ...dart.map((p) => `--filter=${p}`),
+    ]);
     assert.deepEqual(filters(turboOf(part('node'))), [
+      '--filter=!@shifa/booking-web',
       ...dart.map((p) => `--filter=!${p}`),
       '--filter=!@shifa/api',
       '--filter=!@shifa/web-shell',
     ]);
+  });
+
+  // Chromium drops requests when a container starts beside it (net::ERR_NETWORK_CHANGED).
+  it('runs the public site’s browser tests once, after the packages that start containers', () => {
+    for (const steps of [part('node'), verifySteps('full')]) {
+      const site = steps.find((s) => s.name === 'booking-web');
+      assert.deepEqual(filters(site), ['--filter=@shifa/booking-web']);
+      assert.deepEqual(site.args.slice(2, 6), ['run', 'typecheck', 'lint', 'test']);
+      assert.deepEqual(site.after, ['typecheck+lint+test']);
+      assert.ok(filters(turboOf(steps)).includes('--filter=!@shifa/booking-web'));
+    }
+    // Fast mode has no such step: its Turborepo run takes the package with the others.
+    assert.deepEqual(filters(turboOf(verifySteps('fast'))), []);
   });
 
   it('dart keeps pub-get before drift and Turborepo; node needs no pub-get', () => {

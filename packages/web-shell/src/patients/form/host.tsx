@@ -17,7 +17,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
-import { useIsPhone } from '../../auth/media.ts';
+import { useOpenedOnPhone } from '../../auth/media.ts';
 import { holds, type PatientChart, patientsKey, useDoctors, useFormFields } from '../data.ts';
 import { ageText, RELATION_OF_HOLDER, SEX_WORD, usePatientText } from '../text.ts';
 import { blankDraft, draftOf, type NameParts, withDefaults } from './draft.ts';
@@ -31,18 +31,19 @@ export type FormTarget =
 
 /** The drawer on a wide screen, the whole page on a phone; both named for the tests and journeys. */
 function Frame({
+  phone,
   title,
   description,
   onClose,
   children,
 }: {
+  phone: boolean;
   title: string;
   description: string;
   onClose: () => void;
   children: ReactNode;
 }) {
   const text = usePatientText();
-  const phone = useIsPhone();
   const titleId = useId();
   if (phone) {
     return (
@@ -166,7 +167,7 @@ export function PatientFormHost({
   const session = useSignedIn();
   const tenantId = session?.tenantId ?? '';
   const queryClient = useQueryClient();
-  const phone = useIsPhone();
+  const phone = useOpenedOnPhone();
   const fields = useFormFields(tenantId);
   const doctors = useDoctors(tenantId, holds(session, 'patients.manage'));
   const [saved, setSaved] = useState<PatientChart | null>(null);
@@ -200,7 +201,7 @@ export function PatientFormHost({
   const title = editing ? text('editTitle') : text('newTitle');
   const description = editing ? text('editSub', { name: editing.displayName }) : text('newSub');
   return (
-    <Frame title={title} description={description} onClose={onClose}>
+    <Frame phone={phone} title={title} description={description} onClose={onClose}>
       {saved !== null ? (
         <SavedView
           chart={saved}
