@@ -88,8 +88,10 @@ describe('a stop of what is charged', () => {
     // What was done stays, whatever is ticked.
     expect(boxIn(page(), CANAL.name).getAttribute('aria-disabled')).toBe('true');
     expect(isOff(STOP)).toBe(true);
+    expect(seen(page().textContent)).toContain('اختر السبب أولًا.');
     await because();
     expect(isOff(STOP)).toBe(true);
+    expect(seen(page().textContent)).toContain('اختر ما نفعل بما دفعته المريضة زيادة.');
     await click(boxIn(page(), 'تُردّ إليها الآن', 'radio'));
     await press(STOP);
     expect(seen(dialog().textContent)).toContain('تخفيض الفاتورة بمبلغ 120 دولار؟');

@@ -166,6 +166,36 @@ describe('«حساب الزيارة»', () => {
     expect(crown().textContent).toContain('ينتظر قرارًا في «حسابات تحتاج مراجعة».');
   });
 
+  it('strikes what a reduction took off, and adds up what is left to ask for', async () => {
+    const { now } = await open();
+    const cut = { lineId: LINE, units: 1, amount: usd(12000) };
+    now.crown = visitInvoice(CROWN, usd(12000), {
+      ...{ state: 'issued', number: '2026-000431', due: usd(0) },
+      reductions: [
+        {
+          ...{ id: LINE, invoiceId: DRAFT_INVOICE, number: 1, reason: 'لم يُنجز' },
+          ...{ at: '2026-12-03T08:00:00.000Z', byName: null, lines: [cut] },
+          ...{ total: usd(12000), excess: null },
+        },
+      ],
+    });
+    await pressTooth(46);
+    await done();
+    expect(account()).toContain('أُخرج بالتخفيض 1');
+    expect(account()).toContain('بالدولار0 دولار');
+    const struck = one('[data-testid="visit-account"] b.line-through');
+    expect(struck.textContent).toBe('تاج زيركون، 46');
+  });
+
+  it('adds up nothing while one of its invoices is not read', async () => {
+    const { api } = await open();
+    api.answers[invoiceApi(DRAFT_INVOICE)] = () => json(500, {});
+    await pressTooth(46);
+    await done();
+    expect(account()).toContain('تاج زيركون');
+    expect(account()).not.toContain('بالليرة التركية');
+  });
+
   it('takes the line off again with «تراجع» before that', async () => {
     const off = charge('line_removed', { invoiceId: DRAFT_INVOICE });
     await open({ charges: (kind) => (kind === 'undo' ? [off] : [ADDED]) });

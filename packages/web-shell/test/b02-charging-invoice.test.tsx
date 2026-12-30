@@ -7,6 +7,7 @@ import { invoiceDoc } from '../src/billing/print/print-docs.ts';
 import type { BillingText } from '../src/billing/text.ts';
 import { must } from './a03-support.ts';
 import { closePage, dialog, one, openPage } from './a05d-support.ts';
+import { balance } from './a06-account-support.ts';
 import {
   DRAFT_ID,
   draft,
@@ -17,10 +18,11 @@ import {
 } from './a06-invoice-support.ts';
 import { invoicePrint } from './a06-print-support.ts';
 import { closePage as closeBilling, hasButton } from './a06-support.ts';
-import { ALERTS_API, alerts, CHART_PAGE, recordApi } from './a07-chart-support.ts';
+import { ALERTS_API, alerts, CHART_PAGE, PATIENT, recordApi } from './a07-chart-support.ts';
 import { a07Api, VISIT_PAGE, visit } from './a07-visit-support.ts';
 import { nextId } from './b01-teeth-support.ts';
 import { usd } from './b02-charging-support.ts';
+import { DESK_KEYS, deskApi } from './b02-desk-support.ts';
 import { agreed, openMoney, toAccount } from './b02-money-support.ts';
 import { seen, ZIRCONIA } from './b02-plans-support.ts';
 import { click, flush } from './render.tsx';
@@ -131,5 +133,22 @@ describe('an installment that is overdue', () => {
     await openPage(api, CHART_PAGE);
     await flush(80);
     expect(seen(one('[data-testid="chart-alerts"]').textContent)).toContain(WORDS);
+  });
+
+  it('stands on the patient’s file at reception, where no alerts are read', async () => {
+    const late = { ...must(balance().nextInstallment, 'one'), state: 'overdue' as const };
+    const open = async (keys: string[], pack = true) => {
+      const server = agreed(4700);
+      server.pack = pack;
+      const api = deskApi(server, { keys: [...DESK_KEYS, ...keys] });
+      api.answers[`/api/billing/patients/${PATIENT}/balance`] = () =>
+        json(200, balance({ nextInstallment: late }));
+      await openPage(api, CHART_PAGE);
+      await flush(100);
+      return seen(document.body.textContent);
+    };
+    expect(await open(['billing.view'])).toContain('قسط متأخر منذ 02/01/2027');
+    await closePage();
+    expect(await open(['billing.view'], false)).not.toContain('قسط متأخر منذ');
   });
 });

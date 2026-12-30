@@ -246,6 +246,18 @@ describe('the account of a plan', () => {
     expect(callsTo(api, `GET ${moneyApi(server.first.id, 'account')}`)).toBe(1);
   });
 
+  it('is «مدفوع كله» only when all that was agreed is on an invoice and paid', async () => {
+    await openMoney(agreed(23500));
+    await toAccount();
+    expect(sums()).toContain('مدفوع كله');
+    await closePage();
+    // The filling alone is charged and paid; the rest comes with the work.
+    await openMoney(accepted().billed([FILLING.name], { paid: 2500 }));
+    await toAccount();
+    expect(sums()).toContain('بقي على المريضة0 دولار');
+    expect(sums()).not.toContain('مدفوع كله');
+  });
+
   it('says what is late and since when', async () => {
     const server = agreed(4700);
     server.today = '2027-01-08';
