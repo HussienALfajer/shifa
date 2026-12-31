@@ -16,7 +16,8 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import { Crumbs, closes, Line } from './frame.tsx';
-import { type Cur, money, READY, TO_PICK, type Treatment } from './model.ts';
+import { type Cur, money } from './model.ts';
+import { READY, TO_PICK, type Treatment } from './ready.ts';
 import { CURS, PickDialog, PricesDialog } from './services-lists.tsx';
 
 const opts = (list: readonly string[]) => list.map((v) => ({ value: v, label: v }));

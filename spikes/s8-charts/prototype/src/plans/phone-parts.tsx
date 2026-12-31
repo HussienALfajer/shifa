@@ -85,7 +85,7 @@ export function Message({
   return (
     <div className="pa-message">
       <Icon name={icon} />
-      <h3>{title}</h3>
+      <h3 aria-level={2}>{title}</h3>
       <p>{children}</p>
       {go}
     </div>

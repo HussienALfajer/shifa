@@ -77,6 +77,14 @@ export function Row({
         </span>
         <span className="b2-tags">
           {word ? <Badge tone={tone}>{item.doneOn ? `${word} ${item.doneOn}` : word}</Badge> : null}
+          {item.begun ? (
+            <Badge tone="warning">
+              {clinical ? `بدأت، ${item.begun.times} في ${item.begun.last}` : 'بدأت'}
+            </Badge>
+          ) : null}
+          {item.begun && !item.booked && !gone ? (
+            <Badge tone="outline">جلستها القادمة غير محجوزة</Badge>
+          ) : null}
           {item.booked ? (
             <Badge tone="info" icon="calendar">
               {`محجوز ${item.booked}`}
@@ -118,8 +126,8 @@ export function Row({
                 <MenuItem value="later" disabled={item.phase === 2}>
                   انقله إلى المرحلة التالية
                 </MenuItem>
-                <MenuItem value="out" danger>
-                  أخرجه من الخطة
+                <MenuItem value="out" danger disabled={item.begun !== undefined}>
+                  {item.begun ? 'بدأت، فلا تخرج من الخطة' : 'أخرجه من الخطة'}
                 </MenuItem>
               </>
             )}

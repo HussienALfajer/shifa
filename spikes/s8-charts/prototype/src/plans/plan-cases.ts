@@ -9,6 +9,7 @@ export type PlanCase =
   | 'offered'
   | 'accepted'
   | 'part'
+  | 'begun'
   | 'expired'
   | 'impossible'
   | 'stopped'

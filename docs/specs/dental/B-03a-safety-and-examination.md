@@ -61,6 +61,11 @@ Kept, signed, corrected
 19. A visit with only an examination is not empty anywhere, as one with only teeth (signing, «بانتظار التوقيع», deleting empty drafts, whether an arrived patient was seen). The questions count as vitals do: they are kept, and they alone neither make a visit ready to sign nor say that the doctor saw the patient.
 20. «أضف إلى الملاحظة» writes the examination and the risks into the note as lines, by B-01b's rules (5, 16, 17).
 
+Added by the drawings (owner, 2026-12-30)
+21. Without a name and a relation of who answers for the patient, the page of 8 says «دون اسم من أجاب»; «لا تغيير» waits for them.
+22. The page of 8 names the teeth of an extraction by number, name, side, reason and last x-ray, each planned extraction with a tick, and the button repeats those chosen (B-03c 2).
+23. A finding is finished when it is said whether, and when, it is looked at again. The rest of what the drawings settled is in the [contract](B-03-screen-contract.md), "Rules the drawings settled".
+
 ## Edge cases
 - Two charts merge: both histories join as A-07 46 has it, a risk stays if either had it; where the last answers differ, the questions count as not asked.
 - A patient under 18: a guardian answers; one who turned 18 since is asked again.

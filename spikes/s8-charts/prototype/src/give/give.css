@@ -1,0 +1,63 @@
+/* What the handouts and the templates add. Layout only; every colour is a token. */
+.g-paper ul,
+.g-read ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.g-points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.g-latin {
+  justify-self: start;
+}
+.g-pick {
+  flex: 0 1 260px;
+  min-width: 200px;
+}
+.g-read {
+  display: grid;
+  gap: 16px;
+}
+.g-read section {
+  display: grid;
+  gap: 8px;
+}
+.g-read h3,
+.g-read h4 {
+  font-weight: 700;
+}
+.g-read section[data-call="true"],
+.g-read section[data-line="true"] {
+  padding: 14px 16px;
+  border: 1px solid var(--shifa-color-status-warning-border);
+  border-radius: 14px;
+  background: var(--shifa-color-status-warning-bg);
+}
+.g-read section[data-urgent="true"] {
+  padding: 14px 16px;
+  border: 1px solid var(--shifa-color-status-danger-border);
+  border-radius: 14px;
+  background: var(--shifa-color-status-danger-bg);
+}
+.g-paper {
+  padding: 18px;
+}
+.g-read section[data-line="true"] {
+  border-color: var(--shifa-color-status-info-border);
+  background: var(--shifa-color-status-info-bg);
+}
+.g-bar label,
+.g-bar label span {
+  flex: none;
+}
+.g-head {
+  font-size: 1.05em;
+  font-weight: 700;
+}

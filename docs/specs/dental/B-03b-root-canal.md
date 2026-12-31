@@ -59,6 +59,11 @@ Kept, signed, corrected
 18. Signing locks a session. A wrong value is corrected in a later visit by a new one marked «تصحيح» with a reason; the old one stays readable. A visit with only a session or a test is not empty anywhere.
 19. The note gets the session as lines on a press (B-01b 5, 16, 17), canal by canal.
 
+Added by the drawings (owner, 2026-12-31)
+20. One press sets the state of every canal that was found; medicament, technique and sealer are said once for the canals of a state. A canal not found is never counted as filled.
+21. «تراجع عن «اكتمل»» is a button of its own, until signing; undoing a word never takes back the end or its charge.
+22. A session written on the wrong tooth is marked wrong with a reason; when none is left, «بدأ خطأً» is allowed.
+
 ## Edge cases
 - A canal treatment again on a treated tooth is a new treatment; the old one stays in the history.
 - Two devices write on one canal: the later is refused with both values (B-01a 20); on different canals both are kept.

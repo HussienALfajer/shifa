@@ -8,8 +8,12 @@ export interface Case {
   name: string;
   draw: (size: Size) => ReactNode;
 }
-/** `#case=offered` opens one state directly, for a picture of it. */
-const asked = new URLSearchParams(location.hash.slice(1));
+/** `#case=offered`, or `#offered`, opens one state directly, for a picture of it. */
+const named = () => {
+  const hash = location.hash.slice(1);
+  // A published page keeps only a plain name after the sign.
+  return new URLSearchParams(hash).get('case') ?? (/^[a-z][a-z0-9-]*$/.test(hash) ? hash : null);
+};
 
 /** From one drawing to another, where a button leads to a page of its own. */
 export const openCase = (id: string) => {
@@ -26,7 +30,9 @@ export function Preview({
   onTheme: (t: 'light' | 'dark') => void;
 }) {
   const all = groups.flatMap((g) => g.cases);
-  const [id, setId] = useState(asked.get('case') ?? all[0]?.id ?? '');
+  // For whoever opens every state by a script.
+  Object.assign(globalThis, { CASES: all.map((c) => c.id) });
+  const [id, setId] = useState(named() ?? all[0]?.id ?? '');
   const [turn, setTurn] = useState(0);
   const real = window.innerWidth < 1000;
   const [size, setSize] = useState<Size>(() =>
@@ -34,7 +40,7 @@ export function Preview({
   );
   useEffect(() => {
     const moved = () => {
-      const next = new URLSearchParams(location.hash.slice(1)).get('case');
+      const next = named();
       if (!next) return;
       setId(next);
       setTurn((t) => t + 1);
@@ -50,7 +56,7 @@ export function Preview({
   const go = (next: string) => {
     setId(next);
     setTurn(turn + 1);
-    history.replaceState(null, '', `#case=${next}`);
+    history.replaceState(null, '', `#${next}`);
   };
   const toGroup = (v: string | null) => {
     const first = groups.find((g) => g.id === v)?.cases[0];
@@ -59,7 +65,7 @@ export function Preview({
   return (
     <div className="v-demo bg-bg-app text-text-default">
       <header className="v-demo-bar" aria-label="للمعاينة فقط">
-        {real ? (
+        {real || groups.length > 6 ? (
           <div className="v-demo-case">
             <Select
               label="المجموعة"

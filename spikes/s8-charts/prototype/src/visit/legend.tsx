@@ -95,7 +95,11 @@ export function VisitStrip({
           {signs.map((s) => (
             <li key={s}>
               <SignMark sign={s} planned={false} />
-              {s === 'note' ? 'ملاحظة' : nameOf(s satisfies ExtraItem, 'existing')}
+              {s === 'note'
+                ? 'ملاحظة'
+                : s === 'begun'
+                  ? 'سحب عصب بدأ ولم يكتمل'
+                  : nameOf(s satisfies ExtraItem, 'existing')}
             </li>
           ))}
         </ul>

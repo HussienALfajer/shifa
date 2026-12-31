@@ -171,6 +171,7 @@ export function PlanAsks({
       return (
         <StopLight
           count={items.filter((i) => ['offered', 'accepted'].includes(i.state)).length}
+          begun={items.find((i) => i.begun)}
           onClose={onClose}
           onStop={(reason) => {
             onPlan({

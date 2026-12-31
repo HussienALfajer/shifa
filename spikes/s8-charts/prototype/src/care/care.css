@@ -1,0 +1,241 @@
+/* What B-03a adds. Layout only; every colour is a token. */
+.c-chips,
+.c-rows,
+.c-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.c-chips > li {
+  display: flex;
+  max-width: 100%;
+}
+/* Whose visit it is, and what is dangerous to them, never scrolls away. */
+.c-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  padding: 8px 14px;
+  border-width: 1px;
+  border-radius: 14px;
+}
+.c-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.c-who h1 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.c-who > button {
+  margin-inline-start: auto;
+}
+.c-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 14px;
+}
+.c-one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  padding-bottom: 24px;
+}
+.c-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 24px;
+}
+.c-jump {
+  position: sticky;
+  top: var(--c-head, 90px);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 4px;
+}
+.c-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px 20px;
+  border-width: 1px;
+  border-radius: 14px;
+  /* A jump stops under the patient's head and the row of sections. */
+  scroll-margin-top: calc(var(--c-head, 90px) + 64px);
+}
+.c-group h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.c-group h3 {
+  font-weight: 700;
+}
+.c-row,
+.c-held {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 12px;
+  scroll-margin-top: calc(var(--c-head, 90px) + 64px);
+}
+.c-row + .c-row,
+.c-held + .c-held {
+  border-top: 1px solid var(--shifa-color-border-default);
+}
+.c-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.c-name {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 2px;
+  min-width: 0;
+}
+.c-row[data-open="true"] .c-name > b {
+  font-weight: 600;
+}
+.c-says {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* An answer is pressed while the patient waits: wide enough for a thumb, on a mouse's screen too. */
+.c-says > button {
+  min-width: 56px;
+  min-height: 44px;
+  justify-content: center;
+}
+.c-tight {
+  gap: 6px;
+}
+.c-tight > button {
+  min-width: 44px;
+}
+.c-alone {
+  padding: 12px 14px;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.c-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 20px;
+  padding: 14px;
+  border-radius: 12px;
+}
+.c-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.c-short {
+  width: 190px;
+  max-width: 100%;
+}
+.c-long {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.c-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.c-advice {
+  display: grid;
+  gap: 2px;
+}
+.c-inr {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.c-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top-width: 1px;
+}
+.c-rest > span {
+  flex: 1 1 240px;
+}
+.c-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px 16px;
+}
+.c-key li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.c-sides {
+  display: flex;
+  justify-content: space-between;
+}
+.c-mouth {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.c-sextant {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.c-sextant[data-open="true"] {
+  border-style: dashed;
+}
+.c-sum {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.c-wait-boxes {
+  display: grid;
+  gap: 14px;
+}
+.c-wait-boxes i {
+  height: 140px;
+  border-radius: 14px;
+  background: var(--shifa-color-bg-surface-raised);
+}
+.c-stack {
+  display: grid;
+  gap: 12px;
+}

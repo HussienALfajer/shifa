@@ -54,17 +54,29 @@ export function Records({
   n,
   lines,
   readOnly,
+  begun,
+  onCanal,
   onDone,
   onWhen,
   onDetail,
   onOff,
   onMore,
-}: { n: number; lines: readonly Line[]; readOnly: boolean } & Acts) {
+}: {
+  n: number;
+  lines: readonly Line[];
+  readOnly: boolean;
+  /** B-03b: the canal treatment of this tooth, begun and not finished. */
+  begun?: { since: string; by: string; times: string } | undefined;
+  /** Opens the page of the canals. */
+  onCanal?: ((finish: boolean) => void) | undefined;
+} & Acts) {
   return (
     <ul>
       {lines.map((l) => {
         const detail = DETAIL[l.item];
         const said = l.fact?.detail;
+        // A begun canal is continued, finished, stopped or closed from its own page alone.
+        const going = begun !== undefined && l.layer === 'planned' && l.item === 'rootCanal';
         return (
           <li key={l.key} data-tone={toneOf(l)} className="record">
             <div className="what">
@@ -80,34 +92,49 @@ export function Records({
                   .join(' · ')}
               </span>
               <small>
-                {statusOf(l)}
-                {l.fact ? ` · ${l.fact.by}` : ''}
+                {going
+                  ? `بدأ في ${begun.since} ولم يكتمل · ${begun.times} · ${begun.by}`
+                  : `${statusOf(l)}${l.fact ? ` · ${l.fact.by}` : ''}`}
               </small>
             </div>
             {readOnly ? null : (
               <div className="does">
+                {onCanal && going ? (
+                  <button
+                    type="button"
+                    className="pill go"
+                    onClick={() => {
+                      onCanal(false);
+                    }}
+                  >
+                    تابع سحب العصب
+                  </button>
+                ) : null}
                 {l.layer === 'planned' ? (
                   <button
                     type="button"
                     className="pill go"
                     onClick={() => {
-                      onDone(l);
+                      if (going && onCanal) onCanal(true);
+                      else onDone(l);
                     }}
                   >
                     {l.fact?.referred ? 'تم عنده' : 'تم اليوم'}
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className="round"
-                  aria-label={`المزيد عن ${l.name}`}
-                  onClick={() => {
-                    onMore(l);
-                  }}
-                >
-                  ⋯
-                </button>
-                {l.fact && !l.fact.now ? null : (
+                {going ? null : (
+                  <button
+                    type="button"
+                    className="round"
+                    aria-label={`المزيد عن ${l.name}`}
+                    onClick={() => {
+                      onMore(l);
+                    }}
+                  >
+                    ⋯
+                  </button>
+                )}
+                {going || (l.fact && !l.fact.now) ? null : (
                   <button
                     type="button"
                     className="round"

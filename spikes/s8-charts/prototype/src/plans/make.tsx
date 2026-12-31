@@ -13,7 +13,8 @@ import {
 import { useState } from 'react';
 import { Ask } from './ask.tsx';
 import { Line } from './frame.tsx';
-import { ITEMS, type Item, money, READY } from './model.ts';
+import { ITEMS, type Item, money } from './model.ts';
+import { READY } from './ready.ts';
 
 export function MakeDialog({
   held,
